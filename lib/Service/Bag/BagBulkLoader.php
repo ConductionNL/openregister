@@ -50,6 +50,12 @@ class BagBulkLoader {
 	public const CHUNK = 5000;
 
 	/**
+	 * The most ids one lookup of stored addresses names: Nextcloud's query
+	 * builder refuses an IN() list longer than 1,000.
+	 */
+	private const LOOKUP_SLICE = 1000;
+
+	/**
 	 * The audit action of a load.
 	 */
 	public const AUDIT_ACTION = 'bag.load';
@@ -274,6 +280,27 @@ class BagBulkLoader {
 	 * @return array<string, array{uuid: string, data: array<string, mixed>}> By identificatie.
 	 */
 	private function existing(array $identificaties): array {
+		$found = [];
+		// One lookup per slice: Nextcloud's query builder refuses an IN() of
+		// more than 1,000 values, so a chunk of 5,000 ids looked up at once
+		// failed and nothing of the chunk was saved.
+		foreach (array_chunk($identificaties, self::LOOKUP_SLICE) as $slice) {
+			$found += $this->existingAmong(identificaties: $slice);
+		}
+
+		return $found;
+	}//end existing()
+
+	/**
+	 * The stored addresses among at most LOOKUP_SLICE ids, with their uuid.
+	 *
+	 * @param list<string> $identificaties The nummeraanduiding ids.
+	 *
+	 * @return array<string, array{uuid: string, data: array<string, mixed>}> By identificatie.
+	 *
+	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 */
+	private function existingAmong(array $identificaties): array {
 		$rows = $this->objects->searchObjectsBySlug(
 			target: new RegisterSchemaSlugs(register: BagAddressLookup::REGISTER, schema: BagAddressLookup::SCHEMA),
 			filters: ['identificatie' => $identificaties, '_limit' => count($identificaties)],
@@ -294,7 +321,7 @@ class BagBulkLoader {
 		}
 
 		return $found;
-	}//end existing()
+	}//end existingAmong()
 
 	/**
 	 * The uuid and data of a found row.
