@@ -35,6 +35,7 @@ final class HybridSearchRequest {
 	 * @param array                $keywordResults The keyword search hits to fuse.
 	 * @param int                  $limit          Maximum results.
 	 * @param array<string, float> $weights        Weight per source: `keyword` and `vector`.
+	 * @param array<string, mixed> $filters        Filters on the vector side (entity_type, entity_id), as on a semantic search.
 	 *
 	 * @return void
 	 *
@@ -45,6 +46,7 @@ final class HybridSearchRequest {
 		public readonly array $keywordResults = [],
 		public readonly int $limit = 20,
 		public readonly array $weights = ['keyword' => 0.5, 'vector' => 0.5],
+		public readonly array $filters = [],
 	) {
 	}//end __construct()
 }//end class

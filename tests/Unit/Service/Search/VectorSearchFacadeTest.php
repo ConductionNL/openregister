@@ -208,6 +208,57 @@ class VectorSearchFacadeTest extends TestCase {
 		$this->assertSame([['entity_id' => '10', 'entity_type' => 'file', 'chunk_text' => 'plan', 'similarity' => 0.016, 'metadata' => []]], $rows);
 	}
 
+	public function testASemanticFileScopeFiltersTheStoreAndKeepsOnlyThoseFiles(): void {
+		$this->vectors->expects($this->once())->method('semanticSearch')
+			->with(
+				$this->callback(
+					static fn (SemanticSearchRequest $r): bool => $r->filters === ['entity_type' => 'file', 'entity_id' => ['10']]
+				)
+			)
+			// A store that ignores the filter still cannot leak a row outside the scope.
+			->willReturn([self::hit('object', 'beleid-1', 0.95), self::hit('file', 10, 0.8), self::hit('file', 30, 0.7)]);
+
+		$rows = $this->facade->searchSemantic('plan', 10, [], [10, 10]);
+
+		$this->assertSame([[10, 'file']], array_map(static fn (array $r): array => [$r['entity_id'], $r['entity_type']], $rows));
+	}
+
+	public function testWithoutAFileScopeTheStoreIsNotFiltered(): void {
+		$this->vectors->expects($this->once())->method('semanticSearch')
+			->with($this->callback(static fn (SemanticSearchRequest $r): bool => $r->filters === []))
+			->willReturn([]);
+
+		$this->assertSame([], $this->facade->searchSemantic('plan', 10));
+	}
+
+	public function testAHybridFileScopeNarrowsBothArmsBeforeFusion(): void {
+		$this->chunks->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'file', 'entity_id' => '10', 'score' => 2.0],
+				['entity_type' => 'object', 'entity_id' => 'beleid-1', 'score' => 3.0],
+			]
+		);
+		$this->vectors->expects($this->once())->method('hybridSearch')
+			->with(
+				$this->callback(
+					static fn (HybridSearchRequest $r): bool => array_column($r->keywordResults, 'entity_id') === ['10']
+						&& $r->filters === ['entity_type' => 'file', 'entity_id' => ['10']]
+				)
+			)
+			->willReturn(
+				[
+					'results' => [
+						['entity_type' => 'file', 'entity_id' => '10', 'chunk_text' => 'plan', 'metadata' => [], 'combined_score' => 0.016],
+						['entity_type' => 'object', 'entity_id' => 'beleid-1', 'chunk_text' => 'b', 'metadata' => [], 'combined_score' => 0.02],
+					],
+				]
+			);
+
+		$rows = $this->facade->searchHybrid('plan', 10, [], [10]);
+
+		$this->assertSame(['10'], array_column($rows, 'entity_id'));
+	}
+
 	public function testEmbedTextsReturnsOneVectorPerTextInOrder(): void {
 		$this->vectors->method('generateEmbedding')->willReturnCallback(
 			static fn (string $text): array => ['embedding' => [(float)strlen($text)], 'model' => 'm', 'dimensions' => 1]
