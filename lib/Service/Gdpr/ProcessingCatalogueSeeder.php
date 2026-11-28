@@ -22,7 +22,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Gdpr;
 
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -38,7 +39,7 @@ use Throwable;
  *
  * @spec openspec/changes/processing-catalogue-seeded-on-import/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
  */
-class ProcessingCatalogueSeeder {
+class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 
 	/**
 	 * The annotation that carries an app's processing contribution.
@@ -58,11 +59,11 @@ class ProcessingCatalogueSeeder {
 	/**
 	 * Constructor.
 	 *
-	 * @param VerwerkingsactiviteitMapper $mapper The record of processing.
-	 * @param LoggerInterface             $logger The logger.
+	 * @param VerwerkingsactiviteitMapperInterface $mapper The record of processing.
+	 * @param LoggerInterface                      $logger The logger.
 	 */
 	public function __construct(
-		private readonly VerwerkingsactiviteitMapper $mapper,
+		private readonly VerwerkingsactiviteitMapperInterface $mapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

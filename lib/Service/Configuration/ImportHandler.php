@@ -59,9 +59,9 @@ use OCA\OpenRegister\Files\Service\File\RegisterFolderProvisionerInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Archival\SelectionListSeeder;
-use OCA\OpenRegister\Service\Gdpr\ProcessingCatalogueSeeder;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
@@ -356,9 +356,9 @@ class ImportHandler {
 	/**
 	 * Writes the processing activities a configuration declares as drafts; optional, set by the factory.
 	 *
-	 * @var ProcessingCatalogueSeeder|null
+	 * @var ProcessingCatalogueSeederInterface|null
 	 */
-	private ?ProcessingCatalogueSeeder $catalogueSeeder = null;
+	private ?ProcessingCatalogueSeederInterface $catalogueSeeder = null;
 
 	/**
 	 * The shipped version of each seed object, built on first use from the app config.
@@ -678,13 +678,13 @@ class ImportHandler {
 	 * Optional: when null, the activities a configuration declares in
 	 * `x-openregister-processing` are not written to the record of processing.
 	 *
-	 * @param ProcessingCatalogueSeeder|null $catalogueSeeder The seeder.
+	 * @param ProcessingCatalogueSeederInterface|null $catalogueSeeder The seeder.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/processing-catalogue-seeded-on-import/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
 	 */
-	public function setProcessingCatalogueSeeder(?ProcessingCatalogueSeeder $catalogueSeeder): void {
+	public function setProcessingCatalogueSeeder(?ProcessingCatalogueSeederInterface $catalogueSeeder): void {
 		$this->catalogueSeeder = $catalogueSeeder;
 	}//end setProcessingCatalogueSeeder()
 

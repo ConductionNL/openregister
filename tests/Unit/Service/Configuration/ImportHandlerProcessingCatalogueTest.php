@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\SchemaImportSteps;
-use OCA\OpenRegister\Service\Gdpr\ProcessingCatalogueSeeder;
+use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -42,9 +42,9 @@ class ImportHandlerProcessingCatalogueTest extends TestCase {
 	/**
 	 * The seeder the handler is given.
 	 *
-	 * @var ProcessingCatalogueSeeder&MockObject
+	 * @var ProcessingCatalogueSeederInterface&MockObject
 	 */
-	private ProcessingCatalogueSeeder&MockObject $seeder;
+	private ProcessingCatalogueSeederInterface&MockObject $seeder;
 
 	/**
 	 * The handler under test.
@@ -70,7 +70,7 @@ class ImportHandlerProcessingCatalogueTest extends TestCase {
 		$mappingMapper = $this->createMock(originalClassName: MappingMapper::class);
 		$mappingMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$this->seeder  = $this->createMock(originalClassName: ProcessingCatalogueSeeder::class);
+		$this->seeder  = $this->createMock(originalClassName: ProcessingCatalogueSeederInterface::class);
 		$this->handler = new ImportHandler(
 			catalog: new SchemaCatalog(
 				registers: $registerMapper,

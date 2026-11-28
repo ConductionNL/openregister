@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr;
 
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
 use OCA\OpenRegister\Service\Gdpr\ProcessingCatalogueSeeder;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -29,9 +29,9 @@ class ProcessingCatalogueSeederTest extends TestCase {
 	/**
 	 * The record of processing.
 	 *
-	 * @var VerwerkingsactiviteitMapper&MockObject
+	 * @var VerwerkingsactiviteitMapperInterface&MockObject
 	 */
-	private VerwerkingsactiviteitMapper&MockObject $mapper;
+	private VerwerkingsactiviteitMapperInterface&MockObject $mapper;
 
 	/**
 	 * The activities the seeder inserted.
@@ -49,7 +49,7 @@ class ProcessingCatalogueSeederTest extends TestCase {
 	 */
 	private function seeder(array $existing = []): ProcessingCatalogueSeeder {
 		$this->inserted = [];
-		$this->mapper = $this->createMock(originalClassName: VerwerkingsactiviteitMapper::class);
+		$this->mapper = $this->createMock(originalClassName: VerwerkingsactiviteitMapperInterface::class);
 		$this->mapper->method('findByCode')->willReturnCallback(
 			static function (string $code) use ($existing): ?Verwerkingsactiviteit {
 				if (in_array(needle: $code, haystack: $existing, strict: true) === true) {
@@ -179,7 +179,7 @@ class ProcessingCatalogueSeederTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWriteIsCountedAndTheRestGoOn(): void {
-		$mapper = $this->createMock(originalClassName: VerwerkingsactiviteitMapper::class);
+		$mapper = $this->createMock(originalClassName: VerwerkingsactiviteitMapperInterface::class);
 		$mapper->method('findByCode')->willReturn(null);
 		$mapper->method('insert')->willReturnCallback(
 			static function (Verwerkingsactiviteit $activity): Verwerkingsactiviteit {
