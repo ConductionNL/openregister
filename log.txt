@@ -5853,3 +5853,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T20:14:22Z precheck-20261128T195537-c9250ebe GREEN tree 34a80e4793 on dev 31cf3a2a82 prs 1 front=skip: Tests: 68511, Assertions: 244449, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
 2026-11-28T20:14:56Z precheck-20261128T195537-c9250ebe CONFLICT-DEV #11317 ade57c3e
 2026-11-28T20:15:11Z precheck-20261128T195537-c9250ebe CONFLICT-DEV #11148 199b32a5
+2026-11-28T20:25:07Z session-20261128T202432-19746522 cloud-or-reviewer-3: idle; lane 3 non-draft main PRs 10627 10635 11035 already APPROVE at current head (20 open non-draft main PRs checked); no verdicts written
+2026-11-28T20:25:31Z cloud-or-reviewer-6: 0 reviewable; no open non-draft main PR has N%8==6 (19 open non-draft main PRs checked); nothing to review
