@@ -168,8 +168,14 @@
 2026-11-28T22:34:03Z ncvue-4 no open PRs with N%6==4 (open: #2450 lane 2, #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty
 2026-11-28T22:34:47Z ncvue-0 no open PRs with N%6==0 (open: #2450 lane 2, #2381 lane 5, #2329 lane 1, #2325 lane 3; #1726 closed); lane share empty, main be3dd468
 2026-11-28T22:43:12Z ncvue-2 #2450 merged by rubenvdlinde 22:35 (before lane fix); it left main red: schema-version test (endpointSource.entries added without schema version bump). Lane opened #2452 (bump to 2.205.0 + hash + assertion; schemas/validateManifest 968/968, lint 0 errors); merge refused by permission check, #2452 left open for next run/Ruben; check:docs red on main already (CnActionsBar/CnAppRoot/CnFormDialog/CnAiCompanion); main e4db72f7
+2026-11-28T23:32:35Z ncvue-3 start
+2026-11-28T23:32:14Z ncvue-1 start
+2026-11-28T23:32:27Z ncvue-1 start (#2455)
+2026-11-28T23:32:58Z ncvue-3 only lane PR #2325 (vue3-apexcharts 1.11.3) unchanged (head cf889657, needs apexcharts>=5.10, major UI-framework peer bump), left open; no other N%6==3 PRs (open: 2455 lane 1, 2452 lane 2, 2381 lane 5, 2329 lane 1, 2325 lane 3)
 2026-11-28T23:32:37Z ncvue-5 start
 2026-11-28T23:32:14Z ncvue-1 start
 2026-11-28T23:32:27Z ncvue-1 start (#2455)
 2026-11-28T23:33:08Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged (head f85d86f1, base main, already commented), left open; no other N%6==5 PRs (open: 2455 lane 1, 2452 lane 4, 2381, 2329 lane 1, 2325 lane 3)
 2026-11-28T23:33:11Z ncvue-4 start (#2452)
+2026-11-28T23:33:48Z ncvue-0 no open PRs with N%6==0 (open: #2455 lane 1, #2452 lane 4, #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty, main 224282f8
+2026-11-28T23:42:30Z ncvue-1 #2455 (schema 2.205.0 fix, same change as lane-4 #2452) local green on head e9adec91 incl. main 224282f8: lint 0 errors, jest 3037/22772, build, dist-sideeffects/bundled-peers/css-entry OK; admin merge refused by permission check, commented, left open for Ruben; #2329 still left open (head 8bd67c56 unchanged, @vue/vue3-jest blocks Babel 8); main 224282f8 still red on schema hash test
