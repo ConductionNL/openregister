@@ -257,3 +257,4 @@
 2026-11-28T18:43:16Z GREEN prs=11393 main=c5e5801803 integrator-cloud (merge rc=0 via per-PR fallback; main now 1c11ec7526; first run NORESULT: corrupt composer vcs cache for php-di/invoker, cleared, rerun GREEN)
 2026-11-28T19:05:01Z GREEN prs=11394 main=1c11ec7526 integrator-cloud (merge via per-PR fallback; main now 4d96808dd7)
 2026-11-28T19:47:15Z GREEN prs=11395 main=4d96808dd7 integrator-cloud (merge via per-PR fallback; main now 31cf3a2a82; 3 idle cycles before it: 9781 failed-solo at head; 11035 11148 11317 conflict with main)
+2026-11-28T20:11:50Z GREEN prs=10640,11396 main=31cf3a2a82 integrator-cloud (merge via per-PR fallback; main now 90e8e364d8)
