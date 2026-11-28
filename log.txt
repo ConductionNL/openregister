@@ -5885,3 +5885,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T21:09:08Z integrator-20261128T181826-66227be0 MERGED-TREE ae785f7d86: 1 PRs, main now dac1205c61 = tested tree
 2026-11-28T21:10:21Z precheck-20261128T211005-9455db3c CONFLICT-DEV #11035 bf9e6900
 2026-11-28T21:10:22Z precheck-20261128T205818-d40b4abc GREEN tree f5cc52db4d on dev 90e8e364d8 prs 1 front=skip: Tests: 68513, Assertions: 244454, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
+2026-11-28T21:10:37Z session-20261128T210752-ef39f250 or-fix-5: share (10635, 11035, 11305) needs no fix: 10635 clean+APPROVE (false sbom park), 11035/11305 obsolete, already commented; precheck next: nothing left for lane 5
