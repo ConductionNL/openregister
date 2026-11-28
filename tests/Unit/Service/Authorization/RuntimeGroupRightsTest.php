@@ -83,7 +83,8 @@ class RuntimeGroupRightsTest extends TestCase {
 
 	public function testADeclarationIsStoredUnderTheAppAndReadBack(): void {
 		$team = ['group' => 'behandelaars', 'match' => ['caseType' => ['$in' => ['ct-1']]]];
-		$this->runtime()->declare('dossiq', 'schema', 'Case', ['read' => ['authenticated', $team], 'update' => [$team], 'roles' => ['x' => 'y'], 'public' => true]);
+		$block = ['read' => ['authenticated', $team], 'update' => [$team], 'roles' => ['x' => 'y'], 'public' => true];
+		$this->runtime()->declare('dossiq', 'schema', 'Case', $block);
 
 		$this->assertArrayHasKey('runtime_group_rights_dossiq', $this->stored);
 		// Reserved principals, the role map and flags are not rights; the slug is lower-cased.
@@ -121,6 +122,12 @@ class RuntimeGroupRightsTest extends TestCase {
 	}
 
 	/**
+	 * @param string $appId The app id.
+	 * @param string $kind  The owner kind.
+	 * @param string $slug  The slug.
+	 *
+	 * @return void
+	 *
 	 * @dataProvider unusableOwners
 	 */
 	public function testAnUnusableOwnerIsRefused(string $appId, string $kind, string $slug): void {

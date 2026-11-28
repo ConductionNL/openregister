@@ -6,7 +6,7 @@
 
 ## 2. Reconciler
 
-- [x] 2.1 `GroupRightsReconciler::withRuntimeRights()` adds runtime-declared rules for the app's declared groups to its stored rights before the repair (REQ-RPG-001). Verify: `tests/Unit/Service/Authorization/GroupReconcilerRightsTest.php::testARuleTheAppDeclaredAtRuntimeIsKept`, `testARuntimeRuleThatWentMissingIsRestored`, `testARuntimeRuleForAGroupTheAppDoesNotDeclareIsIgnored`, `testARuntimeDeclarationForASameSlugSchemaOfAnotherAppIsNotApplied`.
+- [x] 2.1 `RuntimeGroupRights::addTo()`, called by `GroupRightsReconciler`, adds runtime-declared rules for the app's declared groups to its stored rights before the repair (REQ-RPG-001). Verify: `tests/Unit/Service/Authorization/GroupReconcilerRightsTest.php::testARuleTheAppDeclaredAtRuntimeIsKept`, `testARuntimeRuleThatWentMissingIsRestored`, `testARuntimeRuleForAGroupTheAppDoesNotDeclareIsIgnored`, `testARuntimeDeclarationForASameSlugSchemaOfAnotherAppIsNotApplied`.
 
 ## 3. Consumer
 

@@ -281,11 +281,15 @@ class GroupReconcilerRightsTest extends TestCase {
 	}
 
 	private function rightsReconciler(): GroupRightsReconciler {
+		$config = $this->createMock(IAppConfig::class);
+		$rights = new DeclaredGroupRights(new RbacGroupCollector());
+
 		return new GroupRightsReconciler(
-			$this->sources($this->createMock(IAppConfig::class)),
-			new DeclaredGroupRights(new RbacGroupCollector()),
+			$this->sources($config),
+			$rights,
 			$this->createMock(IEventDispatcher::class),
-			new NullLogger()
+			new NullLogger(),
+			new RuntimeGroupRights($config, $rights)
 		);
 	}
 
@@ -347,7 +351,8 @@ class GroupReconcilerRightsTest extends TestCase {
 		$this->schemas->expects($this->never())->method('update');
 		$sources = $this->sources($config);
 		$rights = new DeclaredGroupRights(new RbacGroupCollector());
-		$reconciler = new GroupRightsReconciler($sources, $rights, $this->createMock(IEventDispatcher::class), new NullLogger());
+		$runtime = new RuntimeGroupRights($config, $rights);
+		$reconciler = new GroupRightsReconciler($sources, $rights, $this->createMock(IEventDispatcher::class), new NullLogger(), $runtime);
 
 		$this->assertSame([], $reconciler->reconcile());
 	}

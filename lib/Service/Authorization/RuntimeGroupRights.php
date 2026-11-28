@@ -78,9 +78,8 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 
 		$stored = $this->forApp(appId: $appId);
 		$rules = $this->rights->fromBlock(authorization: $authorization);
-		if ($rules === []) {
-			unset($stored[self::KINDS[$kind]][$slug]);
-		} else {
+		unset($stored[self::KINDS[$kind]][$slug]);
+		if ($rules !== []) {
 			$stored[self::KINDS[$kind]][$slug] = $rules;
 		}
 
@@ -127,4 +126,46 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 
 		return $declared;
 	}//end forApp()
+
+	/**
+	 * An app's declared rights with the rules it declared at runtime added, for its own groups only.
+	 *
+	 * A runtime rule already declared by the configuration is not added twice; a
+	 * runtime rule of a group the app does not declare is ignored, so a runtime
+	 * declaration can never make the reconciler grant another group anything.
+	 *
+	 * @param string                                                   $appId   The app.
+	 * @param array<string, array<string, array<string, list<mixed>>>> $rights  The rights its configuration declares.
+	 * @param string[]                                                 $managed The groups it declares.
+	 *
+	 * @return array<string, array<string, array<string, list<mixed>>>> The rights to reconcile against.
+	 *
+	 * @spec openspec/changes/runtime-projected-group-rights/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
+	 */
+	public function addTo(string $appId, array $rights, array $managed): array {
+		$runtime = $this->forApp(appId: $appId);
+		foreach (['schemas', 'registers'] as $kind) {
+			foreach ($runtime[$kind] as $slug => $actions) {
+				foreach ($actions as $action => $rules) {
+					$current = ($rights[$kind][$slug][$action] ?? []);
+					$present = array_map($this->rights->ruleKey(...), $current);
+					foreach ($rules as $rule) {
+						$key = $this->rights->ruleKey(rule: $rule);
+						if (in_array($this->rights->groupOf(rule: $rule), $managed, true) === false || in_array($key, $present, true) === true) {
+							continue;
+						}
+
+						$current[] = $rule;
+						$present[] = $key;
+					}
+
+					if ($current !== []) {
+						$rights[$kind][$slug][$action] = $current;
+					}
+				}
+			}
+		}//end foreach
+
+		return $rights;
+	}//end addTo()
 }//end class
