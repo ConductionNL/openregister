@@ -4,7 +4,7 @@ exports[`endpoint store save golden createEndpoint notOk withId 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/endpoints",
+      "/index.php/apps/openregister/api/v1/endpoints",
       {
         "body": "{"id":4,"name":"E","path":"/x"}",
         "headers": {
@@ -34,7 +34,7 @@ exports[`endpoint store save golden createEndpoint notOk withoutId 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/endpoints",
+      "/index.php/apps/openregister/api/v1/endpoints",
       {
         "body": "{"name":"E"}",
         "headers": {
@@ -64,7 +64,7 @@ exports[`endpoint store save golden createEndpoint ok withId 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/endpoints",
+      "/index.php/apps/openregister/api/v1/endpoints",
       {
         "body": "{"id":4,"name":"E","path":"/x"}",
         "headers": {
@@ -75,7 +75,7 @@ exports[`endpoint store save golden createEndpoint ok withId 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/endpoints",
+      "/index.php/apps/openregister/api/v1/endpoints",
       {
         "method": "GET",
       },
@@ -103,7 +103,7 @@ exports[`endpoint store save golden createEndpoint ok withoutId 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/endpoints",
+      "/index.php/apps/openregister/api/v1/endpoints",
       {
         "body": "{"name":"E"}",
         "headers": {
@@ -114,7 +114,7 @@ exports[`endpoint store save golden createEndpoint ok withoutId 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/endpoints",
+      "/index.php/apps/openregister/api/v1/endpoints",
       {
         "method": "GET",
       },
@@ -142,7 +142,7 @@ exports[`endpoint store save golden createEndpoint rejected withId 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/endpoints",
+      "/index.php/apps/openregister/api/v1/endpoints",
       {
         "body": "{"id":4,"name":"E","path":"/x"}",
         "headers": {
@@ -172,7 +172,7 @@ exports[`endpoint store save golden createEndpoint rejected withoutId 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/endpoints",
+      "/index.php/apps/openregister/api/v1/endpoints",
       {
         "body": "{"name":"E"}",
         "headers": {
@@ -202,7 +202,7 @@ exports[`endpoint store save golden updateEndpoint notOk withId 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/endpoints/4",
+      "/index.php/apps/openregister/api/v1/endpoints/4",
       {
         "body": "{"id":4,"name":"E","path":"/x"}",
         "headers": {
@@ -245,7 +245,7 @@ exports[`endpoint store save golden updateEndpoint ok withId 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/endpoints/4",
+      "/index.php/apps/openregister/api/v1/endpoints/4",
       {
         "body": "{"id":4,"name":"E","path":"/x"}",
         "headers": {
@@ -256,7 +256,7 @@ exports[`endpoint store save golden updateEndpoint ok withId 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/endpoints",
+      "/index.php/apps/openregister/api/v1/endpoints",
       {
         "method": "GET",
       },
@@ -297,7 +297,7 @@ exports[`endpoint store save golden updateEndpoint rejected withId 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/endpoints/4",
+      "/index.php/apps/openregister/api/v1/endpoints/4",
       {
         "body": "{"id":4,"name":"E","path":"/x"}",
         "headers": {

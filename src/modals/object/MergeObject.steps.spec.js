@@ -92,7 +92,7 @@ describe('MergeObject start and search', () => {
 
 		await ctx.searchObjects()
 
-		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/2/5?_search=ad')
+		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/objects/2/5?_search=ad')
 		expect(ctx.availableObjects.map((obj) => obj['@self'].id)).toEqual(['a', 'b'])
 		expect(ctx.loading).toBe(false)
 	})

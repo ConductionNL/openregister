@@ -839,7 +839,7 @@ export default {
 			this.refreshingDatabase = true
 			try {
 				await axios.post(
-					generateUrl('/apps/openregister/api/settings/database/refresh'),
+					generateUrl('/apps/openregister/api/v1/settings/database/refresh'),
 				)
 				await this.loadDatabaseInfo()
 				showSuccess(this.t('openregister', 'Database information refreshed'))
@@ -886,7 +886,7 @@ export default {
 		async loadDatabaseInfo() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/settings/database'),
+					generateUrl('/apps/openregister/api/v1/settings/database'),
 				)
 				if (response.data && response.data.success) {
 					await this.applyDatabaseInfo(response.data.database)
@@ -928,7 +928,7 @@ export default {
 			}
 			try {
 				const llmResponse = await axios.get(
-					generateUrl('/apps/openregister/api/settings/llm'),
+					generateUrl('/apps/openregister/api/v1/settings/llm'),
 				)
 				return llmResponse.data.vectorConfig?.backend
 			} catch {

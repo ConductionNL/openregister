@@ -22,7 +22,7 @@ jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/KeyPlus.vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
 
-const LIST = '/gen/apps/openregister/api/export-keys'
+const LIST = '/gen/apps/openregister/api/v1/export-keys'
 
 /**
  * A section instance over plain state.

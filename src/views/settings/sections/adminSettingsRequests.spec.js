@@ -159,7 +159,7 @@ describe('LlmConfiguration', () => {
 		const vm = instance(LlmConfiguration, { llmSettings: { enabled: false } })
 
 		await expect(vm.vectorBackend()).resolves.toBe('database')
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/llm')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/llm')
 	})
 
 	it('sends the chat and extraction stats at mount, and the vector stats and database info after the settings', async () => {

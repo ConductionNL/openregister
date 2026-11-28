@@ -91,7 +91,7 @@ describe('ObjectDetails lock', () => {
 
 		await ObjectDetails.methods.unlockRecord.call({ relationContext: { register: 4, schema: 7, id: 'u1' } })
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/4/7/u1/unlock')
+		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/objects/4/7/u1/unlock')
 		expect(objectStore.setObjectItem).toHaveBeenCalledWith({ title: 'x', locked: null, '@self': { id: 'u1', register: 4, schema: 7, locked: null } })
 	})
 

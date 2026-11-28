@@ -85,8 +85,8 @@ jest.mock('../../../modals/account/TokenGrantModal.vue', () => {
 	}
 })
 
-const TOKENS = '/index.php/apps/openregister/api/user/me/tokens'
-const GRANTS = '/index.php/apps/openregister/api/tokens/grants'
+const TOKENS = '/index.php/apps/openregister/api/v1/user/me/tokens'
+const GRANTS = '/index.php/apps/openregister/api/v1/tokens/grants'
 
 /**
  * How often the personal token list was loaded.

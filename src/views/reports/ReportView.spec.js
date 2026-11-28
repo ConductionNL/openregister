@@ -216,7 +216,7 @@ describe('ReportView exports', () => {
 		await wrapper.vm.downloadAs('xlsx')
 
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/reports/a%20b/render',
+			'/apps/openregister/api/v1/reports/a%20b/render',
 			null,
 			{ params: { format: 'xlsx' }, responseType: 'blob' },
 		)
@@ -272,7 +272,7 @@ describe('ReportView exports', () => {
 		const { wrapper } = mountView()
 		wrapper.vm.openHtmlPreview()
 
-		expect(open).toHaveBeenCalledWith('/apps/openregister/api/reports/dash-1/preview', '_blank')
+		expect(open).toHaveBeenCalledWith('/apps/openregister/api/v1/reports/dash-1/preview', '_blank')
 		open.mockRestore()
 	})
 })

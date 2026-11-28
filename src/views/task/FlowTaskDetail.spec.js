@@ -74,7 +74,7 @@ describe('FlowTaskDetail read', () => {
 	it('reads the task and renders its facts', async () => {
 		const wrapper = await pageWith(TASK)
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks/task-1')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1')
 		expect(wrapper.find('[data-testid="task-title"]').text()).toBe('Review the request')
 		expect(wrapper.text()).toContain('Check the attachments')
 		const cells = wrapper.findAll('td').map((td) => td.text())
@@ -174,7 +174,7 @@ describe('FlowTaskDetail verbs', () => {
 		await wrapper.find('[data-testid="task-claim"]').trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks/task-2/claim', {})
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-2/claim', {})
 		expect(axios.get).toHaveBeenCalledTimes(2)
 	})
 
@@ -188,7 +188,7 @@ describe('FlowTaskDetail verbs', () => {
 		await buttons[0].trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/flow-tasks/task-1/complete', { outcome: 'approve' })
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks/task-1/complete', { outcome: 'approve' })
 	})
 
 	it('falls back to the default outcome', async () => {

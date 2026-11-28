@@ -20,7 +20,7 @@ describe('fetchSchemaIndexes', () => {
 		axios.get.mockResolvedValue({ data: { results, textSearchIndex: true } })
 
 		expect(await fetchSchemaIndexes(12)).toEqual({ results, textSearchIndex: true })
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/schemas/12/indexes')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/schemas/12/indexes')
 	})
 
 	it('reads a missing list as none and a missing flag as no text-search index', async () => {

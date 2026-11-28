@@ -101,10 +101,10 @@ import { getTheme } from '../../services/getTheme.js'
 import { tableOf } from './queryConsoleTable.js'
 
 /** The route a run posts to. */
-export const RUN_ROUTE = '/apps/openregister/api/operations/query'
+export const RUN_ROUTE = '/apps/openregister/api/v1/operations/query'
 
 /** The route a download posts to. */
-export const EXPORT_ROUTE = '/apps/openregister/api/operations/query/export'
+export const EXPORT_ROUTE = '/apps/openregister/api/v1/operations/query/export'
 
 /**
  * The query console: a query, its variables, a run, the first list as a table and two downloads.

@@ -319,7 +319,7 @@ export default {
 		 */
 		async loadTypes() {
 			try {
-				const response = await fetch(generateUrl('/apps/openregister/api/sources/types'), {
+				const response = await fetch(generateUrl('/apps/openregister/api/v1/sources/types'), {
 					headers: { requesttoken: window.OC?.requestToken || '' },
 				})
 				if (!response?.ok) return
@@ -476,7 +476,7 @@ export default {
 		async postSourceAction(action) {
 			const response = await fetch(
 				generateUrl(
-					`/apps/openregister/api/sources/${this.sourceItem.id}/${action}`,
+					`/apps/openregister/api/v1/sources/${this.sourceItem.id}/${action}`,
 				),
 				{
 					method: 'POST',

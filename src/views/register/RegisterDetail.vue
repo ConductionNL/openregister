@@ -591,7 +591,7 @@ export default {
 					}
 					try {
 						const response = await fetch(
-							`/index.php/apps/openregister/api/schemas/${schema}`,
+							`/index.php/apps/openregister/api/v1/schemas/${schema}`,
 						)
 						if (response.ok) {
 							return this.normalizeSchema(await response.json())

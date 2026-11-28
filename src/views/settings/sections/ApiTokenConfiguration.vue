@@ -292,7 +292,7 @@ import { saveMessageMethods } from './saveMessage.js'
  * @return {string} The URL
  */
 function tokenSettingsUrl() {
-	return generateUrl('/apps/openregister/api/settings/api-tokens')
+	return generateUrl('/apps/openregister/api/v1/settings/api-tokens')
 }
 
 /**
@@ -314,7 +314,7 @@ function postTokenSettings(body) {
  */
 async function postTokenTest(provider, body) {
 	const response = await axios.post(
-		generateUrl(`/apps/openregister/api/settings/api-tokens/test/${provider}`),
+		generateUrl(`/apps/openregister/api/v1/settings/api-tokens/test/${provider}`),
 		body,
 	)
 	return response.data
