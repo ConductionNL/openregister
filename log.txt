@@ -5943,3 +5943,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-28T23:16:45Z integrator-20261128T221909-7e40f85a MERGED-TREE 14e3ba1991: 1 PRs, main now 447d8c4749 = tested tree
 2026-11-28T23:20:42Z session-20261128T203806-62035bd7 done-thematiq (cloud) run end: NOT DONE; merged nextcloud-vue#2447, thematiq #2281 #2282 #2283 #2284 #2286 #2287 #2288 #2289 #2291 #2292; e2e 610/623 (13 skipped, 0 failed) + Newman 181/181; pixel 18/37 flag-free; speed green (Theming +0 vs Sharing, Files under its floor); open: same-shell-every-page 6.3 board half + archive
+2026-11-28T23:32:51Z or-fix-2: fixed #11402 (Architecture: Kernel seeder contract + mapper interface) new head 6a20ae11; #11032 left (product decision: memo must not land); precheck: nothing left for lane 2
