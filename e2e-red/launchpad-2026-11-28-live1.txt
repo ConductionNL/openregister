@@ -38,3 +38,5 @@ or-absent:217                                                   OTHER APP: integ
 # shard 3/8 on 241e479b: 346 passed, 1 failed (26.7 min)
 dashboard-connections-widget:68   PR #2518 merged SPEC: probe read OCS app info 'active' (field absent) so an installed-but-disabled integriq counted as on; now uses the enabled-apps list. Skips with integriq off, 2/2 with it on. Same probe in assigned-cases-widget.spec.ts:70 (dossiq/procest), not red here (free).
 # Full suite on 241e479b (8/8 shards, one stack): 2566 passed; reds only SANDBOX perf (php -S), or-absent with integriq on (other app), and #2518 (fixed).
+# live-launchpad-1 third run 28 Nov 20:15Z-, NC 34.0.6 (/opt), MariaDB, Redis, APCu, php -S :8080, OR main 90e8e364, development f048ef36
+assigned-cases-widget.spec.ts:70     PR #2519 merged SPEC: same app-info 'active' probe as #2518; a disabled dossiq counted as on (2 red, reproduced with a disabled dossiq stub); enabled-apps list now, 2 passed 4 skipped --repeat-each 2
