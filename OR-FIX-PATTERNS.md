@@ -1036,3 +1036,7 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 - Symptom: logs/deps.log ends 'composer bin all install ... error code 100', 'Could not authenticate against github.com'; vendor-bin/deptrac/vendor missing (phpunit/infection fine). Also: 'integrate.sh wait deps' is not a command (wait takes SECS JOB) and loops forever.
 - Cause: vendor-bin/deptrac's lock pulls phpstan/phpstan 2.3.6, dist-only, same trap as the main lock.
 - Fix: composer config -g use-github-api false; git clone --depth 1 --branch 2.3.6 phpstan/phpstan, git archive to a zip, point that lock entry's dist at the zip (drop source), composer install --prefer-source --no-scripts in vendor-bin/deptrac, restore composer.lock.
+## Clean merge, but main reached the PR's info.xml version (or-fix-8)
+- Symptom: none from git or tests: merge-tree is clean because main and the PR set the identical <version> line (e.g. both 2.2.0-dev.65), and main added its own migration at that version.
+- Cause: installs already upgraded to main's version never run the PR's new migration step after it lands.
+- Fix: for a PR that adds a lib/Migration step, compare its info.xml <version> with origin/main's on every pass; when equal or lower, merge main and bump one step above main. This overrides NO CHURN (the approved tree is wrong after landing).
