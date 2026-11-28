@@ -62,7 +62,12 @@ class TaggingHandlerTest extends TestCase {
 		$this->tagMapper  = $this->createMock(ISystemTagObjectMapper::class);
 		$this->logger     = $this->createMock(LoggerInterface::class);
 		// No session user: a background run that Nextcloud's assign rule does not apply to.
-		$this->handler = new TaggingHandler($this->tagManager, $this->tagMapper, $this->logger, new TagCaller($this->createMock(IUserSession::class), $this->tagManager, $this->createMock(FileAccountInterface::class)));
+		$this->handler = new TaggingHandler(
+			systemTagManager: $this->tagManager,
+			systemTagMapper: $this->tagMapper,
+			logger: $this->logger,
+			caller: new TagCaller(userSession: $this->createMock(originalClassName: IUserSession::class), systemTagManager: $this->tagManager, fileAccount: $this->createMock(originalClassName: FileAccountInterface::class))
+		);
 	}//end setUp()
 
 	private function tag(string $id, string $name, ?string $color = null): ISystemTag&MockObject {

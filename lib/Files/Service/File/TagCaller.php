@@ -67,6 +67,8 @@ class TagCaller {
 	 * The caller's Nextcloud user, or null for a caller without one.
 	 *
 	 * @return IUser|null The user.
+	 *
+	 * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
 	 */
 	public function user(): ?IUser {
 		return $this->userSession->getUser();
@@ -103,6 +105,8 @@ class TagCaller {
 	 * @param string $tagName Tag name.
 	 *
 	 * @return bool True when allow-listed.
+	 *
+	 * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
 	 */
 	public static function isAllowListed(string $tagName): bool {
 		foreach (self::ANONYMOUS_CREATABLE_PREFIXES as $prefix) {

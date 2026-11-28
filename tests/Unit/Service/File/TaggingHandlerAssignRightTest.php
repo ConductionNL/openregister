@@ -68,7 +68,7 @@ class TaggingHandlerAssignRightTest extends TestCase {
 			$this->tagManager,
 			$this->tagMapper,
 			$this->createMock(LoggerInterface::class),
-			new TagCaller($this->userSession, $this->tagManager, $this->createMock(FileAccountInterface::class))
+			new TagCaller(userSession: $this->userSession, systemTagManager: $this->tagManager, fileAccount: $this->createMock(originalClassName: FileAccountInterface::class))
 		);
 	}//end setUp()
 
@@ -138,7 +138,12 @@ class TaggingHandlerAssignRightTest extends TestCase {
 		$tagManager->method('createTag')->willThrowException(new \OCP\SystemTag\TagCreationForbiddenException());
 		$this->tagMapper->expects($this->never())->method('assignTags');
 
-		$handler = new TaggingHandler($tagManager, $this->tagMapper, $this->createMock(LoggerInterface::class), new TagCaller($this->userSession, $tagManager, $this->createMock(FileAccountInterface::class)));
+		$handler = new TaggingHandler(
+			systemTagManager: $tagManager,
+			systemTagMapper: $this->tagMapper,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			caller: new TagCaller(userSession: $this->userSession, systemTagManager: $tagManager, fileAccount: $this->createMock(originalClassName: FileAccountInterface::class))
+		);
 
 		$this->expectException(NotAuthorizedException::class);
 		$handler->addObjectTag('zaak-1', 'brand-new');
