@@ -5868,3 +5868,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T20:36:34Z or-fix-4: idle; share (N%10==4, non-draft, base main) = only 10464 (never land); precheck next 4 10: NONE (gitleaks 8.30.0 installed to ~/bin without sudo, prepare ok). Nothing pushed, no verdicts written
 2026-11-28T20:37:15Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
 2026-11-28T20:37:46Z session-20261128T203701-26a5f13d or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); lease taken by mistake and released, no PR touched
+2026-11-28T20:37:54Z or-fix-12: lane K=12 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
