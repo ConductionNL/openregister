@@ -1937,3 +1937,4 @@
 2026-11-28T21:32:46Z b-opencatalogi helped dossiq: an-aanvullingsverzoek-is-a-portal-task #7092 merged + ARCHIVED (aanvullingsverzoek.portalTask was readOnly, OR refused dossiq's own write, so answering never closed the resident's portal task; live before/after).
 2026-11-28T21:33:34Z perf-K2 merged openregister#11398: Schemas main-thread 785/844/939 -> 701/815/729 ms, Registers 881/945/1060 -> 885/855/926 per load; page totals within noise; JS bytes unchanged
 2026-11-28T21:35:02Z live-thematiq-1 started (session session-20261128T212514-917c5efa): thematiq live queue empty except same-shell-every-page 5.2/6.3 (held by done-thematiq); running the full live e2e + Newman on development 5c905b62 (12 admin board fixes #2272-#2282 since the last full run on 47372057), NC 34.0.6 sqlite php -S + imagick, OR main dac1205c.
+2026-11-28T21:35:30Z b-launchpad: pipelinq#4220 merged by the coordinator (billing category widget reads billingTimeEntry).
