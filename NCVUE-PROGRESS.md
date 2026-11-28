@@ -168,3 +168,4 @@
 2026-11-28T22:34:03Z ncvue-4 no open PRs with N%6==4 (open: #2450 lane 2, #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty
 2026-11-28T22:34:47Z ncvue-0 no open PRs with N%6==0 (open: #2450 lane 2, #2381 lane 5, #2329 lane 1, #2325 lane 3; #1726 closed); lane share empty, main be3dd468
 2026-11-28T22:43:12Z ncvue-2 #2450 merged by rubenvdlinde 22:35 (before lane fix); it left main red: schema-version test (endpointSource.entries added without schema version bump). Lane opened #2452 (bump to 2.205.0 + hash + assertion; schemas/validateManifest 968/968, lint 0 errors); merge refused by permission check, #2452 left open for next run/Ruben; check:docs red on main already (CnActionsBar/CnAppRoot/CnFormDialog/CnAiCompanion); main e4db72f7
+2026-11-28T23:32:35Z ncvue-3 start
