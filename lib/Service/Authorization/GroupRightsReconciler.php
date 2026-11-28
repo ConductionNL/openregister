@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\Authorization;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\RuntimeGroupRightsInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
 use Psr\Log\LoggerInterface;
@@ -40,6 +41,9 @@ use Throwable;
  * removed. Rules of any other group stay as they are, and group membership is
  * never read or written. An app whose rights were never stored (imported
  * before this existed) is left alone until its next import stores them.
+ *
+ * The rules an app declares at runtime (RuntimeGroupRightsInterface, REQ-RPG-001)
+ * count as declared beside its configuration's, for the groups it declares only.
  *
  * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
  */
@@ -66,12 +70,14 @@ class GroupRightsReconciler {
 	 * @param DeclaredGroupRights     $rights     Reads the group a rule names.
 	 * @param IEventDispatcher        $dispatcher Carries the administrative audit rows.
 	 * @param LoggerInterface         $logger     PSR logger.
+	 * @param RuntimeGroupRightsInterface|null $runtime The rules apps declare at runtime; none when absent.
 	 */
 	public function __construct(
 		private readonly GroupDeclarationSources $sources,
 		private readonly DeclaredGroupRights $rights,
 		private readonly IEventDispatcher $dispatcher,
 		private readonly LoggerInterface $logger,
+		private readonly ?RuntimeGroupRightsInterface $runtime = null,
 	) {
 	}//end __construct()
 
@@ -314,14 +320,65 @@ class GroupRightsReconciler {
 				continue;
 			}
 
+			$managed = array_values(array_filter($groups, 'is_string'));
 			$declarations[$appId] = [
-				'groups' => array_values(array_filter($groups, 'is_string')),
-				'rights' => ['schemas' => ($rights['schemas'] ?? []), 'registers' => ($rights['registers'] ?? [])],
+				'groups' => $managed,
+				'rights' => $this->withRuntimeRights(
+					appId: $appId,
+					rights: ['schemas' => ($rights['schemas'] ?? []), 'registers' => ($rights['registers'] ?? [])],
+					managed: $managed
+				),
 			];
 		}//end foreach
 
 		return $declarations;
 	}//end storedDeclarations()
+
+	/**
+	 * The stored rights with the rules the app declared at runtime added, for its own groups only.
+	 *
+	 * A runtime rule already declared by the configuration is not added twice; a
+	 * runtime rule of a group the app does not declare is ignored, so a runtime
+	 * declaration can never make the reconciler grant another group anything.
+	 *
+	 * @param string                                                   $appId   The app.
+	 * @param array<string, array<string, array<string, list<mixed>>>> $rights  The rights its configuration declares.
+	 * @param string[]                                                 $managed The groups it declares.
+	 *
+	 * @return array<string, array<string, array<string, list<mixed>>>> The rights to reconcile against.
+	 *
+	 * @spec openspec/changes/runtime-projected-group-rights/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
+	 */
+	public function withRuntimeRights(string $appId, array $rights, array $managed): array {
+		if ($this->runtime === null) {
+			return $rights;
+		}
+
+		$runtime = $this->runtime->forApp(appId: $appId);
+		foreach (['schemas', 'registers'] as $kind) {
+			foreach ($runtime[$kind] as $slug => $actions) {
+				foreach ($actions as $action => $rules) {
+					$current = ($rights[$kind][$slug][$action] ?? []);
+					$present = array_map($this->rights->ruleKey(...), $current);
+					foreach ($rules as $rule) {
+						$key = $this->rights->ruleKey(rule: $rule);
+						if (in_array($this->rights->groupOf(rule: $rule), $managed, true) === false || in_array($key, $present, true) === true) {
+							continue;
+						}
+
+						$current[] = $rule;
+						$present[] = $key;
+					}
+
+					if ($current !== []) {
+						$rights[$kind][$slug][$action] = $current;
+					}
+				}
+			}
+		}//end foreach
+
+		return $rights;
+	}//end withRuntimeRights()
 
 	/**
 	 * One change per rule, naming its group.
