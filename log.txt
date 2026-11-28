@@ -5953,3 +5953,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T23:36:53Z or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
 2026-11-28T23:37:25Z or-fix-11: lane K=11 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
 2026-11-28T23:39:19Z precheck-20261128T233856-87945d21 CONFLICT-DEV #11148 199b32a5
+2026-11-28T23:39:37Z integrator-20261128T221909-7e40f85a RED tree f785bf457a prs 2 front=skip: Tests: 68531, Assertions: 244556, Errors: 5, Failures: 1, Deprecations: 4, PHPUnit Depreca; first failures: OCA\OpenRegister\Tests\Unit\Architecture\ComponentDependencyRulesTest::testNoComponentEdgeBeyondTheBaseline
