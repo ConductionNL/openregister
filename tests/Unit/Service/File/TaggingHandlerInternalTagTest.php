@@ -65,7 +65,11 @@ class TaggingHandlerInternalTagTest extends TestCase {
 			$manager,
 			$mapper,
 			$this->createMock(LoggerInterface::class),
-			new TagCaller(userSession: $this->createMock(originalClassName: IUserSession::class), systemTagManager: $manager, fileAccount: $this->createMock(originalClassName: FileAccountInterface::class))
+			new TagCaller(
+				userSession: $this->createMock(originalClassName: IUserSession::class),
+				systemTagManager: $manager,
+				fileAccount: $this->createMock(originalClassName: FileAccountInterface::class)
+			)
 		);
 		$handler->attachTagsToFile(fileId: '12', tags: [$handler->generateObjectTag('3f2c-uuid'), 'invoice']);
 
@@ -132,7 +136,11 @@ class TaggingHandlerInternalTagTest extends TestCase {
 			systemTagManager: $manager,
 			systemTagMapper: $mapper,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			caller: new TagCaller(userSession: $this->createMock(originalClassName: IUserSession::class), systemTagManager: $manager, fileAccount: $this->createMock(originalClassName: FileAccountInterface::class))
+			caller: new TagCaller(
+				userSession: $this->createMock(originalClassName: IUserSession::class),
+				systemTagManager: $manager,
+				fileAccount: $this->createMock(originalClassName: FileAccountInterface::class)
+			)
 		);
 		$handler->attachTagsToFile(fileId: '12', tags: [$name]);
 

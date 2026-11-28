@@ -68,7 +68,11 @@ class TaggingHandlerAssignRightTest extends TestCase {
 			$this->tagManager,
 			$this->tagMapper,
 			$this->createMock(LoggerInterface::class),
-			new TagCaller(userSession: $this->userSession, systemTagManager: $this->tagManager, fileAccount: $this->createMock(originalClassName: FileAccountInterface::class))
+			new TagCaller(
+				userSession: $this->userSession,
+				systemTagManager: $this->tagManager,
+				fileAccount: $this->createMock(originalClassName: FileAccountInterface::class)
+			)
 		);
 	}//end setUp()
 
@@ -142,7 +146,11 @@ class TaggingHandlerAssignRightTest extends TestCase {
 			systemTagManager: $tagManager,
 			systemTagMapper: $this->tagMapper,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			caller: new TagCaller(userSession: $this->userSession, systemTagManager: $tagManager, fileAccount: $this->createMock(originalClassName: FileAccountInterface::class))
+			caller: new TagCaller(
+				userSession: $this->userSession,
+				systemTagManager: $tagManager,
+				fileAccount: $this->createMock(originalClassName: FileAccountInterface::class)
+			)
 		);
 
 		$this->expectException(NotAuthorizedException::class);
