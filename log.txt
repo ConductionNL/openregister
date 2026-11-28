@@ -5847,3 +5847,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T20:07:24Z or-fix-12: lane K=12 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
 2026-11-28T20:07:42Z session-20261128T193723-1d58977f or-fix-2: nothing to fix; share (non-draft, base main, N%10==2) = #11032 only, obsolete under 25 Nov decision (b), BLOCK stands at bc66f345; main 4d96808d; precheck next 2 10: NONE left for lane 2
 2026-11-28T20:11:02Z integrator-20261128T181826-66227be0 GREEN tree 44f9fd9840 on dev 31cf3a2a82 prs 2 front=ok: Tests: 68511, Assertions: 244449, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
+2026-11-28T20:11:21Z integrator-20261128T181826-66227be0 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
