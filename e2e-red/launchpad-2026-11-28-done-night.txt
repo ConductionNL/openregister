@@ -1,0 +1,9 @@
+# launchpad e2e, done-launchpad (cloud) 28 Nov 18:08Z-21:50Z, sandbox reference stack: nginx :8095 + php-fpm 8.3 (static 12, opcache revalidate 0), MariaDB 10.11, APCu, Redis distributed+locking; NC 34.0.6 (/opt tarball), OR main; demo seed + tests/e2e/seed.sh; default_language en (demo:load sets nl: reset it before e2e)
+# Newman (dev 91b58557): 185 requests, 254/254 assertions, 0 failed
+# shard 1/8 on dev 405bfdb: 323 passed, 1 failed, 2 skipped (29.3 min)
+calendar-widget-rendering:400   APP RED (#2486 regression: CnCalendarWidget slow notice kept loading=true, card placeholder covered it) -> fixed by launchpad#2520 (nc-vue ^2.245.5); calendar spec 24/24 after
+# shard 3/8 on dev 91b58557: 346 passed, 1 skipped, 0 failed (26.0 min). GREEN.
+# shard 5/8 on dev 91b58557: 313 passed, 4 failed (31.1 min)
+integrations-page x4            SANDBOX: integriq not installed (known; green with integriq per live-launchpad-2 17:29Z)
+# Targeted live runs for this run's PRs (all green): announcements* 12/12 (incl. new End now/Delete-from-form test), dashboard-sharing*/show-on-a-screen 13/13, setup-wizard 36/36, picker specs 30/30, personal-settings-dialog 1/1 + Count my visits 3/3, public-start-page*/kiosk* 34/34, first-paint-shell*/phone*/more-menu green, version specs 30/30.
+# Found and fixed: End now never worked live (server refused the client's now as 'already passed') -> launchpad#2520.
