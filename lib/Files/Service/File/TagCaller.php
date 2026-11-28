@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
@@ -52,14 +51,14 @@ class TagCaller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IUserSession         $userSession      The caller whose tag rights Nextcloud decides.
-	 * @param ISystemTagManager    $systemTagManager Creates the tag.
-	 * @param FileAccountInterface $fileAccount      Openregister's file account.
+	 * @param IUserSession                  $userSession      The caller whose tag rights Nextcloud decides.
+	 * @param ISystemTagManager             $systemTagManager Creates the tag.
+	 * @param FileOwnershipHandlerInterface $fileAccount      Openregister's file account.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly ISystemTagManager $systemTagManager,
-		private readonly FileAccountInterface $fileAccount,
+		private readonly FileOwnershipHandlerInterface $fileAccount,
 	) {
 	}//end __construct()
 

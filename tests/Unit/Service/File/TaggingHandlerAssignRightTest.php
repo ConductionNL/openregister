@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Files\Service\File\TagCaller;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
-use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
@@ -71,7 +71,7 @@ class TaggingHandlerAssignRightTest extends TestCase {
 			new TagCaller(
 				userSession: $this->userSession,
 				systemTagManager: $this->tagManager,
-				fileAccount: $this->createMock(originalClassName: FileAccountInterface::class)
+				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
 			)
 		);
 	}//end setUp()
@@ -149,7 +149,7 @@ class TaggingHandlerAssignRightTest extends TestCase {
 			caller: new TagCaller(
 				userSession: $this->userSession,
 				systemTagManager: $tagManager,
-				fileAccount: $this->createMock(originalClassName: FileAccountInterface::class)
+				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
 			)
 		);
 

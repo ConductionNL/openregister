@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Files\Service\File\TagCaller;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
-use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
@@ -119,7 +119,7 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 		$mapper = $this->createMock(originalClassName: ISystemTagObjectMapper::class);
 		$mapper->method('getTagIdsForObjects')->willReturn([]);
 
-		$account = $this->createMock(originalClassName: FileAccountInterface::class);
+		$account = $this->createMock(originalClassName: FileOwnershipHandlerInterface::class);
 		$account->method('getUser')->willReturn($this->user(uid: 'openregister'));
 
 		return new TaggingHandler(

@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Files\Service\File\TagCaller;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
-use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
@@ -68,7 +68,7 @@ class TaggingHandlerInternalTagTest extends TestCase {
 			new TagCaller(
 				userSession: $this->createMock(originalClassName: IUserSession::class),
 				systemTagManager: $manager,
-				fileAccount: $this->createMock(originalClassName: FileAccountInterface::class)
+				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
 			)
 		);
 		$handler->attachTagsToFile(fileId: '12', tags: [$handler->generateObjectTag('3f2c-uuid'), 'invoice']);
@@ -139,7 +139,7 @@ class TaggingHandlerInternalTagTest extends TestCase {
 			caller: new TagCaller(
 				userSession: $this->createMock(originalClassName: IUserSession::class),
 				systemTagManager: $manager,
-				fileAccount: $this->createMock(originalClassName: FileAccountInterface::class)
+				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
 			)
 		);
 		$handler->attachTagsToFile(fileId: '12', tags: [$name]);
