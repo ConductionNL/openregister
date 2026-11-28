@@ -5875,3 +5875,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T20:57:02Z precheck-20261128T205606-9585030a CONFLICT-DEV #11148 199b32a5
 2026-11-28T20:58:29Z precheck-20261128T205818-d40b4abc CONFLICT-DEV #11317 ade57c3e
 2026-11-28T20:59:10Z precheck-20261128T205818-d40b4abc CONFLICT-DEV #11317 ade57c3e
+2026-11-28T21:06:25Z or-fix-11: lane K=11 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
