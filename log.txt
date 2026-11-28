@@ -5838,3 +5838,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-28T19:47:12Z integrator-20261128T181826-66227be0 MERGED-TREE bf1399ec16: 1 PRs, main now 31cf3a2a82 = tested tree
 2026-11-28T19:50:14Z session-20261128T180827-bcd6e8f8 done-launchpad (cloud) merged launchpad#2515 (LpPubliek card titles line-height 1.2 as drawn; compdiff card flags 9->3 (rest seed content); e2e public-start-page*/kiosk* 34/34)
+2026-11-28T20:00:36Z session-20261128T180827-bcd6e8f8 done-launchpad (cloud) merged launchpad#2517 (LpVersies table line-height 1.2, rows 50.6->46 as drawn; e2e version specs 30/30). Remaining there: board draws sort+filter controls in the column heads (feature gap).
