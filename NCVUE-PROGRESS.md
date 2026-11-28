@@ -144,5 +144,9 @@
 2026-11-28T20:32:46Z ncvue-4 no open PRs with N%6==4 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty, main afdf125d
 2026-11-28T20:32:55Z ncvue-1 start
 2026-11-28T20:32:55Z ncvue-0 no open PRs with N%6==0 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3; #1726 closed); lane share empty, main afdf125d
+2026-11-28T20:33:37Z ncvue-3 start
 2026-11-28T20:33:36Z ncvue-1 #2329 still left open (no new commits; @vue/vue3-jest still 29.2.6, sync babel.transform blocks Babel 8); only PR in lane share; main afdf125d
 2026-11-28T20:34:16Z ncvue-2 no open PRs with N%6==2 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty
+2026-11-28T20:33:46Z ncvue-5 start
+2026-11-28T20:34:18Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged since 19:33 (head f85d86f1, already retargeted to main + commented), left open; no other N%6==5 PRs (open: 2381, 2329 lane 1, 2325 lane 3)
+2026-11-28T20:34:12Z ncvue-3 only lane PR #2325 (vue3-apexcharts 1.11.3) unchanged since last run (needs apexcharts>=5.10, a major UI-framework peer bump), left open; no other N%6==3 PRs; main afdf125d
