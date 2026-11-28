@@ -522,3 +522,6 @@ learniq#2850
 planninq#1379
 pipelinq#4220
 larpinq#1213
+dossiq#7093
+dossiq#7095
+nextcloud-vue#2449
