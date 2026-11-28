@@ -1,0 +1,1 @@
+# launchpad e2e, live-launchpad-2 run 28 Nov 22:00Z-, NC 34.0.6 (/opt), MariaDB, Redis distributed+locking, APCu, php -S :8080 (upload 200M), OR main dc43417a, launchpad development 91b5855, seeded, --workers 1
