@@ -5,3 +5,5 @@ calendar-widget-rendering:383 :400   SPEC + APP RED: loading text hidden under t
 # shard 2/8 on development af9c794: 320 passed, 10 skipped, 0 failed (21.3 min). GREEN.
 calendar-widget-rendering REQ-CAL-010: launchpad #2500 merged (spec + raise nc-vue 2.245.2 with #2443); calendar specs 40/40 --repeat-each 2, 20/20 after merging development.
 # shard 3/8 on development f2dd2e3: 347 passed, 0 failed (26.2 min). GREEN.
+# shard 4/8 on development f2dd2e3: 301 passed, 1 failed, 1 skipped, 3 did not run (21.7 min)
+embedded-analytics:542   SANDBOX (mine): embed SDK not built after a plain webpack rebuild; 11/11 after npm run build:embed-sdk. Shard 4/8 GREEN.
