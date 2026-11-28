@@ -45,3 +45,4 @@ assigned-cases-widget.spec.ts:70     PR #2519 merged SPEC: same app-info 'active
 # shard 2/8 on 8496e3fd: 283 passed, 2 failed, 19 skipped, 26 did not run (19 min). Both SANDBOX: cli-commands:805 refuses :8080 by design (signed-release test needs a disposable rig); ci/manifest-grants:136 401 = e2e-grantee existed with another password (tests/e2e/seed.sh not run on this rig), rerun after reseed below
 # shard 3/8 on 8496e3fd: 346 passed, 1 skipped, 0 failed (26.0 min). GREEN.
 # shard 4/8 on 8496e3fd: 305 passed, 1 skipped, 0 failed (21.7 min). GREEN.
+# shard 5/8 on 8496e3fd (integriq NOT installed): 312 passed, 4 failed, 1 skipped (26.2 min). integrations-page x4 SANDBOX: spec needs integriq (objects integriq/app_connection 404); x4 green with integriq earlier today
