@@ -339,23 +339,23 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/ConductionNL/sapp/zipball/5c406e91254d6936f44372db35f1cc15e5a06c56",
-          "comment": "dist reference: 5c406e91254d6936f44372db35f1cc15e5a06c56"
+          "url": "https://api.github.com/repos/ConductionNL/sapp/zipball/610eaf69967b1c53fac49d00355115dd7e052f6b",
+          "comment": "dist reference: 610eaf69967b1c53fac49d00355115dd7e052f6b"
         },
         {
           "type": "vcs",
           "url": "https://github.com/ConductionNL/sapp.git",
-          "comment": "source reference: 5c406e91254d6936f44372db35f1cc15e5a06c56"
+          "comment": "source reference: 610eaf69967b1c53fac49d00355115dd7e052f6b"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "5c406e91254d6936f44372db35f1cc15e5a06c56"
+          "value": "610eaf69967b1c53fac49d00355115dd7e052f6b"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "5c406e91254d6936f44372db35f1cc15e5a06c56"
+          "value": "610eaf69967b1c53fac49d00355115dd7e052f6b"
         },
         {
           "name": "cdx:composer:package:type",
