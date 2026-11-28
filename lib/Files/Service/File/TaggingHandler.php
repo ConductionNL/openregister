@@ -22,7 +22,9 @@ namespace OCA\OpenRegister\Files\Service\File;
 
 use Exception;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
+use OCP\IUser;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
@@ -73,6 +75,24 @@ class TaggingHandler implements TaggingHandlerInterface {
 	public const OBJECT_TAG_PREFIX = 'object:';
 
 	/**
+	 * Tag name prefixes OpenRegister may create when the request has no session
+	 * user: its own object link and the bookkeeping tags apps name in code.
+	 *
+	 * Nextcloud refuses to create a system tag without a session user, so an
+	 * anonymous, already-authorised file write (a token-authorised portal
+	 * upload) left its file untagged. Only these prefixes are then created, as
+	 * OpenRegister's file-owner account; a request-supplied label never is, so
+	 * an anonymous request cannot mint arbitrary system tags. An app adds its
+	 * prefix here (decision (b), portaliq anonymous upload tags, 28 November 2026).
+	 *
+	 * @var array<int, string>
+	 */
+	public const SYSTEM_CREATABLE_PREFIXES = [
+		self::OBJECT_TAG_PREFIX,
+		'portaliq-form-field:',
+	];
+
+	/**
 	 * Colours a tag that has none.
 	 *
 	 * @var TagColour
@@ -86,12 +106,14 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 * @param ISystemTagObjectMapper $systemTagMapper System tag object mapper.
 	 * @param LoggerInterface $logger Logger for logging operations.
 	 * @param IUserSession $userSession The caller whose tag rights Nextcloud decides.
+	 * @param FileAccountInterface|null $fileAccount OpenRegister's file-owner account, which creates allow-listed tags when there is no session user.
 	 */
 	public function __construct(
 		private readonly ISystemTagManager $systemTagManager,
 		private readonly ISystemTagObjectMapper $systemTagMapper,
 		private readonly LoggerInterface $logger,
 		private readonly IUserSession $userSession,
+		private readonly ?FileAccountInterface $fileAccount = null,
 	) {
 		$this->colours = new TagColour(systemTagManager: $systemTagManager, logger: $logger);
 	}//end __construct()
@@ -266,13 +288,65 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 */
 	private function createNamedTag(string $tagName): ISystemTag {
 		$userFacing = str_starts_with($tagName, self::OBJECT_TAG_PREFIX) === false;
-
-		return $this->systemTagManager->createTag(
+		$create = fn (): ISystemTag => $this->systemTagManager->createTag(
 			tagName: $tagName,
 			userVisible: $userFacing,
 			userAssignable: $userFacing
 		);
+
+		$account = $this->systemAccountFor(tagName: $tagName);
+		if ($account === null) {
+			return $create();
+		}
+
+		// Volatile: no session is written, and the request stays anonymous afterwards.
+		$this->userSession->setVolatileActiveUser($account);
+		try {
+			return $create();
+		} finally {
+			$this->userSession->setVolatileActiveUser(null);
+		}
 	}//end createNamedTag()
+
+	/**
+	 * The account that creates this tag instead of the caller: OpenRegister's
+	 * file owner, only when there is no session user and the name carries an
+	 * allow-listed prefix; null when the caller creates it as usual.
+	 *
+	 * @param string $tagName Tag name.
+	 *
+	 * @return IUser|null The account, or null.
+	 */
+	private function systemAccountFor(string $tagName): ?IUser {
+		if ($this->fileAccount === null || $this->userSession->getUser() !== null) {
+			return null;
+		}
+
+		if (self::isSystemCreatable(tagName: $tagName) === false) {
+			return null;
+		}
+
+		return $this->fileAccount->getUser();
+	}//end systemAccountFor()
+
+	/**
+	 * Whether OpenRegister may create a tag of this name without a session user.
+	 *
+	 * @param string $tagName Tag name.
+	 *
+	 * @return bool True when the name starts with an allow-listed prefix and has more after it.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public static function isSystemCreatable(string $tagName): bool {
+		foreach (self::SYSTEM_CREATABLE_PREFIXES as $prefix) {
+			if (str_starts_with($tagName, $prefix) === true && strlen($tagName) > strlen($prefix)) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isSystemCreatable()
 
 	/**
 	 * Hide an existing internal `object:<uuid>` tag from users, when it is still visible or assignable.

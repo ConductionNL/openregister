@@ -33,6 +33,17 @@ MUST provide an upsert wrapper over it. The pipeline MUST:
 - ALWAYS attach an automatic `object:<uuid-or-id>` tag merged with caller tags
   via `FileService::generateObjectTag()` + `attachTagsToFile()`.
 
+Nextcloud creates a system tag only for a session user. When an
+already-authorised file write runs without one (a token-authorised portal
+upload), `TaggingHandler` MUST create a missing tag as OpenRegister's file-owner
+account, made the volatile active user for that call only, when its name starts
+with a prefix in `TaggingHandler::SYSTEM_CREATABLE_PREFIXES` (`object:` and the
+app bookkeeping prefixes named in code, such as `portaliq-form-field:`) and has
+more after it. Any other missing tag MUST NOT be created, so an anonymous request
+can never mint an arbitrary system tag (decision (b), portaliq anonymous upload
+tags, 28 November 2026). With a session user, every tag is created as that user,
+as before.
+
 `saveFile()` MUST first look up an existing file of the same name for the object
 via `FileService::getFile()`; when found it MUST delegate to
 `FileService::updateFile()` (preserving the existing node), otherwise it MUST
@@ -45,6 +56,12 @@ delegate to `addFile()`. Both methods MUST wrap failures and rethrow as
 - **WHEN** `CreateFileHandler::addFile(object, "report.pdf", content)` is called
 - **THEN** the handler MUST block executable content, create the node, write content, leave ownership following the folder (re-owning to the system user only as a fallback), and attach an `object:<uuid>` tag
 - **AND** the created `File` MUST be returned
+
+#### Scenario: An anonymous upload creates only allow-listed tags
+- **GIVEN** a token-authorised file write with no session user
+- **WHEN** it attaches `object:3f2c`, `portaliq-form-field:bijlage` and `anything-a-visitor-typed`, none of which exists yet
+- **THEN** the first two MUST be created as OpenRegister's file-owner account and attached
+- **AND** `anything-a-visitor-typed` MUST NOT be created, and the request MUST have no active user afterwards
 
 #### Scenario: Base64 data-URI content is decoded
 - **GIVEN** content of the form `data:application/pdf;base64,<b64>`
