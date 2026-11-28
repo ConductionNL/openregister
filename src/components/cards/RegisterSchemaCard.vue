@@ -32,7 +32,26 @@ import {
 						<span class="cardTitleText">{{ item.title }}</span>
 					</h2>
 				</div>
-				<NcActions :primary="true" :menuName="t('openregister', 'Actions')">
+				<!-- The header menu mounts with the row menus, once the card is
+					pointed at or focused: until then a button drawn like the
+					menu's own primary trigger stands in. -->
+				<div
+					v-if="!rowActionsReady"
+					class="headerActionsStandIn">
+					<NcButton
+						variant="primary"
+						aria-haspopup="menu"
+						@click="openHeaderActions">
+						<template #icon>
+							<DotsHorizontal :size="20" />
+						</template>
+						{{ t('openregister', 'Actions') }}
+					</NcButton>
+				</div>
+				<NcActions
+					v-else
+					:primary="true"
+					:menuName="t('openregister', 'Actions')">
 					<template #icon>
 						<DotsHorizontal :size="20" />
 					</template>
@@ -1189,11 +1208,13 @@ export default {
 
 	methods: {
 		/**
-		 * Mount the schema rows' action menus. Until the card is pointed at
-		 * or focused each row shows a plain trigger, so the Registers list
-		 * renders without one action menu per schema row.
+		 * Mount the card's action menus: the header menu and the schema rows'
+		 * menus. Until the card is pointed at or focused, stand-in triggers
+		 * are drawn, so the Registers and Schemas lists render without an
+		 * action menu per card and per schema row.
 		 *
 		 * @spec openspec/changes/register-card-row-actions-on-demand/tasks.md#task-1.1
+		 * @spec openspec/changes/register-card-header-actions-on-demand/tasks.md#task-1.1
 		 */
 		prepareRowActions() {
 			this.rowActionsReady = true
@@ -1215,6 +1236,22 @@ export default {
 				(td) => td.dataset.schemaRow === String(schemaId),
 			)
 			const trigger = cell?.querySelector('button')
+			trigger?.click()
+			trigger?.focus()
+		},
+
+		/**
+		 * The header stand-in was activated without the card being pointed at
+		 * or focused first (assistive technology, a scripted click): mount the
+		 * menus and open and focus the header menu.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/register-card-header-actions-on-demand/tasks.md#task-1.2
+		 */
+		async openHeaderActions() {
+			this.rowActionsReady = true
+			await this.$nextTick()
+			const trigger = this.$el.querySelector('.cardHeaderTitleRow button')
 			trigger?.click()
 			trigger?.focus()
 		},
@@ -1562,6 +1599,13 @@ function allObjectsDeletionPrompt(counts) {
 // tertiary icon trigger (an inline-block box around a flex button) so
 // nothing moves when the menu mounts.
 .rowActionsTriggerBox {
+	display: inline-block;
+}
+
+// The header menu's stand-in: the menu's own root box (an inline-block
+// around its primary NcButton trigger), so nothing moves when it mounts.
+.headerActionsStandIn {
+	position: relative;
 	display: inline-block;
 }
 
