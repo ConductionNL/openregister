@@ -5841,3 +5841,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T20:00:36Z session-20261128T180827-bcd6e8f8 done-launchpad (cloud) merged launchpad#2517 (LpVersies table line-height 1.2, rows 50.6->46 as drawn; e2e version specs 30/30). Remaining there: board draws sort+filter controls in the column heads (feature gap).
 2026-11-28T20:02:38Z precheck-20261128T195537-c9250ebe NORESULT tree a013d8a579: deps failed
 2026-11-28T20:03:05Z session-20261128T200243-b51384c1 dossiq#7057 built (grant-cases 1.1b), merge refused by permission check, queued for coordinator; stopped building per 'merge before starting the next'
+2026-11-28T20:05:53Z session-20261128T200243-b51384c1 dossiq#7057 merged (grant-cases 1.1b); queue line can be cleared
