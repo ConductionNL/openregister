@@ -150,3 +150,9 @@
 2026-11-28T20:33:46Z ncvue-5 start
 2026-11-28T20:34:18Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged since 19:33 (head f85d86f1, already retargeted to main + commented), left open; no other N%6==5 PRs (open: 2381, 2329 lane 1, 2325 lane 3)
 2026-11-28T20:34:12Z ncvue-3 only lane PR #2325 (vue3-apexcharts 1.11.3) unchanged since last run (needs apexcharts>=5.10, a major UI-framework peer bump), left open; no other N%6==3 PRs; main afdf125d
+2026-11-28T21:31:21Z ncvue-5 start
+2026-11-28T21:31:42Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged (head f85d86f1, base main, already commented), left open; #1718 not open; no other N%6==5 PRs (open: 2381, 2329 lane 1, 2325 lane 3)
+2026-11-28T21:33:11Z ncvue-2 no open PRs with N%6==2 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty
+2026-11-28T21:33:07Z ncvue-0 no open PRs with N%6==0 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty, main e47d678f
+2026-11-28T21:34:21Z ncvue-1 #2329 still left open (head 8bd67c56 unchanged; @vue/vue3-jest still 29.2.6, sync babel.transform blocks Babel 8); only PR in lane share; main e47d678f
+2026-11-28T21:34:44Z ncvue-3 only lane PR #2325 (vue3-apexcharts 1.11.3) unchanged (head cf889657, needs apexcharts>=5.10, major UI-framework peer bump), left open; no other N%6==3 PRs (open: 2381 lane 5, 2329 lane 1, 2325 lane 3)

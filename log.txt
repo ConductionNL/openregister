@@ -5891,3 +5891,10 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T21:17:26Z session-20261128T211348-bbc26c87 or-fix-8 (b-portaliq spare): #11148 obsolete (main dcf2fb95 has the same 210-entry baseline prune + PhpstanBaselinePathsExistTest), commented; #5968 is bbrands02's (colleague), not touched
 2026-11-28T21:24:45Z session-20261128T212410-9c55372c cloud-or-reviewer-2: idle; only open non-draft main PR with N%8==2 besides skip-listed 10466 is 8450, already APPROVE at head 29819a35 (OBSOLETE note by or-fix-0); 43 open main PRs checked; no verdicts written
 2026-11-28T21:25:41Z session-20261128T203806-62035bd7 done-thematiq (cloud) merged thematiq#2281 (Files floorWithout thematiq, nc-vue ^2.247.0, same-shell 5.2 ticked: Theming +59..+100 vs Sharing, Files -920..-27 vs Files without thematiq, 3 runs green on NC 34.0.6 PG16 nginx/php-fpm/APCu/Redis) and #2282 (TqDonker preview row not a card, avatar, warning icons, aside gaps: paired 8->12/12, flags 8->6). Pixel full run 13/36 flag-free.
+2026-11-28T21:32:41Z integrator-20261128T181826-66227be0 GREEN tree bbe54cb594 on dev dac1205c61 prs 1 front=ok: Tests: 68513, Assertions: 244456, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
+2026-11-28T21:32:58Z integrator-20261128T181826-66227be0 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
+2026-11-28T21:33:11Z integrator-20261128T181826-66227be0 MERGED-TREE bbe54cb594: 1 PRs, main now dc43417a1a = tested tree
+2026-11-28T21:35:16Z or-fix-16: lane K=16 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-28T21:35:39Z or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-28T21:35:50Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
