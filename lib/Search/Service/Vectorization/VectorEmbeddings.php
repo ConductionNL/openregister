@@ -515,7 +515,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 		$vectorQuery = new VectorQuery(
 			embedding: $this->generateEmbedding(text: $request->query)['embedding'],
 			limit: $request->limit,
-			filters: $request->filters
+			filters: $request->filters()
 		);
 		$keyword     = new KeywordFusion(results: $request->keywordResults, weights: $request->weights);
 		return $this->handlers->search->hybridSearch(query: $vectorQuery, keyword: $keyword);

@@ -208,29 +208,52 @@ class VectorSearchFacadeTest extends TestCase {
 		$this->assertSame([['entity_id' => '10', 'entity_type' => 'file', 'chunk_text' => 'plan', 'similarity' => 0.016, 'metadata' => []]], $rows);
 	}
 
+	/**
+	 * A semantic file scope filters the store and keeps only those files, also when the store ignores it.
+	 *
+	 * @return void
+	 */
 	public function testASemanticFileScopeFiltersTheStoreAndKeepsOnlyThoseFiles(): void {
 		$this->vectors->expects($this->once())->method('semanticSearch')
 			->with(
 				$this->callback(
-					static fn (SemanticSearchRequest $r): bool => $r->filters === ['entity_type' => 'file', 'entity_id' => ['10']]
+					callback: static fn (SemanticSearchRequest $r): bool => $r->filters === ['entity_type' => 'file', 'entity_id' => ['10']]
 				)
 			)
-			// A store that ignores the filter still cannot leak a row outside the scope.
-			->willReturn([self::hit('object', 'beleid-1', 0.95), self::hit('file', 10, 0.8), self::hit('file', 30, 0.7)]);
+			->willReturn(
+				[
+					self::hit(type: 'object', id: 'beleid-1', similarity: 0.95),
+					self::hit(type: 'file', id: 10, similarity: 0.8),
+					self::hit(type: 'file', id: 30, similarity: 0.7),
+				]
+			);
 
 		$rows = $this->facade->searchSemantic('plan', 10, [], [10, 10]);
 
-		$this->assertSame([[10, 'file']], array_map(static fn (array $r): array => [$r['entity_id'], $r['entity_type']], $rows));
+		$this->assertSame(
+			expected: [[10, 'file']],
+			actual: array_map(static fn (array $r): array => [$r['entity_id'], $r['entity_type']], $rows)
+		);
 	}
 
+	/**
+	 * Without a file scope the store is asked unfiltered.
+	 *
+	 * @return void
+	 */
 	public function testWithoutAFileScopeTheStoreIsNotFiltered(): void {
 		$this->vectors->expects($this->once())->method('semanticSearch')
-			->with($this->callback(static fn (SemanticSearchRequest $r): bool => $r->filters === []))
+			->with($this->callback(callback: static fn (SemanticSearchRequest $r): bool => $r->filters === []))
 			->willReturn([]);
 
-		$this->assertSame([], $this->facade->searchSemantic('plan', 10));
+		$this->assertSame(expected: [], actual: $this->facade->searchSemantic('plan', 10));
 	}
 
+	/**
+	 * A hybrid file scope narrows the keyword arm before fusion and the vector side in the store.
+	 *
+	 * @return void
+	 */
 	public function testAHybridFileScopeNarrowsBothArmsBeforeFusion(): void {
 		$this->chunks->method('searchByKeyword')->willReturn(
 			[
@@ -241,8 +264,8 @@ class VectorSearchFacadeTest extends TestCase {
 		$this->vectors->expects($this->once())->method('hybridSearch')
 			->with(
 				$this->callback(
-					static fn (HybridSearchRequest $r): bool => array_column($r->keywordResults, 'entity_id') === ['10']
-						&& $r->filters === ['entity_type' => 'file', 'entity_id' => ['10']]
+					callback: static fn (HybridSearchRequest $r): bool => array_column($r->keywordResults, 'entity_id') === ['10']
+						&& $r->filters() === ['entity_type' => 'file', 'entity_id' => ['10']]
 				)
 			)
 			->willReturn(
@@ -256,7 +279,7 @@ class VectorSearchFacadeTest extends TestCase {
 
 		$rows = $this->facade->searchHybrid('plan', 10, [], [10]);
 
-		$this->assertSame(['10'], array_column($rows, 'entity_id'));
+		$this->assertSame(expected: ['10'], actual: array_column($rows, 'entity_id'));
 	}
 
 	public function testEmbedTextsReturnsOneVectorPerTextInOrder(): void {

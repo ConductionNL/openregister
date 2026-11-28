@@ -186,12 +186,8 @@ class VectorSearchFacade {
 			)
 		);
 		$fused = $this->vectors->hybridSearch(
-			request: new HybridSearchRequest(
-				query: $query,
-				keywordResults: $keyword,
-				limit: $pool,
-				filters: self::fileFilters(fileIds: $fileIds)
-			)
+			request: (new HybridSearchRequest(query: $query, keywordResults: $keyword, limit: $pool))
+				->withFilters(filters: self::fileFilters(fileIds: $fileIds))
 		);
 
 		return $this->rows(
