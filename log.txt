@@ -5861,5 +5861,6 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T20:35:12Z or-fix-18: lane K=18 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
 2026-11-28T20:35:34Z or-fix-19: lane K=19 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
 2026-11-28T20:36:05Z or-fix-14: lane K=14 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
+2026-11-28T20:36:12Z session-20261128T203543-ad7254ef or-fix-5: idle at main 90e8e364; share (N%10==5, non-draft, base main) = 10635 11035 11305, heads unchanged since 20:28Z run (11395 no longer open); 10635 APPROVE + merges clean, 11035/11305 obsolete notes at their heads; nothing pushed, no verdicts written
 2026-11-28T20:36:11Z session-20261128T203443-14eef88b or-fix-2: nothing to fix; only share PR #11032 bc66f345 recorded obsolete (decision b, close queued for coordinator); main 90e8e364; precheck.sh next 2 10: nothing left
 2026-11-28T20:36:17Z or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
