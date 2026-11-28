@@ -1040,3 +1040,7 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 - Symptom: none from git or tests: merge-tree is clean because main and the PR set the identical <version> line (e.g. both 2.2.0-dev.65), and main added its own migration at that version.
 - Cause: installs already upgraded to main's version never run the PR's new migration step after it lands.
 - Fix: for a PR that adds a lib/Migration step, compare its info.xml <version> with origin/main's on every pass; when equal or lower, merge main and bump one step above main. This overrides NO CHURN (the approved tree is wrong after landing).
+
+## A Files class typed on Kernel/Contracts/Core/FileAccountInterface trips ComponentDependencyRulesTest (or-fix-7)
+- Symptom: testNoComponentEdgeBeyondTheBaseline lists 'lib/Files/... -> lib/Kernel/Contracts/Core/FileAccountInterface.php (Files -> Core)' for a PR's new Files class.
+- Fix: type the collaborator on Files\Service\File\FileOwnershipHandlerInterface (Files; extends FileAccountInterface; FilesRegistrar binds both to FileOwnershipHandler, so DI hands the same instance); mocks in tests follow. #11407 53270edc.
