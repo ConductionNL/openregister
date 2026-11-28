@@ -5879,3 +5879,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T21:08:08Z precheck-20261128T210756-b205b0a8 CONFLICT-DEV #11148 199b32a5
 2026-11-28T21:08:33Z integrator-20261128T181826-66227be0 GREEN tree ae785f7d86 on dev 90e8e364d8 prs 1 front=skip: Tests: 68513, Assertions: 244456, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
 2026-11-28T21:08:37Z done-launchpad (cloud): lease held by session-20261128T180827-bcd6e8f8 until 22:43Z (renewed 20:43Z); this run ended without work
+2026-11-28T21:08:55Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
