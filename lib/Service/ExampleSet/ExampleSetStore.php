@@ -38,7 +38,6 @@ use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Container\ContainerInterface;
@@ -169,7 +168,7 @@ class ExampleSetStore {
 				$service->setSchema(schema: $table->schema);
 				// A set looks rows up by a property shown only on request (a BSN): read as
 				// the system, so the filter is not refused and the value is not masked.
-				$rows = (array) SystemOperationContext::run(
+				$rows = (array) $service->runAsSystem(
 					operation: static fn () => $service->findAll(
 						config: ['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => ($page * self::PAGE_SIZE)],
 						_rbac: false,
@@ -304,7 +303,7 @@ class ExampleSetStore {
 		try {
 			// Read back as the system: a property shown only on request comes back masked
 			// otherwise, and the read-back would call a kept value 'not kept'.
-			$row = SystemOperationContext::run(
+			$row = $service->runAsSystem(
 				operation: static fn () => $service->find(
 					id: $ref->id,
 					options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),

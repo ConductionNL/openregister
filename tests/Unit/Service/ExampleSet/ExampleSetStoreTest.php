@@ -208,6 +208,7 @@ class ExampleSetStoreTest extends TestCase {
 	 */
 	public function testReadTellsAbsentFromFailed(): void {
 		$objects = $this->createMock(ObjectService::class);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$objects->method('find')->willReturnCallback(static function (mixed $id): ?ObjectEntity {
 			return match ($id) {
 				'absent' => throw new DoesNotExistException('not found'),
@@ -235,6 +236,7 @@ class ExampleSetStoreTest extends TestCase {
 		$row  = $this->createMock(ObjectEntity::class);
 		$row->method('jsonSerialize')->willReturn(['@self' => ['id' => 'p-1'], 'citizenServiceNumber' => '999994001']);
 		$objects = $this->createMock(ObjectService::class);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
 		$objects->method('findAll')->willReturnCallback(
 			static function (array $config) use (&$seen, $row): array {
 				$seen[] = ['findAll', SystemOperationContext::isActive(), $config['filters']];
