@@ -487,6 +487,45 @@ describe('schema row menus on demand', () => {
 		expect(wrapper.findAll('.NcActions')).toHaveLength(1)
 	})
 
+	it('moves keyboard focus from the header stand-in to the mounted menu trigger', async () => {
+		const wrapper = mountRows({ attachTo: document.body })
+		try {
+			const standIn = wrapper.find('.headerActionsStandIn button')
+			standIn.element.focus()
+			await flushPromises()
+
+			const menuTrigger = wrapper.find('.cardHeaderTitleRow .NcActions button').element
+			expect(wrapper.find('.headerActionsStandIn').exists()).toBe(false)
+			expect(document.activeElement).toBe(menuTrigger)
+		} finally {
+			wrapper.unmount()
+		}
+	})
+
+	it('moves keyboard focus from a row stand-in to that row\'s menu trigger', async () => {
+		const wrapper = mountRows({ attachTo: document.body })
+		try {
+			wrapper.findAll('.rowActionsTrigger')[2].element.focus()
+			await flushPromises()
+
+			const cell = wrapper.findAll('.tableColumnActions')[2]
+			expect(document.activeElement).toBe(cell.find('.NcActions button').element)
+		} finally {
+			wrapper.unmount()
+		}
+	})
+
+	it('leaves focus alone when the card is only pointed at', async () => {
+		const wrapper = mountRows({ attachTo: document.body })
+		try {
+			await wrapper.find('.registerSchemaCard').trigger('pointerenter')
+			await flushPromises()
+			expect(document.activeElement).toBe(document.body)
+		} finally {
+			wrapper.unmount()
+		}
+	})
+
 	it('opens the header menu when its stand-in is activated directly', async () => {
 		const clicked = []
 		const click = jest

@@ -1211,13 +1211,33 @@ export default {
 		 * Mount the card's action menus: the header menu and the schema rows'
 		 * menus. Until the card is pointed at or focused, stand-in triggers
 		 * are drawn, so the Registers and Schemas lists render without an
-		 * action menu per card and per schema row.
+		 * action menu per card and per schema row. When keyboard focus
+		 * entered the card on a stand-in, the stand-in is replaced, so focus
+		 * moves on to the real trigger in its place.
 		 *
+		 * @param {Event} [event] The pointerenter or focusin event
+		 * @return {Promise<void>}
 		 * @spec openspec/changes/register-card-row-actions-on-demand/tasks.md#task-1.1
 		 * @spec openspec/changes/register-card-header-actions-on-demand/tasks.md#task-1.1
 		 */
-		prepareRowActions() {
+		async prepareRowActions(event) {
+			if (this.rowActionsReady) {
+				return
+			}
 			this.rowActionsReady = true
+			const target = event?.type === 'focusin' ? event.target : null
+			const inHeader = Boolean(target?.closest?.('.headerActionsStandIn'))
+			const row = target?.closest?.('[data-schema-row]')?.dataset.schemaRow
+			if (!inHeader && row === undefined) {
+				return
+			}
+			await this.$nextTick()
+			const cell = inHeader
+				? this.$el.querySelector('.cardHeaderTitleRow')
+				: [...this.$el.querySelectorAll('[data-schema-row]')].find(
+					(td) => td.dataset.schemaRow === row,
+				)
+			cell?.querySelector('button')?.focus()
 		},
 
 		/**

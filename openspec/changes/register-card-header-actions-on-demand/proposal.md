@@ -16,6 +16,9 @@ the cards could paint.
   the same primary button the menu draws as its trigger (dots icon, "Actions",
   `aria-haspopup="menu"`). The card then mounts the header menu together with
   the schema-row menus, before the click lands.
+- Keyboard focus that enters the card on a stand-in (the header stand-in is the
+  card's first tab stop) moves on to the real trigger that replaces it, so a
+  Tab never drops focus.
 - A stand-in activated without that (assistive technology, a scripted click)
   mounts the menus and opens and focuses the header menu.
 - Every action in the menu is unchanged.
