@@ -5837,3 +5837,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T19:46:58Z integrator-20261128T181826-66227be0 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-28T19:47:12Z integrator-20261128T181826-66227be0 MERGED-TREE bf1399ec16: 1 PRs, main now 31cf3a2a82 = tested tree
+2026-11-28T19:50:14Z session-20261128T180827-bcd6e8f8 done-launchpad (cloud) merged launchpad#2515 (LpPubliek card titles line-height 1.2 as drawn; compdiff card flags 9->3 (rest seed content); e2e public-start-page*/kiosk* 34/34)
