@@ -166,10 +166,14 @@ class ExampleSetStore {
 			try {
 				$service->setRegister(register: $table->register);
 				$service->setSchema(schema: $table->schema);
-				$rows = (array) $service->findAll(
-					config: ['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => ($page * self::PAGE_SIZE)],
-					_rbac: false,
-					_multitenancy: false
+				// A set looks rows up by a property shown only on request (a BSN): read as
+				// the system, so the filter is not refused and the value is not masked.
+				$rows = (array) $service->runAsSystem(
+					operation: static fn () => $service->findAll(
+						config: ['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => ($page * self::PAGE_SIZE)],
+						_rbac: false,
+						_multitenancy: false
+					)
 				);
 			} catch (Throwable $e) {
 				$this->logger->warning('OpenRegister: example set read failed', ['schema' => $table->schema, 'reason' => $e->getMessage()]);
@@ -297,11 +301,15 @@ class ExampleSetStore {
 		}
 
 		try {
-			$row = $service->find(
-				id: $ref->id,
-				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
-				_rbac: false,
-				_multitenancy: false
+			// Read back as the system: a property shown only on request comes back masked
+			// otherwise, and the read-back would call a kept value 'not kept'.
+			$row = $service->runAsSystem(
+				operation: static fn () => $service->find(
+					id: $ref->id,
+					options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
+					_rbac: false,
+					_multitenancy: false
+				)
 			);
 		} catch (DoesNotExistException) {
 			return ['row' => null, 'error' => ''];
