@@ -922,7 +922,17 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			],
 			[
 				'type' => self::ENTITY_TYPE_PHONE,
-				'pattern' => '/\+?[1-9]\d{1,14}|\+?31\s?[0-9]{9}|\d{3}[-.\s]?\d{3}[-.\s]?\d{4}/',
+				// A phone number, not any run of digits: an international number
+				// (+ or 00, a country code, 7-13 digits, an optional (0)), a Dutch
+				// national one (0 and nine more digits) or a 3-3-4 number with
+				// separators, each standing alone. The old `\+?[1-9]\d{1,14}` read
+				// every year and amount as a phone (a PDF's CreationDate then
+				// failed redaction) and cut '06-12345678' to '12345678'.
+				'pattern' => '/(?<![\w+])(?:'
+					.'(?:\+|00)[1-9]\d{0,2}(?:[\s.-]?\(0\))?(?:[\s.-]?\d){6,12}'
+					.'|0(?:[\s.-]?\d){9}'
+					.'|\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}'
+					.')(?!\w)/',
 				'category' => self::CATEGORY_PERSONAL_DATA,
 				'confidence' => 0.7,
 			],
