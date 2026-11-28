@@ -32,3 +32,9 @@ performance Workspace, Admin settings, workspace-first-paint   SANDBOX: php -S (
 or-absent:217                                                   OTHER APP: integriq hard-depends on OpenRegister (known since live2-b); or-absent.spec 4/4 green with integriq off
 # shard 6/8 GREEN apart from SANDBOX perf and the known integriq dependency; no PR needed.
 # shard 4/8 on 241e479b: 305 passed, 1 skipped, 0 failed (22.6 min). GREEN (first-paint-shell incl. :178 after #2482; files-widget-actions:210 green with php -S 200M).
+# shard 8/8 on 241e479b: 313 passed, 3 skipped, 0 failed (26.4 min). GREEN.
+# shard 1/8 on 241e479b: 324 passed, 2 skipped, 0 failed (28.6 min). GREEN.
+# shard 2/8 on 241e479b: 320 passed, 10 skipped, 0 failed (22.5 min). GREEN.
+# shard 3/8 on 241e479b: 346 passed, 1 failed (26.7 min)
+dashboard-connections-widget:68   PR #2518 merged SPEC: probe read OCS app info 'active' (field absent) so an installed-but-disabled integriq counted as on; now uses the enabled-apps list. Skips with integriq off, 2/2 with it on. Same probe in assigned-cases-widget.spec.ts:70 (dossiq/procest), not red here (free).
+# Full suite on 241e479b (8/8 shards, one stack): 2566 passed; reds only SANDBOX perf (php -S), or-absent with integriq on (other app), and #2518 (fixed).
