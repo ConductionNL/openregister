@@ -159,3 +159,4 @@
 2026-11-28T21:35:43Z ncvue-4 no open PRs with N%6==4 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty
 2026-11-28T22:31:00Z ncvue-2 start (#2450)
 2026-11-28T22:31:34Z ncvue-5 start
+2026-11-28T22:31:47Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged (head f85d86f1, base main, already commented), left open; #1718 not open; no other N%6==5 PRs (open: 2450 lane 2, 2381, 2329 lane 1, 2325 lane 3)
