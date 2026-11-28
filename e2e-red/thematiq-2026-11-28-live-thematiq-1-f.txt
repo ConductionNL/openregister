@@ -1,0 +1,5 @@
+live-thematiq-1 (session session-20261128T212514-917c5efa), 28 Nov 2026 ~21:40-23:00Z, thematiq development 5c905b62, NC 34.0.6 sqlite php -S :8080 (8 workers, pcov off, router) + php8.3-imagick, OR main dac1205c.
+Full suite (one run, --global-timeout 0, 1.1h): 599 passed, 3 failed, 13 skipped, 8 did not run. Newman 85 requests / 181 assertions, 0 failed.
+Reds (one cause): admin-board-dialogs.spec.ts:163 own token add/deprecate/withdraw/remove timed out at the row's Deprecate button (row actions in a three-dot menu since #2267; spec fixed in parallel by #2288); on the timeout its finally cleanup ran through the closed page and left 2 probe tokens in custom-overrides.css -> knock-on css-architecture.spec.ts:1098 (empty overrides file) and custom-css-overrides.spec.ts:118 (+5 serial followers did not run).
+Fixed: thematiq#2285 merged (probe cleanup through its own basic-auth request client). Re-run on top: the three files 58 passed/1 skipped; admin-board-dialogs on development+#2288 8 passed/1 skipped, nothing left behind.
+Result: no functional red on development 5c905b62 + #2285.
