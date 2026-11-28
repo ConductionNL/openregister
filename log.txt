@@ -5954,3 +5954,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T23:37:25Z or-fix-11: lane K=11 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
 2026-11-28T23:39:19Z precheck-20261128T233856-87945d21 CONFLICT-DEV #11148 199b32a5
 2026-11-28T23:39:37Z integrator-20261128T221909-7e40f85a RED tree f785bf457a prs 2 front=skip: Tests: 68531, Assertions: 244556, Errors: 5, Failures: 1, Deprecations: 4, PHPUnit Depreca; first failures: OCA\OpenRegister\Tests\Unit\Architecture\ComponentDependencyRulesTest::testNoComponentEdgeBeyondTheBaseline
+2026-11-28T23:44:22Z session-20261128T232410-c6137088 cloud-or-reviewer-4: APPROVE 11404 (full review, access-relevant: runtime rules limited to the app's own groups and schemas; merged main 447d8c47 all named dirs green); 11148 APPROVE at head stands; other N%8==4 main PRs draft (10644 11132 11156 11164 11196)
