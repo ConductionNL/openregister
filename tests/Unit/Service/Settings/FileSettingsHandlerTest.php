@@ -388,4 +388,49 @@ class FileSettingsHandlerTest extends TestCase {
 		$this->expectExceptionMessage('decidr');
 		$this->handler->updateFileSettingsOnly(['anonymisationReview' => ['ownership' => 'decidr']]);
 	}
+
+	/**
+	 * A save that names only some keys keeps the stored value of every other
+	 * key. A save of the anonymisation block alone used to put entity
+	 * recognition back to off, so every later anonymise call answered
+	 * detection_disabled.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-per-domain-settings-must-follow-a-sliced-typed-getupdate-pattern-persisted-as-json-in-iappconfig
+	 *
+	 * @return void
+	 */
+	public function testAPartialSaveKeepsTheStoredValueOfEveryOtherKey(): void {
+		$stored = '';
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value) use (&$stored): bool {
+				if ($key === 'fileManagement') {
+					$stored = $value;
+				}
+
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($key === 'fileManagement' ? $stored : $default);
+			}
+		);
+
+		$this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => true, 'entityRecognitionMethod' => 'regex', 'chunkSize' => 500]);
+
+		$result = $this->handler->updateFileSettingsOnly(['anonymisation' => ['confidenceThreshold' => 0.6]]);
+		$this->assertTrue($result['entityRecognitionEnabled']);
+		$this->assertSame('regex', $result['entityRecognitionMethod']);
+		$this->assertSame(500, $result['chunkSize']);
+		$this->assertSame(0.6, $result['anonymisation']['confidenceThreshold']);
+
+		$read = $this->handler->getFileSettingsOnly();
+		$this->assertTrue($read['entityRecognitionEnabled']);
+		$this->assertSame('regex', $read['entityRecognitionMethod']);
+
+		// A key the save names is taken as sent; null still means the default.
+		$this->assertFalse($this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => false])['entityRecognitionEnabled']);
+		$this->assertSame('auto', $this->handler->updateFileSettingsOnly(['entityRecognitionMethod' => null])['entityRecognitionMethod']);
+		$this->assertSame(500, $this->handler->getFileSettingsOnly()['chunkSize']);
+	}
 }
