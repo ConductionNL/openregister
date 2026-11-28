@@ -261,3 +261,4 @@
 2026-11-28T21:09:11Z GREEN prs=11397 main=90e8e364d8 integrator-cloud (merge via per-PR fallback; main now dac1205c61; container restarted once mid-idle, resumed)
 2026-11-28T21:33:14Z GREEN prs=11398 main=dac1205c61 integrator-cloud (merge via per-PR fallback; main now dc43417a1a)
 2026-11-28T22:03:50Z IDLE prs= main=dc43417a1a integrator-cloud (3 idle cycles: 9781 failed-solo at head; 11035 11148 11317 conflict with main; session end)
+2026-11-28T22:52:08Z GREEN prs=11403 main=dc43417a1a integrator-cloud (merge via per-PR fallback; main now bb351e6e40; 2 idle cycles before it: 9781 failed-solo at head; 11035 11148 11317 conflict with main)
