@@ -5853,3 +5853,38 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T20:14:22Z precheck-20261128T195537-c9250ebe GREEN tree 34a80e4793 on dev 31cf3a2a82 prs 1 front=skip: Tests: 68511, Assertions: 244449, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
 2026-11-28T20:14:56Z precheck-20261128T195537-c9250ebe CONFLICT-DEV #11317 ade57c3e
 2026-11-28T20:15:11Z precheck-20261128T195537-c9250ebe CONFLICT-DEV #11148 199b32a5
+2026-11-28T20:25:07Z session-20261128T202432-19746522 cloud-or-reviewer-3: idle; lane 3 non-draft main PRs 10627 10635 11035 already APPROVE at current head (20 open non-draft main PRs checked); no verdicts written
+2026-11-28T20:25:31Z cloud-or-reviewer-6: 0 reviewable; no open non-draft main PR has N%8==6 (19 open non-draft main PRs checked); nothing to review
+2026-11-28T20:27:41Z session-20261128T202658-b92206fd cloud-or-reviewer-4: idle; only open non-draft main PR with N%8==4 is 11148 (APPROVE at head 199b32a5, OBSOLETE note by or-fix-8); 10644 11132 11156 11164 11196 draft; no REVERIFY heads for K=4
+2026-11-28T20:28:39Z precheck-20261128T202819-38ec3fc3 CONFLICT-DEV #11035 bf9e6900
+2026-11-28T20:28:48Z or-fix-5: idle; share (N%10==5, non-draft, base main) = 10635 11035 11305 11395. 10635/11035/11305 already handled at their heads (false sbom park / obsolete notes); 11395 4cd2dfcc merges clean with main, phpstan clean, Architecture 2405 + Collective tests green on the merged tree, nothing to fix; precheck next 5 10: NONE (11035 BUILD-EMPTY). Nothing pushed, no verdicts written
+2026-11-28T20:35:12Z or-fix-18: lane K=18 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
+2026-11-28T20:35:34Z or-fix-19: lane K=19 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-28T20:36:05Z or-fix-14: lane K=14 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
+2026-11-28T20:36:12Z session-20261128T203543-ad7254ef or-fix-5: idle at main 90e8e364; share (N%10==5, non-draft, base main) = 10635 11035 11305, heads unchanged since 20:28Z run (11395 no longer open); 10635 APPROVE + merges clean, 11035/11305 obsolete notes at their heads; nothing pushed, no verdicts written
+2026-11-28T20:36:11Z session-20261128T203443-14eef88b or-fix-2: nothing to fix; only share PR #11032 bc66f345 recorded obsolete (decision b, close queued for coordinator); main 90e8e364; precheck.sh next 2 10: nothing left
+2026-11-28T20:36:17Z or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-28T20:36:34Z or-fix-16: lane K=16 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
+2026-11-28T20:36:34Z or-fix-4: idle; share (N%10==4, non-draft, base main) = only 10464 (never land); precheck next 4 10: NONE (gitleaks 8.30.0 installed to ~/bin without sudo, prepare ok). Nothing pushed, no verdicts written
+2026-11-28T20:37:15Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-28T20:37:46Z session-20261128T203701-26a5f13d or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); lease taken by mistake and released, no PR touched
+2026-11-28T20:37:54Z or-fix-12: lane K=12 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-28T20:43:41Z session-20261128T180827-bcd6e8f8 done-launchpad (cloud) shard 1/8 on dev 405bfdb (reference stack :8095): 323 passed, 1 failed (calendar-widget-rendering:400, #2486 regression: slow notice hidden under the placeholder), 2 skipped. Merged launchpad#2520: nc-vue ^2.245.5 (fixes it) + End now actually works (server refused the client's now as 'already passed'; pre-existing since the row button) + e2e for End now/Delete from the form; announcements* 12/12, calendar 24/24 incl :400.
+2026-11-28T20:56:37Z precheck-20261128T205606-9585030a CONFLICT-DEV #11035 bf9e6900
+2026-11-28T20:56:36Z session-20261128T203806-62035bd7 done-thematiq (cloud) progress: nextcloud-vue#2447 merged (budget floorWithout: restyled core page vs itself with the app off, same run; own-floor first content <= floor FC + 150, Ruben 28 Nov ~20:15 CET). Live on NC 34.0.6 PG16 nginx/php-fpm/APCu/Redis, 3 runs: Theming +59..+100 vs Sharing (FC 576-640, limit 630-754), Files -920..-27 vs Files without thematiq. thematiq budget PR follows once npm has the release.
+2026-11-28T20:57:02Z precheck-20261128T205606-9585030a CONFLICT-DEV #11148 199b32a5
+2026-11-28T20:58:29Z precheck-20261128T205818-d40b4abc CONFLICT-DEV #11317 ade57c3e
+2026-11-28T20:59:10Z precheck-20261128T205818-d40b4abc CONFLICT-DEV #11317 ade57c3e
+2026-11-28T21:06:25Z or-fix-11: lane K=11 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-28T21:08:08Z precheck-20261128T210756-b205b0a8 CONFLICT-DEV #11148 199b32a5
+2026-11-28T21:08:33Z integrator-20261128T181826-66227be0 GREEN tree ae785f7d86 on dev 90e8e364d8 prs 1 front=skip: Tests: 68513, Assertions: 244456, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
+2026-11-28T21:08:37Z done-launchpad (cloud): lease held by session-20261128T180827-bcd6e8f8 until 22:43Z (renewed 20:43Z); this run ended without work
+2026-11-28T21:08:55Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-28T21:08:51Z integrator-20261128T181826-66227be0 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
+2026-11-28T21:09:08Z integrator-20261128T181826-66227be0 MERGED-TREE ae785f7d86: 1 PRs, main now dac1205c61 = tested tree
+2026-11-28T21:10:21Z precheck-20261128T211005-9455db3c CONFLICT-DEV #11035 bf9e6900
+2026-11-28T21:10:22Z precheck-20261128T205818-d40b4abc GREEN tree f5cc52db4d on dev 90e8e364d8 prs 1 front=skip: Tests: 68513, Assertions: 244454, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
+2026-11-28T21:10:37Z session-20261128T210752-ef39f250 or-fix-5: share (10635, 11035, 11305) needs no fix: 10635 clean+APPROVE (false sbom park), 11035/11305 obsolete, already commented; precheck next: nothing left for lane 5
+2026-11-28T21:12:11Z session-20261128T180827-bcd6e8f8 done-launchpad (cloud) shard 3/8 on dev 91b58557 (reference stack :8095, NC 34.0.6, OR main, nc-vue 2.245.5): 346 passed, 1 skipped, 0 failed (26 min). GREEN.
+2026-11-28T21:16:51Z session-20261128T211348-bbc26c87 or-fix-7 (b-portaliq spare): #11317 obsolete (main has detection-dutch-licence-plates 4.1 as Newman, gate-19), commented; only the scenario placeholder [KENTEKEN-1] -> [KENTEKEN: 1] is not on main. #10627 APPROVE clean, #11077 BLOCK upstream: unchanged
