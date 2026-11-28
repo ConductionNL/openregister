@@ -5903,3 +5903,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T21:37:10Z or-fix-19: lane K=19 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
 2026-11-28T21:38:28Z session-20261128T213826-8c0194c2 done-thematiq (cloud): lease held by session-20261128T203806-62035bd7 until 23:25Z (renewed 21:25Z); this run ended without work
 2026-11-28T21:39:22Z precheck-20261128T213904-95cd0e55 CONFLICT-DEV #11148 199b32a5
+2026-11-28T21:40:04Z precheck-20261128T213945-e09c1b25 CONFLICT-DEV #11035 bf9e6900
