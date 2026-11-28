@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Files\Service\File;
 
 use Exception;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
@@ -73,6 +74,23 @@ class TaggingHandler implements TaggingHandlerInterface {
 	public const OBJECT_TAG_PREFIX = 'object:';
 
 	/**
+	 * Name prefixes of the tags openregister may create for a caller without a Nextcloud user.
+	 *
+	 * Nextcloud refuses to create a tag without a session user, so an anonymous
+	 * token-authorised write (a portal upload) could not tag its file. Only
+	 * these prefixes are created on such a caller's behalf, as openregister's
+	 * file account: the internal object link and app-named prefixes listed
+	 * here in code. Any other label is never created for an anonymous caller,
+	 * so a request cannot mint arbitrary system tags.
+	 *
+	 * @var list<string>
+	 */
+	public const ANONYMOUS_CREATABLE_PREFIXES = [
+		self::OBJECT_TAG_PREFIX,
+		'portaliq-form-field:',
+	];
+
+	/**
 	 * Colours a tag that has none.
 	 *
 	 * @var TagColour
@@ -86,12 +104,14 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 * @param ISystemTagObjectMapper $systemTagMapper System tag object mapper.
 	 * @param LoggerInterface $logger Logger for logging operations.
 	 * @param IUserSession $userSession The caller whose tag rights Nextcloud decides.
+	 * @param FileAccountInterface|null $fileAccount Openregister's file account, which creates an allow-listed tag for a caller without a user.
 	 */
 	public function __construct(
 		private readonly ISystemTagManager $systemTagManager,
 		private readonly ISystemTagObjectMapper $systemTagMapper,
 		private readonly LoggerInterface $logger,
 		private readonly IUserSession $userSession,
+		private readonly ?FileAccountInterface $fileAccount = null,
 	) {
 		$this->colours = new TagColour(systemTagManager: $systemTagManager, logger: $logger);
 	}//end __construct()
@@ -266,13 +286,68 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 */
 	private function createNamedTag(string $tagName): ISystemTag {
 		$userFacing = str_starts_with($tagName, self::OBJECT_TAG_PREFIX) === false;
-
-		return $this->systemTagManager->createTag(
+		$create     = fn (): ISystemTag => $this->systemTagManager->createTag(
 			tagName: $tagName,
 			userVisible: $userFacing,
 			userAssignable: $userFacing
 		);
+
+		if ($this->createsForAnonymous(tagName: $tagName) === false) {
+			return $create();
+		}
+
+		return $this->asFileAccount(create: $create);
 	}//end createNamedTag()
+
+	/**
+	 * Whether this tag is created as openregister's file account: no session user, an allow-listed prefix.
+	 *
+	 * @param string $tagName Tag name.
+	 *
+	 * @return bool True when the caller has no user and the name starts with an allow-listed prefix.
+	 *
+	 * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
+	 */
+	private function createsForAnonymous(string $tagName): bool {
+		if ($this->fileAccount === null || $this->userSession->getUser() !== null) {
+			return false;
+		}
+
+		foreach (self::ANONYMOUS_CREATABLE_PREFIXES as $prefix) {
+			if (str_starts_with($tagName, $prefix) === true && strlen($tagName) > strlen($prefix)) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end createsForAnonymous()
+
+	/**
+	 * Create a tag as openregister's file account, then hand the request back as it was.
+	 *
+	 * Nextcloud's session answers no user while incognito mode is on (a public
+	 * or anonymous scope), even with an active user set, so incognito is lifted
+	 * for the one create call and restored afterwards, as is the empty subject.
+	 *
+	 * @param callable(): ISystemTag $create The create call.
+	 *
+	 * @return ISystemTag The new tag.
+	 *
+	 * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
+	 */
+	private function asFileAccount(callable $create): ISystemTag {
+		$previousIncognito = \OC_User::isIncognitoMode();
+		\OC_User::setIncognitoMode(false);
+		$this->userSession->setVolatileActiveUser($this->fileAccount->getUser());
+
+		try {
+			return $create();
+		} finally {
+			// The caller had no user, so the subject goes back to none.
+			$this->userSession->setVolatileActiveUser(null);
+			\OC_User::setIncognitoMode($previousIncognito);
+		}
+	}//end asFileAccount()
 
 	/**
 	 * Hide an existing internal `object:<uuid>` tag from users, when it is still visible or assignable.
