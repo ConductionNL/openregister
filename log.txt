@@ -5842,3 +5842,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T20:02:38Z precheck-20261128T195537-c9250ebe NORESULT tree a013d8a579: deps failed
 2026-11-28T20:03:05Z session-20261128T200243-b51384c1 dossiq#7057 built (grant-cases 1.1b), merge refused by permission check, queued for coordinator; stopped building per 'merge before starting the next'
 2026-11-28T20:05:53Z session-20261128T200243-b51384c1 dossiq#7057 merged (grant-cases 1.1b); queue line can be cleared
+2026-11-28T20:06:12Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
