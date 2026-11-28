@@ -161,3 +161,4 @@
 2026-11-28T22:31:34Z ncvue-5 start
 2026-11-28T22:31:47Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged (head f85d86f1, base main, already commented), left open; #1718 not open; no other N%6==5 PRs (open: 2450 lane 2, 2381, 2329 lane 1, 2325 lane 3)
 2026-11-28T22:33:13Z ncvue-3 start
+2026-11-28T22:33:26Z ncvue-3 only lane PR #2325 (vue3-apexcharts 1.11.3) unchanged (head cf889657, needs apexcharts>=5.10, major UI-framework peer bump), left open; no other N%6==3 PRs (open: 2450 lane 2, 2381 lane 5, 2329 lane 1, 2325 lane 3)
