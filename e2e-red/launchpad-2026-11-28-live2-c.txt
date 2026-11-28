@@ -7,3 +7,4 @@ calendar-widget-rendering REQ-CAL-010: launchpad #2500 merged (spec + raise nc-v
 # shard 3/8 on development f2dd2e3: 347 passed, 0 failed (26.2 min). GREEN.
 # shard 4/8 on development f2dd2e3: 301 passed, 1 failed, 1 skipped, 3 did not run (21.7 min)
 embedded-analytics:542   SANDBOX (mine): embed SDK not built after a plain webpack rebuild; 11/11 after npm run build:embed-sdk. Shard 4/8 GREEN.
+# shard 5/8 on development f2dd2e3 (integriq development enabled): 317 passed, 0 failed (27.1 min). GREEN.
