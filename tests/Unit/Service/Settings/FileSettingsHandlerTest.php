@@ -388,4 +388,53 @@ class FileSettingsHandlerTest extends TestCase {
 		$this->expectExceptionMessage('decidr');
 		$this->handler->updateFileSettingsOnly(['anonymisationReview' => ['ownership' => 'decidr']]);
 	}
+
+	/**
+	 * A save that names only some keys keeps the stored value of every other
+	 * key. A save of the anonymisation block alone used to put entity
+	 * recognition back to off, so every later anonymise call answered
+	 * detection_disabled.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-per-domain-settings-must-follow-a-sliced-typed-getupdate-pattern-persisted-as-json-in-iappconfig
+	 *
+	 * @return void
+	 */
+	public function testAPartialSaveKeepsTheStoredValueOfEveryOtherKey(): void {
+		$stored = '';
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value) use (&$stored): bool {
+				if ($key === 'fileManagement') {
+					$stored = $value;
+				}
+
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				if ($key === 'fileManagement') {
+					return $stored;
+				}
+
+				return $default;
+			}
+		);
+
+		$this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => true, 'entityRecognitionMethod' => 'regex', 'chunkSize' => 500]);
+
+		$result = $this->handler->updateFileSettingsOnly(['anonymisation' => ['confidenceThreshold' => 0.6]]);
+		$this->assertTrue(condition: $result['entityRecognitionEnabled']);
+		$this->assertSame(expected: 'regex', actual: $result['entityRecognitionMethod']);
+		$this->assertSame(expected: 500, actual: $result['chunkSize']);
+		$this->assertSame(expected: 0.6, actual: $result['anonymisation']['confidenceThreshold']);
+
+		$read = $this->handler->getFileSettingsOnly();
+		$this->assertTrue(condition: $read['entityRecognitionEnabled']);
+		$this->assertSame(expected: 'regex', actual: $read['entityRecognitionMethod']);
+
+		// A key the save names is taken as sent; null still means the default.
+		$this->assertFalse(condition: $this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => false])['entityRecognitionEnabled']);
+		$this->assertSame(expected: 'auto', actual: $this->handler->updateFileSettingsOnly(['entityRecognitionMethod' => null])['entityRecognitionMethod']);
+		$this->assertSame(expected: 500, actual: $this->handler->getFileSettingsOnly()['chunkSize']);
+	}
 }

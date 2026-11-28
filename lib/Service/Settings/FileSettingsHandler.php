@@ -486,17 +486,28 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	}//end storeRecorded()
 
 	/**
-	 * The file settings to store: every default key from the submitted values or
-	 * its default, the batch size bounded, the user name trimmed, and the review
-	 * default (who owns a redaction decision on a file that belongs to no schema).
+	 * The file settings to store: every default key from the submitted value, the
+	 * stored value when the save does not name it, or its default; the batch size
+	 * bounded, the user name trimmed, and the review default (who owns a redaction
+	 * decision on a file that belongs to no schema).
 	 *
 	 * @param array<string, mixed> $fileData The submitted settings.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-per-domain-settings-must-follow-a-sliced-typed-getupdate-pattern-persisted-as-json-in-iappconfig
 	 */
 	private function submittedFileSettings(array $fileData): array {
+		$stored     = $this->storedFileSettings();
 		$fileConfig = [];
 		foreach (self::FILE_DEFAULTS as $key => $default) {
+			// A key the save does not name keeps its stored value (PATCH semantics);
+			// a key it names, null included, is taken as sent with null meaning the default.
+			if (array_key_exists($key, $fileData) === false && array_key_exists($key, $stored) === true) {
+				$fileConfig[$key] = $stored[$key];
+				continue;
+			}
+
 			$fileConfig[$key] = $fileData[$key] ?? $default;
 		}
 
@@ -712,6 +723,22 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	public function placeRegister(): ?array {
 		return PersonRegisterSource::placeRegister(value: $this->storedAnonymisation()['placeRegister'] ?? null);
 	}//end placeRegister()
+
+	/**
+	 * The stored file settings, as stored.
+	 *
+	 * @return array<string, mixed> Empty when none are stored.
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#requirement-per-domain-settings-must-follow-a-sliced-typed-getupdate-pattern-persisted-as-json-in-iappconfig
+	 */
+	private function storedFileSettings(): array {
+		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
+		if (is_array($settings) === false) {
+			return [];
+		}
+
+		return $settings;
+	}//end storedFileSettings()
 
 	/**
 	 * The stored anonymisation settings, as stored.
