@@ -5873,3 +5873,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T20:56:37Z precheck-20261128T205606-9585030a CONFLICT-DEV #11035 bf9e6900
 2026-11-28T20:56:36Z session-20261128T203806-62035bd7 done-thematiq (cloud) progress: nextcloud-vue#2447 merged (budget floorWithout: restyled core page vs itself with the app off, same run; own-floor first content <= floor FC + 150, Ruben 28 Nov ~20:15 CET). Live on NC 34.0.6 PG16 nginx/php-fpm/APCu/Redis, 3 runs: Theming +59..+100 vs Sharing (FC 576-640, limit 630-754), Files -920..-27 vs Files without thematiq. thematiq budget PR follows once npm has the release.
 2026-11-28T20:57:02Z precheck-20261128T205606-9585030a CONFLICT-DEV #11148 199b32a5
+2026-11-28T20:58:29Z precheck-20261128T205818-d40b4abc CONFLICT-DEV #11317 ade57c3e
