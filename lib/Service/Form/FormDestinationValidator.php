@@ -270,10 +270,10 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	/**
 	 * Findings about the destination itself: staging, or closed to the form's audience.
 	 *
-	 * @param Schema $schema   The destination schema.
 	 * A `portal-system` audience skips the create check: the portal writes for
 	 * the organisation, so the schema's create rule is not what admits it.
 	 *
+	 * @param Schema $schema   The destination schema.
 	 * @param string $audience `public`, `authenticated`, `portal-system`, or empty for an internal form.
 	 *
 	 * @return array<int, array{property: string, code: string, message: string}>
