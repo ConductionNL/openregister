@@ -5896,3 +5896,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-28T21:33:11Z integrator-20261128T181826-66227be0 MERGED-TREE bbe54cb594: 1 PRs, main now dc43417a1a = tested tree
 2026-11-28T21:35:16Z or-fix-16: lane K=16 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-28T21:35:39Z or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
