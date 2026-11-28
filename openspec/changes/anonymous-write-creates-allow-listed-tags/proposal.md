@@ -20,7 +20,7 @@ app-named prefixes on an allow-list in code (`portaliq-form-field:`). Any other
 label is never created for a caller without a user, so an anonymous request can
 never mint arbitrary system tags.
 
-- `TaggingHandler::ANONYMOUS_CREATABLE_PREFIXES` holds the allow-list.
+- `TagCaller::ANONYMOUS_CREATABLE_PREFIXES` holds the allow-list; `TagCaller` takes the session's place in `TaggingHandler`, answering who Nextcloud judges and creating the tag.
 - With no session user and an allow-listed name (with something after the
   prefix), the create runs as the file account: incognito mode is lifted for
   that one call (Nextcloud's session answers no user while it is on) and the
