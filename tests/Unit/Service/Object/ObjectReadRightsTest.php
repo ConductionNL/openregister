@@ -76,6 +76,8 @@ class ObjectReadRightsTest extends TestCase {
 	/**
 	 * A conditional rule reads the session's active user, so the asked user
 	 * is active while the check runs and the previous one is back after it.
+	 *
+	 * @return void
 	 */
 	public function testTheAskedUserIsActiveWhileTheCheckRunsAndThePreviousOneAfter(): void {
 		$alice = $this->createMock(IUser::class);
@@ -110,6 +112,8 @@ class ObjectReadRightsTest extends TestCase {
 	 * In a background job there is no session user; the asked user is made
 	 * active and none is restored afterwards. When the asked user is already
 	 * active nothing is swapped.
+	 *
+	 * @return void
 	 */
 	public function testABackgroundJobChecksAsTheAskedUserAndTheActiveUserIsNotSwapped(): void {
 		$alice = $this->createMock(IUser::class);
@@ -144,6 +148,8 @@ class ObjectReadRightsTest extends TestCase {
 	/**
 	 * A user that does not exist reads nothing; the check is never answered
 	 * for whoever holds the session.
+	 *
+	 * @return void
 	 */
 	public function testAUserThatDoesNotExistReadsNothing(): void {
 		$session = $this->createMock(IUserSession::class);
