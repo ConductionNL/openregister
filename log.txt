@@ -5904,3 +5904,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T21:38:28Z session-20261128T213826-8c0194c2 done-thematiq (cloud): lease held by session-20261128T203806-62035bd7 until 23:25Z (renewed 21:25Z); this run ended without work
 2026-11-28T21:39:22Z precheck-20261128T213904-95cd0e55 CONFLICT-DEV #11148 199b32a5
 2026-11-28T21:40:04Z precheck-20261128T213945-e09c1b25 CONFLICT-DEV #11035 bf9e6900
+2026-11-28T21:44:41Z session-20261128T180827-bcd6e8f8 done-launchpad (cloud) run ends: NOT DONE; merged launchpad #2498 #2501 #2504 #2505 #2507 #2509 #2511 #2513 #2515 #2517 #2520 (+#2503 by mistake); Newman 254/254; shards 1/3/5 = 982 passed; speed red (Workspace +392).
