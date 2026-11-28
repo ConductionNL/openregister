@@ -44,3 +44,4 @@ assigned-cases-widget.spec.ts:70     PR #2519 merged SPEC: same app-info 'active
 # shard 1/8 on development 8496e3fd (seeded demo, Redis distributed, --workers 1): 324 passed, 2 skipped, 0 failed (29.2 min). GREEN.
 # shard 2/8 on 8496e3fd: 283 passed, 2 failed, 19 skipped, 26 did not run (19 min). Both SANDBOX: cli-commands:805 refuses :8080 by design (signed-release test needs a disposable rig); ci/manifest-grants:136 401 = e2e-grantee existed with another password (tests/e2e/seed.sh not run on this rig), rerun after reseed below
 # shard 3/8 on 8496e3fd: 346 passed, 1 skipped, 0 failed (26.0 min). GREEN.
+# shard 4/8 on 8496e3fd: 305 passed, 1 skipped, 0 failed (21.7 min). GREEN.
