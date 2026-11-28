@@ -47,3 +47,5 @@ assigned-cases-widget.spec.ts:70     PR #2519 merged SPEC: same app-info 'active
 # shard 4/8 on 8496e3fd: 305 passed, 1 skipped, 0 failed (21.7 min). GREEN.
 # shard 5/8 on 8496e3fd (integriq NOT installed): 312 passed, 4 failed, 1 skipped (26.2 min). integrations-page x4 SANDBOX: spec needs integriq (objects integriq/app_connection 404); x4 green with integriq earlier today
 # shard 6/8 on 8496e3fd: 311 passed, 4 failed, 14 skipped, 3 did not run (23.0 min). SANDBOX: ADR-124 perf Workspace/Admin settings/workspace-first-paint (php -S); or-absent:217 refuses :8080 by design (rerun on :8095 below)
+# guarded/seed reruns on the same instance served on :8095 (8496e3fd): or-absent + ci/manifest-grants (after e2e-grantee reseeded per tests/e2e/seed.sh) + cli-commands: 46 passed, 0 failed (4.3 min). So shard 2 and the or-absent red of shard 6 were SANDBOX only.
+# note: the first shard-7 run was cut by the session's 2 h background limit at 32/320 and the instance was found in maintenance mode afterwards (cause not traced; occ maintenance:mode --off, then green)
