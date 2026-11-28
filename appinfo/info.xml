@@ -44,6 +44,12 @@ Vrij en open source onder de EUPL-licentie.
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>OpenRegister</namespace>
+    <!-- 'dav' makes apps/dav's PluginManager load the <sabre> plugins below:
+         it skips every app whose types do not name dav. Without it the
+         in-band task write-back plugin is never registered. -->
+    <types>
+        <dav/>
+    </types>
     <documentation>
         <user>https://conduction.gitbook.io/openregister-nextcloud/</user>
         <admin>https://conduction.gitbook.io/openregister-nextcloud/</admin>
