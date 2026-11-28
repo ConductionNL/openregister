@@ -5978,3 +5978,4 @@
 11400 fe9755719d3e796317734ca440c765c71088b1d7 NOTE or-fix-0: still merges clean with main bb351e6e; merged tree phpstan clean, tests/Unit/Service/ExampleSet 1413 and Architecture 2405 tests green, main's new migration test green; nothing pushed (NO CHURN)
 11040 a404c876174b9781e7fd1f5a9dd834cde3a28716 NOTE or-fix-0: still merges clean with main bb351e6e; main's only change since dc43417a is a PHP migration + its test (no frontend, lint, jest or l10n file); nothing pushed (NO CHURN)
 5968 e2157118b6058fa0b26614edb6dac89b717eb771 APPROVE cloud-or-reviewer-0: fast path vs APPROVE a256c151; PR-side diff identical over 29 files except info.xml kept above main (dev.65->dev.66); merges clean with main 447d8c47
+11410 e3cd9dd5d300ebbf89ccbcd630ee07f9f2a449ef BLOCK or-fix-3: duplicate of #11407 (earlier, also covers incognito under runAsAnonymous, live 5/5 with portaliq); back to draft and commented, left open for the owner to close
