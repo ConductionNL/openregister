@@ -1,0 +1,5 @@
+live-thematiq-1 (session session-20261128T182532-98db6629), 28 Nov 2026, thematiq development 47372057, NC 34.0.6 sqlite php -S :8095, OR main; one spec file per run, state snapshot after each
+Totals: 595 passed, 3 failed, 9 skipped (81 files)
+027 tests/e2e/spec-coverage/first-time-setup.spec.ts rc=1  2 failed  5 did not run 
+028 tests/e2e/spec-coverage/frankendesk-token-set.spec.ts rc=1  1 failed  5 did not run  6 passed (1.4m) 
+Cause: first-time-setup run from a checkout outside the NC tree without THEMATIQ_E2E_OCC left core_theming_follows_set=1 (fixed on development by #2259); frankendesk header logo red is the knock-on. No file left override tokens. Follow-up #2280 merged: without occ the follows switch test skips on an unconfigured instance (it stored 0, which ended the setup wizard).
