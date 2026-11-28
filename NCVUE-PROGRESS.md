@@ -130,3 +130,11 @@
 2026-11-28T18:55:42Z ncvue-5 #2327 merged (axe-core 4.14.1; lint/jest 22683/build/dist green); #2381 (bbrands02) retargeted to main + commented, left open (colleague PR, merges clean); main a43e5c1c
 2026-11-28T18:57:21Z ncvue-3 #2325 left open (vue3-apexcharts 1.11 needs apexcharts>=5.10, ERESOLVE); #2331 fixed (release job Node 26, lock regen) + local green, pushed e79aa9cc, admin-merge REFUSED by permission check, not merged; #2385 closed (superseded by #2389); main a43e5c1c
 2026-11-28T19:07:13Z ncvue-0 #2328 fixed and merged (vue-material-design-icons 5.4.0 moved <title> before <path>; mdiIcon follows, dialog snapshots updated); lint/jest 22692/build/dist green; check:docs red on main already (4 docs miss props: CnActionsBar customViewSegments, CnAppRoot quietHours/aiDefaultAgent, CnFormDialog preloadedDefinitions, CnAiCompanion defaultAgent); main db4f484f
+2026-11-28T19:31:16Z ncvue-0 no open PRs with N%6==0 (open: 2381,2332,2331,2329,2326,2325,2302 belong to other lanes); lane share empty, main db4f484f
+2026-11-28T19:30:49Z ncvue-3 start
+2026-11-28T19:31:04Z ncvue-3 start (#2325 #2331)
+2026-11-28T19:31:28Z ncvue-2 no open PRs with N%6==2 (open: #2302/#2326/#2332 lane 4, #2325/#2331 lane 3, #2329 lane 1, #2381 lane 5); lane share empty
+2026-11-28T19:31:53Z ncvue-4 start (#2302, #2326, #2332)
+2026-11-28T19:32:11Z ncvue-4 start (#2302, #2326, #2332)
+2026-11-28T19:32:56Z ncvue-1 #2329 still left open (no new commits; @vue/vue3-jest still 29.2.6, sync babel.transform blocks Babel 8); only PR in lane share; main db4f484f
+2026-11-28T19:33:56Z ncvue-5 only lane PR #2381 (bbrands02, colleague) already retargeted to main + commented, left open; no other N%6==5 PRs; main db4f484f
