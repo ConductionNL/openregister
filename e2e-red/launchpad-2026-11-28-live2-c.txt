@@ -10,3 +10,6 @@ embedded-analytics:542   SANDBOX (mine): embed SDK not built after a plain webpa
 # shard 5/8 on development f2dd2e3 (integriq development enabled): 317 passed, 0 failed (27.1 min). GREEN.
 # shard 6/8 on development f2dd2e3: 327 passed, 3 failed, 2 skipped (24.5 min)
 performance Workspace (1680 vs floor 1351), Admin settings (fc 836), workspace-first-paint (fc 320)   SANDBOX: php -S timings; numbers belong to the reference stack (perf lanes). No functional red; shard 6/8 GREEN otherwise.
+# shard 7/8 on development f2dd2e3: 311 passed, 5 failed, 2 skipped, 2 did not run (35.8 min)
+runtime-or-consumption:345, start-page:44 :94, template-hides-missing-register:108, template-reaches-member:123   SANDBOX: non-admin logins bounced to /login late in the run (bruteforce throttling); after clearing oc_bruteforce_attempts + Redis the 4 files ran 13/13 passed. Shard 7/8 GREEN.
+# Run summary live-launchpad-2 28 Nov 17:45-21:40Z: shards 1-7 on af9c794/f2dd2e3 = 2245 passed; one app red fixed (nextcloud-vue#2443 + launchpad#2500, calendar slow notice hidden under the card placeholder); or-absent 4/4 with integriq #4036; rest SANDBOX (php -S perf, bruteforce, my own embed-sdk build). Shard 8/8 not run this time.
