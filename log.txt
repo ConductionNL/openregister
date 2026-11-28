@@ -5908,3 +5908,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T21:48:32Z or-fix-9 (routine 'of 20', run as lane 9 of 10): share 10639 11399 vs main dc43417a; 10639 APPROVE at head 6eee9f89, merges clean (NO CHURN); 11399 7d6e7544 merges clean, merged tree green (Settings 407, Architecture 2405, Controller 11077, Contract 153, Rules 362, phpstan clean); nothing to fix; precheck next 9 10: NONE
 2026-11-28T22:04:43Z precheck-20261128T220419-249ce256 CONFLICT-DEV #11035 bf9e6900
 2026-11-28T22:04:58Z precheck-20261128T220419-249ce256 CONFLICT-DEV #11317 ade57c3e
+2026-11-28T22:05:16Z precheck-20261128T220419-249ce256 CONFLICT-DEV #11148 199b32a5
