@@ -5961,3 +5961,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-28T23:50:53Z integrator-20261128T221909-7e40f85a MERGED-TREE db853208f8: 1 PRs, main now 106dab9ec7 = tested tree
 2026-11-28T23:55:00Z integrator-20261128T221909-7e40f85a RED tree cdab3a8083 prs 1 front=skip: Tests: 68531, Assertions: 244556, Errors: 5, Failures: 1, Deprecations: 4, PHPUnit Depreca; first failures: OCA\OpenRegister\Tests\Unit\Architecture\ComponentDependencyRulesTest::testNoComponentEdgeBeyondTheBaseline
+2026-11-28T23:56:08Z session-20261128T232651-330e9ba5 cloud-or-reviewer-7: BLOCK 11407 08c76c6d (Architecture ComponentDependencyRulesTest red on the merged tree: Files -> Core edge via TagCaller); 10639 already APPROVE at head 6eee9f89; no other open non-draft main PRs with N%8==7
