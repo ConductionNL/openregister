@@ -224,6 +224,51 @@ class ExampleSetStoreTest extends TestCase {
 	}
 
 	/**
+	 * A lookup and a read-back run as the system: a set looks rows up by a
+	 * property shown only on request (a BSN), which OpenRegister refuses to
+	 * filter on and masks for any other caller, and the scope ends with the read.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-every-placeholder-resolves-or-the-set-is-refused-req-exs-002
+	 */
+	public function testALookupAndAReadBackRunAsTheSystem(): void {
+		$seen = [];
+		$row  = $this->createMock(ObjectEntity::class);
+		$row->method('jsonSerialize')->willReturn(['@self' => ['id' => 'p-1'], 'citizenServiceNumber' => '999994001']);
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$seen, $row): array {
+				$seen[] = ['findAll', SystemOperationContext::isActive(), $config['filters']];
+				return [$row];
+			}
+		);
+		$objects->method('find')->willReturnCallback(
+			static function (mixed $id) use (&$seen, $row): ObjectEntity {
+				$seen[] = ['find', SystemOperationContext::isActive(), $id];
+				return $row;
+			}
+		);
+		$store = $this->storeOver(objects: $objects);
+
+		$found = $store->rowsMatching(
+			table: new RegisterSchemaRef(register: 'dossiq', schema: 'brpPerson'),
+			where: ['citizenServiceNumber' => '999994001']
+		);
+		$read  = $store->readRow(ref: new ObjectRef(register: 'dossiq', schema: 'brpPerson', id: 'p-1'));
+
+		$this->assertCount(1, $found);
+		$this->assertSame('999994001', $found[0]['citizenServiceNumber']);
+		$this->assertSame('999994001', $read['row']['citizenServiceNumber'] ?? null);
+		$this->assertSame(
+			[
+				['findAll', true, ['citizenServiceNumber' => '999994001']],
+				['find', true, 'p-1'],
+			],
+			$seen
+		);
+		$this->assertFalse(SystemOperationContext::isActive(), 'the scope ends with the read');
+	}
+
+	/**
 	 * A write runs as the system, so a read inside the save path (a relation, a
 	 * listener) is never refused as an anonymous caller, and an update is
 	 * marked as a write of declared state while it runs, and only then.
