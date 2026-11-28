@@ -3277,7 +3277,10 @@ class ImportHandler {
 		try {
 			$run->result['processingActivities'] = $this->catalogueSeeder->seed(data: $run->data);
 		} catch (\Throwable $e) {
-			$this->logger->warning('[ImportHandler] the declared processing activities could not be seeded', ['app' => $run->appId, 'error' => $e->getMessage()]);
+			$this->logger->warning(
+				'[ImportHandler] the declared processing activities could not be seeded',
+				['app' => $run->appId, 'error' => $e->getMessage()]
+			);
 		}
 	}//end seedProcessingCatalogue()
 
