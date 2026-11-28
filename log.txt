@@ -5857,3 +5857,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-28T20:25:31Z cloud-or-reviewer-6: 0 reviewable; no open non-draft main PR has N%8==6 (19 open non-draft main PRs checked); nothing to review
 2026-11-28T20:27:41Z session-20261128T202658-b92206fd cloud-or-reviewer-4: idle; only open non-draft main PR with N%8==4 is 11148 (APPROVE at head 199b32a5, OBSOLETE note by or-fix-8); 10644 11132 11156 11164 11196 draft; no REVERIFY heads for K=4
 2026-11-28T20:28:39Z precheck-20261128T202819-38ec3fc3 CONFLICT-DEV #11035 bf9e6900
+2026-11-28T20:28:48Z or-fix-5: idle; share (N%10==5, non-draft, base main) = 10635 11035 11305 11395. 10635/11035/11305 already handled at their heads (false sbom park / obsolete notes); 11395 4cd2dfcc merges clean with main, phpstan clean, Architecture 2405 + Collective tests green on the merged tree, nothing to fix; precheck next 5 10: NONE (11035 BUILD-EMPTY). Nothing pushed, no verdicts written
