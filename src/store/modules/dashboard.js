@@ -34,6 +34,9 @@ function each(keys, value) {
 function initialState() {
 	return {
 		registers: [],
+		// The System Totals and Orphaned Items entries of a totals-only read
+		// (preloadRegisters), when the full register list was not loaded.
+		totals: [],
 		loading: false,
 		error: null,
 		isInitialized: false,
@@ -73,6 +76,65 @@ let registersInFlight = null
  * @type {Promise<Array>|null}
  */
 let preloadInFlight = null
+
+/**
+ * The totals-only dashboard read in flight (preloadRegisters).
+ *
+ * @type {Promise<Array>|null}
+ */
+let totalsInFlight = null
+
+/**
+ * Load the System Totals and Orphaned Items entries only, or join the read in flight.
+ *
+ * GET /api/dashboard?_totals=1 builds no register entry: a view that shows the
+ * totals is spared every register's schemas and statistics (megabytes on an
+ * install with hundreds of schemas).
+ *
+ * @param {object} store The dashboard store.
+ * @return {Promise<Array>} The two entries.
+ * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-2.1
+ */
+function loadTotalsOnce(store) {
+	if (totalsInFlight === null) {
+		const scope = registerListScope()
+		totalsInFlight = (async () => {
+			store.loading = true
+			store.error = null
+			try {
+				const response = await axios.get(
+					generateUrl('/apps/openregister/api/v1/dashboard'),
+					{ params: { ...scope(), _totals: 1 } },
+				)
+				store.totals = response.data.registers || []
+				return store.totals
+			} catch (error) {
+				logFailure('Error fetching dashboard totals:', error)
+				store.error = error.message || 'Failed to fetch dashboard totals'
+				return store.totals
+			} finally {
+				store.loading = false
+			}
+		})().finally(() => {
+			totalsInFlight = null
+		})
+	}
+	return totalsInFlight
+}
+
+/**
+ * The entry titled `title`: from the full register list when it is loaded,
+ * else from a totals-only read.
+ *
+ * @param {object} state The store state.
+ * @param {string} title `System Totals` or `Orphaned Items`.
+ * @return {object|undefined} The entry.
+ * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-2.1
+ */
+function totalsEntry(state, title) {
+	return state.registers.find((register) => register.title === title)
+		?? state.totals.find((register) => register.title === title)
+}
 
 /**
  * Fetch the register list, or join the fetch already in flight.
@@ -266,10 +328,8 @@ export const useDashboardStore = defineStore('dashboard', {
 		getRegisters: (state) => state.registers,
 		isLoading: (state) => state.loading,
 		getError: (state) => state.error,
-		getSystemTotals: (state) =>
-			state.registers.find((register) => register.title === 'System Totals'),
-		getOrphanedItems: (state) =>
-			state.registers.find((register) => register.title === 'Orphaned Items'),
+		getSystemTotals: (state) => totalsEntry(state, 'System Totals'),
+		getOrphanedItems: (state) => totalsEntry(state, 'Orphaned Items'),
 		getDateRange: (state) => state.dateRange,
 		getChartData: (state) => state.chartData,
 		isChartLoading: (state) => state.chartLoading,
@@ -523,18 +583,28 @@ export const useDashboardStore = defineStore('dashboard', {
 		},
 
 		/**
-		 * Load the register list once, for views that show only the registers
-		 * and their totals (the Registers sidebar), without the charts and
-		 * statistics `preload()` adds.
+		 * Load the totals once, for views that show only the System Totals and
+		 * Orphaned Items (the Registers sidebar): a totals-only read, without
+		 * every register's entry, the charts and statistics `preload()` adds.
+		 * Nothing is read when the full register list is already loaded, or
+		 * while it is loading (preload() in flight).
 		 *
-		 * @return {Promise<Array>}
+		 * @return {Promise<Array>} The entries the totals getters read.
 		 * @spec openspec/specs/frontend-store-client-state/spec.md
+		 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-2.1
 		 */
 		async preloadRegisters() {
-			if (!this.isInitialized && this.registers.length === 0) {
-				await loadRegistersOnce(this)
+			if (this.isInitialized || this.registers.length > 0) {
+				return this.registers
 			}
-			return this.registers
+			if (preloadInFlight !== null || registersInFlight !== null) {
+				await (preloadInFlight ?? registersInFlight)
+				return this.registers
+			}
+			if (this.totals.length === 0) {
+				await loadTotalsOnce(this)
+			}
+			return this.totals
 		},
 
 		/**

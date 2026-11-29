@@ -328,22 +328,31 @@ class DashboardService {
 	/**
 	 * Get all registers with their schemas and statistics
 	 *
+	 * With $totalsOnly the answer holds just the System Totals and Orphaned
+	 * Items entries: the per-register entries, their schemas and statistics
+	 * are not built (the Registers sidebar reads only the totals).
+	 *
 	 * @param int|null $registerId The register ID to filter by
-	 * @param int|null $schemaId The schema ID to filter by
+	 * @param int|null $schemaId   The schema ID to filter by
+	 * @param bool     $totalsOnly Only the totals and orphaned entries
 	 *
 	 * @throws \Exception If there is an error getting the registers with schemas
 	 *
 	 * @return array Registers with their schemas and statistics for dashboard display.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-5
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.1
 	 */
-	public function getRegistersWithSchemas(?int $registerId = null, ?int $schemaId = null): array {
+	public function getRegistersWithSchemas(?int $registerId = null, ?int $schemaId = null, bool $totalsOnly = false): array {
 		try {
 			// One count per register/schema pair for the whole answer: the totals,
 			// register and schema entries walk the same pairs.
 			$this->buildingAnswer = true;
 			return $this->mappers->catalog->tables()->rememberPairCounts(
-				work: fn (): array => $this->dashboardEntries(scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId))
+				work: fn (): array => $this->dashboardEntries(
+					scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId),
+					totalsOnly: $totalsOnly
+				)
 			);
 		} catch (Exception $e) {
 			$this->logFailure(what: 'registers with schemas', error: $e);
@@ -392,18 +401,23 @@ class DashboardService {
 	/**
 	 * The system totals, each register in scope, then the orphaned items.
 	 *
-	 * @param DashboardScope $scope The register and schema to narrow to.
+	 * @param DashboardScope $scope      The register and schema to narrow to.
+	 * @param bool           $totalsOnly Leave the register entries out.
 	 *
 	 * @return array<int, array<string, mixed>> The dashboard entries.
+	 *
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.1
 	 */
-	private function dashboardEntries(DashboardScope $scope): array {
+	private function dashboardEntries(DashboardScope $scope, bool $totalsOnly=false): array {
 		$registers = $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters());
 
 		$this->readAuditPairTotals(registers: $registers);
 
 		$result = [$this->totalsEntry(scope: $scope)];
-		foreach ($registers as $register) {
-			$result[] = $this->registerEntryOrFlag(register: $register, schemaId: $scope->schemaId);
+		if ($totalsOnly === false) {
+			foreach ($registers as $register) {
+				$result[] = $this->registerEntryOrFlag(register: $register, schemaId: $scope->schemaId);
+			}
 		}
 
 		$result[] = $this->orphanedEntry();

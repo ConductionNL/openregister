@@ -137,6 +137,43 @@ class DashboardControllerTest extends TestCase {
 		$this->assertArrayHasKey('registers', $data);
 	}
 
+	/**
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.2
+	 */
+	public function testIndexHandsTheTotalsOnlyFlagToTheService(): void {
+		$this->request->method('getParams')->willReturn(['_totals' => '1', 'registerId' => 5]);
+		$this->dashboardService->expects($this->once())->method('getRegistersWithSchemas')
+			->with(5, null, true)->willReturn([['id' => 'totals'], ['id' => 'orphaned']]);
+
+		$result = $this->controller->index();
+
+		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame(['registers' => [['id' => 'totals'], ['id' => 'orphaned']]], $result->getData());
+	}
+
+	/**
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.2
+	 */
+	public function testIndexWithoutTheFlagAsksForTheFullAnswer(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$this->dashboardService->expects($this->once())->method('getRegistersWithSchemas')
+			->with(null, null, false)->willReturn([]);
+
+		$this->controller->index();
+	}
+
+	/**
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.2
+	 */
+	public function testTotalsOnlyAcceptsTheUsualTruthyWords(): void {
+		foreach (['1', 'true', 'TRUE', 'yes', ' on ', true, 1] as $yes) {
+			$this->assertTrue(DashboardController::isTotalsOnly($yes), var_export($yes, true));
+		}
+		foreach ([null, '', '0', 'false', 'no', false, 0, 'totals'] as $no) {
+			$this->assertFalse(DashboardController::isTotalsOnly($no), var_export($no, true));
+		}
+	}
+
 	public function testIndexException(): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->dashboardService->method('getRegistersWithSchemas')

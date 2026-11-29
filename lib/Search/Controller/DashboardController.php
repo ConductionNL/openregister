@@ -306,6 +306,7 @@ class DashboardController extends Controller {
 	 * >
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-6
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.2
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -324,9 +325,12 @@ class DashboardController extends Controller {
 
 			// Retrieve registers with schemas from dashboard service.
 			// Optional filtering by registerId and schemaId if provided in query parameters.
+			// `_totals=1`: only the System Totals and Orphaned Items entries,
+			// for views that show the totals and not every register's entry.
 			$registers = $this->dashboardService->getRegistersWithSchemas(
 				registerId: $params['registerId'] ?? null,
-				schemaId: $params['schemaId'] ?? null
+				schemaId: $params['schemaId'] ?? null,
+				totalsOnly: self::isTotalsOnly(value: $params['_totals'] ?? null)
 			);
 
 			// Return successful response with registers data.
@@ -336,6 +340,23 @@ class DashboardController extends Controller {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
 		}//end try
 	}//end index()
+
+	/**
+	 * Whether the `_totals` query parameter asks for the totals entries only.
+	 *
+	 * @param mixed $value The parameter as the request carries it.
+	 *
+	 * @return bool True for 1, true, yes or on (any case).
+	 *
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.2
+	 */
+	public static function isTotalsOnly(mixed $value): bool {
+		if (is_bool($value) === true) {
+			return $value;
+		}
+
+		return in_array(strtolower(trim((string) $value)), ['1', 'true', 'yes', 'on'], true);
+	}//end isTotalsOnly()
 
 	/**
 	 * Calculate sizes for objects and logs

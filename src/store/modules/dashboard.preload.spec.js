@@ -36,6 +36,9 @@ function requestCounts() {
 	return counts
 }
 
+const TOTALS = { id: 'totals', title: 'System Totals', stats: { objects: { total: 3 } } }
+const ORPHANS = { id: 'orphaned', title: 'Orphaned Items', stats: {} }
+
 const PANEL_KEYS = [
 	'auditTrailActions', 'objectsByRegister', 'objectsBySchema', 'objectsBySize',
 	'auditTrailStats', 'actionDistribution', 'mostActiveObjects',
@@ -45,28 +48,58 @@ describe('dashboard preloads', () => {
 	beforeEach(() => {
 		setActivePinia(createPinia())
 		jest.clearAllMocks()
-		axios.get.mockImplementation(async (url) => {
+		axios.get.mockImplementation(async (url, { params } = {}) => {
 			await new Promise((resolve) => setTimeout(resolve, 5))
 			if (url.endsWith('/panels')) {
 				return { data: Object.fromEntries(PANEL_KEYS.map((key) => [key, { status: 200, data: { key } }])) }
 			}
-			return { data: { registers: [{ id: 1, title: 'Parks' }] } }
+			if (url.endsWith('/dashboard') && params?._totals === 1) {
+				return { data: { registers: [TOTALS, ORPHANS] } }
+			}
+			return { data: { registers: [{ ...TOTALS, stats: { full: true } }, { id: 1, title: 'Parks' }, ORPHANS] } }
 		})
 	})
 
-	it('the sidebar loads only the register list', async () => {
+	// openspec/changes/dashboard-totals-only-read task 2.1
+	it('the sidebar loads only the totals', async () => {
 		const store = useDashboardStore()
 		await store.preloadRegisters()
 		expect(requestCounts()).toEqual({ '/': 1 })
+		expect(axios.get.mock.calls[0][1].params).toEqual({ _totals: 1 })
+		expect(store.registers).toEqual([])
+		expect(store.getSystemTotals).toEqual(TOTALS)
+		expect(store.getOrphanedItems).toEqual(ORPHANS)
 		expect(store.isInitialized).toBe(false)
+		expect(store.loading).toBe(false)
 	})
 
-	it('a page preload after the sidebar still loads charts and statistics, and the list once', async () => {
+	it('the sidebar joins a page preload in flight instead of reading the totals', async () => {
+		const store = useDashboardStore()
+		const page = store.preload()
+		const sidebar = store.preloadRegisters()
+		await Promise.all([sidebar, page])
+		expect(requestCounts()).toEqual({ '/': 1, '/panels': 1 })
+		expect(axios.get.mock.calls[0][1].params._totals).toBeUndefined()
+	})
+
+	it('a failed totals read leaves the totals empty and says why', async () => {
+		const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+		axios.get.mockRejectedValue(new Error('down'))
+		const store = useDashboardStore()
+		await expect(store.preloadRegisters()).resolves.toEqual([])
+		expect(store.error).toBe('down')
+		expect(store.loading).toBe(false)
+		expect(store.getSystemTotals).toBeUndefined()
+		error.mockRestore()
+	})
+
+	it('a page preload after the sidebar still loads charts and statistics, and its full list', async () => {
 		const store = useDashboardStore()
 		const sidebar = store.preloadRegisters()
 		const page = store.preload()
 		await Promise.all([sidebar, page])
-		expect(requestCounts()).toEqual({ '/': 1, '/panels': 1 })
+		expect(requestCounts()).toEqual({ '/': 2, '/panels': 1 })
+		expect(store.getSystemTotals.stats).toEqual({ full: true })
 		expect(store.chartData.objectsBySchema).toEqual({ key: 'objectsBySchema' })
 		expect(store.statisticsData.mostActiveObjects).toEqual({ key: 'mostActiveObjects' })
 		expect(store.isInitialized).toBe(true)
