@@ -182,7 +182,7 @@ describe('RegisterDetail schemas', () => {
 		})
 		const vm = page()
 		await vm.loadSchemas()
-		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/schemas/8')
+		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/schemas/8')
 		expect(vm.loadedSchemas).toEqual([{ id: 8, title: 'Eight' }])
 	})
 

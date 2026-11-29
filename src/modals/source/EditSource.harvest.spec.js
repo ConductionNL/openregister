@@ -76,7 +76,7 @@ describe('EditSource harvest fields', () => {
 
 		await modal.loadTypes()
 
-		expect(global.fetch).toHaveBeenCalledWith('/apps/openregister/api/sources/types', expect.any(Object))
+		expect(global.fetch).toHaveBeenCalledWith('/apps/openregister/api/v1/sources/types', expect.any(Object))
 		expect(modal.typeOptions.options.map((option) => option.id)).toContain('app.csv')
 
 		global.fetch.mockRejectedValueOnce(new Error('offline'))

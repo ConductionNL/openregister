@@ -199,7 +199,7 @@ export default {
 				// }
 				//
 				// const response = await axios.get(
-				//     generateUrl('/apps/openregister/api/templates'),
+				//     generateUrl('/apps/openregister/api/v1/templates'),
 				//     { params },
 				// )
 				//

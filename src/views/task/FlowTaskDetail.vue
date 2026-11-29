@@ -150,7 +150,7 @@ import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline
  * @return {string} The URL
  */
 function flowTaskUrl(path) {
-	return generateUrl(`/apps/openregister/api/flow-tasks/${path}`)
+	return generateUrl(`/apps/openregister/api/v1/flow-tasks/${path}`)
 }
 
 export default {

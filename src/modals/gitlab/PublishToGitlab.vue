@@ -141,7 +141,7 @@ export default {
 			this.successMessage = ''
 			try {
 				const response = await fetch(
-					`/index.php/apps/openregister/api/configurations/${this.configuration.id}/publish/gitlab`,
+					`/index.php/apps/openregister/api/v1/configurations/${this.configuration.id}/publish/gitlab`,
 					withRequestToken({
 						method: 'POST',
 						headers: { 'Content-Type': 'application/json' },

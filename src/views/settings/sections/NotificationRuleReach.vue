@@ -72,7 +72,7 @@ export default {
 		 */
 		async load() {
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/notification-rule-reach'))
+				const response = await axios.get(generateUrl('/apps/openregister/api/v1/notification-rule-reach'))
 				const rules = response?.data?.rulesReachingNobody
 				this.rules = Array.isArray(rules) ? rules : []
 				this.state = 'loaded'

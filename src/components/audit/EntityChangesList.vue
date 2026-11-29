@@ -117,7 +117,7 @@ export default {
 			this.loading = true
 			this.error = null
 			try {
-				const url = generateUrl('/apps/openregister/api/{kind}/{id}/changes', { kind: this.kind, id: this.entityId })
+				const url = generateUrl('/apps/openregister/api/v1/{kind}/{id}/changes', { kind: this.kind, id: this.entityId })
 				const response = await axios.get(url, { params: { _page: page, _limit: 20 } })
 				const data = response?.data ?? {}
 				const results = Array.isArray(data.results) ? data.results : []

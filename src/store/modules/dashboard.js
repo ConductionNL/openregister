@@ -120,7 +120,7 @@ async function fetchPanel(store, panel) {
 async function getPanel(panel) {
 	try {
 		const response = await axios.get(
-			generateUrl(`/apps/openregister/api/dashboard/${panel.path}`),
+			generateUrl(`/apps/openregister/api/v1/dashboard/${panel.path}`),
 			{ params: panel.params() },
 		)
 		return response.data
@@ -208,7 +208,7 @@ function keepPanels(store, answers) {
 async function fetchPanelsAtOnce(store, params) {
 	PANELS.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = true })
 	const failure = await axios.get(
-		generateUrl('/apps/openregister/api/dashboard/panels'),
+		generateUrl('/apps/openregister/api/v1/dashboard/panels'),
 		{ params },
 	).then(
 		(response) => keepPanels(store, response.data),
@@ -252,7 +252,7 @@ function registerListScope() {
  */
 async function loadRegisters(store, params) {
 	const response = await axios.get(
-		generateUrl('/apps/openregister/api/dashboard'),
+		generateUrl('/apps/openregister/api/v1/dashboard'),
 		{ params: params() },
 	)
 	store.registers = response.data.registers
@@ -569,7 +569,7 @@ export const useDashboardStore = defineStore('dashboard', {
 			try {
 				await axios.post(
 					generateUrl(
-						`/apps/openregister/api/dashboard/calculate/${registerId}`,
+						`/apps/openregister/api/v1/dashboard/calculate/${registerId}`,
 					),
 				)
 				// Refresh the registers after calculation

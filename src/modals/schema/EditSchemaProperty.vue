@@ -1611,7 +1611,7 @@ export default {
 			try {
 				const response = await axios.get(
 					generateUrl(
-						'/apps/openregister/api/schemas/calculation-operators',
+						'/apps/openregister/api/v1/schemas/calculation-operators',
 					),
 				)
 				this.operatorCatalogue = response.data?.operators || []
@@ -1667,7 +1667,7 @@ export default {
 			try {
 				const response = await axios.post(
 					generateUrl(
-						'/apps/openregister/api/schemas/calculation-evaluate',
+						'/apps/openregister/api/v1/schemas/calculation-evaluate',
 					),
 					{
 						calculation: { type: this.calculationType, expression },
@@ -2186,7 +2186,7 @@ export default {
 
 			try {
 				const response = await fetch(
-					`/index.php/apps/openregister/api/vocabulary/options?${params.toString()}`,
+					`/index.php/apps/openregister/api/v1/vocabulary/options?${params.toString()}`,
 					{ headers: { Accept: 'application/json' } },
 				)
 				if (!response.ok) {

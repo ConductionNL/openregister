@@ -113,7 +113,7 @@ describe('dashboard store — getters, date range and watchers', () => {
 		expect(store.dateRange).toEqual({ from: '2026-01-01', till: '2026-02-01' })
 		await settle()
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get.mock.calls[0][0]).toBe('url:/apps/openregister/api/dashboard/charts/audit-trail-actions')
+		expect(axios.get.mock.calls[0][0]).toBe('url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions')
 		expect(axios.get.mock.calls[0][1].params).toMatchObject({ from: '2026-01-01', till: '2026-02-01' })
 	})
 
@@ -133,13 +133,13 @@ describe('dashboard store — getters, date range and watchers', () => {
 		await settle()
 
 		const urls = requestedUrls()
-		expect(urls).toContain('url:/apps/openregister/api/dashboard')
+		expect(urls).toContain('url:/apps/openregister/api/v1/dashboard')
 		expect(urls.filter((u) => u.endsWith('/dashboard/panels'))).toHaveLength(1)
 		expect(urls.filter((u) => u.includes('/dashboard/charts/') || u.includes('/dashboard/statistics/'))).toHaveLength(0)
 		const panelsCall = axios.get.mock.calls.find(([u]) => u.endsWith('/dashboard/panels'))
 		expect(panelsCall[1].params).toMatchObject({ registerId: 5, hours: 24, limit: 10 })
 		expect(store.chartData.objectsByRegister).toEqual({ key: 'objectsByRegister' })
-		const registerCall = axios.get.mock.calls.find(([u]) => u === 'url:/apps/openregister/api/dashboard')
+		const registerCall = axios.get.mock.calls.find(([u]) => u === 'url:/apps/openregister/api/v1/dashboard')
 		expect(registerCall[1]).toEqual({ params: { registerId: 5 } })
 		expect(store.registers).toEqual([{ title: 'R' }])
 	})
@@ -149,7 +149,7 @@ describe('dashboard store — getters, date range and watchers', () => {
 		scope.run(() => store.init())
 		useSchemaStore().schemaItem = { id: 8 }
 		await settle()
-		const registerCall = axios.get.mock.calls.find(([u]) => u === 'url:/apps/openregister/api/dashboard')
+		const registerCall = axios.get.mock.calls.find(([u]) => u === 'url:/apps/openregister/api/v1/dashboard')
 		expect(registerCall[1]).toEqual({ params: { registerId: 5, schemaId: 8 } })
 	})
 
@@ -161,7 +161,7 @@ describe('dashboard store — getters, date range and watchers', () => {
 		useSchemaStore().schemaItem = { id: 3 }
 		await settle()
 		const urls = requestedUrls()
-		expect(urls).toContain('url:/apps/openregister/api/dashboard')
+		expect(urls).toContain('url:/apps/openregister/api/v1/dashboard')
 		expect(urls.filter((u) => u.endsWith('/dashboard/panels'))).toHaveLength(1)
 		expect(urls.filter((u) => u.includes('/dashboard/charts/') || u.includes('/dashboard/statistics/'))).toHaveLength(0)
 		expect(store.statisticsData.auditTrailStats).toEqual({ key: 'auditTrailStats' })

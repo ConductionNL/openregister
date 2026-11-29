@@ -5,7 +5,7 @@ exports[`TokensSection.createToken creates a token with an expiry, reveals it an
   "calls": [
     [
       "post",
-      "/gen/apps/openregister/api/user/me/tokens",
+      "/gen/apps/openregister/api/v1/user/me/tokens",
       {
         "expiresIn": "30d",
         "name": "CI",
@@ -31,7 +31,7 @@ exports[`TokensSection.createToken creates a token without an expiry, reveals it
   "calls": [
     [
       "post",
-      "/gen/apps/openregister/api/user/me/tokens",
+      "/gen/apps/openregister/api/v1/user/me/tokens",
       {
         "name": "CI",
       },
@@ -56,7 +56,7 @@ exports[`TokensSection.createToken keeps the form open and reports the API error
   "calls": [
     [
       "post",
-      "/gen/apps/openregister/api/user/me/tokens",
+      "/gen/apps/openregister/api/v1/user/me/tokens",
       {
         "expiresIn": "7d",
         "name": "CI",
@@ -79,7 +79,7 @@ exports[`TokensSection.createToken keeps the form open and reports the fallback 
   "calls": [
     [
       "post",
-      "/gen/apps/openregister/api/user/me/tokens",
+      "/gen/apps/openregister/api/v1/user/me/tokens",
       {
         "expiresIn": "7d",
         "name": "CI",

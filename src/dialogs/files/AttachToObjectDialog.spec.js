@@ -74,7 +74,7 @@ describe('find', () => {
 
 		await vm.find()
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/files/attach-targets', { params: { search: 'case' } })
+		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/v1/files/attach-targets', { params: { search: 'case' } })
 		expect(vm.results).toEqual(answer.results)
 		expect(vm.labelOf(answer.results[0])).toBe('Case')
 		expect(vm.searched).toBe(true)
@@ -123,7 +123,7 @@ describe('attach', () => {
 
 		await vm.attach(pick)
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/objects/cases/case/u-1/files/attach', { nodeId: 42 })
+		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/v1/objects/cases/case/u-1/files/attach', { nodeId: 42 })
 		expect(vm.$emit).toHaveBeenCalledWith('close', { object: pick, attached: [{ id: 7 }], skipped: 0 })
 		expect(vm.saving).toBe(false)
 	})
@@ -187,7 +187,7 @@ describe('saving a chat', () => {
 
 		await vm.attach(pick)
 
-		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/objects/cases/case/u-1/files/chat', chat)
+		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/v1/objects/cases/case/u-1/files/chat', chat)
 		expect(vm.$emit).toHaveBeenCalledWith('close', { object: pick, attached: [{ id: 7, title: 'Intake.txt' }], skipped: 0 })
 	})
 

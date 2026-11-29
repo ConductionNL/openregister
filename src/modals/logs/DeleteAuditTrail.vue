@@ -74,7 +74,7 @@ import { deletionAnswer } from './deletionAnswer.js'
  */
 async function requestDeletion(id) {
 	const response = await fetch(
-		`/index.php/apps/openregister/api/audit-trails/${id}`,
+		`/index.php/apps/openregister/api/v1/audit-trails/${id}`,
 		withRequestToken({
 			method: 'DELETE',
 		}),

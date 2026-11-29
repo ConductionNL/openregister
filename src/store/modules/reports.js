@@ -27,7 +27,7 @@ import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { failureText, whileLoading } from './loadingState.js'
 
-const API_BASE = generateUrl('/apps/openregister/api')
+const API_BASE = generateUrl('/apps/openregister/api/v1')
 
 /**
  * Slug of the operator-imported `reports` register. Operators can
@@ -290,7 +290,7 @@ export const useReportsStore = defineStore('reports', {
 			if (!query) {
 				throw new Error('graphql data-source requires graphqlQuery')
 			}
-			const response = await axios.post(`${API_BASE}/graphql`, { query })
+			const response = await axios.post(generateUrl('/apps/openregister/api/graphql'), { query })
 			return response.data?.data ?? response.data
 		},
 

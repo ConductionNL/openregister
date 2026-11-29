@@ -30,7 +30,7 @@ jest.mock('./schema.js', () => ({ __esModule: true, useSchemaStore: jest.fn(() =
 function requestCounts() {
 	const counts = {}
 	for (const [url] of axios.get.mock.calls) {
-		const path = url.replace('/apps/openregister/api/dashboard', '') || '/'
+		const path = url.replace('/apps/openregister/api/v1/dashboard', '') || '/'
 		counts[path] = (counts[path] || 0) + 1
 	}
 	return counts

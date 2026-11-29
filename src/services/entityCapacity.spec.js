@@ -70,7 +70,7 @@ describe('entityCapacity', () => {
 
 		expect(axios.patch).toHaveBeenCalledTimes(1)
 		expect(axios.patch).toHaveBeenCalledWith(
-			'/gen/apps/openregister/api/entity-relations/42',
+			'/gen/apps/openregister/api/v1/entity-relations/42',
 			{ capacity: 'public-office' },
 		)
 		expect(answer).toEqual({ id: 42, capacityApplied: 'public-office', skipAnonymization: true })

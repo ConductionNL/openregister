@@ -170,7 +170,7 @@ describe('ExportConfiguration modal', () => {
 		await settle()
 
 		expect(axios).toHaveBeenCalledWith({
-			url: '/index.php/apps/openregister/api/configurations/5/export',
+			url: '/index.php/apps/openregister/api/v1/configurations/5/export',
 			method: 'GET',
 			params: { includeObjects: true },
 			responseType: 'blob',

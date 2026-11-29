@@ -75,7 +75,7 @@ function massValidateRequest(options) {
  */
 function requestMassValidation(options) {
 	return axios.post(
-		generateUrl('/apps/openregister/api/settings/mass-validate'),
+		generateUrl('/apps/openregister/api/v1/settings/mass-validate'),
 		massValidateRequest(options),
 	)
 }
@@ -364,12 +364,12 @@ async function dataOf(request) {
 /**
  * The URL of an OpenRegister API path.
  *
- * @param {string} path The path below `/apps/openregister/api/`.
+ * @param {string} path The path below `/apps/openregister/api/v1/`.
  * @return {string} The URL.
  * @spec exclude Client-side URL building for the settings API passthroughs.
  */
 function api(path) {
-	return generateUrl(`/apps/openregister/api/${path}`)
+	return generateUrl(`/apps/openregister/api/v1/${path}`)
 }
 
 /**
@@ -387,7 +387,7 @@ const readsInFlight = new Map()
  * GET /api/settings (flow and audit blocks) and two GET /api/files/stats in
  * the same moment. A finished read is not reused: the next call asks again.
  *
- * @param {string} path The path below `/apps/openregister/api/`.
+ * @param {string} path The path below `/apps/openregister/api/v1/`.
  * @return {Promise<object>} The axios response.
  * @spec openspec/specs/frontend-store-client-state/spec.md
  */

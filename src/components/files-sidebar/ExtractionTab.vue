@@ -280,7 +280,7 @@ export default {
 		async fetchExtractionStatus() {
 			const failure = await fetchFileTab(
 				this,
-				'/apps/openregister/api/files/{fileId}/extraction-status',
+				'/apps/openregister/api/v1/files/{fileId}/extraction-status',
 				(data) => {
 					this.status = data
 				},
@@ -300,7 +300,7 @@ export default {
 
 			try {
 				const url = generateUrl(
-					'/apps/openregister/api/files/{fileId}/extract',
+					'/apps/openregister/api/v1/files/{fileId}/extract',
 					{
 						fileId: this.fileId,
 					},
