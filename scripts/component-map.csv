@@ -5299,3 +5299,4 @@ Service/ActiveOrganisationReader.php,,Service,,,,,Core
 Repair/PrepareAuditSealing.php,,Repair,,,,,Compliance
 Controller/Support/SetupStatusReader.php,,Controller,,,,,Core
 Controller/Support/ShellBootReads.php,,Controller,,,,,Core
+Kernel/Contracts/ProcessingCatalogueSeederInterface.php,,Kernel,,,,,Kernel
