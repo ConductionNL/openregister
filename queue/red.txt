@@ -402,3 +402,4 @@
 2026-11-28T23:54:50Z dev=106dab9ec7 prs=11407 Tests: 68531, Assertions: 244556, Errors: 5, Failures: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30. front=skip
 2026-11-29T01:22:44Z dev=b8eacc548d prs=11221,11417,11418 Tests: 68592, Assertions: 244701, Errors: 5, Failures: 35, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30. front=skip
 2026-11-29T01:22:55Z dev=b8eacc548d prs=11221,11417,11418 Tests: 68592, Assertions: 244701, Errors: 5, Failures: 35, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30. front=skip
+2026-11-29T01:38:46Z dev=fddaa7e043 prs=11221 Tests: 68589, Assertions: 244696, Errors: 5, Failures: 4, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30. front=skip
