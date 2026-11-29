@@ -6150,3 +6150,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T05:20:36Z precheck-20261129T051211-d3eb17e5 NORESULT tree c57177fe00: deps failed
 2026-11-29T05:21:04Z precheck-20261129T050853-9a4eb0b9 GREEN tree e694260138 on dev b88a194107 prs 1 front=skip: Tests: 68624, Assertions: 244797, Errors: 5, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T05:25:14Z session-20261129T052440-c70d777f cloud-or-reviewer-5: 0 reviewable; all 3 open non-draft main PRs with N%8==5 (9781, 11317, 11333) have a verdict at their current head, no REVERIFY pending (11333 BLOCK obsolete stands)
+2026-11-29T05:34:39Z or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
