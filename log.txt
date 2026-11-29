@@ -6188,3 +6188,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T06:36:01Z or-fix-18: lane K=18 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
 2026-11-29T06:36:15Z integrator-20261129T045141-73d7148c MERGED-TREE cc1d13c751: 1 PRs, main now 8ad5c65fc1 = tested tree
 2026-11-29T06:36:39Z or-fix-15: lane K=15 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T06:38:28Z session-20261129T063823-267151ef done-thematiq (cloud): lease held by session-20261129T043848-d166f32c until 08:23Z (renewed 06:23Z); this run ended without work
