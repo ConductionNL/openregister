@@ -6402,3 +6402,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T19:09:59Z precheck-20261129T184931-78af84aa GREEN tree 4af22c9ff7 on dev 2a61daffb3 prs 1 front=skip: Tests: 68706, Assertions: 245068, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T19:10:52Z precheck-20261129T184931-78af84aa CONFLICT-DEV #11148 199b32a5
 2026-11-29T19:14:47Z precheck-20261129T184931-78af84aa RED tree ba58b681fa prs 1 front=red: Tests: 68715, Assertions: 245084, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Not; first failures: FAIL src/tests/connections-page.spec.js
+2026-11-29T19:17:08Z session-or-fix-3+8: lane 3 #11453 precheck GREEN, share empty; lane 8 #11438 precheck RED (connections-page spec) fixed, new head 13d0643d; #5968 approved+clean, #11148 obsolete (BUILD-EMPTY)
