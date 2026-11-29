@@ -196,7 +196,7 @@ export default {
 		 * @return {string} The URL
 		 */
 		reportUrl(suffix = '') {
-			return generateUrl('/apps/openregister/api/registers/{id}/oas/conformance' + suffix, { id: this.register.id })
+			return generateUrl('/apps/openregister/api/v1/registers/{id}/oas/conformance' + suffix, { id: this.register.id })
 		},
 
 		/**

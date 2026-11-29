@@ -245,7 +245,7 @@
       "config": {
         "entitySource": "endpoint",
         "sourceConfig": {
-          "url": "/apps/openregister/api/exports",
+          "url": "/apps/openregister/api/v1/exports",
           "rowsPath": "results",
           "searchFields": {
             "status": {

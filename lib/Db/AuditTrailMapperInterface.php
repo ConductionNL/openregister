@@ -393,6 +393,16 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	public function statisticsTotalsPerPair(array $registerIds): array;
 
 	/**
+	 * The audit totals of every stored register/schema pair in one grouped read,
+	 * keyed by stored register value, then stored schema value ('' for none).
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>>|null Null when the read fails.
+	 *
+	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 */
+	public function statisticsTotalsOfEveryPair(): ?array;
+
+	/**
 	 * Updates an entity in the database
 	 *
 	 * @param AuditTrail $entity The entity to update

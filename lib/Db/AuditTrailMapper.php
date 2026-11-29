@@ -683,6 +683,12 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * Add the search on the changed field, when a search term is provided.
 	 *
+	 * The column is JSON: PostgreSQL has no LIKE on `json` ("operator does not
+	 * exist: json ~~ unknown"), so the column is cast to text first, and the
+	 * term matches literally, ignoring case. The SQL mirrors Db\LikeOperator,
+	 * restated here because the audit trail (Compliance) may not reach that
+	 * Core class directly (ADR-013 Rule 1).
+	 *
 	 * @param IQueryBuilder $qb     The query being built.
 	 * @param string|null   $search The search term, if any.
 	 *
@@ -691,12 +697,43 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function applyChangedSearch(IQueryBuilder $qb, string|null $search): void {
-		if ($search !== null && $search !== '') {
-			$qb->andWhere(
-				$qb->expr()->like('changed', $qb->createNamedParameter('%' . $search . '%'))
-			);
+		if ($search === null || $search === '') {
+			return;
 		}
+
+		$pattern = (string)$qb->createNamedParameter('%' . addcslashes($search, '\\%_') . '%');
+		$qb->andWhere($qb->createFunction($this->changedLikeCondition(patternSql: $pattern)));
 	}//end applyChangedSearch()
+
+	/**
+	 * The case-insensitive LIKE on the `changed` column, cast to text, for this platform.
+	 *
+	 * @param string $patternSql The bound pattern placeholder.
+	 *
+	 * @return string The SQL condition.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function changedLikeCondition(string $patternSql): string {
+		$platform = $this->db->getDatabasePlatform();
+		$class    = '';
+		if (is_object($platform) === true) {
+			$class = $platform::class;
+		}
+
+		if (stripos($class, 'PostgreSQL') !== false) {
+			// ILIKE is case-insensitive; backslash is the default LIKE escape.
+			return "CAST(changed AS TEXT) ILIKE {$patternSql}";
+		}
+
+		if (stripos($class, 'Sqlite') !== false) {
+			// SQLite has no default LIKE escape character, so name it.
+			return "LOWER(CAST(changed AS TEXT)) LIKE LOWER({$patternSql}) ESCAPE '\\'";
+		}
+
+		// MySQL / MariaDB: LOWER on both sides stays case-insensitive under a binary collation.
+		return "LOWER(CAST(changed AS CHAR)) LIKE LOWER({$patternSql})";
+	}//end changedLikeCondition()
 
 	/**
 	 * Apply the filters of findTrail(): system variables (starting with _) and
@@ -2979,6 +3016,17 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	public function statisticsTotalsPerPair(array $registerIds): array {
 		return $this->statistics()->totalsPerPair(registerIds: $registerIds);
 	}//end statisticsTotalsPerPair()
+
+	/**
+	 * The audit totals of every stored register/schema pair in one grouped read.
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>>|null Null when the read fails.
+	 *
+	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 */
+	public function statisticsTotalsOfEveryPair(): ?array {
+		return $this->statistics()->totalsOfEveryPair();
+	}//end statisticsTotalsOfEveryPair()
 
 	/**
 	 * Get audit trail statistics grouped by schema for multiple schemas in a single query

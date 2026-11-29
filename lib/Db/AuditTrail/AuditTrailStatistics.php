@@ -167,6 +167,41 @@ final class AuditTrailStatistics {
 	}//end totalsPerPair()
 
 	/**
+	 * The totals of every stored register/schema pair in one grouped read over
+	 * the whole table, keyed as {@see self::totalsPerPair()} keys them ('' for
+	 * a row without a register or schema). The sum over all pairs is the
+	 * instance total, and the pairs outside the valid combinations are the
+	 * orphans, so one read answers what took a full count, a count with one
+	 * exclusion per combination and a grouped read per register before.
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>>|null Null when the read fails.
+	 *
+	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 */
+	public function totalsOfEveryPair(): ?array {
+		try {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('register', 'schema', $qb->createFunction('COUNT(id) as total'), $qb->createFunction('COALESCE(SUM(size), 0) as size'))
+				->from($this->tableName)
+				->groupBy('register', 'schema');
+
+			$result = $qb->executeQuery();
+			$totals = [];
+			while (($row = $result->fetch()) !== false) {
+				$register = (string) ($row['register'] ?? '');
+				$schema = (string) ($row['schema'] ?? '');
+				$totals[$register][$schema] = ['total' => (int) ($row['total'] ?? 0), 'size' => (int) ($row['size'] ?? 0)];
+			}
+
+			$result->closeCursor();
+
+			return $totals;
+		} catch (\Exception $e) {
+			return null;
+		}
+	}//end totalsOfEveryPair()
+
+	/**
 	 * The totals of the schemas that have rows.
 	 *
 	 * @param array<int, int> $schemaIds The schema ids.

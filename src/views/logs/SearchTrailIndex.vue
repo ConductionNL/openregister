@@ -791,7 +791,7 @@ export default {
 		 */
 		async requestBulkDelete() {
 			const response = await fetch(
-				'/index.php/apps/openregister/api/search-trails/bulk-delete',
+				'/index.php/apps/openregister/api/v1/search-trails/bulk-delete',
 				withRequestToken({
 					method: 'DELETE',
 					headers: { 'Content-Type': 'application/json' },

@@ -25,8 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowRunAsScope;
 use OCA\OpenRegister\Service\Flow\FlowRunContext;
+use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowStop;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
@@ -133,6 +136,44 @@ class HarvestSourceNodeTest extends TestCase {
 	public function testNoItemsRunsNothing(): void {
 		$this->sources->expects($this->never())->method('findForSystem');
 		$this->assertSame([], $this->node->execute($this->call(items: [])));
+	}
+
+	/**
+	 * A scheduled run harvests as the run's acting identity: the engine runs
+	 * its own nodes bare, so the node applies runAs itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine-consumer-seams/spec.md#requirement-a-contributed-node-executes-under-the-runs-acting-identity
+	 */
+	public function testTheHarvestRunsAsTheRunsActingIdentity(): void {
+		$summary   = ['status' => 'success'];
+		$harvester = $this->createMock(SourceHarvesterInterface::class);
+		$scope     = $this->createMock(FlowRunAsScope::class);
+		$inScope   = false;
+		$harvester->expects($this->once())->method('harvest')->willReturnCallback(
+			function () use (&$inScope, $summary): array {
+				$this->assertTrue($inScope, 'the harvest runs inside the acting identity scope');
+				return $summary;
+			}
+		);
+		$context = [FlowRunContext::CONTEXT_RUN => 'run-1', FlowRunServiceInterface::RUN_AS_CONTEXT_KEY => 'admin'];
+		$scope->expects($this->once())->method('call')->willReturnCallback(
+			function (array $given, callable $operation) use (&$inScope, $context): mixed {
+				$this->assertSame($context, $given);
+				$inScope = true;
+				try {
+					return $operation();
+				} finally {
+					$inScope = false;
+				}
+			}
+		);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$node = new HarvestSourceNode(harvester: $harvester, l10n: $l10n, urls: $this->createMock(IURLGenerator::class), runAsScope: $scope);
+
+		$this->assertSame([$summary], $node->execute(new FlowNodeCall(items: [['trigger' => 'schedule']], config: ['sourceId' => 'src-uuid'], context: $context)));
 	}
 
 	public function testARunHarvestsUnderTheLockAndEmitsTheSummary(): void {

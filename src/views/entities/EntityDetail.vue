@@ -356,7 +356,7 @@ export default {
 		 */
 		entityUrl() {
 			const entityId = this.$route.params.id
-			return generateUrl('/apps/openregister/api/entities/{id}', {
+			return generateUrl('/apps/openregister/api/v1/entities/{id}', {
 				id: entityId,
 			})
 		},

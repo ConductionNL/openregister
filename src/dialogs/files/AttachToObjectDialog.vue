@@ -155,7 +155,7 @@ export default {
 				if (targets !== null) {
 					params.targets = targets.join(',')
 				}
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/files/attach-targets'), { params })
+				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/files/attach-targets'), { params })
 				this.offered = data?.targets ?? []
 				this.results = data?.results ?? []
 			} catch {
@@ -208,7 +208,7 @@ export default {
 			this.error = ''
 			try {
 				const route = this.chat ? 'chat' : 'attach'
-				const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}/files/' + route, {
+				const url = generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/' + route, {
 					register: result.register,
 					schema: result.schema,
 					id: result.objectUuid,

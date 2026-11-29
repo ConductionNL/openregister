@@ -48,7 +48,7 @@ export function isRecordFile(file) {
  * @return {string} The URL.
  */
 function importUrl(register, schema, suffix = '') {
-	return generateUrl('/apps/openregister/api/record-import/{register}/{schema}' + suffix, { register, schema })
+	return generateUrl('/apps/openregister/api/v1/record-import/{register}/{schema}' + suffix, { register, schema })
 }
 
 /**
@@ -202,7 +202,7 @@ export function newProgressToken() {
  */
 export async function fetchImportProgress(token) {
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/record-import/progress/{token}', { token }))
+		const response = await axios.get(generateUrl('/apps/openregister/api/v1/record-import/progress/{token}', { token }))
 		return response.data
 	} catch (failure) {
 		if (failure?.response?.status === 404) {

@@ -243,7 +243,7 @@ describe('EditWorkingCalendarModal preview', () => {
 		await ctx.preview()
 
 		expect(axios.post).toHaveBeenCalledWith(
-			'/gen/apps/openregister/api/flow-timers/calendars/preview',
+			'/gen/apps/openregister/api/v1/flow-timers/calendars/preview',
 			{ calendar: ctx.toDefinition(), year: 2026 },
 		)
 		expect(ctx.previewDates).toEqual([{ date: '2026-04-27', name: 'Kingsday' }])
@@ -275,7 +275,7 @@ describe('EditWorkingCalendarModal preview', () => {
 })
 
 describe('EditWorkingCalendarModal save', () => {
-	const BASE = '/gen/apps/openregister/api/objects/flow-timers/working-calendar'
+	const BASE = '/gen/apps/openregister/api/v1/objects/flow-timers/working-calendar'
 
 	it('creates a new calendar with a POST and announces it', async () => {
 		axios.post.mockResolvedValue({})

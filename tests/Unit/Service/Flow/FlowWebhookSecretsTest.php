@@ -91,7 +91,7 @@ class FlowWebhookSecretsTest extends TestCase {
 		$this->assertArrayNotHasKey('secret', $config, 'nothing secret is kept in the document');
 
 		$issued = $secrets->provision(flow: $flow);
-		$this->assertSame('/index.php/apps/openregister/api/flows/hooks/' . $config['token'], $issued['hook']['address']);
+		$this->assertSame('/index.php/apps/openregister/api/v1/flows/hooks/' . $config['token'], $issued['hook']['address']);
 		$this->assertSame(48, strlen($issued['hook']['secret']));
 		$this->assertStringNotContainsString($issued['hook']['secret'], (string)json_encode($flow->jsonSerialize()), 'a read of the flow never returns the secret');
 		$this->assertStringNotContainsString($issued['hook']['secret'], implode('', $this->config), 'it is stored encrypted');
@@ -139,7 +139,7 @@ class FlowWebhookSecretsTest extends TestCase {
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $copyToken);
 
 		$issued = $secrets->provision(flow: $copy);
-		$this->assertSame('/index.php/apps/openregister/api/flows/hooks/' . $copyToken, $issued['hook']['address']);
+		$this->assertSame('/index.php/apps/openregister/api/v1/flows/hooks/' . $copyToken, $issued['hook']['address']);
 		$this->assertSame(['flow' => 'flow-1', 'node' => 'hook', 'secret' => $originalSecret], $secrets->find(token: $token), 'the original trigger keeps its address and secret');
 		$this->assertSame('flow-2', $secrets->find(token: $copyToken)['flow']);
 	}//end testATokenCopiedFromAnotherFlowIsReissuedAndTheOriginalKeepsItsTrigger()

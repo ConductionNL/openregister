@@ -536,7 +536,7 @@ const COLUMN_CHANGES = [
  * @return {string} The URL
  */
 function apiUrl(path) {
-	return `${window.location.origin}/index.php/apps/openregister/api/${path}`
+	return `${window.location.origin}/index.php/apps/openregister/api/v1/${path}`
 }
 
 /**

@@ -41,6 +41,8 @@ namespace OCA\OpenRegister\AppHost\Listener;
 
 use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCP\App\IAppManager;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -55,16 +57,27 @@ use Throwable;
  */
 class GenericDeepLinkRegistrationListener implements IEventListener {
 	/**
+	 * How long a manifest's deep-link list stays in the local cache. The key
+	 * carries the manifest's mtime and size, so an updated app never reads a
+	 * stale list; the TTL only bounds what an uninstalled app leaves behind.
+	 */
+	private const CACHE_TTL = 86400;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $appId The leaf app id whose manifest is read.
-	 * @param IAppManager $appManager App path resolution.
-	 * @param LoggerInterface $logger PSR logger.
+	 * @param string            $appId        The leaf app id whose manifest is read.
+	 * @param IAppManager       $appManager   App path resolution.
+	 * @param LoggerInterface   $logger       PSR logger.
+	 * @param ICacheFactory|null $cacheFactory Local cache for the manifest's deep-link list; null uses the server's.
+	 *
+	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.5
 	 */
 	public function __construct(
 		protected readonly string $appId,
 		protected readonly IAppManager $appManager,
 		protected readonly LoggerInterface $logger,
+		protected readonly ?ICacheFactory $cacheFactory = null,
 	) {
 	}//end __construct()
 
@@ -121,9 +134,47 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
 	protected function loadDeepLinks(): array {
-		$manifest = $this->readManifest();
-		if ($manifest === null) {
+		// The registry asks on EVERY page render (the platform capability is
+		// inlined into each page), and a leaf manifest is the app's whole page
+		// tree: 0.4-0.9 MB for the larger fleet apps, ~1.7 ms of json_decode
+		// each. Only the deepLinks list is needed, so that is what is cached,
+		// keyed on the manifest's path, mtime and size.
+		$manifestPath = $this->manifestPath();
+		if ($manifestPath === null) {
 			return [];
+		}
+
+		$cache = $this->cache();
+		$key   = $this->cacheKey(manifestPath: $manifestPath);
+		if ($cache !== null && $key !== null) {
+			$cached = $cache->get($key);
+			if (is_array($cached) === true) {
+				return $cached;
+			}
+		}
+
+		$entries = $this->readDeepLinks(manifestPath: $manifestPath);
+		if ($entries !== null && $cache !== null && $key !== null) {
+			$cache->set($key, $entries, self::CACHE_TTL);
+		}
+
+		return ($entries ?? []);
+	}//end loadDeepLinks()
+
+	/**
+	 * The manifest's deep-link entries; null when the manifest cannot be read
+	 * or is invalid (not cached, so the warning is logged again next time).
+	 *
+	 * @param string $manifestPath The readable manifest path.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 *
+	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 */
+	private function readDeepLinks(string $manifestPath): ?array {
+		$manifest = $this->readManifest(manifestPath: $manifestPath);
+		if ($manifest === null) {
+			return null;
 		}
 
 		$links = ($manifest['deepLinks'] ?? []);
@@ -132,19 +183,57 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 		}
 
 		return self::arrayEntries(links: $links);
-	}//end loadDeepLinks()
+	}//end readDeepLinks()
+
+	/**
+	 * The local cache for deep-link lists; null when none can be created.
+	 *
+	 * Leaf apps build this listener in their own register() with the three
+	 * original arguments (a fourth named argument would fatal against an older
+	 * OpenRegister), so without an injected factory the server's is used.
+	 *
+	 * @return ICache|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)
+	 */
+	private function cache(): ?ICache {
+		try {
+			$factory = ($this->cacheFactory ?? \OCP\Server::get(ICacheFactory::class));
+			return $factory->createLocal('openregister_deeplinks');
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end cache()
+
+	/**
+	 * Cache key for one manifest version: app id, path, mtime and size.
+	 *
+	 * @param string $manifestPath The readable manifest path.
+	 *
+	 * @return string|null Null when the file cannot be stat'ed.
+	 */
+	private function cacheKey(string $manifestPath): ?string {
+		// The path was checked readable a moment ago; stat() of a file that
+		// vanished since returns false, which skips the cache for this call.
+		$stat = stat($manifestPath);
+		if ($stat === false) {
+			return null;
+		}
+
+		$mtime = $stat['mtime'];
+		$size  = $stat['size'];
+
+		return $this->appId.':'.sha1($manifestPath).':'.$mtime.':'.$size;
+	}//end cacheKey()
 
 	/**
 	 * The app's decoded src/manifest.json; null when it cannot be read or is invalid.
 	 *
+	 * @param string $manifestPath The readable manifest path.
+	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function readManifest(): ?array {
-		$manifestPath = $this->manifestPath();
-		if ($manifestPath === null) {
-			return null;
-		}
-
+	private function readManifest(string $manifestPath): ?array {
 		$raw = file_get_contents($manifestPath);
 		if ($raw === false) {
 			return null;

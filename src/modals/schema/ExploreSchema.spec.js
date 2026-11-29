@@ -71,7 +71,7 @@ describe('ExploreSchema.startAnalysis', () => {
 		await ctx.startAnalysis()
 
 		expect(global.fetch).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/schemas/7/explore',
+			'/index.php/apps/openregister/api/v1/schemas/7/explore',
 			{ method: 'GET', headers: { 'Content-Type': 'application/json' } },
 		)
 		expect(ctx.explorationData).toBe(data)
@@ -192,7 +192,7 @@ describe('ExploreSchema.updateSchema', () => {
 		const ctx = saving()
 		await ctx.updateSchema()
 		expect(global.fetch.mock.calls[0][0]).toBe(
-			'/index.php/apps/openregister/api/schemas/7/update-from-exploration',
+			'/index.php/apps/openregister/api/v1/schemas/7/update-from-exploration',
 		)
 		expect(ctx.error).toBeNull()
 		expect(ctx.success).toBe(true)

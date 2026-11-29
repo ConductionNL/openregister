@@ -86,6 +86,11 @@ class SchemaChangeNoticeService {
 	private const OBJECT_ROUTE = '/apps/openregister/api/objects/';
 
 	/**
+	 * The same object routes reached through the versioned API path.
+	 */
+	private const VERSIONED_OBJECT_ROUTE = '/apps/openregister/api/v1/objects/';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RouteCallersInterface          $callers     The caller record, and whether it is on.
@@ -268,13 +273,15 @@ class SchemaChangeNoticeService {
 	}//end recipients()
 
 	/**
-	 * The route prefixes a call to the schema's objects is recorded under.
+	 * The route prefixes a call to the schema's objects is recorded under, on the
+	 * unversioned and on the `/api/v1/` path (the recorder keeps the path the caller used).
 	 *
 	 * @param Schema $schema The schema.
 	 *
 	 * @return array<int, string> The prefixes.
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
 	 */
 	public function routePrefixes(Schema $schema): array {
 		$schemaSlug = trim((string)$schema->getSlug());
@@ -283,7 +290,7 @@ class SchemaChangeNoticeService {
 		}
 
 		// A register named by id is recorded as `{id}`.
-		$prefixes = [self::OBJECT_ROUTE . '{id}/' . $schemaSlug];
+		$suffixes = ['{id}/' . $schemaSlug];
 		foreach ($this->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
 			try {
 				$registerSlug = trim((string)$this->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
@@ -292,7 +299,14 @@ class SchemaChangeNoticeService {
 			}
 
 			if ($registerSlug !== '') {
-				$prefixes[] = self::OBJECT_ROUTE . $registerSlug . '/' . $schemaSlug;
+				$suffixes[] = $registerSlug . '/' . $schemaSlug;
+			}
+		}
+
+		$prefixes = [];
+		foreach ([self::OBJECT_ROUTE, self::VERSIONED_OBJECT_ROUTE] as $route) {
+			foreach ($suffixes as $suffix) {
+				$prefixes[] = $route . $suffix;
 			}
 		}
 

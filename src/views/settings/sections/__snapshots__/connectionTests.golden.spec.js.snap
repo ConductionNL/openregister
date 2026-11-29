@@ -29,7 +29,7 @@ exports[`ApiTokenConfiguration token settings loadTokens reads all settings 1`] 
   ],
   [
     "get",
-    "/gen/apps/openregister/api/settings/api-tokens",
+    "/gen/apps/openregister/api/v1/settings/api-tokens",
   ],
   [
     "set",
@@ -78,7 +78,7 @@ exports[`ApiTokenConfiguration token settings loadTokens reads no settings 1`] =
   ],
   [
     "get",
-    "/gen/apps/openregister/api/settings/api-tokens",
+    "/gen/apps/openregister/api/v1/settings/api-tokens",
   ],
   [
     "set",
@@ -127,7 +127,7 @@ exports[`ApiTokenConfiguration token settings saveGitHubToken fails 1`] = `
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens",
+    "/gen/apps/openregister/api/v1/settings/api-tokens",
     {
       "github_token": "ghp_x",
     },
@@ -158,7 +158,7 @@ exports[`ApiTokenConfiguration token settings saveGitHubToken saves 1`] = `
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens",
+    "/gen/apps/openregister/api/v1/settings/api-tokens",
     {
       "github_token": "ghp_x",
     },
@@ -189,7 +189,7 @@ exports[`ApiTokenConfiguration token settings saveGitLabToken fails 1`] = `
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens",
+    "/gen/apps/openregister/api/v1/settings/api-tokens",
     {
       "gitlab_token": "glpat_x",
     },
@@ -220,7 +220,7 @@ exports[`ApiTokenConfiguration token settings saveGitLabToken saves 1`] = `
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens",
+    "/gen/apps/openregister/api/v1/settings/api-tokens",
     {
       "gitlab_token": "glpat_x",
     },
@@ -251,7 +251,7 @@ exports[`ApiTokenConfiguration token settings saveGitLabUrl fails 1`] = `
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens",
+    "/gen/apps/openregister/api/v1/settings/api-tokens",
     {
       "gitlab_url": "https://gitlab.example",
     },
@@ -282,7 +282,7 @@ exports[`ApiTokenConfiguration token settings saveGitLabUrl saves 1`] = `
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens",
+    "/gen/apps/openregister/api/v1/settings/api-tokens",
     {
       "gitlab_url": "https://gitlab.example",
     },
@@ -318,7 +318,7 @@ exports[`ApiTokenConfiguration token tests testGitHubToken fails with a server m
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens/test/github",
+    "/gen/apps/openregister/api/v1/settings/api-tokens/test/github",
     {
       "token": "ghp_x",
     },
@@ -357,7 +357,7 @@ exports[`ApiTokenConfiguration token tests testGitHubToken fails with its own me
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens/test/github",
+    "/gen/apps/openregister/api/v1/settings/api-tokens/test/github",
     {
       "token": "ghp_x",
     },
@@ -396,7 +396,7 @@ exports[`ApiTokenConfiguration token tests testGitHubToken fails without a messa
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens/test/github",
+    "/gen/apps/openregister/api/v1/settings/api-tokens/test/github",
     {
       "token": "ghp_x",
     },
@@ -435,7 +435,7 @@ exports[`ApiTokenConfiguration token tests testGitHubToken passes 1`] = `
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens/test/github",
+    "/gen/apps/openregister/api/v1/settings/api-tokens/test/github",
     {
       "token": "ghp_x",
     },
@@ -478,7 +478,7 @@ exports[`ApiTokenConfiguration token tests testGitLabToken fails with a server m
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens/test/gitlab",
+    "/gen/apps/openregister/api/v1/settings/api-tokens/test/gitlab",
     {
       "token": "glpat_x",
       "url": "https://gitlab.example",
@@ -518,7 +518,7 @@ exports[`ApiTokenConfiguration token tests testGitLabToken fails with its own me
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens/test/gitlab",
+    "/gen/apps/openregister/api/v1/settings/api-tokens/test/gitlab",
     {
       "token": "glpat_x",
       "url": "https://gitlab.example",
@@ -558,7 +558,7 @@ exports[`ApiTokenConfiguration token tests testGitLabToken fails without a messa
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens/test/gitlab",
+    "/gen/apps/openregister/api/v1/settings/api-tokens/test/gitlab",
     {
       "token": "glpat_x",
       "url": "https://gitlab.example",
@@ -598,7 +598,7 @@ exports[`ApiTokenConfiguration token tests testGitLabToken passes 1`] = `
   ],
   [
     "post",
-    "/gen/apps/openregister/api/settings/api-tokens/test/gitlab",
+    "/gen/apps/openregister/api/v1/settings/api-tokens/test/gitlab",
     {
       "token": "glpat_x",
       "url": "https://gitlab.example",

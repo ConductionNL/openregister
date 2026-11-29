@@ -152,7 +152,7 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	public function testTheGateShowsTwoSuppliersAndTheFollowers(): void {
 		$this->followers->method('countFollowers')->with(12)->willReturn(1);
-		$prefixes = ['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding'];
+		$prefixes = ['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding', '/apps/openregister/api/v1/objects/{id}/melding', '/apps/openregister/api/v1/objects/zaken/melding'];
 		$this->callers->expects($this->once())->method('countCallersOfRoutes')
 			->with($prefixes, $this->callback(static fn (DateTime $from): bool => abs($from->getTimestamp() - strtotime('-90 days')) < 60))
 			->willReturn(2);

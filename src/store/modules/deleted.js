@@ -9,7 +9,7 @@ import {
 } from '../../services/listPage.js'
 import { mergedStatisticsActions } from './trailStatistics.js'
 
-const apiUrl = '/index.php/apps/openregister/api'
+const apiUrl = '/index.php/apps/openregister/api/v1'
 
 /**
  * The statistics with every count at 0.

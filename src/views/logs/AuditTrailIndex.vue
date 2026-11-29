@@ -275,7 +275,7 @@ function appendSetFilters(params, filters) {
 async function fetchExport(options) {
 	// Make the API request
 	const response = await fetch(
-		`/index.php/apps/openregister/api/audit-trails/export?${exportParamsOf(options).toString()}`,
+		`/index.php/apps/openregister/api/v1/audit-trails/export?${exportParamsOf(options).toString()}`,
 	)
 	const result = await response.json()
 
@@ -834,7 +834,7 @@ export default {
 			try {
 				// Make the API request to delete selected audit trails
 				const response = await fetch(
-					'/index.php/apps/openregister/api/audit-trails/bulk-delete',
+					'/index.php/apps/openregister/api/v1/audit-trails/bulk-delete',
 					{
 						method: 'DELETE',
 						headers: {

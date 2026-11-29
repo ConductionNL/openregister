@@ -17,7 +17,7 @@
 
 import { withRequestToken } from './requestToken.js'
 
-const BASE = '/index.php/apps/openregister/api/notification-subscriptions'
+const BASE = '/index.php/apps/openregister/api/v1/notification-subscriptions'
 
 /**
  * Fetch the current user's subscriptions.

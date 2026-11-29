@@ -124,6 +124,62 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 		$this->assertArrayNotHasKey('openregister_table_2_10', $memo);
 	}
 
+	/**
+	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 *
+	 * @return void
+	 */
+	public function testTheListedTablesAreCopiedOncePerChangeOfTheList(): void {
+		$mapper = $this->makeMapper();
+		$handler = (new \ReflectionProperty(MagicMapper::class, 'statisticsHandler'))->getValue($mapper);
+		$tables = new \ReflectionProperty(MagicStatisticsHandler::class, 'magicTablesCache');
+		$tables->setValue($handler, ['openregister_table_1_10']);
+		$callback = (new \ReflectionProperty(MagicStatisticsHandler::class, 'countCallback'))->getValue($handler);
+		$memo = new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo');
+		$register = new Register();
+		$register->setId(1);
+		$schema = new Schema();
+		$schema->setId(10);
+		$count = static function () use ($callback, $register, $schema): void {
+			try {
+				$callback([], $register, $schema);
+			} catch (\Throwable $e) {
+				// The count itself needs a database; only the memo is under test.
+			}
+		};
+
+		$count();
+		$memo->setValue($mapper, []);
+		$count();
+		$this->assertSame(
+			[],
+			array_intersect_key($memo->getValue($mapper), ['openregister_table_1_10' => true]),
+			'the same list is not copied again for the next count'
+		);
+
+		$tables->setValue($handler, ['openregister_table_1_10', 'openregister_table_2_10']);
+		$count();
+		$this->assertTrue($memo->getValue($mapper)['openregister_table_2_10'] ?? false, 'a changed list is copied');
+	}
+
+	/**
+	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 *
+	 * @return void
+	 */
+	public function testABatchCountsATableWithoutATableOrMagicMappingAsZero(): void {
+		MagicMapper::clearAllStaticCaches();
+		$mapper = $this->makeMapper();
+		(new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->setValue($mapper, ['openregister_table_1_10' => false]);
+		$register = new Register();
+		$register->setId(1);
+		$schema = new Schema();
+		$schema->setId(10);
+		$this->db->expects($this->never())->method('executeQuery');
+
+		$this->assertSame(['k' => 0], $mapper->countManyIn(['k' => new \OCA\OpenRegister\Db\RegisterSchema(register: $register, schema: $schema)]));
+	}
+
 	private function makeMapper(): MagicMapper {
 		return new MagicMapper(
 			$this->db,

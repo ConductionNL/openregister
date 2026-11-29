@@ -82,7 +82,7 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/consumers'))
+				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/consumers'))
 				this.consumers = data?.results || []
 			} catch {
 				this.consumers = []

@@ -250,10 +250,11 @@ final class TaskVtodoDocument {
 	 * @param string                           $objectTitle The object title for the LINK label.
 	 *
 	 * @return list<string> The iCalendar lines.
+	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
 	 */
 	private function closingLines(array $link, string $objectTitle): array {
 		return [
-			'LINK;LINKREL="related";LABEL="' . $this->escape(text: $objectTitle) . '";VALUE=URI:/apps/openregister/api/objects/' . implode('/', $link),
+			'LINK;LINKREL="related";LABEL="' . $this->escape(text: $objectTitle) . '";VALUE=URI:/apps/openregister/api/v1/objects/' . implode('/', $link),
 			'END:VTODO',
 			'END:VCALENDAR',
 		];

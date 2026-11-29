@@ -88,7 +88,7 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { data } = await axios.post(generateUrl('/apps/openregister/api/tokens/grants/resolve'), { password: this.password.trim() })
+				const { data } = await axios.post(generateUrl('/apps/openregister/api/v1/tokens/grants/resolve'), { password: this.password.trim() })
 				this.token = { tokenId: data.tokenId, name: data.name || '', grant: data.grant ? data.grant.grant : null }
 			} catch {
 				this.error = t('openregister', 'This is not one of your app passwords')
@@ -107,7 +107,7 @@ export default {
 		 */
 		async save(grant) {
 			await this.run(async () => {
-				await axios.put(generateUrl(`/apps/openregister/api/tokens/${this.token.tokenId}/grant`), { grant, label: this.token.name })
+				await axios.put(generateUrl(`/apps/openregister/api/v1/tokens/${this.token.tokenId}/grant`), { grant, label: this.token.name })
 				this.$emit('saved', t('openregister', 'Grant saved'))
 			})
 		},
@@ -120,7 +120,7 @@ export default {
 		 */
 		async remove() {
 			await this.run(async () => {
-				await axios.delete(generateUrl(`/apps/openregister/api/tokens/${this.token.tokenId}/grant`))
+				await axios.delete(generateUrl(`/apps/openregister/api/v1/tokens/${this.token.tokenId}/grant`))
 				this.$emit('saved', t('openregister', 'Grant removed'))
 			})
 		},
@@ -134,7 +134,7 @@ export default {
 		 */
 		async preview(question) {
 			await this.run(async () => {
-				const { data } = await axios.post(generateUrl('/apps/openregister/api/tokens/grants/preview'), question)
+				const { data } = await axios.post(generateUrl('/apps/openregister/api/v1/tokens/grants/preview'), question)
 				this.previewResult = data
 			})
 		},

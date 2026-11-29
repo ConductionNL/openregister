@@ -1421,15 +1421,163 @@
 					"huisnummer": "{{cast:sanne.address.number}}",
 					"postcode": "{{cast:sanne.address.postcode}}",
 					"woonplaats": "{{cast:sanne.address.city}}",
-					"functieAdres": "W"
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999010000000014"
+				},
+				"gemeenteVanInschrijving": "Zuiddrecht",
+				"gemeenteVanInschrijvingCode": "9999",
+				"datumInschrijvingInGemeente": "2010-01-01",
+				"partners": [
+					{
+						"burgerservicenummer": "999996605",
+						"naam": "Henk de Vries",
+						"soortVerbintenis": "H"
+					}
+				],
+				"ouders": [],
+				"kinderen": [
+					{
+						"burgerservicenummer": "999996617",
+						"naam": "Noor de Vries"
+					},
+					{
+						"burgerservicenummer": "999996629",
+						"naam": "Daan de Vries"
+					}
+				],
+				"voorvoegsel": "{{cast:sanne.prefix}}"
+			}
+		},
+		{
+			"key": "brp-henk-de-vries",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "999996605",
+				"voornamen": "Henk",
+				"voorletters": "H.",
+				"voorvoegsel": "de",
+				"geslachtsnaam": "Vries",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "M",
+				"geboortedatum": "1983-04-12",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:sanne.address.street}}",
+					"huisnummer": "{{cast:sanne.address.number}}",
+					"postcode": "{{cast:sanne.address.postcode}}",
+					"woonplaats": "{{cast:sanne.address.city}}",
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999010000000014"
+				},
+				"gemeenteVanInschrijving": "Zuiddrecht",
+				"gemeenteVanInschrijvingCode": "9999",
+				"datumInschrijvingInGemeente": "2010-01-01",
+				"partners": [
+					{
+						"burgerservicenummer": "{{cast:sanne.bsn}}",
+						"naam": "Sanne de Vries",
+						"soortVerbintenis": "H"
+					}
+				],
+				"ouders": [],
+				"kinderen": [
+					{
+						"burgerservicenummer": "999996617",
+						"naam": "Noor de Vries"
+					},
+					{
+						"burgerservicenummer": "999996629",
+						"naam": "Daan de Vries"
+					}
+				]
+			}
+		},
+		{
+			"key": "brp-noor-de-vries",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "999996617",
+				"voornamen": "Noor",
+				"voorletters": "N.",
+				"voorvoegsel": "de",
+				"geslachtsnaam": "Vries",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "V",
+				"geboortedatum": "2015-09-03",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:sanne.address.street}}",
+					"huisnummer": "{{cast:sanne.address.number}}",
+					"postcode": "{{cast:sanne.address.postcode}}",
+					"woonplaats": "{{cast:sanne.address.city}}",
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999010000000014"
 				},
 				"gemeenteVanInschrijving": "Zuiddrecht",
 				"gemeenteVanInschrijvingCode": "9999",
 				"datumInschrijvingInGemeente": "2010-01-01",
 				"partners": [],
-				"ouders": [],
-				"kinderen": [],
-				"voorvoegsel": "{{cast:sanne.prefix}}"
+				"ouders": [
+					{
+						"burgerservicenummer": "{{cast:sanne.bsn}}",
+						"naam": "Sanne de Vries"
+					},
+					{
+						"burgerservicenummer": "999996605",
+						"naam": "Henk de Vries"
+					}
+				],
+				"kinderen": []
+			}
+		},
+		{
+			"key": "brp-daan-de-vries",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "999996629",
+				"voornamen": "Daan",
+				"voorletters": "D.",
+				"voorvoegsel": "de",
+				"geslachtsnaam": "Vries",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "M",
+				"geboortedatum": "2018-05-21",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:sanne.address.street}}",
+					"huisnummer": "{{cast:sanne.address.number}}",
+					"postcode": "{{cast:sanne.address.postcode}}",
+					"woonplaats": "{{cast:sanne.address.city}}",
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999010000000014"
+				},
+				"gemeenteVanInschrijving": "Zuiddrecht",
+				"gemeenteVanInschrijvingCode": "9999",
+				"datumInschrijvingInGemeente": "2010-01-01",
+				"partners": [],
+				"ouders": [
+					{
+						"burgerservicenummer": "{{cast:sanne.bsn}}",
+						"naam": "Sanne de Vries"
+					},
+					{
+						"burgerservicenummer": "999996605",
+						"naam": "Henk de Vries"
+					}
+				],
+				"kinderen": []
 			}
 		},
 		{

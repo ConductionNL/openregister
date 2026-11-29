@@ -165,6 +165,7 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
 	 */
 	public function configForm(): array {
 		// `flow` is the older spelling of `flowId`; the form writes `flowId`,
@@ -176,7 +177,7 @@ class SubFlowNode extends LogicNodeBase implements IFlowNode, SubFlowNodeInterfa
 				'type' => 'select',
 				'help' => $this->l10n->t('It receives this step\'s items and runs as a run of its own, with its own log.'),
 				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/flows',
+				'optionsFrom' => '/apps/openregister/api/v1/flows',
 			],
 			[
 				'key' => 'wait',

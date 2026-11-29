@@ -4,7 +4,7 @@ exports[`searchStore.searchObjects golden both empty ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/5/abc",
+      "/index.php/apps/openregister/api/v1/objects/5/abc",
       {
         "method": "GET",
       },
@@ -27,7 +27,7 @@ exports[`searchStore.searchObjects golden both none ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/5/abc",
+      "/index.php/apps/openregister/api/v1/objects/5/abc",
       {
         "method": "GET",
       },
@@ -50,7 +50,7 @@ exports[`searchStore.searchObjects golden both two notOk 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/5/abc?_search=a+b&_page=2",
+      "/index.php/apps/openregister/api/v1/objects/5/abc?_search=a+b&_page=2",
       {
         "method": "GET",
       },
@@ -69,7 +69,7 @@ exports[`searchStore.searchObjects golden both two notOkNoText 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/5/abc?_search=a+b&_page=2",
+      "/index.php/apps/openregister/api/v1/objects/5/abc?_search=a+b&_page=2",
       {
         "method": "GET",
       },
@@ -92,7 +92,7 @@ exports[`searchStore.searchObjects golden both two ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/5/abc?_search=a+b&_page=2",
+      "/index.php/apps/openregister/api/v1/objects/5/abc?_search=a+b&_page=2",
       {
         "method": "GET",
       },
@@ -115,7 +115,7 @@ exports[`searchStore.searchObjects golden both two ok 2`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/5/abc?_search=a+b&_page=2",
+      "/index.php/apps/openregister/api/v1/objects/5/abc?_search=a+b&_page=2",
       {
         "method": "GET",
       },
@@ -138,7 +138,7 @@ exports[`searchStore.searchObjects golden both two rejected 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/5/abc?_search=a+b&_page=2",
+      "/index.php/apps/openregister/api/v1/objects/5/abc?_search=a+b&_page=2",
       {
         "method": "GET",
       },
@@ -157,7 +157,7 @@ exports[`searchStore.searchObjects golden emptyIds empty ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects//",
+      "/index.php/apps/openregister/api/v1/objects//",
       {
         "method": "GET",
       },
@@ -180,7 +180,7 @@ exports[`searchStore.searchObjects golden emptyIds none ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects//",
+      "/index.php/apps/openregister/api/v1/objects//",
       {
         "method": "GET",
       },
@@ -203,7 +203,7 @@ exports[`searchStore.searchObjects golden emptyIds two ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects//?_search=a+b&_page=2",
+      "/index.php/apps/openregister/api/v1/objects//?_search=a+b&_page=2",
       {
         "method": "GET",
       },
@@ -226,7 +226,7 @@ exports[`searchStore.searchObjects golden none empty ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects//",
+      "/index.php/apps/openregister/api/v1/objects//",
       {
         "method": "GET",
       },
@@ -249,7 +249,7 @@ exports[`searchStore.searchObjects golden none none ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects//",
+      "/index.php/apps/openregister/api/v1/objects//",
       {
         "method": "GET",
       },
@@ -272,7 +272,7 @@ exports[`searchStore.searchObjects golden none two ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects//?_search=a+b&_page=2",
+      "/index.php/apps/openregister/api/v1/objects//?_search=a+b&_page=2",
       {
         "method": "GET",
       },
@@ -294,13 +294,13 @@ exports[`searchStore.searchObjects golden none two ok 1`] = `
 exports[`searchStore.searchObjects golden re-runs the last query 1`] = `
 [
   [
-    "/index.php/apps/openregister/api/objects//?a=1",
+    "/index.php/apps/openregister/api/v1/objects//?a=1",
     {
       "method": "GET",
     },
   ],
   [
-    "/index.php/apps/openregister/api/objects//?a=1",
+    "/index.php/apps/openregister/api/v1/objects//?a=1",
     {
       "method": "GET",
     },
@@ -312,7 +312,7 @@ exports[`searchStore.searchObjects golden registerOnly empty ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/5/",
+      "/index.php/apps/openregister/api/v1/objects/5/",
       {
         "method": "GET",
       },
@@ -335,7 +335,7 @@ exports[`searchStore.searchObjects golden registerOnly none ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/5/",
+      "/index.php/apps/openregister/api/v1/objects/5/",
       {
         "method": "GET",
       },
@@ -358,7 +358,7 @@ exports[`searchStore.searchObjects golden registerOnly two ok 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/5/?_search=a+b&_page=2",
+      "/index.php/apps/openregister/api/v1/objects/5/?_search=a+b&_page=2",
       {
         "method": "GET",
       },

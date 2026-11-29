@@ -114,6 +114,46 @@ class MagicStatisticsHandlerPairWalkTest extends TestCase {
 		$this->assertSame([1, 1, 2], $this->countedRegisters);
 	}
 
+	/**
+	 * A one-register count walks only that register's tables and totals the same as a filtered walk over all of them.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function testARegisterCountWalksOnlyThatRegistersTables(): void {
+		$this->registerMapper->method('find')->willReturnCallback(fn (int|string $id): Register => $this->register(id: (int) $id));
+
+		$this->assertSame(4, $this->handler->getStatistics(new StatisticsScope(registerId: 1))['total']);
+		$this->assertSame([1, 1], $this->countedRegisters);
+
+		$this->countedRegisters = [];
+		$this->assertSame(2, $this->handler->getStatistics(new StatisticsScope(registerId: [2, 2, '1']))['total']);
+		$this->assertSame([2], $this->countedRegisters, 'a list counts each register once and compares ids strictly');
+
+		$this->countedRegisters = [];
+		$this->assertSame(2, $this->handler->getStatistics(new StatisticsScope(registerId: 1, schemaId: 11))['total']);
+		$this->assertSame(0, $this->handler->getStatistics(new StatisticsScope(registerId: 9))['total']);
+		$this->assertSame(
+			0,
+			$this->handler->getStatistics(new StatisticsScope(registerId: 2, exclude: [['register' => 2, 'schema' => 10]]))['total']
+		);
+	}
+
+	/**
+	 * The pair list follows the table list: a forgotten list is read again and its new pairs count.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function testThePairListFollowsTheTableList(): void {
+		$this->registerMapper->method('find')->willReturnCallback(fn (int|string $id): Register => $this->register(id: (int) $id));
+		$this->assertCount(3, $this->handler->getAllRegisterSchemaPairs());
+
+		$memo = new \ReflectionProperty(MagicStatisticsHandler::class, 'magicTablesCache');
+		$memo->setValue($this->handler, ['openregister_table_1_10', 'openregister_table_1_11', 'openregister_table_2_10', 'openregister_table_3_12']);
+
+		$this->assertCount(4, $this->handler->getAllRegisterSchemaPairs());
+		$this->assertSame(2, $this->handler->getStatistics(new StatisticsScope(registerId: 3))['total']);
+	}
+
 	public function testARegisterTheBulkReadMissesIsReadOnItsOwn(): void {
 		$this->registerMapper->method('findMultipleOptimized')->willReturn([1 => $this->register(id: 1)]);
 		$this->registerMapper->expects($this->once())->method('find')->with(2)->willReturn($this->register(id: 2));
@@ -128,6 +168,27 @@ class MagicStatisticsHandlerPairWalkTest extends TestCase {
 		);
 
 		$this->assertSame(6, $this->handler->getStatistics(new StatisticsScope())['total']);
+	}
+
+	/**
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function testThePairWalkLoadsItsSchemasInOneQueryFirst(): void {
+		$this->registerMapper->method('findMultipleOptimized')->willReturn([1 => $this->register(id: 1), 2 => $this->register(id: 2)]);
+		$this->schemaMapper->expects($this->once())->method('preloadUnfiltered')->with([10, 11]);
+
+		$this->assertSame(6, $this->handler->getStatistics(new StatisticsScope())['total']);
+	}
+
+	/**
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function testAFailedSchemaBulkReadLeavesThePairWalkToOneReadPerSchema(): void {
+		$this->registerMapper->method('findMultipleOptimized')->willReturn([1 => $this->register(id: 1), 2 => $this->register(id: 2)]);
+		$this->schemaMapper->method('preloadUnfiltered')->willThrowException(new \Exception('no bulk'));
+
+		$this->assertSame(6, $this->handler->getStatistics(new StatisticsScope())['total']);
+		$this->assertSame([1, 1, 2], $this->countedRegisters);
 	}
 
 	public function testTheChartWalkLoadsItsRegistersInOneQueryFirst(): void {

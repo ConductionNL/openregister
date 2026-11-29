@@ -291,7 +291,7 @@ describe('search sidebar favourite toggle', () => {
 		await button(wrapper.find('.viewRow'), 'Add to favorites').trigger('click')
 		await settle()
 
-		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/openregister/api/views/v-3', {
+		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/openregister/api/v1/views/v-3', {
 			method: 'PATCH',
 			headers: { 'Content-Type': 'application/json', requesttoken: 'tok' },
 			body: JSON.stringify({ favoredBy: ['other', 'me'] }),

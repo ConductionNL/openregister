@@ -309,11 +309,12 @@ class UrnService implements UrnServiceInterface {
 	 * @param string $uuid The object uuid.
 	 *
 	 * @return string
+	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
 	 */
 	private function objectApiUrl(array $slugs, string $uuid): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			sprintf(
-				'/apps/openregister/api/objects/%s/%s/%s',
+				'/apps/openregister/api/v1/objects/%s/%s/%s',
 				rawurlencode($slugs['register']),
 				rawurlencode($slugs['schema']),
 				rawurlencode($uuid)
@@ -371,6 +372,7 @@ class UrnService implements UrnServiceInterface {
 	 * Each captures 1=register ref, 2=schema ref, 3=uuid.
 	 *
 	 * @return array<int, string> The regex patterns, in match order.
+	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
 	 */
 	private function objectUrlPatterns(): array {
 		$escapedBase = preg_quote(rtrim($this->urlGenerator->getAbsoluteURL('/'), '/'), '/');
@@ -381,7 +383,7 @@ class UrnService implements UrnServiceInterface {
 			$escapedBase,
 			$uuidPattern
 		);
-		$api = sprintf('/^%s(?:\/index\.php)?\/apps\/openregister\/api\/objects\/%s', $escapedBase, $tail);
+		$api = sprintf('/^%s(?:\/index\.php)?\/apps\/openregister\/api\/(?:v1\/)?objects\/%s', $escapedBase, $tail);
 		$dir = sprintf('/^%s(?:\/index\.php)?\/apps\/openregister\/objects\/%s', $escapedBase, $tail);
 
 		return [$hash, $api, $dir];

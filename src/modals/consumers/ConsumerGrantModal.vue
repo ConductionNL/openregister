@@ -102,7 +102,7 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				await axios.patch(generateUrl(`/apps/openregister/api/consumers/${this.consumer.id}`), { authorizationConfiguration })
+				await axios.patch(generateUrl(`/apps/openregister/api/v1/consumers/${this.consumer.id}`), { authorizationConfiguration })
 				this.$emit('saved', message)
 			} catch (e) {
 				this.error = e?.response?.data?.error || t('openregister', 'Failed to save grant')

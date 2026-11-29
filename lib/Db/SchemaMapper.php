@@ -1190,10 +1190,19 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 				$qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY))
 			);
 
-		$result = $qb->executeQuery();
-		$rows   = [];
-		$misses = [];
+		$result   = $qb->executeQuery();
+		$rows     = [];
+		$entities = [];
+		$misses   = [];
 		while (($probe = $result->fetch()) !== false) {
+			// The probe's row order is kept: every id gets its slot here.
+			$rows[$probe['id']] = null;
+			$entity = $this->rowCache->entity(probe: $probe);
+			if ($entity !== null) {
+				$entities[$probe['id']] = $entity;
+				continue;
+			}
+
 			$rows[$probe['id']] = $this->rowCache->get(probe: $probe);
 			if ($rows[$probe['id']] === null) {
 				$misses[] = (int)$probe['id'];
@@ -1208,8 +1217,14 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$schemas = [];
 		foreach ($rows as $id => $row) {
+			if (isset($entities[$id]) === true) {
+				$schemas[$id] = $entities[$id];
+				continue;
+			}
+
 			if ($row !== null) {
 				$schemas[$id] = Schema::fromRow($row);
+				$this->rowCache->keepEntity(row: $row, entity: $schemas[$id]);
 			}
 		}
 

@@ -100,7 +100,7 @@ export default {
 			this.loading = true
 			this.error = false
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/admin/anonymisation/pipeline'))
+				const response = await axios.get(generateUrl('/apps/openregister/api/v1/admin/anonymisation/pipeline'))
 				this.steps = Array.isArray(response.data?.steps) ? response.data.steps : []
 			} catch {
 				this.steps = []

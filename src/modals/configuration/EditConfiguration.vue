@@ -762,7 +762,7 @@ const OPTION_SEARCHES = {
 			vm.selectedSchemas.forEach((schema) => {
 				params.append('_schema[]', schema.id)
 			})
-			return `/index.php/apps/openregister/api/objects?${params.toString()}`
+			return `/index.php/apps/openregister/api/v1/objects?${params.toString()}`
 		},
 	},
 	searchSources: {
@@ -1354,7 +1354,7 @@ function refreshEmptyOwnerLists() {
  */
 function fetchLinkedEntities(key, ids) {
 	const promises = ids.map((id) =>
-		fetch(`/index.php/apps/openregister/api/${key}/${id}`).then((r) =>
+		fetch(`/index.php/apps/openregister/api/v1/${key}/${id}`).then((r) =>
 			r.json(),
 		),
 	)

@@ -77,7 +77,7 @@ describe('CreateConnectedObjectDialog relations', () => {
 		await CreateConnectedObjectDialog.methods.loadRelations.call(vm)
 
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/objects/42/caseType', { params: { _limit: 100, isDraft: false } })
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/objects/42/caseType', { params: { _limit: 100, isDraft: false } })
 		expect(vm.relations).toEqual({ caseType: [{ value: WOO, label: 'Woo-verzoek' }] })
 
 		const fields = CreateConnectedObjectDialog.computed.fields.call({ ...vm, controlFor: CreateConnectedObjectDialog.methods.controlFor, humanize: CreateConnectedObjectDialog.methods.humanize })

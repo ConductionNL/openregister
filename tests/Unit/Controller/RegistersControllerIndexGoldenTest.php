@@ -150,6 +150,15 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 			$this->calls[] = ['auditTrailMapper.getStatistics' => $args];
 			return ['total' => 3];
 		}));
+		$auditTrailMapper->method('statisticsTotalsPerPair')->willReturnCallback(function (array $registerIds) {
+			$this->calls[] = ['auditTrailMapper.statisticsTotalsPerPair' => $registerIds];
+			$totals = [];
+			foreach ($registerIds as $id) {
+				$totals[(string)$id] = ['' => ['total' => 3, 'size' => 0]];
+			}
+
+			return $totals;
+		});
 
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($case['admin'] ?? true);

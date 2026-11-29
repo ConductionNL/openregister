@@ -26,7 +26,7 @@ export function externalRegisterUrl(register, schema, key, refresh) {
 	if (value === '' || !register || !schema) {
 		return null
 	}
-	const path = '/apps/openregister/api/external-register/'
+	const path = '/apps/openregister/api/v1/external-register/'
 		+ [register, schema, value].map(encodeURIComponent).join('/')
 	return refresh ? path + '?refresh=1' : path
 }

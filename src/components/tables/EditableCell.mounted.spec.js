@@ -38,7 +38,7 @@ jest.mock('@nextcloud/vue', () => ({
 	},
 }))
 
-const URL = '/index.php/apps/openregister/api/objects/3/7/u-1'
+const URL = '/index.php/apps/openregister/api/v1/objects/3/7/u-1'
 
 /**
  * Mount a cell.

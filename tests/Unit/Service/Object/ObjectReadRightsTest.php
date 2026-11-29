@@ -24,6 +24,9 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use OCP\IUser;
+use OCP\IUserManager;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ObjectReadRights::class)]
@@ -68,5 +71,94 @@ class ObjectReadRightsTest extends TestCase {
 		$foreign = $this->createMock(ObjectEntityInterface::class);
 
 		$this->assertFalse((new ObjectReadRights($permissions))->mayRead('alice', $foreign, new Schema()));
+	}
+
+	/**
+	 * A conditional rule reads the session's active user, so the asked user
+	 * is active while the check runs and the previous one is back after it.
+	 *
+	 * @return void
+	 */
+	public function testTheAskedUserIsActiveWhileTheCheckRunsAndThePreviousOneAfter(): void {
+		$alice = $this->createMock(IUser::class);
+		$alice->method('getUID')->willReturn('alice');
+		$admin = $this->createMock(IUser::class);
+		$admin->method('getUID')->willReturn('admin');
+
+		$active = $admin;
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnCallback(static function () use (&$active) {
+			return $active;
+		});
+		$session->method('setVolatileActiveUser')->willReturnCallback(static function (?IUser $user) use (&$active): void {
+			$active = $user;
+		});
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->with('alice')->willReturn($alice);
+
+		$seen = null;
+		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions->method('hasPermission')->willReturnCallback(static function () use (&$active, &$seen): bool {
+			$seen = $active?->getUID();
+			return true;
+		});
+
+		$this->assertTrue((new ObjectReadRights($permissions, $session, $users))->mayRead('alice', new ObjectEntity(), new Schema()));
+		$this->assertSame('alice', $seen);
+		$this->assertSame('admin', $active?->getUID());
+	}
+
+	/**
+	 * In a background job there is no session user; the asked user is made
+	 * active and none is restored afterwards. When the asked user is already
+	 * active nothing is swapped.
+	 *
+	 * @return void
+	 */
+	public function testABackgroundJobChecksAsTheAskedUserAndTheActiveUserIsNotSwapped(): void {
+		$alice = $this->createMock(IUser::class);
+		$alice->method('getUID')->willReturn('alice');
+		$active = null;
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturnCallback(static function () use (&$active) {
+			return $active;
+		});
+		$session->method('setVolatileActiveUser')->willReturnCallback(static function (?IUser $user) use (&$active): void {
+			$active = $user;
+		});
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturn($alice);
+		$seen = [];
+		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions->method('hasPermission')->willReturnCallback(static function () use (&$active, &$seen): bool {
+			$seen[] = $active?->getUID();
+			return true;
+		});
+		$rights = new ObjectReadRights($permissions, $session, $users);
+
+		$this->assertTrue($rights->mayRead('alice', new ObjectEntity(), new Schema()));
+		$this->assertNull($active, 'no session user before, none after');
+
+		$active = $alice;
+		$session->expects($this->never())->method('setVolatileActiveUser');
+		$this->assertTrue($rights->mayRead('alice', new ObjectEntity(), new Schema()));
+		$this->assertSame(['alice', 'alice'], $seen);
+	}
+
+	/**
+	 * A user that does not exist reads nothing; the check is never answered
+	 * for whoever holds the session.
+	 *
+	 * @return void
+	 */
+	public function testAUserThatDoesNotExistReadsNothing(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturn(null);
+		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions->expects($this->never())->method('hasPermission');
+
+		$this->assertFalse((new ObjectReadRights($permissions, $session, $users))->mayRead('ghost', new ObjectEntity(), new Schema()));
 	}
 }

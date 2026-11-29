@@ -44,7 +44,7 @@ export function previewUrl(fileId, size, record = null) {
 	const self = record?.['@self'] ?? {}
 	if (self.register && self.schema && (self.id ?? record?.id)) {
 		return generateUrl(
-			'/apps/openregister/api/objects/{register}/{schema}/{id}/files/{fileId}/preview?width={edge}&height={edge}',
+			'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/{fileId}/preview?width={edge}&height={edge}',
 			{ register: self.register, schema: self.schema, id: self.id ?? record.id, fileId, edge },
 		)
 	}

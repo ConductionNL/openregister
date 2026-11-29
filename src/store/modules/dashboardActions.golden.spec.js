@@ -104,7 +104,7 @@ function freshStore(answer, requests) {
 			}
 			// GET /api/dashboard/panels answers each panel as its own endpoint
 			// would: here, every panel answers 200 with this scenario's data.
-			if (String(request[0]).endsWith('/api/dashboard/panels')) {
+			if (String(request[0]).endsWith('/api/v1/dashboard/panels')) {
 				return {
 					data: Object.fromEntries(PANEL_KEYS.map((key) => [key, { status: 200, data: JSON.parse(JSON.stringify(answer.data)) }])),
 				}

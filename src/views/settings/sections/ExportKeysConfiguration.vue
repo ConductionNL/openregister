@@ -122,7 +122,7 @@ export default {
 		 * @return {string} The URL
 		 */
 		url(path = '') {
-			return generateUrl('/apps/openregister/api/export-keys' + path)
+			return generateUrl('/apps/openregister/api/v1/export-keys' + path)
 		},
 
 		/**

@@ -37,7 +37,7 @@ jest.mock('@nextcloud/vue', () => ({
 	},
 }))
 
-const URL = '/index.php/apps/openregister/api/schemas/7/rules/deadline/replay'
+const URL = '/index.php/apps/openregister/api/v1/schemas/7/rules/deadline/replay'
 
 /**
  * Mount the panel for rule "deadline" on schema 7.

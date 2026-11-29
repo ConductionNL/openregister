@@ -54,7 +54,7 @@ describe('EntityChangesList', () => {
 		axios.get.mockResolvedValue({ data: { results: ROWS, page: 1, limit: 20, hasMore: false } })
 		await mountList()
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/schemas/12/changes', { params: { _page: 1, _limit: 20 } })
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/schemas/12/changes', { params: { _page: 1, _limit: 20 } })
 	})
 
 	it('lists who, the cause and what changed for each of the three rows', async () => {
@@ -85,7 +85,7 @@ describe('EntityChangesList', () => {
 		await wrapper.find('.entityChanges__more').trigger('click')
 		await flushPromises()
 
-		expect(axios.get).toHaveBeenLastCalledWith('/apps/openregister/api/schemas/12/changes', { params: { _page: 2, _limit: 20 } })
+		expect(axios.get).toHaveBeenLastCalledWith('/apps/openregister/api/v1/schemas/12/changes', { params: { _page: 2, _limit: 20 } })
 		expect(wrapper.findAll('li.entityChanges__row')).toHaveLength(2)
 		expect(wrapper.find('.entityChanges__more').exists()).toBe(false)
 	})
