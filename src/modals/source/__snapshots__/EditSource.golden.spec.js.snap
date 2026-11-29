@@ -46,7 +46,7 @@ exports[`EditSource golden introspect: badJson 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -54,7 +54,7 @@ exports[`EditSource golden introspect: badJson 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -116,7 +116,7 @@ exports[`EditSource golden introspect: failed 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -124,7 +124,7 @@ exports[`EditSource golden introspect: failed 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -186,7 +186,7 @@ exports[`EditSource golden introspect: failedBare 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -194,7 +194,7 @@ exports[`EditSource golden introspect: failedBare 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -256,7 +256,7 @@ exports[`EditSource golden introspect: ok 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "",
@@ -264,7 +264,7 @@ exports[`EditSource golden introspect: ok 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "",
@@ -326,7 +326,7 @@ exports[`EditSource golden introspect: okCounts 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -334,7 +334,7 @@ exports[`EditSource golden introspect: okCounts 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -396,7 +396,7 @@ exports[`EditSource golden introspect: thrown 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -404,7 +404,7 @@ exports[`EditSource golden introspect: thrown 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -466,7 +466,7 @@ exports[`EditSource golden introspect: thrownBare 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -474,7 +474,7 @@ exports[`EditSource golden introspect: thrownBare 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/introspect",
+      "/apps/openregister/api/v1/sources/9/introspect",
       {
         "headers": {
           "requesttoken": "tok",
@@ -1905,7 +1905,7 @@ exports[`EditSource golden testConnection: badJson 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -1913,7 +1913,7 @@ exports[`EditSource golden testConnection: badJson 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -1975,7 +1975,7 @@ exports[`EditSource golden testConnection: failed 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -1983,7 +1983,7 @@ exports[`EditSource golden testConnection: failed 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2045,7 +2045,7 @@ exports[`EditSource golden testConnection: failedBare 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2053,7 +2053,7 @@ exports[`EditSource golden testConnection: failedBare 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2115,7 +2115,7 @@ exports[`EditSource golden testConnection: ok 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "",
@@ -2123,7 +2123,7 @@ exports[`EditSource golden testConnection: ok 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "",
@@ -2185,7 +2185,7 @@ exports[`EditSource golden testConnection: okCounts 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2193,7 +2193,7 @@ exports[`EditSource golden testConnection: okCounts 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2255,7 +2255,7 @@ exports[`EditSource golden testConnection: thrown 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2263,7 +2263,7 @@ exports[`EditSource golden testConnection: thrown 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2325,7 +2325,7 @@ exports[`EditSource golden testConnection: thrownBare 1`] = `
   },
   "fetched": [
     [
-      "/apps/openregister/api/sources/types",
+      "/apps/openregister/api/v1/sources/types",
       {
         "headers": {
           "requesttoken": "tok",
@@ -2333,7 +2333,7 @@ exports[`EditSource golden testConnection: thrownBare 1`] = `
       },
     ],
     [
-      "/apps/openregister/api/sources/9/test-connection",
+      "/apps/openregister/api/v1/sources/9/test-connection",
       {
         "headers": {
           "requesttoken": "tok",

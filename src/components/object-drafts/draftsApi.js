@@ -18,7 +18,7 @@ import { generateUrl } from '@nextcloud/router'
  * @return {string} The URL.
  */
 export function versionsUrl(target, key = '', action = '') {
-	let path = '/apps/openregister/api/objects/{register}/{schema}/{id}/versions'
+	let path = '/apps/openregister/api/v1/objects/{register}/{schema}/{id}/versions'
 	const params = { register: target.register, schema: target.schema, id: target.id }
 	if (key) {
 		path += '/{key}'
@@ -133,7 +133,7 @@ export async function previewDraft(target, key) {
  */
 export async function schemaPreviewUrl(schema) {
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/schemas/{schema}', { schema }))
+		const response = await axios.get(generateUrl('/apps/openregister/api/v1/schemas/{schema}', { schema }))
 		const template = response.data?.configuration?.previewUrl
 		return typeof template === 'string' && template !== '' ? template : null
 	} catch {

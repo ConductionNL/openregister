@@ -7,7 +7,7 @@ exports[`operations console actions golden act when ok 1`] = `
   "log": [
     [
       "post",
-      "/apps/openregister/api/bulk-jobs/job-1/retry",
+      "/apps/openregister/api/v1/bulk-jobs/job-1/retry",
       "job-1",
       "",
     ],
@@ -31,7 +31,7 @@ exports[`operations console actions golden act when refusedBare 1`] = `
   "log": [
     [
       "post",
-      "/apps/openregister/api/bulk-jobs/job-1/retry",
+      "/apps/openregister/api/v1/bulk-jobs/job-1/retry",
       "job-1",
       "",
     ],
@@ -51,7 +51,7 @@ exports[`operations console actions golden act when refusedWithError 1`] = `
   "log": [
     [
       "post",
-      "/apps/openregister/api/bulk-jobs/job-1/retry",
+      "/apps/openregister/api/v1/bulk-jobs/job-1/retry",
       "job-1",
       "",
     ],
@@ -71,7 +71,7 @@ exports[`operations console actions golden act when refusedWithMessage 1`] = `
   "log": [
     [
       "post",
-      "/apps/openregister/api/bulk-jobs/job-1/retry",
+      "/apps/openregister/api/v1/bulk-jobs/job-1/retry",
       "job-1",
       "",
     ],
@@ -91,7 +91,7 @@ exports[`operations console actions golden enterMaintenance when ok 1`] = `
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       {
         "message": "Back soon",
       },
@@ -113,7 +113,7 @@ exports[`operations console actions golden enterMaintenance when refusedBare 1`]
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       {
         "message": "Back soon",
       },
@@ -135,7 +135,7 @@ exports[`operations console actions golden enterMaintenance when refusedWithErro
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       {
         "message": "Back soon",
       },
@@ -157,7 +157,7 @@ exports[`operations console actions golden enterMaintenance when refusedWithMess
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       {
         "message": "Back soon",
       },
@@ -179,7 +179,7 @@ exports[`operations console actions golden enterMaintenanceSilently when ok 1`] 
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       {
         "message": undefined,
       },
@@ -201,7 +201,7 @@ exports[`operations console actions golden enterMaintenanceSilently when refused
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       {
         "message": undefined,
       },
@@ -223,7 +223,7 @@ exports[`operations console actions golden enterMaintenanceSilently when refused
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       {
         "message": undefined,
       },
@@ -245,7 +245,7 @@ exports[`operations console actions golden enterMaintenanceSilently when refused
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       {
         "message": undefined,
       },
@@ -267,7 +267,7 @@ exports[`operations console actions golden leaveMaintenance when ok 1`] = `
   "log": [
     [
       "delete",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       "maintenance",
       "",
     ],
@@ -286,7 +286,7 @@ exports[`operations console actions golden leaveMaintenance when refusedBare 1`]
   "log": [
     [
       "delete",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       "maintenance",
       "",
     ],
@@ -306,7 +306,7 @@ exports[`operations console actions golden leaveMaintenance when refusedWithErro
   "log": [
     [
       "delete",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       "maintenance",
       "",
     ],
@@ -326,7 +326,7 @@ exports[`operations console actions golden leaveMaintenance when refusedWithMess
   "log": [
     [
       "delete",
-      "/apps/openregister/api/operations/maintenance",
+      "/apps/openregister/api/v1/operations/maintenance",
       "maintenance",
       "",
     ],
@@ -346,7 +346,7 @@ exports[`operations console actions golden runNow when ok 1`] = `
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/run-now",
+      "/apps/openregister/api/v1/operations/run-now",
       {
         "job": "cleanup",
       },
@@ -373,7 +373,7 @@ exports[`operations console actions golden runNow when refusedBare 1`] = `
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/run-now",
+      "/apps/openregister/api/v1/operations/run-now",
       {
         "job": "cleanup",
       },
@@ -396,7 +396,7 @@ exports[`operations console actions golden runNow when refusedWithError 1`] = `
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/run-now",
+      "/apps/openregister/api/v1/operations/run-now",
       {
         "job": "cleanup",
       },
@@ -419,7 +419,7 @@ exports[`operations console actions golden runNow when refusedWithMessage 1`] = 
   "log": [
     [
       "post",
-      "/apps/openregister/api/operations/run-now",
+      "/apps/openregister/api/v1/operations/run-now",
       {
         "job": "cleanup",
       },

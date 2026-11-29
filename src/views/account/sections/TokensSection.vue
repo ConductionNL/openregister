@@ -137,7 +137,7 @@ export default {
 			this.loading = true
 			try {
 				const { data } = await axios.get(
-					generateUrl('/apps/openregister/api/user/me/tokens'),
+					generateUrl('/apps/openregister/api/v1/user/me/tokens'),
 				)
 				this.tokens = data || []
 			} catch {
@@ -155,7 +155,7 @@ export default {
 		 */
 		async loadGrantedTokens() {
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/tokens/grants'))
+				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/tokens/grants'))
 				this.grantedTokens = data?.results || []
 			} catch {
 				this.grantedTokens = []
@@ -196,7 +196,7 @@ export default {
 		async createToken() {
 			try {
 				const { data } = await axios.post(
-					generateUrl('/apps/openregister/api/user/me/tokens'),
+					generateUrl('/apps/openregister/api/v1/user/me/tokens'),
 					this.newTokenPayload(),
 				)
 				this.createdToken = data.token
@@ -231,7 +231,7 @@ export default {
 		async revokeToken(id) {
 			try {
 				await axios.delete(
-					generateUrl(`/apps/openregister/api/user/me/tokens/${id}`),
+					generateUrl(`/apps/openregister/api/v1/user/me/tokens/${id}`),
 				)
 				this.setStatus(t('openregister', 'Token revoked'))
 				await this.loadTokens()

@@ -102,3 +102,21 @@ unknown code SHALL be refused.
 - **WHEN** they call `PATCH /api/settings/files` with `entityPatternSets: ["xx"]`
 - **THEN** the response is 400 and its message names `xx`
 - @e2e exclude {API-only; covered by tests/integration/openregister-licence-plate-detection.postman_collection.json}
+
+### Requirement: The generic regex PHONE pattern matches a phone number, not any run of digits
+
+The regex method's PHONE pattern SHALL match a whole phone number standing on its own: an international number (`+` or `00`, a country code, 7 to 13 digits, an optional `(0)`), a Dutch national number (`0` and nine more digits) or a 3-3-4 number with separators, each with single spaces, dots or hyphens allowed between digits. It SHALL NOT match a year, an amount, a date, a case number or a nine-digit run, and it SHALL match a Dutch number with its `0` prefix, so `06-12345678` is redacted whole. Found by b-opencatalogi on 28 November 2026: `3 november 2026` was read as PHONE, which then matched the PDF CreationDate and failed redaction as leaking metadata, and `06-12345678` was masked as `12345678`, leaving `06-` visible.
+
+#### Scenario: dates and amounts are no phone numbers
+
+- **GIVEN** the text `Besloten op 3 november 2026 om 10:00; het college trekt 186000 euro uit.`
+- **WHEN** it is analysed with the regex method for PHONE
+- **THEN** no PHONE entity is found
+- @e2e exclude {detector internals; covered by EntityRecognitionHandlerTest::testTheRegexPhoneMatchesWholeNumbersOnly}
+
+#### Scenario: a Dutch mobile number keeps its prefix
+
+- **GIVEN** the text `Bel 06-12345678 vandaag.`
+- **WHEN** it is analysed with the regex method for PHONE
+- **THEN** exactly one PHONE entity is found, with value `06-12345678`
+- @e2e exclude {detector internals; covered by EntityRecognitionHandlerTest::testTheRegexPhoneMatchesWholeNumbersOnly}

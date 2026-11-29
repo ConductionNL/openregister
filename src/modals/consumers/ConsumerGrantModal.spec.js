@@ -83,7 +83,7 @@ describe('ConsumerGrantModal', () => {
 		wrapper.findComponent({ name: 'TokenGrantEditor' }).vm.$emit('save', changed)
 		await flushPromises()
 
-		expect(axios.patch).toHaveBeenCalledWith('/index.php/apps/openregister/api/consumers/5', {
+		expect(axios.patch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/consumers/5', {
 			authorizationConfiguration: { ...consumer.authorizationConfiguration, grant: changed },
 		})
 		expect(wrapper.emitted('saved')).toEqual([['Grant saved']])
@@ -95,7 +95,7 @@ describe('ConsumerGrantModal', () => {
 		wrapper.findComponent({ name: 'TokenGrantEditor' }).vm.$emit('remove')
 		await flushPromises()
 
-		expect(axios.patch).toHaveBeenCalledWith('/index.php/apps/openregister/api/consumers/5', {
+		expect(axios.patch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/consumers/5', {
 			authorizationConfiguration: { publicKey: 'k', grantRenewals: consumer.authorizationConfiguration.grantRenewals },
 		})
 		expect(wrapper.emitted('saved')).toEqual([['Grant removed']])

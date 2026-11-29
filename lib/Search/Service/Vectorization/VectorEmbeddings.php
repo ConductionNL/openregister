@@ -512,7 +512,11 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 */
 	public function hybridSearch(HybridSearchRequest $request): array {
 		// The query embedding comes from the configured provider.
-		$vectorQuery = new VectorQuery(embedding: $this->generateEmbedding(text: $request->query)['embedding'], limit: $request->limit);
+		$vectorQuery = new VectorQuery(
+			embedding: $this->generateEmbedding(text: $request->query)['embedding'],
+			limit: $request->limit,
+			filters: $request->filters()
+		);
 		$keyword     = new KeywordFusion(results: $request->keywordResults, weights: $request->weights);
 		return $this->handlers->search->hybridSearch(query: $vectorQuery, keyword: $keyword);
 	}//end hybridSearch()

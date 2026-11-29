@@ -222,7 +222,7 @@ export default {
 			this.loading = true
 			this.error = false
 			try {
-				const base = '/apps/openregister/api/flows/' + encodeURIComponent(this.id)
+				const base = '/apps/openregister/api/v1/flows/' + encodeURIComponent(this.id)
 				const [flow, progress] = await Promise.all([
 					axios.get(generateUrl(base)),
 					axios.get(generateUrl(base + '/progress')),

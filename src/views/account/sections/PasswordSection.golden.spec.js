@@ -54,7 +54,7 @@ describe('PasswordSection.mounted', () => {
 		const section = sectionWith({ canChangePassword: 'unset' })
 		await PasswordSection.mounted.call(section)
 		expect(section.canChangePassword).toBe(expected)
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/user/me')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/user/me')
 	})
 
 	it('keeps the default when the user cannot be read', async () => {

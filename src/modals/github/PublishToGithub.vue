@@ -365,7 +365,7 @@ export default {
 
 			try {
 				const response = await fetch(
-					'/index.php/apps/openregister/api/configurations/github/repositories',
+					'/index.php/apps/openregister/api/v1/configurations/github/repositories',
 					JSON_GET,
 				)
 
@@ -448,7 +448,7 @@ export default {
 
 			try {
 				const response = await fetch(
-					`/index.php/apps/openregister/api/configurations/github/branches?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,
+					`/index.php/apps/openregister/api/v1/configurations/github/branches?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,
 					JSON_GET,
 				)
 
@@ -518,7 +518,7 @@ export default {
 		 */
 		postPublish() {
 			return fetch(
-				`/index.php/apps/openregister/api/${this.entityPath}/${this.entity.id}/publish/github`,
+				`/index.php/apps/openregister/api/v1/${this.entityPath}/${this.entity.id}/publish/github`,
 				withRequestToken({
 					method: 'POST',
 					headers: {

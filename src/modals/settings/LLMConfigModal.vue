@@ -616,7 +616,7 @@ export default {
 		 */
 		async readSettings() {
 			const response = await axios.get(
-				generateUrl('/apps/openregister/api/settings/llm'),
+				generateUrl('/apps/openregister/api/v1/settings/llm'),
 			)
 			applyLlmSettings(this, response.data)
 			if (usesOllama(this)) {
@@ -732,7 +732,7 @@ export default {
 		 */
 		async writeSettings() {
 			await axios.patch(
-				generateUrl('/apps/openregister/api/settings/llm'),
+				generateUrl('/apps/openregister/api/v1/settings/llm'),
 				llmSettingsToSave(this),
 			)
 			showSuccess(
@@ -781,7 +781,7 @@ export default {
 		 */
 		async readOllamaModels() {
 			const response = await axios.get(
-				generateUrl('/apps/openregister/api/llm/ollama-models'),
+				generateUrl('/apps/openregister/api/v1/llm/ollama-models'),
 			)
 			if (response.data.success && response.data.models?.length > 0) {
 				this.ollamaModelOptions = response.data.models
@@ -810,7 +810,7 @@ export default {
 			this.clearingEmbeddings = true
 			try {
 				const response = await axios.delete(
-					generateUrl('/apps/openregister/api/vectors/clear-all'),
+					generateUrl('/apps/openregister/api/v1/vectors/clear-all'),
 				)
 				this.clearAnswered(response.data)
 			} catch (error) {
@@ -884,12 +884,12 @@ export default {
 		 */
 		async fetchBackends() {
 			const dbResponse = await axios.get(
-				generateUrl('/apps/openregister/api/settings/database'),
+				generateUrl('/apps/openregister/api/v1/settings/database'),
 			)
 			const backends = vectorBackends(dbResponse.data)
 			this.vectorBackendOptions = backends
 			const llmResponse = await axios.get(
-				generateUrl('/apps/openregister/api/settings/llm'),
+				generateUrl('/apps/openregister/api/v1/settings/llm'),
 			)
 			const vectorBackend = llmResponse.data.vectorConfig?.backend || 'php'
 			this.selectedVectorBackend =

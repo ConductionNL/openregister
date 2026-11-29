@@ -165,7 +165,7 @@ import { navigationStore } from '../../store/store.js'
  */
 function requestRetry(logId) {
 	return axios.post(
-		generateUrl(`/apps/openregister/api/webhooks/logs/${logId}/retry`),
+		generateUrl(`/apps/openregister/api/v1/webhooks/logs/${logId}/retry`),
 	)
 }
 
@@ -296,7 +296,7 @@ export default {
 				const { generateUrl } = await import('@nextcloud/router')
 				const axios = (await import('@nextcloud/axios')).default
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/webhooks'),
+					generateUrl('/apps/openregister/api/v1/webhooks'),
 				)
 				if (response.data && Array.isArray(response.data)) {
 					this.webhooksList = response.data

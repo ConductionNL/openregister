@@ -103,7 +103,7 @@ describe('ConsumersIndex', () => {
 	it('lists each consumer with its grant and end date', async () => {
 		const wrapper = await mountList()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/consumers')
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/consumers')
 		expect(wrapper.find('[data-grant="1"]').text()).toBe('read, update · case')
 		expect(wrapper.find('[data-row="1"]').text()).toContain(new Date('2027-03-01T23:59:59+00:00').toLocaleDateString())
 		expect(wrapper.find('[data-grant="2"]').text()).toBe('—')

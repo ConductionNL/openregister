@@ -325,7 +325,7 @@ export default {
 			this.loading = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/files'),
+					generateUrl('/apps/openregister/api/v1/files'),
 					{ params: this.fileListParams() },
 				)
 				this.showFileList(response.data)
@@ -405,7 +405,7 @@ export default {
 		async retryExtraction(fileId) {
 			try {
 				await axios.post(
-					generateUrl(`/apps/openregister/api/files/${fileId}/extract`),
+					generateUrl(`/apps/openregister/api/v1/files/${fileId}/extract`),
 					{ forceReExtract: true },
 				)
 				showSuccess(t('openregister', 'File extraction queued'))

@@ -49,7 +49,7 @@ describe('loadDeclaredAttachTargets', () => {
 
 		await expect(loadDeclaredAttachTargets('dossiq')).resolves.toEqual(['case'])
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/manifest/dossiq')
+		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/v1/manifest/dossiq')
 	})
 
 	it('pins nothing when the manifest cannot be read', async () => {

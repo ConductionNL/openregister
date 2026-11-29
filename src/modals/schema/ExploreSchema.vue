@@ -931,7 +931,7 @@ function propertyUpdateOf(config) {
  * @return {Promise<object>} The endpoint's answer
  */
 async function postPropertyUpdates(propertyUpdates) {
-	const endpoint = `/index.php/apps/openregister/api/schemas/${schemaStore.schemaItem.id}/update-from-exploration`
+	const endpoint = `/index.php/apps/openregister/api/v1/schemas/${schemaStore.schemaItem.id}/update-from-exploration`
 
 	const response = await fetch(endpoint, withRequestToken({
 		method: 'POST',
@@ -1278,7 +1278,7 @@ export default {
 		 */
 		async fetchExploration(schemaId) {
 			const response = await fetch(
-				`/index.php/apps/openregister/api/schemas/${schemaId}/explore`,
+				`/index.php/apps/openregister/api/v1/schemas/${schemaId}/explore`,
 				{
 					method: 'GET',
 					headers: {

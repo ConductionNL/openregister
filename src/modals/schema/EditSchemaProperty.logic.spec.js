@@ -165,7 +165,7 @@ describe('EditSchemaProperty calculations', () => {
 		axios.get.mockResolvedValueOnce({ data: { operators: [{ op: 'sum' }] } })
 		const vm = form()
 		await vm.loadOperatorCatalogue()
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/schemas/calculation-operators')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/schemas/calculation-operators')
 		expect(vm.operatorCatalogue).toEqual([{ op: 'sum' }])
 		expect(vm.operatorsLoading).toBe(false)
 
@@ -188,7 +188,7 @@ describe('EditSchemaProperty calculations', () => {
 		axios.post.mockResolvedValueOnce({ data: { value: 5, dependencies: ['a'] } })
 		const vm = form({ calculationType: 'integer', calculationExpression: '{"+":[1,4]}', calculationSample: '{"a":1}' })
 		await vm.tryCalculation()
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/schemas/calculation-evaluate', {
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/schemas/calculation-evaluate', {
 			calculation: { type: 'integer', expression: { '+': [1, 4] } },
 			object: { a: 1 },
 		})
@@ -347,7 +347,7 @@ describe('EditSchemaProperty code lists and help text', () => {
 		vm.codedConfig = { ...vm.codedConfig, scheme: 'https://s', branch: 'b', maxDepth: '2', leafOnly: true, allowDeprecated: true }
 		await vm.loadConceptTree()
 		const url = global.fetch.mock.calls[0][0]
-		expect(url).toContain('/index.php/apps/openregister/api/vocabulary/options?')
+		expect(url).toContain('/index.php/apps/openregister/api/v1/vocabulary/options?')
 		const params = new URLSearchParams(url.split('?')[1])
 		expect(Object.fromEntries(params)).toEqual({ scheme: 'https://s', tree: '1', branch: 'b', store: 'uri', maxDepth: '2', leafOnly: 'true', allowDeprecated: 'true' })
 		expect(vm.conceptTree).toEqual([{ value: 'a' }])

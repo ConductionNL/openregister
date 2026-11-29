@@ -56,7 +56,7 @@ export async function loadDeclaredAttachTargets(app) {
 		return null
 	}
 	try {
-		const { data } = await axios.get(generateUrl('/apps/openregister/api/manifest/{app}', { app }))
+		const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/manifest/{app}', { app }))
 		return declaredAttachTargets(data)
 	} catch {
 		return null
