@@ -5,3 +5,7 @@ setup-wizard.spec.ts:495             SANDBOX: instancePhp needs LAUNCHPAD_E2E_OC
 lpvandaag-start-page.spec.ts:286     PR #2539 merged SPEC: since #2528 (nc-vue 2.248) the browser calls OR at /api/v1/...; stubs named /api/objects only and missed (real 404)
 # same root cause, 21 OR-matching spec files on development: 42 passed, 10 failed, 12 did not run: admin-templates-ui:400, dashboard-period-and-download:419/:480, icon-only-app-tiles:104, launchpad-adopt-or-abstractions:121, map-widget-smoke:134, runtime-or-consumption:161, widget-content-forms:63, wiki-widget:131/:159 -> all fixed by #2539 (tests/e2e/support/orApiPath.ts): 69 passed, 0 failed on the branch
 # NOTE for every app's e2e: nc-vue >= 2.248 + OR main moves browser OR calls to /api/v1; any page.route/waitForResponse naming /apps/openregister/api/objects misses them
+# full suite on development 0eee2abf (after #2539), --workers 1
+# shard 1/8: 323 passed, 1 failed, 2 skipped, 3 did not run (20.1 min)
+admin-templates-distribution.spec.ts:635   PR #2543 merged SPEC: since #2522 an owner without a start dashboard opens the group start page (REQ-DASH-018 step 3 before 6); REQ-TMPL-019 only requires no move to the template, no copy. 18/18
+# shard 2/8: 311 passed, 19 skipped, 0 failed (17.5 min). GREEN (with LAUNCHPAD_E2E_OCC set)
