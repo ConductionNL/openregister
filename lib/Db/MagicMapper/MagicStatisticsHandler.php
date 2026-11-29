@@ -71,6 +71,19 @@ class MagicStatisticsHandler {
 	private ?array $magicTablesCache = null;
 
 	/**
+	 * The register/schema pairs parsed from magicTablesCache, and the same pairs by register id.
+	 *
+	 * Derived from the table list and cleared with it. A dashboard asks for the
+	 * pairs once per register and once per schema; on an instance with hundreds
+	 * of tables, parsing every table name again for each ask and then testing
+	 * every pair against a one-register filter cost ~110 ms of a single
+	 * GET /api/dashboard.
+	 *
+	 * @var array{tables: array, pairs: array, byRegister: array<int, array>}|null
+	 */
+	private ?array $pairIndex = null;
+
+	/**
 	 * Object counts per register/schema pair, kept only inside rememberPairCounts().
 	 *
 	 * Null outside that window, so a count after a write in the same request is never stale.
@@ -199,6 +212,7 @@ class MagicStatisticsHandler {
 	 */
 	public function forgetMagicTableList(): void {
 		$this->magicTablesCache = null;
+		$this->pairIndex = null;
 	}//end forgetMagicTableList()
 
 	/**
@@ -403,21 +417,40 @@ class MagicStatisticsHandler {
 	 * @return array<array{registerId: int, schemaId: int}> Array of register/schema ID pairs
 	 */
 	public function getAllRegisterSchemaPairs(): array {
-		$tables = $this->getAllMagicMapperTables();
-		$pairs = [];
+		return $this->pairIndex()['pairs'];
+	}//end getAllRegisterSchemaPairs()
 
+	/**
+	 * The pairs of the current table list, parsed once per table list, with an index by register id.
+	 *
+	 * @return array{tables: array, pairs: array<array{registerId: int, schemaId: int}>, byRegister: array<int, array>} The table list,
+	 *     its pairs, and the pairs by register id.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	private function pairIndex(): array {
+		$tables = $this->getAllMagicMapperTables();
+		if ($this->pairIndex !== null && $this->pairIndex['tables'] === $tables) {
+			return $this->pairIndex;
+		}
+
+		$pairs = [];
+		$byRegister = [];
 		foreach ($tables as $tableName) {
 			// Table names are like "openregister_table_{registerId}_{schemaId}" (prefix already stripped).
 			if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName, $matches) === 1) {
-				$pairs[] = [
+				$pair = [
 					'registerId' => (int)$matches[1],
 					'schemaId' => (int)$matches[2],
 				];
+				$pairs[] = $pair;
+				$byRegister[$pair['registerId']][] = $pair;
 			}
 		}
 
-		return $pairs;
-	}//end getAllRegisterSchemaPairs()
+		$this->pairIndex = ['tables' => $tables, 'pairs' => $pairs, 'byRegister' => $byRegister];
+		return $this->pairIndex;
+	}//end pairIndex()
 
 	/**
 	 * Get statistics for objects across all magic tables.
@@ -443,7 +476,7 @@ class MagicStatisticsHandler {
 	 */
 	private function pairStatistics(StatisticsPairFilter $filter): array {
 		$total = 0;
-		$pairs = $this->getAllRegisterSchemaPairs();
+		$pairs = $this->candidatePairs(filter: $filter);
 		$this->preloadRegisters(pairs: $pairs);
 		foreach ($pairs as $pair) {
 			$ids = [(int)$pair['registerId'], (int)$pair['schemaId']];
@@ -454,6 +487,34 @@ class MagicStatisticsHandler {
 
 		return ['total' => $total, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
 	}//end pairStatistics()
+
+	/**
+	 * The pairs a filter can match: only its registers' pairs when it names registers, every pair otherwise.
+	 *
+	 * The filter still decides each pair; this only skips the pairs of other registers.
+	 *
+	 * @param StatisticsPairFilter $filter Which pairs count.
+	 *
+	 * @return array<array{registerId: int, schemaId: int}> The candidate pairs, in table-list order per register.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	private function candidatePairs(StatisticsPairFilter $filter): array {
+		$index = $this->pairIndex();
+		$registerIds = $filter->registerIds();
+		if ($registerIds === null) {
+			return $index['pairs'];
+		}
+
+		$pairs = [];
+		foreach (array_unique($registerIds) as $registerId) {
+			foreach (($index['byRegister'][$registerId] ?? []) as $pair) {
+				$pairs[] = $pair;
+			}
+		}
+
+		return $pairs;
+	}//end candidatePairs()
 
 	/**
 	 * Count one pair's objects, reading its register and schema through the request cache.
