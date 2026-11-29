@@ -86,6 +86,14 @@ class MagicBulkHandler {
 	private float $maxPacketSizeBuffer = 0.5;
 
 	/**
+	 * The database's max_allowed_packet, read on the first bulk write that
+	 * sizes its chunks (null: not read yet).
+	 *
+	 * @var int|null
+	 */
+	private ?int $maxAllowedPacketSize = null;
+
+	/**
 	 * Metadata columns whose value keeps a row from the expiry purge: an archived,
 	 * frozen or locked row, or one with retention metadata (a legal hold lives there).
 	 *
@@ -120,14 +128,17 @@ class MagicBulkHandler {
 	 * @param MagicTableSql               $sql                The connection, the table prefix and the logger
 	 * @param IEventDispatcher            $eventDispatcher    Event dispatcher for business logic hooks
 	 * @param DateTimeNormalizerInterface $dateTimeNormalizer Normaliser for user-supplied datetime input
+	 *
+	 * @spec openspec/changes/boot-reads-only-what-the-page-uses/tasks.md
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
 		private readonly IEventDispatcher $eventDispatcher,
 		private readonly DateTimeNormalizerInterface $dateTimeNormalizer,
 	) {
-		// Try to get max_allowed_packet from database configuration.
-		$this->initializeMaxPacketSize();
+		// max_allowed_packet is read on the first bulk write that needs it,
+		// not here: every request that touches objects builds this handler,
+		// and almost none of them write in bulk.
 		$this->versionHandler = new ObjectVersionHandler();
 	}//end __construct()
 
@@ -346,6 +357,8 @@ class MagicBulkHandler {
 	 * @return int Optimal chunk size
 	 *
 	 * @psalm-return int<5, 500>
+	 *
+	 * @spec openspec/changes/boot-reads-only-what-the-page-uses/tasks.md
 	 */
 	private function calculateOptimalChunkSize(array $objects): int {
 		if ($objects === []) {
@@ -364,6 +377,7 @@ class MagicBulkHandler {
 		$averageSize = $totalSize / $sampleSize;
 
 		// Calculate safe chunk size based on packet size.
+		$this->initializeMaxPacketSize();
 		$maxPacketSize = $this->getMaxAllowedPacketSize() * $this->maxPacketSizeBuffer;
 		$safeChunkSize = intval($maxPacketSize / $averageSize);
 
@@ -372,11 +386,28 @@ class MagicBulkHandler {
 	}//end calculateOptimalChunkSize()
 
 	/**
-	 * Get max_allowed_packet size from database
+	 * Get max_allowed_packet size from database, read once per handler
 	 *
 	 * @return int Max packet size in bytes
+	 *
+	 * @spec openspec/changes/boot-reads-only-what-the-page-uses/tasks.md
 	 */
 	private function getMaxAllowedPacketSize(): int {
+		if ($this->maxAllowedPacketSize === null) {
+			$this->maxAllowedPacketSize = $this->readMaxAllowedPacketSize();
+		}
+
+		return $this->maxAllowedPacketSize;
+	}//end getMaxAllowedPacketSize()
+
+	/**
+	 * Read max_allowed_packet from the database
+	 *
+	 * @return int Max packet size in bytes
+	 *
+	 * @spec openspec/changes/boot-reads-only-what-the-page-uses/tasks.md
+	 */
+	private function readMaxAllowedPacketSize(): int {
 		// `SHOW VARIABLES` is a MySQL-ism. On PostgreSQL the statement is a
 		// syntax error — and although the exception is swallowed here, a
 		// failed statement inside an OPEN TRANSACTION aborts the whole
@@ -401,7 +432,7 @@ class MagicBulkHandler {
 
 		// Default fallback value (16MB).
 		return 16777216;
-	}//end getMaxAllowedPacketSize()
+	}//end readMaxAllowedPacketSize()
 
 	/**
 	 * Initialize max packet size buffer based on database configuration
