@@ -6446,3 +6446,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T22:26:04Z session-20261129T222548-8f2893a1 b-learniq merged learniq #2965 #2967 #2969-#2972 #2974 #2963 #2968 #2973 #2961 #2953 #2957 #2960 #2949 #2958 on local green; moving to build
 2026-11-29T22:26:58Z precheck-20261129T214850-68519fcc GREEN tree 78683b193e on dev abdb1d7d8e prs 1 front=skip: Tests: 68710, Assertions: 245075, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T22:28:33Z or-fix-1: share unchanged since 21:38Z (main abdb1d7d, no head moved: nothing to fix). Fixed dossiq-blocking OR bug as openregister#11478 (merge engine readOnly status stamp), REVERIFY recorded
+2026-11-29T22:29:34Z precheck-20261129T214850-68519fcc CONFLICT-DEV #11148 199b32a5
