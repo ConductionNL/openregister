@@ -137,7 +137,7 @@ class DashboardServiceAuditPairTotalsTest extends TestCase {
 		]);
 
 		$service = $this->service();
-		$totalsOnly = $service->getRegistersWithSchemas(totalsOnly: true);
+		$totalsOnly = $service->getDashboardTotals();
 		$full = array_column($service->getRegistersWithSchemas(), null, 'id');
 
 		$this->assertSame(['totals', 'orphaned'], array_column($totalsOnly, 'id'));
