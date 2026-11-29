@@ -6073,3 +6073,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T02:53:43Z integrator-20261129T005239-212df46c MERGED-TREE 545c61869f: 1 PRs, main now e60aaed497 = tested tree
 2026-11-29T02:57:00Z precheck-20261129T025641-f278b9dd CONFLICT-DEV #11035 bf9e6900
 2026-11-29T02:57:27Z session-20261129T023829-a4f44b63 done-thematiq (cloud) merged thematiq#2304 (TqDonker preview logos light/dark from the token files, dark switch label 14 px body text); TqWissels matched (flags = Buildiq env + compdiff 'nov' date artefact); next TqTokenSet
+2026-11-29T03:00:35Z precheck-20261129T030019-8cf00996 CONFLICT-DEV #11317 ade57c3e
