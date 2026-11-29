@@ -23,6 +23,9 @@ listings change.
 - `WebhookRetryJob` retries a per-target delivery to the URL the failed attempt
   went to (the log's `url`).
 - `dispatch()` (event fan-out) never sends to a per-target webhook.
+- `configuration.payloadAsIs` sends the event payload itself as the body, so a
+  receiver reading its own top-level fields (OpenCatalogi's `directory`) keeps
+  working.
 - `Webhook::forTarget()` makes the retargeted copy; its URL is never written
   back to the row when the statistics are saved.
 

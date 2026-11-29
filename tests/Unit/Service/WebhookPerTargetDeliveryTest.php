@@ -284,6 +284,29 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	}//end testTheRetargetedCopyNeverStoresTheTargetAsTheRowUrl()
 
 	/**
+	 * A payloadAsIs webhook sends the event payload itself, without the envelope.
+	 *
+	 * @return void
+	 */
+	public function testAPayloadAsIsWebhookSendsThePayloadUnwrapped(): void {
+		$webhook = $this->webhook(perTarget: true);
+		$webhook->setConfigurationArray(
+			configuration: [Webhook::PER_TARGET_DELIVERY => true, Webhook::PAYLOAD_AS_IS => true]
+		);
+		$payload = ['directory' => 'https://me.example.org/', 'timestamp' => '2026-11-29T01:00:00+00:00', 'source' => 'opencatalogi'];
+
+		$method = new \ReflectionMethod(objectOrMethod: $this->service, method: 'buildPayload');
+		$method->setAccessible(accessible: true);
+		$body = $method->invokeArgs(
+			object: $this->service,
+			args: [new WebhookDelivery(webhook: $webhook, event: new WebhookEvent(name: self::EVENT, payload: $payload))]
+		);
+
+		$this->assertSame(expected: $payload, actual: $body);
+		$this->assertFalse(condition: $this->webhook(perTarget: true)->sendsPayloadAsIs());
+	}//end testAPayloadAsIsWebhookSendsThePayloadUnwrapped()
+
+	/**
 	 * The delivery job sends a per-target job to its target URL.
 	 *
 	 * @return void

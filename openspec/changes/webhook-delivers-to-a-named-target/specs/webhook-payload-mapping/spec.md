@@ -35,3 +35,18 @@ webhook, and the target SHALL never be stored as the webhook's own URL.
 - **GIVEN** a per-target webhook
 - **WHEN** an app calls `dispatchTo()` with `http://169.254.169.254/`
 - **THEN** the call is refused and no job is queued
+
+### Requirement: A webhook may send the event payload as it is (REQ-PTD-002)
+
+A webhook whose `configuration.payloadAsIs` is true SHALL send the event
+payload itself as the request body, without the `event`/`webhook`/`data`
+envelope, the CloudEvents format or a mapping, so a receiver that reads its
+own fields at the top level keeps working when its sender moves onto
+OpenRegister's delivery. The headers, signature, timeout and retry policy SHALL
+apply as for any other webhook.
+
+#### Scenario: A peer reads the directory field it always read
+
+- **GIVEN** a webhook with `configuration.payloadAsIs` true
+- **WHEN** an event with payload `{directory, timestamp, source}` is delivered through it
+- **THEN** the request body is exactly `{directory, timestamp, source}`

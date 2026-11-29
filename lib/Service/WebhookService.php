@@ -929,12 +929,18 @@ class WebhookService {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Three payload format strategies
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-entity-must-support-an-optional-mapping-reference-for-payload-transformation
+	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-webhook-may-send-the-event-payload-as-it-is-req-ptd-002
 	 */
 	private function buildPayload(WebhookDelivery $delivery): array {
 		$webhook = $delivery->webhook;
 		$eventName = $delivery->event->name;
 		$payload = $delivery->event->payload;
 		$attempt = $delivery->attempt;
+
+		// Strategy 0: the receiver reads the event payload itself (configuration.payloadAsIs).
+		if ($webhook->sendsPayloadAsIs() === true) {
+			return $payload;
+		}
 
 		// Strategy 1: Apply mapping transformation if webhook references a Mapping entity.
 		$mappingId = $webhook->getMapping();

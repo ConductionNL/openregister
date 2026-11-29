@@ -289,6 +289,22 @@ class Webhook extends Entity implements JsonSerializable {
 	public const PER_TARGET_DELIVERY = 'perTargetDelivery';
 
 	/**
+	 * The configuration key that sends the event payload as the request body, without an envelope.
+	 */
+	public const PAYLOAD_AS_IS = 'payloadAsIs';
+
+	/**
+	 * Whether this webhook sends the event payload as it is, without the event envelope.
+	 *
+	 * @return bool True when `configuration.payloadAsIs` is true.
+	 *
+	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-webhook-may-send-the-event-payload-as-it-is-req-ptd-002
+	 */
+	public function sendsPayloadAsIs(): bool {
+		return ($this->getConfigurationArray()[self::PAYLOAD_AS_IS] ?? false) === true;
+	}//end sendsPayloadAsIs()
+
+	/**
 	 * Whether this webhook delivers only to the URL each delivery names.
 	 *
 	 * @return bool True when `configuration.perTargetDelivery` is true.
