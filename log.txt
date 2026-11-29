@@ -6289,3 +6289,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T09:33:24Z session-20261129T075535-6b53eb33 live-thematiq-2 merged thematiq#2329 (pixel TqMerkPerApp Theme per app as open list: search, columns, count + Show more; flag-free; vitest 2307/2307; e2e app-theming 4/4)
 2026-11-29T09:34:50Z cloud-or-reviewer-0 start
 2026-11-29T09:35:43Z or-fix-15: lane K=15 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T09:36:41Z session-20261129T093527-a7d6f6c2 or-fix-5 run: share #10635 #11035 #11305 #11435 needs no fix (10635 false sbom park, APPROVE stands; 11035/11305 obsolete, commented earlier; 11435 APPROVE, merges clean with main 4d4208e1). Precheck setup (gitleaks sudo install + integrate.sh prepare) refused by permission check; precheck skipped.
