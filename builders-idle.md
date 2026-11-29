@@ -2942,3 +2942,4 @@
 2026-11-29T21:44:07Z help-portaliq-4 portaliq unclaimed rest: a-task-opens 2.1 and pay-returns T03 are cross-app live walks (dossiq/buildiq), sign-in-with-an-email-link 14 waits on the security review
 2026-11-29T21:44:26Z b-buildiq: design-system#1244 merged (BqBeheerInstellingen tab strip); buildiq admin-settings-tabs 3.2 second half (pixel pass, live) is now startable for a live lane.
 2026-11-29T21:44:42Z b-decidiq: decidiq#2571 merged 21:42Z (coordinator); embargo-geheimhouding is archived on development.
+2026-11-29T21:45:27Z helper-shillinq-2 run end: PERF-HANDOFF opencatalogi /api/settings lever (a) merged as opencatalogi#3394 (da582956; local green: jest 2084, vitest 1401, eslint 0 errors, PHPUnit unit failures subset of development, diff-check no new findings bar inherited gate-119). Live before/after left for a perf/live lane. shillinq had nothing startable (abstract-order-primitive: deletion hold + UI/compliance need writes on OrderPrimitive first).
