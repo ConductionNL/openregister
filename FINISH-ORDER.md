@@ -20,6 +20,7 @@ An app is DONE only when all five hold, each with evidence in its PR or here:
 
 Cloud lanes: the FOCUS app's builder does steps 1 and 3 and writes the tests for 2; it never marks an app DONE. Other builders keep working their own app, but when their app has nothing buildable left they help, one leased change at a time, the first of dossiq, pipelinq, portaliq, shillinq, learniq, planninq, then the other fleet apps, that still has an openspec change nobody started (Ruben, 24 Nov 2026 18:25 CET; the exact steps are SPARE CAPACITY in BUILDER-LANE.md).
 Local lanes (when the laptop runs): steps 2, 4 and 5 for the FOCUS app, then mark it DONE here with the date and the evidence links.
+- 29 Nov 2026 ~18:45 CET (coordinator, delegated by Ruben): (1) admin-security-tab task 3: the egress guard exempts the hosts an administrator explicitly entered under Services to discover (the admin named them, so localhost sidecars stay reachable there); every other server-side fetch stays guarded. (2) admin-sections task 3: the Sharing group order is the board's single list with Up buttons; inactive groups sit at the end of that list under a thin divider labelled Inactive, not in a separate column. (3) the superseded change allowed-websites-mode is archived WITHOUT syncing its spec (admin-security-tab replaces it).
 
 DONE:
 (none yet)
