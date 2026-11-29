@@ -6355,3 +6355,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T13:09:00Z precheck-20261129T125703-ebbbf82a GREEN tree 611f9fc95d on dev 232b9774e2 prs 1 front=skip: Tests: 68700, Assertions: 245043, Errors: 5, Warnings: 2, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T13:11:04Z session-20261129T131104-58878980 dossiq builder: merged #7186 (method-decomposition 8fq AcknowledgementService coupling 17->13) and #7188 (8fr OpenCaseSweep static factory); merge phase: nothing mergeable (#7175 release bump left for coordinator, #3980/#3977 on beta, #3776 drain-gated draft)
 2026-11-29T13:25:07Z session-20261129T120833-85978288 help-thematiq-1 merged thematiq#2345 (admin-tabs e2e sweep)
+2026-11-29T13:27:59Z session-20261129T132355-28164563 help-launchpad-4 merged launchpad#2666 (REVIEW-LAUNCHPAD 65 spec: allowed-websites-mode, REQ-ASET-022..024); building next
