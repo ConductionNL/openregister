@@ -6266,3 +6266,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T08:38:55Z precheck-20261129T083838-f0d13f96 CONFLICT-DEV #11317 ade57c3e
 - 2026-11-29T08:39:02Z or-fix-7 nothing to fix: main 73904a8a; share #11317 (conflicts, recorded obsolete NOTE + PR comment at ade57c3e, nothing to push) and #10627 (false sbom park, APPROVE at b3283ac8, merges clean, NO CHURN). Precheck: nothing left for lane 7 (#11317 build empty).
 2026-11-29T08:39:07Z session-20261129T080835-5e9cb144 done-thematiq (cloud) full e2e started on development 16b3aa4 (NC 34.0.6 PG16 nginx/php-fpm, Calendar 6.7.0 + Deck 1.18.7; Mail cannot load beside OR's vendored amphp); Newman 181/181 (85 requests) green on 16b3aa4
+2026-11-29T08:49:24Z session-20261129T083607-70683cec or-fix-6: share = #11436 only (green, NOTE recorded); precheck skipped: gitleaks install + checker-cache clear refused by permission check
