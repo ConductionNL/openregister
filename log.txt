@@ -6211,3 +6211,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T07:09:28Z precheck-20261129T070911-3bcb4d86 CONFLICT-DEV #11317 ade57c3e
 2026-11-29T07:11:59Z precheck-20261129T064909-17841573 GREEN tree e6ce602b3c on dev e61f4459cf prs 1 front=skip: Tests: 68648, Assertions: 244910, Errors: 5, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T07:18:37Z precheck-20261129T071815-2412b34c CONFLICT-DEV #11148 199b32a5
+2026-11-29T07:18:52Z or-fix-8: share #5968 (clean with main 8ad5c65f, NOTE, no push) and #11148 (obsolete, already noted); precheck next 8 10: NONE. Tooling note: integrate.sh prepare prints 'integrate.sh wait deps', but wait takes [SECS] [JOB], so that waits on suite.rc forever; use 'integrate.sh wait 170 deps'.
