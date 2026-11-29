@@ -6084,3 +6084,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T03:07:21Z session-20261129T023829-a4f44b63 done-thematiq (cloud) merged thematiq#2306 (TqTokenSet Work area row, brand stripe named Red, blue, red, 5 px; sample parts transparent: no white blocks in Dark, grey work area in Light; on top of b-thematiq #2305); TqTokenSet flags 6->4, the 4 = task 3.1 leave-outs
 2026-11-29T03:08:37Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
 2026-11-29T03:08:45Z precheck-20261129T030832-6105d04d CONFLICT-DEV #11317 ade57c3e
+2026-11-29T03:08:53Z session-20261129T030648-99d16b65 or-fix-7 nothing to fix: main 8684c04d; lane 7 non-draft PRs: #11317 obsolete (conflicts only in spec/tasks, already commented), #10627 APPROVE at b3283ac8, merges clean, false sbom park already noted; precheck next 7 10: nothing left for lane 7
