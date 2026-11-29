@@ -157,7 +157,9 @@ class FormIdempotencyStoreBehaviourTest extends TestCase {
 	}//end testTheBindingIgnoresKeyOrderButNotListOrderOrSubject()
 
 	public function testAReservationTakesAnExclusiveLockOnTheHashedKeyAndReleaseFreesIt(): void {
-		$path = 'openregister/form-submit-key/'.hash('sha256', "form-1\0key-1");
+		$path = 'openregister/form-key/'.substr(hash('sha256', "form-1\0key-1"), 0, 42);
+		// Nextcloud's database locking provider stores the path in file_locks.key, a varchar(64).
+		$this->assertSame(64, strlen($path));
 		$this->locks->expects($this->once())->method('acquireLock')->with($path, ILockingProvider::LOCK_EXCLUSIVE);
 		$this->locks->expects($this->once())->method('releaseLock')->with($path, ILockingProvider::LOCK_EXCLUSIVE);
 		$this->logger->expects($this->never())->method('warning');
