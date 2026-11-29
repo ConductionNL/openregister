@@ -40,6 +40,9 @@ const API = '/index.php/apps/openregister/api'
 async function contextFor(user: string, password: string): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
+		// Never inherit a configured admin storageState: Nextcloud answers a
+		// session cookie before the Basic header, so the request would run as admin.
+		storageState: { cookies: [], origins: [] },
 		extraHTTPHeaders: {
 			Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`,
 			'OCS-APIRequest': 'true',
@@ -52,7 +55,7 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 async function pageFor(browser: Browser, user: string): Promise<Page> {
 	const context = await browser.newContext({
 		baseURL: BASE,
-		storageState: undefined,
+		storageState: { cookies: [], origins: [] },
 		viewport: { width: 1600, height: 900 },
 		extraHTTPHeaders: {
 			Authorization: `Basic ${Buffer.from(`${user}:${PASS}`).toString('base64')}`,
