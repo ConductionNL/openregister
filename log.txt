@@ -6244,3 +6244,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T08:08:48Z or-fix-12: lane K=12 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
 2026-11-29T08:15:52Z precheck-20261129T081516-2a3e5fc6 CONFLICT-DEV #11035 bf9e6900
 2026-11-29T08:16:12Z precheck-20261129T081516-2a3e5fc6 CONFLICT-DEV #11148 199b32a5
+2026-11-29T08:17:01Z session-20261129T080346-5a1078bb b-thematiq merged thematiq#2314 (REVIEW-THEMATIQ 16); taking 12
