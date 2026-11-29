@@ -9,3 +9,9 @@ UPDATE 2026-11-29T21:24:32Z: the suite baseline is menu_structure=full (ci-seed.
 - case-followers 'a follower is told when the case moves': no watcher notification within 60s with cron every 10s; follower and mover are both admin (maybe the actor is skipped). Needs OR fan-out check or a second user.
 - case-header x2-3: the strip labels its 5th tab 'History' in both structures while the spec and the manifest's own REQ-CDV-16 note name it 'Case history' (board DqZaak); plus identity tile width (920 of 1000px) and strip below the 768 fold at 1024x768. Board check needed before changing either side.
 - case-flow-human-steps x5: see above (demo cases only with demo data; shipped flow has 0 requestDecision nodes).
+UPDATE 2026-11-29T22:11:02Z batch 2 (case-hours-leaf..case-objects-hinge, on full): fixed, merges queued: case-number-and-favourites #7278 (8/8), case-list-lenses #7292 (Unclaimed/Queue), case-merge draft #7277 (role seeding fixed; merge itself blocked by an OpenRegister bug, queued for the OR integrator: MergeService writes readOnly mergeState outside SystemOperationContext -> 409 platform-refused).
+STILL RED, free to take:
+- case-objects-hinge:113: seeds into schema 'object' (404 'Schema not found: object'); the dossiq register has no such schema any more. caseObject's x-openregister-lenses read name/status through objectUrl, so the spec needs a schema that carries name, status and @self.geo (check lib/Settings/dossiq_mock_register.json) or the hinge target moved.
+- case-identity x5 (280, 346, 432, 493, 563) and case-lifecycle-on-the-page x6 (380, 408, 433, 488, 771, 795): not diagnosed (out of time); error contexts are reproducible with the batch command.
+- case-list-lenses 'Suspend then Resume, each with its reason' (1298): red on development too on this instance (count chip /\b1\b/ not found), not diagnosed.
+Not reached: case-objects onwards (alphabetical from case-objects.spec.ts).

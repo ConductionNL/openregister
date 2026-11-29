@@ -1,0 +1,22 @@
+# dossiq live pass, live-launchpad-2 (cloud, on dossiq per CLOUD ON OTHER APPS), 2026-11-29 19:30-22:45Z
+# NC 34.0.6 on PostgreSQL 16 + APCu, php -S :8080 (8 workers, router), OpenRegister main abdb1d7d, dossiq development a4fe5199, tests/e2e/ci-seed.sh green.
+# Run with CI=1 NEXTCLOUD_ROOT=<nc root> (the suite's own occ purge + shared-instance guard), --workers 1 --retries 0.
+FIXED (PRs, spec/helper only, merges queued in COORDINATOR-QUEUE: this session's merge call is refused by the permission check):
+- case-type-version-chain 5 red -> 9/9  #7253 (translatable blueprint names; publish-required fields; decoded activity; PATCH not PUT; serial)
+- case-type-rebind 3 red -> 4/4  #7254 (session joins dossiq-coordinators for the file; decoded activity)
+- case-types-declare-field-rules 6 red -> 6/6  #7256 (publish-required fields; trial a calculation rule: OR refuses stateFieldRule trials by design)
+- case-type-status-authoring 3 red -> 4/4  #7262 (helper openCaseTypeTab: list search 'Search in this list'; CaseTypeDetail editors are cards, not tabs). Also turns attribute-catalogue-folders green.
+- casetype-field-vocabulary 8 red -> 7/8  #7271 (stacked on #7262; field-form pick grouped/padded options, unfold every fold, disabled Create = refusal). With #7262 also code-lists-from-concepts 3/3.
+- case-type-authoring-extras 4 red -> 12/13  #7288 (blueprint <details> unfold; publish-required fields; scroll to Versions)
+- case-type-fields-filter-the-case-list 4 red -> 5/6  #7293 (/cases by path; _element[properties] filter)
+- columns-follow-the-case-type 3 red -> 2/3  #7296 (/cases by path; permit by identifier; header poll)
+- dwell-time-clock 1 red -> 4/4  #7298 (process-mining by path; card by title)
+ALREADY GREEN on development here: spec-coverage/retired-surfaces 4/4, spec-coverage/avg-verwerkingenlogging 3/3, spec-coverage/workflow-editor-canvas.
+STILL RED, diagnosed, free to take:
+- casetype-field-vocabulary 'a type this instance does not know keeps its value': propertyDefinition.propertyType is a closed enum now; the 'polyline' seed is refused 400. Needs a validation-bypassing seed path (import from a wider instance / direct store write).
+- case-type-authoring-extras 'the case page draws the current status in its status's colour': no cn-stat-widget-badge on the case page (identity tiles: Case number, Case type, Deadline). Case-page lanes.
+- case-type-fields-filter-the-case-list 'a refused block says so': OR on PostgreSQL (magic_mapper) answers 200 [] for a malformed _element[properties] block (non-uuid propertyDefinition), so nothing to show. Check on MariaDB, then OR.
+- columns-follow-the-case-type 'All types changes it back': APP RED. After picking a type with its own x-index, All cases keeps that type's Decision date + Procedure beside the page columns.
+- contacts-domain 'is a top-level entry that opens the index': APP/REGISTER RED. dispatch.document is declared format uri, but Zaakdossier/Dispatch (CorrespondentWriter) writes a bare informatieobject uuid; the fixture copies that and is refused 400. Either the schema (format uuid / no format) or the writer (a URI) is wrong.
+- cmmn-retirement x2: no cn-plan on the case page (case-page area; change retire-cmmn-caseplanstate still open).
+FLEET NOTES: OR answers a JSON-encoded string property (case.activity) decoded, and a full PUT of that read is refused (should be string) -> updateObject on case breaks; use PATCH. Dashboard/detail cards carry no data-testid=<widget id> and mount near the viewport: find .cn-widget-wrapper by heading, scroll. Hash routes (/#/) still in a-dashboard-the-reader-arranges, bezwaar-awb-history (PR #7238 by live-dossiq-1).

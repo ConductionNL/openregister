@@ -1,0 +1,35 @@
+# dossiq live sweep 2, live-thematiq-1, 2026-11-29T21:40:21Z
+# NC 34.0.6 + MariaDB, php -S, OR main abdb1d7d, dossiq development a4fe5199 (nc-vue 2.263.0), decidiq+integriq development, ci-seed.sh, retries 0, 1 worker.
+# Slice: task-* .. woo-* (40 files, 143 tests): 86 passed, 29 failed, 16 skipped, 12 did not run (35.4 min).
+# Fixed since (PRs): task-as-a-first-class-record #7265 (8/9, APP FIX task attachments published as URI), task-defaults-to-case-handler + task-search-fields #7272 (2/2, 1/3), tenant-follows-the-active-organisation #7269 draft (spec fixed; 2 red = tenant never binds for a handler, QUESTION queued).
+# Sandbox tip: the Tasks index All lens lists every earlier run's tasks first; on a much-used rig cancel residue E2E tasks (POST flow-tasks/{uuid}/cancel) or expect page-1 misses.
+# Diagnosed: task-as-a-first-class-record 'form is filled in place' = CnTaskWorkCard reads task.form, OR flow-tasks list rows carry form:null (only show() describes it): OR or nc-vue fix.
+tests/e2e/task-as-a-first-class-record.spec.ts:226:6 › The task as a first-class record › the form is filled in place, and a blank required field refuses
+tests/e2e/task-as-a-first-class-record.spec.ts:276:6 › The task as a first-class record › completing the task publishes its file to the case, naming the task
+tests/e2e/task-as-a-first-class-record.spec.ts:315:6 › The task as a first-class record › the second open task is completed on the case, without a route change
+tests/e2e/task-as-a-first-class-record.spec.ts:358:6 › The task as a first-class record › a task shows a reference, and says when it has no number
+tests/e2e/task-cutover-resume.spec.ts:610:6 › Task cutover — a completed engine task resumes its run › completing a suspended run's task through the engine verb resumes the run and moves the case
+tests/e2e/task-defaults-to-case-handler.spec.ts:290:6 › A task created on a case goes to the case handler › the handler gets the task, and it shows under Mine
+tests/e2e/task-form-draft.spec.ts:178:6 › A form keeps what the handler typed (REQ-TM-DRAFT-01) › Save draft stores the case as a draft with required fields empty @spec REQ-TM-DRAFT-01 (3.0m)
+tests/e2e/task-search-fields.spec.ts:215:6 › the Tasks index offers its search fields › names all four fields and no assignee picker
+tests/e2e/tenant-follows-the-active-organisation.spec.ts:200:6 › The tenant follows the active organisation › a dossiq write is checked against the matrix of the organisation set active in OpenRegister
+tests/e2e/term-configuration-beyond-the-case-type.spec.ts:89:6 › A term is more than one number on one case type › A missed first response stores how late it was, and a met one is recorded too
+tests/e2e/term-configuration-beyond-the-case-type.spec.ts:197:6 › A term is more than one number on one case type › The clock stops while the case sits outside the statuses its term runs in
+tests/e2e/termijn-counting-mode.spec.ts:73:6 › A term declares how it counts › The mode is shown on the settings tab and offered in the editor (3.0m)
+tests/e2e/the-social-domain-plan-and-its-grounds.spec.ts:98:6 › The family plan, and the ground a cross-domain lookup runs on › a plan carries two goals and three interventions, one goal with two
+tests/e2e/the-working-week-is-administered.spec.ts:69:6 › The working week is the administered one › a complaint term counts 5 May, because the calendar does
+tests/e2e/timeline-visibility.spec.ts:235:6 › REQ-PC-10 an outsider sees the public entries and no others › a signed-in handler still reads both, which is what makes the filter a filter
+tests/e2e/unread-state-on-the-case.spec.ts:179:6 › Unread state on the case › the Unread chip shows the case that changed and not the one that did not (4.0m)
+tests/e2e/what-a-status-declares.spec.ts:163:6 › A status declares what it means › a dwell breach is its own fact and leaves the term alone
+tests/e2e/widget-roles-declared.spec.ts:34:6 › a restricted tile is absent, and so is its figure › a case handler receives no SLA compliance figure at all
+tests/e2e/widget-roles-declared.spec.ts:58:6 › a restricted tile is absent, and so is its figure › the rest of the dashboard is intact, and nothing stands in the gap
+tests/e2e/woo-blind-review.spec.ts:263:6 › A blind second review of a Woo request › with hiding on the batch reviewer holds no grant on the first reviewer's assessments
+tests/e2e/woo-dossier-shared-with-the-requester.spec.ts:308:6 › The Woo dossier shared with the requester › a paused term says why
+tests/e2e/woo-dossier-shared-with-the-requester.spec.ts:328:6 › The Woo dossier shared with the requester › the link appears after publishing
+tests/e2e/woo-objection.spec.ts:221:6 › An objection against a Woo decision › the handler registers an objection, lands on the Bezwaar case and follows the link back (1.0m)
+tests/e2e/woo-publish-from-the-case.spec.ts:176:6 › Publish a Woo decision from the case › the handler publishes without a decision id, sees the link, and withdraws
+tests/e2e/woo-recall.spec.ts:321:6 › The stopping rule and the recall estimate, on the Woo case page › a sample of 20 with two relevant is below the target and records nothing (REQ-WRS-002, REQ-WRS-003)
+tests/e2e/woo-refusal-grounds.spec.ts:47:6 › Woo refusal grounds › an admin adds 5.1.2.e.1 under 5.1.2.e, edits its label, and reads both in the history
+tests/e2e/woo-requester-notices.spec.ts:45:6 › A Woo requester hears from us, or the case says they did not › A Woo case with no address never reads as told
+tests/e2e/woo-review-reports.spec.ts:270:6 › Review reports › a member of the reader group sees the throughput table (REQ-WRR-002)
+tests/e2e/woo-term-rolls.spec.ts:44:6 › A Woo term is computed by law › The deadline rolls past Christmas, and the term extends once

@@ -64,3 +64,20 @@ Result: 0 of 10 MATCH. The counts barely move, because every card below the titl
 Built for 71: G1, G2, G4, G5 (start-time list), G6, G7, G8, G11, G13 (launchpad PR and nextcloud-vue#2506).
 Not built: the board's "Deelnemen" button on an online event (G5 detail). The calendar source carries no join link (CalendarWidgetService maps no URL), so it needs an event URL in the source and in the demo events first.
 Still blocking 67: G3/G10 (title widget, item 70), G9 (boards), the Deelnemen detail.
+
+## Rounds r10/r11 at 1920 and 1440, after REVIEW-LAUNCHPAD 72 (29 Nov ~22:50 CET, help-launchpad-local-grid-pitch)
+
+Same sandbox (:8078). Launchpad mount moved to development (2ce9ddc1, includes the 68 px grid pitch of launchpad#2759 and the title widget); `occ upgrade` said no upgrade required, `occ maintenance:repair` ran MoveTitleIntoGrid (0 dashboards to convert: every showcase install already calls TitlePlacementService::ensure, which turns the ground header into the title widget, so there are no double titles any more). tools/run.sh now measures 1440 against the `<Board>1440` variants. Top bar masked as before.
+
+Result: 0 of 10 MATCH at 1920 and at 1440. What changed:
+- G3 row pitch is fixed: every card height now equals the board (De Bron counters 120 = 120, cards 460 = 460, widths equal to the pixel).
+- G9 / page margin: the seven LpDemo boards drew 24 px page sides against LpVandaag's 28; boards redrawn to 28 (design-system#1248). Raw card x on De Bron now equals the board for every card (28, 654.7, 1281.3, 968...).
+- What compdiff still flags as `x +8` and `y +8..+42` on nearly every card is relative to the page header, not the cards: the title widget's text sits 24 px further in (titleX 52 against 28, the card padding of the title widget) and the whole grid sits 52 to 60 px lower because More stands in its own row above the grid (titleY 177.7 against 119.9, `buttons 1>0`). That is item 74 (More into the title widget, lease help-launchpad-local-title-more), not built here per the coordinator.
+
+Left after item 74, per gap:
+- T1 tiles: the boards draw one-cell tiles as 141 px squares on an auto row; the live grid has no content-sized rows outside a fill dashboard (nc-vue's `sizeToContent` is not wired in launchpad), so a tile is 2 rows (120) or 3 rows (188). Needs a decision: boards draw tiles on the pitch, or launchpad passes sizeToContent for tile rows.
+- T2 list cards (calendar, files): the LpDemo boards draw the title, 6 px, then rows with a border-top (title to first text 18 px); launchpad draws the LpAfdeling/LpIntranet hairline header (padding 8, border, margin 8: 29 px). The two board families disagree; a design call.
+- T3 text card title gap 10 (board) against 14 (live), Kcc "Vandaag" and De Bron "Van de teamleider".
+- T4 'Deelnemen' join button (De Linden, Van der Berg, Gemeente Duin): not built. The calendar list is nextcloud-vue's cn-calendar-widget, CalendarWidgetService maps no URL or conference property, and the demo events carry none: three repos and a release, not small.
+- T5 data the sandbox cannot give: dossiq, Mail, Tasks (Zaakbehandelaar extra 'Tasks'/'My tasks', 'New case'), kcc-api (Kcc 'Opnieuw proberen'), recent files show the reader's own files, external sources on LpManagement.
+- G10 (language switch, hidden-widgets line) and G11 (SharePoint widgets) as before; LpIntranet / LpManagement / LpDemoGemeenteDuin keep 24 to 40 failing components each.
