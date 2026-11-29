@@ -181,3 +181,4 @@
 2026-11-28T23:42:30Z ncvue-1 #2455 (schema 2.205.0 fix, same change as lane-4 #2452) local green on head e9adec91 incl. main 224282f8: lint 0 errors, jest 3037/22772, build, dist-sideeffects/bundled-peers/css-entry OK; admin merge refused by permission check, commented, left open for Ruben; #2329 still left open (head 8bd67c56 unchanged, @vue/vue3-jest blocks Babel 8); main 224282f8 still red on schema hash test
 2026-11-28T23:43:18Z ncvue-4 #2452 closed as superseded: #2455 (same 2.205.0 bump + hash) landed on main mid-run; branch had been green with main merged in (lint 0 errors, jest 3037/22772, build, dist checks); no other N%6==4 PRs; main 24ba4bab
 2026-11-28T23:43:17Z ncvue-2 #2452 closed by rubenvdlinde as superseded by #2455 (same schema 2.205.0 fix, on main 24ba4bab); main green again on the schema-version test; lane share empty
+2026-11-29T00:31:16Z ncvue-5 start
