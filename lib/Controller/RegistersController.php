@@ -400,13 +400,16 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	private function serializedList(array $registers, mixed $extend): array {
 		$wantsStats = in_array('@self.stats', $extend, true);
 		$statsByRegisterId = null;
+		$schemasById = [];
 		if ($wantsStats === true && in_array('schemas', $extend, true) === true) {
-			$statsByRegisterId = $this->statistics->schemaCounts(registers: $registers);
+			// One batched schema read for the counts and the expansion alike.
+			$schemasById = $this->statistics->schemasOf(registers: $registers);
+			$statsByRegisterId = $this->statistics->schemaCounts(registers: $registers, schemasById: $schemasById);
 		}
 
 		$serialized = $this->services->registers->registerSerializer->serializePage(
 			$registers,
-			new RegisterListExtension(extend: $extend, schemaStatsByRegisterId: $statsByRegisterId)
+			new RegisterListExtension(extend: $extend, schemaStatsByRegisterId: $statsByRegisterId, schemasById: $schemasById)
 		);
 		if ($wantsStats === true) {
 			return $this->withRegisterStats(registers: $serialized, statsByRegisterId: $statsByRegisterId);
@@ -443,13 +446,14 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, array<string, mixed>> The registers with a `stats` block.
 	 */
 	private function withRegisterStats(array $registers, ?array $statsByRegisterId): array {
+		$auditTotals = $this->auditTotalsOfPage(registers: $registers);
 		foreach ($registers as &$register) {
 			$register['stats'] = [
 				'objects' => $this->statistics->objectTotals(
 					registerId: (int)$register['id'],
 					schemaStats: ($statsByRegisterId[(int)$register['id']] ?? null)
 				),
-				'logs' => $this->auditLogStats(registerId: (int)$register['id']),
+				'logs' => ($auditTotals[(int)$register['id']] ?? $this->auditLogStats(registerId: (int)$register['id'])),
 				'files' => [ 'total' => 0, 'size' => 0 ],
 			];
 		}
@@ -2263,6 +2267,44 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		return (new ReadRuleTenancy())->readsPublicUnconditionally(readRules: ($authorization['read'] ?? []));
 	}//end isPublicReadable()
+
+	/**
+	 * The audit-trail statistics of the page's registers in one grouped read,
+	 * for an administrator only (none for anyone else: each register then
+	 * answers zeros through auditLogStats()). A failed read leaves every
+	 * register to its own count.
+	 *
+	 * @param array<int, array<string, mixed>> $registers The serialized registers.
+	 *
+	 * @return array<int, array{total: int, size: int}> The statistics by register id.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md#requirement-the-instance-wide-audit-reads-are-admin-only
+	 * @spec openspec/changes/registers-list-reads-once/tasks.md#task-2
+	 */
+	private function auditTotalsOfPage(array $registers): array {
+		if ($registers === [] || $this->isCurrentUserAdmin() === false) {
+			return [];
+		}
+
+		$ids = array_map(static fn (array $register): int => (int)$register['id'], $registers);
+		try {
+			$perPair = $this->auditTrailMapper->statisticsTotalsPerPair(registerIds: $ids);
+		} catch (Exception $e) {
+			// Each register is counted on its own instead.
+			return [];
+		}
+
+		$totals = [];
+		foreach ($ids as $id) {
+			$totals[$id] = ['total' => 0, 'size' => 0];
+			foreach (($perPair[(string)$id] ?? []) as $pair) {
+				$totals[$id]['total'] += $pair['total'];
+				$totals[$id]['size'] += $pair['size'];
+			}
+		}
+
+		return $totals;
+	}//end auditTotalsOfPage()
 
 	/**
 	 * The audit-trail statistics of one register, for an administrator only.
