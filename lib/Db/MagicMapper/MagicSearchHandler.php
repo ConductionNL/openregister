@@ -5182,22 +5182,33 @@ class MagicSearchHandler {
 	 * PostgreSQL uses jsonb_typeof + `@>`, MariaDB/MySQL use JSON_SEARCH which
 	 * walks both structures natively.
 	 *
+	 * A relation is matched by its bare uuid and by a reference that ends in
+	 * `/<uuid>`: a property of format `uri` (an object URL such as
+	 * `.../objects/<register>/<schema>/<uuid>`) is stored in `_relations` as that
+	 * URL, and an exact match alone never found its referencing record.
+	 *
 	 * Consumed by OpenCatalogi's public search (WOO-536 Stap 5a) — see WOO-548.
 	 *
 	 * @param IQueryBuilder $qb Query builder to modify
 	 * @param string $uuid UUID to search for in relations
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function applyRelationsContainsFilter(IQueryBuilder $qb, string $uuid): void {
-		$param = $qb->createNamedParameter($uuid);
+		$param  = $qb->createNamedParameter($uuid);
+		$suffix = $qb->createNamedParameter(self::uriSuffixPattern(uuid: $uuid));
 		if ($this->isPostgresPlatform() === true) {
 			$qb->andWhere(
 				"(
-                (jsonb_typeof(t._relations) = 'array' AND t._relations @> to_jsonb({$param}::text))
+                (jsonb_typeof(t._relations) = 'array' AND (
+                    t._relations @> to_jsonb({$param}::text)
+                    OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(t._relations) AS rel(v) WHERE rel.v LIKE {$suffix})
+                ))
                 OR
                 (jsonb_typeof(t._relations) = 'object' AND EXISTS (
-                    SELECT 1 FROM jsonb_each_text(t._relations) AS kv WHERE kv.value = {$param}
+                    SELECT 1 FROM jsonb_each_text(t._relations) AS kv WHERE kv.value = {$param} OR kv.value LIKE {$suffix}
                 ))
             )"
 			);
@@ -5208,8 +5219,23 @@ class MagicSearchHandler {
 		// returns the path (or NULL) for the first match of the value at any
 		// depth — semantic parallel to the PostgreSQL branch above. Available on
 		// MariaDB 10.2+ / MySQL 5.7+ (both mandated by the NC platform baseline).
-		$qb->andWhere("JSON_SEARCH(t._relations, 'one', {$param}) IS NOT NULL");
+		$qb->andWhere(
+			"(JSON_SEARCH(t._relations, 'one', {$param}) IS NOT NULL OR JSON_SEARCH(t._relations, 'one', {$suffix}) IS NOT NULL)"
+		);
 	}//end applyRelationsContainsFilter()
+
+	/**
+	 * The LIKE pattern for a reference that ends in `/<uuid>`, the uuid's own wildcards escaped.
+	 *
+	 * @param string $uuid The referenced uuid.
+	 *
+	 * @return string The pattern, `%/<uuid>`.
+	 *
+	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 */
+	private static function uriSuffixPattern(string $uuid): string {
+		return '%/'.addcslashes($uuid, '\\%_');
+	}//end uriSuffixPattern()
 
 	/**
 	 * Extract dotted relation-field filters (`_relations.<field>` => <id>) from a query.

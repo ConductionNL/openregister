@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Exception;
+use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
@@ -705,14 +706,22 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	/**
 	 * List the database tables whose name starts with the magic table prefix.
 	 *
+	 * Reads `information_schema.tables`, scoped to the connection's own database
+	 * (`DATABASE()` on MySQL/MariaDB, `current_schema()` on PostgreSQL). It used
+	 * to read `pg_tables`, which exists on PostgreSQL only: on MySQL/MariaDB the
+	 * query failed, the failure was logged and swallowed, and every caller (the
+	 * reverse view of /referenced-by among them) saw no magic table at all.
+	 *
 	 * @return array The rows, each with a `tablename`.
+	 *
+	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function fetchMagicTableRows(): array {
-		// Use direct SQL to list tables (Nextcloud 32 compatible).
-		// NOTE: We use raw SQL here because pg_tables is a system table that should not be prefixed.
+		// NOTE: raw SQL, because the query builder would prefix the system catalogue.
 		$searchPattern = self::DEFAULT_DB_PREFIX . MagicMapper::TABLE_PREFIX . '%';
 
-		$sql = "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename LIKE ?";
+		$sql = 'SELECT table_name AS tablename FROM information_schema.tables WHERE table_name LIKE ? AND '
+			.(new CatalogueScope(db: $this->sql->db))->condition();
 		$stmt = $this->sql->db->prepare($sql);
 		$stmt->execute([$searchPattern]);
 		return $stmt->fetchAll();
@@ -728,7 +737,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	private function registerSchemaTablesIn(array $rows): array {
 		$registerSchemaTables = [];
 		foreach ($rows as $row) {
-			$entry = $this->registerSchemaEntry(tableName: $row['tablename']);
+			$entry = $this->registerSchemaEntry(tableName: (string)($row['tablename'] ?? $row['TABLENAME'] ?? ''));
 			if ($entry === null) {
 				continue;
 			}
