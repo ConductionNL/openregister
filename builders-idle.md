@@ -2637,3 +2637,4 @@
 2026-11-29T16:05:27Z live-integriq-1 ended at start: WIND DOWN (29 Nov) limits work to launchpad/thematiq; no lease taken, nothing in progress
 2026-11-29T16:06:28Z b-thematiq ended at start (no leases, nothing in progress): LOCAL TAKEOVER (FINISH-ORDER 29 Nov ~16:00 CET) hands all remaining thematiq work to local agents; cloud runs take no new change. #2349 admin-tabs-boards left to its holder/local agents.
 2026-11-29T16:10:26Z perf-K1 ended at start (no leases, nothing in progress): LOCAL TAKEOVER (FINISH-ORDER 29 Nov ~16:00 CET) + WIND DOWN; cloud runs take no new change. K=1 PERF-HANDOFF state unchanged since 15:11Z.
+2026-11-29T16:16:21Z live-launchpad-1 ended at start: LOCAL TAKEOVER (FINISH-ORDER 29 Nov ~16:00 CET) takes no new cloud change; lane lease taken and released, no change lease, no Nextcloud brought up, nothing in progress
