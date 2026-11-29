@@ -31,3 +31,59 @@ RED tests/e2e/demo-showcase-zuiddrecht.spec.ts:141:6 › demo showcases — Zuid
 RED tests/e2e/files-widget-actions.spec.ts:210:5 › a 50 MB upload shows how far it is and which files are queued, uploading or done 
 RED tests/e2e/files-widget-navigation.spec.ts:146:5 › two files widgets on one dashboard keep their own configuration and their own path 
 RED tests/e2e/first-paint-shell.spec.ts:178:7 › first paint against the mounted grid (first-paint-skeleton task 8) › every frame sits where the grid puts its widget at 1440 px, without a shift 
+# Second batch (files after first-paint-shell, excl. ci/): 2 workers 810 passed, 90 failed, 28 skipped, 383 not reached (38 min cap; from about runtime-shell onwards); the 88 reds re-run alone: 35 passed, 53 red.
+# SANDBOX (batch 2):
+SANDBOX tests/e2e/groupfolder-storage-backend.spec.ts:141:6 › groupfolder-storage-backend: no storage commands › No storage commands: occ lists no launchpad storage or groupfolder command 
+SANDBOX tests/e2e/launchpad-adopt-or-abstractions-declared.spec.ts:120:5 › the deployed composer.json requires no OpenRegister package, and no class is built on an OR type outside the string-aliased MCP provider 
+SANDBOX tests/e2e/launchpad-adopt-or-abstractions-declared.spec.ts:73:5 › the installed info.xml declares no OpenRegister or OpenConnector dependency, and no wording calls either required 
+SANDBOX tests/e2e/launchpad-adopt-or-abstractions-keys.spec.ts:43:5 › every AdminSettingKey case is in its docblock, and no other deployed lib/ file declares a constant with the same key literal 
+SANDBOX tests/e2e/license-header-consistency.spec.ts:108:5 › every SPDX-License-Identifier in a deployed src/ Vue/JS/TS/CSS file reads EUPL-1.2 
+SANDBOX tests/e2e/license-header-consistency.spec.ts:124:5 › PermissionService.php: PHPDoc @license EUPL-1.2, SPDX EUPL-1.2, no other licence named 
+SANDBOX tests/e2e/license-header-consistency.spec.ts:150:5 › a deployed PHP file whose PHPDoc names Conduction b.v. has an SPDX copyright naming Conduction B.V., never LaunchPad Contributors 
+SANDBOX tests/e2e/license-header-consistency.spec.ts:179:5 › the deployed README: §License prose and the header badge both say EUPL-1.2, the badge not AGPL-3.0 
+SANDBOX tests/e2e/license-header-consistency.spec.ts:205:5 › the licence check fails on an AGPL-3.0 header added under lib/, names the file and EUPL-1.2, and passes without it 
+SANDBOX tests/e2e/license-header-consistency.spec.ts:91:5 › every SPDX-License-Identifier under the deployed lib/ reads EUPL-1.2, none AGPL-3.0-or-later 
+SANDBOX tests/e2e/navigation-editor-org-api.spec.ts:116:6 › navigation-editor-org — position default (REQ-ONAV-004) › a fresh installation answers {position: "hidden"} 
+SANDBOX tests/e2e/people-widget-enumeration.spec.ts:110:5 › an ordinary user may list people and sees everyone while enumeration is open @e2e people-widget::every-user-may-list-people 
+SANDBOX tests/e2e/permissions-admin-default.spec.ts:62:5 › no template and no own level: the owner gets the admin default add_only 
+SANDBOX tests/e2e/public-share-client-ip.spec.ts:267:5 › renders from two client addresses each count, while the same address inside the window does not 
+SANDBOX tests/e2e/public-start-page-default-app.spec.ts:160:5 › an install or upgrade makes LaunchPad the default app only when none is set 
+SANDBOX tests/e2e/role-feature-permissions-fresh-install.spec.ts:106:5 › the default rule a fresh install seeds lets a user in no group add a text widget 
+SANDBOX tests/e2e/role-feature-permissions-upgrade.spec.ts:188:5 › an upgrade widens the old shipped default rule to every LaunchPad widget type, and keeps an edited one 
+SANDBOX tests/e2e/scheduled-exports-delivery.spec.ts:380:6 › scheduled exports: retention (task 30) › @e2e scheduled-exports::artefacts-expire-audit-metadata-retained the janitor removes files older than 14 days and keeps the run record 
+SANDBOX tests/e2e/scheduled-exports.spec.ts:224:6 › scheduled exports: full workflow (task 27) › @e2e scheduled-exports::manual-run-with-user-tracking @e2e scheduled-exports::background-job-fires-and-updates-timestamps create, run now, history, preview, edit, switch off, no next fire 
+SANDBOX tests/e2e/setup-wizard-cli.spec.ts:303:5 › a full setup.yaml configures every step and completes the wizard 
+SANDBOX tests/e2e/setup-wizard.spec.ts:495:6 › setup-wizard — fresh instance (complete = false) › fresh instance shows the banner until Finish 
+# RED alone (batch 2):
+RED tests/e2e/footer-customization-render-defects.spec.ts:287:6 › global footer shown (REQ-FTR-001, REQ-FTR-002, REQ-FTR-004) › an enabled HTML footer renders below the grid with the stored HTML 
+RED tests/e2e/footer-customization-render-defects.spec.ts:759:6 › print (REQ-FTR-008) › in print the footer follows the content once and is not split 
+RED tests/e2e/grid-layout-defects.spec.ts:154:5 › a failed Save is reported, and edit mode keeps the draft to save again 
+RED tests/e2e/grid-layout-drag-resize.spec.ts:183:5 › a dragged widget snaps to its new cell and the widget in the way is pushed down 
+RED tests/e2e/grid-layout-rendering.spec.ts:175:5 › a widget placement renders the widget wrapper with the widget the server lists 
+RED tests/e2e/icon-only-app-tiles.spec.ts:129:5 › choosing a swatch in the tile form changes the tile colour 
+RED tests/e2e/initial-state-first-loads.spec.ts:267:6 › the view's first API reads (REQ-INIT-011) › the workspace opens without asking for its banner, reactions and files 
+RED tests/e2e/integrations-page.spec.ts:178:6 › Integrations over the connection registry › lists the six declared connections, all of them LaunchPad's 
+RED tests/e2e/integrations-page.spec.ts:195:6 › Integrations over the connection registry › reads Configured once a registry URL is saved 
+RED tests/e2e/integrations-page.spec.ts:203:6 › Integrations over the connection registry › reads Error naming the host once a search cannot reach the registry 
+RED tests/e2e/integrations-page.spec.ts:221:6 › Integrations over the connection registry › sends Add integration to integriq instead of offering a form 
+RED tests/e2e/launchpad-mobile-remote-access.spec.ts:129:5 › REQ-MRA-006: on a 375 px phone the role-scoped quicklinks widget renders the curated app list 
+RED tests/e2e/link-button-widget-list.spec.ts:472:6 › link button: list layout (REQ-LBLM-005, 008) › a horizontal list lays its items out inline in a wrapping div role=list 
+RED tests/e2e/lpvandaag-start-page.spec.ts:206:5 › the header greets Pieter after lunch with the date, and holds only More 
+RED tests/e2e/map-widget-smoke.spec.ts:135:5 › the map draws the register objects and a clicked one opens its detail link 
+RED tests/e2e/nc-unified-search-integration.spec.ts:1030:6 › unified search: localisation (REQ-SRCH-008) › a language LaunchPad has no catalogue for falls back to English 
+RED tests/e2e/news-widget-rendering.spec.ts:177:5 › showThumbnails false hides thumbnails, summaries truncate to summaryMaxChars, and the defaults are on/on/200 
+RED tests/e2e/news-widget-rendering.spec.ts:352:5 › one of three feeds failed: a small top-right badge reads "1 feed failed" and its tooltip names it 
+RED tests/e2e/news-widget-rendering.spec.ts:440:5 › grid layout shows bordered, shadowed cards in 2 to 4 columns, thumbnail on top 
+RED tests/e2e/news-widget-rendering.spec.ts:583:5 › an item without a link still shows, is not clickable, and logs no error 
+RED tests/e2e/or-absent.spec.ts:217:5 › without OpenRegister the app, its dashboards, widgets and admin settings work, and nothing complains in the log 
+RED tests/e2e/orphaned-data-cleanup.spec.ts:229:6 › orphaned-data cleanup API › an ordinary signed-in user is refused the scan with Nextcloud's 403 
+RED tests/e2e/permissions-compulsory-indicator.spec.ts:150:5 › in edit mode a compulsory widget carries a lock or Required marker, and in view mode it does not 
+RED tests/e2e/permissions.spec.ts:558:6 › permission levels on a template copy the user owns › an add-only owner moves a widget on the grid, and the move is saved 
+RED tests/e2e/resource-uploads.spec.ts:376:6 › resource-uploads: base64 upload (REQ-RES-001..005) › a signed-in non-admin is refused with Nextcloud's 403 and writes nothing 
+RED tests/e2e/resource-uploads.spec.ts:1076:6 › resource-uploads: multipart upload (REQ-RES-014) › a signed-in non-admin posting a file is refused with Nextcloud's 403 and writes nothing 
+RED tests/e2e/resource-uploads.spec.ts:1139:6 › resource-uploads: multipart upload (REQ-RES-014) › a file over 5 MB is refused with file_too_large and writes nothing 
+RED tests/e2e/responsive-grid-breakpoints.spec.ts:119:6 › responsive grid breakpoints › REQ-GRID-012: the grid container fills its width and has a non-zero height 
+RED tests/e2e/section-heading-widget.spec.ts:56:5 › a section heading heads a group ─
+RED tests/e2e/shipped-template-update.spec.ts:126:5 › the member gets a copy and the listing offers no update yet 
+RED tests/e2e/template-hides-missing-register.spec.ts:108:5 › the ticket list is not shown and no error line appears 
+RED tests/e2e/template-reaches-member.spec.ts:123:5 › a new member of the group sees the template on their first visit 
