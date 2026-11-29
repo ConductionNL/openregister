@@ -1,0 +1,1 @@
+# live-launchpad-3 run 29 Nov 07:30Z-, own rig NC 34.0.6 (/opt) + MariaDB + Redis distributed/locking + APCu, php -S :8080, OR main f2a38f3a, launchpad development f6153736, default_language unset. Leased shards 8/8 and 7/8 (leases e2e-launchpad-shard-8of8, -7of8), the end of the 29 Nov work list's not-reached files; other lanes can skip them.
