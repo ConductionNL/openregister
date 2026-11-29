@@ -6167,3 +6167,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T05:53:55Z session-20261129T050800-647916f1 done-launchpad (cloud) e2e work list re-run on dev e6b9990: RED 48/48 + SANDBOX 32/32 green (recipe: language en, integriq installed, LAUNCHPAD_E2E_OCC) -> e2e-red/launchpad-2026-11-29-done-b.txt; next: Newman + full shards
 2026-11-29T05:55:56Z precheck-20261129T055527-c6eb51c3 CONFLICT-DEV #11035 bf9e6900
 2026-11-29T05:56:15Z precheck-20261129T055527-c6eb51c3 CONFLICT-DEV #11148 199b32a5
+2026-11-29T05:57:12Z integrator-20261129T045141-73d7148c GREEN tree 922ce5923f on dev d822d27ac4 prs 1 front=skip: Tests: 68626, Assertions: 244805, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
