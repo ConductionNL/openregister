@@ -29,6 +29,7 @@
   - Seen on the way, not changed here: the generic regex PHONE pattern (`\+?[1-9]\d{1,14}`) takes any number of
     two digits or more, so the anonymised copy also masks the digits of `ZK-12-AB-34` and of a postcode; and a save
     of the file settings replaces them, so a PATCH naming one key resets every other to its default.
+  - Also kept: the Playwright API spec `tests/e2e/ci/licence-plate-detection.spec.ts` (2 passed on a sandbox Nextcloud 34 on MariaDB, 2026-11-25) runs the same path on MariaDB beside the PostgreSQL Newman run. The scenario's `[KENTEKEN-1]` is corrected to `[KENTEKEN: 1]`, the shape the code writes and both tests assert.
 - [ ] 4.2 Update `docs/features/ner-nlp-concepts.md` with the jurisdiction sets, the plate type, the guard and the setting, with a screenshot of the setting.
 
 Acceptance:
