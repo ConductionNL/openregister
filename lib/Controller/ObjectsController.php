@@ -1945,12 +1945,34 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			query: $listing['query']
 		);
 
-		return $this->container->get(ListFacetCache::class)->facets(
-			query: $listing['query'],
-			organisation: $this->activeOrganisationUuid(),
-			compute: $compute
-		);
+		$cache = $this->listFacetCache();
+		if ($cache === null) {
+			return $compute();
+		}
+
+		return $cache->facets(query: $listing['query'], organisation: $this->activeOrganisationUuid(), compute: $compute);
 	}//end magicFacets()
+
+	/**
+	 * The list facet cache, or null when the container cannot give one (the facets are then computed).
+	 *
+	 * @return ListFacetCache|null The cache.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-multi-layered-facet-caching
+	 */
+	private function listFacetCache(): ?ListFacetCache {
+		try {
+			$cache = $this->container->get(ListFacetCache::class);
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		if (($cache instanceof ListFacetCache) === false) {
+			return null;
+		}
+
+		return $cache;
+	}//end listFacetCache()
 
 	/**
 	 * Strip empty values from every row, serializing ObjectEntity rows first.
