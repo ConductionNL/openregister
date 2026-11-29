@@ -21,7 +21,8 @@ Purpose: the three boards earlier runs listed as 'seed/env' (TqGroepen, TqMerkPe
 4. Row height 124 vs 93, cell 14 px main text vs 13 px #3d4047 (follow from 1-2). Info note background color-mix vs #F0F1F3 (small).
 Aside 'Last change' card (board) missing live.
 
-## TqMerkPerApp: REAL GAPS (7/10 paired, 5 flags)
+## TqMerkPerApp: items 1+2 FIXED thematiq#2327 (Brand per app card + table flag-free); left 3 Theme per app grid, 4 Example aside, 5 seeded images
+(was: REAL GAPS 7/10 paired, 5 flags)
 1. Brand rows: live row = inline 'Large logo / Choose image / No file chosen' + 'Small logo' upload forms and a 'Remove brand' button, row 181 px; board row 55 px: app name + id, colour swatch + token set name, logo file pills ('groot.svg', 'klein.svg' or 'no small logo'), contrast pill, '...' row menu (uploads/remove behind it).
 2. Add brand form: board has 'Large logo (optional)' / 'Small logo (optional)' pickers under App/Token set; live has App + Token set only.
 3. Theme per app card: board = 'Search apps' field + 3-column checkbox grid + '16 of 73 apps shown, 71 of 73 follow the house style' + Show more + Save; live = a collapsed '48 of 48 apps themed' toggle + Save.
