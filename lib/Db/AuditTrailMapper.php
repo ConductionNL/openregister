@@ -684,9 +684,10 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * Add the search on the changed field, when a search term is provided.
 	 *
 	 * The column is JSON: PostgreSQL has no LIKE on `json` ("operator does not
-	 * exist: json ~~ unknown"), so the condition comes from the platform's
-	 * LikeOperator, which casts the column to text first (and matches the term
-	 * literally, ignoring case).
+	 * exist: json ~~ unknown"), so the column is cast to text first, and the
+	 * term matches literally, ignoring case. The SQL mirrors Db\LikeOperator,
+	 * restated here because the audit trail (Compliance) may not reach that
+	 * Core class directly (ADR-013 Rule 1).
 	 *
 	 * @param IQueryBuilder $qb     The query being built.
 	 * @param string|null   $search The search term, if any.
@@ -700,16 +701,39 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			return;
 		}
 
-		$like = new LikeOperator(databasePlatform: $this->db->getDatabasePlatform());
-		$qb->andWhere(
-			$qb->createFunction(
-				$like->condition(
-					column: 'changed',
-					patternSql: (string)$qb->createNamedParameter($like->pattern(term: $search))
-				)
-			)
-		);
+		$pattern = (string)$qb->createNamedParameter('%' . addcslashes($search, '\\%_') . '%');
+		$qb->andWhere($qb->createFunction($this->changedLikeCondition(patternSql: $pattern)));
 	}//end applyChangedSearch()
+
+	/**
+	 * The case-insensitive LIKE on the `changed` column, cast to text, for this platform.
+	 *
+	 * @param string $patternSql The bound pattern placeholder.
+	 *
+	 * @return string The SQL condition.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function changedLikeCondition(string $patternSql): string {
+		$platform = $this->db->getDatabasePlatform();
+		$class    = '';
+		if (is_object($platform) === true) {
+			$class = $platform::class;
+		}
+
+		if (stripos($class, 'PostgreSQL') !== false) {
+			// ILIKE is case-insensitive; backslash is the default LIKE escape.
+			return "CAST(changed AS TEXT) ILIKE {$patternSql}";
+		}
+
+		if (stripos($class, 'Sqlite') !== false) {
+			// SQLite has no default LIKE escape character, so name it.
+			return "LOWER(CAST(changed AS TEXT)) LIKE LOWER({$patternSql}) ESCAPE '\\'";
+		}
+
+		// MySQL / MariaDB: LOWER on both sides stays case-insensitive under a binary collation.
+		return "LOWER(CAST(changed AS CHAR)) LIKE LOWER({$patternSql})";
+	}//end changedLikeCondition()
 
 	/**
 	 * Apply the filters of findTrail(): system variables (starting with _) and
