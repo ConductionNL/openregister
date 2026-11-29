@@ -6132,3 +6132,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-29T04:38:08Z integrator-20261129T005239-212df46c MERGED-TREE 66134d0364: 1 PRs, main now b88a194107 = tested tree
 2026-11-29T04:39:11Z precheck-20261129T043856-d0631265 CONFLICT-DEV #11148 199b32a5
+2026-11-29T04:53:43Z session-20261129T043848-d166f32c done-thematiq (cloud) merged design-system#1224 (TqPersoonlijk board rebuilt from source, fresh for compdiff; extract.js DATE reads English month names: the false TqWissels flag). Full e2e + Newman on development d6d250c (after #2307 #2308) running on NC 34.0.6 PG16 nginx/php-fpm/APCu/Redis; board redraw (option c) not on design-system yet.
