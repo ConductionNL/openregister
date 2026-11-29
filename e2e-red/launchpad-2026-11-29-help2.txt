@@ -1,0 +1,8 @@
+# launchpad e2e, help-launchpad-2 (cloud) 29 Nov 05:00Z-, re-run of the work list e2e-red/launchpad-2026-11-29.txt (done-launchpad)
+# rig: NC 34.0.6 (/opt), MariaDB, Redis distributed+locking, APCu, php -S :8095 (8 workers, upload 200M), OR main, launchpad development e6b99909 (tree == instance), demo seed + tests/e2e/seed.sh + tests/integration/seed.sh, LAUNCHPAD_E2E_OCC set, --workers 1
+# RESULT: none of the 50 RED lines is an app or spec red on this rig. No PR needed.
+news-widget-rendering.spec.ts (whole file)   GREEN 20/20 (the 4 listed reds pass)
+# the other 46 RED lines, by test line: 31 passed at once; 17 failed with the server default_language=nl (rig choice: Dutch 403 texts and fallback-language tests) -> rerun with no default_language: 12 passed, 5 failed:
+dashboard-acknowledgements-template.spec.ts:287   ISOLATION: the file is serial; run alone the test has no KEY (set by test 1). Whole file 8/8 GREEN.
+integrations-page.spec.ts:178/:195/:203/:221   SANDBOX: needs integriq. With integriq development installed (php8.3-soap for its composer) 4/4 GREEN.
+# NOTE for rigs: keep default_language unset (English) for the suite; resource-uploads x2, orphaned-data-cleanup:229, activity-feed-integration x4, nc-unified-search:1030, dashboard-share-user-deletion:364, dashboards-fork:283, dashboard-versioning-notes:131, grid-layout-rendering:175 all read English texts and go red under nl, green under en. demo-seed-boards:99 wants the demo seeded in nl (seed while nl, then unset).
