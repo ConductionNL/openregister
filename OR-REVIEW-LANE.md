@@ -1,3 +1,5 @@
+WIND DOWN (Ruben, 29 Nov 2026 ~14:30 CET): tokens are running out. Finish and push what you are on (a draft is fine), then end the run. Do NOT start new openregister work unless a launchpad or thematiq task is blocked by it (named in REVIEW-LAUNCHPAD.md / REVIEW-THEMATIQ.md / COORDINATOR-QUEUE.md). See FINISH-ORDER.md WIND DOWN.
+
 # K is the lane number given in your routine prompt; substitute it everywhere below.
 
 FIRST STEP, BEFORE ANY LEASE (coordinator, 25 Nov 2026 12:15 CET): your session can only push to the repo it was started for. The state branch lives in ConductionNL/openregister, so attach it first: call the tool mcp__Claude_Code_Remote__add_repo with owner ConductionNL, repo openregister, access push (load it with ToolSearch if needed). Without it every lease and state write is refused, and lease_acquire used to retry that silently for ~10 minutes; it now returns 4 and prints 'STATE PUSH REFUSED'.

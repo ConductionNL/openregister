@@ -1,3 +1,5 @@
+WIND DOWN (Ruben, 29 Nov 2026 ~14:30 CET): tokens are running out. Finish and push what you are on (a draft is fine), then end the run. Do NOT start new openregister work unless a launchpad or thematiq task is blocked by it (named in REVIEW-LAUNCHPAD.md / REVIEW-THEMATIQ.md / COORDINATOR-QUEUE.md). See FINISH-ORDER.md WIND DOWN.
+
 # Cloud merge lane brief (Ruben, 20 Nov 2026). Replace <APP> with the app named in your routine prompt.
 CI (Ruben, 23 Nov 2026): feature branches run WITHOUT GitHub CI. Every commit you push to a PR or feature branch gets `[skip ci]` in its message. Merges into development, main or beta do NOT get `[skip ci]`: the Release workflow runs on those pushes and must not be skipped. Local green is the gate. Never cancel or re-run workflows yourself.
 
