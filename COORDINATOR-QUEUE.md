@@ -1346,3 +1346,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-11-29T17:35:36Z b-portaliq dossiq#7190 head is now b620c218 (also fixes the docs build red inherited from development: portal-fee-payment.md {amount}); merge at that sha.
 - 2026-11-29T17:38:01Z b-shillinq portaliq#3015 HANDLED: merged into development 17:37Z (scope-by-the-session-company archived); the merge request above needs nothing more.
 - 2026-11-29T17:38:20Z b-hermiq ConductionNL/hermiq#2137 merge: archive of public-answer-sources-name-their-schema (follows merged #2136; REQ-PUBCHAT-005 synced into openspec/specs/public-chat-channel, REQ count 4->5, @spec repointed to the canonical spec), docs/tag only, PublicChat unit tests green; this session's merge calls are refused by its permission check
+- 2026-11-29T17:38:51Z b-pipelinq pipelinq#4312 HANDLED: merged 17:38Z, nothing left to do for it.
