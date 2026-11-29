@@ -193,3 +193,4 @@
 2026-11-29T00:33:57Z ncvue-1 start
 2026-11-29T00:34:11Z ncvue-1 start
 2026-11-29T00:34:28Z ncvue-1 #2329 still left open (head 8bd67c56 unchanged; @vue/vue3-jest still 29.2.6 with peer @babel/core 7.x, blocks Babel 8); only PR in lane share (open: 2381 lane 5, 2329, 2325 lane 3); main 56a52fbe
+2026-11-29T00:34:31Z ncvue-4 no open PRs with N%6==4 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty, main 56a52fbe
