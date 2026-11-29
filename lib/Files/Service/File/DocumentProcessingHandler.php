@@ -551,49 +551,60 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$this->markStepRan(step: PipelineSteps::IMAGE_BURNER);
 
 		$fileId = $this->sourceFileId(node: $file);
+		$burned = $this->burnedRows(fileId: $fileId, regions: $regions);
 		if ($fileId > 0 && $regions !== []) {
+			// The burned findings are anonymised like replaced ones, so the redaction log lists them.
+			foreach ($burned as $row) {
+				$this->lastPlaceholderMap[(string)$row['entity_id']] = '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']';
+			}
+
 			$this->markAnonymized(fileId: $fileId);
 		}
 
 		// The burned copy is verified like a text-path copy, so the caller reads a verdict.
-		$this->verifyWrittenCopy(output: $anonymized, replacements: $this->burnedValues(fileId: $fileId, regions: $regions));
+		$values = [];
+		foreach ($burned as $row) {
+			$values[(string)$row['entity_value']] = '';
+		}
+
+		$this->verifyWrittenCopy(output: $anonymized, replacements: $values);
 		$this->persistAnonymisationLog(node: $file, replacements: count($regions));
 
 		return $anonymized;
 	}//end anonymizeImage()
 
 	/**
-	 * The text values of the burned regions, as the needles the verifier looks for.
+	 * The text findings behind the burned regions: their entity, type and value.
 	 *
 	 * A region a detector drew (a face, a signature) has no text value and adds none.
 	 *
 	 * @param int                                                    $fileId  The source file.
 	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The burned regions.
 	 *
-	 * @return array<string, string> Value to an empty placeholder.
+	 * @return list<array{entity_id: int, entity_type: string, entity_value: string}> The findings.
 	 *
 	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
 	 */
-	private function burnedValues(int $fileId, array $regions): array {
+	private function burnedRows(int $fileId, array $regions): array {
 		$burned = [];
 		foreach ($regions as $region) {
 			$burned[(int)$region->relationId] = true;
 		}
 
-		$values = [];
+		$rows = [];
 		if ($fileId <= 0 || $burned === []) {
-			return $values;
+			return $rows;
 		}
 
 		foreach ($this->redaction->entityRelationMapper->findEntitiesForFile($fileId) as $row) {
 			$value = (string)($row['entity_value'] ?? '');
 			if ($value !== '' && isset($burned[(int)($row['relation_id'] ?? 0)]) === true) {
-				$values[$value] = '';
+				$rows[] = ['entity_id' => (int)($row['entity_id'] ?? 0), 'entity_type' => (string)($row['entity_type'] ?? ''), 'entity_value' => $value];
 			}
 		}
 
-		return $values;
-	}//end burnedValues()
+		return $rows;
+	}//end burnedRows()
 
 	/**
 	 * Whether a file is a PDF without a text layer whose decided image regions are its redaction.

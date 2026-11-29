@@ -112,6 +112,16 @@ final class DocumentProcessingHandlerPdfImageTest extends TestCase {
 		$this->assertNotSame([], $verification['routesChecked'] ?? []);
 	}//end testABurnedScanIsVerifiedForTheValuesOfItsRegions()
 
+	public function testTheBurnedFindingsAreMarkedAnonymised(): void {
+		$this->decidedRegion(page: 1);
+		$this->relations->method('findEntitiesForFile')->willReturn(
+			[['relation_id' => 7, 'entity_id' => 3, 'confidence' => 0.9, 'entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen']]
+		);
+		$this->relations->expects($this->once())->method('markAsAnonymizedWithPlaceholders')->with($this->greaterThan(0), ['3' => '[PERSON]']);
+
+		$this->anonymise(PdfImageFixture::onePage(PdfImageFixture::jpegImage()));
+	}//end testTheBurnedFindingsAreMarkedAnonymised()
+
 	public function testABurnedScanWithoutATextValueIsNotCalledClean(): void {
 		$this->decidedRegion(page: 1);
 		$this->relations->method('findEntitiesForFile')->willReturn([]);
