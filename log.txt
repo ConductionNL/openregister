@@ -6346,3 +6346,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T12:35:43Z session-20261129T123516-44b9d783 or-fix-4: nothing to fix; open non-draft main PRs with N%10==4: only #10464 (never land); #11434 no longer open; precheck share empty (select excludes 10464); no PR touched, no new patterns
 2026-11-29T12:37:44Z cloud-or-reviewer-0: idle; shard 0 non-draft main PRs 5968 11032 11040 all carry APPROVE/BLOCK at current head, no REVERIFY pending (9880 10280 10464 never land; 11440 draft); no verdicts written
 2026-11-29T12:40:04Z precheck-20261129T123940-6a394570 CONFLICT-DEV #11035 bf9e6900
+2026-11-29T12:41:47Z session-20261129T115330-d3b20bd7 help-launchpad-5 merged launchpad#2653 (admin-sections-one-pattern task 5 part 1: Profile fields card/table/add form/edit dialog)
