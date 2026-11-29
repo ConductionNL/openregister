@@ -5302,3 +5302,4 @@ Controller/Support/SetupStatusReader.php,,Controller,,,,,Core
 Controller/Support/ShellBootReads.php,,Controller,,,,,Core
 Kernel/Contracts/ProcessingCatalogueSeederInterface.php,,Kernel,,,,,Kernel
 Service/Lifecycle/TransitionInputPaths.php,,Service,,,,,Processes
+Service/RedactionPolicy/ProfileResolver.php,293,Service,Configuration,Configuration/Service/RedactionPolicy/ProfileResolver.php,0,,Configuration
