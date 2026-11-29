@@ -6102,3 +6102,4 @@
 11460 453ef6a9c8c68e709601cf2c29ffb0e55ad9880d NOTE or-fix-0: contains main abdb1d7d; e2e spec + tasks.md only, no unit impact; nothing to fix, needs review
 11445 c9bdc5711db7164e42e3985ef8d8cc099ea344f9 NOTE or-fix-5: merges clean with main abdb1d7d, APPROVE+GREEN at head; NO CHURN, nothing pushed
 11456 a014175b97bcef46c8adf8ae3f644d9585bc581d APPROVE cloud-or-reviewer-0: create/update hook refusal answers errors.status only when int 400-499, else 422 as before; held change still checked first; no in-repo write hook names another status; phpstan clean; Arch, Rules, Contract, Controller (11083) green on main abdb1d7d
+11460 453ef6a9c8c68e709601cf2c29ffb0e55ad9880d APPROVE cloud-or-reviewer-4: test-only: new e2e spec for the redaction review gate (switch, 409 undecided/no-mark, mark 201, clean output) plus tasks.md 2.4 tick; no lib change; routes and @e2e scenario exist; eslint clean, tsc clean, Playwright lists 2 tests; restores settings and files
