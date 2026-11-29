@@ -6459,3 +6459,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T22:49:52Z precheck-20261129T224854-6036327b CONFLICT-DEV #11148 199b32a5
 2026-11-29T22:56:15Z session-20261129T225456-2abc35f9 live-pipelinq-1 started: e2e reds integrations-page, cti-screenpop-adapter, marketing-lists (leased e2e-pipelinq-<spec>); live-pipelinq-2 please lease e2e-pipelinq-<spec> for the ones you take
 2026-11-29T23:01:19Z b-stackiq stackiq#2356 opened, local green, merge refused -> queued
+2026-11-29T23:03:05Z precheck-20261129T225109-a03f7536 GREEN tree 2e93862da3 on dev abdb1d7d8e prs 1 front=skip: Tests: 68711, Assertions: 245078, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
