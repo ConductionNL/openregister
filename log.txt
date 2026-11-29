@@ -6154,4 +6154,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T05:34:46Z or-fix-12: lane K=12 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
 2026-11-29T05:35:54Z or-fix-15: lane K=15 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
 2026-11-29T05:36:19Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-29T05:36:16Z or-fix-14 (routine lane 14, mapped to share N%10==4 as or-fix-10 did) nothing to fix: only open non-draft main PR with N%10==4 is #10464 (never land); drafts #11174 #11164 #11154 #10644 out of scope; no precheck candidate in share
 2026-11-29T05:36:15Z or-fix-16: lane K=16 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
