@@ -280,6 +280,48 @@ class Webhook extends Entity implements JsonSerializable {
 	}//end __construct()
 
 	/**
+	 * The configuration key that makes a webhook a per-target delivery template.
+	 *
+	 * Such a webhook is never fanned out by an event; it carries the retry
+	 * policy, headers, secret and timeout for deliveries an app sends to a URL
+	 * it names per delivery (WebhookService::dispatchTo()).
+	 */
+	public const PER_TARGET_DELIVERY = 'perTargetDelivery';
+
+	/**
+	 * Whether this webhook delivers only to the URL each delivery names.
+	 *
+	 * @return bool True when `configuration.perTargetDelivery` is true.
+	 *
+	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 */
+	public function deliversPerTarget(): bool {
+		return ($this->getConfigurationArray()[self::PER_TARGET_DELIVERY] ?? false) === true;
+	}//end deliversPerTarget()
+
+	/**
+	 * A copy of this webhook that sends to another URL.
+	 *
+	 * The copy keeps the id, so the delivery log and the statistics stay on this
+	 * row, but its URL change is not marked for update: a statistics write after
+	 * the delivery never stores the target as the row's own URL.
+	 *
+	 * @param string $url The URL this delivery goes to.
+	 *
+	 * @return static The retargeted copy.
+	 *
+	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 */
+	public function forTarget(string $url): static {
+		$copy = clone $this;
+		// phpcs:disable CustomSniffs.Functions.NamedParameters -- Entity __call breaks with named args.
+		$copy->setUrl($url);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+		$copy->resetUpdatedFields();
+		return $copy;
+	}//end forTarget()
+
+	/**
 	 * Get events as array
 	 *
 	 * @return array

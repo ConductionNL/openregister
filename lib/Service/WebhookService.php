@@ -418,6 +418,7 @@ class WebhookService {
 	 * @return void
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
+	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	public function dispatch(WebhookEvent $event): void {
 		$eventName = $event->name;
@@ -447,6 +448,11 @@ class WebhookService {
 			// instance does not queue one job per owned webhook per event only
 			// to drop it in the job (webhooks-for-owners D-5).
 			if ($this->ownedWebhookSkipsEvent(webhook: $webhook, eventName: $eventName, payload: $payload) === true) {
+				continue;
+			}
+
+			// A per-target webhook sends only to the URL a dispatchTo() call names.
+			if ($webhook->deliversPerTarget() === true) {
 				continue;
 			}
 
@@ -480,6 +486,65 @@ class WebhookService {
 			}
 		}
 	}//end dispatch()
+
+	/**
+	 * Enqueue one delivery of an event to a URL the caller names, under a per-target webhook.
+	 *
+	 * The webhook supplies method, headers, secret, timeout and retry policy; the
+	 * delivery job sends to $url, and a failed attempt is retried to that same URL.
+	 * The URL passes the same outbound guard as a stored webhook URL before
+	 * anything is queued.
+	 *
+	 * @param Webhook      $webhook The per-target webhook (`configuration.perTargetDelivery` true).
+	 * @param WebhookEvent $event   The event name and payload.
+	 * @param string       $url     The URL this delivery goes to.
+	 *
+	 * @return bool True when the delivery job was queued; false (logged) when the job list refused it.
+	 *
+	 * @throws InvalidArgumentException When the webhook is not a per-target webhook.
+	 * @throws RuntimeException        When the URL is refused by the outbound guard.
+	 *
+	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 */
+	public function dispatchTo(Webhook $webhook, WebhookEvent $event, string $url): bool {
+		if ($webhook->deliversPerTarget() === false) {
+			throw new InvalidArgumentException('dispatchTo() needs a webhook with configuration.perTargetDelivery set.');
+		}
+
+		$allowPrivate = (bool)($webhook->getConfigurationArray()['allowPrivateTargets'] ?? false);
+		if (trim((string)$webhook->getOwner()) !== '') {
+			$allowPrivate = false;
+		}
+
+		$this->assertSafeWebhookUri(uri: $url, allowPrivate: $allowPrivate);
+
+		try {
+			$this->dispatch->jobList->add(
+				WebhookDeliveryJob::class,
+				[
+					'webhook_id' => $webhook->getId(),
+					'event_name' => $event->name,
+					'payload' => $event->payload,
+					'attempt' => 1,
+					'target_url' => $url,
+				]
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[WebhookService] A per-target webhook delivery could not be enqueued and was not sent',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'webhook_id' => $webhook->getId(),
+					'event' => $event->name,
+					'error' => $e->getMessage(),
+				]
+			);
+			return false;
+		}
+
+		return true;
+	}//end dispatchTo()
 
 	/**
 	 * Whether an owned webhook would refuse this event anyway: an event it never
