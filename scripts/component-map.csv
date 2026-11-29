@@ -1247,6 +1247,7 @@ Files/Service/File/Sanitizer/PptxSanitizer.php,123,Files,Files,Files/Service/Fil
 Files/Service/File/Sanitizer/SanitizerInterface.php,9,Files,Files,Files/Service/File/Sanitizer/SanitizerInterface.php,0,,Files
 Files/Service/File/Sanitizer/XlsxSanitizer.php,261,Files,Files,Files/Service/File/Sanitizer/XlsxSanitizer.php,0,,Files
 Files/Service/File/ShareUrlBuilder.php,28,Files,Files,Files/Service/File/ShareUrlBuilder.php,0,455,Files
+Files/Service/File/TagCaller.php,147,Files,Files,Files/Service/File/TagCaller.php,0,,Files
 Files/Service/File/TagColour.php,29,Files,Files,Files/Service/File/TagColour.php,0,,Files
 Files/Service/File/TaggingHandler.php,225,Files,Files,Files/Service/File/TaggingHandler.php,0,101,Files
 Files/Service/FileSidebarService.php,198,Files,Files,Files/Service/FileSidebarService.php,0,,Files

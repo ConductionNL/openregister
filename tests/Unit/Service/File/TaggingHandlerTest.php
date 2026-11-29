@@ -24,7 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
+use OCA\OpenRegister\Files\Service\File\TagCaller;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
@@ -60,7 +62,16 @@ class TaggingHandlerTest extends TestCase {
 		$this->tagMapper  = $this->createMock(ISystemTagObjectMapper::class);
 		$this->logger     = $this->createMock(LoggerInterface::class);
 		// No session user: a background run that Nextcloud's assign rule does not apply to.
-		$this->handler = new TaggingHandler($this->tagManager, $this->tagMapper, $this->logger, $this->createMock(IUserSession::class));
+		$this->handler = new TaggingHandler(
+			systemTagManager: $this->tagManager,
+			systemTagMapper: $this->tagMapper,
+			logger: $this->logger,
+			caller: new TagCaller(
+				userSession: $this->createMock(originalClassName: IUserSession::class),
+				systemTagManager: $this->tagManager,
+				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
+			)
+		);
 	}//end setUp()
 
 	private function tag(string $id, string $name, ?string $color = null): ISystemTag&MockObject {

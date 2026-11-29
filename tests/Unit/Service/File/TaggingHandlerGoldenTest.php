@@ -29,7 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Files\Service\File\TagCaller;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
+use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
@@ -187,10 +189,14 @@ class TaggingHandlerGoldenTest extends TestCase {
 		};
 
 		$handler = new TaggingHandler(
-			$this->manager(scenario: $scenario),
+			$manager = $this->manager(scenario: $scenario),
 			$this->mapper(scenario: $scenario),
 			$logger,
-			$this->session(scenario: $scenario)
+			new TagCaller(
+				userSession: $this->session(scenario: $scenario),
+				systemTagManager: $manager,
+				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
+			)
 		);
 
 		$call = $scenario['call'];
