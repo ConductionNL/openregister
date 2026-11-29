@@ -1,0 +1,18 @@
+# thematiq pixel pass 2026-11-29, done-thematiq cloud (23:38Z-02:40Z)
+
+Stack: NC 34.0.6, PostgreSQL 16, php -S (8 workers, opcache, APCu); OpenRegister main e5049f89, Buildiq development (its square in every board's page header), Mail 5.13.4 / Calendar 6.7.0 / Deck 1.18.7 from git; thematiq development 990fa41a (after #2293 #2297 #2298 #2301); Zuiddrecht via tests/compdiff/seed.sh; admin in English. Tooling: design-system compdiff runall.sh + summarize.mjs at main 395c324, rows tests/compdiff/admin-boards.tsv minus TqVoorbeeldSessie (dossiq) and TqLettertypen (font seed alone).
+
+Final full run: flag-free 10/37 (TqBasistokens TqBundel TqContrastrapport TqEigenSets TqGalerij TqMenuRondleidingOrdenen TqOverridesOpslaan TqOverridesUploaden TqTerugNaarNextcloud TqVersieHerstellen). The previous run's 18/37 was on another stack; this run differs mainly in environment-dependent flags (below).
+
+## Fixed this run (merged on development)
+| PR | board | what |
+|---|---|---|
+| thematiq#2293 | TqTheming | Keep-in-line row as the board's 750 px card (one label wrapping its switch, board copy, title line height, hint in body weight), token-set names in the link colour (outranks the every-page link rule), Dark variant 18 px native checkbox, lettering lead names face and button weight: flags 5 -> 1 (Buildiq off) / 0 (Buildiq on, one run) |
+| thematiq#2297 | ClEventPopover, MlThread, TbCard | Calendar quick popover undimmed with New event head and labels, Save then More details as a link; Mail Reply 40 px outlined; Deck card modal name hidden (accessible name kept) |
+| thematiq#2301 | TqAiAssistent, TqTokenSet | preview label, the mark 18 px logo + 13 px text, 306 px bubbles (4 flags -> 1); token search magnifier, chosen Light/Dark in primary dark text; warning tints from --nl-color-orange-light/-text (axe red on #fonts/#dark fixed) |
+
+## Remaining, with reason
+- Environment-dependent (not stable between runs on the same build): TqTheming core form pairing (0 flags in one run, 4 in the next: button "Name" pairs with a core input); TqTokenToevoegen/TqTokenUitfaseren field borderColor = the focused field of an opened dialog (board draws it unfocused); TqTokensetToepassen Cancel border = focus on the safe choice; tour boards (TqMenuRondleiding*) header.actions 1->0 = CnWalkthrough's close button outside its header (compdiff artefact noted 28 Nov); TqOmgevingsmarkering (no environment set on this sandbox); TqGroepen (no group mappings seeded); TqMerkPerApp brand table (needs installed app brands).
+- Content the board does not draw / seed: TqEigenTokens row height (contrast hint), TqLogboek / TqSetUploaden row height, TqEmailDocumenten / TqEigenCss / TqSetUploaden aside gapBelowTitle (muted first paragraph, compdiff artefact).
+- Real gaps, open for a builder: TqPersoonlijk (Nextcloud's own Appearance page is not restyled to the board; 0 components paired; also the flattened board TqPersoonlijk.html is stale on design-system main 395c324, compdiff refuses it until rebuilt); TqComponenten / TqEigenComponent (grouped chooser + per-component editor), TqBeweging (motion inside Components), TqDonker header buttons + custom dark column (REQ-ASET-103 left out), TqTokenSet header buttons and preview sample cards, TqLayout bundle/Save cards, TqWissels Background jobs card structure, TqTheming core Theme card compact restyle (Nextcloud 34 no longer renders the data-admin-theming-* hooks, so it must hang on hashed classes).
+- same-shell boards (MlInbox, MlThreadList, MlThread, ClWeek, ClMonth, ClEventPopover, TbBoard, TbCard): compdiff pairs next to nothing (OpenProject-canon sheets); compared by eye, results in openspec/changes/archive/2026-11-29-same-shell-every-page/tasks.md 6.3.
