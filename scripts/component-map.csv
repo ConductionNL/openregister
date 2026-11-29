@@ -5302,3 +5302,4 @@ Controller/Support/SetupStatusReader.php,,Controller,,,,,Core
 Controller/Support/ShellBootReads.php,,Controller,,,,,Core
 Kernel/Contracts/ProcessingCatalogueSeederInterface.php,,Kernel,,,,,Kernel
 Service/Lifecycle/TransitionInputPaths.php,,Service,,,,,Processes
+Service/ExampleSet/ExampleSetPlannedTargets.php,88,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetPlannedTargets.php,0,,Configuration

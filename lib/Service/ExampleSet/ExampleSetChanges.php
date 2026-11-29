@@ -143,6 +143,9 @@ class ExampleSetChanges {
 
 		$filled = array_merge($change, ['where' => $fill['where']]);
 		$found  = $this->target(change: $filled, objects: (array) ($context['objects'] ?? []));
+		if ($found === [] && is_string($filled['object'] ?? null) === false) {
+			$found = (new ExampleSetPlannedTargets(store: $this->store))->matching(change: $filled, planned: (array) ($context['planned'] ?? []));
+		}
 
 		return ['refusal' => $this->refusal(change: $filled, found: $found), 'row' => ($found[0] ?? null), 'fill' => $fill];
 	}//end located()
