@@ -6192,3 +6192,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T06:38:28Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
 2026-11-29T06:38:34Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
 2026-11-29T06:38:31Z or-fix-3: nothing to fix; share (N%10==3, non-draft, base main) is only #11333, recorded obsolete/BLOCK at 7ac88fa4; precheck.sh next 3 10: NONE. gitleaks install refused by permission check (not needed this run).
+2026-11-29T06:39:15Z session-20261129T063832-ee7beb54 cloud-or-reviewer-0: idle; shard 0 non-draft main PRs 5968 11032 11040 all have APPROVE/BLOCK at current head (9880 never lands); no verdicts written
