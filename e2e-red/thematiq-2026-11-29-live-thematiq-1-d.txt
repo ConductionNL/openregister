@@ -1,0 +1,7 @@
+live-thematiq-1, 29 Nov 2026 ~05:25-06:45Z, thematiq development d6d250c1 (#2307 #2308 since the last full run on 7bced3f6), NC 34 sqlite php -S :8080 (8 workers, pcov off, router) + php8.3-imagick + libmagickcore-6.q16-7-extra (SVG coder), OR main d822d27a, Playwright 1.65.1.
+Newman (tests/integration/run-newman.sh): 85 requests / 181 assertions, 0 failed.
+Full e2e (one run, --global-timeout 0, 1.1 h): 609 passed, 0 failed, 1 flaky, 13 skipped.
+- flaky: ADR-124 perf 'Theming settings' failed on the cold first attempt (18.6 s, php -S + sqlite cold start), passed on retry (9.3 s); Files perf passed. Sandbox effect, as in runs 28 Nov f and 29 Nov c.
+Skips, all environment or by design (same set as runs b/c): calendar-head-boards x4, workplace-live-look x2, same-shell-every-page x2 (Calendar/Deck/Mail not installed); apps-menu-ordered-list above-the-fold + apps-menu-walkthrough x2 (need more apps); token-set-contrast-audit sub-AA (re-arms itself); admin-board-dialogs:118 (self-skip).
+Follow-up: development moved to 2f5b5ffc (#2310, spec-only: quick-actions-toggles + top-bar-contacts-switch); both specs on 2f5b5ffc: 9 passed (2.3 min).
+Result: no app red on development d6d250c1 / 2f5b5ffc.
