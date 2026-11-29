@@ -87,11 +87,11 @@ class FlowScheduleServiceTest extends TestCase {
 		$this->store['flow_sched_last_fired'] = '2026-07-25T09:58:00+00:00';
 		$this->registry->method('scheduledFlows')->willReturn(
 			[
-				$this->schedule('fired', '*/5 * * * *'),
-				$this->schedule('saved', '0 6 2 12 *', 'pieter', '2026-07-25T09:00:00+00:00'),
-				$this->schedule('unseen', '0 * * * *', 'pieter', ''),
-				$this->candidate('disabled', ['enabled' => false, 'trigger' => 'schedule', 'cron' => '*/5 * * * *']),
-				$this->schedule('broken', 'not a cron'),
+				$this->schedule(id: 'fired', cron: '*/5 * * * *'),
+				$this->schedule(id: 'saved', cron: '0 6 2 12 *', owner: 'pieter', since: '2026-07-25T09:00:00+00:00'),
+				$this->schedule(id: 'unseen', cron: '0 * * * *', owner: 'pieter', since: ''),
+				$this->candidate(id: 'disabled', data: ['enabled' => false, 'trigger' => 'schedule', 'cron' => '*/5 * * * *']),
+				$this->schedule(id: 'broken', cron: 'not a cron'),
 			]
 		);
 		$this->runs->expects($this->never())->method('queueRun');
@@ -99,11 +99,11 @@ class FlowScheduleServiceTest extends TestCase {
 
 		$next = $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:30+00:00'));
 
-		$this->assertSame(['fired', 'saved', 'unseen'], array_keys($next));
-		$this->assertSame('2026-07-25T10:00:00+00:00', $next['fired']->format(DATE_ATOM));
-		$this->assertSame('2026-12-02T06:00:00+00:00', $next['saved']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
-		$this->assertSame('2026-07-25T11:00:00+00:00', $next['unseen']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
-		$this->assertSame($before, $this->store, 'Reading the next run must not record a baseline or a fire.');
+		$this->assertSame(expected: ['fired', 'saved', 'unseen'], actual: array_keys($next));
+		$this->assertSame(expected: '2026-07-25T10:00:00+00:00', actual: $next['fired']->format(DATE_ATOM));
+		$this->assertSame(expected: '2026-12-02T06:00:00+00:00', actual: $next['saved']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
+		$this->assertSame(expected: '2026-07-25T11:00:00+00:00', actual: $next['unseen']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
+		$this->assertSame(expected: $before, actual: $this->store, message: 'Reading the next run must not record a baseline or a fire.');
 	}//end testTheNextRunIsReadWithoutFiringOrRecording()
 
 	/**
@@ -114,13 +114,13 @@ class FlowScheduleServiceTest extends TestCase {
 	 * @spec openspec/changes/flow-schedule-next-run-read/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
 	 */
 	public function testTheNextRunHonoursTheTriggerTimezone(): void {
-		$flow = $this->schedule('zoned', '0 7 * * *', 'pieter', '2026-07-25T09:00:00+00:00');
+		$flow = $this->schedule(id: 'zoned', cron: '0 7 * * *', owner: 'pieter', since: '2026-07-25T09:00:00+00:00');
 		$flow['timezone'] = 'Europe/Amsterdam';
 		$this->registry->method('scheduledFlows')->willReturn([$flow]);
 
 		$next = $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:00+00:00'));
 
-		$this->assertSame('2026-07-26T05:00:00+00:00', $next['zoned']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
+		$this->assertSame(expected: '2026-07-26T05:00:00+00:00', actual: $next['zoned']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
 	}//end testTheNextRunHonoursTheTriggerTimezone()
 
 	/**
@@ -133,7 +133,7 @@ class FlowScheduleServiceTest extends TestCase {
 	public function testNoFlowStoreReadsNoNextRuns(): void {
 		$this->registry->method('scheduledFlows')->willThrowException(new \RuntimeException('no such register'));
 
-		$this->assertSame([], $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:00+00:00')));
+		$this->assertSame(expected: [], actual: $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:00+00:00')));
 	}//end testNoFlowStoreReadsNoNextRuns()
 
 	/**
