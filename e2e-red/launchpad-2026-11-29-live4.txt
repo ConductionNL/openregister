@@ -12,3 +12,4 @@ resource-uploads:1139   SANDBOX: php -S default upload_max_filesize 2M answers n
 grid-layout-rendering:198, tiles-launch-target:312, tiles-rendering-defects:145   RED from #2580 (tile form renamed/reworked), taking them next
 grid-layout-rendering:198, tiles-rendering-defects:145   PR #2600 #2602 MERGED SPEC: #2580 tile form 'Set up widget: App or link tile'
 tiles-launch-target:312   PR #2601 MERGED SPEC: same rename, and the icon-type radio 'URL' (Icon/URL/File) matched getByLabel('URL'); now textbox only. 3 files 14/14
+# full suite on development b48b251 (after #2564..#2602, ~15 merges since 8d151d9): live-launchpad-4 takes shards 1-4/8 (leases e2e-launchpad-dev-b48b251-shard-Nof8); shards 5-8 free for another lane
