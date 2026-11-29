@@ -1048,3 +1048,8 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 - Symptom: after 'integrate.sh prepare', the suggested 'integrate.sh wait deps' never returns (it waits for suite.rc).
 - Cause: phase_wait takes SECS first, JOB second; 'deps' is read as seconds and the job defaults to suite.
 - Fix: run 'bash $SIG_WORK/bin/integrate.sh wait 560 deps' (repeat while it exits 3).
+## Platform-aware SQL from Db\LikeOperator in a non-Core mapper (or-fix-6)
+- Symptom: testNoComponentEdgeBeyondTheBaseline lists 'lib/Db/<X>Mapper.php -> lib/Db/LikeOperator.php (Compliance -> Core)'; a golden whose IDBConnection createMock lacks getDatabasePlatform records 'TypeError: LikeOperator::__construct(): Argument #1 ($databasePlatform) must be of type object, null given'.
+- Cause: LikeOperator/LikeOperators/LikeOperatorInterface are all Core (lib/Db), not Kernel; and createMock(IDBConnection) returns null for getDatabasePlatform (OCP stub has no return type).
+- Fix: restate the few-line platform switch (PostgreSQL CAST .. AS TEXT ILIKE; SQLite LOWER(CAST .. AS TEXT) LIKE LOWER(p) ESCAPE '\\'; else LOWER(CAST .. AS CHAR) LIKE LOWER(p)) as a private method that tolerates a null platform; give the golden's double ->willReturn(new \Doctrine\DBAL\Platforms\MySQLPlatform()), UPDATE_GOLDEN=1, check only the search rows changed; add a per-platform test with RecordingQueryBuilderTrait (#11416 ab23a9a3).
+- Trap: Architecture as one run exceeds 600 s; run *Test.php files in four batches (non-Test helpers in that dir abort phpunit with 'does not extend TestCase').
