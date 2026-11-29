@@ -166,6 +166,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @spec openspec/changes/flow-node-config-forms/tasks.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
 	 */
 	public function configForm(): array {
 		return [
@@ -177,7 +178,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 					'Create mode: the register the new object is created in. Name a register and schema, or a handoff, '
 						. 'not both.'
 				),
-				'optionsFrom' => '/apps/openregister/api/registers',
+				'optionsFrom' => '/apps/openregister/api/v1/registers',
 			],
 			[
 				'key' => 'schema',
@@ -187,7 +188,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 					'Create mode: the schema of the new object. Its properties are edited in the JSON pane as "data"; '
 						. 'placeholders such as {{uuid}} are filled in from each item.'
 				),
-				'optionsFrom' => '/apps/openregister/api/schemas',
+				'optionsFrom' => '/apps/openregister/api/v1/schemas',
 			],
 			[
 				'key' => 'relation',

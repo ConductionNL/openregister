@@ -178,7 +178,7 @@ describe('ExportRegister mounted', () => {
 		await flushPromises()
 
 		expect(axios).toHaveBeenCalledWith({
-			url: '/index.php/apps/openregister/api/objects/people/8/export',
+			url: '/index.php/apps/openregister/api/v1/objects/people/8/export',
 			method: 'GET',
 			params: { type: 'csv' },
 			responseType: 'blob',

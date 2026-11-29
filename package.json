@@ -20,6 +20,7 @@
     "format": "prettier --check \"**/*.{js,ts,vue,css,scss}\"",
     "format:fix": "prettier --write \"**/*.{js,ts,vue,css,scss}\"",
     "l10n:apply": "node scripts/l10n/apply.js",
+    "l10n:browser-en": "node scripts/l10n/browser-en.js",
     "l10n:casing": "node scripts/l10n/casing.js",
     "l10n:corediff": "node scripts/l10n/core-diff.js",
     "l10n:fetchdicts": "node scripts/l10n/fetch-dicts.js",
@@ -47,6 +48,7 @@
     "test:e2e:integrations": "playwright test tests/e2e/integration-mount.spec.ts tests/e2e/integration-registry.spec.ts --project chromium",
     "test:l10n": "node tests/l10n/check-l10n.js",
     "test:l10n:parity": "node tests/l10n/check-l10n-parity.js",
+    "test:l10n:browser-en": "node scripts/l10n/browser-en.js --check",
     "test:l10n:write": "node tests/l10n/check-l10n.js --write",
     "test:newman-route-ratchet": "python3 -m unittest discover -s scripts/tests -p test_newman_route_coverage.py && python3 scripts/newman-route-coverage.py . --ci-only --ratchet tests/.newman-route-baseline.json",
     "test-coverage": "jest --silent --coverage",
@@ -92,11 +94,15 @@
     "test-exclude@7": {
       "glob": "^14.0.2"
     },
-    "vue": "$vue"
+    "vue": "$vue",
+    "@nextcloud/stylelint-config": {
+      "stylelint-config-recommended-scss": "$stylelint-config-recommended-scss",
+      "stylelint-config-recommended-vue": "$stylelint-config-recommended-vue"
+    }
   },
   "dependencies": {
     "@codemirror/lang-json": "^6.0.1",
-    "@conduction/nextcloud-vue": "^2.203.0",
+    "@conduction/nextcloud-vue": "^2.248.0",
     "@nextcloud/auth": "^2.6.0",
     "@nextcloud/axios": "^2.6.0",
     "@nextcloud/capabilities": "^1.2.1",
@@ -106,7 +112,7 @@
     "@nextcloud/l10n": "^3.4.1",
     "@nextcloud/router": "^3.1.0",
     "@nextcloud/vue": "^9.13.1",
-    "@vueuse/core": "^14.3.0",
+    "@vueuse/core": "^15.1.0",
     "apexcharts": "4.7.0",
     "dexie": "^4.4.7",
     "dompurify": "^3.5.0",
@@ -159,12 +165,12 @@
     "jest-environment-jsdom": "^30.5.2",
     "jest-transform-stub": "^2.0.0",
     "postcss": "^8.4.31",
-    "postcss-html": "^1.8.1",
+    "postcss-html": "^2.0.0",
     "prettier": "^3.10.1",
     "style-loader": "^4.0.0",
-    "stylelint": "^17.15.0",
-    "stylelint-config-recommended-scss": "^17.0.1",
-    "stylelint-config-recommended-vue": "^1.6.1",
+    "stylelint": "^18.1.0",
+    "stylelint-config-recommended-scss": "^18.0.0",
+    "stylelint-config-recommended-vue": "^2.0.0",
     "stylelint-webpack-plugin": "^5.1.0",
     "terser-webpack-plugin": "^5.6.0",
     "ts-jest": "^29.4.14",

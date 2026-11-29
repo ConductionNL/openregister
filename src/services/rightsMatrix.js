@@ -220,7 +220,7 @@ export function findingsByCell(text, cellsByRow) {
  * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
  */
 export async function fetchMatrixPreview(schema, user) {
-	const url = generateUrl('/apps/openregister/api/schemas/{schema}/authorization/matrix/preview', { schema })
+	const url = generateUrl('/apps/openregister/api/v1/schemas/{schema}/authorization/matrix/preview', { schema })
 	const { data } = await axios.get(url, { params: { user } })
 	return data
 }

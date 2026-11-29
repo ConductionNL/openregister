@@ -31,3 +31,14 @@ caller's own folder, an object through the object read check.
 - **WHEN** hermiq calls `isAvailable()`
 - **THEN** it is false, and hermiq keeps its keyword search
 - @e2e exclude {specified only; covered by VectorSearchFacadeTest in task 3.1}
+
+### Requirement: A caller can narrow a vector search to files
+
+`searchSemantic()` and `searchHybrid()` SHALL take an optional `fileIds` list. With a non-empty list the facade SHALL return only file passages of those files, narrowed in the vector store's own query and again on the rows it returns, and in hybrid search on the keyword arm before fusion. An empty list SHALL mean no file scope. The read filter SHALL still apply to every row.
+
+#### Scenario: hermiq searches an agent's knowledge base
+
+- **GIVEN** files 10 and 30 are vectorised and the caller can read both
+- **WHEN** hermiq calls `searchHybrid("plan", 10, [], [10])`
+- **THEN** only passages of file 10 come back, and no object row
+- @e2e exclude {specified only; covered by VectorSearchFacadeTest in task 3.3}

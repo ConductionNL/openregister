@@ -110,6 +110,7 @@ class ObjectResourceProvider implements IProvider {
 	 * @return array<string, string> The rich object, or [] when it cannot be shown.
 	 *
 	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
 	 */
 	public function getResourceRichObject(IResource $resource): array {
 		$ref = self::parse(resourceId: $resource->getId());
@@ -119,7 +120,7 @@ class ObjectResourceProvider implements IProvider {
 
 		$reference = $this->formatter->buildReference(
 			referenceText: $this->urls->getAbsoluteURL(
-				'/apps/openregister/api/objects/' . $ref['register'] . '/' . $ref['schema'] . '/' . $ref['uuid']
+				'/apps/openregister/api/v1/objects/' . $ref['register'] . '/' . $ref['schema'] . '/' . $ref['uuid']
 			)
 		);
 		$card = $reference?->getRichObject();

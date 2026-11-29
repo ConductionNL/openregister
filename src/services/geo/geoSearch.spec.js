@@ -53,7 +53,7 @@ describe('searchWithinArea', () => {
 
 		expect(results).toEqual([{ id: 'a' }])
 		const [url, init] = global.fetch.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/objects/reg/sch/geo-search')
+		expect(url).toBe('/apps/openregister/api/v1/objects/reg/sch/geo-search')
 		expect(init.method).toBe('POST')
 		expect(init.headers).toEqual({ 'Content-Type': 'application/json', requesttoken: 'tok' })
 		expect(JSON.parse(init.body)).toEqual({ _search: 'x', geometry: { within: AREA }, property: 'location' })

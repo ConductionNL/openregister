@@ -137,7 +137,7 @@ export const DEFAULT_HOUR = 7
 /** Stored name of the report; data, like the English mail it sends. */
 export const REPORT_NAME = 'Daily connection report'
 
-const API = '/apps/openregister/api/scheduled-reports'
+const API = '/apps/openregister/api/v1/scheduled-reports'
 
 /**
  * The hour choices, 00:00 to 23:00.

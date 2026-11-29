@@ -170,7 +170,7 @@ describe('ObjectDetails Tasks tab', () => {
 
 		await wrapper.vm.countOpenTasks()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/flow-tasks', {
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/flow-tasks', {
 			params: { objectUuid: 'abc-123', scope: 'all', isTerminal: 'false', limit: 1 },
 		})
 		expect(wrapper.vm.openTaskCount).toBe(5)

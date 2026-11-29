@@ -46,7 +46,7 @@ jest.mock('@nextcloud/vue', () => {
 	}
 })
 
-const URL = '/apps/openregister/api/settings/action-rights'
+const URL = '/apps/openregister/api/v1/settings/action-rights'
 
 /**
  * The template's translator: the English text with its placeholders filled.

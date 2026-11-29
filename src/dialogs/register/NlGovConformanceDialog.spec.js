@@ -92,7 +92,7 @@ describe('NlGovConformanceDialog', () => {
 	it('reads the register report and renders it grouped by result', async () => {
 		const wrapper = await mountDialog()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/registers/7/oas/conformance')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/registers/7/oas/conformance')
 		expect(wrapper.find('h2').text()).toBe('Dutch API design rules for Zaken')
 		const headings = wrapper.findAll('.or-nlgov__heading').map((heading) => heading.text())
 		expect(headings).toEqual(['Failed (1)', 'Deviations (1)', 'Check by hand (1)', 'Not probed yet (1)', 'Passed (2)'])
@@ -113,7 +113,7 @@ describe('NlGovConformanceDialog', () => {
 		await wrapper.find('[data-testid="nlgov-probe"]').trigger('click')
 		await settle()
 
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/registers/7/oas/conformance/probe')
+		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/registers/7/oas/conformance/probe')
 		expect(wrapper.find('[data-testid="nlgov-group-fail"]').text()).toContain('/core/version-header')
 		expect(wrapper.find('[data-testid="nlgov-group-fail"]').text()).toContain('"1" is not a full version')
 		expect(wrapper.find('[data-testid="nlgov-meta"]').text()).toContain('Responses probed')

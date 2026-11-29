@@ -258,7 +258,7 @@ exports[`EditOrganisation actions golden removes a member: networkDown 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/u1/leave",
+      "/index.php/apps/openregister/api/v1/organisations/u1/leave",
       {
         "body": "{"userId":"a"}",
         "headers": {
@@ -335,7 +335,7 @@ exports[`EditOrganisation actions golden removes a member: refused 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/u1/leave",
+      "/index.php/apps/openregister/api/v1/organisations/u1/leave",
       {
         "body": "{"userId":"a"}",
         "headers": {
@@ -374,7 +374,7 @@ exports[`EditOrganisation actions golden removes a member: refusedQuietly 1`] = 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/u1/leave",
+      "/index.php/apps/openregister/api/v1/organisations/u1/leave",
       {
         "body": "{"userId":"a"}",
         "headers": {
@@ -413,7 +413,7 @@ exports[`EditOrganisation actions golden removes a member: removed 1`] = `
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/u1/leave",
+      "/index.php/apps/openregister/api/v1/organisations/u1/leave",
       {
         "body": "{"userId":"a"}",
         "headers": {
@@ -458,7 +458,7 @@ exports[`EditOrganisation actions golden removes a member: removedNoUsers 1`] = 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/organisations/u1/leave",
+      "/index.php/apps/openregister/api/v1/organisations/u1/leave",
       {
         "body": "{"userId":"a"}",
         "headers": {

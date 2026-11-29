@@ -139,8 +139,8 @@ describe('the Translate action', () => {
 		const ctx = page()
 		await methods.loadTranslationFacts.call(ctx)
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/registers/3')
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/schemas/7')
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/registers/3')
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/schemas/7')
 		expect(ctx.translation).toEqual({ key: '3-7', languages: ['nl', 'en'], translatable: ['title'] })
 		expect(computed.canTranslateObject.call(ctx)).toBe(true)
 	})

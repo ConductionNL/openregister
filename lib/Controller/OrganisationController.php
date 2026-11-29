@@ -86,6 +86,23 @@ class OrganisationController extends Controller {
 	use HandlesExceptionsTrait;
 
 	/**
+	 * The identity facet an update may set (ADR-022 §3), as entity properties.
+	 *
+	 * @var array<int, string>
+	 */
+	private const IDENTITY_FIELDS = [
+		'summary',
+		'oin',
+		'tooi',
+		'rsin',
+		'kvk',
+		'legalName',
+		'pki',
+		'image',
+		'contactEmail',
+	];
+
+	/**
 	 * The refusal of a join or leave for another user, by operation.
 	 *
 	 * @var array<string, string>
@@ -849,6 +866,7 @@ class OrganisationController extends Controller {
 			$this->handleSlugUpdate(organisation: $organisation, data: $data);
 			$this->handleActiveFieldUpdate(organisation: $organisation, data: $data);
 			$this->applySimpleFieldUpdates(organisation: $organisation, data: $data);
+			$this->applyIdentityFieldUpdates(organisation: $organisation, data: $data);
 			$this->applyArrayFieldUpdates(organisation: $organisation, data: $data);
 
 			// Handle parent update with validation (may return early on error).
@@ -1243,6 +1261,45 @@ class OrganisationController extends Controller {
 			}
 		}
 	}//end applySimpleFieldUpdates()
+
+	/**
+	 * Apply identity facet updates: the statutory identifiers and contact details.
+	 *
+	 * The same facet the organisation object projection writes (ADR-022 §3), so
+	 * an administrator can set them through this endpoint too: DiWoo publishing
+	 * needs the organisation's TOOI URI, and before this the update ignored it
+	 * (b-opencatalogi, 28 November 2026). A key that is present is written, null
+	 * clears it, a non-scalar value is skipped.
+	 *
+	 * @param object               $organisation Organisation entity.
+	 * @param array<string, mixed> $data         Request data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 */
+	private function applyIdentityFieldUpdates(object $organisation, array $data): void {
+		foreach (self::IDENTITY_FIELDS as $field) {
+			if (array_key_exists($field, $data) === false) {
+				continue;
+			}
+
+			$value = $data[$field];
+			if ($value !== null && is_scalar($value) === false) {
+				continue;
+			}
+
+			if ($value !== null) {
+				$value = trim((string)$value);
+			}
+
+			if ($value === '') {
+				$value = null;
+			}
+
+			$organisation->{'set'.ucfirst($field)}($value);
+		}
+	}//end applyIdentityFieldUpdates()
 
 	/**
 	 * Apply array field updates

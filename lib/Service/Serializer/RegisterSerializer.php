@@ -114,7 +114,7 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 		// register-schema pair (~1,200 on the dev instance) on a single page
 		// load. Warm the cache with one batched lookup up front; the per-id path
 		// below then only runs for ids the batch could not resolve.
-		$this->warmSchemaCache(registers: $registers, extend: $extension->extend);
+		$this->warmSchemaCache(registers: $registers, extend: $extension->extend, known: $extension->schemasById);
 
 		$out = [];
 		foreach ($registers as $register) {
@@ -249,14 +249,23 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 	 *
 	 * @param Register[] $registers The registers about to be serialized.
 	 * @param array<string> $extend Extension keys; schemas are only resolved when requested.
+	 * @param array<int|string, mixed> $known Schemas the caller already read for this page, by id.
 	 *
 	 * @return void
 	 *
-	 * @spec exclude batched warm-up of the request-scoped cache; no behaviour change
+	 * @spec openspec/changes/registers-list-reads-once/tasks.md#task-1
 	 */
-	private function warmSchemaCache(array $registers, array $extend): void {
+	private function warmSchemaCache(array $registers, array $extend, array $known = []): void {
 		if (in_array('schemas', $extend, true) === false) {
 			return;
+		}
+
+		// Schemas the caller already read with the same batched lookup (the
+		// statistics of `_extend[]=@self.stats`): read once per request, not twice.
+		foreach ($known as $id => $schema) {
+			if ($schema instanceof Schema && isset($this->schemaCache[(string)$id]) === false) {
+				$this->schemaCache[(string)$id] = $schema;
+			}
 		}
 
 		$ids = $this->uncachedSchemaIds(registers: $registers);

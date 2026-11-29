@@ -33,7 +33,7 @@ function readBlob(blob) {
 	})
 }
 
-const OAS_URL = `${window.location.origin}/index.php/apps/openregister/api/registers/7/oas`
+const OAS_URL = `${window.location.origin}/index.php/apps/openregister/api/v1/registers/7/oas`
 
 describe('registerOas', () => {
 	let clicked

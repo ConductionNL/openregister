@@ -3,10 +3,10 @@
 exports[`http relation tab emails loads anew for another object, and not for none 1`] = `
 [
   [
-    "/apps/openregister/api/objects/{register}/{schema}/{id}/emails {"register":1,"schema":2,"id":"o1"}",
+    "/apps/openregister/api/v1/objects/{register}/{schema}/{id}/emails {"register":1,"schema":2,"id":"o1"}",
   ],
   [
-    "/apps/openregister/api/objects/{register}/{schema}/{id}/emails {"register":1,"schema":2,"id":"o2"}",
+    "/apps/openregister/api/v1/objects/{register}/{schema}/{id}/emails {"register":1,"schema":2,"id":"o2"}",
   ],
 ]
 `;
@@ -84,7 +84,7 @@ exports[`http relation tab emails shows the loading state, then the items 2`] = 
 exports[`http relation tab emails shows the loading state, then the items 3`] = `
 [
   [
-    "/apps/openregister/api/objects/{register}/{schema}/{id}/emails {"register":1,"schema":2,"id":"o1"}",
+    "/apps/openregister/api/v1/objects/{register}/{schema}/{id}/emails {"register":1,"schema":2,"id":"o1"}",
   ],
 ]
 `;
@@ -93,7 +93,7 @@ exports[`http relation tab emails unlinks, or reports a refused unlink 1`] = `
 {
   "deletes": [
     [
-      "/apps/openregister/api/objects/{register}/{schema}/{id}/emails/{emailId} {"register":1,"schema":2,"id":"o1","emailId":4}",
+      "/apps/openregister/api/v1/objects/{register}/{schema}/{id}/emails/{emailId} {"register":1,"schema":2,"id":"o1","emailId":4}",
     ],
   ],
   "emitted": {
@@ -126,10 +126,10 @@ exports[`http relation tab emails unlinks, or reports a refused unlink 2`] = `
 exports[`http relation tab referencedBy loads anew for another object, and not for none 1`] = `
 [
   [
-    "/apps/openregister/api/objects/{register}/{schema}/{id}/referenced-by {"register":1,"schema":2,"id":"o1"}",
+    "/apps/openregister/api/v1/objects/{register}/{schema}/{id}/referenced-by {"register":1,"schema":2,"id":"o1"}",
   ],
   [
-    "/apps/openregister/api/objects/{register}/{schema}/{id}/referenced-by {"register":1,"schema":2,"id":"o2"}",
+    "/apps/openregister/api/v1/objects/{register}/{schema}/{id}/referenced-by {"register":1,"schema":2,"id":"o2"}",
   ],
 ]
 `;
@@ -202,7 +202,7 @@ exports[`http relation tab referencedBy shows the loading state, then the items 
 exports[`http relation tab referencedBy shows the loading state, then the items 3`] = `
 [
   [
-    "/apps/openregister/api/objects/{register}/{schema}/{id}/referenced-by {"register":1,"schema":2,"id":"o1"}",
+    "/apps/openregister/api/v1/objects/{register}/{schema}/{id}/referenced-by {"register":1,"schema":2,"id":"o1"}",
   ],
 ]
 `;
@@ -248,7 +248,7 @@ exports[`http relation tab referencedBy unlinks, or reports a refused unlink 2`]
 exports[`http relation tab relations loads anew for another object, and not for none 1`] = `
 [
   [
-    "/apps/openregister/api/objects/{register}/{schema}/{id}/relations {"register":1,"schema":2,"id":"o1"}",
+    "/apps/openregister/api/v1/objects/{register}/{schema}/{id}/relations {"register":1,"schema":2,"id":"o1"}",
     {
       "params": {
         "view": "timeline",
@@ -256,7 +256,7 @@ exports[`http relation tab relations loads anew for another object, and not for 
     },
   ],
   [
-    "/apps/openregister/api/objects/{register}/{schema}/{id}/relations {"register":1,"schema":2,"id":"o2"}",
+    "/apps/openregister/api/v1/objects/{register}/{schema}/{id}/relations {"register":1,"schema":2,"id":"o2"}",
     {
       "params": {
         "view": "timeline",
@@ -352,7 +352,7 @@ exports[`http relation tab relations shows the loading state, then the items 2`]
 exports[`http relation tab relations shows the loading state, then the items 3`] = `
 [
   [
-    "/apps/openregister/api/objects/{register}/{schema}/{id}/relations {"register":1,"schema":2,"id":"o1"}",
+    "/apps/openregister/api/v1/objects/{register}/{schema}/{id}/relations {"register":1,"schema":2,"id":"o1"}",
     {
       "params": {
         "view": "timeline",

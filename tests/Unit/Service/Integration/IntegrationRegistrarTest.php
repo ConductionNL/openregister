@@ -104,6 +104,7 @@ class IntegrationRegistrarTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				['event' => 'OCA\OpenRegister\Event\ObjectWriteRequestEvent', 'listener' => 'OCA\OpenRegister\Listener\WebhookRequestInterceptionListener'],
+				['event' => 'OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent', 'listener' => 'OCA\OpenRegister\Listener\SourceFetcherRegistrationListener'],
 				['event' => 'OCP\User\Events\BeforeUserDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener'],
 				['event' => 'OCP\User\Events\UserChangedEvent', 'listener' => 'OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener'],
 				['event' => 'OCP\Calendar\Events\CalendarObjectCreatedEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectChangedListener'],
@@ -257,6 +258,12 @@ class IntegrationRegistrarTest extends TestCase {
 				[\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class, $registry],
 				[\OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider::class, $provider],
 			]
+		);
+		// The provider is added by the loader bootObjectSources() installs, on the registry's first read.
+		$registry->expects($this->once())->method('addLoader')->willReturnCallback(
+			static function (callable $loader) use ($registry): void {
+				$loader($registry);
+			}
 		);
 
 		IntegrationRegistrar::bootObjectSources(server: $server);

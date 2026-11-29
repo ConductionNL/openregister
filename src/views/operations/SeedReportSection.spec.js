@@ -58,7 +58,7 @@ describe('SeedReportSection', () => {
 
 		await vm.load()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/seed')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/seed')
 		expect(vm.report).toEqual(report)
 		expect(vm.loaded).toBe(true)
 		expect(vm.error).toBe(false)

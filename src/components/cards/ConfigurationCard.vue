@@ -212,7 +212,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
  */
 function fetchConfigurationsOfApp(appId) {
 	return fetch(
-		`/index.php/apps/openregister/api/configurations?app=${encodeURIComponent(appId)}`,
+		`/index.php/apps/openregister/api/v1/configurations?app=${encodeURIComponent(appId)}`,
 		{
 			method: 'GET',
 			headers: {

@@ -630,6 +630,20 @@
 								No audit trails found
 							</div>
 						</AppTab>
+						<!--
+							Drafts (records-draft-versions 5.1, 5.2): named drafts of
+							this object beside the published version. Edit, compare,
+							preview, promote and discard; a promotion replaces the
+							published object shown here.
+						-->
+						<AppTab v-if="relationContext" :title="t('openregister', 'Drafts')">
+							<DraftsTab
+								:register="relationContext.register"
+								:schema="relationContext.schema"
+								:objectId="relationContext.id"
+								:published="objectStore.objectItem"
+								@promoted="objectStore.setObjectItem($event)" />
+						</AppTab>
 					</AppTabs>
 				</div>
 			</div>
@@ -677,6 +691,7 @@ import TimelineQuestionOutline from 'vue-material-design-icons/TimelineQuestionO
 import Translate from 'vue-material-design-icons/Translate.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import ObjectAccessLinks from '../../components/access-links/ObjectAccessLinks.vue'
+import DraftsTab from '../../components/object-drafts/DraftsTab.vue'
 import ContactsTab from '../../components/object-relations/ContactsTab.vue'
 import DeckTab from '../../components/object-relations/DeckTab.vue'
 import EmailsTab from '../../components/object-relations/EmailsTab.vue'
@@ -807,6 +822,7 @@ export default {
 		DeckTab,
 		RelationsTab,
 		ReferencedByTab,
+		DraftsTab,
 		CnIntegrationWidget,
 		CnObjectAccessTab,
 		CnObjectMetadataWidget,
@@ -1133,7 +1149,7 @@ export default {
 				return
 			}
 
-			await axios.post(generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/unlock`))
+			await axios.post(generateUrl(`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/unlock`))
 			const item = objectStore.objectItem
 			objectStore.setObjectItem({ ...item, locked: null, '@self': { ...(item['@self'] || {}), locked: null } })
 		},
@@ -1155,8 +1171,8 @@ export default {
 			}
 			try {
 				const [register, schema] = await Promise.all([
-					axios.get(generateUrl(`/apps/openregister/api/registers/${encodeURIComponent(ctx.register)}`)),
-					axios.get(generateUrl(`/apps/openregister/api/schemas/${encodeURIComponent(ctx.schema)}`)),
+					axios.get(generateUrl(`/apps/openregister/api/v1/registers/${encodeURIComponent(ctx.register)}`)),
+					axios.get(generateUrl(`/apps/openregister/api/v1/schemas/${encodeURIComponent(ctx.schema)}`)),
 				])
 				if (this.translationKey === key) {
 					this.translation = {
@@ -1363,7 +1379,7 @@ export default {
 			}
 
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/flow-tasks'), {
+				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/flow-tasks'), {
 					params: { objectUuid: String(context.id), scope: 'all', isTerminal: 'false', limit: 1 },
 				})
 				this.openTaskCount = Number(data?.total) || 0

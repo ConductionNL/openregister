@@ -179,6 +179,10 @@ class SelectielijstResolver {
 	 * filter would report "no such category" on an instance that holds it, and
 	 * every nomination would fall back to the schema default without saying so.
 	 *
+	 * The filter names the magic column `categorie` itself: a magic table has
+	 * no `object` JSON column, so `object->categorie` matched no row and every
+	 * lookup missed (no retention period, every per-object category refused).
+	 *
 	 * @param string         $category The selectielijst category code.
 	 * @param RegisterSchema $table    The selectielijst register and schema.
 	 *
@@ -190,7 +194,7 @@ class SelectielijstResolver {
 		return $this->storage->catalog->tables()->findAllListed(
 			request: new MagicListRequest(
 				table: $table,
-				query: new ListQuery(limit: self::SELECTION_LIST_ROW_CAP, filters: ['object->categorie' => $category])
+				query: new ListQuery(limit: self::SELECTION_LIST_ROW_CAP, filters: ['categorie' => $category])
 			)
 		);
 	}//end rowsFor()

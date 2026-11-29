@@ -122,7 +122,7 @@ export function exportExtension(format) {
  */
 function requestExport(slugs, format) {
 	const url = generateUrl(
-		`/apps/openregister/api/objects/${slugs[0]}/${slugs[1]}/export`,
+		`/apps/openregister/api/v1/objects/${slugs[0]}/${slugs[1]}/export`,
 	)
 	const params = {
 		type: format,

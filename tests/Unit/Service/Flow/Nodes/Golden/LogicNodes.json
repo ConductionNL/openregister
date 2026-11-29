@@ -143,7 +143,7 @@
                     "key": "tableRef",
                     "label": "Stored decision table",
                     "type": "select",
-                    "optionsFrom": "/apps/openregister/api/objects/decision-tables/decision-table",
+                    "optionsFrom": "/apps/openregister/api/v1/objects/decision-tables/decision-table",
                     "help": "A table from the decision-tables register. Use this or an inline table, not both."
                 },
                 {
@@ -1519,7 +1519,7 @@
                     "type": "select",
                     "help": "It receives this step's items and runs as a run of its own, with its own log.",
                     "required": true,
-                    "optionsFrom": "/apps/openregister/api/flows"
+                    "optionsFrom": "/apps/openregister/api/v1/flows"
                 },
                 {
                     "key": "wait",

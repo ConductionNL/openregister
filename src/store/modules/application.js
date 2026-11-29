@@ -14,7 +14,7 @@ import { listStateActions } from './listState.js'
  * @spec exclude Client-side URL of the applications API passthrough.
  */
 function applicationsUrl(search) {
-	const endpoint = '/index.php/apps/openregister/api/applications'
+	const endpoint = '/index.php/apps/openregister/api/v1/applications'
 	return search !== null && search !== ''
 		? endpoint + '?_search=' + encodeURIComponent(search)
 		: endpoint
@@ -29,8 +29,8 @@ function applicationsUrl(search) {
  */
 function applicationUrl(applicationItem) {
 	return applicationItem.id
-		? `/index.php/apps/openregister/api/applications/${applicationItem.id}`
-		: '/index.php/apps/openregister/api/applications'
+		? `/index.php/apps/openregister/api/v1/applications/${applicationItem.id}`
+		: '/index.php/apps/openregister/api/v1/applications'
 }
 
 export const useApplicationStore = defineStore('application', {

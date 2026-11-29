@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Capabilities;
 use OCA\OpenRegister\Capabilities\PlatformCapability;
 use OCA\OpenRegister\Capabilities\PlatformIntegrations;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
+use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
 use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
 use OCP\App\IAppManager;
@@ -150,6 +151,20 @@ class PlatformCapabilityTest extends TestCase {
 		self::assertSame([], $platform['deepLinks']);
 		self::assertSame([], $platform['apps']);
 	}//end testVersionsAndLimitsAreTheApiEndpointsOwn()
+
+	/**
+	 * A client learns the prefix of the versioned API paths, so it can stop calling the deprecated ones.
+	 *
+	 * @spec openspec/changes/callers-use-the-versioned-api/specs/openapi-generation/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheVersionedApiPrefixIsPublished(): void {
+		$platform = $this->platform(capability: $this->capability(registrations: []));
+
+		self::assertSame('/api/v1', $platform['apiPath']);
+		self::assertSame(ApiPathAliases::VERSION_PREFIX, $platform['apiPath']);
+	}//end testTheVersionedApiPrefixIsPublished()
 
 	/**
 	 * A claiming app appears under its own id, with its name, patterns and integrations.

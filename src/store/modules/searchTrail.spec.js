@@ -195,7 +195,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.fetchSearchTrails()
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails?',
+					'/index.php/apps/openregister/api/v1/search-trails?',
 					{
 						method: 'GET',
 						headers: {
@@ -248,7 +248,7 @@ describe('SearchTrail Store', () => {
 				await store.fetchSearchTrails(options)
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails?limit=20&page=2&search=test+search&success=true&sort=created&order=DESC',
+					'/index.php/apps/openregister/api/v1/search-trails?limit=20&page=2&search=test+search&success=true&sort=created&order=DESC',
 					{
 						method: 'GET',
 						headers: {
@@ -286,7 +286,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.fetchStatistics()
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails/statistics',
+					'/index.php/apps/openregister/api/v1/search-trails/statistics',
 					{
 						method: 'GET',
 						headers: {
@@ -330,7 +330,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.fetchPopularTerms(10)
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails/popular-terms?limit=10',
+					'/index.php/apps/openregister/api/v1/search-trails/popular-terms?limit=10',
 					{
 						method: 'GET',
 						headers: {
@@ -374,7 +374,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.fetchActivity('daily')
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails/activity?interval=daily',
+					'/index.php/apps/openregister/api/v1/search-trails/activity?interval=daily',
 					{
 						method: 'GET',
 						headers: {
@@ -411,7 +411,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.cleanupSearchTrails(30)
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails/cleanup',
+					'/index.php/apps/openregister/api/v1/search-trails/cleanup',
 					{
 						method: 'POST',
 						headers: {
@@ -444,7 +444,7 @@ describe('SearchTrail Store', () => {
 				const result = await store.refreshSearchTrailList()
 
 				expect(fetch).toHaveBeenCalledWith(
-					'/index.php/apps/openregister/api/search-trails?limit=50&page=1',
+					'/index.php/apps/openregister/api/v1/search-trails?limit=50&page=1',
 					{
 						method: 'GET',
 						headers: {

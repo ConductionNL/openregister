@@ -210,7 +210,7 @@ async function testExactUserURL() {
 
 	// This is the exact URL the user reported as not working
 	const testUrl =
-		'/index.php/apps/openregister/api/objects/4/22?_limit=20&_page=1&_facetable=true&_facets[@self][register][type]=terms&_facets[@self][schema][type]=terms&_facets[@self][created][type]=date_histogram&_facets[@self][created][interval]=month'
+		'/index.php/apps/openregister/api/v1/objects/4/22?_limit=20&_page=1&_facetable=true&_facets[@self][register][type]=terms&_facets[@self][schema][type]=terms&_facets[@self][created][type]=date_histogram&_facets[@self][created][interval]=month'
 
 	try {
 		console.info('Fetching:', testUrl)

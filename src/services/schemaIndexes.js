@@ -18,7 +18,7 @@ import { generateUrl } from '@nextcloud/router'
  * @return {Promise<{results: Array<{register: number, indexes: Array<object>}>, textSearchIndex: boolean}>} The envelope, with defaults for a field the server left out.
  */
 export async function fetchSchemaIndexes(schema) {
-	const url = generateUrl('/apps/openregister/api/schemas/{schema}/indexes', { schema })
+	const url = generateUrl('/apps/openregister/api/v1/schemas/{schema}/indexes', { schema })
 	const { data } = await axios.get(url)
 
 	return {

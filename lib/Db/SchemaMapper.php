@@ -345,6 +345,34 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end find()
 
 	/**
+	 * Load the schemas with the given ids in one query, for find() without the organisation filter.
+	 *
+	 * Each one is remembered under its id only, for find($id, _multitenancy:
+	 * false): the same entity find() would have loaded by that id (the stored row, its composition resolved).
+	 * A uuid or slug lookup still runs its own query.
+	 *
+	 * @param array<int, int|string> $ids The ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/union-catalogue-one-read/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
+	 */
+	public function preloadUnfiltered(array $ids): void {
+		$missing = $this->findCache->idsNotHeldUnfiltered(ids: $ids);
+		if (count($missing) < 2) {
+			return;
+		}
+
+		foreach (array_chunk($missing, self::MAX_IN_LIST_SIZE) as $chunk) {
+			$this->readTrace()->record(method: 'findMultipleOptimized');
+			foreach ($this->schemasWithIds(ids: $chunk) as $schema) {
+				$resolved = $this->composition()->resolve(schema: $schema);
+				$this->findCache->remember(entity: $resolved, multitenancy: false, identifiers: [$resolved->getId()]);
+			}
+		}
+	}//end preloadUnfiltered()
+
+	/**
 	 * Read a schema from the database and remember it for this request.
 	 *
 	 * @param SchemaLookup $lookup The lookup.
@@ -1162,10 +1190,19 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 				$qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY))
 			);
 
-		$result = $qb->executeQuery();
-		$rows   = [];
-		$misses = [];
+		$result   = $qb->executeQuery();
+		$rows     = [];
+		$entities = [];
+		$misses   = [];
 		while (($probe = $result->fetch()) !== false) {
+			// The probe's row order is kept: every id gets its slot here.
+			$rows[$probe['id']] = null;
+			$entity = $this->rowCache->entity(probe: $probe);
+			if ($entity !== null) {
+				$entities[$probe['id']] = $entity;
+				continue;
+			}
+
 			$rows[$probe['id']] = $this->rowCache->get(probe: $probe);
 			if ($rows[$probe['id']] === null) {
 				$misses[] = (int)$probe['id'];
@@ -1180,8 +1217,14 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$schemas = [];
 		foreach ($rows as $id => $row) {
+			if (isset($entities[$id]) === true) {
+				$schemas[$id] = $entities[$id];
+				continue;
+			}
+
 			if ($row !== null) {
 				$schemas[$id] = Schema::fromRow($row);
+				$this->rowCache->keepEntity(row: $row, entity: $schemas[$id]);
 			}
 		}
 

@@ -207,7 +207,7 @@ export default {
 			this.error = ''
 
 			try {
-				const answer = await axios.get(generateUrl('/apps/openregister/api/operations/dependencies'))
+				const answer = await axios.get(generateUrl('/apps/openregister/api/v1/operations/dependencies'))
 				const data = answer.data || {}
 				this.dependencies = Array.isArray(data.dependencies) ? data.dependencies : []
 				this.pressure = data.pressure || { enabled: true, underPressure: false }
@@ -231,7 +231,7 @@ export default {
 
 			try {
 				await axios.post(
-					generateUrl(`/apps/openregister/api/operations/dependencies/${encodeURIComponent(key)}/reset`),
+					generateUrl(`/apps/openregister/api/v1/operations/dependencies/${encodeURIComponent(key)}/reset`),
 				)
 				await this.load()
 			} catch (exception) {

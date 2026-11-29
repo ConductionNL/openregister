@@ -225,7 +225,7 @@ export default {
 		async requestClear() {
 			const params = new URLSearchParams(Object.entries(this.displayFilters))
 			const response = await fetch(
-				`/index.php/apps/openregister/api/audit-trails?${params.toString()}`,
+				`/index.php/apps/openregister/api/v1/audit-trails?${params.toString()}`,
 				withRequestToken({
 					method: 'DELETE',
 					headers: { 'Content-Type': 'application/json' },

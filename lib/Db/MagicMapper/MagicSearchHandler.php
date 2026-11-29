@@ -480,6 +480,47 @@ class MagicSearchHandler {
 	}//end getIgnoredFilters()
 
 	/**
+	 * The count query of one register+schema table, built but not run: the
+	 * filters, RBAC, multi-tenancy and root scope of searchTable(), selecting
+	 * `COUNT(*) AS count`.
+	 *
+	 * @param array       $query       Search query array with filters (pagination is ignored).
+	 * @param TableSearch $tableSearch The register, schema and table name counted.
+	 *
+	 * @return IQueryBuilder The count query.
+	 *
+	 * @phpstan-param array<string, mixed> $query
+	 *
+	 * @psalm-param array<string, mixed> $query
+	 *
+	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-1
+	 */
+	public function countQueryBuilder(array $query, TableSearch $tableSearch): IQueryBuilder {
+		$this->ignoredFilters = [];
+		$table = $tableSearch->table;
+		$queryBuilder = $this->buildFilteredQuery(
+			query: $query,
+			table: new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $tableSearch->tableName)
+		);
+		$this->applyRootScope(qb: $queryBuilder, query: $query, tableSearch: $tableSearch);
+
+		return $this->countSelect(queryBuilder: $queryBuilder);
+	}//end countQueryBuilder()
+
+	/**
+	 * Select the row count on a filtered query.
+	 *
+	 * @param IQueryBuilder $queryBuilder The filtered query.
+	 *
+	 * @return IQueryBuilder The same query, selecting `COUNT(*) AS count`.
+	 */
+	private function countSelect(IQueryBuilder $queryBuilder): IQueryBuilder {
+		$queryBuilder->selectAlias($queryBuilder->createFunction('COUNT(*)'), 'count');
+
+		return $queryBuilder;
+	}//end countSelect()
+
+	/**
 	 * Search one register+schema table (see searchObjects()).
 	 *
 	 * @param array       $query       Search query array with filters and options.
@@ -501,6 +542,11 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function searchTable(array $query, TableSearch $tableSearch): array|int {
+		if (($query['_count'] ?? false) === true) {
+			// The very query a count runs, so a batched count (UnionCounts) is the same SQL.
+			return (int)$this->countQueryBuilder(query: $query, tableSearch: $tableSearch)->executeQuery()->fetchOne();
+		}
+
 		$register  = $tableSearch->table->register;
 		$schema    = $tableSearch->table->schema;
 		$tableName = $tableSearch->tableName;
@@ -518,7 +564,6 @@ class MagicSearchHandler {
 		$page = $query['_page'] ?? null;
 		$order = (new OrderParameter(order: $query['_order'] ?? []))->fields();
 
-		$count = $query['_count'] ?? false;
 		$search = $query['_search'] ?? null;
 
 		// Convert page to offset if page is provided but offset is not.
@@ -550,13 +595,7 @@ class MagicSearchHandler {
 			$fuzzyEnabled = $this->hasPgTrgmExtension();
 		}
 
-		// Add SELECT clause based on count vs search.
-		if ($count === true) {
-			$queryBuilder->selectAlias($queryBuilder->createFunction('COUNT(*)'), 'count');
-			$result = $queryBuilder->executeQuery();
-			return (int)$result->fetchOne();
-		}
-
+		// A count returned above (countQueryBuilder()); this is a search.
 		$queryBuilder->select('t.*');
 
 		// Add relevance score column when fuzzy search is enabled.

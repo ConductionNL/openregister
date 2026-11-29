@@ -2094,7 +2094,7 @@ export default {
 				// Use PATCH to update only the favoredBy property
 				const response = await fetch(
 					generateUrl(
-						`/apps/openregister/api/views/${view.id || view.uuid}`,
+						`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
 					),
 					{
 						method: 'PATCH',

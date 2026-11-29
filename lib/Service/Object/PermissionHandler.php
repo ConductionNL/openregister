@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
 use OCA\OpenRegister\Service\Rbac\ClassificationCaller;
 use OCA\OpenRegister\Service\Rbac\ClassificationReadGate;
+use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Service\Rbac\ClearanceResolver;
@@ -62,6 +63,7 @@ use OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionDataServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices;
+use OCA\OpenRegister\Service\AppPrincipalContext;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Rbac\DenyQuestion;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
@@ -787,8 +789,12 @@ class PermissionHandler implements PermissionHandlerInterface {
 		}
 
 		$subject = $this->callerId(userId: $ask->userId);
+		if ($subject === null) {
+			// An app acting for an organisation answers differently from the plain public.
+			$subject = '_anon' . (AppPrincipalContext::principal() ?? '');
+		}
 
-		return sprintf('s%d|a%s|u%s|o%s|i%s', $schemaId, $ask->action, ($subject ?? '_anon'), ($ask->objectOwner ?? '_'), $objectKey);
+		return sprintf('s%d|a%s|u%s|o%s|i%s', $schemaId, $ask->action, $subject, ($ask->objectOwner ?? '_'), $objectKey);
 	}//end buildPermissionCacheKey()
 
 	/**
@@ -926,7 +932,10 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return false;
 		}
 
-		if ($this->classificationRefuses(ask: $ask) === true || $this->confidentialityRefuses(ask: $ask) === true) {
+		if ($this->classificationRefuses(ask: $ask) === true
+			|| $this->confidentialityRefuses(ask: $ask) === true
+			|| $this->secondFactorRefusal(ask: $ask) !== null
+		) {
 			$this->lastRefusalFinal = true;
 			return false;
 		}
@@ -978,6 +987,42 @@ class PermissionHandler implements PermissionHandlerInterface {
 	}//end classificationRefuses()
 
 	/**
+	 * Why a read of this schema's objects needs a second factor this caller lacks, or null.
+	 *
+	 * A schema or a register holding it may require a verified second factor
+	 * for reading (REQ-IHC-003). The refusal is final like classification:
+	 * no grant, administrator bypass or elevation re-opens it. It applies to a
+	 * read of one object and to a schema-level read alike, since it is about
+	 * the caller, not the object. A container that cannot supply the gate
+	 * (only a test double; the app container autowires it) declares nothing,
+	 * and the read goes on to the grants.
+	 *
+	 * @param PermissionAsk $ask The question.
+	 *
+	 * @return string|null The refusal, naming the requirement and its scope.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 */
+	private function secondFactorRefusal(PermissionAsk $ask): ?string {
+		if ($ask->action !== 'read') {
+			return null;
+		}
+
+		try {
+			$gate = $this->data->container->get(SecondFactorReadGate::class);
+		} catch (\Throwable) {
+			// Autowired in every running instance; only a container double lacks it.
+			return null;
+		}
+
+		if (($gate instanceof SecondFactorReadGate) === false) {
+			return null;
+		}
+
+		return $gate->readRefusal(schema: $ask->schema, userId: $this->callerId(userId: $ask->userId));
+	}//end secondFactorRefusal()
+
+	/**
 	 * Whether the schema's confidentiality block refuses this caller a read of this object.
 	 *
 	 * The block narrows, it never grants, so its refusal is final like the
@@ -1023,7 +1068,23 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function grantVerdict(PermissionCheck $check): bool {
-		$verdict = ($this->privateScopeVerdict(check: $check) ?? $this->callerVerdict(check: $check));
+		// The token ceiling first: the private-scope admit, the read-grant admit,
+		// the caller verdict and the administrator bypass below all answer without
+		// the rules, and a grant the administrator escapes is not a ceiling (D-1, task 2.1b).
+		$ceiling = (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
+			->onObject(data: $check->objectData, organisation: $check->objectOrganisation);
+		if ($this->tokenCeilingRefuses(request: $ceiling) === true) {
+			return false;
+		}
+
+		// The private scope answers first (it reads the session once, before the
+		// caller is resolved); only when it declines does a read grant admit on its own.
+		$privateVerdict = $this->privateScopeVerdict(check: $check);
+		if ($privateVerdict === null && $this->readGrantAdmits(check: $check) === true) {
+			return true;
+		}
+
+		$verdict = ($privateVerdict ?? $this->callerVerdict(check: $check));
 		if ($verdict !== null) {
 			return $verdict;
 		}
@@ -1226,6 +1287,10 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	private function anonymousVerdict(PermissionCheck $check): bool {
+		if ($this->appPrincipalGrantsCreate(check: $check) === true) {
+			return true;
+		}
+
 		$evaluator = $this->ruleEvaluator();
 		if ($evaluator->refusesAnonymousWrite(authorization: $check->authorization, action: $check->action) === true) {
 			$this->recordAnonymousRefusal(evaluator: $evaluator, check: $check, failClosedWrite: true);
@@ -1239,6 +1304,63 @@ class PermissionHandler implements PermissionHandlerInterface {
 		$this->recordAnonymousRefusal(evaluator: $evaluator, check: $check, failClosedWrite: false);
 		return false;
 	}//end anonymousVerdict()
+
+	/**
+	 * Whether the acting app's principal is granted a create on the schema.
+	 *
+	 * Asked only for a caller without a session, only for `create`, and only while
+	 * {@see AppPrincipalContext} names an app (opened by
+	 * ObjectService::runForOrganisationAsApp()). The rule must name the principal
+	 * `app:<appId>` itself: `public` and `authenticated` are not asked here, and a
+	 * schema without a create rule grants the principal nothing.
+	 *
+	 * @param PermissionCheck $check The check
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is the static scope helper.
+	 *
+	 * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+	 */
+	private function appPrincipalGrantsCreate(PermissionCheck $check): bool {
+		$principal = AppPrincipalContext::principal();
+		if ($principal === null || $check->action !== 'create') {
+			return false;
+		}
+
+		// Only a rule that names the verb can name the principal. A schema without a
+		// block, or one that opts in with `public: true`, answers through the default
+		// verdict for any group, which would open it to every acting app.
+		$authorization = $check->authorization;
+		if (is_array($authorization) === false
+			|| empty($authorization['create']) === true
+			|| ($authorization['public'] ?? null) === true
+		) {
+			return false;
+		}
+
+		$granted = $this->hasGroupPermission(
+			request: (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
+				->forGroup(groupId: $principal, userGroup: null)
+				->forUser(userId: null, objectOwner: $check->objectOwner)
+				->onObject(data: $check->objectData, organisation: $check->objectOrganisation)
+		);
+
+		if ($granted === true) {
+			$this->data->logger->info(
+				message: '[PermissionHandler] Create admitted for an app principal acting for an organisation',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'schemaId' => $check->schema->getId(),
+					'principal' => $principal,
+					'organisation' => OrganisationContext::current(),
+				]
+			);
+		}
+
+		return $granted;
+	}//end appPrincipalGrantsCreate()
 
 	/**
 	 * Record an anonymous refusal on the object plane, once per schema and verb per request.
@@ -2165,6 +2287,32 @@ class PermissionHandler implements PermissionHandlerInterface {
 	}//end privateScopeVerdict()
 
 	/**
+	 * Whether a per-object READ grant admits the caller to the check's object on its own.
+	 *
+	 * Decision (Ruben, 25 Nov 2026, REQ-RIC-002): a read grant admits the row
+	 * by itself, whatever the schema's conditional read rules say (the list
+	 * emitters OR the same grant beside the rules). Only read: a write stays
+	 * within the schema's rules (design D3b). The deny pass, the
+	 * classification and the confidentiality gates ran before this.
+	 *
+	 * @param PermissionCheck $check The check.
+	 *
+	 * @return bool True when the caller holds a read grant on the check's object.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 */
+	private function readGrantAdmits(PermissionCheck $check): bool {
+		$object = $check->object;
+		if ($object === null || $check->action !== 'read' || (string) $object->getUuid() === '') {
+			return false;
+		}
+
+		$lookup = new GrantLookup(userId: $this->callerId(userId: $check->userId), objectUuid: $object->getUuid());
+
+		return $this->objectGrants()?->isGranted(lookup: $lookup, action: 'read') === true;
+	}//end readGrantAdmits()
+
+	/**
 	 * The check's object when it is private, or null when the check is not gated.
 	 *
 	 * @param PermissionCheck $check The check, its authorization cascaded
@@ -2396,6 +2544,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 			->askedBy(userId: $options->userId, objectOwner: $options->objectOwner)
 			->about(object: $options->object, register: $options->register);
 		if ($this->permits(ask: $ask, _rbac: $_rbac) === false) {
+			$secondFactor = $this->secondFactorRefusal(ask: $ask);
+			if ($secondFactor !== null) {
+				throw new NotAuthorizedException(message: $secondFactor);
+			}
+
 			throw $this->notAuthorized(ask: $ask);
 		}
 	}//end checkPermission()
@@ -2711,9 +2864,41 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function tokenCeilingRefuses(GroupRuleRequest $request): bool {
-		return ($this->grants->derived->tokenGrantNarrower !== null
-			&& $this->grants->derived->tokenGrantNarrower->markerPermits(authorization: $request->authorization, action: $request->action) === false);
+		$narrower = $this->grants->derived->tokenGrantNarrower;
+		if ($narrower === null) {
+			return false;
+		}
+
+		return $narrower->markerPermits(authorization: $request->authorization, action: $request->action) === false
+			|| $this->tokenRowConditionRefuses(match: $narrower->markerMatch(authorization: $request->authorization), request: $request);
 	}//end tokenCeilingRefuses()
+
+	/**
+	 * Whether the grant's row condition refuses the object the question is about.
+	 *
+	 * Part of the ceiling, so it too runs ahead of the admin and owner
+	 * bypasses: a supplier's token reads the supplier's rows whoever holds it.
+	 * A question about no object (the schema as a whole) is answered by the
+	 * verbs alone; the rows a list returns are narrowed in SQL by the same
+	 * condition. A condition naming metadata no record carries meets no row.
+	 *
+	 * @param array<string, mixed>|null $match   The grant's row condition, null for none.
+	 * @param GroupRuleRequest          $request The question.
+	 *
+	 * @return bool True when the object falls outside the grant's rows.
+	 *
+	 * @spec openspec/changes/scoped-api-tokens/tasks.md#1-1d
+	 */
+	private function tokenRowConditionRefuses(?array $match, GroupRuleRequest $request): bool {
+		if ($match === null || $request->objectData === null) {
+			return false;
+		}
+
+		$envelope = $request->matchEnvelope();
+
+		return $this->rules->conditionMatcher->namesUnknownMetadata(match: $match, object: $envelope) === true
+			|| $this->rules->conditionMatcher->objectMatchesConditions(object: $envelope, match: $match) === false;
+	}//end tokenRowConditionRefuses()
 
 	/**
 	 * Whether the caller passes without the block being read: the admin group, or the object's owner.
@@ -2922,6 +3107,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *     and broadcast or skip push, depending on policy).
 	 *   - Authorization exists but object owner is known → always include the owner.
 	 *   - `public` group in the read list → empty array (caller should treat as broadcast).
+	 *   - `authenticated` in the read list → empty array (every signed-in user may read).
 	 *   - `admin` group in the read list → empty array (caller should treat as broadcast
 	 *     or resolve admin members separately).
 	 *
@@ -3085,16 +3271,24 @@ class PermissionHandler implements PermissionHandlerInterface {
 	}//end nonEmptyReadEntries()
 
 	/**
-	 * Whether a read group set admits everybody (`public`) or is admin-only (`admin`).
+	 * Whether a read group set admits everybody (`public`), every signed-in user
+	 * (`authenticated`) or is admin-only (`admin`).
+	 *
+	 * `authenticated` is a pseudo-group, not a Nextcloud group: resolved as one it
+	 * has no members, so the readable list would hold the owner alone and every
+	 * other reader would read as having lost access (a watcher would be dropped).
 	 *
 	 * @param array<int, string> $groupIds The read group ids.
 	 *
 	 * @return bool True when the set is a broadcast
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/notifications-new-notes-and-referrers/tasks.md
 	 */
 	private function isBroadcastReadGroupSet(array $groupIds): bool {
-		return in_array('public', $groupIds, true) || in_array('admin', $groupIds, true);
+		return in_array('public', $groupIds, true)
+			|| in_array('authenticated', $groupIds, true)
+			|| in_array('admin', $groupIds, true);
 	}//end isBroadcastReadGroupSet()
 
 	/**
@@ -3585,6 +3779,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			// of them from a claim would hand an identity provider the power to
 			// make somebody an administrator of this instance, which is the one
 			// escalation this mechanism could introduce.
+			// Nor an app principal (`app:<id>`): only ObjectService::runForOrganisationAsApp() acts as one.
 			$reserved = ['admin', 'public', 'authenticated', self::SCOPE_MCP];
 
 			return array_values(
@@ -3594,6 +3789,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 						area: $this->areaOf(schema: $schema)
 					),
 					static fn (string $group): bool => in_array($group, $reserved, true) === false
+						&& str_starts_with($group, AppPrincipalContext::PREFIX) === false
 				)
 			);
 		} catch (\Throwable $e) {

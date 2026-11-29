@@ -8,7 +8,7 @@ exports[`LLM configuration load golden loads empty 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -83,7 +83,7 @@ exports[`LLM configuration load golden loads empty configs 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -158,7 +158,7 @@ exports[`LLM configuration load golden loads fireworks known models 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -247,7 +247,7 @@ exports[`LLM configuration load golden loads fireworks unknown models 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -324,7 +324,7 @@ exports[`LLM configuration load golden loads ollama 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -404,7 +404,7 @@ exports[`LLM configuration load golden loads ollama chat without url 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -483,7 +483,7 @@ exports[`LLM configuration load golden loads ollama embedding, no stored url 1`]
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -562,7 +562,7 @@ exports[`LLM configuration load golden loads openai 1`] = `
   "logged": [],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [],
@@ -650,7 +650,7 @@ exports[`LLM configuration load golden loads rejected 1`] = `
   ],
   "requests": [
     [
-      "url:/apps/openregister/api/settings/llm",
+      "url:/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "shownErrors": [

@@ -25,7 +25,7 @@ jest.mock('@nextcloud/router', () => ({
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
 
-const LIST_URL = '/gen/apps/openregister/api/credentials/providers/declared'
+const LIST_URL = '/gen/apps/openregister/api/v1/credentials/providers/declared'
 
 /**
  * A section instance over plain state.
@@ -124,7 +124,7 @@ describe('DeclaredCredentialProviders', () => {
 
 		await vm.decide(row(), 'approve')
 
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/credentials/providers/alpha:codeberg/approve')
+		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/credentials/providers/alpha:codeberg/approve')
 		expect(axios.get).toHaveBeenCalledWith(LIST_URL)
 		expect(vm.providers[0].status).toBe('admitted')
 		expect(vm.busy).toBe('')

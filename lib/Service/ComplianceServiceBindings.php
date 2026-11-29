@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\AuthRateLimitCeilingInterface;
 use OCA\OpenRegister\Kernel\Contracts\DetectorRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
+use OCA\OpenRegister\Service\Gdpr\ProcessingCatalogueSeeder;
 use OCA\OpenRegister\Service\Anonymisation\DetectorRecord;
 use OCA\OpenRegister\Kernel\Contracts\Core\CascadeRetentionCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface;
@@ -182,6 +184,7 @@ final class ComplianceServiceBindings {
 		AuthRateLimitCeilingInterface::class           => HardeningPolicy::class,
 		CascadeRetentionCheckInterface::class          => ArchivalRetentionGuard::class,
 		DetectorRecordInterface::class                 => DetectorRecord::class,
+		ProcessingCatalogueSeederInterface::class      => ProcessingCatalogueSeeder::class,
 		ObjectArchivalMetadataInterface::class         => TmloService::class,
 		ReadPurposeGuardInterface::class               => PurposeGuard::class,
 		ReadableObjectHistoryInterface::class          => ObjectHistoryForReaders::class,

@@ -94,7 +94,7 @@ import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
  */
 function requestExport(id, includeObjects) {
 	// Generate the export URL with query parameters
-	const url = generateUrl(`/apps/openregister/api/configurations/${id}/export`)
+	const url = generateUrl(`/apps/openregister/api/v1/configurations/${id}/export`)
 	const params = { includeObjects }
 
 	// Make the API call

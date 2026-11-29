@@ -128,6 +128,19 @@ class FormDestinationValidatorDestinationBehaviourTest extends TestCase {
 		);
 	}//end testTheAudienceMustBeAllowedToCreate()
 
+	public function testAPortalSystemBindingMayTargetADestinationClosedToThePublic(): void {
+		$closed = $this->schema([], [], null, ['create' => ['dossiq-medewerkers', 'dossiq-background-service']]);
+
+		$this->assertSame([], $this->judge([], $closed, 'portal-system'));
+		$this->assertSame(['destination-not-public'], self::codes($this->judge([], $closed, 'public')));
+	}//end testAPortalSystemBindingMayTargetADestinationClosedToThePublic()
+
+	public function testAPortalSystemBindingStillMayNotTargetAStagingSchema(): void {
+		$staging = $this->schema([], [], ['staging' => true], ['create' => ['admin']]);
+
+		$this->assertSame(['destination-is-staging'], self::codes($this->judge([], $staging, 'portal-system')));
+	}//end testAPortalSystemBindingStillMayNotTargetAStagingSchema()
+
 	public function testAnInternalFormSkipsTheAudienceCheck(): void {
 		$this->assertSame([], $this->judge([], $this->schema([], [], null, ['create' => ['admin']])));
 	}//end testAnInternalFormSkipsTheAudienceCheck()

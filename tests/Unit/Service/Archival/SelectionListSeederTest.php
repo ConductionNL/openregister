@@ -62,7 +62,7 @@ class SelectionListSeederTest extends TestCase {
 		$objectMapper->method('findAllListed')->willReturnCallback(
 			function (MagicListRequest $request): array {
 				$filters = $request->query->filters;
-				$category = ($filters['object->categorie'] ?? null);
+				$category = ($filters['categorie'] ?? null);
 				return array_values(
 					array_filter(
 						$this->rows,

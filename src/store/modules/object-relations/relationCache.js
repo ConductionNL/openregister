@@ -27,7 +27,7 @@ import { generateUrl } from '@nextcloud/router'
  */
 export function relationUrl(kind, ref) {
 	return generateUrl(
-		'/apps/openregister/api/objects/{register}/{schema}/{id}/'
+		'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/'
 			+ kind
 			+ ref.suffix,
 		{ register: ref.register, schema: ref.schema, id: ref.id },

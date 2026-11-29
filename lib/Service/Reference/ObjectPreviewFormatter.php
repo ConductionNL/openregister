@@ -121,6 +121,12 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 			'pathPattern' => '\/apps\/openregister\/api\/objects\/(\d+)\/(\d+)\/(%s)',
 		],
 		[
+			// The versioned API path OpenRegister links to since the unversioned paths were deprecated.
+			'name' => 'api-v1',
+			'pathTemplate' => '/apps/openregister/api/v1/objects/{registerId}/{schemaId}/{uuid}',
+			'pathPattern' => '\/apps\/openregister\/api\/v1\/objects\/(\d+)\/(\d+)\/(%s)',
+		],
+		[
 			'name' => 'direct-route',
 			'pathTemplate' => '/apps/openregister/objects/{registerId}/{schemaId}/{uuid}',
 			'pathPattern' => '\/apps\/openregister\/objects\/(\d+)\/(\d+)\/(%s)',

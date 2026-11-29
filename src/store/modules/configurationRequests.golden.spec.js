@@ -7,7 +7,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { useConfigurationStore } from './configuration.js'
 
-const LIST_URL = '/index.php/apps/openregister/api/configurations'
+const LIST_URL = '/index.php/apps/openregister/api/v1/configurations'
 
 let consoleError
 let answer

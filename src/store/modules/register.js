@@ -35,7 +35,7 @@ async function csvImportSchemaId(file) {
  * @return {{endpoint: string, formData: FormData}} The request.
  */
 function importRequest(file, target) {
-	let endpoint = `/index.php/apps/openregister/api/registers/${target.registerId}/import`
+	let endpoint = `/index.php/apps/openregister/api/v1/registers/${target.registerId}/import`
 	const formData = new FormData()
 	formData.append('file', file)
 	if (target.schemaId) {
@@ -82,7 +82,7 @@ async function postImport(request) {
  * @spec openspec/specs/frontend-store-client-state/spec.md
  */
 async function pingHeartbeat() {
-	const response = await fetch('/index.php/apps/openregister/api/heartbeat', {
+	const response = await fetch('/index.php/apps/openregister/api/v1/heartbeat', {
 		method: 'GET',
 		headers: {
 			'X-Requested-With': 'XMLHttpRequest',
@@ -183,7 +183,7 @@ async function beat(state) {
  */
 function registerListUrl(search) {
 	const endpoint =
-		'/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats'
+		'/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats'
 	if (search !== null && search !== '') {
 		return endpoint + '&_search=' + encodeURIComponent(search)
 	}
@@ -199,8 +199,8 @@ function registerListUrl(search) {
  */
 function registerUrl(registerItem) {
 	return registerItem.id
-		? `/index.php/apps/openregister/api/registers/${registerItem.id}`
-		: '/index.php/apps/openregister/api/registers'
+		? `/index.php/apps/openregister/api/v1/registers/${registerItem.id}`
+		: '/index.php/apps/openregister/api/v1/registers'
 }
 
 /**
@@ -349,7 +349,7 @@ export const useRegisterStore = defineStore('register', {
 		 * @spec exclude Thin API passthrough — GET /api/registers/{id}; observable contract owned by the register lifecycle backend capability.
 		 */
 		async getRegister(id) {
-			const endpoint = `/index.php/apps/openregister/api/registers/${id}`
+			const endpoint = `/index.php/apps/openregister/api/v1/registers/${id}`
 			try {
 				const data = await getJson(endpoint)
 				this.setRegisterItem(data)
@@ -365,7 +365,7 @@ export const useRegisterStore = defineStore('register', {
 		 * @spec exclude Thin API passthrough — GET /api/registers/{id}/stats; observable contract owned by the register lifecycle backend capability.
 		 */
 		async getRegisterStats(id) {
-			const endpoint = `/index.php/apps/openregister/api/registers/${id}/stats`
+			const endpoint = `/index.php/apps/openregister/api/v1/registers/${id}/stats`
 			try {
 				const data = await getJson(endpoint)
 				return data
@@ -442,7 +442,7 @@ export const useRegisterStore = defineStore('register', {
 				throw new Error('No register item to upload')
 			}
 			const { endpoint, method } = itemTarget(
-				'/index.php/apps/openregister/api/registers/upload',
+				'/index.php/apps/openregister/api/v1/registers/upload',
 				this.registerItem,
 			)
 			const response = await sendJson(endpoint, { method, body: register })

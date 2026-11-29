@@ -997,7 +997,7 @@ export default {
 			try {
 				const response = await axios.post(
 					generateUrl(
-						'/apps/openregister/api/flow-timers/calendars/preview',
+						'/apps/openregister/api/v1/flow-timers/calendars/preview',
 					),
 					{
 						calendar: this.toDefinition(),
@@ -1026,7 +1026,7 @@ export default {
 			this.error = ''
 
 			const base = generateUrl(
-				'/apps/openregister/api/objects/flow-timers/working-calendar',
+				'/apps/openregister/api/v1/objects/flow-timers/working-calendar',
 			)
 
 			try {

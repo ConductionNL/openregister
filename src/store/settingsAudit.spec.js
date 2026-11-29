@@ -43,7 +43,7 @@ describe('settings store: read entry visibility', () => {
 
 		const loaded = await store.loadAuditSettings()
 
-		expect(axios.get).toHaveBeenCalledWith('url:/apps/openregister/api/settings')
+		expect(axios.get).toHaveBeenCalledWith('url:/apps/openregister/api/v1/settings')
 		expect(loaded).toEqual({
 			readEventsVisibleTo: ['jeugd'],
 			groups: [{ id: 'jeugd', label: 'Jeugdteam' }, { id: 'public', label: 'Public' }],
@@ -61,7 +61,7 @@ describe('settings store: read entry visibility', () => {
 
 		const answer = await store.updateAuditSettings({ readEventsVisibleTo: ['jeugd'] })
 
-		expect(axios.put).toHaveBeenCalledWith('url:/apps/openregister/api/settings', { audit: { readEventsVisibleTo: ['jeugd'] } })
+		expect(axios.put).toHaveBeenCalledWith('url:/apps/openregister/api/v1/settings', { audit: { readEventsVisibleTo: ['jeugd'] } })
 		expect(answer).toEqual({ audit: { readEventsVisibleTo: ['jeugd'] } })
 		expect(showSuccess).toHaveBeenCalledWith('[Read entry visibility updated]')
 	})

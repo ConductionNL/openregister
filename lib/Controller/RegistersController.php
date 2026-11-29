@@ -25,6 +25,7 @@
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\EntityChangesPage;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\RegisterAccessAudit;
@@ -69,6 +70,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -308,6 +310,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-1
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(): JSONResponse {
 		// Get request parameters for filtering and searching.
@@ -397,13 +400,16 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	private function serializedList(array $registers, mixed $extend): array {
 		$wantsStats = in_array('@self.stats', $extend, true);
 		$statsByRegisterId = null;
+		$schemasById = [];
 		if ($wantsStats === true && in_array('schemas', $extend, true) === true) {
-			$statsByRegisterId = $this->statistics->schemaCounts(registers: $registers);
+			// One batched schema read for the counts and the expansion alike.
+			$schemasById = $this->statistics->schemasOf(registers: $registers);
+			$statsByRegisterId = $this->statistics->schemaCounts(registers: $registers, schemasById: $schemasById);
 		}
 
 		$serialized = $this->services->registers->registerSerializer->serializePage(
 			$registers,
-			new RegisterListExtension(extend: $extend, schemaStatsByRegisterId: $statsByRegisterId)
+			new RegisterListExtension(extend: $extend, schemaStatsByRegisterId: $statsByRegisterId, schemasById: $schemasById)
 		);
 		if ($wantsStats === true) {
 			return $this->withRegisterStats(registers: $serialized, statsByRegisterId: $statsByRegisterId);
@@ -440,13 +446,14 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, array<string, mixed>> The registers with a `stats` block.
 	 */
 	private function withRegisterStats(array $registers, ?array $statsByRegisterId): array {
+		$auditTotals = $this->auditTotalsOfPage(registers: $registers);
 		foreach ($registers as &$register) {
 			$register['stats'] = [
 				'objects' => $this->statistics->objectTotals(
 					registerId: (int)$register['id'],
 					schemaStats: ($statsByRegisterId[(int)$register['id']] ?? null)
 				),
-				'logs' => $this->auditLogStats(registerId: (int)$register['id']),
+				'logs' => ($auditTotals[(int)$register['id']] ?? $this->auditLogStats(registerId: (int)$register['id'])),
 				'files' => [ 'total' => 0, 'size' => 0 ],
 			];
 		}
@@ -470,6 +477,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-2
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show($id): JSONResponse {
 		try {
@@ -482,6 +490,31 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return $this->handleApiException(e: $e, context: 'Failed to retrieve register ' . $id);
 		}//end try
 	}//end show()
+
+	/**
+	 * The register's edit history: its register.created, register.updated and
+	 * register.deleted audit rows, newest first, with `_page` and `_limit`
+	 * (default 20, at most 100).
+	 *
+	 * Administrator only, by carrying no `NoAdminRequired`, as `GET /api/audit-trails`.
+	 *
+	 * @param int $id The register id.
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
+	 */
+	public function changes(int $id): JSONResponse {
+		$page = (new EntityChangesPage(auditTrails: $this->auditTrailMapper))->read(
+			kind: 'register',
+			id: $id,
+			params: $this->request->getParams()
+		);
+
+		return new JSONResponse(data: $page);
+	}//end changes()
 
 	/**
 	 * Answer with one register, when the caller may read it.
@@ -2234,6 +2267,44 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		return (new ReadRuleTenancy())->readsPublicUnconditionally(readRules: ($authorization['read'] ?? []));
 	}//end isPublicReadable()
+
+	/**
+	 * The audit-trail statistics of the page's registers in one grouped read,
+	 * for an administrator only (none for anyone else: each register then
+	 * answers zeros through auditLogStats()). A failed read leaves every
+	 * register to its own count.
+	 *
+	 * @param array<int, array<string, mixed>> $registers The serialized registers.
+	 *
+	 * @return array<int, array{total: int, size: int}> The statistics by register id.
+	 *
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md#requirement-the-instance-wide-audit-reads-are-admin-only
+	 * @spec openspec/changes/registers-list-reads-once/tasks.md#task-2
+	 */
+	private function auditTotalsOfPage(array $registers): array {
+		if ($registers === [] || $this->isCurrentUserAdmin() === false) {
+			return [];
+		}
+
+		$ids = array_map(static fn (array $register): int => (int)$register['id'], $registers);
+		try {
+			$perPair = $this->auditTrailMapper->statisticsTotalsPerPair(registerIds: $ids);
+		} catch (Exception $e) {
+			// Each register is counted on its own instead.
+			return [];
+		}
+
+		$totals = [];
+		foreach ($ids as $id) {
+			$totals[$id] = ['total' => 0, 'size' => 0];
+			foreach (($perPair[(string)$id] ?? []) as $pair) {
+				$totals[$id]['total'] += $pair['total'];
+				$totals[$id]['size'] += $pair['size'];
+			}
+		}
+
+		return $totals;
+	}//end auditTotalsOfPage()
 
 	/**
 	 * The audit-trail statistics of one register, for an administrator only.

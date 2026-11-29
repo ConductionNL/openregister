@@ -78,6 +78,26 @@ class CloudEventFormatterTest extends TestCase {
 	}
 
 	/**
+	 * A write through the versioned path carries the same subject as the unversioned one.
+	 *
+	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 */
+	public function testTheSubjectIsReadFromTheVersionedObjectPath(): void {
+		/** @var IRequest&MockObject $request */
+		$request = $this->createMock(IRequest::class);
+		$request->method('getMethod')->willReturn('PUT');
+		$request->method('getPathInfo')->willReturn('/api/v1/objects/zaken/melding/8f2a');
+		$request->method('getParams')->willReturn([]);
+		$request->method('getServerProtocol')->willReturn('https');
+		$request->method('getServerHost')->willReturn('example.com');
+		$request->method('getHeader')->willReturn('');
+
+		$result = $this->formatter->formatRequestAsCloudEvent($request, 'object.updating');
+
+		$this->assertSame('object:zaken/melding/8f2a', $result['subject']);
+	}
+
+	/**
 	 * Test formatRequestAsCloudEvent
 	 */
 	public function testFormatRequestAsCloudEvent(): void {

@@ -47,7 +47,7 @@ import { fetchSignedInUser } from './signedInUser.js'
  */
 async function sendAvatar(file) {
 	const data = await file.arrayBuffer()
-	await axios.post(generateUrl('/apps/openregister/api/user/me/avatar'), data, {
+	await axios.post(generateUrl('/apps/openregister/api/v1/user/me/avatar'), data, {
 		headers: { 'Content-Type': file.type },
 	})
 }
@@ -124,7 +124,7 @@ export default {
 			this.message = ''
 			try {
 				await axios.delete(
-					generateUrl('/apps/openregister/api/user/me/avatar'),
+					generateUrl('/apps/openregister/api/v1/user/me/avatar'),
 				)
 				this.setStatus(t('openregister', 'Avatar removed'))
 			} catch (e) {

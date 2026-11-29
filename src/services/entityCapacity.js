@@ -91,7 +91,7 @@ export function canConfirmCapacity(relation) {
  * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
  */
 export async function confirmCapacity(relation) {
-	const url = generateUrl('/apps/openregister/api/entity-relations/{id}', { id: relation.id })
+	const url = generateUrl('/apps/openregister/api/v1/entity-relations/{id}', { id: relation.id })
 	const response = await axios.patch(url, { capacity: relation.capacity })
 	return response.data
 }

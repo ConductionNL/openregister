@@ -95,7 +95,7 @@ export const EVERYONE = '@authenticated'
  * @return {string} The URL.
  */
 function rightsUrl() {
-	return generateUrl('/apps/openregister/api/settings/action-rights')
+	return generateUrl('/apps/openregister/api/v1/settings/action-rights')
 }
 
 /**

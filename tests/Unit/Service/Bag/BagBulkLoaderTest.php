@@ -54,6 +54,13 @@ final class BagBulkLoaderTest extends TestCase {
 	private array $stored = [];
 
 	/**
+	 * How many ids each lookup of stored addresses named.
+	 *
+	 * @var list<int>
+	 */
+	private array $lookups = [];
+
+	/**
 	 * The batches saved.
 	 *
 	 * @var list<array{objects: array, options: BulkSaveOptions, rbac: bool, multitenancy: bool}>
@@ -80,6 +87,7 @@ final class BagBulkLoaderTest extends TestCase {
 			function (RegisterSchemaSlugs $target, array $filters = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->assertSame(['bag', 'nummeraanduiding', false, false], [$target->register, $target->schema, $_rbac, $_multitenancy]);
 				$this->assertSame(count($filters['identificatie']), $filters['_limit']);
+				$this->lookups[] = count($filters['identificatie']);
 				$rows = [];
 				foreach ($filters['identificatie'] as $id) {
 					if (isset($this->stored[$id]) === true) {
@@ -152,6 +160,22 @@ final class BagBulkLoaderTest extends TestCase {
 		$this->assertSame('bag.load', $this->audited[0]->getAction());
 		$this->assertSame($counts + ['source' => 'nummeraanduiding-sample-10000.csv'], $this->audited[0]->getChanged());
 	}
+
+	/**
+	 * A chunk of 5,000 is looked up in slices of at most 1,000 ids, because
+	 * Nextcloud's query builder refuses a longer IN() list; it is still saved
+	 * as one chunk.
+	 *
+	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 *
+	 * @return void
+	 */
+	public function testAChunkIsLookedUpInSlicesTheQueryBuilderAccepts(): void {
+		$this->loader()->load(rows: (new BagExtractReader())->rows(path: self::SAMPLE), label: 'sample');
+
+		self::assertSame(expected: array_fill(0, 10, 1000), actual: $this->lookups);
+		self::assertSame(expected: [5000, 5000], actual: array_map(static fn (array $batch): int => count($batch['objects']), $this->saved));
+	}//end testAChunkIsLookedUpInSlicesTheQueryBuilderAccepts()
 
 	public function testARefreshWritesOnlyTheChangedAndTheWithdrawnAddress(): void {
 		$this->store('0599200000000001');

@@ -15,7 +15,7 @@ import {
 } from './registerApiOperations.js'
 
 const OAS = {
-	servers: [{ url: 'https://cloud.example.org/apps/openregister/api' }],
+	servers: [{ url: 'https://cloud.example.org/apps/openregister/api/v1' }],
 	paths: {
 		'/objects/zaken/person': {
 			get: {
@@ -122,7 +122,7 @@ describe('request values', () => {
 
 	it('takes the first server of the document, or the fallback', () => {
 		expect(serverUrl(OAS, 'x')).toBe(
-			'https://cloud.example.org/apps/openregister/api',
+			'https://cloud.example.org/apps/openregister/api/v1',
 		)
 		expect(serverUrl({ servers: [] }, 'https://here/api')).toBe(
 			'https://here/api',

@@ -152,7 +152,7 @@ describe('EditSchema', () => {
 		it('maps the OCS groups into options and passes them with the tags', async () => {
 			const wrapper = await mountModal()
 			expect(global.fetch).toHaveBeenCalledWith('/ocs/v1.php/cloud/groups?format=json', { headers: { 'OCS-APIRequest': 'true' } })
-			expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/tags')
+			expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/tags')
 			expect(formProps(wrapper).userGroups).toEqual([
 				{ id: 'admin', displayname: 'admin' },
 				{ id: 'staff', displayname: 'staff' },
