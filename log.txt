@@ -6152,3 +6152,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T05:25:14Z session-20261129T052440-c70d777f cloud-or-reviewer-5: 0 reviewable; all 3 open non-draft main PRs with N%8==5 (9781, 11317, 11333) have a verdict at their current head, no REVERIFY pending (11333 BLOCK obsolete stands)
 2026-11-29T05:34:39Z or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
 2026-11-29T05:34:46Z or-fix-12: lane K=12 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T05:35:54Z or-fix-15: lane K=15 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
