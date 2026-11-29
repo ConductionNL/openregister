@@ -1,0 +1,5 @@
+live-thematiq-1, 29 Nov 2026 ~00:25-01:45Z, thematiq development 8c21b1bc (#2293 #2295 since the last full run on e1d90cd), NC 34 sqlite php -S :8080 (8 workers, pcov off, router) + php8.3-imagick, OR main a55c0826, Playwright 1.65.1 (chromium-headless-shell 1255 installed).
+Newman: 85 requests / 181 assertions, 0 failed.
+Full e2e (one run, --global-timeout 0, 51.9 min): 610 passed, 0 failed, 13 skipped.
+Result: no red on development 8c21b1bc; the ADR-124 Files perf red of run f did not recur.
+Tip: the suite refuses :8080 as a shared instance unless THEMATIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 and PLAYWRIGHT_BASE_URL=http://localhost:8080 are set (own disposable sandbox).
