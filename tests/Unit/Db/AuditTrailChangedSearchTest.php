@@ -65,10 +65,10 @@ class AuditTrailChangedSearchTest extends TestCase {
 		$this->mapper   = new AuditTrailMapper(
 			db: $this->database->idbConnection(),
 			services: new AuditTrailMapperServices(
-				container: $this->createMock(ContainerInterface::class),
+				container: $this->createMock(originalClassName: ContainerInterface::class),
 				logger: new NullLogger(),
-				userSession: $this->createMock(IUserSession::class),
-				request: $this->createMock(IRequest::class)
+				userSession: $this->createMock(originalClassName: IUserSession::class),
+				request: $this->createMock(originalClassName: IRequest::class)
 			)
 		);
 
