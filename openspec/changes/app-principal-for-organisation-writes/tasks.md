@@ -17,5 +17,5 @@
 
 ## 4. Adoption (other repos)
 
-- [ ] 4.1 dossiq: the case schema grants `create: ["app:portaliq"]`.
-- [ ] 4.2 portaliq: closed-destination bindings submit through `runForOrganisationAsApp('portaliq', $org, ...)`, validated with `portal-system`.
+- [x] 4.1 dossiq: the case schema grants `create: ["app:portaliq"]`. Landed as dossiq#7166.
+- [x] 4.2 portaliq: closed-destination bindings submit through `runForOrganisationAsApp('portaliq', $org, ...)`, validated with `portal-system`. Landed as portaliq#2988 (fails closed until this PR is on main).
