@@ -213,11 +213,15 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 * @return string|null Null when the file cannot be stat'ed.
 	 */
 	private function cacheKey(string $manifestPath): ?string {
-		$mtime = @filemtime($manifestPath);
-		$size  = @filesize($manifestPath);
-		if ($mtime === false || $size === false) {
+		// The path was checked readable a moment ago; stat() of a file that
+		// vanished since returns false, which skips the cache for this call.
+		$stat = stat($manifestPath);
+		if ($stat === false) {
 			return null;
 		}
+
+		$mtime = $stat['mtime'];
+		$size  = $stat['size'];
 
 		return $this->appId.':'.sha1($manifestPath).':'.$mtime.':'.$size;
 	}//end cacheKey()
