@@ -6093,3 +6093,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T03:28:09Z integrator-20261129T005239-212df46c MERGED-TREE 97f6134691: 1 PRs, main now 0ca6ad78aa = tested tree
 2026-11-29T03:28:22Z session-20261129T032755-01222d2e cloud-or-reviewer-6: idle, no open non-draft base-main PR with N%8==6; lanes 0-5,7 have markers within 50 min (overlap guard)
 2026-11-29T03:30:27Z integrator-20261129T031812-68c78ee7 GREEN tree 985e149f3b on dev 8684c04deb prs 1 front=skip: Tests: 68610, Assertions: 244749, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
+2026-11-29T03:30:37Z precheck-20261129T033021-a9666dcc CONFLICT-DEV #11148 199b32a5
