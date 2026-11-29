@@ -6100,3 +6100,4 @@
 11465 3f65c3d9d521fc69b0e07736f5f10010b85f202c APPROVE cloud-or-reviewer-1: openspec archive of file-text-facade; code change is @spec docblock paths only; synced requirement matches FileTextFacade signatures; phpstan clean; on merge with main Architecture, Rules, Contract, Controller, FileTextFacadeTest green
 11450 6a9ac25be0f8e90307a37d90a626e3fcf3298697 NOTE or-fix-0: merges clean with main abdb1d7d; merged: tests/Unit/Architecture 2405 OK, Service/IdentifierMatch 7/7, phpstan clean on changed lib; REVERIFY stands, nothing pushed
 11460 453ef6a9c8c68e709601cf2c29ffb0e55ad9880d NOTE or-fix-0: contains main abdb1d7d; e2e spec + tasks.md only, no unit impact; nothing to fix, needs review
+11445 c9bdc5711db7164e42e3985ef8d8cc099ea344f9 NOTE or-fix-5: merges clean with main abdb1d7d, APPROVE+GREEN at head; NO CHURN, nothing pushed
