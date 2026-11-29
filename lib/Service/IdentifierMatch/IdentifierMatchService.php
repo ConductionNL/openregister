@@ -89,6 +89,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 *
 	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
 	 */
+	#[\Override]
 	public function findByIdentifier(string $identifier, string $value, array $kindUris, ?string $organisation=null): array {
 		if ($this->isSearchable(identifier: $identifier, value: $value) === false) {
 			return [];
@@ -126,7 +127,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 * @return list<array<string, mixed>>
 	 */
 	private function providersOf(array $kindUris): array {
-		$kinds   = array_values(array_filter($kindUris, static fn ($uri): bool => is_string($uri) === true && $uri !== ''));
+		$kinds    = array_values(array_filter($kindUris, static fn (mixed $uri): bool => is_string($uri) === true && $uri !== ''));
 		$bySchema = [];
 		foreach ($this->providers->list() as $row) {
 			if ($this->isUsableProvider(row: $row, kinds: $kinds) === true) {
@@ -190,7 +191,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 */
 	private static function annotatedProperties(Schema $schema, string $identifier): array {
 		$names = [];
-		foreach ($schema->getProperties() as $name => $definition) {
+		foreach (($schema->getProperties() ?? []) as $name => $definition) {
 			if (is_array($definition) === true && ($definition[self::ANNOTATION] ?? null) === $identifier) {
 				$names[] = (string) $name;
 			}
@@ -244,7 +245,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 			'register'    => (string) ($provider['registerSlug'] ?? ''),
 			'schema'      => (string) ($provider['schemaSlug'] ?? ''),
 			'id'          => (string) $entity->getUuid(),
-			'displayName' => (string) ($entity->getName() ?? ''),
+			'displayName' => ($entity->getName() ?? ''),
 		];
 	}//end matchOf()
 }//end class

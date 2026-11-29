@@ -41,12 +41,12 @@ interface IdentifierMatchInterface {
 	/**
 	 * The property-level annotation that names the identifying-number property.
 	 */
-	public const ANNOTATION = 'x-openregister-identifier';
+	public const string ANNOTATION = 'x-openregister-identifier';
 
 	/**
 	 * The identifier kinds a property may declare.
 	 */
-	public const KINDS = ['bsn', 'kvk', 'phone'];
+	public const array KINDS = ['bsn', 'kvk', 'phone'];
 
 	/**
 	 * The rows of the kinds' implementing schemas whose annotated property equals the value.
