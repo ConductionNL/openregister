@@ -6026,3 +6026,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T01:48:37Z precheck-20261129T014815-c3e94e58 CONFLICT-DEV #11035 bf9e6900
 2026-11-29T01:53:48Z integrator-20261129T005239-212df46c GREEN tree a1886bc0fa on dev fddaa7e043 prs 4 front=ok: Tests: 68589, Assertions: 244704, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T01:54:04Z session-20261129T010825-3f261ea3 done-launchpad (cloud) merged launchpad#2540 (admin tab count pills: Announcements/Templates/Roles via initial state adminTabCounts, decision 28 Nov; PHPUnit 6559 OK, diff-check GREEN, live strip Announcements 5 / Templates 0 / Roles 5)
+2026-11-29T01:54:13Z integrator-20261129T005239-212df46c PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
