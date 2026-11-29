@@ -1546,7 +1546,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function repairColumnDrift(RegisterSchema $table, string $tableName): void {
 		$this->logger->warning(
 			message: '[MagicMapper] A read found a column of the schema missing from its table; syncing the table and reading again',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, ...$this->tableIds(register: $table->register, schema: $table->schema)]
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'tableName' => $tableName,
+				...$this->tableIds(register: $table->register, schema: $table->schema),
+			]
 		);
 		$this->syncTableForRegisterSchema(register: $table->register, schema: $table->schema);
 	}//end repairColumnDrift()
