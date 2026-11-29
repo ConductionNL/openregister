@@ -6405,3 +6405,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T19:17:08Z session-or-fix-3+8: lane 3 #11453 precheck GREEN, share empty; lane 8 #11438 precheck RED (connections-page spec) fixed, new head 13d0643d; #5968 approved+clean, #11148 obsolete (BUILD-EMPTY)
 2026-11-29T19:22:36Z session-20261129T192235-5465ac4a b-dossiq overlap: lease b-dossiq held by b-dossiq-20261129T182757-d14aeb8c (taken 18:27Z, expires 22:27Z); newest cloud/b-dossiq-* PR #7228 updated 18:41Z; this run (19:25Z) ended without merging or building.
 2026-11-29T19:25:28Z precheck-20261129T190845-c3996287 GREEN tree f9b92201bb on dev abdb1d7d8e prs 1 front=skip: Tests: 68716, Assertions: 245089, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
+2026-11-29T19:26:40Z precheck-20261129T192601-41598bd9 CONFLICT-DEV #11035 bf9e6900
