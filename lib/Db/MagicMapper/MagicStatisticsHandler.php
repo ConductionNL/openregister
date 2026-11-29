@@ -137,6 +137,13 @@ class MagicStatisticsHandler {
 	private $countCallback = null;
 
 	/**
+	 * Callable counting many register-schema tables at once (see MagicMapper::countManyIn()).
+	 *
+	 * @var callable|null
+	 */
+	private $batchCountCallback = null;
+
+	/**
 	 * Constructor for MagicStatisticsHandler
 	 *
 	 * @param MagicTableSql                $sql                 The connection used for table discovery, the table prefix and the logger
@@ -166,6 +173,65 @@ class MagicStatisticsHandler {
 	public function setCountCallback(callable $callback): void {
 		$this->countCallback = $callback;
 	}//end setCountCallback()
+
+	/**
+	 * Set the callback that counts many register-schema tables in one go.
+	 *
+	 * @param callable $callback Callback accepting (array<string, RegisterSchema> $tables): array<string, int>;
+	 *                           a key it leaves out is counted on its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-3
+	 */
+	public function setBatchCountCallback(callable $callback): void {
+		$this->batchCountCallback = $callback;
+	}//end setBatchCountCallback()
+
+	/**
+	 * Count the pairs a walk is about to count, together, before the walk.
+	 *
+	 * Pairs whose count the window already holds under the key, or whose
+	 * register or schema cannot be read, are left out; so is every pair when
+	 * fewer than two remain or no batch callback is set. A pair missing from
+	 * the answer is counted on its own by the walk, as before.
+	 *
+	 * @param array<int, array{0: int, 1: int}> $pairs  Register and schema ids.
+	 * @param string                            $prefix Memo key prefix of the walk ('' totals, 'chart:' charts).
+	 *
+	 * @return array<string, int> Counts by "<prefix><register>:<schema>".
+	 *
+	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-3
+	 */
+	private function prefetchCounts(array $pairs, string $prefix): array {
+		if ($this->batchCountCallback === null) {
+			return [];
+		}
+
+		$tables = [];
+		foreach ($pairs as $ids) {
+			$key = $prefix.$ids[0].':'.$ids[1];
+			if (isset($tables[$key]) === true || ($this->pairCountMemo !== null && array_key_exists($key, $this->pairCountMemo) === true)) {
+				continue;
+			}
+
+			try {
+				$tables[$key] = new RegisterSchema(register: $this->findRegisterCached(registerId: $ids[0]), schema: $this->findSchemaCached(schemaId: $ids[1]));
+			} catch (Exception $e) {
+				continue;
+			}
+		}
+
+		if (count($tables) < 2) {
+			return [];
+		}
+
+		try {
+			return ($this->batchCountCallback)($tables);
+		} catch (Exception $e) {
+			return [];
+		}
+	}//end prefetchCounts()
 
 	/**
 	 * Run read-only statistics work that counts each register/schema pair at most once.
@@ -505,11 +571,17 @@ class MagicStatisticsHandler {
 		$pairs = $this->candidatePairs(filter: $filter);
 		$this->preloadRegisters(pairs: $pairs);
 		$this->preloadSchemas(pairs: $pairs);
+		$matching = [];
 		foreach ($pairs as $pair) {
 			$ids = [(int)$pair['registerId'], (int)$pair['schemaId']];
 			if ($filter->matches(ids: $ids) === true) {
-				$total += $this->cachedPairCount(ids: $ids);
+				$matching[] = $ids;
 			}
+		}
+
+		$prefetched = $this->prefetchCounts(pairs: $matching, prefix: '');
+		foreach ($matching as $ids) {
+			$total += $this->cachedPairCount(ids: $ids, prefetched: ($prefetched[$ids[0].':'.$ids[1]] ?? null));
 		}
 
 		return ['total' => $total, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
@@ -546,14 +618,25 @@ class MagicStatisticsHandler {
 	/**
 	 * Count one pair's objects, reading its register and schema through the request cache.
 	 *
-	 * @param array{0: int, 1: int} $ids The register id and the schema id.
+	 * @param array{0: int, 1: int} $ids        The register id and the schema id.
+	 * @param int|null              $prefetched The count made together with the walk's other pairs, if any.
 	 *
 	 * @return int The count; 0 when a read or the count fails (the table is skipped).
+	 *
+	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-3
 	 */
-	private function cachedPairCount(array $ids): int {
+	private function cachedPairCount(array $ids, ?int $prefetched = null): int {
 		$key = $ids[0].':'.$ids[1];
 		if ($this->pairCountMemo !== null && array_key_exists($key, $this->pairCountMemo) === true) {
 			return $this->pairCountMemo[$key];
+		}
+
+		if ($prefetched !== null) {
+			if ($this->pairCountMemo !== null) {
+				$this->pairCountMemo[$key] = $prefetched;
+			}
+
+			return $prefetched;
 		}
 
 		try {
@@ -694,13 +777,17 @@ class MagicStatisticsHandler {
 		$this->preloadRegisters(pairs: $pairs);
 		$this->preloadSchemas(pairs: $pairs);
 
+		$matching = [];
 		foreach ($pairs as $pair) {
 			$ids = [(int)$pair['registerId'], (int)$pair['schemaId']];
-			$entry = null;
 			if ($filter->matches(ids: $ids) === true) {
-				$entry = $this->countedPair(ids: $ids);
+				$matching[] = $ids;
 			}
+		}
 
+		$prefetched = $this->prefetchCounts(pairs: $matching, prefix: 'chart:');
+		foreach ($matching as $ids) {
+			$entry = $this->countedPair(ids: $ids, prefetched: ($prefetched['chart:'.$ids[0].':'.$ids[1]] ?? null));
 			if ($entry !== null) {
 				$counted[] = $entry;
 			}
@@ -712,11 +799,14 @@ class MagicStatisticsHandler {
 	/**
 	 * Read one pair's register and schema, bypassing RBAC and multitenancy, and count its objects.
 	 *
-	 * @param array{0: int, 1: int} $ids The register id and the schema id.
+	 * @param array{0: int, 1: int} $ids        The register id and the schema id.
+	 * @param int|null              $prefetched The count made together with the walk's other pairs, if any.
 	 *
 	 * @return array{registerId: int, schemaId: int, register: Register, schema: Schema, count: int}|null Null when a read or the count fails.
+	 *
+	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-3
 	 */
-	private function countedPair(array $ids): ?array {
+	private function countedPair(array $ids, ?int $prefetched = null): ?array {
 		try {
 			$register = $this->catalog->registers()->find($ids[0], _multitenancy: false, _rbac: false);
 			$schema = $this->catalog->schemas()->find($ids[1], _multitenancy: false, _rbac: false);
@@ -727,7 +817,7 @@ class MagicStatisticsHandler {
 			// count fails stays out of every chart (cachedPairCount() keeps such
 			// a pair as 0 for the totals).
 			$key   = 'chart:'.$ids[0].':'.$ids[1];
-			$count = ($this->pairCountMemo[$key] ?? $this->countObjectsInRegisterSchemaTable(register: $register, schema: $schema));
+			$count = ($this->pairCountMemo[$key] ?? $prefetched ?? $this->countObjectsInRegisterSchemaTable(register: $register, schema: $schema));
 		} catch (Exception $e) {
 			return null;
 		}
