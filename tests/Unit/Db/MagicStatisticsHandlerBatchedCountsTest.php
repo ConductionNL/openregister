@@ -72,16 +72,32 @@ class MagicStatisticsHandlerBatchedCountsTest extends TestCase {
 	 */
 	private bool $batchThrows = false;
 
+	/**
+	 * Register and schema reads made, as "kind:method".
+	 *
+	 * @var array<int, string>
+	 */
+	private array $reads = [];
+
 	protected function setUp(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$registers = $this->createMock(RegisterMapper::class);
-		$registers->method('find')->willReturnCallback(static function (int|string $id): Register {
+		$registers->method('find')->willReturnCallback(function (int|string $id): Register {
+			$this->reads[] = 'register:find';
 			$register = new Register();
 			$register->setId((int) $id);
 			return $register;
 		});
 		$schemas = $this->createMock(SchemaMapper::class);
-		$schemas->method('find')->willReturnCallback(static function (int|string $id): Schema {
+		$schemas->method('preloadUnfiltered')->willReturnCallback(function (): void {
+			$this->reads[] = 'schema:preloadUnfiltered';
+		});
+		$registers->method('findMultipleOptimized')->willReturnCallback(function (): array {
+			$this->reads[] = 'register:findMultipleOptimized';
+			return [];
+		});
+		$schemas->method('find')->willReturnCallback(function (int|string $id): Schema {
+			$this->reads[] = 'schema:find';
 			$schema = new Schema();
 			$schema->setId((int) $id);
 			return $schema;
@@ -161,6 +177,22 @@ class MagicStatisticsHandlerBatchedCountsTest extends TestCase {
 		});
 
 		$this->assertSame([['1:10', '1:11', '2:10']], $this->batches, 'the register walk reuses the totals walk counts');
+	}
+
+	public function testInsideAWindowAWalkOfRememberedPairsReadsNoRegistersOrSchemas(): void {
+		$this->batchAnswer = ['1:10' => 5, '1:11' => 7, '2:10' => 2];
+
+		$totals = $this->handler->rememberPairCounts(function (): array {
+			$all = $this->handler->getStatistics(new StatisticsScope())['total'];
+			$readsAfterTotals = count($this->reads);
+			$one = $this->handler->getStatistics(new StatisticsScope(registerId: 1))['total'];
+			$pair = $this->handler->getStatistics(new StatisticsScope(registerId: 2, schemaId: 10))['total'];
+			$this->assertCount($readsAfterTotals, $this->reads, 'the later walks read nothing');
+			return [$all, $one, $pair];
+		});
+
+		$this->assertSame([14, 12, 2], $totals);
+		$this->assertContains('schema:preloadUnfiltered', $this->reads, 'the first walk still preloads');
 	}
 
 	public function testBothChartsShareOneBatchInsideAWindow(): void {

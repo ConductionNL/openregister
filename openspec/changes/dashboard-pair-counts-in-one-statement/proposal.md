@@ -28,6 +28,9 @@ mapper's existence memo, 573 x 573 iterations per answer.
   handling.
 - The walk's table list is copied into the existence memo once per change of the
   list, instead of once per count.
+- Inside a window, a walk whose pairs are all counted already answers from the
+  memo without reading its registers and schemas again. The dashboard walks the
+  totals, then 35 registers and 529 schemas over the same pairs.
 
 The answers are byte-identical.
 

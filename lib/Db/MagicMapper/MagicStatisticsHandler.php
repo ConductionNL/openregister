@@ -569,8 +569,6 @@ class MagicStatisticsHandler {
 	private function pairStatistics(StatisticsPairFilter $filter): array {
 		$total = 0;
 		$pairs = $this->candidatePairs(filter: $filter);
-		$this->preloadRegisters(pairs: $pairs);
-		$this->preloadSchemas(pairs: $pairs);
 		$matching = [];
 		foreach ($pairs as $pair) {
 			$ids = [(int)$pair['registerId'], (int)$pair['schemaId']];
@@ -579,6 +577,13 @@ class MagicStatisticsHandler {
 			}
 		}
 
+		$remembered = $this->rememberedTotal(pairs: $matching);
+		if ($remembered !== null) {
+			return ['total' => $remembered, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
+		}
+
+		$this->preloadRegisters(pairs: $pairs);
+		$this->preloadSchemas(pairs: $pairs);
 		$prefetched = $this->prefetchCounts(pairs: $matching, prefix: '');
 		foreach ($matching as $ids) {
 			$total += $this->cachedPairCount(ids: $ids, prefetched: ($prefetched[$ids[0].':'.$ids[1]] ?? null));
@@ -586,6 +591,38 @@ class MagicStatisticsHandler {
 
 		return ['total' => $total, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
 	}//end pairStatistics()
+
+	/**
+	 * The total of pairs whose counts the rememberPairCounts() window already
+	 * holds, or null when one of them is not held (or there is no window).
+	 *
+	 * The dashboard asks the totals, then every register and every schema: after
+	 * the totals walk every later walk is answered here, without reading its
+	 * registers and schemas again.
+	 *
+	 * @param array<int, array{0: int, 1: int}> $pairs The register and schema ids.
+	 *
+	 * @return int|null The sum of their remembered counts.
+	 *
+	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-3
+	 */
+	private function rememberedTotal(array $pairs): ?int {
+		if ($this->pairCountMemo === null) {
+			return null;
+		}
+
+		$total = 0;
+		foreach ($pairs as $ids) {
+			$key = $ids[0].':'.$ids[1];
+			if (array_key_exists($key, $this->pairCountMemo) === false) {
+				return null;
+			}
+
+			$total += $this->pairCountMemo[$key];
+		}
+
+		return $total;
+	}//end rememberedTotal()
 
 	/**
 	 * The pairs a filter can match: only its registers' pairs when it names registers, every pair otherwise.
