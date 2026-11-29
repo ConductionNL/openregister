@@ -83,7 +83,7 @@ class RetentionClassificationOverrideTest extends TestCase {
 		$objectMapper->method('findAllListed')->willReturnCallback(
 			function (MagicListRequest $request): array {
 				$filters = $request->query->filters;
-				$category = ($filters['object->categorie'] ?? null);
+				$category = ($filters['categorie'] ?? null);
 				if (isset($this->rows[$category]) === false) {
 					return [];
 				}
