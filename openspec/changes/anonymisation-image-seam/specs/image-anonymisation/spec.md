@@ -58,13 +58,6 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **WHEN** it is anonymised
 - **THEN** the page's image XObject is replaced by a burned raster, the original image stream is absent from the output, and no annotation is added
 
-#### Scenario: a whole born-digital page is withheld
-<!-- @e2e exclude Byte-level check on the PDF; covered by PHPUnit PdfPageBlankerTest::testABornDigitalPageIsBlankedAndNothingOfItSurvives. -->
-
-- **GIVEN** a 7-page PDF of text and vector graphics with full-page regions on pages 3 to 5
-- **WHEN** it is burned
-- **THEN** the output keeps 7 pages, pages 3 to 5 are one opaque fill with no extractable text and none of their text, images, annotations or thumbnails remain in the file, and pages 1, 2, 6 and 7 are unchanged
-
 ### Requirement: Every redaction path reaches the seam (REQ-AIS-004)
 
 `FileService::anonymizeDocument()` SHALL send image files and the image content of PDF and office files through `redactImage()` in the same call that handles their text. A path that calls `FileService::anonymizeDocument()` directly, as opencatalogi's `DocumentRedactor` does, SHALL get the same result as `POST /api/files/{id}/anonymize`.

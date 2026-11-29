@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use ddn\sapp\PDFDoc;
-use ddn\sapp\PDFObject;
 use ddn\sapp\pdfvalue\PDFValueObject;
 use ddn\sapp\pdfvalue\PDFValueReference;
+use ddn\sapp\PDFDoc;
+use ddn\sapp\PDFObject;
 
 /**
  * Blanks the pages a full-page region covers, whatever they hold.
