@@ -6382,3 +6382,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T18:04:23Z session-20261129T164920-84c29627 help-dossiq-3 merged dossiq#7214 (e2e-citation-integrity 4.4) and #7217 (FIX case file versions route 503 everywhere: FileVersionReader has() on app container; REQ-ZAK-006b e2e home, 1.8 ticked, seen red/green)
 2026-11-29T18:05:03Z precheck-20261129T175534-d204dbb6 GREEN tree 385e4b0ca2 on dev ac28fe0826 prs 1 front=skip: Tests: 68702, Assertions: 245044, Errors: 5, Failures: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 31.
 2026-11-29T18:06:02Z precheck-20261129T175534-d204dbb6 CONFLICT-DEV #11035 bf9e6900
+2026-11-29T18:13:08Z precheck-20261129T175534-d204dbb6 GREEN tree e1a80af8f3 on dev ac28fe0826 prs 1 front=skip: Tests: 68713, Assertions: 245087, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
