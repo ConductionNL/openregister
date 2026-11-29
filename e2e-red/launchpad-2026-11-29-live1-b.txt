@@ -5,3 +5,4 @@ news-widget-rendering, first-paint-shell (incl. :178 frames at 1440 px), files-w
 demo-seed-boards:99   PR #2555 merged SPEC: the spec ran demo:load without --lang, so a rig installed in en stored 'Today' (DemoLoadCommand picks first user's then server language); now --lang nl, 3/3 + demo-showcase-zuiddrecht + lpvandaag-start-page 10/10
 dashboard-edit-bar, dashboard-versioning-notes, dashboards-fork, demo-showcase-zuiddrecht, container-tile-sorting, dashboard-acknowledgements-template, chart-presets: 30/30 GREEN alone; no PR
 activity-feed-integration (incl. :516 :702 :723 :765), admin-templates-distribution (:574), admin-templates-group-picker (:161): 42/42 GREEN alone; no PR
+# Newman on development 41e370f3: 185 requests, 254/254 assertions, 0 failed
