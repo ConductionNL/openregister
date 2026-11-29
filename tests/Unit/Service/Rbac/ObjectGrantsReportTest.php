@@ -279,6 +279,26 @@ class ObjectGrantsReportTest extends TestCase {
 	}//end testAFittingConditionalSchemaRuleIsARow()
 
 	/**
+	 * A group a schema rule and the object's own block both name is one row, at the wider level.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 */
+	public function testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel(): void {
+		$report = $this->rowsFor(
+			schemaBlock: ['read' => [self::TEAM_RULE]],
+			objectBlock: ['read' => ['woo-team'], 'update' => ['woo-team']]
+		);
+
+		$rows = $this->rowsNaming(report: $report, principalId: 'woo-team');
+		$this->assertCount(expectedCount: 1, haystack: $rows);
+		$this->assertSame(expected: 'rule:schema:group:woo-team', actual: $rows[0]['id']);
+		$this->assertSame(expected: 'schema', actual: $rows[0]['level']);
+		$this->assertSame(expected: ['read', 'update'], actual: $rows[0]['verbs']);
+	}//end testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel()
+
+	/**
 	 * The record's own organisation, not an `@self` block in its data, decides whether a rule on `_organisation` fits.
 	 *
 	 * @return void

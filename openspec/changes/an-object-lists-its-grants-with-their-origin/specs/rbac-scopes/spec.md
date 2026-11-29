@@ -10,7 +10,9 @@ verbs it holds on this record, the origin (`owner`, `shared`, `inherited` or `ru
 the level the grant is written at. A `shared` or `inherited` row MUST carry who created the
 share (`sharedBy`, with a display name). An `inherited` row MUST name the ancestor record.
 A `rule` row MUST carry the role it came through, if any, and the properties its condition
-matched on (`matchedOn`).
+matched on (`matchedOn`). Rules naming the same principal at more than one level MUST fold into one
+`rule` row that carries the widest level (`register`, then `schema`, then `object`), the
+role of the entry at that level, and the verbs and `matchedOn` of all of them.
 
 A rule with a condition MUST appear only when the condition fits this record, evaluated with
 the same matcher the single-object decision uses. A condition that reads the asking user
@@ -26,6 +28,12 @@ A source that cannot be read MUST answer 500, never an empty list.
 - **WHEN** a caller who may read its grants asks for the record's grants
 - **THEN** a row has principal type `group`, id `woo-team`, origin `rule`, level `schema` and `matchedOn` `["caseType"]`
 - **AND** its `displayName` is the Nextcloud group's display name
+
+#### Scenario: A group a rule names at two levels is one row
+- **GIVEN** the schema `case` holds `{"group": "woo-team"}` under `read`
+- **AND** a record's own authorization block holds `woo-team` under `update`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** exactly one `rule` row names `woo-team`, with level `schema` and verbs `read` and `update`
 
 #### Scenario: A conditional rule that does not fit the record is left out
 - **GIVEN** the same rule
