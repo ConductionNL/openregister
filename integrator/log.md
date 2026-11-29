@@ -268,3 +268,4 @@
 2026-11-28T23:49:56Z RED prs=11407,11411 main=e5049f89a2 integrator-cloud (ComponentDependencyRulesTest: new Files->Core edge in TagCaller.php added by 11407; rebuilding 11411 alone, 11407 back as single-PR tree)
 2026-11-28T23:50:56Z GREEN prs=11411 main=e5049f89a2 integrator-cloud (merge rc=0 via per-PR fallback; main now 106dab9ec7)
 2026-11-28T23:55:17Z RED prs=11407 main=106dab9ec7 integrator-cloud (solo: ComponentDependencyRulesTest, TagCaller.php Files->Core edge; failed-solo)
+2026-11-29T00:07:34Z GREEN prs=11402,11404,11409,11412 main=106dab9ec7 integrator-cloud (merge rc=0 via per-PR fallback; main now a790e41729)
