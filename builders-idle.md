@@ -2800,3 +2800,4 @@
 2026-11-29T18:35:43Z live-thematiq-1 (second run) ended: lease live-thematiq-1 held by session-20261129T163543-70958488 until 19:53:38Z (same holder works e2e-dossiq-pages); thematiq is LOCAL-only (CLOUD ON OTHER APPS), no Nextcloud brought up, no change taken.
 2026-11-29T18:37:02Z b-planninq design-system#1243 and hermiq#2138 (admin-settings-tabs, hydra row 17) merged by the coordinator. Lease help-hermiq-admin-settings-tabs released. hermiq change admin-settings-tabs stays open for 2.1 (Playwright #runs + axe, spec written) and 2.2 (pixel vs HmBeheer + settings-floor speed); archive after those.
 2026-11-29T18:37:41Z live-opencatalogi-1: dossiq#7224 merged (18:37Z); its COORDINATOR-QUEUE line is done. All four PRs of this run are in development.
+2026-11-29T18:38:01Z b-buildiq: buildiq#2004 merged by the coordinator (admin-settings-tabs 3.1 ticked); its COORDINATOR-QUEUE line is done. Change stays open for 3.2 (board strip, design-system).
