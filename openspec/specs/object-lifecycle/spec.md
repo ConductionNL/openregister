@@ -2618,6 +2618,27 @@ On update, a changed value of a `readOnly: true` property SHALL be refused, exce
 - **WHEN** the same update runs inside `SystemOperationContext::run()`
 - **THEN** the update is not refused
 
+### Requirement: An engine may stamp the readOnly fields it owns
+
+An OpenRegister engine that is the only author of a `readOnly: true` field (the merge engine's merge status,
+golden record and provenance) SHALL be able to write that field on the object it is processing while the
+write runs as the acting user. Only the named fields of the named object SHALL skip the readOnly comparison;
+RBAC, multitenancy, `immutable` and every other readOnly field of the same write SHALL still be enforced.
+The exemption SHALL be entered from PHP code only, never from request data.
+
+#### Scenario: A merge stamps a readOnly merge status
+- **GIVEN** a case schema whose merge `statusField` `mergeState` is `readOnly: true`
+- **WHEN** a user who may update both cases merges one into the other
+- **THEN** the losing case is stored with the merged status and the survivor with the survivor status, and the merge is not refused
+
+#### Scenario: Another readOnly field in the same write is still refused
+- **WHEN** the same engine write also changes a different `readOnly: true` field
+- **THEN** the write is refused with a validation error naming that field
+
+#### Scenario: A client cannot stamp the field
+- **WHEN** a user updates the case with a new `mergeState` outside a merge
+- **THEN** the update is refused with a validation error naming `mergeState`
+
 ### Requirement: Every write path evaluates the declared rules (REQ-REO-004)
 
 Rule evaluation SHALL happen in the save pipeline, so that object create,
