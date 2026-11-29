@@ -6198,3 +6198,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T06:47:01Z session-20261129T063442-e5d8b335 or-fix-5: share empty (10635 APPROVE at head, merges clean with main 2127775d, false sbom park dev-only; 11035 and 11305 obsolete, commented earlier, heads unchanged); precheck NONE (11035 BUILD-EMPTY)
 2026-11-29T06:49:35Z precheck-20261129T064909-17841573 NORESULT tree 3ad6edcc5b: deps failed
 2026-11-29T06:55:31Z precheck-20261129T065503-43863431 CONFLICT-DEV #11035 bf9e6900
+2026-11-29T06:56:59Z integrator-20261129T045141-73d7148c GREEN tree 8d58a90df7 on dev 8ad5c65fc1 prs 2 front=skip: Tests: 68647, Assertions: 244901, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
