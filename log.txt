@@ -6425,3 +6425,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T21:26:41Z session-20261129T212640-787d479c b-dossiq overlap: lease b-dossiq held by b-dossiq-20261129T182757-d14aeb8c (until 22:27Z) and merge-dossiq taken 21:09Z by b-dossiq-20261129T210949-37a3a630 (active merge sweep); newest cloud/b-dossiq-* PR #7257 updated 19:54Z; this run (21:28Z) ended without merging or building.
 2026-11-29T21:26:57Z precheck-20261129T211545-1769ac00 NORESULT tree ab294bfa22: deps failed
 2026-11-29T21:27:57Z precheck-20261129T210614-e782fde1 GREEN tree 71d0e86008 on dev abdb1d7d8e prs 1 front=skip: Tests: 68712, Assertions: 245084, Errors: 5, Warnings: 2, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
+2026-11-29T21:29:33Z precheck-20261129T211545-1769ac00 NORESULT tree ab294bfa22: deps failed
