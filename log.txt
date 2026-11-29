@@ -6306,3 +6306,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T09:54:08Z integrator-20261129T091931-721059f1 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-29T09:54:22Z integrator-20261129T091931-721059f1 MERGED-TREE 2135364eaa: 1 PRs, main now 232b9774e2 = tested tree
+2026-11-29T09:55:29Z or-fix-7 (lane 17 of 20, share N%10==7): 10627 APPROVE+clean (no churn, skipped); 11317 obsolete per or-fix-0 (already commented); 11437 contains main, phpstan + Architecture/Configuration/Rules/Contract green, NOTE recorded, nothing to fix. Precheck setup (state clone + gitleaks sudo install + integrate.sh prepare) refused by permission check; stopped
