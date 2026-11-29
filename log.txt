@@ -6136,3 +6136,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T04:57:28Z session-20261129T010825-3f261ea3 done-launchpad (cloud) run ends: merged launchpad#2536 #2540 #2541 #2542 #2544 #2548 #2550 #2553; e2e work list e2e-red/launchpad-2026-11-29.txt (50 RED, 32 SANDBOX); NOT DONE
 2026-11-29T05:06:25Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); lease taken by mistake and released, no PR touched
 2026-11-29T05:06:34Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T05:08:39Z session-20261129T050800-647916f1 done-launchpad (cloud) run starts: lease done-launchpad; plan: sandbox NC 34 + MariaDB, work e2e-red/launchpad-2026-11-29.txt reds (news-widget-rendering left to helper-launchpad-2)
