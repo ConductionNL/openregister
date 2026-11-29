@@ -261,7 +261,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 * @phpstan-return list<\OCP\Search\FilterDefinition>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/platform-search-provider/specs/platform-search-provider/spec.md
+	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md
 	 */
 	public function getCustomFilters(): array {
 		return [
@@ -550,9 +550,6 @@ class ObjectsProvider implements IFilteringProvider {
 	/**
 	 * Where a file hit opens: the owning app's file route, else the object's link.
 	 *
-	 * A route the registry cannot fill (a placeholder left in it) or a registry
-	 * that fails falls back to the object's link, so a hit never opens a broken page.
-	 *
 	 * @param array{fileId: int, fileName: string, excerpt: string, object: ObjectEntity} $hit      The file hit.
 	 * @param string                                                                     $ownerUrl The owning object's link.
 	 *
@@ -561,32 +558,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	private function fileLink(array $hit, string $ownerUrl): string {
-		$deepLinks = $this->output->deepLinks;
-		$object    = $hit['object'];
-		if ($deepLinks === null || is_numeric($object->getRegister()) === false || is_numeric($object->getSchema()) === false) {
-			return $ownerUrl;
-		}
-
-		try {
-			$url = $deepLinks->resolveFileUrl(
-				registerId: (int)$object->getRegister(),
-				schemaId: (int)$object->getSchema(),
-				fileData: [
-					'fileId'     => $hit['fileId'],
-					'objectUuid' => (string)$object->getUuid(),
-					'register'   => (string)$object->getRegister(),
-					'schema'     => (string)$object->getSchema(),
-				]
-			);
-		} catch (\Throwable $e) {
-			$url = null;
-		}
-
-		if ($url === null || $url === '' || preg_match('/\{[A-Za-z0-9_]+\}/', $url) === 1) {
-			return $ownerUrl;
-		}
-
-		return $url;
+		return ($this->output->resultFormatter->fileUrl(owner: $hit['object'], fileId: $hit['fileId']) ?? $ownerUrl);
 	}//end fileLink()
 
 	/**

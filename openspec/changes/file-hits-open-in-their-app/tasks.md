@@ -4,12 +4,12 @@
 
 ## 1. Registry
 
-- [x] 1.1 `DeepLinkRegistration::$fileUrlTemplate` and `::resolveFileUrl()`; `DeepLinkRegistrationEvent::register(fileUrlTemplate:)`; `DeepLinkRegistryService(Interface)::resolveFileUrl()`, kept through `withEffectiveIcon()`. Verify: `DeepLinkRegistrationTest` (placeholders encoded; none, blank and fileless resolve to null).
-- [x] 1.2 `GenericDeepLinkRegistrationListener` passes a manifest entry's `fileUrlTemplate`; blank or non-text is none. Verify: `GenericDeepLinkRegistrationListenerBehaviourTest::testAManifestFileRouteReachesTheRegistryAndABlankOneDoesNot`.
+- [x] 1.1 `DeepLinkRegistration::withFileUrlTemplate()`, `::fileUrlTemplate()` and `::resolveFileUrl()` (a wither, so no constructor grows past gate-122); `DeepLinkRegistryService::resolveFileUrl()` on `AppDeepLinksInterface`, the route kept through `withEffectiveIcon()`. Verify: `DeepLinkRegistrationTest` (placeholders encoded; none, blank and fileless resolve to null).
+- [x] 1.2 `GenericDeepLinkRegistrationListener` adds each manifest entry to the registry with its `fileUrlTemplate`; blank or non-text is none. Verify: `GenericDeepLinkRegistrationListenerBehaviourTest::testAManifestFileRouteReachesTheRegistryAndABlankOneDoesNot`.
 
 ## 2. Search
 
-- [x] 2.1 `ObjectsProvider::fileLink()`: a file hit opens the owning app's file route, else its object; `ObjectsProviderOutput` carries the registry. Verify: `ContentSearchFileHitsTest` (registered route; no route, unfilled placeholder and a failing registry fall back to the object).
+- [x] 2.1 `ObjectSearchResultFormatter(Interface)::fileUrl()` resolves the owning app's file route (null for no route, an unfilled placeholder, a failing registry or unknown ids); `ObjectsProvider::fileLink()` uses it, else the object's link. Verify: `ObjectSearchResultFormatterTest::testFileUrl*` and `ContentSearchFileHitsTest::testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles`.
 
 ## 3. Close
 

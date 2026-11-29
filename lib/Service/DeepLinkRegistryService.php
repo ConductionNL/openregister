@@ -135,16 +135,17 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 			return $registration;
 		}
 
-		return new DeepLinkRegistration(
+		$withIcon = new DeepLinkRegistration(
 			appId: $registration->appId,
 			registerSlug: $registration->registerSlug,
 			schemaSlug: $registration->schemaSlug,
 			urlTemplate: $registration->urlTemplate,
 			icon: $this->effectiveIcon(appId: $registration->appId, icon: ''),
 			displayName: $registration->displayName,
-			taskUrlTemplate: $registration->taskUrlTemplate,
-			fileUrlTemplate: $registration->fileUrlTemplate
+			taskUrlTemplate: $registration->taskUrlTemplate
 		);
+
+		return $withIcon->withFileUrlTemplate(fileUrlTemplate: $registration->fileUrlTemplate());
 	}//end withEffectiveIcon()
 
 	/**

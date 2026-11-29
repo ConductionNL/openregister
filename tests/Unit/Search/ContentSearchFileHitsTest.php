@@ -38,7 +38,6 @@ use OCA\OpenRegister\Search\FileHitSearch;
 use OCA\OpenRegister\Search\ObjectsProvider;
 use OCA\OpenRegister\Search\ObjectsProviderOutput;
 use OCA\OpenRegister\Search\SearchScopeCatalog;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
 use OCP\IL10N;
 use OCP\IUser;
@@ -113,11 +112,18 @@ final class ContentSearchFileHitsTest extends TestCase {
 	 * @param array<string, ObjectEntity> $readable    Uuid => object the caller may read.
 	 * @param list<ObjectEntity>          $objectHits  What the object arm answers.
 	 * @param bool                        $withFileArm Whether the file arm is wired.
-	 * @param DeepLinkRegistryServiceInterface|null $deepLinks The registry asked for an app's file route.
+	 * @param array<int, string>          $fileRoutes  File id => the route the owning app registered for it.
 	 *
 	 * @return ObjectsProvider The provider.
 	 */
-	private function provider(array $chunks, array $owners, array $readable, array $objectHits=[], bool $withFileArm=true, ?DeepLinkRegistryServiceInterface $deepLinks=null): ObjectsProvider {
+	private function provider(
+		array $chunks,
+		array $owners,
+		array $readable,
+		array $objectHits=[],
+		bool $withFileArm=true,
+		array $fileRoutes=[]
+	): ObjectsProvider {
 		$objectService = $this->createMock(ObjectOperationsInterface::class);
 		$objectService->method('searchObjectsPaginated')->willReturnCallback(
 			function (array $query) use ($objectHits): array {
@@ -141,6 +147,12 @@ final class ContentSearchFileHitsTest extends TestCase {
 				'/apps/dossiq/zaken/'.$result->getUuid(),
 				'icon-object'
 			)
+		);
+		$formatter->method('fileUrl')->willReturnCallback(
+			function (array|ObjectEntity $owner, int $fileId) use ($fileRoutes): ?string {
+				$this->fileRouteAsks[] = [$owner->getUuid(), $fileId];
+				return ($fileRoutes[$fileId] ?? null);
+			}
 		);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
@@ -179,7 +191,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 		return new ObjectsProvider(
 			$objectService,
 			$catalog,
-			new ObjectsProviderOutput($l10n, $formatter, $logger, null, $deepLinks),
+			new ObjectsProviderOutput($l10n, $formatter, $logger),
 			new SearchScopeCatalog(catalog: $catalog, logger: $logger),
 			$fileArm
 		);
@@ -355,65 +367,25 @@ final class ContentSearchFileHitsTest extends TestCase {
 		return $picked;
 	}//end sorted()
 	/**
-	 * A registry that answers this file route for every pair, recording what it was asked.
+	 * A file hit opens the route the owning app registered for its files.
 	 *
-	 * @param string|null $route The route; null is no route registered.
-	 * @param bool        $fails Whether resolving throws.
+	 * @return void
 	 *
-	 * @return DeepLinkRegistryServiceInterface The registry.
-	 */
-	private function fileRoutes(?string $route, bool $fails=false): DeepLinkRegistryServiceInterface {
-		$registry = $this->createMock(DeepLinkRegistryServiceInterface::class);
-		$registry->method('resolveFileUrl')->willReturnCallback(
-			function (int $registerId, int $schemaId, array $fileData) use ($route, $fails): ?string {
-				$this->fileRouteAsks[] = ['registerId' => $registerId, 'schemaId' => $schemaId, 'fileData' => $fileData];
-				if ($fails === true) {
-					throw new RuntimeException('registry down');
-				}
-
-				return ($route === null) ? null : strtr($route, ['{fileId}' => (string) $fileData['fileId']]);
-			}
-		);
-
-		return $registry;
-	}//end fileRoutes()
-
-	/**
 	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles(): void {
 		$provider = $this->provider(
-			chunks: [self::chunk(fileId: 70, text: 'de waterschapsheffing')],
-			owners: [70 => 'zaak-1'],
-			readable: ['zaak-1' => self::object(uuid: 'zaak-1', schema: 6, register: 2)],
-			deepLinks: $this->fileRoutes(route: '/apps/filinq/my-documents?file={fileId}')
+			chunks: [self::chunk(fileId: 70, text: 'de waterschapsheffing'), self::chunk(fileId: 71, text: 'waterschapsheffing bijlage')],
+			owners: [70 => 'zaak-1', 71 => 'zaak-2'],
+			readable: ['zaak-1' => self::object(uuid: 'zaak-1'), 'zaak-2' => self::object(uuid: 'zaak-2')],
+			fileRoutes: [70 => '/apps/filinq/my-documents?file=70']
 		);
 
 		$entries = $this->entries(provider: $provider, filters: ['term' => 'waterschapsheffing']);
 
-		$this->assertCount(1, $entries);
-		$this->assertSame('/apps/filinq/my-documents?file=70', $entries[0]['resourceUrl']);
-		$this->assertSame(
-			[['registerId' => 2, 'schemaId' => 6, 'fileData' => ['fileId' => 70, 'objectUuid' => 'zaak-1', 'register' => '2', 'schema' => '6']]],
-			$this->fileRouteAsks
-		);
+		$this->assertCount(expectedCount: 2, haystack: $entries);
+		$this->assertSame(expected: '/apps/filinq/my-documents?file=70', actual: $entries[0]['resourceUrl']);
+		$this->assertSame(expected: '/apps/dossiq/zaken/zaak-2', actual: $entries[1]['resourceUrl']);
+		$this->assertSame(expected: [['zaak-1', 70], ['zaak-2', 71]], actual: $this->fileRouteAsks);
 	}//end testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles()
-
-	/**
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
-	 */
-	public function testAFileHitWithoutARegisteredFileRouteStillOpensItsObject(): void {
-		foreach (['no route' => $this->fileRoutes(route: null), 'unfilled placeholder' => $this->fileRoutes(route: '/apps/x/files/{folder}'), 'registry fails' => $this->fileRoutes(route: '/apps/x/{fileId}', fails: true)] as $case => $registry) {
-			$provider = $this->provider(
-				chunks: [self::chunk(fileId: 70, text: 'de waterschapsheffing')],
-				owners: [70 => 'zaak-1'],
-				readable: ['zaak-1' => self::object(uuid: 'zaak-1')],
-				deepLinks: $registry
-			);
-
-			$entries = $this->entries(provider: $provider, filters: ['term' => 'waterschapsheffing']);
-
-			$this->assertSame('/apps/dossiq/zaken/zaak-1', $entries[0]['resourceUrl'], $case);
-		}
-	}//end testAFileHitWithoutARegisteredFileRouteStillOpensItsObject()
 }//end class

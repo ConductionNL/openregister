@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Listener;
 
+use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCP\App\IAppManager;
 use OCP\ICache;
@@ -110,14 +111,16 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 				$displayName = null;
 			}
 
-			$event->register(
+			$registration = new DeepLinkRegistration(
 				appId: $this->appId,
 				registerSlug: (string)$registerSlug,
 				schemaSlug: (string)$schemaSlug,
 				urlTemplate: (string)$urlTemplate,
 				icon: (string)($link['icon'] ?? ''),
-				displayName: $displayName,
-				fileUrlTemplate: self::optionalText(link: $link, key: 'fileUrlTemplate')
+				displayName: $displayName
+			);
+			$event->getRegistry()->add(
+				registration: $registration->withFileUrlTemplate(fileUrlTemplate: self::optionalText(link: $link, key: 'fileUrlTemplate'))
 			);
 		}//end foreach
 	}//end handle()

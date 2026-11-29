@@ -83,17 +83,4 @@ interface DeepLinkRegistryServiceInterface extends DeepLinkResolverInterface, De
 	 */
 	public function resolveTaskUrl(int $registerId, int $schemaId, array $taskData): ?string;
 
-	/**
-	 * The owning app's own route for a file attached to an object of this register and schema.
-	 *
-	 * @param int                  $registerId The object's register id.
-	 * @param int                  $schemaId   The object's schema id.
-	 * @param array<string, mixed> $fileData   The file hit (fileId, objectUuid, register, schema).
-	 *
-	 * @return string|null The URL, or null when no app registered a file route for the pair.
-	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
-	 */
-	public function resolveFileUrl(int $registerId, int $schemaId, array $fileData): ?string;
-
 }//end interface

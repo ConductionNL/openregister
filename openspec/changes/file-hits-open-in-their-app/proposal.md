@@ -20,9 +20,9 @@ Item 3 of ConductionNL/openregister#11037 ("a way for an app to give a file hit 
 
 ## What changes
 
-- `DeepLinkRegistration` gains an optional `fileUrlTemplate` with `{fileId}`, `{objectUuid}`, `{register}` and `{schema}` placeholders, resolved by `resolveFileUrl()`; `DeepLinkRegistrationEvent::register()` and `DeepLinkRegistryServiceInterface::resolveFileUrl()` carry it.
-- A manifest `deepLinks` entry may name `fileUrlTemplate`; the generic listener passes it on.
-- A file hit links to the owning app's file route when the object's (register, schema) pair registered one, else to the object as today. A route with a placeholder left unfilled, or a registry that fails, falls back to the object.
+- `DeepLinkRegistration` gains an optional file route (`withFileUrlTemplate()`) with `{fileId}`, `{objectUuid}`, `{register}` and `{schema}` placeholders, resolved by `resolveFileUrl()` and by `AppDeepLinksInterface::resolveFileUrl()` on the registry.
+- A manifest `deepLinks` entry may name `fileUrlTemplate`; the generic listener carries it into the registry.
+- The search result formatter answers a file's route (`fileUrl()`); a file hit links to the owning app's file route when the object's (register, schema) pair registered one, else to the object as today. A route with a placeholder left unfilled, or a registry that fails, falls back to the object.
 
 ## What does not change
 

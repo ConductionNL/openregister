@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search;
 
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
 use OCA\OpenRegister\Service\Search\SearchResultDeclarations;
 use OCP\IL10N;
@@ -42,18 +41,14 @@ final class ObjectsProviderOutput {
 	 * @param LoggerInterface                      $logger          Logger for debugging search operations.
 	 * @param SearchResultDeclarations|null        $declarations    What each schema declares a result shows;
 	 *                                                              its ordering date breaks relevance ties.
-	 * @param DeepLinkRegistryServiceInterface|null $deepLinks     The owning app's own file route for a file hit;
-	 *                                                              null links a file hit to its object.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function __construct(
 		public readonly IL10N $l10n,
 		public readonly ObjectSearchResultFormatterInterface $resultFormatter,
 		public readonly LoggerInterface $logger,
 		public readonly ?SearchResultDeclarations $declarations = null,
-		public readonly ?DeepLinkRegistryServiceInterface $deepLinks = null,
 	) {
 	}//end __construct()
 }//end class

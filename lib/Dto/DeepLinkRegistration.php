@@ -34,6 +34,13 @@ namespace OCA\OpenRegister\Dto;
  */
 class DeepLinkRegistration {
 	/**
+	 * The route for the files attached to an object of this schema; set through withFileUrlTemplate().
+	 *
+	 * @var string|null
+	 */
+	private ?string $fileUrlTemplate = null;
+
+	/**
 	 * Constructor for DeepLinkRegistration.
 	 *
 	 * @param string $appId The consuming app ID (e.g., "procest")
@@ -48,10 +55,6 @@ class DeepLinkRegistration {
 	 *                                     for tasks about an object of this schema,
 	 *                                     with {uuid} (the task), {objectUuid},
 	 *                                     {register} and {schema} placeholders
-	 * @param string|null $fileUrlTemplate Optional route of the app's own view of a
-	 *                                     file attached to an object of this schema,
-	 *                                     with {fileId}, {objectUuid}, {register}
-	 *                                     and {schema} placeholders
 	 *
 	 * @return void
 	 *
@@ -59,7 +62,6 @@ class DeepLinkRegistration {
 	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
 	 *
 	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function __construct(
 		public readonly string $appId,
@@ -69,9 +71,37 @@ class DeepLinkRegistration {
 		public readonly string $icon = '',
 		public readonly ?string $displayName = null,
 		public readonly ?string $taskUrlTemplate = null,
-		public readonly ?string $fileUrlTemplate = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same registration with a route for the files attached to an object of this schema.
+	 *
+	 * The route takes {fileId}, {objectUuid}, {register} and {schema}; null or blank is no route.
+	 *
+	 * @param string|null $fileUrlTemplate The app's own view of an attached file, e.g. "/apps/filinq/my-documents?file={fileId}".
+	 *
+	 * @return static A copy carrying the route.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function withFileUrlTemplate(?string $fileUrlTemplate): static {
+		$copy = clone $this;
+		$copy->fileUrlTemplate = $fileUrlTemplate;
+
+		return $copy;
+	}//end withFileUrlTemplate()
+
+	/**
+	 * The route for the files attached to an object of this schema, or null when there is none.
+	 *
+	 * @return string|null The route template.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function fileUrlTemplate(): ?string {
+		return $this->fileUrlTemplate;
+	}//end fileUrlTemplate()
 
 	/**
 	 * The app's own route for a file attached to an object of this schema, or null when it registered none.

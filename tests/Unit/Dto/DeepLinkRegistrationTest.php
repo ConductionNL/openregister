@@ -193,35 +193,39 @@ class DeepLinkRegistrationTest extends TestCase {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * The file route fills its placeholders, URL-encoded, and leaves the registration it copies alone.
+	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testFileUrlTemplateFillsTheFilePlaceholdersEncoded(): void {
-		$reg = new DeepLinkRegistration(
-			appId: 'filinq',
-			registerSlug: 'filinq',
-			schemaSlug: 'dossier',
-			urlTemplate: '/apps/filinq/dossiers/{uuid}',
-			fileUrlTemplate: '/apps/filinq/r/{register}/s/{schema}/{objectUuid}/my-documents?file={fileId}'
-		);
+		$base = new DeepLinkRegistration(appId: 'filinq', registerSlug: 'filinq', schemaSlug: 'dossier', urlTemplate: '/apps/filinq/dossiers/{uuid}');
+		$reg  = $base->withFileUrlTemplate(fileUrlTemplate: '/apps/filinq/r/{register}/s/{schema}/{objectUuid}/my-documents?file={fileId}');
 
 		$url = $reg->resolveFileUrl(fileData: ['fileId' => 70, 'objectUuid' => 'dos/1', 'register' => 3, 'schema' => 12]);
 
-		$this->assertSame('/apps/filinq/r/3/s/12/dos%2F1/my-documents?file=70', $url);
-	}
+		$this->assertSame(expected: '/apps/filinq/r/3/s/12/dos%2F1/my-documents?file=70', actual: $url);
+		$this->assertNull(actual: $base->fileUrlTemplate());
+		$this->assertSame(expected: '/apps/filinq/dossiers/{uuid}', actual: $reg->urlTemplate);
+	}//end testFileUrlTemplateFillsTheFilePlaceholdersEncoded()
 
 	/**
+	 * No route, a blank route or a file without an id resolve to null.
+	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testNoBlankOrFilelessFileRouteResolvesToNull(): void {
-		$none  = new DeepLinkRegistration('procest', 'main', 'zaken', '/apps/procest/#/cases/{uuid}');
-		$blank = new DeepLinkRegistration('procest', 'main', 'zaken', '/apps/procest/#/cases/{uuid}', fileUrlTemplate: ' ');
-		$set   = new DeepLinkRegistration('procest', 'main', 'zaken', '/apps/procest/#/cases/{uuid}', fileUrlTemplate: '/apps/procest/files/{fileId}');
+		$none  = new DeepLinkRegistration(appId: 'procest', registerSlug: 'main', schemaSlug: 'zaken', urlTemplate: '/apps/procest/#/cases/{uuid}');
+		$blank = $none->withFileUrlTemplate(fileUrlTemplate: ' ');
+		$set   = $none->withFileUrlTemplate(fileUrlTemplate: '/apps/procest/files/{fileId}');
 
-		$this->assertNull($none->fileUrlTemplate);
-		$this->assertNull($none->resolveFileUrl(fileData: ['fileId' => 7]));
-		$this->assertNull($blank->resolveFileUrl(fileData: ['fileId' => 7]));
-		$this->assertNull($set->resolveFileUrl(fileData: ['fileId' => 0]));
-		$this->assertNull($set->resolveFileUrl(fileData: []));
-		$this->assertSame('/apps/procest/files/7', $set->resolveFileUrl(fileData: ['fileId' => '7']));
-	}
+		$this->assertNull(actual: $none->resolveFileUrl(fileData: ['fileId' => 7]));
+		$this->assertNull(actual: $blank->resolveFileUrl(fileData: ['fileId' => 7]));
+		$this->assertNull(actual: $set->resolveFileUrl(fileData: ['fileId' => 0]));
+		$this->assertNull(actual: $set->resolveFileUrl(fileData: []));
+		$this->assertSame(expected: '/apps/procest/files/7', actual: $set->resolveFileUrl(fileData: ['fileId' => '7']));
+	}//end testNoBlankOrFilelessFileRouteResolvesToNull()
 }
