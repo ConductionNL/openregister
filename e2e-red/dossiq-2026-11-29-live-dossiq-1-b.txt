@@ -1,0 +1,12 @@
+live-dossiq-1 (second run), 29 Nov 2026 20:45-23:00Z, dossiq development a4fe5199 -> 2e7f2b84, NC 34.0.6 MariaDB php -S :8080 (8 workers, pcov off, router), OR main abdb1d7d, decidiq + integriq development.
+SANDBOX: run tests/e2e/ci-seed.sh before any spec (from ~/nextcloud: PLAYWRIGHT_BASE_URL=http://localhost:8080 bash apps/dossiq/tests/e2e/ci-seed.sh). It sets menu_structure=full, the suite's baseline; without it the case page is the simple profile (seven-tab strip, no identity tiles) and fixes made against it are wrong for CI.
+FIXED / OPEN PRs (live green):
+- case-header: #7267 merged (History label, strip overflow in Actions) + #7284 merged (app fix: CaseDetail columnOpts stacks at 600px, not nc-vue's 1000px default; tiles side by side, strip above the fold). 6/6.
+- case-detail-kpis-and-tabs: 13/13 green on the full profile; nothing to fix.
+- case-edit-lock: same fix already merged as #7264 (my #7279 closed as duplicate).
+- case-documents-on-the-case: #7289 merged (drop through OR's object folder API; WebDAV to Open Registers is 404, files live in the openregister home). 4/4.
+- case-identity: #7301 open (Create case button, sidebar via More, facet in list side panel, terms cell mounts on scroll, Metadata in the strip Actions, appraisal as the absent archival fact, form-filed case tracked for teardown). 7/7.
+- case-flow-human-steps: #7306 open (decidiq.request-decision; plants its own cases since ci-seed skips demo data; statuses over the API; current step = aria-current=step). 8/8.
+STILL RED / FOUND:
+- OpenRegister: _search on dossiq caseType answers 500 'Unknown column t.catalogus' after a re-import renamed catalog -> catalogus (table columns not migrated on schema update). Logged in builders-idle.md for the OR lanes.
+- Demo-data dependence: specs that read "Schuur Molenweg 3" / "Dakkapel Kerkstraat 12" (case-detail-flow-runs also names them) cannot pass on CI, where ci-seed skips demo data; plant the cases in the spec.
