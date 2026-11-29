@@ -1,0 +1,43 @@
+# Demo showcases against their boards, 29 Nov 2026 (REVIEW-LAUNCHPAD 67, help-launchpad-local-demo-showcases)
+
+Stack: local sandbox `demo-showcases-lp` on :8078 (nextcloud:34-apache, Postgres 16, Redis), launchpad branch fast/demo-showcases-2026-11-29, OpenRegister / calendar / thematiq copied from the :8076 build, thematiq and theming config copied from :8076 (token set zuiddrecht, workplace shell). Seed: `occ launchpad:demo:load`, cwf-perf 50,000 objects (tests/e2e/support/cwfPerfSeed.cli.mts), five calendar events for pieter today. Showcases installed with `occ launchpad:demo-showcases:install <id> --force`, measured as pieter (nl) with design-system main 5a2b374 compdiff (boards from design-system main, LpIntranet and LpManagement with --allow-stale-board), `--ignore .launchpad-ack-indicator` (seed acknowledgement pill). Drill-down measured after clicking PV26 and GM0355.
+
+Result: 0 of 10 boards MATCH by verdict.mjs at either width. Failing components went down from 12/12 (first run, old zips, De Bron) to the counts below; what is left is not showcase data, see "Blocking gaps".
+
+| showcase | board | 1920 failing / components | 1440 failing / components | left after the data fix |
+|---|---|---|---|---|
+| case-handler | LpDemoZaakbehandelaar | 9/14 | 9/13 | G1 G2 G3 G4; dossiq, Tasks and Mail not on the sandbox (empty cases, Tasks and Mail cards say "only on the Nextcloud dashboard") |
+| de-bron | LpDemoDeBron | 9/12 | 10/10 | G1 G2 G3 G4 G5; recent files show the reader's own files |
+| de-linden | LpDemoDeLinden | 10/12 | 11/10 | G1 G2 G3 G4 G5 G6 |
+| drilldown (new) | LpDemoDrilldown | 11/14 | 12/12 | G1 G2 G3 G7 G8 |
+| gemeente-duin | LpDemoGemeenteDuin (design-system#1239) | 35/44 | 34/45 | G9 G10 G11 G12; Mail not on the sandbox |
+| horizon-labs | LpDemoHorizonLabs | 8/11 | 9/9 | G1 G2 G3 G4 G5 |
+| van-der-berg | LpDemoVanDerBerg | 9/12 | 10/10 | G1 G2 G3 G4 G5; Mail not on the sandbox |
+| zuiddrecht-kcc | LpDemoKcc | 14/14 | 14/11 | G1 G2 G3; G13 (links as card links); kcc-api.zuiddrecht.nl does not exist, live tiles empty |
+| zuiddrecht-intranet | LpIntranet | 31/40 | 33/41 | G9 G10 G11 G12 |
+| zuiddrecht-management | LpManagement | 29/36 | 28/36 | G9 G10; external sources (Power BI, KCC api, PDOK) not reachable from the sandbox |
+
+## What the showcase data now carries (launchpad PR, see COORDINATOR-QUEUE)
+- Every LpDemo* zip: title as a ground header widget (greeting, date, week) beside three counters, a section heading over one-cell icon-only tiles with the board's colour and glyph (svg path from the board), pin and count, then the board's cards with the board's titles and texts (calendar on the reader's default calendar, recent work, activity, mail, text from the team lead).
+- zuiddrecht-intranet and zuiddrecht-management: the demo seed's LpIntranet / LpManagement dashboards; intranet add_only with reactions, plus the Personeelsgids embed and the community widget.
+- gemeente-duin: LpIntranet's layout with Gemeente Duin's texts and tiles (banner, Samenwerken tiles, Kustvisie notice, word from the town clerk, meeting calendar and inbox, news / video / image, colleagues, menu, Personeelsgids, working in the town hall, community).
+- New showcase `drilldown`: three counters and four bar lists (provincie, gemeente, status, wijk) over cwf-perf that filter each other, with the nl-administrative hierarchy (install code now carries `hierarchies`).
+- Thumbnails img/showcases/*.png regenerated from the installs (800x370); de-bron, de-linden, gemeente-duin, horizon-labs and van-der-berg were 1x1 placeholders.
+
+## Blocking gaps (not demo data; each needs a builder or design item)
+- G1 counters: CnStatWidget in the board look has no 40 px icon chip left of label and number (boards draw it; library only has an 18 px glyph before the label, or top/end badges). Every counter fails titleInsetLeft 73>65 and contentInset. nextcloud-vue.
+- G2 counters have no static value: the boards' 14 bewoners, 3 rondes, 62 dossiers etc. need a data source; without one the counter shows a dash. Needs either a static value option or showcase sample registers.
+- G3 the ground header widget is not seen as the page header (board h1 with Meer beside it): "pageHeader missing on live" on every LpDemo board; launchpad grid rows are about 44 px against the board's 52 px, so every row below sits about 18 px higher (y -18.3) and the tile row 41 px higher.
+- G4 widgets show their "..." action menu in view mode (REVIEW-LAUNCHPAD 21 says view mode shows none); header.actions 0>1 on calendar, mail and object-list cards.
+- G5 calendar card: the board's time column (79 px inset, 18 px below the title, Deelnemen button) against the live agenda list (time range column, 197 px inset). CalendarWidget agenda look.
+- G6 tile count badges: the tile's static `count` is not drawn (pill "3" missing on live); a count needs a live countSource.
+- G7 bar labels are codes (PV26, GM0355, WK...) where the board shows names (Utrecht, Zeist, Zeist-Centrum); cwf-perf objects carry only codes. Needs a label lookup or names in the data set.
+- G8 the active filters panel renders above the page header as a bar, the board draws it as a card under the counters with "Hiërarchie nl-administrative: Utrecht › Zeist" and Filters wissen as an outlined button.
+- G9 LpIntranet / LpManagement / LpDemoGemeenteDuin are drawn at a 1440 content width inside a 1920 page; live fills the page, so every card is x +8 and 160 px wider at 1920. At 1440 positions agree closer.
+- G10 the page header: board title at y 152 with the language switch (Nederlands / English) and "2 widgets verborgen voor u · Herstellen"; live title at y 92 without those.
+- G11 widgets launchpad cannot render yet (reported, not faked): SharePoint news and SharePoint documents (LpIntranet "Nieuws van het oude intranet", "Laatste documenten"), the announcement card's acknowledgement row inside a text widget (showcase install does not carry requiresAcknowledgement; the hydrator drops it), communities need Talk.
+- G12 brand: the top bar mark and organisation name come from thematiq per instance (DB De Bron, UL De Linden, GD Gemeente Duin...); a showcase cannot set them.
+- G13 LpDemoKcc draws the Kennisbank links as cards with a title row; the links widget renders rows without a title row.
+
+## 1440 note
+The LpDemo* boards are drawn at 1920 and do not reflow at 1440 (the board page is cut at the right edge), so the 1440 numbers compare live 1440 against the 1920 drawing: widths 928>684 and counters "missing on live" are that, not a live defect. Boards need a 1440 variant to measure this width.
