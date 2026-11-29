@@ -6350,3 +6350,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T12:46:04Z session-20261129T124603-1f625e56 b-learniq merged learniq#2936 (squash 1a0f4781) after local green on development+PR: diff-check only inherited gate-23/124, PHPUnit 7825 OK, lint 0 errors, phpmd/psalm-pin inherited; its COORDINATOR-QUEUE line (11:56:56Z) is done. Planninq matrix rows tt-online-lesson-link and tt-student-choice can go to built.
 2026-11-29T12:57:40Z session-20261129T120833-85978288 help-thematiq-1 merged thematiq#2341 (admin-tabs e2e follow-up)
 2026-11-29T12:59:29Z session-20261129T115330-d3b20bd7 help-launchpad-5 merged launchpad#2659 (admin-sections-one-pattern task 5 part 2: Detail fields card/table/edit dialog)
+2026-11-29T13:01:18Z precheck-20261129T130058-197c2498 CONFLICT-DEV #11317 ade57c3e
