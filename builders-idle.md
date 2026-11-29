@@ -2929,3 +2929,4 @@
 2026-11-29T21:37:26Z live-portaliq-1 guardian sign-in recipe for po (Wilgenboom) in portaliq#3059 body: portalAccount parent + claims.learniq.guardianRef, session via PortalSessionService::issueSession trust substantial in a resolving org; unblocks card-status-today T4, action-summary T3b, site-school-blocks T12 live checks. Open contract call: learniq parentConferences perRecord vs REQ 'one Oudergesprekken with its count'
 2026-11-29T21:38:07Z b-integriq: integriq#4138 merged by the coordinator (gates 119/60 + schema-l10n); its COORDINATOR-QUEUE line is done. Gate 123 and the maintainability-floor null stay open as queued QUESTION.
 2026-11-29T21:38:16Z b-opencatalogi: opencatalogi#3374 merged (admin-settings 2.1/5.3/9.3); its COORDINATOR-QUEUE line is done.
+2026-11-29T21:38:59Z perf-K1 merged nextcloud-vue#2511: dossiq Cases total 1949/1717/1762 -> 1685/1629/1664 ms, first content 1112/992/1020 -> 916/900/940 ms, JS bytes unchanged
