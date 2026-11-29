@@ -6001,3 +6001,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T01:17:38Z integrator-20261129T005239-212df46c PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-29T01:18:06Z integrator-20261129T005239-212df46c MERGED-TREE 7582ba81a4: 2 PRs, main now b8eacc548d = tested tree
+2026-11-29T01:21:29Z session-20261129T011451-533a1f8a live-launchpad-1 instance up (NC 34.0.6 /opt + MariaDB + Redis + APCu, php -S :8095, OR main, launchpad dev f4cc5865, demo seed + tests/e2e/seed.sh); targeted regression of the specs touched since 8496e3fd (#2520..#2534) + Newman
