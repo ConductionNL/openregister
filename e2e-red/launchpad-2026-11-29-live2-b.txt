@@ -1,0 +1,4 @@
+# live-launchpad-2 run 29 Nov 05:45Z-, sandbox reference stack (nginx admin-manual, php-fpm 8.3 static 12 + opcache, MariaDB, APCu, Redis distributed+locking), NC 34.0.6, OR main d822d27a, launchpad development 8d151d9 (nc-vue 2.251.3), demo --lang nl + tests/e2e/seed.sh + tests/integration/seed.sh, default_language unset
+# perf spec: launchpad#2559 merged (Admin settings floor = core Sharing): Admin settings GREEN x3 (-134/-31/-104 ms); Workspace RED +313..+387 ms vs Dashboard floor 655-723 (fc 254-304), PERF item
+# Newman: 185 requests, 254/254 assertions, 0 failed. Warm per-request (app token, serial): every launchpad API probed 40-80 ms (metrics 70-82, dashboards 49-74); Newman's 0.5-3.2 s rows are password basic auth + first login of fresh users, not the API
+# full suite on 8d151d9, 8 shards --workers 1: running
