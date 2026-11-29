@@ -37,5 +37,5 @@ Code read (depth 1, 29 Nov): thematiq development 2f5b5ff, launchpad development
 
 ## Review items added
 
-- REVIEW-LAUNCHPAD 38: V2. V1 is the rendered audit's search-field item (its commit names launchpad 23 and thematiq 8; launchpad 23 is already taken by the 29 Nov review round, so it will need its own number when it lands).
-- REVIEW-THEMATIQ 9 V3, 10 V4, 11 V5, 12 V6, 13 V7 (fix mostly in nextcloud-vue; thematiq owns the shell), 14 V8, 15 V9. Number 8 is left for the rendered audit's item.
+- REVIEW-LAUNCHPAD 38: V2. V1 is the rendered audit's search-field item, REVIEW-LAUNCHPAD 39.
+- REVIEW-THEMATIQ 9 V3, 10 V4, 11 V5, 12 V6, 13 V7 (fix mostly in nextcloud-vue; thematiq owns the shell), 14 V8, 15 V9. The rendered audit's thematiq item is 16; number 8 stays unused.
