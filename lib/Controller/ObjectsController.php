@@ -4244,12 +4244,39 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 				statusCode: PropertyWriteNotAuthorizedException::HTTP_STATUS
 			),
 			$e instanceof HookStoppedException && self::heldChangeAnswer(exception: $e) !== null => self::heldChangeAnswer(exception: $e),
-			$e instanceof HookStoppedException => new JSONResponse(data: ['error' => $e->getMessage(), 'errors' => $e->getErrors()], statusCode: 422),
+			$e instanceof HookStoppedException => self::hookWriteRefusal(exception: $e),
 			$e instanceof LockedException => $this->lockedResponse(exception: $e),
 			$e instanceof FolderAccessDeniedException => $this->folderAccessDeniedResponse(exception: $e),
 			default => null,
 		};
 	}//end writeRefusal()
+
+	/**
+	 * The answer to a create or update a hook stopped: 422, or the client-error status the hook names.
+	 *
+	 * A guard may say why a write is refused with `errors.status`, as it can on
+	 * a delete ({@see self::hookDeleteRefusal()}): an identifier another object
+	 * already holds is a conflict (409), not a malformed body, and 422 would
+	 * tell the caller to fix a payload that has nothing wrong with it. Only a
+	 * whole number from 400 to 499 is taken, so a hook can never turn a refusal
+	 * into a success or a server error; anything else keeps the 422.
+	 *
+	 * @param HookStoppedException $exception The refusal.
+	 *
+	 * @return JSONResponse The refusal with its message and errors.
+	 *
+	 * @spec openspec/changes/a-write-hook-names-its-refusal-status/specs/objects-crud/spec.md
+	 */
+	private static function hookWriteRefusal(HookStoppedException $exception): JSONResponse {
+		$errors = $exception->getErrors();
+		$status = ($errors['status'] ?? null);
+		$statusCode = 422;
+		if (is_int($status) === true && $status >= 400 && $status <= 499) {
+			$statusCode = $status;
+		}
+
+		return new JSONResponse(data: ['error' => $exception->getMessage(), 'errors' => $errors], statusCode: $statusCode);
+	}//end hookWriteRefusal()
 
 	/**
 	 * The answer to a write a change gate held: 202 with the pending change's
