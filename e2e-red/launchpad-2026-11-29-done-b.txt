@@ -10,3 +10,6 @@ shard 3/8 (29.6 min): 347 passed, 0 failed
 shard 4/8 (23.1 min): 305 passed, 0 failed, 1 skipped
 shard 5/8 (26.6 min): 316 passed, 0 failed, 1 skipped
 shard 6/8 (26.8 min): 315 passed, 3 failed, 15 skipped; the 3 are speed (performance budget Workspace +609 vs floor 1226 on php -S, Admin settings first content 884, workspace-first-paint total 1598 > 1376 with first content 278 OK): php -S is not the reference stack, speed stays with the perf lanes (PERF-HANDOFF)
+shard 7/8 (36.1 min): 298 passed, 5 failed, 2 did not run, 15 skipped; the 4 files re-run alone 7/8: start-page x2, template-hides-missing-register, template-reaches-member green (login redirects under load); public-start-page-default-app:193 red on e6b9990 = switch moved to its own card by #2541, already fixed on development by #2586
+shard 8/8: not run (time); last run on 28 Nov dev 91b58557: 312/0
+# TOTAL on e6b9990 shards 1-7: 2223 passed + 6 green alone; 3 speed reds (php -S, perf lanes); 1 red fixed since by #2586. Development moved to 0a1e7362 during the run (#2554-#2592): rerun the full suite on the new head.

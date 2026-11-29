@@ -3,3 +3,17 @@ REVIEW item 23 (clipped section-heading titles)   PR #2571 MERGED APP: one-row c
 RIG TIP: with thematiq enabled its setup wizard covers every page for admin; occ config:app:set thematiq setup.skipped --value='{"by":"admin","at":"..."}' before the suite
 REVIEW item 29 (tile spacing)   PR #2582 MERGED APP: start-page link tiles kept the renderer's 16px padding (48px apart, 4px corners); now fill their cells, 16px gutter, 8px corners. tile-spacing new; tile specs 16/16 before the dev merge
 well-app-list.spec.ts (the start page's well widget offers no multi-tile)   RED on development 493bb7cf: strict mode, getByTestId('widget-picker-type-tabs') text matches the card's line and its new full-description span (#2581 items 31-33). SPEC; taking it (lease e2e-launchpad-well-app-list)
+# picker/tile sweep on development 493bb7cf..0a1e736 (41 files touching Add widget, --workers 1): 310 passed, 6 failed, 29 skipped, 4 did not run
+well-app-list:83 / tabs-widget:64   PR #2592 #2594 MERGED SPEC: #2581 (REQ-WDG-040) repeats each card's line in an aria-hidden hover overlay -> page-wide getByText strict-mode; now the card line / card test id
+tiles-rendering:450   PR #2596 MERGED SPEC: #2580 titles the tile form 'Set up widget: App or link tile' (was 'Edit Tile')
+more-menu-add-widget:75 / widgets-picker-board-sync:268   PR #2597 #2598 MERGED SPEC: #2580 REQ-OFT-001 amended: no Office kind, no office pack card
+add-widget-modal:295   GREEN on 0a1e736 (red on 493bb7cf: dashboard widgets' scrollers counted; fixed upstream by #2581 follow-ups or interference), no PR
+resource-uploads:1139   SANDBOX: php -S default upload_max_filesize 2M answers no_file for a 5 MB file (rigs need upload 200M)
+grid-layout-rendering:198, tiles-launch-target:312, tiles-rendering-defects:145   RED from #2580 (tile form renamed/reworked), taking them next
+grid-layout-rendering:198, tiles-rendering-defects:145   PR #2600 #2602 MERGED SPEC: #2580 tile form 'Set up widget: App or link tile'
+tiles-launch-target:312   PR #2601 MERGED SPEC: same rename, and the icon-type radio 'URL' (Icon/URL/File) matched getByLabel('URL'); now textbox only. 3 files 14/14
+# full suite on development b48b251 (after #2564..#2602, ~15 merges since 8d151d9): live-launchpad-4 takes shards 1-4/8 (leases e2e-launchpad-dev-b48b251-shard-Nof8); shards 5-8 free for another lane
+shard 1/8 on b48b251 (1 worker, 29 min): 333 passed, 3 failed, 2 skipped
+  add-widget-modal:364   APP (item 32): miniatures render real widgets whose list bodies keep overflow auto -> with data, 4 scroll boxes inside the dialog; fix branch cloud/live-launchpad-4-miniature-no-scroll, verifying after shards
+  announcements-settings:316   waitForResponse timeout; spec already changed on development after b48b251 (#2610), re-check there
+  app-chrome:194   handed to help-launchpad-standard-navigation-on-app-pages (ReportsMenu in the folded Advanced section)
