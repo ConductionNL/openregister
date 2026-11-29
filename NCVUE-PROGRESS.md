@@ -320,3 +320,5 @@
 2026-11-29T12:32:28Z ncvue-1 start
 2026-11-29T12:32:45Z ncvue-1 #2329 still left open (head 8bd67c56 unchanged, already commented; Babel 8 blocked by @vue/vue2-jest/vue3-jest peer @babel/core 7.x); only PR in lane share (open: 2486 lane 2, 2381 lane 5, 2329, 2325 lane 3)
 2026-11-29T12:33:35Z ncvue-3 start
+2026-11-29T12:33:01Z ncvue-2 start
+2026-11-29T12:34:14Z ncvue-3 only lane PR #2325 (vue3-apexcharts 1.11.3) unchanged (head cf889657, needs apexcharts>=5.10, main pins ^4.7.0, major UI-framework peer bump, already commented), left open; no other N%6==3 PRs (open: 2486 lane 2, 2381 lane 5, 2329 lane 1, 2325); main 7b890a72
