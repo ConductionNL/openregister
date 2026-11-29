@@ -6447,3 +6447,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T22:26:58Z precheck-20261129T214850-68519fcc GREEN tree 78683b193e on dev abdb1d7d8e prs 1 front=skip: Tests: 68710, Assertions: 245075, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T22:28:33Z or-fix-1: share unchanged since 21:38Z (main abdb1d7d, no head moved: nothing to fix). Fixed dossiq-blocking OR bug as openregister#11478 (merge engine readOnly status stamp), REVERIFY recorded
 2026-11-29T22:29:34Z precheck-20261129T214850-68519fcc CONFLICT-DEV #11148 199b32a5
+2026-11-29T22:30:08Z session-20261129T221902-a3b7d1aa b-filinq merged filinq #2557 #2547 #2569 #2570 #2572 #2573 #2574 #2575 #2576 #2571; built filinq#2579 (archiefwet 2.2 + archive), merge refused, queued
