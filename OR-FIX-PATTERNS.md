@@ -1065,3 +1065,8 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 - Symptom: after 'integrate.sh prepare', 'integrate.sh wait deps' runs past the 600 s Bash timeout although run/deps.rc already exists.
 - Cause: phase_wait takes <secs> <job>; 'wait deps' sets secs=deps and job=suite, so it waits forever for suite.rc.
 - Fix: call 'integrate.sh wait 600 deps' (or just check run/deps.rc and vendor/.sig-lock), then precheck.sh next.
+
+## Missing component row also shows as a Core -> Remainder edge (or-fix-5)
+- Symptom: ComponentDependencyRulesTest::testNoComponentEdgeBeyondTheBaseline lists 'X.php -> lib/Service/<New>.php (Core -> Remainder)' next to ComponentDefinitionTest's 'no component for lib/...'.
+- Cause: a lib file without a csv row falls into Remainder, so every Core caller becomes a forbidden edge.
+- Fix: one recipe fixes both: add the row with the callers' component (Core for Service/ callers), run python3 scripts/component-patterns.py; never touch the dependency baseline (#11435).
