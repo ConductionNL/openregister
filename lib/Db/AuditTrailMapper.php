@@ -683,6 +683,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * Add the search on the changed field, when a search term is provided.
 	 *
+	 * The column is JSON: PostgreSQL has no LIKE on `json` ("operator does not
+	 * exist: json ~~ unknown"), so the condition comes from the platform's
+	 * LikeOperator, which casts the column to text first (and matches the term
+	 * literally, ignoring case).
+	 *
 	 * @param IQueryBuilder $qb     The query being built.
 	 * @param string|null   $search The search term, if any.
 	 *
@@ -691,11 +696,19 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function applyChangedSearch(IQueryBuilder $qb, string|null $search): void {
-		if ($search !== null && $search !== '') {
-			$qb->andWhere(
-				$qb->expr()->like('changed', $qb->createNamedParameter('%' . $search . '%'))
-			);
+		if ($search === null || $search === '') {
+			return;
 		}
+
+		$like = new LikeOperator(databasePlatform: $this->db->getDatabasePlatform());
+		$qb->andWhere(
+			$qb->createFunction(
+				$like->condition(
+					column: 'changed',
+					patternSql: (string)$qb->createNamedParameter($like->pattern(term: $search))
+				)
+			)
+		);
 	}//end applyChangedSearch()
 
 	/**
