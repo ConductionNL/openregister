@@ -7,7 +7,7 @@ STILL RED, diagnosed, free to take (lease e2e-dossiq-<spec>):
 - app-chrome x3: footer now 'Help and guidance' + 'Advanced' (no Documentation/Marketplace/roadmap rows); Reports cards and Features tab cards not found. Check the ADR-114 board before changing the spec.
 - analytics-dashboards-one-grid x3: no h2 'Deadline monitoring'/'Processing time'/'Process mining' inside cn-dashboard-page.
 - admin-prerequisites x2: prerequisites-block not found (admin page is tabbed since #7185; block may sit on another tab). help-dossiq-admin-settings-tabs lease holder may be on it.
-- approval-chain-on-the-document x4: clearance endpoint and 'holding a route' answer 400.
+- approval-chain-on-the-document x4: draft #7239 hands decidiq a route object; still red because decidiq resolves a route subject only in its own register (dossiq informatieobject refused). Needs a decidiq change (subject names its register), UNBLOCK 1.
 - ai-features-on-the-case x4: sidebar tab 'Assistant' not found (hermiq not installed here: likely sandbox).
 - a-dashboard-the-reader-arranges x2: Dashboard renders no addressable widgets / no 'add widget' button.
 - apphost-adoption: metrics#index answers Forbidden.
