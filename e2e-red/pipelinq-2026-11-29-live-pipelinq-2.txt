@@ -1,0 +1,380 @@
+# pipelinq e2e baseline, live-pipelinq-2, 2026-11-29 ~22:50Z: development 3566e09f, OR main abdb1d7d, NC 34.0.6 + MariaDB + Redis, php -S, ci-seed.sh; integriq/planninq/hermiq/Mail NOT installed (their reds are sandbox). 331 passed, 189 failed, 53 did not run, 11 skipped.
+# fixed since: phone-history (#4327), openIndexSearch helper (#4326)
+tests/e2e/backoffice-axe.spec.ts:101:3 › back office WCAG 2.1 AA sweep › KccWerkplek has no WCAG 2.1 A or AA violation that is not on the known-issues list
+    Error: new WCAG violations on KccWerkplek
+tests/e2e/clients-bulk-change.spec.ts:113:2 › bulk change a field on clients and undo it › Change a field sets Industry on three clients, and Undo puts the old value back
+    Error: the index Search/Columns toggle must be rendered when sidebar.enabled is set
+tests/e2e/backoffice-keyboard.spec.ts:210:3 › back office keyboard walk › MyWork: Tab reaches every control and the focused control is visibly marked
+    Error: MyWork: controls Tab never reaches
+tests/e2e/contact-capture.spec.ts:205:2 › Paste or scan turns a signature into a prefilled create form › without an OCR provider the dialog says photos cannot be read, and paste stays
+    Error: expect(locator).toBeEditable() failed
+tests/e2e/contact-moment-draft.spec.ts:133:2 › contact moment draft › a draft survives a closed page and is gone after saving
+    Error: expect(received).toBe(expected) // Object.is equality
+tests/e2e/dashboard.spec.ts:77:2 › Sales dashboard › every required KPI and chart widget is rendered
+    Error: these manifest widgets did not render on the dashboard
+tests/e2e/integrations-page.spec.ts:120:2 › Integrations › lists the ten declared connections in declared order
+    Error: list integriq/app_connection -> 404
+tests/e2e/integrations-page.spec.ts:168:2 › Integrations › Berichtenbox reads not configured and names the keys it waits for
+    Error: list integriq/app_connection -> 404
+tests/e2e/integrations-page.spec.ts:213:2 › Integrations › a CTI Test connection reaches the cti row
+    Error: list integriq/app_connection -> 404
+tests/e2e/integrations-page.spec.ts:232:2 › Integrations › opening Social accounts reports every network
+    Error: list integriq/app_connection -> 404
+tests/e2e/integrations-page.spec.ts:151:2 › Integrations › the settings entry opens the page preset to pipelinq
+    TimeoutError: locator.waitFor: Timeout 10000ms exceeded.
+tests/e2e/lead-rotation.spec.ts:213:2 › lead rotation › the admin turns the switch on and sets a cap on an agent profile
+    Error: expect(received).toBe(expected) // Object.is equality
+tests/e2e/mail-add-in.spec.ts:199:2 › the Outlook add-in › a colleague signs in once through the login flow
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/deal-exchange-rates.spec.ts:105:1 › without a rate store a foreign deal shows the typed rate, source manual and its date › the forecast shows the same rate line for the currency
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/integrations-page.spec.ts:196:2 › Integrations › sends Add integration to integriq instead of offering a form
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/mail-routing.spec.ts:72:2 › routing rules › a rule on the sender domain sets the category of a new mail ticket
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/messaging-saved-replies.spec.ts:102:2 › saved replies and send again › a contact lists its messages and a failed SMS is sent again once
+    Error: could not seed contact: {"type":"about:blank","title":"Bad Request","status":"error","detail":"Validation failed","instance":"/index.php/apps/openregister/api/objects/pipelinq/contact","message":"Validation failed","errors":[{"property":"contactsUid","k
+tests/e2e/contact-capture.spec.ts:178:2 › Paste or scan turns a signature into a prefilled create form › on Clients: Use these fields opens New client prefilled, and nothing is saved before Save
+    Error: locator.fill: Test timeout of 120000ms exceeded.
+tests/e2e/contact-capture.spec.ts:150:2 › Paste or scan turns a signature into a prefilled create form › on Contacts: the fields land in the New contact form, and nothing is saved before Save
+    Error: locator.fill: Test timeout of 120000ms exceeded.
+tests/e2e/messaging-saved-replies.spec.ts:156:2 › saved replies and send again › a closed WhatsApp window turns Send again into the composer
+    Error: could not seed contact: {"type":"about:blank","title":"Bad Request","status":"error","detail":"Validation failed","instance":"/index.php/apps/openregister/api/objects/pipelinq/contact","message":"Validation failed","errors":[{"property":"contactsUid","k
+tests/e2e/messaging-saved-replies.spec.ts:210:2 › saved replies and send again › an agent answers a portal request with a saved reply and waits for the customer
+    Error: could not seed ticket: {"type":"about:blank","title":"Unprocessable Content","status":422,"detail":"A new object starts in \"new\"; \"in_progress\" cannot be set when it is created.","instance":"/index.php/apps/openregister/api/objects/pipelinq/ticket",
+tests/e2e/messaging-saved-replies.spec.ts:249:2 › saved replies and send again › an agent writes an email in Mail from a saved reply
+    Error: could not seed contact: {"type":"about:blank","title":"Bad Request","status":"error","detail":"Validation failed","instance":"/index.php/apps/openregister/api/objects/pipelinq/contact","message":"Validation failed","errors":[{"property":"contactsUid","k
+tests/e2e/messaging-saved-replies.spec.ts:180:2 › saved replies and send again › a team lead adds a saved reply and an agent uses it on SMS, not on WhatsApp
+    Error: could not seed contact: {"type":"about:blank","title":"Bad Request","status":"error","detail":"Validation failed","instance":"/index.php/apps/openregister/api/objects/pipelinq/contact","message":"Validation failed","errors":[{"property":"contactsUid","k
+tests/e2e/marketing-events.spec.ts:186:2 › A campaign event with two seats › three sign-ups give two seats and one waiting
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/pages.spec.ts:106:3 › Index pages with a primary action › Leads (/leads) renders its index-page contract
+    Error: /leads must offer its primary create action
+tests/e2e/pages.spec.ts:106:3 › Index pages with a primary action › Tasks (/tasks) renders its index-page contract
+    Error: /tasks must offer its primary create action
+tests/e2e/pages.spec.ts:106:3 › Index pages with a primary action › Products (/products) renders its index-page contract
+    Error: /products must offer its primary create action
+tests/e2e/pages.spec.ts:106:3 › Index pages with a primary action › Contracts (/contracts) renders its index-page contract
+    Error: /contracts must offer its primary create action
+tests/e2e/party-kinds.spec.ts:106:2 › party kinds accepted per record type › a declared record type offers its two kinds and refuses a third
+    Error: expect(received).toEqual(expected) // deep equality
+tests/e2e/phone-history.spec.ts:104:2 › history by phone number › the server finds the tickets whatever way the number is typed
+    Error: seeding "E2E-CHP-mx2e7m2h question about a permit": 422 {"type":"about:blank","title":"Unprocessable Content","status":422,"detail":"A new object starts in \"new\"; \"closed\" cannot be set when it is created.","instance":"\/index.php\/apps\/openregiste
+tests/e2e/party-kinds.spec.ts:154:2 › party kinds accepted per record type › one aanvrager, and the refusal names who holds it
+    Error: the first aanvrager was refused — {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"The party link could not be saved.","error":"The party link could not be saved."}
+tests/e2e/phone-history.spec.ts:127:2 › history by phone number › an unknown caller with two earlier contacts sees both in the intake form (REQ-CHP-001)
+    Error: seeding "E2E-CHP-mx2e7mmh question about a permit": 422 {"type":"about:blank","title":"Unprocessable Content","status":422,"detail":"A new object starts in \"new\"; \"closed\" cannot be set when it is created.","instance":"\/index.php\/apps\/openregiste
+tests/e2e/phone-history.spec.ts:151:2 › history by phone number › a first-time caller is told there are no earlier contacts
+    Error: seeding "E2E-CHP-mx2e7msz question about a permit": 422 {"type":"about:blank","title":"Unprocessable Content","status":422,"detail":"A new object starts in \"new\"; \"closed\" cannot be set when it is created.","instance":"\/index.php\/apps\/openregiste
+tests/e2e/phone-history.spec.ts:166:2 › history by phone number › the Tickets list searches a typed number as a phone number (REQ-CHP-002)
+    Error: seeding "E2E-CHP-mx2e7nc3 question about a permit": 422 {"type":"about:blank","title":"Unprocessable Content","status":422,"detail":"A new object starts in \"new\"; \"closed\" cannot be set when it is created.","instance":"\/index.php\/apps\/openregiste
+tests/e2e/party-kinds.spec.ts:204:2 › party kinds accepted per record type › an undeclared record type still works
+    Error: an app that has declared nothing has to keep working, with every active kind offered
+tests/e2e/pipeline-stage-limit.spec.ts:183:2 › stage limit › the full column reads 2 / 2 and a drop into it is refused and explained
+    Error: expect(locator).toHaveText(expected) failed
+tests/e2e/pos-payment-credential.spec.ts:77:2 › POS payment provider credentials › the form offers a credential picker, no API-key field, and a picked credential round-trips
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/programme-portfolio.spec.ts:107:2 › the programme above the cases › a case cannot be in two programmes, and the refusal names the first
+    Error: could not seed a programme — {"type":"about:blank","title":"Not Found","status":404,"detail":"Schema not found: 'programme'","instance":"/index.php/apps/openregister/api/objects/pipelinq/programme","message":"Schema not found: 'programme'"}
+tests/e2e/programme-portfolio.spec.ts:153:2 › the programme above the cases › a reference to an absent app is listed as unresolved
+    Error: could not seed a programme — {"type":"about:blank","title":"Not Found","status":404,"detail":"Schema not found: 'programme'","instance":"/index.php/apps/openregister/api/objects/pipelinq/programme","message":"Schema not found: 'programme'"}
+tests/e2e/programme-portfolio.spec.ts:189:2 › the programme above the cases › a progress figure always names the mode that produced it
+    Error: could not seed a programme — {"type":"about:blank","title":"Not Found","status":404,"detail":"Schema not found: 'programme'","instance":"/index.php/apps/openregister/api/objects/pipelinq/programme","message":"Schema not found: 'programme'"}
+tests/e2e/projects-leaf.spec.ts:102:2 › client projects come from planninq › a planninq project for this client renders on the pipelinq client page
+    Error: planninq is not installed, so this page has nothing to read across to. It is provisioned by additional-apps in code-quality.yml — repo planix, app planninq.
+tests/e2e/rapportage.spec.ts:177:2 › Rapportage (Reporting) › the reports page lists every report pipelinq offers
+    Error: exactly one card on the reports page must be titled "Agent performance"
+tests/e2e/rapportage.spec.ts:137:2 › Rapportage (Reporting) › a reader reaches channel analytics from the reports page
+    Error: expect(page).toHaveURL(expected) failed
+tests/e2e/mail-block-editor.spec.ts:25:2 › mail block editor › a marketer builds, reorders and previews a newsletter from blocks
+    Error: locator.click: Test timeout of 180000ms exceeded.
+tests/e2e/record-lock.spec.ts:200:2 › Lock and unlock a record › a locked client offers Unlock; unlocked, Edit saves a new phone number
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/mail-block-editor.spec.ts:79:2 › mail block editor › a template saved as HTML opens as HTML
+    Error: locator.click: Test timeout of 180000ms exceeded.
+tests/e2e/municipality-per-contact.spec.ts:156:2 › One desk, several municipalities › the Clients list names the resident's municipality, not its uuid
+    Error: locator.click: Test timeout of 150000ms exceeded.
+tests/e2e/spec-coverage/align-claims-first-hour.spec.ts:98:2 › Demo-data seed setup action › seed-demo-data action succeeds and is idempotent
+    Error: expect(received).toMatch(expected)
+tests/e2e/spec-coverage/admin-settings.spec.ts:40:1 › settings navigation available in sidebar
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/align-claims-first-hour.spec.ts:67:2 › Operational dashboard — no permanently-null widgets › renders KPI row without the Customer Satisfaction tile
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/appointment-booking.spec.ts:86:1 › Services: "New service" opens the ServiceDetail form with editable fields
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/simple-structure-menu.spec.ts:160:2 › The simple structure › a module that is off is one card away on the Modules page
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/bi-export-jobs-bug.spec.ts:79:1 › BI export jobs: jobs surface renders without a registration error
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/appointment-booking.spec.ts:218:2 › Booking admin surfaces (seeded) › a customer with no bookings gets an empty state, not an error
+    Error: locator.click: Target page, context or browser has been closed
+tests/e2e/spec-coverage/commercial-dashboard.spec.ts:22:1 › Commercial dashboard: KPI strip + sales charts render on the landing page
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/commercial-dashboard.spec.ts:56:1 › Operational dashboard: previous widgets remain reachable from the nav
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/commercial-dashboard.spec.ts:125:1 › Commercial dashboard: the charts start on the row below the KPI tiles
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/complaints.spec.ts:31:1 › Complaints: reachable as a ticket-type tab on the Tickets workspace
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/complaints.spec.ts:54:1 › Complaints: the tab narrows the list to complaint tickets
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/complaints.spec.ts:107:1 › Complaints: Add Ticket opens a create modal with a form
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/contact-channel-details.spec.ts:66:2 › Contact channels body section › a client with a seeded mobile phone and LinkedIn profile renders both in the Contact channels section
+    Error: expect(locator).toHaveCount(expected) failed
+tests/e2e/spec-coverage/contact-channel-details.spec.ts:102:2 › Contact channels body section › the Contact channels section renders on the Contact detail page too
+    Error: expect(locator).toHaveCount(expected) failed
+tests/e2e/spec-coverage/client-management.spec.ts:78:1 › client list has search capability
+    Error: locator.click: Test timeout of 60000ms exceeded.
+tests/e2e/spec-coverage/contact-channel-details.spec.ts:128:2 › Contact channels body section › clicking Add on the Emails list opens the add-email modal
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/contactmoment-client-contact-cascade.spec.ts:62:1 › the quick-log contact picker unlocks once a client is set
+    Error: the contactmoment quick-log must be on the client detail page
+tests/e2e/spec-coverage/contactmomenten.spec.ts:36:1 › contactmomenten is reachable from the sidebar via the Tickets workspace
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/contactmoment-client-contact-cascade.spec.ts:86:1 › the quick-log client picker searches the server and can create
+    Error: the contactmoment quick-log must be on the client detail page
+tests/e2e/spec-coverage/contactmomenten.spec.ts:50:1 › contactmomenten list renders seeded contactmoment tickets
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/contactmomenten.spec.ts:106:1 › contactmomenten list exposes the create entry point
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/contactmomenten.spec.ts:117:1 › contactmomenten surface loads without pipelinq console errors
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/contactmomenten.spec.ts:130:1 › the channel column surfaces the seeded contactmoment channels
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/contacts.spec.ts:22:1 › Contacts: navigates from sidebar and shows index surface
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/rapportage.spec.ts:156:2 › Rapportage (Reporting) › a reader reaches agent performance from the reports page
+    Error: locator.click: Test timeout of 180000ms exceeded.
+tests/e2e/spec-coverage/contract-renewal-tracking.spec.ts:115:1 › Dashboard: the recurring-revenue tile renders and defers to shillinq
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/cti-integration.spec.ts:35:1 › CTI integration: the settings section renders on the pipelinq admin page
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/cti-integration.spec.ts:50:1 › CTI integration: exposes Test connection + Save controls
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/cti-integration.spec.ts:75:1 › CTI event log: the event-log section and its table render
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/cti-integration.spec.ts:93:1 › CTI event log: exposes a Reload action
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/cti-screenpop-adapter.spec.ts:87:1 › CTI config: the admin form exposes every declared configuration control
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/cti-screenpop-adapter.spec.ts:122:1 › CTI config: "Test connection" runs the probe and reports a verdict
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/cti-screenpop-adapter.spec.ts:152:1 › CTI event log: the webhook history renders each event with its labelled values
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/cti-screenpop-adapter.spec.ts:199:1 › CTI event log: platform and event-type filters are applied to the log
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/cti-screenpop-adapter.spec.ts:268:1 › CTI event log: the view states its 30-day retention window
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/cti-screenpop-adapter.spec.ts:311:1 › CTI administration is ONE page: config + event log together, and no split nav entries
+    Error: expect(locator).toHaveCount(expected) failed
+tests/e2e/spec-coverage/dashboard-analytics.spec.ts:62:1 › Dashboard: analytics KPIs render as individual widgets, no Unified Analytics panel
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/dashboard-analytics.spec.ts:97:1 › Dashboard: widget-header date chips drive the analytics period, no page-level picker
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/dashboard.spec.ts:219:1 › dashboard KPI tiles rendered in grid
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/dashboard.spec.ts:267:1 › dashboard shows no-requests empty state
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/dashboard.spec.ts:301:1 › dashboard client overview has actions button
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/dashboard.spec.ts:756:1 › Analytics: the period control offers four windows and re-queries the overview endpoint
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/dashboard.spec.ts:702:1 › Analytics: the cross-module KPIs are fetched from /api/analytics/overview and painted
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/dashboard.spec.ts:970:1 › Report Export: the panel starts collapsed, showing only its title and description
+    Error: expect(locator).toHaveAttribute(expected) failed
+tests/e2e/spec-coverage/dashboard.spec.ts:399:2 › Navi widget › Navi: a typed question is POSTed to /api/navi/query and its answer is rendered
+    TimeoutError: page.waitForRequest: Timeout 30000ms exceeded while waiting for event "request"
+tests/e2e/spec-coverage/dashboard.spec.ts:1278:1 › Operational: the manifest records who brings the satisfaction widget back
+    Error: expect(received).toMatch(expected)
+tests/e2e/spec-coverage/dashboard.spec.ts:1072:1 › Report Export: the panel is a full-width grid slot below the analytics widgets
+    Error: expect(locator).toHaveAttribute(expected) failed
+tests/e2e/spec-coverage/dashboard.spec.ts:1107:1 › Report Export: the panel is operable from the keyboard alone
+    Error: expect(locator).toHaveAttribute(expected) failed
+tests/e2e/spec-coverage/declarative-view-system.spec.ts:313:1 › ZReports renders from a type:"index" manifest page, badge column and all
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/declarative-view-system.spec.ts:400:1 › Services renders declaratively with currency + duration columns and a create-to-detail action
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/declarative-view-system.spec.ts:358:1 › Bookings renders as a VIEW-ONLY declarative index — no create control
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/declarative-view-system.spec.ts:1287:1 › every kept-custom reporting page is still type:"custom" and names why
+    Error: LoyaltyReporting must still be a custom page
+tests/e2e/spec-coverage/dashboard.spec.ts:992:1 › Report Export: configuring a report opens the shared mass-export dialog
+    Error: locator.click: Test timeout of 60000ms exceeded.
+tests/e2e/spec-coverage/declarative-view-system.spec.ts:455:1 › Resources renders declaratively and its "New resource" action opens the create form
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/dashboard.spec.ts:1042:1 › Report Export: the entity selector offers all four reportable entities
+    Error: locator.click: Test timeout of 60000ms exceeded.
+tests/e2e/spec-coverage/declarative-view-system.spec.ts:612:2 › Declarative detail pages (client 360 + contact) › Client 360 renders its KPI figures, related lists and in-body sections
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/forecast.spec.ts:59:1 › Forecast: opens from the reports page and shows the forecast surface
+    Error: expect(page).toHaveURL(expected) failed
+tests/e2e/spec-coverage/features-roadmap.spec.ts:43:1 › Features & roadmap: exposes roadmap + suggest-feature actions
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/forecast.spec.ts:76:1 › Forecast: exposes the Export CSV action
+    Error: expect(page).toHaveURL(expected) failed
+tests/e2e/spec-coverage/lead-management.spec.ts:40:1 › leads dashboard KPI tile reflects pipeline value
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/features-roadmap.spec.ts:61:1 › Features & roadmap: Show roadmap reveals roadmap content
+    Error: locator.click: Test timeout of 60000ms exceeded.
+tests/e2e/spec-coverage/lead-saves-without-a-client.spec.ts:45:1 › a lead is saved with a title and no client
+    TimeoutError: page.waitForResponse: Timeout 20000ms exceeded while waiting for event "response"
+tests/e2e/spec-coverage/loyalty.spec.ts:51:1 › Loyalty: opens from the reports page and shows the reporting surface
+    Error: expect(page).toHaveURL(expected) failed
+tests/e2e/spec-coverage/lead-score-call-first.spec.ts:142:1 › the board card carries the score with its band as its accessible name
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/loyalty.spec.ts:68:1 › Loyalty: reporting content area renders below the heading
+    Error: expect(page).toHaveURL(expected) failed
+tests/e2e/spec-coverage/marketing-campaign-attribution.spec.ts:141:2 › Marketing traffic settings › the admin settings page shows the campaign parameters switch and the Search Console fields
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/marketing-campaign-attribution.spec.ts:360:2 › Search queries page › renders its empty state when nothing has been imported
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/marketing-campaigns.spec.ts:367:2 › Campaign report page › the Reports page offers a Campaign report card that opens the report
+    Error: expect(page).toHaveURL(expected) failed
+tests/e2e/spec-coverage/marketing-journeys.spec.ts:265:2 › Weekly review › the Reports page carries the card and the page names its missing source
+    Error: expect(page).toHaveURL(expected) failed
+tests/e2e/spec-coverage/marketing-lists.spec.ts:368:2 › Double opt-in over the public endpoints › a marketer-side unsubscribe closes the membership and records it
+    Error: {"type":"about:blank","title":"Unprocessable Content","status":422,"detail":"A new object starts in \"pending\"; \"confirmed\" cannot be set when it is created.","instance":"\/index.php\/apps\/openregister\/api\/objects\/pipelinq\/subscription","error":
+tests/e2e/spec-coverage/marketing-lists.spec.ts:407:2 › Double opt-in over the public endpoints › a global unsubscribe leaves every list at once
+    Error: {"type":"about:blank","title":"Unprocessable Content","status":422,"detail":"A new object starts in \"pending\"; \"confirmed\" cannot be set when it is created.","instance":"\/index.php\/apps\/openregister\/api\/objects\/pipelinq\/subscription","error":
+tests/e2e/spec-coverage/marketing-lists.spec.ts:479:2 › Soft opt-in › an import with the objection recorded lands as confirmed
+    Error: {"type":"about:blank","title":"Bad Request","status":400,"detail":"The subscription could not be saved","error":"The subscription could not be saved"}
+tests/e2e/spec-coverage/marketing-lists.spec.ts:546:2 › Preference centre › a signed preference link lists this contact and nobody else
+    Error: {"type":"about:blank","title":"Unprocessable Content","status":422,"detail":"A new object starts in \"pending\"; \"confirmed\" cannot be set when it is created.","instance":"\/index.php\/apps\/openregister\/api\/objects\/pipelinq\/subscription","error":
+tests/e2e/spec-coverage/marketing-lists.spec.ts:203:2 › Mailing lists page › the list detail page shows its subscribers with per-state counts
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/marketing-lists.spec.ts:587:2 › Preference centre › saving preferences confirms what was ticked and closes what was not
+    Error: {"type":"about:blank","title":"Unprocessable Content","status":422,"detail":"A new object starts in \"pending\"; \"confirmed\" cannot be set when it is created.","instance":"\/index.php\/apps\/openregister\/api\/objects\/pipelinq\/subscription","error":
+tests/e2e/spec-coverage/marketing-search-intelligence.spec.ts:115:2 › Search intelligence pages › the Keywords page is reachable and says why it is empty
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/marketing-search-intelligence.spec.ts:194:2 › Search intelligence pages › the Connection audit page is reachable and issues one read
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/marketing-transports.spec.ts:30:2 › Deliverability panel › the admin settings page lists the seeded mail transports with their state
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/marketing-search-intelligence.spec.ts:327:2 › Marketing intelligence settings › the admin settings show the Marketing intelligence section
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/marketing.spec.ts:361:2 › Blast performance dashboard › the A/B tab computes a p-value once both arms clear 500 delivered and 24h
+    Error: expect(locator).toContainText(expected) failed
+tests/e2e/spec-coverage/marketing.spec.ts:1272:2 › Marketing API contract › POST /api/segments/preview validates and estimates without persisting
+    Error: a preview call must not persist a Segment
+tests/e2e/spec-coverage/marketing.spec.ts:643:2 › Blasts ledger and wizard › the Blasts ledger lists the seeded A/B pair
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/my-work-phone.spec.ts:67:1 › the lens chips carry their counts and the chosen one reads
+    Error: expect(received).toBe(expected) // Object.is equality
+tests/e2e/spec-coverage/my-work-roadmap/team-scope.spec.ts:122:2 › My work: role-based content › an agent sees only their own items and gets no scope switch
+    Error: expect(received).toEqual(expected) // deep equality
+tests/e2e/spec-coverage/my-work-roadmap/team-scope.spec.ts:135:2 › My work: role-based content › a manager looks at the team, each member with their open count
+    Error: expect(received).toEqual(expected) // deep equality
+tests/e2e/spec-coverage/my-work-roadmap/team-scope.spec.ts:150:2 › My work: role-based content › a manager narrows to one member and goes back to the team
+    Error: items {"scope":"team","member":"e2e-mbr-mx2ejt4o"}
+tests/e2e/spec-coverage/my-work-roadmap/upcoming-meetings.spec.ts:120:2 › My work: Upcoming meetings › another user's calendar stays out
+    Error: putting Overleg collega mx2ejvis
+tests/e2e/spec-coverage/my-work-roadmap/upcoming-meetings.spec.ts:110:2 › My work: Upcoming meetings › a meeting with a client this week is listed with its time and the client
+    Error: putting Kennismaking mx2ejvjv
+tests/e2e/spec-coverage/my-work-quick-actions.spec.ts:87:2 › My work quick actions › the header offers New ticket and New contact, and no New lead
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/marketing.spec.ts:875:2 › Segments › the new-template modal renders a rejected save as a body field error
+    Error: locator.fill: Test timeout of 60000ms exceeded.
+tests/e2e/spec-coverage/phone-on-the-road.spec.ts:140:1 › Log a visit records the visit and a follow-up task
+    Error: expect(received).toBe(expected) // Object.is equality
+tests/e2e/spec-coverage/phone-on-the-road.spec.ts:88:1 › a client number is a call link that keeps the number as typed
+    Error: expect(locator).toContainText(expected) failed
+tests/e2e/spec-coverage/pipeline-insights.spec.ts:13:1 › pipeline value KPI tile visible on dashboard
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/phone-on-the-road.spec.ts:108:1 › My work shows today first and does not scroll sideways
+    Error: expect(locator).toContainText(expected) failed
+tests/e2e/spec-coverage/pipelines.spec.ts:38:1 › Pipelines: list table, pagination and primary actions render
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/my-work-quick-actions.spec.ts:98:2 › My work quick actions › a ticket created from My work is the agent's and shows on My work without a reload
+    Error: locator.click: Test timeout of 120000ms exceeded.
+tests/e2e/spec-coverage/my-work-quick-actions.spec.ts:135:2 › My work quick actions › a new contact opens the contact and leaves My work as it was
+    Error: locator.click: Test timeout of 120000ms exceeded.
+tests/e2e/spec-coverage/queue.spec.ts:39:1 › Queue: holds strictly fewer rows than the unfiltered ticket index
+    Error: the queue is a filtered slice of the ticket index, never the whole of it
+tests/e2e/spec-coverage/products.spec.ts:37:1 › Products: list table and primary actions render
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/queue.spec.ts:23:1 › Queue: navigates from the sidebar and renders its index surface
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/pipelines.spec.ts:54:1 › Pipelines: Add Pipeline opens a create modal with a form
+    Error: locator.click: Test timeout of 60000ms exceeded.
+tests/e2e/spec-coverage/request-client-contact-cascade.spec.ts:58:1 › the request client picker can be browsed and can create
+    Error: an unknown name must offer Create rather than dead-ending on no results
+tests/e2e/spec-coverage/request-management.spec.ts:44:1 › requests list renders the seeded request tickets
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/request-client-contact-cascade.spec.ts:76:1 › the request contact picker unlocks and scopes to the chosen client
+    Error: contact must be disabled until a client is chosen
+tests/e2e/spec-coverage/request-management.spec.ts:95:1 › request create form exposes a title field
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/request-management.spec.ts:112:1 › request create form offers the required ticketType discriminator
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/request-management.spec.ts:133:1 › request list surfaces the channel column
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/request-management.spec.ts:144:1 › request list is reachable from the sidebar
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/products.spec.ts:51:1 › Products: Add Product opens a create modal with a form
+    Error: locator.click: Test timeout of 60000ms exceeded.
+tests/e2e/spec-coverage/request-management.spec.ts:156:1 › request list surfaces the priority column
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/request-management.spec.ts:177:1 › request rows carry the seeded request titles
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/request-management.spec.ts:186:1 › request list renders without pipelinq console errors
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/request-management.spec.ts:194:1 › request list exposes the row-selection checkbox that gates bulk actions
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/queue.spec.ts:66:1 › Queue: the ticket-type tabs narrow the queue
+    Error: locator.click: Test timeout of 60000ms exceeded.
+tests/e2e/spec-coverage/social-publishing.spec.ts:204:2 › Social posts page › a post an agent drafted is marked as such on its detail page
+    Error: expect(locator).toContainText(expected) failed
+tests/e2e/spec-coverage/tasks.spec.ts:32:1 › Tasks: list table and primary actions render
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/visual-coverage-admin-pos.spec.ts:66:1 › PosStaffList: the POS staff admin section mounts src/views/pos/PosStaffList.vue
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/visual-coverage-admin-pos.spec.ts:87:1 › PosStaffForm: the POS staff create dialog mounts src/views/pos/PosStaffForm.vue
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/visual-coverage-admin-pos.spec.ts:112:1 › PosRoleList: the POS roles admin section mounts src/views/pos/PosRoleList.vue
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/visual-coverage-admin-pos.spec.ts:135:1 › PosRoleForm: the POS role create dialog mounts src/views/pos/PosRoleForm.vue
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/visual-coverage-spa-pages.spec.ts:108:1 › LeadList: /leads mounts src/views/leads/LeadList.vue
+    Error: expect(page).toHaveURL(expected) failed
+tests/e2e/spec-coverage/visual-coverage-spa-pages.spec.ts:184:1 › KassakoppelingAuditDetail: the old /kassakoppeling/audit/:id address opens the declarative entry page
+    Error: expect(page).toHaveURL(expected) failed
+tests/e2e/spec-coverage/visual-coverage-spa-pages.spec.ts:137:1 › PipelineBoard: /pipeline mounts src/views/pipeline/PipelineBoard.vue
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/ticket-handover-history.spec.ts:95:1 › a handover and what came after it read as sentences on the History tab
+    Error: creating e2e-thh-sanne-mx2ep7pc: 401
+tests/e2e/spec-coverage/visual-coverage-spa-pages.spec.ts:195:1 › PosCustomerSettings: /admin/pos-customer-link mounts src/views/admin/PosCustomerSettings.vue
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/spec-coverage/tasks.spec.ts:46:1 › Tasks: Add Task opens a create modal with a form
+    Error: locator.click: Test timeout of 60000ms exceeded.
+tests/e2e/workflows/pos-money.spec.ts:122:2 › POS — PosTransactionForm money workflow computes correct totals › cart line totals, subtotal, per-rate VAT and grand total are exact
+    Error: expect(locator).toHaveText(expected) failed
+tests/e2e/web-chat.spec.ts:167:2 › website chat › a visitor on the municipality site exchanges two messages without a cookie (REQ-WCH-001, REQ-WCH-002)
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/web-chat.spec.ts:208:2 › website chat › a colleague takes the chat from the Queue and answers in the visitor's window (REQ-WCH-004)
+    Error: expect(locator).toBeVisible() failed
+tests/e2e/workflows/pos-money.spec.ts:291:2 › POS — PosTransactionForm money workflow computes correct totals › selecting a catalogue product prefills the line price + VAT
+    Error: expect(locator).toHaveText(expected) failed
+tests/e2e/walk-in-queue.spec.ts:129:2 › the walk-in queue › the operator calls the next walk-in, helps them, and marks one as left
+    Error: locator.click: Test timeout of 60000ms exceeded.
+tests/e2e/workflows/pos-money.spec.ts:221:2 › POS — PosTransactionForm money workflow computes correct totals › completing the sale persists a transaction with the correct line total
+    Error: expect(received).toBe(expected) // Object.is equality
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Sales is usable within its budget
+    Error: Sales (/index.php/apps/pipelinq/) loaded in 3112 ms (median of 3112, 3277, 2987 ms), 1519 ms over the 1593 ms Nextcloud floor; a page may add at most 150 ms; and showed its first useful content at 2236 ms (median of 2120, 2276, 2236 ms), over the 300 ms
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › My Work is usable within its budget
+    Error: My Work (/index.php/apps/pipelinq/my-work) loaded in 4417 ms (median of 3727, 4992, 4417 ms), 2824 ms over the 1593 ms Nextcloud floor; a page may add at most 150 ms; and showed its first useful content at 2204 ms (median of 1800, 3196, 2204 ms), over t
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Operational is usable within its budget
+    Error: Operational (/index.php/apps/pipelinq/operational) loaded in 3301 ms (median of 3439, 3301, 3084 ms), 1073 ms over the 2228 ms Nextcloud floor; a page may add at most 150 ms; and showed its first useful content at 2088 ms (median of 2504, 2088, 2068 ms)
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Clients is usable within its budget
+    Error: Clients (/index.php/apps/pipelinq/clients) loaded in 2391 ms (median of 2391, 2887, 1855 ms), 163 ms over the 2228 ms Nextcloud floor; a page may add at most 150 ms; and showed its first useful content at 1540 ms (median of 1540, 1840, 696 ms), over the
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Contacts is usable within its budget
+    Error: Contacts (/index.php/apps/pipelinq/contacts) showed its first useful content at 1256 ms (median of 1256, 1128, 1276 ms), over the 300 ms target
+tests/e2e/workflows/client-crud.spec.ts:134:2 › Clients — full CRUD with persistence › create → list → values → edit → delete round-trips real data
+    Error: locator.click: Test timeout of 90000ms exceeded.
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › All tickets is usable within its budget
+    Error: All tickets (/index.php/apps/pipelinq/tickets) showed its first useful content at 1180 ms (median of 1180, 1260, 1108 ms), over the 300 ms target
+tests/e2e/workflows/product-crud.spec.ts:132:2 › Products — full CRUD with persistence › create → list → values → edit price → delete round-trips real data
+    Error: locator.click: Test timeout of 90000ms exceeded.
+tests/e2e/template-block-editor.spec.ts:57:2 › template block editor round trip › a heading, a text, a button and the articles block come back in order after a save
+    Error: locator.click: Test timeout of 180000ms exceeded.
