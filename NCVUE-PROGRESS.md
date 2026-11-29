@@ -182,3 +182,4 @@
 2026-11-28T23:43:18Z ncvue-4 #2452 closed as superseded: #2455 (same 2.205.0 bump + hash) landed on main mid-run; branch had been green with main merged in (lint 0 errors, jest 3037/22772, build, dist checks); no other N%6==4 PRs; main 24ba4bab
 2026-11-28T23:43:17Z ncvue-2 #2452 closed by rubenvdlinde as superseded by #2455 (same schema 2.205.0 fix, on main 24ba4bab); main green again on the schema-version test; lane share empty
 2026-11-29T00:31:16Z ncvue-5 start
+2026-11-29T00:31:27Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged (head f85d86f1, base main, already commented), left open; #1718 not open; no other N%6==5 PRs (open: 2381, 2329 lane 1, 2325 lane 3)
