@@ -6166,3 +6166,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T05:45:54Z session-20261129T045839-b162669b help-launchpad-2 run end: launchpad 29 Nov e2e work list re-run, 0 real reds (report e2e-red/launchpad-2026-11-29-help2.txt)
 2026-11-29T05:53:55Z session-20261129T050800-647916f1 done-launchpad (cloud) e2e work list re-run on dev e6b9990: RED 48/48 + SANDBOX 32/32 green (recipe: language en, integriq installed, LAUNCHPAD_E2E_OCC) -> e2e-red/launchpad-2026-11-29-done-b.txt; next: Newman + full shards
 2026-11-29T05:55:56Z precheck-20261129T055527-c6eb51c3 CONFLICT-DEV #11035 bf9e6900
+2026-11-29T05:56:15Z precheck-20261129T055527-c6eb51c3 CONFLICT-DEV #11148 199b32a5
