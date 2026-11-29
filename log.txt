@@ -6012,3 +6012,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T01:34:23Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share); lease released, no PR touched
 2026-11-29T01:34:31Z integrator-20261129T005239-212df46c MERGED-TREE b104afb10a: 1 PRs, main now fddaa7e043 = tested tree
 2026-11-29T01:35:10Z session-20261129T013443-1a1491a9 or-fix-12 nothing to fix: main fddaa7e0; only non-draft open main PR in lane (N%20==12, also N%10==2) is #11032 bc66f345, obsolete under decision (b), BLOCK stands, closure queued for coordinator; no approved PR in lane for precheck
+2026-11-29T01:35:31Z or-fix-15: lane K=15 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
