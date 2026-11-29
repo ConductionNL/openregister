@@ -7,3 +7,6 @@ shipped-template-update:126, start-page:44 :94, template-hides-missing-register:
 # shard 6/8 on development 215c764: 329 passed, 3 failed, 1 skipped (29.7 min)
 performance Workspace, Admin settings, workspace-first-paint   SANDBOX: php -S timings; numbers belong to the reference stack. Shard 6/8 GREEN otherwise.
 # shard 5/8 on development 215c764 (integriq development enabled): 317 passed, 0 failed (36.6 min). GREEN.
+# shard 4/8 on development 215c764: 285 passed, 1 failed, 1 skipped, 19 did not run (30.3 min)
+dashboards-crud:341 (+18 serial not run; :382 :782 red behind it)   PR #2537 merged SPEC: same #2522 cause (GET /api/dashboard = REQ-DASH-018, start page before own dashboards); :341/:782 choose Work as start dashboard, :382 asserts the start page and no activation. 52/52 --repeat-each 2. Shard 4/8 GREEN.
+# Run summary live-launchpad-2 28 Nov 21:50Z-29 Nov 01:40Z: shards 8,7,6,5,4 on 91b5855..f4cc586 = 1501 passed; 2 spec PRs merged (#2525 role-feature-permissions, #2537 dashboards-crud), both fallout of #2522; rest SANDBOX (php -S perf, late-run /login bounce fixed by a Redis flush, bruteforce table was empty). Shards 1-3 not run this time.
