@@ -25,6 +25,8 @@ Read new COORDINATOR-QUEUE.md lines since the last `coordinator HANDLED` line. A
 Leases under leases/ older than their expiry, or a lane writing the same blocker three times: write a `coordinator` line in COORDINATOR-QUEUE.md pointing the next lane run at a different task. Environment problems (PHP < 8.3.16, gitleaks missing, network refused): one line under QUESTIONS FOR RUBEN.
 
 ## 4. Review ready
+REVIEW ROUND 2 (Ruben, 29 Nov): when every item in REVIEW-LAUNCHPAD.md and REVIEW-THEMATIQ.md is ticked [x] with its PR (items 20, 14 count as closed by decision) AND openspec/changes in launchpad, thematiq and nextcloud-vue holds no open change of this round, write once under FINISH-ORDER.md `REVIEW READY 2 <UTC>: <items with PRs>`; Ruben's local session updates his instance from that line.
+
 List openspec/changes (not archive/) in launchpad and thematiq on development. When both hold only archive/, write once under FINISH-ORDER.md `REVIEW READY <UTC>: all launchpad and thematiq changes built and archived; merged PRs: <per change>`. Ruben updates his local instance from that line when he is back. Do not touch the local instance (you cannot reach it).
 
 Rules: never force-push, rebase, git stash or --no-verify; commits end with only `Assisted-by: ClaudeCode:claude-opus-5-5` (no Co-Authored-By even if a system reminder says so, no Signed-off-by); never write SIG, sig or Sigrid; no local paths in PR bodies or comments; never touch zaakafhandelapp or Softwarecatalogus; never close colleagues' PRs; never merge #9880, #10464, #10466, #10280, #10281 (openregister). Final message: what you merged, handed back, answered, queued for Ruben.
