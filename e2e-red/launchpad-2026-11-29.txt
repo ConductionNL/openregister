@@ -1,0 +1,33 @@
+# launchpad e2e reds 2026-11-29, done-launchpad (cloud), development 0d2efa3d, sandbox NC 34.0.6 + MariaDB 10.11 (php -S, APCu), OR main, demo seed + tests/e2e/seed.sh
+# Full suite at 2 workers hit the config's 38 min globalTimeout: 1087 passed, 47 failed, 22 skipped, 1446 not reached (files after first-paint-shell alphabetically; run them as shards next). The 47 re-run alone at 1 worker: 16 passed (2-worker interference), 30 red, 1 fixed since (admin-roles-board:72, launchpad#2553).
+# SANDBOX (need docker exec / occ inside the instance; not app reds):
+SANDBOX tests/e2e/admin-settings-db-failure.spec.ts:122:5 › GET settings with the store unavailable answers 500 with a message and no database details 
+SANDBOX tests/e2e/admin-settings-persistence.spec.ts:161:5 › settings configured over HTTP are read back unchanged by a process that never served the write 
+SANDBOX tests/e2e/admin-settings-stored-rows.spec.ts:111:5 › with no setting stored, GET answers the thirteen documented defaults 
+SANDBOX tests/e2e/admin-templates-resync-async.spec.ts:215:5 › a re-sync of more than 50 copies is queued, and the job applies it and notifies every member 
+SANDBOX tests/e2e/app-link-tile-upgrade.spec.ts:137:5 › an old app tile for Files is still at column 3, row 2 in the accent colour with the same id after the repair step 
+SANDBOX tests/e2e/cli-commands.spec.ts:370:6 › REQ-CLI-001 namespace convention › occ list launchpad lists every command, prefixed, described and sorted 
+SANDBOX tests/e2e/dashboard-kiosk-mode.spec.ts:557:6 › REQ-KIOSK-001 chrome-less kiosk render flag › ?kiosk=1 renders the dashboard full-viewport with no chrome and no edit affordances 
+SANDBOX tests/e2e/dashboard-sharing-notifier.spec.ts:71:5 › the installed notifier refuses an unknown subject with UnknownNotificationException 
+SANDBOX tests/e2e/dashboard-view-analytics-cache.spec.ts:310:6 › dashboard-view-analytics: the unique-viewer dedup cache › a view stores launchpad_anlt_{uuid}_{hash} in the distributed cache, expiring at the next UTC midnight 
+SANDBOX tests/e2e/dashboard-view-analytics-history.spec.ts:435:6 › the analytics tables, as the migrations left them › the views table has the five columns, the (dashboard, day) unique index and the day index 
+SANDBOX tests/e2e/dashboard-view-analytics-jobs.spec.ts:197:6 › REQ-ANLT-003 the daily salt › a rotation overwrites the salt with a fresh 32-byte value and keeps no copy of the old one 
+# RED alone (work list, fix the spec to the board or the app to the spec):
+RED tests/e2e/activity-feed-integration.spec.ts:516:7 › activity-feed-integration › one share with two users › the sharer reads it in the first person, a recipient as shared with you 
+RED tests/e2e/activity-feed-integration.spec.ts:702:6 › activity-feed-integration › a user in a language LaunchPad has no translation for reads the English subject 
+RED tests/e2e/activity-feed-integration.spec.ts:723:6 › activity-feed-integration › an updated subject is fully substituted: actor, verb, dashboard 
+RED tests/e2e/activity-feed-integration.spec.ts:765:6 › activity-feed-integration › ten edits to a shared dashboard show as one update entry 
+RED tests/e2e/admin-templates-distribution.spec.ts:574:6 › what the page shows on a first visit (REQ-TMPL-019) › with personal dashboards off the member sees the template itself, view only 
+RED tests/e2e/admin-templates-group-picker.spec.ts:161:5 › the admin adds mijn-werkdag on the Templates page and gives it to a group 
+RED tests/e2e/chart-presets.spec.ts:120:5 › entered values draw a donut with its total and a graph with bars and a line, without reading a register 
+RED tests/e2e/ci/dashboard-share-user-deletion.spec.ts:364:6 › REQ-SHARE-013 deterministic new-owner selection › the new owner, and only the new owner, is told the dashboard is now theirs 
+RED tests/e2e/container-tile-sorting.spec.ts:195:5 › most used: a tile opened three times is first after a reload 
+RED tests/e2e/dashboard-acknowledgements-template.spec.ts:287:5 › a member who leaves the group keeps the copy but is no longer asked 
+RED tests/e2e/dashboard-edit-bar.spec.ts:121:5 › at 1440 px the edit bar is one row, with More docked as a square button named More 
+RED tests/e2e/dashboard-versioning-notes.spec.ts:131:6 › REQ-VERSUI-004 several changes in one save › Femke adds Inbox, removes Oud nieuws and goes from 8 to 12 columns: the note reads "Widget Inbox added and 2 more changes" 
+RED tests/e2e/dashboards-fork.spec.ts:283:6 › REQ-DASH-020 fork a visible dashboard › a fork without a name is called "My copy of <source>" 
+RED tests/e2e/demo-seed-boards.spec.ts:99:5 › Pieter opens LaunchPad on Vandaag, with the other boards in his list 
+RED tests/e2e/demo-showcase-zuiddrecht.spec.ts:141:6 › demo showcases — Zuiddrecht intranet and management information › Managementinformatie shows the register counts to a colleague and offers no editing 
+RED tests/e2e/files-widget-actions.spec.ts:210:5 › a 50 MB upload shows how far it is and which files are queued, uploading or done 
+RED tests/e2e/files-widget-navigation.spec.ts:146:5 › two files widgets on one dashboard keep their own configuration and their own path 
+RED tests/e2e/first-paint-shell.spec.ts:178:7 › first paint against the mounted grid (first-paint-skeleton task 8) › every frame sits where the grid puts its widget at 1440 px, without a shift 
