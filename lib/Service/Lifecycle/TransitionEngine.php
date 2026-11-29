@@ -680,7 +680,7 @@ class TransitionEngine implements LifecycleTransitionInterface {
 	 * @return ObjectEntity The saved object after the transition.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function applyToSubject(TransitionRun $run): ObjectEntity {
 		$request = $run->request;
@@ -1891,7 +1891,7 @@ class TransitionEngine implements LifecycleTransitionInterface {
 	 *
 	 * @throws InvalidTransitionInputException When the payload is refused by the allowlist.
 	 *
-	 * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function withAcceptedInputs(array $objectData, array $inputs, TransitionSubmission $submission): array {
 		return $this->inputPaths->merge(
@@ -1916,7 +1916,7 @@ class TransitionEngine implements LifecycleTransitionInterface {
 	 *                          key, or a `required` input is absent or empty-string.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-may-declare-inputs-bounding-the-payload-it-accepts
-	 * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function acceptInputs(array $inputs, TransitionSubmission $submission): array {
 		$action = $submission->action;

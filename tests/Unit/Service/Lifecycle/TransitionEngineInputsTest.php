@@ -583,7 +583,7 @@ class TransitionEngineInputsTest extends TestCase {
 	 * nested payload is accepted, merged into the same write, and the
 	 * parent's other stored fields survive.
 	 *
-	 * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 *
 	 * @return void
 	 */
@@ -621,7 +621,7 @@ class TransitionEngineInputsTest extends TestCase {
 	 * A required dotted input is checked inside its parent, and an undeclared
 	 * child is refused by its dotted path; nothing is saved.
 	 *
-	 * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 *
 	 * @return void
 	 */
