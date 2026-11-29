@@ -658,9 +658,14 @@ import {
 	CnObjectAccessTab,
 	CnObjectMetadataWidget,
 	CnPagination,
-	CnTasksTab,
 	useIntegrationRegistry,
 } from '@conduction/nextcloud-vue'
+// The library's root entry does not export CnTasksTab (only CnObjectSidebar
+// from its folder), so a named import from '@conduction/nextcloud-vue' is
+// undefined and the Tasks tab rendered an empty <cntaskstab> element. Import
+// the component file directly, as App.vue does for CnObjectSidebar.
+// @spec openspec/changes/record-tasks-tab/tasks.md#task-2.2
+import CnTasksTab from '@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
