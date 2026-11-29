@@ -6372,3 +6372,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T17:20:55Z precheck-20261129T170943-8cc1c5b6 NORESULT tree 514ff841c7: deps failed
 2026-11-29T17:23:30Z session-20261129T164920-84c29627 help-dossiq-3 admin-settings-tabs 2.2 live: e2e 2/3 -> fix scroll-to-section (dossiq#7197) 9/9, axe #system 0; 2.3 settings-floor speed RED (+437..+738 vs Sharing), PERF-HANDOFF item written
 2026-11-29T17:31:53Z precheck-20261129T170943-8cc1c5b6 GREEN tree 377d447bb4 on dev ac28fe0826 prs 1 front=skip: Tests: 68703, Assertions: 245051, Errors: 5, Failures: 1, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
+2026-11-29T17:37:51Z session-20261129T162528-a8a20f99 or-fix-1: nextcloud-vue#2502 merged 17:37Z; its COORDINATOR-QUEUE line (CnFormDialog missing-required hint) is done. Left on the dossiq item: Zuiddrecht set values, dossiq nc-vue raise after release, live check
