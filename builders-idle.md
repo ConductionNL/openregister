@@ -2940,3 +2940,4 @@
 2026-11-29T21:43:16Z perf-K1 built nextcloud-vue#2517 (l10n DOMPurify only for markup, library + apps via withLeanBundles: dossiq Cases DOMPurify 72 -> 10.6 ms/load) and #2519 (manifest validation pass remembered: -1 chunk, 16.50 -> 14.91 MB decoded JS per warm load); merges queued
 2026-11-29T21:44:07Z help-portaliq-4 skipped shillinq abstract-order-primitive: compliance re-point waits on Phase 3 (Order workspace live-verified) and RetireSubsidieSchema (data deletion, held); re-pointing now would read folded copies while PurchaseOrder/Subsidie stay the write path
 2026-11-29T21:44:07Z help-portaliq-4 portaliq unclaimed rest: a-task-opens 2.1 and pay-returns T03 are cross-app live walks (dossiq/buildiq), sign-in-with-an-email-link 14 waits on the security review
+2026-11-29T21:44:26Z b-buildiq: design-system#1244 merged (BqBeheerInstellingen tab strip); buildiq admin-settings-tabs 3.2 second half (pixel pass, live) is now startable for a live lane.
