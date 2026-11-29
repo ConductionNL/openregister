@@ -6335,3 +6335,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T10:59:25Z precheck-20261129T105906-deccc382 CONFLICT-DEV #11035 bf9e6900
 2026-11-29T11:24:05Z session-20261129T112405-35495a4e cloud-or-reviewer-5: 0 reviewable; all 3 open non-draft main PRs with N%8==5 (9781, 11317, 11333) have a verdict at their current head, no REVERIFY pending (11333 BLOCK obsolete stands)
 2026-11-29T11:35:59Z cloud-or-reviewer-0: idle; shard 0 non-draft main PRs 5968 11032 11040 all carry APPROVE/BLOCK at current head, no REVERIFY pending (9880 10280 10464 never land); no verdicts written
+2026-11-29T11:36:34Z help-thematiq-1: items 18/11/13 already built+merged (#2328 #2317 #2319 + nc-vue#2477), item 11 spec already one declared-fold mechanism; took item 16 tablet leftover: thematiq#2336 merged
