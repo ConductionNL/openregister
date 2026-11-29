@@ -415,6 +415,8 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface::class => GroupReconciler::class,
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface::class
 			=> \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights::class,
+		\OCA\OpenRegister\Kernel\Contracts\RuntimeGroupRightsInterface::class
+			=> \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights::class,
 		ConsentAnnotationValidatorInterface::class => ConsentAnnotationValidator::class,
 		DateTimeNormalizerInterface::class => DateTimeNormalizer::class,
 		DatabaseIntrospectionServiceInterface::class => DatabaseIntrospectionService::class,
