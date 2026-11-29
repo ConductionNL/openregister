@@ -1,0 +1,7 @@
+# launchpad e2e, live-launchpad-1 run 29 Nov 01:15Z-, NC 34.0.6 (/opt), MariaDB, Redis distributed+locking, APCu, php -S :8095 (upload 200M), OR main, launchpad development f4cc5865, demo seed + tests/e2e/seed.sh + tests/integration/seed.sh
+# Newman (dev f4cc5865): 185 requests, 254/254 assertions, 0 failed
+# targeted regression, 18 spec files touched by #2520..#2534 (admin-settings, announcements, acknowledgements, more-menu, org-nav, role-feature-permissions, setup-wizard, start-page, lpvandaag): 146 passed, 2 failed
+setup-wizard.spec.ts:495             SANDBOX: instancePhp needs LAUNCHPAD_E2E_OCC (no docker here); set LAUNCHPAD_E2E_OCC="env -C <server root> php occ" (must end in 'php occ', apc.enable_cli=1 in the CLI ini) -> 36/36
+lpvandaag-start-page.spec.ts:286     PR #2539 merged SPEC: since #2528 (nc-vue 2.248) the browser calls OR at /api/v1/...; stubs named /api/objects only and missed (real 404)
+# same root cause, 21 OR-matching spec files on development: 42 passed, 10 failed, 12 did not run: admin-templates-ui:400, dashboard-period-and-download:419/:480, icon-only-app-tiles:104, launchpad-adopt-or-abstractions:121, map-widget-smoke:134, runtime-or-consumption:161, widget-content-forms:63, wiki-widget:131/:159 -> all fixed by #2539 (tests/e2e/support/orApiPath.ts): 69 passed, 0 failed on the branch
+# NOTE for every app's e2e: nc-vue >= 2.248 + OR main moves browser OR calls to /api/v1; any page.route/waitForResponse naming /apps/openregister/api/objects misses them
