@@ -1,5 +1,16 @@
 live-launchpad-1 (on dossiq) run 2, 29 Nov 2026 22:15Z-, NC 34 MariaDB + APCu + Redis, php -S :8080, OR main abdb1d7d, dossiq development, ci-seed.sh (full baseline), mail_smtpmode null.
+Sandbox tips: PHPUnit runs with the phpunit 10.5 phar after `composer dump-autoload --dev` (dev zipballs 403, but the stubs only need the dev autoload map); dump back with --no-dev afterwards so tests/Stubs cannot shadow OpenRegister in the served app.
 FIXED (PRs, live green, merges queued in COORDINATOR-QUEUE; this session's own merge call was refused by its permission check):
 - case-lifecycle-on-the-page #7303: 5/11 -> 11/11 (full draws the vertical CnTimelineStages, not the simple structure's bars).
-- case-objects-hinge #7305: 0/5 -> 4/5; 5th (reverse view) blocked by OpenRegister: /referenced-by empty on MySQL (pg_tables), exact-match _relations_contains vs uri relations, caseObject _name not resolved through $ref. Queued for the OR integrator.
-IN PROGRESS: batch case-page-and-list..case-timeline (non case-type) on full.
+- case-objects-hinge #7305: 0/5 -> 4/5; 5th (reverse view) blocked by OpenRegister (queued for the integrator): /referenced-by empty on MySQL (pg_tables), exact-match _relations_contains vs uri relations, caseObject _name not resolved through $ref.
+- case-timeline #7309: 0/3 -> 3/3 (sidebar opened through More).
+- case-priority #7321: APP FIX (case.impact/urgency schema default shadowed the case type's declared defaults) + e2e 7/12 -> 10/12; PHPUnit CasePriority 47/47.
+- case-sharing-mints-access-links #7328: APP FIX (pausing a link now writes the share record's status; stateOf reads it) 3/4 -> 4/4; PHPUnit 34/34.
+- case-reminder #7329: 4/5 -> 5/5 (assigned reminder completed without a claim).
+- case-requester #7343: whole file red -> 6/6 (BSN filter refused as show-on-request; labels; edit lock released before teardown).
+STILL RED, diagnosed:
+- case-search-declares-its-fields 'identifier answers to the whole case number': OpenRegister ignores matchType on operator-free _search (propertySearchPredicates LIKEs every string column). Queued for the OR integrator; spec is right.
+- case-people-on-the-case 'People tab lists the party by name' and case-parties x2: the Parties widget reads OpenRegister /parties, the spec links people through /contacts (a dossiq role row): the party-model gap live-dossiq-1 named.
+- case-priority 'sorts the case list by priority' (priority-badge rendered nowhere) and 'case page shows a priority nobody can type' (data-cn-field only in form dialogs): need a board check.
+- case-edit-lock (not run here): Cancel on the case edit form did not release OpenRegister's edit lock on this rig.
+IN PROGRESS: batch changed-surfaces..dependent-term (17 files, minus leased ones).
