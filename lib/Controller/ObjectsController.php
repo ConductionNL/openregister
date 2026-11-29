@@ -92,6 +92,7 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
 use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
+use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
 use OCA\OpenRegister\Service\Object\ObjectKeyResolver;
 use OCA\OpenRegister\Service\Object\ObjectMove;
@@ -1851,6 +1852,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	/**
 	 * The facets of a magic-table listing.
 	 *
+	 * Served from the facet response cache when the same caller asked the same
+	 * question since the last write to the scope (ListFacetCache): computing
+	 * them is one GROUP BY per facetable property.
+	 *
 	 * @param array $listing The listing scope, with its search query and mapper.
 	 *
 	 * @psalm-param array<string, mixed> $listing
@@ -1858,11 +1863,18 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return array The facets.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-multi-layered-facet-caching
 	 */
 	private function magicFacets(array $listing): array {
-		return $listing['magicMapper']->getSimpleFacetsFromRegisterSchemaTable(
+		$compute = static fn (): array => $listing['magicMapper']->getSimpleFacetsFromRegisterSchemaTable(
 			table: new RegisterSchema(register: $listing['resolved']['registerEntity'], schema: $listing['resolved']['schemaEntity']),
 			query: $listing['query']
+		);
+
+		return $this->container->get(ListFacetCache::class)->facets(
+			query: $listing['query'],
+			organisation: $this->activeOrganisationUuid(),
+			compute: $compute
 		);
 	}//end magicFacets()
 

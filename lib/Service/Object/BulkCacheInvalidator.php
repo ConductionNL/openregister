@@ -39,12 +39,16 @@ final class BulkCacheInvalidator {
 	/**
 	 * Hold the collaborators.
 	 *
-	 * @param ObjectCacheInvalidationInterface $cacheHandler The collection cache owner.
-	 * @param LoggerInterface       $logger       Receives the failures.
+	 * @param ObjectCacheInvalidationInterface $cacheHandler  The collection cache owner.
+	 * @param LoggerInterface                  $logger        Receives the failures.
+	 * @param FacetCacheVersionInterface|null  $facetVersions The facet freshness counter a bulk write moves, like a single write's events do.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-an-object-write-must-invalidate-the-facet-response-derived-from-it
 	 */
 	public function __construct(
 		private readonly ObjectCacheInvalidationInterface $cacheHandler,
-		private readonly LoggerInterface $logger
+		private readonly LoggerInterface $logger,
+		private readonly ?FacetCacheVersionInterface $facetVersions = null
 	) {
 	}//end __construct()
 
@@ -125,10 +129,18 @@ final class BulkCacheInvalidator {
 	 * @param string        $operation The bulk operation that changed the scope.
 	 * @param SavedScopeIds $scope     The register and schema changed.
 	 *
+	 * A bulk write runs with its lifecycle events off by default, so the facet
+	 * freshness counter the event listener moves for a single write is moved
+	 * here too: otherwise a facet response computed before the import would
+	 * keep being served after it, for up to the cache's hour.
+	 *
 	 * @return Exception|null The failure, or null when the caches were cleared.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-an-object-write-must-invalidate-the-facet-response-derived-from-it
 	 */
 	private function clearScope(string $operation, SavedScopeIds $scope): ?Exception {
 		try {
+			$this->facetVersions?->bump(register: self::scopeId(id: $scope->registerId), schema: self::scopeId(id: $scope->schemaId));
 			$this->cacheHandler->invalidateForObjectChange(
 				object: null,
 				operation: $operation,
@@ -141,4 +153,19 @@ final class BulkCacheInvalidator {
 
 		return null;
 	}//end clearScope()
+
+	/**
+	 * A scope id as the facet freshness counter names it.
+	 *
+	 * @param int|null $id The register or schema id, null for none.
+	 *
+	 * @return string|null The id as a string, or null.
+	 */
+	private static function scopeId(?int $id): ?string {
+		if ($id === null) {
+			return null;
+		}
+
+		return (string)$id;
+	}//end scopeId()
 }//end class

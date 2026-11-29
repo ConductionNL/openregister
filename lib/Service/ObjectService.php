@@ -165,6 +165,7 @@ use OCA\OpenRegister\Service\Object\SearchTrailRecorder;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Object\BulkCacheInvalidator;
+use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\Object\DraftSubject;
 use OCA\OpenRegister\Service\Object\ObjectCacheInvalidator;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -2962,11 +2963,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $this->bulkCacheInvalidator ??= new BulkCacheInvalidator(
             cacheHandler: $this->cacheHandler,
-            logger: $this->logger
+            logger: $this->logger,
+            facetVersions: $this->facetCacheVersions()
         );
 
         return $this->bulkCacheInvalidator;
     }//end bulkCacheInvalidator()
+
+    /**
+     * The facet freshness counter, or null when the container cannot give one.
+     *
+     * @return FacetCacheVersionInterface|null
+     *
+     * @spec openspec/specs/faceting-configuration/spec.md#requirement-an-object-write-must-invalidate-the-facet-response-derived-from-it
+     */
+    private function facetCacheVersions(): ?FacetCacheVersionInterface
+    {
+        try {
+            return $this->container->get(FacetCacheVersionInterface::class);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }//end facetCacheVersions()
 
     /**
      * Set register and schema context from parameters.
