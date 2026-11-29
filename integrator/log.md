@@ -272,3 +272,4 @@
 2026-11-29T00:21:27Z GREEN prs=11401,11414 main=a790e41729 integrator-cloud (merge rc=0 via per-PR fallback; main now a55c08268c)
 2026-11-29T00:46:18Z IDLE prs= main=a55c08268c integrator-cloud (3 idle cycles: 9781 11407 failed-solo at head; 11035 11148 11317 conflict with main; session end)
 2026-11-29T01:18:21Z GREEN prs=11413,11415 main=a55c08268c integrator-cloud (merge rc=0 via per-PR fallback; main now b8eacc548d)
+2026-11-29T01:23:18Z RED prs=11221,11417,11418 main=b8eacc548d integrator-cloud (blame: 11221 TransitionInputPaths.php no component-map row; 11417 v1 URLs vs ObjectServiceSaveObjectGolden/TaskServiceWriteGuardGolden; suspects go solo)
