@@ -6055,3 +6055,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T02:27:38Z session-20261129T022624-6b8f2972 b-launchpad merged launchpad#2545 (openspec only: REQ-DASH-003/009 scenarios and notes point at REQ-DASH-018, per coordinator 01:36Z)
 2026-11-29T02:34:47Z or-fix-14: lane K=14 is outside K=0..9 (OR-FIX-LANE.md; FINISH-ORDER 28 Nov: K>=10 runs have no share); lease taken and released, no PR touched
 2026-11-29T02:34:56Z or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z / FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T02:35:44Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
