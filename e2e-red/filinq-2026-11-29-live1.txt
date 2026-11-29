@@ -1,0 +1,15 @@
+# filinq e2e live pass, live-filinq-1, 29 Nov 2026 (own sandbox: NC 34.0.6 + PostgreSQL 16, php -S, OpenRegister main ac28fe08, filinq development; sqlite refuses signing request create: information_schema)
+# TIPS: build with the nextcloud-vue version development pins (^2.262.0 since admin-settings-tabs; an older node_modules opens General for #archiving);
+#       WebDAV with the session cookie needs the OCS-APIRequest header for anything but GET (401 otherwise);
+#       page.route stubs on /apps/openregister/api/objects/... miss: nextcloud-vue calls /api/v1/objects/... (use '**/api/**/objects/...');
+#       toasts are repeated in a hidden live region ("Error: ..."/"Success: ..."): anchor or exact-match toast text;
+#       set FILINQ_E2E_OCC="php <server>/occ" so flow-operations does not skip; a long full run outlives the stored admin session (401 wall after ~150 tests): run in chunks.
+FIXED (PRs, live green):
+- signing-trust-rebuild 5/5 (#2529, merged), schema-field-suggestions 3/3 (#2530, merged), app-chrome 7/7 (#2532), document-content-search 6/6 (#2533), intake-worklist-signals 5/5 (#2534),
+  mailbox-archive-import 4/4 (#2535), scan-separators 3+1skip (#2541), contracts + workflows/contract-lifecycle 12/12 (#2544), bulk-signing-field-builder 4/4 (#2547), dossier-management 6+1skip (#2548),
+  flow-operations OCS header (#2549: 4 passed, 4 real reds listed in the PR), digitisation headerActions app fix (#2539)
+STILL RED (free to take, lease e2e-filinq-<spec>):
+- paper-archive-digitisation: Boxes object-table widget (endpointSource /api/digitisation/projects/{id}/boxes answers rows) shows "No boxes yet"; lifecycle menu shows raw "StartScanning"
+- flow-operations: PDF/A copy create event not logged; Woo-tagged document not in review queue; failure notification lacks operation+reason; runs listing shows relative time vs spec's absolute date
+- image-redaction: scope-page-range not clickable in scope-redaction-dialog; burn 400 waits openregister#11441
+- anonymiser-backend-warning: needs app_api absent (sandbox has it; precondition, not a red)
