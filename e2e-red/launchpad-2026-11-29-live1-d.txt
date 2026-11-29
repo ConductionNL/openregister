@@ -8,3 +8,4 @@ admin-section-cards.spec.ts:135   RED: Controls switch click timeout
 announcements-settings.spec.ts:309   RED: waitForResponse timeout (End now / Delete from the form)
 first-paint-subline-and-tiles.spec.ts:88   RED: kind chip y first paint 186 vs loaded 190 (tolerance 1)
 launcher-tile-internal-address.spec.ts:143   RED: 'This is not a valid network range' not found (office networks moved by #2689 Security tab?)
+announcements-settings.spec.ts:309   PR #2695 READY (merge refused by permission check, queued for coordinator) SPEC: delete question is the app's CnConfirmDialog since REVIEW 37 (d311a06), not window.confirm(); 5/5
