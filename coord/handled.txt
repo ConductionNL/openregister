@@ -531,3 +531,5 @@ decidiq#2521
 nextcloud-vue#2455
 dossiq#7110
 shillinq#3401
+portaliq#2925
+planninq#1383
