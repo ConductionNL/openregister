@@ -6145,3 +6145,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T05:17:52Z integrator-20261129T045141-73d7148c GREEN tree 98a3e13794 on dev b88a194107 prs 2 front=skip: Tests: 68624, Assertions: 244800, Errors: 5, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T05:18:09Z integrator-20261129T045141-73d7148c PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
+2026-11-29T05:18:39Z integrator-20261129T045141-73d7148c MERGED-TREE 98a3e13794: 2 PRs, main now d822d27ac4 = tested tree
