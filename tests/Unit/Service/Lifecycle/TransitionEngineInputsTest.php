@@ -98,6 +98,25 @@ class TransitionEngineInputsTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * A static transition's declared `label` is published with the action, so
+	 * the menu reads the schema's words instead of the action key.
+	 *
+	 * @return void
+	 */
+	public function testAvailableActionsPublishTheDeclaredLabel(): void {
+		$annotation = $this->annotation();
+		$annotation['transitions']['submit']['label'] = 'Hand in';
+		$annotation['transitions']['withdraw'] = ['from' => ['draft'], 'to' => 'withdrawn'];
+		$this->wire(object: $this->timesheet(), annotation: $annotation);
+
+		$actions = $this->engine->availableActions(objectId: self::OBJ);
+
+		$byAction = array_column(array: $actions, column_key: null, index_key: 'action');
+		$this->assertSame(expected: 'Hand in', actual: $byAction['submit']['label']);
+		$this->assertArrayNotHasKey(key: 'label', array: $byAction['withdraw']);
+	}//end testAvailableActionsPublishTheDeclaredLabel()
+
+	/**
 	 * Build the timesheet object in `draft` state.
 	 */
 	private function timesheet(): ObjectEntity {
