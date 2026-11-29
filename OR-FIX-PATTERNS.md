@@ -1044,3 +1044,7 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 ## A Files class typed on Kernel/Contracts/Core/FileAccountInterface trips ComponentDependencyRulesTest (or-fix-7)
 - Symptom: testNoComponentEdgeBeyondTheBaseline lists 'lib/Files/... -> lib/Kernel/Contracts/Core/FileAccountInterface.php (Files -> Core)' for a PR's new Files class.
 - Fix: type the collaborator on Files\Service\File\FileOwnershipHandlerInterface (Files; extends FileAccountInterface; FilesRegistrar binds both to FileOwnershipHandler, so DI hands the same instance); mocks in tests follow. #11407 53270edc.
+## Precheck setup hangs on 'integrate.sh wait deps' (or-fix-1)
+- Symptom: after 'integrate.sh prepare', the suggested 'integrate.sh wait deps' never returns (it waits for suite.rc).
+- Cause: phase_wait takes SECS first, JOB second; 'deps' is read as seconds and the job defaults to suite.
+- Fix: run 'bash $SIG_WORK/bin/integrate.sh wait 560 deps' (repeat while it exits 3).
