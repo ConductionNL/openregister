@@ -6095,3 +6095,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T03:30:27Z integrator-20261129T031812-68c78ee7 GREEN tree 985e149f3b on dev 8684c04deb prs 1 front=skip: Tests: 68610, Assertions: 244749, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T03:30:37Z precheck-20261129T033021-a9666dcc CONFLICT-DEV #11148 199b32a5
 2026-11-29T03:34:56Z or-fix-19: lane K=19 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T03:34:46Z or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
