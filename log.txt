@@ -6333,3 +6333,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T10:39:35Z session-20261129T103701-c658661c or-fix-7: share (11317, 10627) needs no fix: 10627 APPROVE+clean+GREEN, 11317 obsolete (or-fix-0 note at head); precheck next 7 10: nothing left
 2026-11-29T10:47:52Z or-fix-1: nothing to fix; main 232b9774; share 9781 (APPROVE + precheck GREEN at f216d48e, merges clean with main; merged tree Architecture 2405 OK, MailAppScriptListener + Golden tests OK, phpstan clean) left alone (no churn); 7721 obsolete/parked, already commented; 10281 never land; precheck share empty
 2026-11-29T10:59:25Z precheck-20261129T105906-deccc382 CONFLICT-DEV #11035 bf9e6900
+2026-11-29T11:24:05Z session-20261129T112405-35495a4e cloud-or-reviewer-5: 0 reviewable; all 3 open non-draft main PRs with N%8==5 (9781, 11317, 11333) have a verdict at their current head, no REVERIFY pending (11333 BLOCK obsolete stands)
