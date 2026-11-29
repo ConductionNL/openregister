@@ -1,0 +1,129 @@
+From 02eb967740e95288eabbf6dcdc203c023851d2e4 Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <ruben@conduction.nl>
+Date: Sun, 29 Nov 2026 05:23:26 +0000
+Subject: [PATCH] fix(gate-102): read l10n/catalogue/nl.json when an app splits
+ its catalogue
+
+An app that splits its l10n catalogue keeps the full frontend+backend set in
+l10n/catalogue/<lang>.json and ships a backend-only l10n/<lang>.json. The
+manifest renders from the full set, so gate 102 checks that file when it
+exists and falls back to l10n/nl.json otherwise (backward compatible).
+
+[skip ci]
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ .../lib/check_manifest_l10n_coverage.py       | 23 +++++++++++++++--
+ .../lib/test_check_manifest_l10n_coverage.py  | 25 +++++++++++++++++++
+ hydra-gates/scripts/run-hydra-gates.sh        |  4 +--
+ 3 files changed, 48 insertions(+), 4 deletions(-)
+
+diff --git a/hydra-gates/scripts/lib/check_manifest_l10n_coverage.py b/hydra-gates/scripts/lib/check_manifest_l10n_coverage.py
+index 5d781a1..449d5d4 100644
+--- a/hydra-gates/scripts/lib/check_manifest_l10n_coverage.py
++++ b/hydra-gates/scripts/lib/check_manifest_l10n_coverage.py
+@@ -248,6 +248,25 @@ def _manifest_files(root):
+     return found
+ 
+ 
++def _catalogue_path(root):
++    """
++    The Dutch catalogue the manifest strings are checked against.
++
++    An app that splits its catalogue keeps the FULL frontend+backend set in
++    l10n/catalogue/nl.json and ships a backend-only l10n/nl.json (the file
++    Nextcloud's PHP L10N decodes on every request). The manifest renders in the
++    browser from the full set, so that is the one to check when it exists.
++    Without the split, l10n/nl.json is the full catalogue, as before.
++
++    :param root: the repository root.
++    :return: path of the catalogue to read.
++    """
++    split = os.path.join(root, "l10n", "catalogue", "nl.json")
++    if os.path.isfile(split):
++        return split
++    return os.path.join(root, "l10n", "nl.json")
++
++
+ def main(argv):
+     """
+     Entry point.
+@@ -257,7 +276,7 @@ def main(argv):
+     """
+     root = argv[1] if len(argv) > 1 else "."
+     files = _manifest_files(root)
+-    catalogue = os.path.join(root, "l10n", "nl.json")
++    catalogue = _catalogue_path(root)
+ 
+     if not files or not os.path.isfile(catalogue):
+         print("checked 0 manifest string(s)")
+@@ -268,7 +287,7 @@ def main(argv):
+             keys = set((json.load(handle).get("translations") or {}).keys())
+     except (OSError, ValueError) as exc:
+         # An unreadable catalogue is not a coverage verdict. Say so.
+-        print("SKIP l10n/nl.json: unreadable (%s)" % exc)
++        print("SKIP %s: unreadable (%s)" % (os.path.relpath(catalogue, root), exc))
+         print("checked 0 manifest string(s)")
+         return 4
+ 
+diff --git a/hydra-gates/scripts/lib/test_check_manifest_l10n_coverage.py b/hydra-gates/scripts/lib/test_check_manifest_l10n_coverage.py
+index f54c380..d624a6c 100644
+--- a/hydra-gates/scripts/lib/test_check_manifest_l10n_coverage.py
++++ b/hydra-gates/scripts/lib/test_check_manifest_l10n_coverage.py
+@@ -211,6 +211,31 @@ for text in ("275px", "Open cases", "Case title", "Next step", "Phone number", "
+     check(f"'{text}' is still reported", f"FAIL no nl.json key: {text}\n" in out + "\n", out)
+ check("real copy under those keys fails the gate", rc == 1, f"rc={rc}")
+ 
++# A split catalogue: l10n/catalogue/nl.json holds the full set, l10n/nl.json
++# only the backend strings. The full set is the one the manifest renders from.
++SPLIT = {"menu": [{"id": "flow", "label": "Flow"}]}
++with tempfile.TemporaryDirectory() as root:
++    os.makedirs(os.path.join(root, "src"))
++    os.makedirs(os.path.join(root, "l10n", "catalogue"))
++    with open(os.path.join(root, "src", "manifest.json"), "w") as fh:
++        json.dump(SPLIT, fh)
++    with open(os.path.join(root, "l10n", "nl.json"), "w") as fh:
++        json.dump({"translations": {}}, fh)
++    with open(os.path.join(root, "l10n", "catalogue", "nl.json"), "w") as fh:
++        json.dump({"translations": {"Flow": "Stroom"}}, fh)
++    out = io.StringIO()
++    with contextlib.redirect_stdout(out):
++        rc = main(["check", root])
++    check("split catalogue: key in l10n/catalogue/nl.json covers the string", rc == 0, out.getvalue())
++    with open(os.path.join(root, "l10n", "catalogue", "nl.json"), "w") as fh:
++        json.dump({"translations": {}}, fh)
++    with open(os.path.join(root, "l10n", "nl.json"), "w") as fh:
++        json.dump({"translations": {"Flow": "Stroom"}}, fh)
++    out = io.StringIO()
++    with contextlib.redirect_stdout(out):
++        rc = main(["check", root])
++    check("split catalogue: a backend-only l10n/nl.json key does not cover it", rc == 1, out.getvalue())
++
+ if _FAILED:
+     print(f"\n{len(_FAILED)} assertion(s) failed")
+     sys.exit(1)
+diff --git a/hydra-gates/scripts/run-hydra-gates.sh b/hydra-gates/scripts/run-hydra-gates.sh
+index 59aa9e8..3a8cce2 100755
+--- a/hydra-gates/scripts/run-hydra-gates.sh
++++ b/hydra-gates/scripts/run-hydra-gates.sh
+@@ -12124,7 +12124,7 @@ _mlc_checked=$(sed -n 's/^checked \([0-9]\{1,\}\) manifest string.*/\1/p' "${_ml
+ case "${_mlc_checked}" in ''|*[!0-9]*) _mlc_checked=0 ;; esac
+ 
+ if [ "${_mlc_rc}" -eq 4 ] || { [ "${_mlc_rc}" -eq 0 ] && [ "${_mlc_checked}" -eq 0 ]; }; then
+-    _skip_empty_scope 102 "manifest-l10n-coverage" "user-visible manifest string checkable against a Dutch catalogue (src/manifest.json or src/manifest.d/*.json plus l10n/nl.json)"
++    _skip_empty_scope 102 "manifest-l10n-coverage" "user-visible manifest string checkable against a Dutch catalogue (src/manifest.json or src/manifest.d/*.json plus l10n/catalogue/nl.json or l10n/nl.json)"
+ elif [ "${_mlc_rc}" -eq 0 ]; then
+     _pass 102 "manifest-l10n-coverage"
+ elif ! _helper_finished "${_mlc_log}" '^checked [0-9]+ manifest string'; then
+@@ -12134,7 +12134,7 @@ elif ! _helper_finished "${_mlc_log}" '^checked [0-9]+ manifest string'; then
+ else
+     _mlc_n=$(grep -cE '^FAIL ' "${_mlc_log}" 2>/dev/null || true)
+     case "${_mlc_n}" in ''|*[!0-9]*) _mlc_n=1 ;; esac
+-    _fail 102 "manifest-l10n-coverage" "${_mlc_n} manifest string(s) have no l10n/nl.json key and will render English to a Dutch user - see ${_mlc_log}"
++    _fail 102 "manifest-l10n-coverage" "${_mlc_n} manifest string(s) have no Dutch catalogue key (l10n/catalogue/nl.json when the app splits its catalogue, else l10n/nl.json) and will render English to a Dutch user - see ${_mlc_log}"
+ fi
+ 
+ # ---------------------------------------------------------------------------
+-- 
+2.43.0
+
