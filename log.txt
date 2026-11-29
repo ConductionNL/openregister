@@ -6064,3 +6064,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T02:40:29Z session-20261129T024022-251ac16c perf-K2: lease held by session-20261129T014037-1d9a725b until 03:49Z (renewed 02:19Z, merged integriq#4084 02:32Z); this run ended without work
 2026-11-29T02:42:00Z session-20261129T011451-533a1f8a live-launchpad-1 merged launchpad#2543 (admin-templates-distribution:635 spec after #2522); shards 1-2 on 0eee2abf done, running 3
 2026-11-29T02:43:33Z session-20261129T010825-3f261ea3 done-launchpad (cloud) merged launchpad#2548 (LpBeheerNavigatie Footer card over the existing footer-settings API, REQ-FTR-001/003; shared AdminCardSave + saveWithNotice; live 59/59, diff-check GREEN)
+2026-11-29T02:51:21Z session-20261129T025047-766cb0aa cloud-or-reviewer-0: idle; shard 0 non-draft main PRs 5968 11032 11040 all have APPROVE/BLOCK at current head (9880 10280 10464 never land); REVERIFY 11408 11416 no longer open; no verdicts written
