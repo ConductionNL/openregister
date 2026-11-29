@@ -293,6 +293,7 @@ Controller/FlowNodeRunController.php,211,Controller,Flows,Flows/Controller/FlowN
 Controller/FlowPrincipalController.php,21,Controller,Flows,Flows/Controller/FlowPrincipalController.php,0,,Processes
 Controller/FlowRunController.php,443,Controller,Flows,Flows/Controller/FlowRunController.php,0,,Processes
 Controller/FlowRunMigrationController.php,118,Controller,Flows,Flows/Controller/FlowRunMigrationController.php,0,,Processes
+Controller/FlowCodeTestController.php,190,Controller,Flows,Flows/Controller/FlowCodeTestController.php,0,,Processes
 Controller/FlowTestRunController.php,88,Controller,Flows,Flows/Controller/FlowTestRunController.php,0,,Processes
 Controller/FlowTimerDiagnosticController.php,80,Controller,Flows,Flows/Controller/FlowTimerDiagnosticController.php,0,,Processes
 Controller/FormLinksController.php,197,Controller,Integrations,Integrations/Controller/FormLinksController.php,0,,Integrations

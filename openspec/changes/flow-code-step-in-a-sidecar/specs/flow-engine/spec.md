@@ -54,3 +54,30 @@ node without the runner SHALL be refused with a message naming
 - **WHEN** the maker saves a flow that adds an `openregister.code` step through `PUT /api/flows/{id}`
 - **THEN** the save is refused with 403 naming `flow.code`
 - @e2e exclude {API contract; covered by FlowControllerTest in task 2.4}
+
+### Requirement: A maker tries a code step on sample items
+
+OpenRegister SHALL offer `POST /api/flow-code/test`, which runs authored code
+once in the runner on sample items the caller posts, outside any flow, and
+answers with the items the code returned and the runner's log lines. It SHALL
+apply the code node's own validation and the instance ceilings, SHALL give the
+code no egress, and SHALL NOT store a run or write anything. It SHALL require
+the `flow.code` right, answer 503 naming `flow-code-runner` when the runner is
+absent, and answer 422 with the runner's log lines when the code fails. A leaf
+app composing a code step (buildiq's script step) tests a script through this
+route before it is saved into a flow.
+
+#### Scenario: a maker tries a script before saving it
+
+- **GIVEN** a maker holding `flow.code` and a running `flow-code-runner`
+- **WHEN** the maker posts code that upper-cases `postcode` with the sample item `{"postcode": "1234ab"}`
+- **THEN** the answer is 200 with the item `{"postcode": "1234AB"}` and the runner's log lines
+- **AND** no flow run is stored
+- @e2e exclude {API contract; covered by FlowCodeTestControllerTest in task 2.5; the live proof is task 3.1}
+
+#### Scenario: a caller without the right or without the runner
+
+- **GIVEN** a caller without `flow.code`, or an instance without `flow-code-runner`
+- **WHEN** they post code to `POST /api/flow-code/test`
+- **THEN** the answer is 403 naming `flow.code`, or 503 naming `flow-code-runner`, and nothing runs
+- @e2e exclude {API contract; covered by FlowCodeTestControllerTest in task 2.5}
