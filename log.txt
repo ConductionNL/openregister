@@ -6173,3 +6173,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T05:57:44Z integrator-20261129T045141-73d7148c MERGED-TREE 922ce5923f: 1 PRs, main now 2127775d04 = tested tree
 2026-11-29T06:03:10Z precheck-20261129T055527-c6eb51c3 NORESULT tree : deps failed
 2026-11-29T06:05:32Z precheck-20261129T055527-c6eb51c3 NORESULT tree : deps failed
+2026-11-29T06:08:34Z session-20261129T060833-ef2b3aea done-launchpad (cloud): lease held by session-20261129T050800-647916f1 until 07:49Z (active, e2e work list green 05:53Z); this run ended without work
