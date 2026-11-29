@@ -6300,3 +6300,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T09:42:00Z integrator-20261129T091931-721059f1 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-29T09:42:15Z integrator-20261129T091931-721059f1 MERGED-TREE f5af67cbbd: 1 PRs, main now 2de93b9ee8 = tested tree
+2026-11-29T09:43:32Z session-20261129T093837-1a50fc33 done-thematiq (cloud) merged design-system#1230 (option (c) redraw part 1: TqDonker without Clear overrides/Generate dark variant/Custom dark value column, TqTokenSet without Duplicate/Edit/Save/Actions/not-confirmed explainer); next: sandbox for pixel + live-based redraw of TqComponenten/TqEigenComponent/TqBeweging/TqPersoonlijk
