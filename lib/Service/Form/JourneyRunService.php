@@ -102,7 +102,7 @@ class JourneyRunService {
 			throw new FormSubmitRefusedException(message: $this->l10n->t('This journey does not exist.'), status: 404);
 		}
 
-		if ($access === 'authenticated' && $submitter->subject === null) {
+		if ($access === 'authenticated' && self::signedIn(submitter: $submitter) === false) {
 			throw new FormSubmitRefusedException(message: $this->l10n->t('Sign in to continue this journey.'), status: 401);
 		}
 
@@ -218,7 +218,7 @@ class JourneyRunService {
 
 		$minted = null;
 		$owner  = null;
-		if ($submitter->subject === null) {
+		if (self::signedIn(submitter: $submitter) === false) {
 			$token = $this->presentedToken(token: $token);
 			if ($token === null) {
 				$token  = self::mintToken();
@@ -277,10 +277,12 @@ class JourneyRunService {
 
 		$destination = $this->firstWrite(journey: $journey);
 		$owner       = $this->resumeReference(token: $token);
-		if ($destination === null || ($owner === null && $submitter->subject === null)) {
+		if ($destination === null || ($owner === null && self::signedIn(submitter: $submitter) === false)) {
 			throw $this->noSuchRun();
 		}
 
+		// A presented token decides whose run it is; without one an asserted
+		// owner (an in-process caller's signed-in subject) keeps its own runs.
 		$draft = $this->ownDraft(
 			destination: $destination,
 			submitter: $submitter->rescoped(
@@ -288,7 +290,7 @@ class JourneyRunService {
 				draftId: $runId,
 				ownerScope: self::TOKEN_SCOPE,
 				ownerReference: $owner,
-				keepOwner: false
+				keepOwner: ($owner === null)
 			)
 		);
 		$answers = self::answersFrom(write: $destination, data: $draft['data']);
@@ -303,6 +305,26 @@ class JourneyRunService {
 			'updatedAt' => $draft['updatedAt'],
 		];
 	}//end resume()
+
+	/**
+	 * Whether the submitter runs as signed in: a Nextcloud user, or an owner
+	 * an in-process caller asserts for a subject it verified itself.
+	 *
+	 * The HTTP controller never asserts an owner, so a session-less request
+	 * stays anonymous. An app whose subjects are not Nextcloud users (a portal
+	 * resident signed in with DigiD) asserts `portal:<subjectRef>`, as it does
+	 * for a draft it saves outside a journey; the run is then that owner's,
+	 * found again by that owner, and gets no resume token.
+	 *
+	 * @param FormSubmitter $submitter Who runs it.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 */
+	private static function signedIn(FormSubmitter $submitter): bool {
+		return $submitter->subject !== null || $submitter->owner !== null;
+	}//end signedIn()
 
 	/**
 	 * The draft owner a resume token stands for: `journey-run:<base64url sha256>`.
