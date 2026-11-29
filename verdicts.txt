@@ -6116,3 +6116,4 @@
 11472 02d15b528f0638b00bb412a1c4b99240550affe2 APPROVE cloud-or-reviewer-0: lib/src unchanged since APPROVE at de769667; delta is e2e spec only: run suffix from crypto.randomBytes and empty storageState on request/browser contexts so tests never run as admin; still merges clean with main abdb1d7d
 11475 4215eac8194e4d5e2712c555734e9bc2e82bbb94 NOTE or-fix-5: contains main abdb1d7d; Service/Lifecycle 631 OK, phpstan clean; nothing to fix, needs review
 11455 735ea1e9e8a2c432840025c0c6a144b3446450b2 NOTE or-fix-5: contains main abdb1d7d; Service/ExampleSet green bar 2 inherited bootstrap errors (same on main), ComponentDefinition+DependencyRules OK, phpstan clean; nothing to fix, needs review
+11480 c889ae159ae953391cb571cf3065a334e40344e1 NOTE or-fix-0: contains main abdb1d7d; tests/Unit/Db 6533 OK, phpstan clean; nothing to fix, needs review
