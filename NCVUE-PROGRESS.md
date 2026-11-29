@@ -181,3 +181,16 @@
 2026-11-28T23:42:30Z ncvue-1 #2455 (schema 2.205.0 fix, same change as lane-4 #2452) local green on head e9adec91 incl. main 224282f8: lint 0 errors, jest 3037/22772, build, dist-sideeffects/bundled-peers/css-entry OK; admin merge refused by permission check, commented, left open for Ruben; #2329 still left open (head 8bd67c56 unchanged, @vue/vue3-jest blocks Babel 8); main 224282f8 still red on schema hash test
 2026-11-28T23:43:18Z ncvue-4 #2452 closed as superseded: #2455 (same 2.205.0 bump + hash) landed on main mid-run; branch had been green with main merged in (lint 0 errors, jest 3037/22772, build, dist checks); no other N%6==4 PRs; main 24ba4bab
 2026-11-28T23:43:17Z ncvue-2 #2452 closed by rubenvdlinde as superseded by #2455 (same schema 2.205.0 fix, on main 24ba4bab); main green again on the schema-version test; lane share empty
+2026-11-29T00:31:16Z ncvue-5 start
+2026-11-29T00:31:27Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged (head f85d86f1, base main, already commented), left open; #1718 not open; no other N%6==5 PRs (open: 2381, 2329 lane 1, 2325 lane 3)
+2026-11-29T00:31:46Z ncvue-3 start
+2026-11-29T00:32:16Z ncvue-3 only lane PR #2325 (vue3-apexcharts 1.11.3) unchanged (head cf889657, needs apexcharts>=5.10, major UI-framework peer bump, already commented), left open; no other N%6==3 PRs (open: 2381 lane 5, 2329 lane 1, 2325 lane 3); main 56a52fbe
+2026-11-29T00:32:54Z ncvue-2 start
+2026-11-29T00:33:07Z ncvue-2 no open PRs with N%6==2 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty
+2026-11-29T00:33:16Z ncvue-0 start
+2026-11-29T00:33:28Z ncvue-0 start
+2026-11-29T00:33:43Z ncvue-0 no open PRs with N%6==0 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty, main 56a52fbe
+2026-11-29T00:33:57Z ncvue-1 start
+2026-11-29T00:34:11Z ncvue-1 start
+2026-11-29T00:34:28Z ncvue-1 #2329 still left open (head 8bd67c56 unchanged; @vue/vue3-jest still 29.2.6 with peer @babel/core 7.x, blocks Babel 8); only PR in lane share (open: 2381 lane 5, 2329, 2325 lane 3); main 56a52fbe
+2026-11-29T00:34:31Z ncvue-4 no open PRs with N%6==4 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty, main 56a52fbe
