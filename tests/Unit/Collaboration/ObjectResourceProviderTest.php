@@ -196,7 +196,7 @@ class ObjectResourceProviderTest extends TestCase {
 			['title' => 'Zaak 2026-118', 'url' => 'https://cloud.example/apps/dossiq/zaken/x', 'icon_url' => 'https://cloud.example/icon.svg', 'description' => 'ignored']
 		);
 		$this->formatter->expects($this->once())->method('buildReference')
-			->with('https://cloud.example/apps/openregister/api/objects/3/7/' . self::UUID)
+			->with('https://cloud.example/apps/openregister/api/v1/objects/3/7/' . self::UUID)
 			->willReturn($reference);
 
 		$this->assertSame(
