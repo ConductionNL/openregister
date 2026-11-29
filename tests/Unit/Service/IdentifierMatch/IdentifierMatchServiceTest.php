@@ -26,10 +26,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery;
-use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -68,9 +68,9 @@ class IdentifierMatchServiceTest extends TestCase {
 	/**
 	 * The object read.
 	 *
-	 * @var ObjectService&MockObject
+	 * @var ObjectOperationsInterface&MockObject
 	 */
-	private ObjectService $objects;
+	private ObjectOperationsInterface $objects;
 
 	/**
 	 * The service under test.
@@ -87,7 +87,7 @@ class IdentifierMatchServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->providers = $this->createMock(originalClassName: SemanticProvidersInterface::class);
 		$this->schemas   = $this->createMock(originalClassName: SchemaMapperInterface::class);
-		$this->objects   = $this->createMock(originalClassName: ObjectService::class);
+		$this->objects   = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 		$catalog         = $this->createMock(originalClassName: SchemaCatalogInterface::class);
 		$catalog->method('schemas')->willReturn($this->schemas);
 

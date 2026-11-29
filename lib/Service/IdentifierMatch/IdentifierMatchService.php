@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -62,13 +62,13 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 *
 	 * @param SemanticProvidersInterface $providers     The schemas that provide each semantic kind.
 	 * @param SchemaCatalogInterface     $catalog       Loads a provider schema.
-	 * @param ObjectService              $objectService Reads the matching rows.
+	 * @param ObjectOperationsInterface  $objectService Reads the matching rows.
 	 * @param LoggerInterface            $logger        Logs a failed read.
 	 */
 	public function __construct(
 		private readonly SemanticProvidersInterface $providers,
 		private readonly SchemaCatalogInterface $catalog,
-		private readonly ObjectService $objectService,
+		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
