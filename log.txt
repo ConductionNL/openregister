@@ -6296,3 +6296,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T09:39:03Z or-fix-0: nothing to fix; main 4d4208e1; share = #11040 (APPROVE at a404c876, merges clean, NO CHURN, NOTE recorded) and #8450 (parked superseded, already commented); 9880/10280 skipped by rule; no other approved N%10==0 PR to precheck
 2026-11-29T09:39:20Z or-fix-3: nothing to fix; share (N%10==3, non-draft, base main) is only #11333, BLOCK/obsolete at unchanged head 7ac88fa4 (already commented); precheck next 3 10: NONE (gitleaks not on PATH, not needed)
 2026-11-29T09:40:17Z session-20261129T094017-644dfec0 perf-K2: lease held by session-20261129T084016-c3f51afd until 10:59Z (taken 09:29Z); this run ended without work
+2026-11-29T09:41:45Z integrator-20261129T091931-721059f1 GREEN tree f5af67cbbd on dev 4d4208e1c2 prs 1 front=skip: Tests: 68689, Assertions: 245015, Errors: 5, Warnings: 2, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
