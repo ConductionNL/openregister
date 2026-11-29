@@ -3,3 +3,5 @@
 # Work list e2e-red/launchpad-2026-11-29.txt re-run, 1 worker, file:line:
 # RED (46, news-widget-rendering x4 left to helper-launchpad-2): 48 tests matched, 48 passed (31 first pass; 12 after language en; integrations-page 4 + dashboard-acknowledgements-template whole file 12/12 with integriq). 0 app reds left.
 # SANDBOX (32): 32 passed with LAUNCHPAD_E2E_OCC set.
+# Newman on e6b9990: 185 requests, 254/254 assertions, 0 failed
+shard 1/8 (1 worker, 32.5 min): 330 passed, 1 failed, 2 skipped; calendar-widget-rendering:329 MKCALENDAR 401 transient, 1/1 alone -> 331/331 green
