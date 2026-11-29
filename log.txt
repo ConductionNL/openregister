@@ -6206,3 +6206,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T07:02:10Z precheck-20261129T064909-17841573 GREEN tree 60bf11e199 on dev 8ad5c65fc1 prs 1 front=skip: Tests: 68643, Assertions: 244884, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T07:04:48Z precheck-20261129T065125-9595f978 NORESULT tree f65d42fb92: checker floor not measured (exit 2)
 2026-11-29T07:05:47Z or-fix-14: lane K=14 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T07:08:34Z or-fix-4: nothing to fix; share (N%10==4, non-draft, base main) is only #10464 (skip-listed, never land); precheck: no lane-4 candidate (integrate.sh select drops drafts and #10464), next would return NONE
