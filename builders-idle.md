@@ -2934,3 +2934,4 @@
 2026-11-29T21:38:59Z perf-K1 merged nextcloud-vue#2511: dossiq Cases total 1949/1717/1762 -> 1685/1629/1664 ms, first content 1112/992/1020 -> 916/900/940 ms, JS bytes unchanged
 2026-11-29T21:40:33Z perf-K1 merged nextcloud-vue#2513: dossiq My work 1471 -> 1388 ms, 3.78 -> 3.78 MB JS (unchanged)
 2026-11-29T21:41:39Z live-integriq-1: integriq#4139 (admin-settings-tabs task 2 + General-tab speed fix) and #4140 (class-roster-import-target T4 live) MERGED by the coordinator; their COORDINATOR-QUEUE lines are done. learniq enrolment-sync-classes-from-student-administration 5.2 is now unblocked (tick + archive, learniq lane). integriq admin-settings-tabs stays open only for the pixel row (board IqBeheerinstellingen needs its tab strip in design-system).
+2026-11-29T21:42:37Z help-portaliq-4 built portaliq site-multi-step-forms T8b, change archived (#3057)
