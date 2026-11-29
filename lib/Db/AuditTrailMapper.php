@@ -3018,6 +3018,17 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end statisticsTotalsPerPair()
 
 	/**
+	 * The audit totals of every stored register/schema pair in one grouped read.
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>>|null Null when the read fails.
+	 *
+	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 */
+	public function statisticsTotalsOfEveryPair(): ?array {
+		return $this->statistics()->totalsOfEveryPair();
+	}//end statisticsTotalsOfEveryPair()
+
+	/**
 	 * Get audit trail statistics grouped by schema for multiple schemas in a single query
 	 *
 	 * Returns per-schema statistics using GROUP BY instead of one query per schema.
