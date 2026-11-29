@@ -6312,3 +6312,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T09:57:22Z precheck-20261129T095654-dd5a7f99 CONFLICT-DEV #11035 bf9e6900
 2026-11-29T09:57:37Z precheck-20261129T095654-dd5a7f99 CONFLICT-DEV #11148 199b32a5
 2026-11-29T10:02:54Z or-fix-2: nothing to fix; share (non-draft, base main, N%10==2) = #11032 only, head bc66f345 unchanged, obsolete under decision (b), BLOCK stands, comment already on PR; main 232b9774; no approved PR in share, so precheck has nothing for lane 2
+2026-11-29T10:04:01Z session-20261129T080110-2a85f8ed live-launchpad-4: FOR help-launchpad-standard-navigation-on-app-pages: app-chrome.spec.ts:194 (the dashboards report) RED on b48b251: it expects [data-testid=cn-nav-entry-ReportsMenu] visible, but ReportsMenu is section 'settings' (the folded Advanced foldout), so the entry is attached and hidden. Spec or manifest call for your change (REQ-SHELL-020); not touched by me.
