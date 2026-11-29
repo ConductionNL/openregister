@@ -504,7 +504,7 @@ class WebhookService {
 	 * @throws InvalidArgumentException When the webhook is not a per-target webhook.
 	 * @throws RuntimeException        When the URL is refused by the outbound guard.
 	 *
-	 * @orphaned-write-capability exclude Published for consuming apps; its first caller is OpenCatalogi's BroadcastService (change opencatalogi-delegate-broadcast-to-or-webhooks), built on top of this.
+	 * @orphaned-write-capability exclude Published for consuming apps; its first caller is OpenCatalogi's federation broadcast.
 	 *
 	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
