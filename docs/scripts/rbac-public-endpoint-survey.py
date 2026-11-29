@@ -67,13 +67,24 @@ def schemas_of(app_dir):
         except Exception as exc:                       # noqa: BLE001
             print(f'  !! {reg.name}: unreadable ({exc})', file=sys.stderr)
             continue
-        schemas = (doc.get('components') or {}).get('schemas') or {}
+        components = doc.get('components') or {}
+        schemas = components.get('schemas') or {}
+        # The cascade is schema -> register -> default: a schema without a block
+        # of its own is governed by its register's block. Counting only the
+        # schema's own block reported decidiq's eight ORI schemas as unmarked
+        # while the decidiq register opens them to `public` (29 Nov 2026).
+        register_marked = set()
+        for register in (components.get('registers') or {}).values():
+            if isinstance(register, dict) and isinstance(register.get('authorization'), dict) and register['authorization']:
+                register_marked |= {str(s).lower() for s in (register.get('schemas') or []) if isinstance(s, str)}
         for name, body in schemas.items():
             if not isinstance(body, dict):
                 continue
             if name.lower() in out:
                 continue
-            marked = isinstance(body.get('authorization'), dict)
+            slug = str(body.get('slug') or name).lower()
+            marked = (isinstance(body.get('authorization'), dict)
+                      or name.lower() in register_marked or slug in register_marked)
             out[name.lower()] = (name, marked, reg.name)
     return out
 
