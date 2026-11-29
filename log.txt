@@ -6398,3 +6398,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-29T18:50:50Z integrator-20261129T165059-e0e65825 MERGED-TREE d987e573c2: 1 PRs, main now abdb1d7d8e = tested tree
 2026-11-29T18:51:03Z precheck-20261129T184003-55a43759 GREEN tree 0b1d8f34ad on dev 2a61daffb3 prs 1 front=skip: Tests: 68714, Assertions: 245100, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
+2026-11-29T19:01:49Z precheck-20261129T190104-2e21919e CONFLICT-DEV #11035 bf9e6900
