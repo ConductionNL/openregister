@@ -6174,3 +6174,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T06:03:10Z precheck-20261129T055527-c6eb51c3 NORESULT tree : deps failed
 2026-11-29T06:05:32Z precheck-20261129T055527-c6eb51c3 NORESULT tree : deps failed
 2026-11-29T06:08:34Z session-20261129T060833-ef2b3aea done-launchpad (cloud): lease held by session-20261129T050800-647916f1 until 07:49Z (active, e2e work list green 05:53Z); this run ended without work
+2026-11-29T06:09:06Z session-20261129T060755-944c9035 or-fix-5: nothing to fix at main 2127775d; share (N%10==5, non-draft, base main) = 10635 11035 11305, heads unchanged. 10635 df149781 merges clean, APPROVE (false sbom park noted); 11035 bf9e6900 / 11305 f91e420b stay recorded obsolete at their heads; no precheck candidate (10635 parked, 11035 conflicts so its build is empty, 11305 unapproved). Nothing pushed, no verdicts written
