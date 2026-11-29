@@ -92,7 +92,8 @@ final class AbsentAuthorizationDefault {
 	 */
 	public function record(LoggerInterface $logger, Schema $schema, string $action): void {
 		$schemaId = (string)$schema->getId();
-		if ((new AuthorizationRuleEvaluator())->firstRefusal(plane: self::CAUSE, entityType: 'schema:' . $schemaId, action: '*', cause: self::CAUSE) === false) {
+		$first = (new AuthorizationRuleEvaluator())->firstRefusal(plane: self::CAUSE, entityType: 'schema:' . $schemaId, action: '*', cause: self::CAUSE);
+		if ($first === false) {
 			return;
 		}
 

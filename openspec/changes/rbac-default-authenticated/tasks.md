@@ -39,7 +39,8 @@
   - The anonymous/authenticated PAIR is asserted on one unmarked schema: anonymous gets nothing, authenticated gets rows. A change that returned nothing to everybody passes the first assertion alone
   - An app-shaped test drives a `#[PublicPage]` controller reading an unmarked schema through `ObjectService` — the HTTP object API already refuses anonymous callers, so an HTTP-only test passes before the change and proves nothing
   - The three explicit shapes — `public`, `authenticated`, named group — are asserted byte-identical to before
-- [ ] Implement
+  - Built (draft, must not land before Task 2 in decidiq and the ADR-091 migration): `AbsentAuthorizationDefault` refuses an anonymous caller on an empty resolved block on both object planes; unit pair, register-wins and explicit-shape tests in `MagicRbacHandlerAbsentDefaultTest`. Open: the app-shaped `#[PublicPage]` -> `ObjectService` test, which needs a live instance.
+- [x] Implement
 - [ ] Test
 
 ### Task 4: Make a default refusal observable, once per schema
@@ -49,5 +50,5 @@
   - A refusal that came from the ABSENT default logs the schema name and says so; a refusal from a declared rule does not — conflating them makes the audit useless exactly when it is needed
   - Emitted once per schema per request, not once per row: an unthrottled line on a list endpoint is a log flood, and a flood is what gets logging switched off
   - The message names the remedy (declare authorization, or add the `public` group) so the operator does not have to find this spec to act on it
-- [ ] Implement
-- [ ] Test
+- [x] Implement
+- [x] Test
