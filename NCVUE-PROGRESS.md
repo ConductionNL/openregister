@@ -280,3 +280,4 @@
 2026-11-29T08:33:34Z ncvue-3 #2475 merged (openspec dialog-shell follow-up; main merged in, conflicts in design.md/tasks.md resolved to the PR's WidgetMovePanel-exception + kicker text; spec-only, check:docs output identical to main); #2325 (vue3-apexcharts 1.11.3) unchanged (head cf889657, needs apexcharts>=5.10, main pins ^4.7.0, major UI-framework peer bump, already commented), left open; main f1932ea5
 2026-11-29T08:34:21Z ncvue-5 start
 2026-11-29T08:34:35Z ncvue-5 start
+2026-11-29T08:34:54Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged (head f85d86f1, base main, already commented), left open; no other N%6==5 PRs (open: 2476 lane 4, 2381, 2329 lane 1, 2325 lane 3)
