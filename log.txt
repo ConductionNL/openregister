@@ -6253,3 +6253,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T08:29:52Z session-20261129T075535-6b53eb33 live-thematiq-2 merged thematiq#2321 (e2e top-bar-named-pins-room: REVIEW-THEMATIQ 16 / #2314 live-verified 8/8 at 1440+1280 px on Files/Dashboard/Theming/Personal; red -210 px on pre-#2314 CSS)
 2026-11-29T08:30:53Z session-20261129T080346-5a1078bb b-thematiq run end: #2314 #2315 #2317 merged; REVIEW-THEMATIQ 10 queued
 2026-11-29T08:34:33Z or-fix-18: lane K=18 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T08:35:46Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
