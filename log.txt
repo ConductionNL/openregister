@@ -6370,3 +6370,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-29T17:16:45Z integrator-20261129T165059-e0e65825 MERGED-TREE 5bc81a5e4f: 1 PRs, main now ac28fe0826 = tested tree
 2026-11-29T17:20:55Z precheck-20261129T170943-8cc1c5b6 NORESULT tree 514ff841c7: deps failed
+2026-11-29T17:23:30Z session-20261129T164920-84c29627 help-dossiq-3 admin-settings-tabs 2.2 live: e2e 2/3 -> fix scroll-to-section (dossiq#7197) 9/9, axe #system 0; 2.3 settings-floor speed RED (+437..+738 vs Sharing), PERF-HANDOFF item written
