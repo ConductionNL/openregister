@@ -163,13 +163,13 @@
         "good": [
             "name Import OpenRegister forms register (forms register + form and journey schemas)",
             "appPath openregister",
-            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
+            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.1.0 false",
             "out.info Forms register imported (forms register + form and journey)"
         ],
         "failing": [
             "name Import OpenRegister forms register (forms register + form and journey schemas)",
             "appPath openregister",
-            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.0.0 false",
+            "import openregister {\"x-openregister\":{\"app\":\"t\"},\"n\":1} 1.1.0 false",
             "log.warning [ImportFormsRegister] import failed: importer down",
             "out.warning Forms register import skipped: importer down"
         ]
