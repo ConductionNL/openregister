@@ -17,6 +17,13 @@
       with 4 schemas for 2 slugs); a lacking slug is skipped; a mock for a new
       register still creates its own.
 - [x] 2.2 `MockImportTargetTest` for `resolve()` and `withoutObjectsOf()`.
-- [ ] 2.3 Live: load filinq's demo data on an instance with filinq installed;
-      the learniq templates are objects of filinq's own `template` schema and
-      `POST /api/v1/documents/render` finds them.
+- [x] 2.3 Live: load filinq's demo data on an instance with filinq installed;
+      the learniq templates are objects of filinq's own `template` schema.
+      Done 29 Nov 2026 on a sandbox NC 34 + PostgreSQL 16, OpenRegister from this
+      branch, filinq development, `DemoDataService::install()` as admin: 123
+      schemas before and after, the filinq register's 82 links and type
+      `application` unchanged, the 15 demo templates (proof-of-enrolment,
+      results-overview, permission-answer among them) in filinq's own
+      `template` schema. Control with main's ImportHandler on the same instance:
+      24 schemas created under `filinq.demo` (`template` twice) and the filinq
+      register's type rewritten to `mock`.

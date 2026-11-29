@@ -14,7 +14,9 @@ one (filinq: 24 copies, `template` among them) and the register update linked
 the copies into the app's real register. The demo objects landed in the copies,
 which the app's configured `<x>_register` / `<x>_schema` never read: filinq's
 render endpoint answered 404 for the learniq templates, learniq's results
-overview stayed empty.
+overview stayed empty. The same import also rewrote the app's register type
+to `mock` (the configuration's type is inherited by its register), so the app's
+real register read as demo data.
 
 ## What changes
 
