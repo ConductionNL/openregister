@@ -1,3 +1,5 @@
+WIND DOWN (Ruben, 29 Nov 2026 ~14:30 CET): tokens are running out. Finish and push what you are on (a draft is fine), then end the run. Do NOT start new openregister work unless a launchpad or thematiq task is blocked by it (named in REVIEW-LAUNCHPAD.md / REVIEW-THEMATIQ.md / COORDINATOR-QUEUE.md). See FINISH-ORDER.md WIND DOWN.
+
 # INTEGRATOR-LANE.md: the brief for the cloud OPENREGISTER INTEGRATOR routine
 
 PRIORITY (coordinator, 25 Nov 2026 19:30 CET): openregister#11225 (fix(di): break the three loops that stop OpenRegister from being enabled) goes FIRST, alone if needed: OpenRegister main currently cannot be enabled on PHP 8.3 (ObjectService -> FlowTimerDefinitionStore -> ObjectService), so every live lane works around it. If it has no reviewer verdict yet, review it yourself against OR-REVIEW-LANE.md, record the verdict, and land it; if it is red, fix it on its branch.

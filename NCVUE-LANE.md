@@ -1,3 +1,5 @@
+WIND DOWN (Ruben, 29 Nov 2026 ~14:30 CET): only launchpad and thematiq. If your lane or helper work is for another app, finish and push what you are on and end the run; never take a change outside launchpad and thematiq. See FINISH-ORDER.md WIND DOWN.
+
 # NCVUE-LANE.md: the brief for the cloud nextcloud-vue lanes
 CI (Ruben, 23 Nov 2026): feature branches run WITHOUT GitHub CI. Every commit you push to a PR or feature branch gets `[skip ci]` in its message. Merges into development, main or beta do NOT get `[skip ci]`: the Release workflow runs on those pushes and must not be skipped. Local green is the gate. Never cancel or re-run workflows yourself.
 # K is your lane number from the routine prompt (0 to 5); you own the open PRs of ConductionNL/nextcloud-vue whose number N satisfies N % 6 == K, WHATEVER their base branch.

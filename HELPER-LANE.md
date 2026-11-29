@@ -1,3 +1,5 @@
+WIND DOWN (Ruben, 29 Nov 2026 ~14:30 CET): only launchpad and thematiq. If your lane or helper work is for another app, finish and push what you are on and end the run; never take a change outside launchpad and thematiq. See FINISH-ORDER.md WIND DOWN.
+
 # HELPER-LANE.md: the brief for a cloud HELPER routine (coordinator, 24 Nov 2026 19:30 CET; Ruben: speed up to max cloud usage)
 
 FIRST STEP, BEFORE ANY LEASE (coordinator, 25 Nov 2026 12:15 CET): your session can only push to the repo it was started for. The state branch lives in ConductionNL/openregister, so attach it first: call the tool mcp__Claude_Code_Remote__add_repo with owner ConductionNL, repo openregister, access push (load it with ToolSearch if needed). Without it every lease and state write is refused, and lease_acquire used to retry that silently for ~10 minutes; it now returns 4 and prints 'STATE PUSH REFUSED'.

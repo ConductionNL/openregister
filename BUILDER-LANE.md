@@ -1,3 +1,5 @@
+WIND DOWN (Ruben, 29 Nov 2026 ~14:30 CET): only launchpad and thematiq. If your lane or helper work is for another app, finish and push what you are on and end the run; never take a change outside launchpad and thematiq. See FINISH-ORDER.md WIND DOWN.
+
 # BUILDER-LANE.md: the brief for every cloud app BUILDER routine.
 
 PRIORITY FOR APP=thematiq (Ruben's review, 27 Nov 2026 13:30 CET): read REVIEW-THEMATIQ.md first: its items are specs are now merged: BUILD THEM (see REVIEW file line 4) (SPEC AND DESIGN FIRST line); until then keep to the other DONE checks.
