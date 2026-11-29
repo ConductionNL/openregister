@@ -5,3 +5,4 @@ buildiq#1990
 opencatalogi#3307
 decidiq#2532
 decidiq#2533
+shillinq#3407 duplicate of merged shillinq#3408 (same vatRate on the contribution raise, both REQ-SCON-015); merging it would double the feature; left open, not closed
