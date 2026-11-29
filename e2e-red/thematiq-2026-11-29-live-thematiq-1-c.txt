@@ -1,0 +1,7 @@
+live-thematiq-1, 29 Nov 2026 ~03:25-04:40Z, thematiq development 7bced3f6 (#2303 #2304 #2305 #2306 since the last full run on 990fa41a), NC 34 sqlite php -S :8080 (8 workers, pcov off, router) + php8.3-imagick, OR main, Playwright 1.65.1.
+Newman (tests/integration/run-newman.sh): 85 requests / 181 assertions, 0 failed.
+Full e2e (one run, --global-timeout 0, 53.1 min): 607 passed, 1 failed, 1 flaky, 13 skipped, 1 did not run.
+- failed: first-time-setup.spec.ts:648 zuiddrecht favicon (has_custom_favicon false), and :675 did not run (serial). SANDBOX: php8.3-imagick alone has no SVG coder (Imagick::queryFormats('SVG') empty), so core refuses the SVG emblem favicon; ThemingService documents and handles that case. After `apt-get install libmagickcore-6.q16-7-extra` (SVG/SVGZ present) and a php -S restart, first-time-setup.spec.ts: 7 passed (3.9 min). Not an app red.
+- flaky: ADR-124 perf 'Files with the house style' failed on the cold first attempt (WebDAV on php -S + sqlite), passed on retry; same sandbox effect as run 28 Nov f.
+Tip for the next live lane: install libmagickcore-6.q16-7-extra together with php8.3-imagick.
+Result: no app red on development 7bced3f6.
