@@ -6413,3 +6413,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T19:46:31Z session-20261129T192941-0023cc8a live-launchpad-2 dossiq#7254 case-type-rebind 4/4 live, merge queued
 2026-11-29T19:49:54Z precheck-20261129T194918-f7d82efd CONFLICT-DEV #11148 199b32a5
 2026-11-29T19:52:28Z precheck-20261129T194135-c00040b1 GREEN tree 8ba0690fb1 on dev abdb1d7d8e prs 1 front=skip: Tests: 68715, Assertions: 245086, Errors: 5, Warnings: 3, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
+2026-11-29T19:54:26Z session-20261129T192941-0023cc8a live-launchpad-2 dossiq#7256 case-types-declare-field-rules 6/6 live, merge queued. FOR OR LANES: RuleTrialService dry run does not resolve @ref.* (calculation:case:statutoryTerm writes null; trace operand/operandValue null for calculations) -> dossiq status-transition-engine 'Trying a rule says what decided' cannot assert the value read
