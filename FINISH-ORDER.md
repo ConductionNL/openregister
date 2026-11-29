@@ -20,6 +20,7 @@ Local lanes (when the laptop runs): steps 2, 4 and 5 for the FOCUS app, then mar
 
 DONE:
 (none yet)
+- 29 Nov 2026 ~16:10 CET (Ruben): publication-is-a-version decision 6 kept: a dashboard nobody else can see (no share, public link, kiosk link, embed token, group audience, template, child) publishes on Save and shows no draft bar; the draft flow starts once anyone else can see it. The other model decisions in launchpad#2678 proposal.md stand.
 
 - 29 Nov 2026 ~15:20 CET (Ruben): launchpad languages: ONE widget tree per dashboard; every widget text field (title, text, button label, link name, ...) can hold a value per language, edited in the widget settings window (LpWidgetInstellen) and shown in the reader's Nextcloud language with the primary language as fallback; dashboard name and description per language stay. The per-language widget tree copies (dashboard-language-content widgetTreeJson) are folded into the one tree without data loss (texts that differ become per-language values) and retired. Spec and design first (change widget-texts-per-language), then build.
 DECISIONS (Ruben, for builders and helpers; apply them, do not ask again):
