@@ -363,8 +363,8 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 	 * The name a principal is shown by.
 	 *
 	 * A user or group that no longer exists keeps its id and gets null. A
-	 * remote or e-mail principal is shown by its address; a pseudo principal
-	 * has no name.
+	 * remote or e-mail principal is shown by its address, an app by its app
+	 * id; a pseudo principal has no name.
 	 *
 	 * @param string $type        The principal type.
 	 * @param string $principalId The principal id.
@@ -375,7 +375,7 @@ class ObjectGrantsReport implements ObjectGrantsReportInterface {
 		return match ($type) {
 			'user' => $this->directory->userManager->getDisplayName($principalId),
 			'group' => $this->directory->groupManager->get($principalId)?->getDisplayName(),
-			'remote', 'remote_group', 'email' => $principalId,
+			'remote', 'remote_group', 'email', 'app' => $principalId,
 			default => null,
 		};
 	}//end displayNameOf()
