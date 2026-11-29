@@ -81,9 +81,30 @@ class PdfPageBlanker {
 
 		return $box['x'] <= self::EDGE
 			&& $box['y'] <= self::EDGE
-			&& ($box['x'] + $box['w']) >= (1 - self::EDGE)
-			&& ($box['y'] + $box['h']) >= (1 - self::EDGE);
+			&& ($box['x'] + $box['w']) >= (1.0 - self::EDGE)
+			&& ($box['y'] + $box['h']) >= (1.0 - self::EDGE);
 	}//end coversThePage()
+
+	/**
+	 * Split regions grouped by page into the pages to blank and the pages to burn.
+	 *
+	 * @param array<int, list<ImageRegion>> $regionsByPage The regions per 1-based page.
+	 *
+	 * @return array{0: list<int>, 1: array<int, list<ImageRegion>>} The pages a full-page region covers, and the regions of the other pages.
+	 *
+	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 */
+	public function split(array $regionsByPage): array {
+		$blanked = [];
+		foreach ($regionsByPage as $page => $regions) {
+			if (array_filter($regions, [self::class, 'coversThePage']) !== []) {
+				$blanked[] = $page;
+				unset($regionsByPage[$page]);
+			}
+		}
+
+		return [$blanked, $regionsByPage];
+	}//end split()
 
 	/**
 	 * Blank the pages and empty what only they reached.
@@ -96,21 +117,19 @@ class PdfPageBlanker {
 	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function blank(PDFDoc $doc, array $pages): void {
-		$reached = [];
-		$pageObjects = [];
-		foreach ($pages as $page) {
-			$object = $doc->get_page($page - 1);
-			if (($object instanceof PDFObject) === false) {
-				continue;
-			}
+		if ($pages === []) {
+			return;
+		}
 
-			$pageObjects[] = $object;
-			$value = $object->get_value();
-			foreach ((array)$value->get_keys() as $key) {
-				if ($key !== 'Parent') {
-					$reached = $this->reach(doc: $doc, from: $this->references(text: (string)$value[$key]), into: $reached);
-				}
-			}
+		$pageObjects = array_values(
+			array_filter(
+				array_map(static fn (int $page): mixed => $doc->get_page($page - 1), $pages),
+				static fn (mixed $object): bool => $object instanceof PDFObject
+			)
+		);
+		$reached = [];
+		foreach ($pageObjects as $object) {
+			$reached = $this->reachedFromPage(doc: $doc, page: $object, into: $reached);
 		}
 
 		foreach ($pageObjects as $object) {
@@ -127,6 +146,26 @@ class PdfPageBlanker {
 			}
 		}
 	}//end blank()
+
+	/**
+	 * Every object a page reaches through its entries, its parent excluded.
+	 *
+	 * @param PDFDoc           $doc  The document.
+	 * @param PDFObject        $page The page.
+	 * @param array<int, true> $into The ids already reached.
+	 *
+	 * @return array<int, true> The ids reached.
+	 */
+	private function reachedFromPage(PDFDoc $doc, PDFObject $page, array $into): array {
+		$value = $page->get_value();
+		foreach ((array)$value->get_keys() as $key) {
+			if ($key !== 'Parent') {
+				$into = $this->reach(doc: $doc, from: $this->references(text: (string)$value[$key]), into: $into);
+			}
+		}
+
+		return $into;
+	}//end reachedFromPage()
 
 	/**
 	 * The page rewritten with its geometry, no resources and the fill as its content.

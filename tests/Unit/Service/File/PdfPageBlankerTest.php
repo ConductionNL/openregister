@@ -55,7 +55,10 @@ final class PdfPageBlankerTest extends TestCase {
 	 * A born-digital three-page PDF: text on every page in one shared font; page 2
 	 * also has a form XObject with text, an image, an annotation and a thumbnail.
 	 *
-	 * @param string $pageOneContents The Contents entry of page 1.
+	 * @param string       $pageOneContents The Contents entry of page 1.
+	 * @param list<string> $extra           Objects appended after the fixture's own, numbered from 14.
+	 *
+	 * @return string The PDF.
 	 */
 	private static function bornDigital(string $pageOneContents = '6 0 R', array $extra = []): string {
 		return PdfImageFixture::pdf(
@@ -64,13 +67,18 @@ final class PdfPageBlankerTest extends TestCase {
 					'<< /Type /Catalog /Pages 2 0 R >>',
 					'<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 /MediaBox [0 0 200 300] >>',
 					'<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 9 0 R >> >> /Contents ' . $pageOneContents . ' >>',
-					'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 90 /Resources << /Font << /F1 9 0 R >> /XObject << /Fm1 10 0 R /Im1 11 0 R >> >> /Contents 7 0 R /Annots [12 0 R] /Thumb 13 0 R >>',
+					'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Rotate 90'
+						. ' /Resources << /Font << /F1 9 0 R >> /XObject << /Fm1 10 0 R /Im1 11 0 R >> >>'
+						. ' /Contents 7 0 R /Annots [12 0 R] /Thumb 13 0 R >>',
 					'<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 9 0 R >> >> /Contents 8 0 R >>',
 					PdfImageFixture::stream('', 'BT /F1 12 Tf 10 50 Td (Page one keeps) Tj ET'),
 					PdfImageFixture::stream('', 'BT /F1 12 Tf 10 50 Td (Jan Jansen BSN 123456782) Tj ET q /Fm1 Do Q q 10 0 0 10 0 0 cm /Im1 Do Q'),
 					PdfImageFixture::stream('', 'BT /F1 12 Tf 10 50 Td (Page three keeps) Tj ET'),
 					'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-					PdfImageFixture::stream('/Type /XObject /Subtype /Form /BBox [0 0 100 100] /Resources << /Font << /F1 9 0 R >> >>', 'BT /F1 9 Tf (Piet Form) Tj ET'),
+					PdfImageFixture::stream(
+						'/Type /XObject /Subtype /Form /BBox [0 0 100 100] /Resources << /Font << /F1 9 0 R >> >>',
+						'BT /F1 9 Tf (Piet Form) Tj ET'
+					),
 					PdfImageFixture::rawImage('/DeviceRGB', 3, false),
 					'<< /Type /Annot /Subtype /Text /Rect [0 0 10 10] /Contents (Annotated secret) /P 4 0 R >>',
 					PdfImageFixture::stream('/Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8', 'THUMBSECRET'),
@@ -105,7 +113,8 @@ final class PdfPageBlankerTest extends TestCase {
 		$this->assertSame([], (array)$page['Resources']->get_keys(), 'The page has no resources left.');
 		$this->assertFalse(isset($page['Annots']));
 		$this->assertFalse(isset($page['Thumb']));
-		$this->assertSame(self::FILL, (string)$doc->get_object($page['Contents']->get_object_referenced())->get_stream(false), 'The page is one opaque fill.');
+		$content = $doc->get_object($page['Contents']->get_object_referenced());
+		$this->assertSame(self::FILL, (string)$content->get_stream(false), 'The page is one opaque fill.');
 	}//end testABornDigitalPageIsBlankedAndNothingOfItSurvives()
 
 	public function testTheOtherPagesAndTheSharedFontAreUntouched(): void {
@@ -148,7 +157,8 @@ final class PdfPageBlankerTest extends TestCase {
 		$out = self::burn($source, [self::fullPage(1)]);
 
 		$this->assertStringNotContainsString(PdfImageFixture::jpeg(), $out);
-		$this->assertStringNotContainsString((string)gzcompress("q 100 0 0 100 0 0 cm /Im1 Do Q\nBT\n/F1 12 Tf\n10 50 Td\n(Hidden OCR layer) Tj\nET\n"), $out, 'The text layer goes too.');
+		$layer = "q 100 0 0 100 0 0 cm /Im1 Do Q\nBT\n/F1 12 Tf\n10 50 Td\n(Hidden OCR layer) Tj\nET\n";
+		$this->assertStringNotContainsString((string)gzcompress($layer), $out, 'The text layer goes too.');
 		$this->assertSame(1, PDFDoc::from_string($out)->get_page_count());
 	}//end testAScannedPageIsBlankedWithItsTextLayer()
 
@@ -161,6 +171,18 @@ final class PdfPageBlankerTest extends TestCase {
 
 		$this->assertStringNotContainsString('Hidden in an object stream', $out);
 	}//end testAnObjectStreamDoesNotCarryTheOriginalObjectsOver()
+
+	public function testWithoutAFullPageRegionNothingIsBlanked(): void {
+		$doc = PDFDoc::from_string(self::bornDigital());
+		$blanker = new PdfPageBlanker();
+
+		[$blanked, $burned] = $blanker->split([1 => [self::partial(1)], 2 => [self::fullPage(2)]]);
+		$this->assertSame([2], $blanked);
+		$this->assertSame([1], array_keys($burned));
+
+		$blanker->blank($doc, []);
+		$this->assertStringContainsString('(Jan Jansen BSN 123456782)', (string)$doc->to_pdf_file_s(true));
+	}//end testWithoutAFullPageRegionNothingIsBlanked()
 
 	public function testNothingIsWrittenWhenAnotherRegionCannotBeBurned(): void {
 		$this->expectException(ImageRegionNotBurnableException::class);

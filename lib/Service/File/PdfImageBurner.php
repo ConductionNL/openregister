@@ -96,21 +96,16 @@ class PdfImageBurner {
 	 */
 	public function burn(string $bytes, array $regions, string $fileName): string {
 		$doc = $this->load(bytes: $bytes, fileName: $fileName);
-		$blanked = [];
-		foreach ($this->regionsByPage(regions: $regions, pageCount: (int)$doc->get_page_count(), fileName: $fileName) as $page => $pageRegions) {
-			if (array_filter($pageRegions, [PdfPageBlanker::class, 'coversThePage']) !== []) {
-				$blanked[] = $page;
-				continue;
-			}
-
+		$blanker = new PdfPageBlanker();
+		$byPage = $this->regionsByPage(regions: $regions, pageCount: (int)$doc->get_page_count(), fileName: $fileName);
+		[$blanked, $burned] = $blanker->split(regionsByPage: $byPage);
+		foreach ($burned as $page => $pageRegions) {
 			$image = $this->pageImage(doc: $doc, page: $page, fileName: $fileName, region: $pageRegions[0]);
 			$this->blankMetadata(doc: $doc, image: $image);
 			$doc->add_object($this->burnedImage(doc: $doc, image: $image, regions: $pageRegions, fileName: $fileName));
 		}
 
-		if ($blanked !== []) {
-			(new PdfPageBlanker())->blank(doc: $doc, pages: $blanked);
-		}
+		$blanker->blank(doc: $doc, pages: $blanked);
 
 		$serialised = false;
 		try {
