@@ -139,8 +139,9 @@ final class BulkCacheInvalidator {
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-an-object-write-must-invalidate-the-facet-response-derived-from-it
 	 */
 	private function clearScope(string $operation, SavedScopeIds $scope): ?Exception {
+		$this->bumpFacetFreshness(scope: $scope);
+
 		try {
-			$this->facetVersions?->bump(register: self::scopeId(id: $scope->registerId), schema: self::scopeId(id: $scope->schemaId));
 			$this->cacheHandler->invalidateForObjectChange(
 				object: null,
 				operation: $operation,
@@ -153,6 +154,26 @@ final class BulkCacheInvalidator {
 
 		return null;
 	}//end clearScope()
+
+	/**
+	 * Move the facet freshness counter of a scope; a failure is logged and never stops the cache clear.
+	 *
+	 * @param SavedScopeIds $scope The register and schema written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-an-object-write-must-invalidate-the-facet-response-derived-from-it
+	 */
+	private function bumpFacetFreshness(SavedScopeIds $scope): void {
+		try {
+			$this->facetVersions?->bump(register: self::scopeId(id: $scope->registerId), schema: self::scopeId(id: $scope->schemaId));
+		} catch (Exception $e) {
+			$this->logger->warning(
+				message: '[ObjectService] Bulk write facet freshness bump failed',
+				context: ['error' => $e->getMessage()] + $scope->logContext()
+			);
+		}
+	}//end bumpFacetFreshness()
 
 	/**
 	 * A scope id as the facet freshness counter names it.
