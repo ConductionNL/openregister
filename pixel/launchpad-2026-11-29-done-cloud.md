@@ -1,0 +1,9 @@
+# launchpad pixel pass 2026-11-29, done-launchpad (cloud, 01:08Z-)
+
+Stack: sandbox NC 34.0.6 + MariaDB 10.11 (php -S, APCu), OR main, launchpad development + #2536, demo seed `occ launchpad:demo:load --retire-showcases` + tests/e2e/seed.sh. Board render: design-system main preview/screens/boards/LpBeheerRollen.html at 1920x1080, compared by eye with per-card element screenshots.
+
+| board | route / state | result | fixed this run | remaining (reason) |
+|---|---|---|---|---|
+| LpBeheerRollen | admin, #roles-permissions | fixed (structure + card style) | launchpad#2536: four cards in the drawn order (Who may do what, Starting layout per role, Allowed widgets per group, delegated managers), 12 px cards, h2 17 px; role lines 'Custom layout · N widgets' + Edit, Add starting layout; group select + widget search + Allowed / Not allowed lines by name + Save; e2e admin-roles-board 2/2 + 55 related green | matrix rows are action ids x every group (REQ-ACT-003) vs the board's 7 labelled actions x 4 roles: SPEC vs BOARD queued; 'Dashboard administrators' (people, Revoke/Add) vs delegated groups via Nextcloud Administration privileges (27 Nov decision); board omits Add role permission / Delete rule (REQ-RFP-007 kept) |
+
+Tip: in a fresh browser the setup wizard covers the admin page; Escape closes it (or run tests/e2e global setup first).
