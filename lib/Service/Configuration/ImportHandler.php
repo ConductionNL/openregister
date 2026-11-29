@@ -59,6 +59,7 @@ use OCA\OpenRegister\Files\Service\File\RegisterFolderProvisionerInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Archival\SelectionListSeeder;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
@@ -351,6 +352,13 @@ class ImportHandler {
 	 * @var SelectionListSeeder|null
 	 */
 	private ?SelectionListSeeder $selectionListSeeder = null;
+
+	/**
+	 * Writes the processing activities a configuration declares as drafts; optional, set by the factory.
+	 *
+	 * @var ProcessingCatalogueSeederInterface|null
+	 */
+	private ?ProcessingCatalogueSeederInterface $catalogueSeeder = null;
 
 	/**
 	 * The shipped version of each seed object, built on first use from the app config.
@@ -663,6 +671,22 @@ class ImportHandler {
 	public function setSelectionListSeeder(?SelectionListSeeder $selectionListSeeder): void {
 		$this->selectionListSeeder = $selectionListSeeder;
 	}//end setSelectionListSeeder()
+
+	/**
+	 * Set the processing catalogue seeder.
+	 *
+	 * Optional: when null, the activities a configuration declares in
+	 * `x-openregister-processing` are not written to the record of processing.
+	 *
+	 * @param ProcessingCatalogueSeederInterface|null $catalogueSeeder The seeder.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/processing-catalogue-seeded-on-import/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
+	 */
+	public function setProcessingCatalogueSeeder(?ProcessingCatalogueSeederInterface $catalogueSeeder): void {
+		$this->catalogueSeeder = $catalogueSeeder;
+	}//end setProcessingCatalogueSeeder()
 
 	/**
 	 * Lazily resolve the dependency-free RBAC group collector.
@@ -2641,6 +2665,7 @@ class ImportHandler {
 		$this->importRegisterComponents(run: $run);
 		$this->importMappingComponents(run: $run);
 		$this->seedSelectionLists(run: $run);
+		$this->seedProcessingCatalogue(run: $run);
 
 		// Resolve `@ref:<slug>` seed-reference tokens to concrete target UUIDs
 		// before the import loop: the referenced schema properties are
@@ -3231,6 +3256,33 @@ class ImportHandler {
 			);
 		}
 	}//end seedSelectionLists()
+
+	/**
+	 * Write the processing activities the configuration declares to the record of processing, as drafts.
+	 *
+	 * An activity whose code the record already holds is left as it is. A
+	 * failure is counted in the result and never stops the import.
+	 *
+	 * @param ImportRun $run The import.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/processing-catalogue-seeded-on-import/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
+	 */
+	private function seedProcessingCatalogue(ImportRun $run): void {
+		if ($this->catalogueSeeder === null) {
+			return;
+		}
+
+		try {
+			$run->result['processingActivities'] = $this->catalogueSeeder->seed(data: $run->data);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'[ImportHandler] the declared processing activities could not be seeded',
+				['app' => $run->appId, 'error' => $e->getMessage()]
+			);
+		}
+	}//end seedProcessingCatalogue()
 
 	/**
 	 * Import the objects a configuration lists, retrying each failure once after the rest.
