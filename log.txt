@@ -6391,3 +6391,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T18:31:38Z integrator-20261129T165059-e0e65825 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-29T18:31:53Z integrator-20261129T165059-e0e65825 MERGED-TREE d651292a76: 1 PRs, main now 2a61daffb3 = tested tree
+2026-11-29T18:43:35Z b-opencatalogi-20261129T174037-24d09697 b-opencatalogi merged opencatalogi#3373 (squash 6cd471cb): officer-flow-accessibility 3.1 + 5.1 live (screen-reader spec green after @guidepup/virtual-screen-reader 0.33.0, 0.31 slowed ~4x per focus change; three officer specs 30 passed), 3.2 part: Actions-menu publish now announced. 3.2 left for nextcloud-vue CnPropertyValueCell text inputs without a name (placeholder only); building that next.
