@@ -273,5 +273,8 @@
 2026-11-29T08:30:58Z ncvue-1 start
 2026-11-29T08:31:17Z ncvue-1 start
 2026-11-29T08:31:17Z ncvue-1 #2329 still left open (head 8bd67c56 unchanged; @vue/vue3-jest + @vue/vue2-jest latest 29.2.6 still peer @babel/core 7.x, blocks Babel 8); only PR in lane share (open: 2475 lane 3, 2381 lane 5, 2329, 2325 lane 3); main da70da83
+2026-11-29T08:31:32Z ncvue-3 start (#2475 #2325)
+2026-11-29T08:31:51Z ncvue-3 start (#2475 #2325)
 2026-11-29T08:31:36Z ncvue-2 no open PRs with N%6==2 (open: #2475 lane 3, #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty, main da70da83
 2026-11-29T08:32:59Z ncvue-4 start
+2026-11-29T08:33:34Z ncvue-3 #2475 merged (openspec dialog-shell follow-up; main merged in, conflicts in design.md/tasks.md resolved to the PR's WidgetMovePanel-exception + kicker text; spec-only, check:docs output identical to main); #2325 (vue3-apexcharts 1.11.3) unchanged (head cf889657, needs apexcharts>=5.10, main pins ^4.7.0, major UI-framework peer bump, already commented), left open; main f1932ea5
