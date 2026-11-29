@@ -114,6 +114,25 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	private bool $builtinsLoaded = false;
 
 	/**
+	 * Loaders other apps installed, each adding its providers through `addProvider()`.
+	 *
+	 * Run once, in installation order, on the first registry read (after the
+	 * built-ins and the providers added directly, before the leaves), so an app
+	 * whose providers are expensive to build does not build them on every
+	 * request that never reads the registry.
+	 *
+	 * @var array<int, callable():void>
+	 */
+	private array $providerLoaders = [];
+
+	/**
+	 * Whether the app provider loaders have already run this request.
+	 *
+	 * @var boolean
+	 */
+	private bool $providerLoadersRun = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Logger for collision and config warnings.
@@ -170,9 +189,78 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 */
 	private function ensureLoaded(): void {
 		$this->ensureBuiltinsLoaded();
+		$this->ensureProviderLoadersRun();
 		$this->ensureLeavesLoaded();
 
 	}//end ensureLoaded()
+
+	/**
+	 * Install a loader that adds an app's providers on the first registry read.
+	 *
+	 * The lazy alternative to calling `addProvider()` from `boot()`: the loader
+	 * is a zero-arg closure that builds the app's providers and adds them with
+	 * `addProvider()`. A request that never reads the registry never runs it,
+	 * so the providers' dependency graphs are not built for it. A loader
+	 * installed after the loaders ran (a read came first) runs at once, so its
+	 * providers are never missed.
+	 *
+	 * @param callable $loader Zero-arg loader closure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 */
+	public function addProviderLoader(callable $loader): void {
+		if ($this->providerLoadersRun === true) {
+			$this->runProviderLoader(loader: $loader);
+			return;
+		}
+
+		$this->providerLoaders[] = $loader;
+
+	}//end addProviderLoader()
+
+	/**
+	 * Run the app provider loaders once, in installation order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 */
+	private function ensureProviderLoadersRun(): void {
+		if ($this->providerLoadersRun === true) {
+			return;
+		}
+
+		$this->providerLoadersRun = true;
+		$loaders = $this->providerLoaders;
+		$this->providerLoaders = [];
+		foreach ($loaders as $loader) {
+			$this->runProviderLoader(loader: $loader);
+		}
+
+	}//end ensureProviderLoadersRun()
+
+	/**
+	 * Run one app provider loader; a throwing loader is logged and costs only its own providers.
+	 *
+	 * @param callable $loader Zero-arg loader closure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 */
+	private function runProviderLoader(callable $loader): void {
+		try {
+			$loader();
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'[IntegrationRegistry] provider loader failed: {message}',
+				['message' => $e->getMessage(), 'exception' => $e]
+			);
+		}
+
+	}//end runProviderLoader()
 
 	/**
 	 * Run the lazy built-in loader once, ahead of the providers added so far.
