@@ -1,0 +1,1 @@
+# live-launchpad-1 run 29 Nov 14:15Z-, own rig NC 34.0.6 (download) + MariaDB + Redis distributed/locking + APCu, php -S :8080, OR main 232b9774, launchpad development 942bdd8..984c704, demo --lang nl + tests/e2e/seed.sh + tests/integration/seed.sh, LAUNCHPAD_E2E_OCC set
