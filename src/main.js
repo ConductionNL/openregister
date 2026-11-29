@@ -320,8 +320,8 @@ routes.push({
 /**
  * The manifest's named handlers as v2 registry entries.
  *
- * @param {Object<string, Function>} handlers Handler functions by the name a manifest action uses.
- * @return {Object<string, {kind: string, handler: Function}>} One `kind: 'handler'` entry per handler.
+ * @param {Object<string, function(): void>} handlers Handler functions by the name a manifest action uses.
+ * @return {Object<string, {kind: string, handler: function(): void}>} One `kind: 'handler'` entry per handler.
  */
 function handlerEntries(handlers) {
 	return Object.fromEntries(

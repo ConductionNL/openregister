@@ -221,7 +221,11 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	private function objectDefaultsKeepingMode(): array {
 		$defaults = self::OBJECT_DEFAULTS;
 		$stored = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'objectManagement', ''), true);
-		$mode = is_array($stored) === true ? ($stored['objectExtractionMode'] ?? null) : null;
+		if (is_array($stored) === false) {
+			return $defaults;
+		}
+
+		$mode = $stored['objectExtractionMode'] ?? null;
 		if (in_array($mode, self::OBJECT_EXTRACTION_MODES, true) === true) {
 			$defaults['objectExtractionMode'] = $mode;
 		}
