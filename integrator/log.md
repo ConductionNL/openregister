@@ -276,3 +276,4 @@
 2026-11-29T01:34:35Z GREEN prs=11418 main=b8eacc548d integrator-cloud (merge via per-PR fallback; main now fddaa7e043)
 2026-11-29T01:39:28Z RED prs=11221 main=fddaa7e043 integrator-cloud (solo: ComponentDefinitionTest x3 + ComponentDependencyRulesTest, TransitionInputPaths.php has no component-map.csv row; failed-solo)
 2026-11-29T01:55:40Z GREEN prs=11077,11407,11417,11419 main=fddaa7e043 integrator-cloud (merge rc=0 via per-PR fallback; main now 77cdfcecd0)
+2026-11-29T02:07:55Z GREEN prs=11221,11416 main=77cdfcecd0 integrator-cloud (merge via per-PR fallback; main now 964e091d82; ExampleSetTalkStore failure is sandbox-inherited)
