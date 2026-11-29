@@ -1,0 +1,97 @@
+# integriq full chromium e2e, live-integriq-1, 2026-11-29T22:30:57Z
+# clean CI-seeded NC 34.0.6 + MariaDB (php -S), OR main abdb1d7d, integriq development 37e5f145: 282 passed / 94 failed / 30 skipped / 20 did not run
+# CSRF = 412 'CSRF check failed': cookie-session API call without OCS-APIRequest (spec rot)
+CSRF tests/e2e/connection-run-summary.spec.ts:112:6
+CSRF tests/e2e/connection-run-summary.spec.ts:40:6
+CSRF tests/e2e/connection-run-summary.spec.ts:80:6
+CSRF tests/e2e/connector-extension-kit.spec.ts:232:6
+CSRF tests/e2e/digipoort-filings.spec.ts:85:6
+CSRF tests/e2e/digital-post-source.spec.ts:56:6
+CSRF tests/e2e/directory-sync.spec.ts:168:6
+CSRF tests/e2e/directory-sync.spec.ts:198:6
+CSRF tests/e2e/directory-sync.spec.ts:220:6
+CSRF tests/e2e/directory-sync.spec.ts:254:6
+CSRF tests/e2e/directory-sync.spec.ts:280:6
+CSRF tests/e2e/directory-sync.spec.ts:318:6
+CSRF tests/e2e/document-generation-source.spec.ts:27:5
+CSRF tests/e2e/dso-activity-mapping.spec.ts:74:6
+CSRF tests/e2e/endpoint-required-scopes.spec.ts:116:6
+CSRF tests/e2e/endpoint-required-scopes.spec.ts:141:6
+CSRF tests/e2e/intake-channels.spec.ts:173:6
+CSRF tests/e2e/intake-channels.spec.ts:221:6
+CSRF tests/e2e/intake-channels.spec.ts:333:6
+CSRF tests/e2e/intake-channels.spec.ts:362:6
+CSRF tests/e2e/mail-intake.spec.ts:101:6
+CSRF tests/e2e/mail-intake.spec.ts:57:6
+CSRF tests/e2e/outbound-call-retry-policy.spec.ts:23:6
+CSRF tests/e2e/outbound-call-retry-policy.spec.ts:71:6
+CSRF tests/e2e/outbound-message-log.spec.ts:106:6
+CSRF tests/e2e/outbound-message-log.spec.ts:132:6
+CSRF tests/e2e/outbound-message-log.spec.ts:150:6
+CSRF tests/e2e/outbound-message-log.spec.ts:182:6
+CSRF tests/e2e/outbound-message-log.spec.ts:219:6
+CSRF tests/e2e/outbound-message-log.spec.ts:241:6
+CSRF tests/e2e/payments-review.spec.ts:194:6
+CSRF tests/e2e/sender-identity.spec.ts:26:6
+CSRF tests/e2e/service-fetches.spec.ts:225:6
+CSRF tests/e2e/sms-providers.spec.ts:250:6
+CSRF tests/e2e/sms-providers.spec.ts:289:6
+CSRF tests/e2e/source-owned-records.spec.ts:170:6
+CSRF tests/e2e/source-owned-records.spec.ts:223:6
+CSRF tests/e2e/source-owned-records.spec.ts:275:6
+OTHER node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Dashboard (/index.php/apps/integriq/) showed its first useful content at 880 ms (median of 880, 1032, 856 ms), over the 300 ms target
+OTHER node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Endpoints (/index.php/apps/integriq/endpoints) showed its first useful content at 952 ms (median of 952, 1020, 876 ms), over the 300 
+OTHER node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Flows (/index.php/apps/integriq/flows) showed its first useful content at 908 ms (median of 912, 860, 908 ms), over the 300 ms target
+OTHER node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Mappings (/index.php/apps/integriq/mappings) showed its first useful content at 1128 ms (median of 1100, 1224, 1128 ms), over the 300
+OTHER node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Sources (/index.php/apps/integriq/sources) showed its first useful content at 1376 ms (median of 1660, 1336, 1376 ms), over the 300 m
+OTHER node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Synchronizations (/index.php/apps/integriq/synchronizations) showed its first useful content at 1140 ms (median of 1140, 1140, 1116 m
+OTHER tests/e2e/api-inventory.spec.ts:142:6 Test timeout of 60000ms exceeded.
+OTHER tests/e2e/api-product-usage.spec.ts:313:6 Error: expect(received).toBe(expected) // Object.is equality
+OTHER tests/e2e/app-chrome.spec.ts:298:6 Error: cn-nav-entry-BrpMonitor sits in the main list but carries no children, so it is a loose leaf
+OTHER tests/e2e/app-chrome.spec.ts:59:6 Error: expect(received).toBe(expected) // Object.is equality
+OTHER tests/e2e/consumer-scopes.spec.ts:90:6 Test timeout of 60000ms exceeded.
+OTHER tests/e2e/cti-source.spec.ts:96:6 Test timeout of 90000ms exceeded.
+OTHER tests/e2e/data-residency.spec.ts:139:6 Test timeout of 60000ms exceeded.
+OTHER tests/e2e/endpoint-workspace.spec.ts:138:6 Test timeout of 90000ms exceeded.
+OTHER tests/e2e/endpoint-workspace.spec.ts:158:6 Error: expect(locator).toBeVisible() failed
+OTHER tests/e2e/events-broker-subscription.spec.ts:30:6 Error: expect(received).toContain(expected) // indexOf
+OTHER tests/e2e/idp-registration-settings.spec.ts:239:6 Error: expect(locator).toBeVisible() failed
+OTHER tests/e2e/intake-channels.spec.ts:388:6 Error: expect(received).toBe(expected) // Object.is equality
+OTHER tests/e2e/integration-regression-tests.spec.ts:651:7 Error: {"type":"about:blank","title":"Internal Server Error","status":500,"detail":"Could not create environment: Property 'role' should be 
+OTHER tests/e2e/job-calendar-schedule.spec.ts:284:6 Error: the seeded job "e2e-calendar-weekdays-1795990771451" is listed
+OTHER tests/e2e/job-calendar-schedule.spec.ts:347:6 Error: the seeded job "e2e-calendar-first-working-day-1795990803452" is listed
+OTHER tests/e2e/job-calendar-schedule.spec.ts:428:6 Error: expect(received).toBe(expected) // Object.is equality
+OTHER tests/e2e/mail-intake-import.spec.ts:116:6 Error: expect(locator).toContainText(expected) failed
+OTHER tests/e2e/mapping-formats-and-lookups.spec.ts:234:6 Error: the CSV page parsed into rows; a test run reads only the first
+OTHER tests/e2e/mcp-call-log.spec.ts:128:6 Test timeout of 60000ms exceeded.
+OTHER tests/e2e/message-schema-validation.spec.ts:252:7 Error: the server read the page of ten
+OTHER tests/e2e/observability-log-filters.spec.ts:254:7 Error: expect(locator).toBeVisible() failed
+OTHER tests/e2e/observability-log-filters.spec.ts:288:7 Error: expect(locator).toContainText(expected) failed
+OTHER tests/e2e/observability-log-filters.spec.ts:353:7 Test timeout of 60000ms exceeded.
+OTHER tests/e2e/observability-log-filters.spec.ts:413:7 Test timeout of 60000ms exceeded.
+OTHER tests/e2e/opentelemetry-export.spec.ts:119:6 Test timeout of 60000ms exceeded.
+OTHER tests/e2e/opentelemetry-export.spec.ts:163:6 Test timeout of 60000ms exceeded.
+OTHER tests/e2e/outbound-call-log.spec.ts:130:6 Error: the replay is an attempt on the same record
+OTHER tests/e2e/outbound-call-log.spec.ts:153:6 Error: the chosen version is recorded, and neither version is applied silently
+OTHER tests/e2e/outbound-call-log.spec.ts:219:6 Error: one run records one call
+OTHER tests/e2e/personal-connected-accounts.spec.ts:234:6 Error: the account names its provider
+OTHER tests/e2e/product-change-notice.spec.ts:247:6 Error: the developer has a notification naming the product
+OTHER tests/e2e/sender-identity.spec.ts:58:6 Error: the check must answer, not error
+OTHER tests/e2e/sharepoint-publications.spec.ts:151:6 Test timeout of 60000ms exceeded.
+OTHER tests/e2e/sharepoint-publications.spec.ts:252:6 Test timeout of 60000ms exceeded.
+OTHER tests/e2e/sms-providers.spec.ts:179:6 Error: expect(locator).toBeVisible() failed
+OTHER tests/e2e/spec-coverage/action-authorization.spec.ts:27:6 Error: expect(locator).toBeVisible() failed
+OTHER tests/e2e/spec-coverage/configuration-export-import.spec.ts:134:6 Error: expect(received).toContain(expected) // indexOf
+OTHER tests/e2e/spec-coverage/flow-engine-retirement.spec.ts:314:6 Error: no candidate origin returned the seeded record to the server
+OTHER tests/e2e/spec-coverage/flow-native-sync.spec.ts:836:6 Error: no candidate origin returned the seeded records to the SERVER. The synchronization cannot fetch anything, so every downstream asserti
+OTHER tests/e2e/spec-coverage/integration-leaves.spec.ts:184:6 Error: the files leaf must render on a source detail page
+OTHER tests/e2e/spec-coverage/nav-and-index-pages.spec.ts:113:7 Error: Unexpected console errors: Error: `fallbackFocus` was specified but was not a node, or did not return a node
+OTHER tests/e2e/spec-coverage/nav-and-index-pages.spec.ts:113:7 Error: Unexpected console errors: Error: `fallbackFocus` was specified but was not a node, or did not return a node
+OTHER tests/e2e/spec-coverage/prometheus-metrics.spec.ts:109:6 Error: expect(received).toBe(expected) // Object.is equality
+OTHER tests/e2e/spec-coverage/prometheus-metrics.spec.ts:124:6 Error: expect(received).toBe(expected) // Object.is equality
+OTHER tests/e2e/spec-coverage/prometheus-metrics.spec.ts:23:6 Error: expect(received).toBe(expected) // Object.is equality
+OTHER tests/e2e/spec-coverage/prometheus-metrics.spec.ts:60:6 Error: expect(received).toBe(expected) // Object.is equality
+OTHER tests/e2e/spec-coverage/prometheus-metrics.spec.ts:79:6 Error: expect(received).toBe(expected) // Object.is equality
+OTHER tests/e2e/spec-coverage/prometheus-metrics.spec.ts:94:6 Error: expect(received).toBe(expected) // Object.is equality
+OTHER tests/e2e/staff-to-untis.spec.ts:170:6 Error: {"type":"about:blank","title":"Bad Request","status":400,"detail":"Import requires explicit confirmation \u2014 preview first, then s
+OTHER tests/e2e/woo-index-mapping.spec.ts:21:6 Error: expect(received).toBe(expected) // Object.is equality
