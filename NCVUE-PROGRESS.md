@@ -246,3 +246,4 @@
 2026-11-29T05:32:03Z ncvue-2 no open PRs with N%6==2 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty, main 3bd2daf7
 2026-11-29T05:31:40Z ncvue-4 no open PRs with N%6==4 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty, main 3bd2daf7
 2026-11-29T05:31:57Z ncvue-3 start
+2026-11-29T05:32:44Z ncvue-3 only lane PR #2325 (vue3-apexcharts 1.11.3) unchanged (head cf889657, needs apexcharts>=5.10 while main still pins ^4.7.0, major UI-framework peer bump, already commented), left open; no other N%6==3 PRs (open: 2381 lane 5, 2329 lane 1, 2325 lane 3); main 3bd2daf7
