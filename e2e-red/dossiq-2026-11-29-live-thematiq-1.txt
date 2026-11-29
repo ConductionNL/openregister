@@ -1,0 +1,176 @@
+# dossiq live sweep, live-thematiq-1, 2026-11-29T19:30:25Z
+# NC 34.0.6 + MariaDB, php -S, OpenRegister main 232b9774, dossiq development a4fe5199, clean install + ci-seed.sh, retries 0, 1 worker.
+# Partial: the run stopped at its 50-minute budget at test [501/1108] (alphabetical; files from a* to roughly case-*). Fixed since, PRs open: case-objects + data-model-link (#7246), configurable-queue-urgency (#7225), pages/ui-pages (#7236), spec-coverage/my-work (#7227).
+# Not triaged: the case-page reds (stages widget aria-disabled/bar, People/Related tabs, case-terms card, app-sidebar) cluster on the case page other lanes are changing.
+# Likely app red worth a look first: admin-settings-tabs.spec #system / tab-in-fragment tests; opening /settings/admin/dossiq#advanced (or ?tab=advanced) leaves General selected (seen by hand too).
+tests/e2e/a-dashboard-the-reader-arranges.spec.ts:71:6 › a reader keeps their own arrangement of a dashboard › a card moved to the top row is still there after a reload 
+tests/e2e/a-dashboard-the-reader-arranges.spec.ts:110:6 › a reader keeps their own arrangement of a dashboard › the add-widget modal offers the two lists by name and adds one 
+tests/e2e/a-saved-view-is-not-a-place.spec.ts:186:6 › a saved view is a lens, not a place › leaves nothing of itself behind when the filters are cleared 
+tests/e2e/aanvullingsverzoek-as-a-record.spec.ts:185:6 › A case records what it asked the applicant for › asking writes the request naming both items, and suspends the term 
+tests/e2e/admin-settings-tabs.spec.ts:26:6 › admin settings tabs in the fragment › #system opens the System tab 
+tests/e2e/aanvullingsverzoek-as-a-record.spec.ts:229:6 › A case records what it asked the applicant for › one of two arrives: the request stays open naming the other 
+tests/e2e/admin-settings-tabs.spec.ts:33:6 › admin settings tabs in the fragment › opening another tab writes its id to the fragment without a new history entry 
+tests/e2e/admin-prerequisites.spec.ts:95:6 › The Prerequisites block › an optional app that is absent is listed with what it unlocks 
+tests/e2e/admin-settings-tabs.spec.ts:41:6 › admin settings tabs in the fragment › an older ?tab= address lands on the fragment form 
+tests/e2e/aanvullingsverzoek-as-a-record.spec.ts:268:6 › A case records what it asked the applicant for › both arrive and the handler says so: the request reads answered 
+tests/e2e/analytics-dashboards-one-grid.spec.ts:37:7 › analytics dashboards share one render path › /termijn-dashboard renders one page heading and a grid of several widgets 
+tests/e2e/ai-features-on-the-case.spec.ts:114:6 › AI features on the case › each feature shows the provider and where it runs, as hermiq answers 
+tests/e2e/admin-prerequisites.spec.ts:124:6 › The Prerequisites block › the block reports what the server read, not a browser guess 
+tests/e2e/analytics-dashboards-one-grid.spec.ts:37:7 › analytics dashboards share one render path › /doorlooptijd renders one page heading and a grid of several widgets 
+tests/e2e/aanvullingsverzoek-as-a-record.spec.ts:304:6 › A case records what it asked the applicant for › the work list lists exactly the cases waiting on an applicant 
+tests/e2e/ai-features-on-the-case.spec.ts:126:6 › AI features on the case › a redaction refusal names the feature and the gate 
+tests/e2e/analytics-dashboards-one-grid.spec.ts:37:7 › analytics dashboards share one render path › /process-mining renders one page heading and a grid of several widgets 
+tests/e2e/apphost-adoption.spec.ts:90:6 › AppHost adoption (ADR-040) › metrics#index emits Prometheus text, which the SPA shell cannot 
+tests/e2e/app-chrome.spec.ts:72:6 › app chrome (ADR-114) › Reports carries the three reports as cards 
+tests/e2e/aanvullingsverzoek-as-a-record.spec.ts:341:6 › A case records what it asked the applicant for › answering in full takes the case out of the filter 
+tests/e2e/ai-features-on-the-case.spec.ts:144:6 › AI features on the case › the group shows its count, with the uncertain member beside it 
+tests/e2e/app-chrome.spec.ts:161:6 › app chrome (ADR-114) › Features & roadmap lists the shipped features 
+tests/e2e/approval-chain-on-the-document.spec.ts:88:6 › dossiq reads the route and never decides it › the surface says so when decidiq is absent, and the rest of the properties render 
+tests/e2e/ask-step-form.spec.ts:136:6 › a form the performer could not fill is refused at save › a field the case schema does not have is refused, naming it 
+tests/e2e/ask-step-form.spec.ts:152:6 › a form the performer could not fill is refused at save › a generated field nobody can write is refused, and says so 
+tests/e2e/ask-step-form.spec.ts:191:6 › a declared field reaches the person who has to answer it › a writable field is accepted, published and resolved on the task 
+tests/e2e/ai-features-on-the-case.spec.ts:169:6 › AI features on the case › the questions offered are hermiq's prompts, in hermiq's order 
+tests/e2e/ask-step-form.spec.ts:224:6 › a declared field reaches the person who has to answer it › a step with no form is accepted exactly as before 
+tests/e2e/bezwaar-awb-history.spec.ts:124:6 › The advice request History tab shows the bezwaar entries › the History tab lists the panel-member-added entry with its actor and time 
+tests/e2e/archive-opens-its-own-dialog.spec.ts:83:6 › Archiveren opens its own dialog › choosing Archiveren closes the menu and opens "Zaak archiveren" for this case 
+tests/e2e/bezwaar-deliberation-guards.spec.ts:173:6 › Deliberation on a committee advice request is guarded › Issue advice on the page reaches advice-issued through the transition 
+tests/e2e/bulk-actions-report-progress.spec.ts:292:6 › A bulk act on cases is a job that reports what it skipped › no simulation runs when the selection is refused for its versions 
+tests/e2e/case-appointments.spec.ts:264:6 › Case detail — the Appointments section › the section mounts the calendar leaf rather than leaving a blank area 
+tests/e2e/case-claim.spec.ts:146:6 › Claim and release a case › Claim on a queue row takes the case out of the queue 
+tests/e2e/case-actions-menu.spec.ts:348:6 › The case Actions menu › a planned follow-up shows on the Related cases tab, and no case exists yet 
+tests/e2e/attribute-catalogue-folders.spec.ts:256:6 › The attribute catalogue is in folders › the picker on a case type groups its attributes under their categories 
+tests/e2e/case-delete-guard.spec.ts:79:6 › A held case is not deleted, and you are told why › an open term blocks the delete, and the refusal names it 
+tests/e2e/case-detail-flow-runs.spec.ts:139:6 › Case detail — flow runs widget › the case detail page renders the runs widget under its title 
+tests/e2e/case-delete-guard.spec.ts:126:6 › A held case is not deleted, and you are told why › a closed case past its retention, held by nothing, is deleted 
+tests/e2e/case-delete-guard.spec.ts:148:6 › A held case is not deleted, and you are told why › an open case carrying a future disposal date still deletes 
+tests/e2e/case-documents-on-the-case.spec.ts:190:6 › Documents live on the case › a file dropped into the case folder is a document with derived defaults 
+tests/e2e/case-edit-lock.spec.ts:141:6 › An edit takes the lock, and the next handler is told whose it is › a second handler sees the holder, and is not the holder 
+tests/e2e/case-detail-flow-runs.spec.ts:347:7 › Case detail — flow runs widget › with a run seeded on a case › clicking a run opens that run on the flow page, on the graph it ran 
+tests/e2e/case-create-form.spec.ts:512:6 › New case dialog › lays the fields out in two columns 
+tests/e2e/case-detail-flow-runs.spec.ts:400:6 › Case detail — flow runs widget › a case with no run says so, in its own words 
+tests/e2e/case-flow-human-steps.spec.ts:111:6 › Case flow — human steps › the flow carries every step the case needs, and a way out of the loop 
+tests/e2e/case-files-columns.spec.ts:91:6 › the case files list columns › a received letter shows its sender and type 
+tests/e2e/case-flow-live-journeys.spec.ts:652:6 › Case flow, live: the shipped flow walked on cases this spec files › When an incomplete case is filed, exactly one run starts for it 
+tests/e2e/case-flow-human-steps.spec.ts:167:6 › Case flow — human steps › the case type ships every status the flow moves to 
+tests/e2e/case-create-form.spec.ts:559:6 › New case dialog › labels a case type question in words, not as an identifier 
+tests/e2e/case-flow-human-steps.spec.ts:181:6 › Case flow — human steps › an incomplete case is asked for more, and says so to the applicant 
+tests/e2e/case-flow-human-steps.spec.ts:205:6 › Case flow — human steps › a deep link to a case survives a hard reload, under both URL forms 
+tests/e2e/case-grants-name-their-source.spec.ts:89:6 › A case names the source of every grant on it › an auditor asks who could open this dossier, and each holder is listed with its source 
+tests/e2e/case-followers.spec.ts:242:6 › Following a case › the header popover names who follows the case 
+tests/e2e/case-flow-human-steps.spec.ts:264:6 › Case flow — human steps › a complete case is not asked for anything 
+tests/e2e/case-grants-name-their-source.spec.ts:211:6 › A case names the source of every grant on it › a department may see the ordinary cases and not the confidential ones 
+tests/e2e/case-grants-name-their-source.spec.ts:252:6 › A case names the source of every grant on it › a samenwerkingsverband grants once, and a later member needs no second grant 
+tests/e2e/case-header.spec.ts:216:6 › Case header — identity, trail and tab order › the case number and the case type read under the title 
+tests/e2e/case-header.spec.ts:350:6 › Case header — identity, trail and tab order › the strip shows five tabs, in order, and the rest under More 
+tests/e2e/case-identity.spec.ts:280:6 › Case identity › the New case form asks for no number, and the case gets the next one 
+tests/e2e/case-header.spec.ts:368:6 › Case header — identity, trail and tab order › every work tab is reachable at 1024, with the strip above the fold 
+tests/e2e/case-lifecycle-on-the-page.spec.ts:380:6 › Case lifecycle on the case page › the timeline offers only the moves this user may make 
+tests/e2e/case-followers.spec.ts:339:6 › Following a case › a follower is told when the case moves, and a non-follower is not 
+tests/e2e/case-identity.spec.ts:346:6 › Case identity › a tag added in the sidebar is on the case after a reload 
+tests/e2e/case-merge.spec.ts:103:6 › Merge two cases into one › The duplicate is merged and the survivor carries both parties 
+tests/e2e/case-list-lenses.spec.ts:647:6 › Lenses, deadlines and bulk actions on the case list › Unclaimed shows what nobody has picked up, and the Queue agrees 
+tests/e2e/case-identity.spec.ts:432:6 › Case identity › the Cases index filters on a tag, and offers the filter 
+tests/e2e/case-lifecycle-on-the-page.spec.ts:408:6 › Case lifecycle on the case page › a closed case offers no move at all 
+tests/e2e/case-number-and-favourites.spec.ts:220:6 › The case number and the follows that replaced the star › an update that changes the number is refused, and the number stands 
+tests/e2e/case-identity.spec.ts:493:6 › Case identity › the case shows its lead time, legal basis and archive nomination 
+tests/e2e/case-lifecycle-on-the-page.spec.ts:433:6 › Case lifecycle on the case page › a handler advances the case by clicking the next stage 
+tests/e2e/case-number-and-favourites.spec.ts:306:6 › The case number and the follows that replaced the star › the row action follows a case from the Cases list 
+tests/e2e/case-identity.spec.ts:563:6 › Case identity › an archival fact the case does not carry is shown empty, not hidden 
+tests/e2e/case-objects-hinge.spec.ts:113:6 › Objects as the hinge between cases › shows the linked object title on the case, and follows a rename 
+tests/e2e/case-list-lenses.spec.ts:875:6 › Lenses, deadlines and bulk actions on the case list › Closed on Tasks shows the completed task and not the open one 
+tests/e2e/case-number-and-favourites.spec.ts:370:6 › The case number and the follows that replaced the star › the dashboard carries the followed cases and the case just opened 
+tests/e2e/case-lifecycle-on-the-page.spec.ts:488:6 › Case lifecycle on the case page › a failed guard disables the button and names what is missing 
+tests/e2e/case-objects.spec.ts:379:6 › Case objects › an object linked from the case carries that case and shows up in the tab 
+tests/e2e/case-objects.spec.ts:439:6 › Case objects › a link without an object type cannot be saved and the field is marked 
+tests/e2e/case-lifecycle-on-the-page.spec.ts:581:6 › Case lifecycle on the case page › the confirm button stays disabled until a result is picked 
+tests/e2e/case-objects.spec.ts:500:6 › Case objects › the index finds one building on two cases and leaves the vehicle out 
+tests/e2e/case-objects.spec.ts:526:6 › Case objects › View case on a row opens that row case, not the row 
+tests/e2e/case-objects.spec.ts:560:6 › Case objects › the sidebar groups by object type and All objects brings every row back 
+tests/e2e/case-parties.spec.ts:359:6 › Case detail — the Parties tab › the tab lists this case parties with their delegation, and not another case one 
+tests/e2e/case-people-on-the-case.spec.ts:181:6 › People on the case › the People tab lists the party by name 
+tests/e2e/case-page-and-list-as-a-place.spec.ts:374:6 › A case opens beside the list it came from › a held order is one person's alone @spec REQ-CPL-05 
+tests/e2e/case-lifecycle-on-the-page.spec.ts:771:6 › Case lifecycle on the case page › the timeline marks the step the case is in 
+tests/e2e/case-priority.spec.ts:187:6 › A case carries a priority it did not have to be told › a case created without impact or urgency takes its type declared defaults 
+tests/e2e/case-parties.spec.ts:498:6 › Case detail — the Parties tab › a party added from the case carries that case and shows up in the tab 
+tests/e2e/case-priority.spec.ts:350:6 › A case carries a priority it did not have to be told › a case inside two days of its term rises, and records the rule 
+tests/e2e/case-lifecycle-on-the-page.spec.ts:795:6 › Case lifecycle on the case page › the timeline follows its own move without a reload 
+tests/e2e/case-priority.spec.ts:379:6 › A case carries a priority it did not have to be told › an extended term does not lower a priority the rule raised 
+tests/e2e/case-reminder.spec.ts:200:6 › REQ-TASK-020 a reminder is a task with a kind › completing the reminder takes it off the case 
+tests/e2e/case-requester.spec.ts:320:6 › The requester on the case › the New case form asks for a requester, and the field is enabled 
+tests/e2e/case-sharing-mints-access-links.spec.ts:197:6 › A case share is an access link › the handler sees the state of every link on the case 
+tests/e2e/case-search-declares-its-fields.spec.ts:139:6 › The case declares how each of its fields is searched › the identifier answers to the whole case number and not to half of it 
+tests/e2e/case-timeline.spec.ts:86:6 › Case timeline — one history, in the sidebar › the sidebar offers History and no version history 
+tests/e2e/case-priority.spec.ts:432:6 › A case carries a priority it did not have to be told › a handler sorts the case list by priority and gets the declared order 
+tests/e2e/case-timeline.spec.ts:98:6 › Case timeline — one history, in the sidebar › the newest write reads first, with its actor 
+tests/e2e/case-timeline.spec.ts:154:6 › Case timeline — one history, in the sidebar › the Action filter narrows the list and never sits on Loading 
+tests/e2e/case-type-create-form.spec.ts:149:6 › New case type dialog › opens on the title rather than alphabetically 
+tests/e2e/case-priority.spec.ts:473:6 › A case carries a priority it did not have to be told › the case page shows a priority nobody can type 
+tests/e2e/case-type-rebind.spec.ts:144:6 › A coordinator rebinds a running case to the right case type › the other case type is offered, and its statuses are asked for 
+tests/e2e/case-type-rebind.spec.ts:181:6 › A coordinator rebinds a running case to the right case type › the missing property the target requires is named before anything moves 
+tests/e2e/case-type-authoring-extras.spec.ts:396:6 › Colour, versions, folders and the AVG fields › the case page draws the current status in its status’s colour 
+tests/e2e/case-type-rebind.spec.ts:279:6 › A coordinator rebinds a running case to the right case type › the case is rebound with its answers, and keeps its number 
+tests/e2e/case-type-fields-filter-the-case-list.spec.ts:137:6 › a case type says which of its fields are worth filtering on › the bar offers the declared field and not the silent one 
+tests/e2e/case-type-parent-chain.spec.ts:212:6 › A case type that derives from a parent › a case filed on a child that sets no deadline is due on its parent’s term 
+tests/e2e/case-type-version-chain.spec.ts:158:6 › A case type carries its versions, and a case can move along them › publishing the draft closes the version it replaces 
+tests/e2e/case-type-version-chain.spec.ts:216:6 › A case type carries its versions, and a case can move along them › the preview names the landing status and what the version changes 
+tests/e2e/case-type-version-chain.spec.ts:245:6 › A case type carries its versions, and a case can move along them › moving the case rebinds it to the other version and its own status 
+tests/e2e/case-type-fields-filter-the-case-list.spec.ts:164:6 › the case list filters on a case type own fields › a cost filter lists the expensive case and NOT the cheap one 
+tests/e2e/case-type-version-chain.spec.ts:279:6 › A case type carries its versions, and a case can move along them › a status the other version does not carry refuses the move by name 
+tests/e2e/case-type-version-chain.spec.ts:347:6 › A case type carries its versions, and a case can move along them › deprecate refuses the version new cases are filed under 
+tests/e2e/case-type-authoring-extras.spec.ts:427:6 › Colour, versions, folders and the AVG fields › a child that declares nothing shows its parent’s four statuses, marked Inherited 
+tests/e2e/case-types-declare-field-rules.spec.ts:84:6 › A case type declares field rules per status › a status that requires a field refuses a save without it 
+tests/e2e/case-types-declare-field-rules.spec.ts:134:6 › A case type declares field rules per status › the same move succeeds once the field is filled in 
+tests/e2e/case-type-fields-filter-the-case-list.spec.ts:186:6 › the case list filters on a case type own fields › clearing the case type clears the field filters with it 
+tests/e2e/case-types-declare-field-rules.spec.ts:164:6 › A case type declares field rules per status › the case read carries the decision the page renders 
+tests/e2e/case-types-declare-field-rules.spec.ts:191:6 › A case type declares field rules per status › a property required from a status is enforced, not just displayed 
+tests/e2e/case-type-fields-filter-the-case-list.spec.ts:213:6 › the case list filters on a case type own fields › a refused block says so instead of showing an empty list 
+tests/e2e/case-type-authoring-extras.spec.ts:650:6 › Colour, versions, folders and the AVG fields › an attribute saved without a case type is listed on every type, marked Shared 
+tests/e2e/case-types-declare-field-rules.spec.ts:231:6 › A case type declares field rules per status › the rules of the case schema are listed in evaluation order 
+tests/e2e/case-types-declare-field-rules.spec.ts:253:6 › A case type declares field rules per status › trying a rule says what decided, and writes nothing 
+tests/e2e/case-type-status-authoring.spec.ts:456:6 › A status is authored on the page, and what was authored runs › a colour and a role picked on the Statuses tab reach the row and a flow 
+tests/e2e/case-views-shared.spec.ts:214:6 › A saved case view shared with a team › a member cannot overwrite or delete the view 
+tests/e2e/case-type-authoring-extras.spec.ts:806:6 › Colour, versions, folders and the AVG fields › a valid draft is published with its change note, and the version says so 
+tests/e2e/cases-with-drafts.spec.ts:141:6 › Drafts on the Cases list › a draft shows under With drafts only 
+tests/e2e/changed-surfaces.spec.ts:112:6 › workflow definitions projected onto flows › the retired definitions page is still reachable by direct link 
+tests/e2e/checklist-per-status.spec.ts:610:6 › A status brings its checklist with it › the button says which item is still open 
+tests/e2e/case-type-status-authoring.spec.ts:531:6 › A status is authored on the page, and what was authored runs › the two applicant fields are offered on the status row, and what is typed is stored 
+tests/e2e/citizen-lookup.spec.ts:229:6 › a citizen lookup is guarded and recorded › a member of the sensitive group receives the four fields 
+tests/e2e/casetype-field-vocabulary.spec.ts:98:6 › case type field vocabulary › an administrator declares a set-valued answer 
+tests/e2e/citizen-lookup.spec.ts:250:6 › a citizen lookup is guarded and recorded › a call handler outside the group receives the lookup without them 
+tests/e2e/citizen-lookup.spec.ts:273:6 › a citizen lookup is guarded and recorded › a permitted lookup leaves a row naming the account and the citizen 
+tests/e2e/cmmn-retirement.spec.ts:145:6 › The adaptive case plan after the local engine retired › a case shows the plan OpenRegister holds, and an item is worked from the panel 
+tests/e2e/citizen-lookup.spec.ts:293:6 › a citizen lookup is guarded and recorded › a refused lookup leaves a row too 
+tests/e2e/citizen-lookup.spec.ts:324:6 › a citizen lookup is guarded and recorded › an account over the limit is refused with 429 
+tests/e2e/case-type-status-authoring.spec.ts:583:6 › A status is authored on the page, and what was authored runs › a required checklist item saved on a status becomes a task on the case 
+tests/e2e/casetype-field-vocabulary.spec.ts:114:6 › case type field vocabulary › a document is the value of a field 
+tests/e2e/cmmn-retirement.spec.ts:211:6 › The adaptive case plan after the local engine retired › a drained case shows the same items in the same states 
+tests/e2e/columns-follow-the-case-type.spec.ts:74:6 › a case type carries its own columns › the seeded permit carries a layout on the record, not only in the file 
+tests/e2e/columns-follow-the-case-type.spec.ts:99:6 › a case type carries its own columns › picking the permit changes the header, and All types changes it back 
+tests/e2e/columns-follow-the-case-type.spec.ts:140:6 › a case type carries its own columns › a case type that orders by its own date leads with the latest one 
+tests/e2e/case-type-status-authoring.spec.ts:647:6 › A status is authored on the page, and what was authored runs › a case filed on a child type is due six weeks after it starts, not twelve 
+tests/e2e/contacts-domain.spec.ts:292:6 › Contacts › is a top-level entry that opens the index 
+tests/e2e/custody-and-handover-of-a-case.spec.ts:112:6 › @spec REQ-CUS-01 the chain of custody › a transfer closes one holding and opens the next 
+tests/e2e/custody-and-handover-of-a-case.spec.ts:156:6 › @spec REQ-CUS-01 the chain of custody › who held the case on a date is a single answer 
+tests/e2e/custody-and-handover-of-a-case.spec.ts:182:6 › @spec REQ-CUS-02 asking the holder for a case › the holder refuses with a reason and keeps the case 
+tests/e2e/code-lists-from-concepts.spec.ts:96:6 › code lists from concepts › options come from the scheme 
+tests/e2e/configurable-queue-urgency.spec.ts:179:6 › configurable-queue-urgency › the admin section shows the defaults 
+tests/e2e/casetype-field-vocabulary.spec.ts:124:6 › case type field vocabulary › a multi-line text field is declared 
+tests/e2e/dashboard-tiles.spec.ts:581:7 › Dashboard tiles › on the account that owns them › My work lists each of your open tasks once, with days left 
+tests/e2e/configurable-queue-urgency.spec.ts:199:6 › configurable-queue-urgency › a saved threshold comes back after a reload 
+tests/e2e/data-subject-requests-drive-the-platform.spec.ts:59:6 › data subject requests drive the platform › the preview lands on the case with its grounds 
+tests/e2e/dashboard-tiles.spec.ts:673:7 › Dashboard tiles › on the account that owns them › clicking a My work row opens that task on the task detail page 
+tests/e2e/data-subject-requests-drive-the-platform.spec.ts:105:6 › data subject requests drive the platform › a run without the approving act is refused, and nothing is written 
+tests/e2e/data-subject-requests-drive-the-platform.spec.ts:140:6 › data subject requests drive the platform › an incomplete erasure withholds the close and names what is left 
+tests/e2e/code-lists-from-concepts.spec.ts:111:6 › code lists from concepts › inline lists still work 
+tests/e2e/data-subject-requests-drive-the-platform.spec.ts:181:6 › data subject requests drive the platform › an inzage case is handed the platform export, not an erasure 
+tests/e2e/decision-letter-chain.spec.ts:94:6 › the decision letters of a case › the route answers the chain in issue order with what holds 
+tests/e2e/casetype-field-vocabulary.spec.ts:137:6 › case type field vocabulary › a value outside the declared range is refused by the engine 
+tests/e2e/dashboard-tiles.spec.ts:696:6 › Dashboard tiles › Deadlines holds the overdue and the nearly due, overdue first and in red 
+tests/e2e/decision-outcomes-on-the-case.spec.ts:294:6 › decision outcomes on the case › an inadmissible verdict closes the case with that result, and records the judge 
+tests/e2e/deelzaken-inherit-the-parent-grants.spec.ts:188:6 › A deelzaak inherits its parent grants › a principal with no grant is refused a write on the deepest deelzaak 
+tests/e2e/dashboard-tiles.spec.ts:748:6 › Dashboard tiles › a closed case stays off Deadlines, however late it was 
+tests/e2e/code-lists-from-concepts.spec.ts:124:6 › code lists from concepts › a field carrying both is told which one wins 
+tests/e2e/dashboard-tiles.spec.ts:783:6 › Dashboard tiles › View all on Deadlines opens the Cases list already filtered 
+tests/e2e/casetype-field-vocabulary.spec.ts:155:6 › case type field vocabulary › a choice list is filled, and an empty one is refused 
+tests/e2e/dependent-term.spec.ts:100:6 › A dependent term follows its predecessor › Each side reads the link under its own half of the name 
+tests/e2e/digital-post.spec.ts:95:6 › digital post reaches integriq, or says why it did not › the compose dialog opens from the case, with the recipient filled in 
