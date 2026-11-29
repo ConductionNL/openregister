@@ -77,6 +77,7 @@ class BootstrapFactoryChainTest extends TestCase {
 			'OCP\\IURLGenerator' => $this->createMock(IURLGenerator::class),
 			'OCP\\AppFramework\\Services\\IInitialState' => $this->createMock(IInitialState::class),
 			'Psr\\Log\\LoggerInterface' => $this->createMock(LoggerInterface::class),
+			'OCP\\ICacheFactory' => $this->createMock(\OCP\ICacheFactory::class),
 		];
 
 		// The generic dashboard controller asks the container for the leaf's
