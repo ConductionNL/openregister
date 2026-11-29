@@ -166,7 +166,7 @@ class TimeEntryCaptureServiceTest extends TestCase {
 
 		$this->assertSame(
 			[
-				[TimeManagerRows::TASKS, ['name' => 'Zaak 12', 'project_uuid' => 'project-1']],
+				[TimeManagerRows::TASKS, ['name' => 'Zaak 12', 'project_uuid' => 'project-1', 'billable' => true]],
 				[TimeManagerRows::TIMES, ['start' => '2026-11-29 09:15:00', 'end' => '2026-11-29 10:00:00', 'task_uuid' => 'timemanager_task-uuid', 'note' => '']],
 			],
 			$this->written
@@ -186,8 +186,8 @@ class TimeEntryCaptureServiceTest extends TestCase {
 
 		$this->service()->capture($this->target(), $this->time());
 
-		$this->assertSame([TimeManagerRows::PROJECTS, ['name' => 'Pipelinq', 'client_uuid' => 'client-1']], $this->written[0]);
-		$this->assertSame([TimeManagerRows::TASKS, ['name' => 'Zaak 12', 'project_uuid' => 'timemanager_project-uuid']], $this->written[1]);
+		$this->assertSame([TimeManagerRows::PROJECTS, ['name' => 'Pipelinq', 'client_uuid' => 'client-1', 'billable' => true]], $this->written[0]);
+		$this->assertSame([TimeManagerRows::TASKS, ['name' => 'Zaak 12', 'project_uuid' => 'timemanager_project-uuid', 'billable' => true]], $this->written[1]);
 	}
 
 	public function testAnObjectWithNoUsableTaskOrClientIsRefusedAndNothingIsKept(): void {

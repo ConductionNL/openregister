@@ -176,9 +176,17 @@ class TimeEntryCaptureService {
 			?? throw new Exception('Link a TimeManager client or task to this object before booking time on it', 409);
 
 		$projectUuid = $this->rows->projectNamed(clientUuid: $clientUuid, name: $time->projectName, uid: $uid)
-			?? $this->rows->insert(table: TimeManagerRows::PROJECTS, values: ['name' => $time->projectName, 'client_uuid' => $clientUuid], owner: $owner);
+			?? $this->rows->insert(
+				table: TimeManagerRows::PROJECTS,
+				values: ['name' => $time->projectName, 'client_uuid' => $clientUuid, 'billable' => true],
+				owner: $owner
+			);
 
-		$taskUuid = $this->rows->insert(table: TimeManagerRows::TASKS, values: ['name' => $time->taskName, 'project_uuid' => $projectUuid], owner: $owner);
+		$taskUuid = $this->rows->insert(
+			table: TimeManagerRows::TASKS,
+			values: ['name' => $time->taskName, 'project_uuid' => $projectUuid, 'billable' => true],
+			owner: $owner
+		);
 
 		$link = $this->linkOf(target: $target, type: 'task', name: $time->taskName, uid: $uid);
 		$link->setTaskId($taskUuid);

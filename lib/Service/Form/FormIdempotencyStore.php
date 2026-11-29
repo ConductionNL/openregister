@@ -82,6 +82,11 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	public const FOLDER = 'form-submit-keys';
 
 	/**
+	 * The longest lock path Nextcloud's database locking provider can store (`file_locks.key`).
+	 */
+	private const LOCK_PATH_LENGTH = 64;
+
+	/**
 	 * How long an answer is repeated, in seconds.
 	 *
 	 * @var int
@@ -377,15 +382,24 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	}//end canonical()
 
 	/**
-	 * The lock path for a scope and key: the file's own hash, under this app.
+	 * The lock path for a scope and key: the start of the file's own hash, under this app.
+	 *
+	 * Nextcloud's database locking provider (an instance without
+	 * memcache.locking) stores the path in `file_locks.key`, a 64-character
+	 * column; a longer path fails every reservation. The prefix plus 46 hex
+	 * characters (184 bits of the hash) is exactly {@see self::LOCK_PATH_LENGTH}.
 	 *
 	 * @param string $scope The form scope.
 	 * @param string $key   The key.
 	 *
-	 * @return string The lock path.
+	 * @return string The lock path, at most 64 characters.
+	 *
+	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
 	 */
 	private function lockPath(string $scope, string $key): string {
-		return 'openregister/form-submit-key/' . hash('sha256', $scope . "\0" . $key);
+		$prefix = 'openregister/idem/';
+
+		return $prefix . substr(hash('sha256', $scope . "\0" . $key), 0, (self::LOCK_PATH_LENGTH - strlen($prefix)));
 	}//end lockPath()
 
 	/**

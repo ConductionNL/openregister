@@ -24,14 +24,17 @@ namespace OCA\OpenRegister\Service;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
  * TimeManager rows the way TimeManager itself writes them.
  *
  * Every row belongs to one user (`user_id`), carries a uuid, `created` and
- * `changed` as `Y-m-d H:i:s` in UTC, and the uuid of a commit row so
- * TimeManager's sync clients pick the change up. A row whose `status` is
+ * `changed` as `Y-m-d H:i:s` in UTC, the uuid of a commit row so
+ * TimeManager's sync clients pick the change up, and `status` ''. TimeManager
+ * lists rows by `status != 'deleted'`, which a NULL status never passes, so a
+ * row written without it is invisible in TimeManager. A row whose `status` is
  * `deleted` is gone for TimeManager and is never answered here.
  *
  * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
@@ -140,9 +143,9 @@ class TimeManagerRows {
 	/**
 	 * Insert a TimeManager row with its uuid, owner, timestamps and commit filled in.
 	 *
-	 * @param string                $table  The TimeManager table.
-	 * @param array<string, string> $values The row's own columns (name, project_uuid, start, ...).
-	 * @param array{0: string, 1: string} $owner The user and the commit uuid.
+	 * @param string                      $table  The TimeManager table.
+	 * @param array<string, string|bool>  $values The row's own columns (name, project_uuid, start, billable, ...).
+	 * @param array{0: string, 1: string} $owner  The user and the commit uuid.
 	 *
 	 * @return string The new row's uuid.
 	 *
@@ -154,7 +157,7 @@ class TimeManagerRows {
 		$now = self::now();
 		$this->write(
 			table: $table,
-			values: array_merge($values, ['user_id' => $uid, 'uuid' => $uuid, 'created' => $now, 'changed' => $now, 'commit' => $commit])
+			values: array_merge($values, ['user_id' => $uid, 'uuid' => $uuid, 'created' => $now, 'changed' => $now, 'commit' => $commit, 'status' => ''])
 		);
 
 		return $uuid;
@@ -174,10 +177,10 @@ class TimeManagerRows {
 	}//end stamp()
 
 	/**
-	 * Write one row of string values.
+	 * Write one row; a bool goes as a boolean parameter, anything else as a string.
 	 *
-	 * @param string                $table  The table.
-	 * @param array<string, string> $values Column => value.
+	 * @param string                     $table  The table.
+	 * @param array<string, string|bool> $values Column => value.
 	 *
 	 * @return void
 	 */
@@ -185,7 +188,12 @@ class TimeManagerRows {
 		$qb = $this->db->getQueryBuilder();
 		$params = [];
 		foreach ($values as $column => $value) {
-			$params[$column] = $qb->createNamedParameter($value);
+			$type = IQueryBuilder::PARAM_STR;
+			if (is_bool($value) === true) {
+				$type = IQueryBuilder::PARAM_BOOL;
+			}
+
+			$params[$column] = $qb->createNamedParameter($value, $type);
 		}
 
 		$qb->insert($table)->values($params);

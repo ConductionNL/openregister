@@ -18,7 +18,10 @@ the new task to the object. An object with neither such a task nor such a client
 write nothing. All writes of one capture MUST commit together or not at all.
 
 Every row MUST be written the way TimeManager writes its own: the caller as `user_id`, a new uuid,
-`created` and `changed` as `Y-m-d H:i:s` in UTC, and the uuid of a new commit row. The time entry's link
+`created` and `changed` as `Y-m-d H:i:s` in UTC, the uuid of a new commit row, and `status` ''
+(TimeManager lists rows by `status != 'deleted'`, which a NULL status never passes). A new project or task
+MUST be `billable`, as TimeManager's own inserts are. An idempotency lock MUST fit Nextcloud's database
+locking column (64 characters), so a key works on an instance without a locking cache. The time entry's link
 MUST carry the duration in minutes and the start, and MUST NOT carry the task id, so unlinking the task
 leaves it.
 

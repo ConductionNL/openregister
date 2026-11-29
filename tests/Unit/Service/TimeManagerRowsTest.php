@@ -56,6 +56,20 @@ class TimeManagerRowsTest extends TestCase {
 	 */
 	private array $conditions = [];
 
+	/**
+	 * Every named parameter's type, in the order they were made.
+	 *
+	 * @var array<int, mixed>
+	 */
+	private array $typeLog = [];
+
+	/**
+	 * The parameter type each inserted column was bound with.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $types = [];
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->db = $this->createMock(IDBConnection::class);
@@ -83,7 +97,10 @@ class TimeManagerRowsTest extends TestCase {
 
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($expr);
-		$qb->method('createNamedParameter')->willReturnCallback(static fn (mixed $value): mixed => $value);
+		$qb->method('createNamedParameter')->willReturnCallback(function (mixed $value, mixed $type = IQueryBuilder::PARAM_STR): mixed {
+			$this->typeLog[] = $type;
+			return $value;
+		});
 		foreach (['select', 'from', 'where', 'andWhere', 'setMaxResults', 'orderBy'] as $method) {
 			$qb->method($method)->willReturnSelf();
 		}
@@ -94,6 +111,7 @@ class TimeManagerRowsTest extends TestCase {
 		});
 		$qb->method('values')->willReturnCallback(function (array $values) use (&$table, $qb): IQueryBuilder {
 			$this->inserts[] = [$table, $values];
+			$this->types     = array_combine(array_keys($values), array_slice($this->typeLog, -count($values)));
 			return $qb;
 		});
 		$qb->method('executeQuery')->willReturn($result);
@@ -140,12 +158,16 @@ class TimeManagerRowsTest extends TestCase {
 	public function testAnInsertCarriesOwnerUuidTimestampsAndCommit(): void {
 		$this->givenRows([]);
 
-		$uuid = (new TimeManagerRows($this->db))->insert(TimeManagerRows::TASKS, ['name' => 'Zaak 12', 'project_uuid' => 'p-1'], ['anna', 'commit-1']);
+		$uuid = (new TimeManagerRows($this->db))->insert(TimeManagerRows::TASKS, ['name' => 'Zaak 12', 'project_uuid' => 'p-1', 'billable' => true], ['anna', 'commit-1']);
 
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $uuid);
 		[$table, $values] = $this->inserts[0];
 		$this->assertSame(TimeManagerRows::TASKS, $table);
-		$this->assertSame(['name', 'project_uuid', 'user_id', 'uuid', 'created', 'changed', 'commit'], array_keys($values));
+		$this->assertSame(['name', 'project_uuid', 'billable', 'user_id', 'uuid', 'created', 'changed', 'commit', 'status'], array_keys($values));
+		$this->assertSame('', $values['status']);
+		$this->assertTrue($values['billable']);
+		$this->assertSame(IQueryBuilder::PARAM_BOOL, $this->types['billable']);
+		$this->assertSame(IQueryBuilder::PARAM_STR, $this->types['name']);
 		$this->assertSame('Zaak 12', $values['name']);
 		$this->assertSame('anna', $values['user_id']);
 		$this->assertSame($uuid, $values['uuid']);

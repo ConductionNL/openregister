@@ -157,7 +157,7 @@ class FormIdempotencyStoreBehaviourTest extends TestCase {
 	}//end testTheBindingIgnoresKeyOrderButNotListOrderOrSubject()
 
 	public function testAReservationTakesAnExclusiveLockOnTheHashedKeyAndReleaseFreesIt(): void {
-		$path = 'openregister/form-submit-key/'.hash('sha256', "form-1\0key-1");
+		$path = 'openregister/idem/'.substr(hash('sha256', "form-1\0key-1"), 0, 46);
 		$this->locks->expects($this->once())->method('acquireLock')->with($path, ILockingProvider::LOCK_EXCLUSIVE);
 		$this->locks->expects($this->once())->method('releaseLock')->with($path, ILockingProvider::LOCK_EXCLUSIVE);
 		$this->logger->expects($this->never())->method('warning');
@@ -168,6 +168,17 @@ class FormIdempotencyStoreBehaviourTest extends TestCase {
 
 		$this->assertFalse($store->reservationIsANoop());
 	}//end testAReservationTakesAnExclusiveLockOnTheHashedKeyAndReleaseFreesIt()
+
+	public function testTheLockPathFitsTheDatabaseLockColumn(): void {
+		$paths = [];
+		$this->locks->method('acquireLock')->willReturnCallback(static function (string $path) use (&$paths): void {
+			$paths[] = $path;
+		});
+
+		$this->store()->reserve(str_repeat('integration:time-tracker:a-long-register/a-long-schema/', 4), str_repeat('k', 200));
+
+		$this->assertSame(64, strlen($paths[0]));
+	}//end testTheLockPathFitsTheDatabaseLockColumn()
 
 	public function testAKeyAlreadyReservedIsRefusedWithAConflict(): void {
 		$this->locks->method('acquireLock')->willThrowException(new LockedException('busy'));

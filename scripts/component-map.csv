@@ -5303,6 +5303,6 @@ Controller/Support/ShellBootReads.php,,Controller,,,,,Core
 Kernel/Contracts/ProcessingCatalogueSeederInterface.php,,Kernel,,,,,Kernel
 Service/Lifecycle/TransitionInputPaths.php,,Service,,,,,Processes
 Service/CapturedTime.php,143,Service,Integrations,Integrations/Service/CapturedTime.php,0,,Integrations
-Service/TimeManagerRows.php,216,Service,Integrations,Integrations/Service/TimeManagerRows.php,0,,Integrations
-Service/TimeEntryCaptureService.php,228,Service,Integrations,Integrations/Service/TimeEntryCaptureService.php,0,,Integrations
+Service/TimeManagerRows.php,224,Service,Integrations,Integrations/Service/TimeManagerRows.php,0,,Integrations
+Service/TimeEntryCaptureService.php,236,Service,Integrations,Integrations/Service/TimeEntryCaptureService.php,0,,Integrations
 Controller/Support/TimeCaptureEndpoint.php,137,Controller,Integrations,Integrations/Controller/Support/TimeCaptureEndpoint.php,0,,Integrations
