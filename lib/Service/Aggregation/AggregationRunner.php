@@ -2781,7 +2781,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 */
 	private function nativeRequestSupported(NativeAggregationRequest $request, string $platform): bool {
 		$spec = $request->spec;
-		return $this->nativeShapeSupported(platform: $platform, spec: $spec) === true
+		return self::nativeShapeSupported(platform: $platform) === true
 			&& self::nativeMetricSupported(metric: $spec['metric'], field: $spec['field']) === true
 			&& self::nativeFilterSupported(filter: $spec['filter'], schema: $request->schema) === true;
 	}//end nativeRequestSupported()
@@ -2830,23 +2830,21 @@ class AggregationRunner implements AggregationRunnerInterface {
 	/**
 	 * Whether the platform runs this query shape natively.
 	 *
-	 * Postgres runs every shape. MySQL and SQLite run the time-bucket and the
-	 * grouped shapes; the ungrouped scalar shape depends on the Postgres numeric
-	 * cast and falls through to the PHP path.
+	 * Postgres, MySQL and SQLite run every shape: the time bucket, the groups
+	 * and the ungrouped scalar. The scalar used to fall through to the PHP
+	 * path outside Postgres, which read up to PHP_FALLBACK_ROW_CAP whole
+	 * objects per figure (a stat tile over 4,900 cases: ~900 ms) and
+	 * truncated beyond it, though nativeAggregateSql() has had a MySQL and
+	 * SQLite expression for every metric all along.
 	 *
-	 * @param string               $platform The platform short name
-	 * @param array<string, mixed> $spec     The native request's spec (its `dateBucket` and `groupBy`)
+	 * @param string $platform The platform short name
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
+	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-an-ungrouped-figure-runs-as-sql-on-every-supported-database
 	 */
-	private function nativeShapeSupported(string $platform, array $spec): bool {
-		if ($platform === 'unknown') {
-			return false;
-		}
-
-		return $platform === 'postgres' || $spec['dateBucket'] !== null || count($this->resolveGroupFields(groupBy: $spec['groupBy'])) > 0;
+	private static function nativeShapeSupported(string $platform): bool {
+		return $platform !== 'unknown';
 	}//end nativeShapeSupported()
 
 	/**
@@ -3688,8 +3686,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * query builder; acceptable for ad-hoc dashboard widgets, which are not
 	 * a hot loop.
 	 *
-	 * Any single metric bailing to null (e.g. an ungrouped ask on a
-	 * non-Postgres engine) bails the WHOLE multi-metric attempt to the PHP
+	 * Any single metric bailing to null (e.g. a filter the native SQL cannot
+	 * express) bails the WHOLE multi-metric attempt to the PHP
 	 * fallback, so the response is never a partial native/partial-PHP mix.
 	 * Not used for the time-bucket (`dateBucket`) path — mutually exclusive
 	 * with multi-metric, rejected upstream by AggregationQuery::create().
