@@ -1057,3 +1057,7 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 - Symptom: ObjectServiceSaveObjectGoldenTest (29 sets) and TaskServiceWriteGuardGoldenTest fail; actual has an extra 'urls.getAbsoluteURL' + 'references.invalidateCache' pair per save, or a VTODO LINK with another object path.
 - Cause: ReferencePreviewInvalidation clears one cache prefix per ObjectPreviewFormatter path template, and the goldens record that call sequence; the VTODO LINK is an inline literal in the test.
 - Fix: UPDATE_GOLDEN=1 phpunit tests/Unit/Service/ObjectServiceSaveObjectGoldenTest.php, check the fixture diff is additions of the new path only; edit the LINK literals in TaskServiceWriteGuardGoldenTest by hand (#11417 f80d7411).
+## A non-Core caller opens OrganisationContext::run() (or-fix-5, #11425)
+- Symptom: ComponentDependencyRulesTest '<file> -> lib/Service/OrganisationContext.php (Configuration -> Core)' (or another area).
+- Cause: OrganisationContext was mapped Core; it is a static scope holder whose only import is InvalidArgumentException.
+- Fix: its component-map.csv row is Kernel now (#11425 90b95e46); until that lands, set the row's last column to Kernel and run python3 scripts/component-patterns.py. modularity_check then lists 'new in Kernel: lib/Service/OrganisationContext.php' next to its other inherited reds.
