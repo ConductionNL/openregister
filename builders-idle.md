@@ -3038,3 +3038,4 @@
 2026-11-29T22:39:16Z live-launchpad-2 (cloud; launchpad is LOCAL-only per CLOUD ON OTHER APPS) worked dossiq live e2e reds instead, not idle: 9 PRs #7253 #7254 #7256 #7262 #7271 #7288 #7293 #7296 #7298 (merges queued, permission refusal); report e2e-red/dossiq-2026-11-29-live-launchpad-2.txt
 2026-11-29T22:39:52Z perf-K1 merged nextcloud-vue#2514: dossiq Cases 1732 -> 1604 ms, JS size unchanged
 2026-11-29T22:40:04Z b-integriq integriq#4141 merged (22:39Z): allowlisted-expression-sources task 4 + change archived, spec synced to openspec/specs/expression-value-sources. Its COORDINATOR-QUEUE entry (21:33Z) is done.
+2026-11-29T22:40:15Z b-portaliq merged portaliq#3030 (buildiq dep fee-status-live, pay-returns-to-the-form-page T04): development merged in, register raised to 0.136.0 (development took 0.135.0 for journeyRef), local green (PHPUnit 6809 OK, psalm+phpstan clean, node 3065/0, eslint 0, diff-check only inherited gate-23)
