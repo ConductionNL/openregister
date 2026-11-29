@@ -266,6 +266,28 @@ class MagicStatisticsHandler {
 	}//end preloadRegisters()
 
 	/**
+	 * Read the schemas of the given pairs in one query.
+	 *
+	 * A walk over every pair otherwise reads each schema on its own (43 single
+	 * reads on the bundled registers, ~12 ms of GET /api/dashboard). A schema the
+	 * bulk read misses is read on its own, and a failed bulk read leaves every
+	 * schema to its own read.
+	 *
+	 * @param array<int, array{registerId: int|string, schemaId: int|string}> $pairs The register-schema pairs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	private function preloadSchemas(array $pairs): void {
+		try {
+			$this->catalog->schemas()->preloadUnfiltered(ids: array_values(array_unique(array_map('intval', array_column($pairs, 'schemaId')))));
+		} catch (Exception $e) {
+			$this->sql->logger->debug(message: '[MagicStatisticsHandler] Schema bulk read failed: '.$e->getMessage());
+		}
+	}//end preloadSchemas()
+
+	/**
 	 * Find a Schema, reusing the entity within this request.
 	 *
 	 * @param int $schemaId The schema id.
@@ -437,14 +459,19 @@ class MagicStatisticsHandler {
 	/**
 	 * The object count over every register-schema pair the filter keeps.
 	 *
+	 * The registers and the schemas of every pair are read in one query each.
+	 *
 	 * @param StatisticsPairFilter $filter Which pairs count.
 	 *
 	 * @return array Statistics array with keys: total, size, invalid, deleted, locked.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
 	 */
 	private function pairStatistics(StatisticsPairFilter $filter): array {
 		$total = 0;
 		$pairs = $this->getAllRegisterSchemaPairs();
 		$this->preloadRegisters(pairs: $pairs);
+		$this->preloadSchemas(pairs: $pairs);
 		foreach ($pairs as $pair) {
 			$ids = [(int)$pair['registerId'], (int)$pair['schemaId']];
 			if ($filter->matches(ids: $ids) === true) {
@@ -604,14 +631,7 @@ class MagicStatisticsHandler {
 		$counted = [];
 		$pairs = $this->getAllRegisterSchemaPairs();
 		$this->preloadRegisters(pairs: $pairs);
-		try {
-			// The schemas of every pair in one query too (32 single reads on the
-			// bundled registers, ~15 ms); a schema it misses is read on its own,
-			// and a failed bulk read leaves every schema to its own read.
-			$this->catalog->schemas()->preloadUnfiltered(ids: array_values(array_unique(array_map('intval', array_column($pairs, 'schemaId')))));
-		} catch (Exception $e) {
-			$this->sql->logger->debug(message: '[MagicStatisticsHandler] Schema bulk read failed: '.$e->getMessage());
-		}
+		$this->preloadSchemas(pairs: $pairs);
 
 		foreach ($pairs as $pair) {
 			$ids = [(int)$pair['registerId'], (int)$pair['schemaId']];
