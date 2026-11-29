@@ -1,0 +1,5 @@
+live-thematiq-1, 29 Nov 2026 ~09:10-10:20Z, thematiq development 990fa41a (#2297 #2298 #2301 since the last full run on 8c21b1bc), NC 34 sqlite php -S :8080 (8 workers, pcov off, router) + php8.3-imagick, OR main 31da83d3, Playwright 1.65.1.
+Newman (tests/integration/run-newman.sh): 85 requests / 181 assertions, 0 failed.
+Full e2e (one run, --global-timeout 0, 48.7 min): 610 passed, 0 failed, 13 skipped. ADR-124 perf Theming settings + Files both passed.
+Skips, all environment or by design: calendar-head-boards x4, workplace-live-look x2, same-shell-every-page x2 (Calendar/Deck/Mail not installed on the sqlite stack); apps-menu-ordered-list above-the-fold + apps-menu-walkthrough x2 (need more apps than this instance has); token-set-contrast-audit sub-AA (re-arms itself); admin-board-dialogs:118 (self-skip).
+Result: no red on development 990fa41a.

@@ -9,3 +9,7 @@ lpvandaag-start-page.spec.ts:286     PR #2539 merged SPEC: since #2528 (nc-vue 2
 # shard 1/8: 323 passed, 1 failed, 2 skipped, 3 did not run (20.1 min)
 admin-templates-distribution.spec.ts:635   PR #2543 merged SPEC: since #2522 an owner without a start dashboard opens the group start page (REQ-DASH-018 step 3 before 6); REQ-TMPL-019 only requires no move to the template, no copy. 18/18
 # shard 2/8: 311 passed, 19 skipped, 0 failed (17.5 min). GREEN (with LAUNCHPAD_E2E_OCC set)
+# shard 3/8 on e316d342: 344 passed, 2 failed, 1 skipped (16.9 min)
+dashboard-reactions:640, dashboard-versioning-ui:451   ORDER/SANDBOX: reactions = OCP LockedException '"/" is locked' on 10 parallel first logins (Redis locking, php -S); versioning-ui move panel not shown in-run. Both files alone 29/29 green. Shard 3/8 GREEN.
+# shard 4/8 on e316d342: 302 passed, 1 failed, 1 skipped, 2 did not run (16.3 min)
+demo-seed-boards:99   SANDBOX: this rig loaded the demo with the server in en before the spec, so boards were stored as 'Today' (seed is idempotent); earlier rigs loaded it in nl. Shard 4/8 GREEN otherwise.
