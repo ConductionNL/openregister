@@ -3285,7 +3285,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	/**
 	 * The bindings of a list predicate, in list order.
 	 *
-	 * @param array $list The values
+	 * @param array                  $list  The values
+	 * @param NativeAggregationQuery $query The query they bind into
 	 *
 	 * @return array<int, string>
 	 *
@@ -4111,11 +4112,17 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return string
 	 */
 	private static function boolBinding(bool $value, ?NativeAggregationQuery $query): string {
-		if ($query !== null && $query->isPostgres() === false) {
-			return ($value === true) ? '1' : '0';
+		$postgres = ($query === null || $query->isPostgres() === true);
+		$spellings = ['1', '0'];
+		if ($postgres === true) {
+			$spellings = ['true', 'false'];
 		}
 
-		return ($value === true) ? 'true' : 'false';
+		if ($value === true) {
+			return $spellings[0];
+		}
+
+		return $spellings[1];
 	}//end boolBinding()
 
 	/**
