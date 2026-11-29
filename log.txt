@@ -6207,3 +6207,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T07:04:48Z precheck-20261129T065125-9595f978 NORESULT tree f65d42fb92: checker floor not measured (exit 2)
 2026-11-29T07:05:47Z or-fix-14: lane K=14 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
 2026-11-29T07:08:34Z or-fix-4: nothing to fix; share (N%10==4, non-draft, base main) is only #10464 (skip-listed, never land); precheck: no lane-4 candidate (integrate.sh select drops drafts and #10464), next would return NONE
+2026-11-29T07:08:46Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
