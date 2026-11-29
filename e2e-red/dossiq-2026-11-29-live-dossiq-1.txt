@@ -11,5 +11,5 @@ STILL RED, diagnosed, free to take (lease e2e-dossiq-<spec>):
 - apphost-adoption: metrics#index answers Forbidden.
 - bulk-actions-report-progress 'no simulation runs when the selection is refused for its versions': expected 3 got 4.
 - archived-cases-leave-the-lenses: #7243 makes 10/12 green; 2 Archived-lens tests red: under the Archived chip the page's 'Status: ongoing' (isFinalStatus=false) filter stays on, so 0 rows. Product call: should the Archived lens replace it?
-- archive-opens-its-own-dialog: case-acts-list has no 'ending:archive' option.
+- archive-opens-its-own-dialog: 'ending:archive' is there and enabled, but the cards have no <label> (use archive.check()); then choosing Archive it folds its form open INSIDE the menu instead of closing it and opening 'Zaak archiveren' (CaseLifecycleMenuDialog openActs). App vs board DqArchiveren: check the board first.
 - bezwaar-beroep-package: refuses to run on a shared instance by design (needs a disposable rig flag).
