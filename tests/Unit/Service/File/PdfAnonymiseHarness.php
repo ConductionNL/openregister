@@ -49,6 +49,8 @@ trait PdfAnonymiseHarness {
 
 	private bool $outputDeleted = false;
 
+	private ?ChunkSourceReaderInterface $chunkReader = null;
+
 	/**
 	 * Start every test with no decided region and nothing written.
 	 *
@@ -59,6 +61,7 @@ trait PdfAnonymiseHarness {
 		$this->logged = null;
 		$this->output = null;
 		$this->outputDeleted = false;
+		$this->chunkReader = null;
 	}//end startHarness()
 
 	/**
@@ -119,7 +122,7 @@ trait PdfAnonymiseHarness {
 				sanitizer: $sanitizer,
 				anonymisationLogMapper: $logMapper,
 				images: new ImageRedactionService(
-					$this->createMock(ChunkSourceReaderInterface::class),
+					($this->chunkReader ?? $this->createMock(ChunkSourceReaderInterface::class)),
 					$this->relations,
 					$entities,
 					new ImageRegionDetectorRegistry($anonymiq),

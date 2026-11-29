@@ -379,6 +379,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		if (($node instanceof File) === true
 			&& in_array((string)$node->getMimeType(), ImageRedactionService::STANDALONE_TYPES, true) === true
 		) {
+			$this->redaction->images?->locateTextFindings(file: $node);
 			return $this->anonymizeImage(file: $node);
 		}
 
@@ -575,18 +576,33 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function isScannedPdfWithRegions(File $file): bool {
 		$images = $this->redaction->images;
-		if ($images === null || (string)$file->getMimeType() !== 'application/pdf'
-			|| $images->decidedRegions(file: $file) === []
-		) {
+		if ($images === null || (string)$file->getMimeType() !== 'application/pdf' || $this->hasTextLayer(file: $file) === true) {
 			return false;
 		}
 
-		try {
-			return trim($this->extractPdfText(content: (string)$file->getContent())) === '';
-		} catch (Exception) {
-			return false;
-		}
+		// Findings stored after the OCR words have no box yet; locate them first.
+		$images->locateTextFindings(file: $file);
+
+		return $images->decidedRegions(file: $file) !== [];
 	}//end isScannedPdfWithRegions()
+
+	/**
+	 * Whether a PDF has a text layer. One that cannot be read counts as having
+	 * one, so the text path reports why it cannot be redacted.
+	 *
+	 * @param File $file The PDF.
+	 *
+	 * @return bool True when the PDF carries text or cannot be read.
+	 *
+	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 */
+	private function hasTextLayer(File $file): bool {
+		try {
+			return trim($this->extractPdfText(content: (string)$file->getContent())) !== '';
+		} catch (Exception) {
+			return true;
+		}
+	}//end hasTextLayer()
 
 	/**
 	 * Burn the decided image regions of a DOCX, ODT or PDF into its `_anonymized` output.
