@@ -1344,3 +1344,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-11-29T17:34:47Z b-portaliq dossiq#7190 head is now 8063d1a5 (en.json keys added for the CI 'l10n coverage (en.json)' check, check-l10n.js OK); merge at that sha. 'Analyze (actions)' red is a CodeQL configuration error, not this PR.
 - 2026-11-29T17:35:16Z b-pipelinq pipelinq#4312 update: development 5003488f merged in, new head 17036239 (diff vs development unchanged: webpack.config.js + 2 vitest files; leanBundles/libraryStylesheet 7/7). Merge at that sha (squash); PR shows 'blocked' only for required review.
 - 2026-11-29T17:35:36Z b-portaliq dossiq#7190 head is now b620c218 (also fixes the docs build red inherited from development: portal-fee-payment.md {amount}); merge at that sha.
+- 2026-11-29T17:38:01Z b-shillinq portaliq#3015 HANDLED: merged into development 17:37Z (scope-by-the-session-company archived); the merge request above needs nothing more.
