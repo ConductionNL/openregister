@@ -155,3 +155,6 @@ bom-*.cdx.json
 
 # Local docker compose settings; .env.example is the committed template
 .env
+
+# Generated OpenAPI document scripts/lint-oas.sh writes and lints.
+oas-ci.json
