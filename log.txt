@@ -5986,3 +5986,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T00:30:38Z precheck-20261129T001732-95e14ee1 GREEN tree e456843d70 on dev a790e41729 prs 1 front=ok: Tests: 68561, Assertions: 244623, Errors: 5, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
 2026-11-29T00:35:21Z or-fix-18: lane K=18 is outside K=0..9 (OR-FIX-LANE.md; Ruben 28 Nov: ignore K>=10 empty runs); no lease taken, no PR touched
 2026-11-29T00:35:34Z session-20261129T003534-9dfefa1d or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
+2026-11-29T00:36:20Z or-fix-19: lane K=19 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
