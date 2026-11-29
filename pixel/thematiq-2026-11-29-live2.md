@@ -13,7 +13,8 @@ Purpose: the three boards earlier runs listed as 'seed/env' (TqGroepen, TqMerkPe
 - thematiq#2323: server-side t() left {environment}/{marker} literal (chip, header line, note; plus preview banner, foreign mail notice, 5 refusal messages). Static guard test added.
 - thematiq#2325: chip = board caution pill (status-badge warning tokens, server icon, 32 px), emblem in the three previews (nldesign.logos.emblem), box on the content surface, foot note 14 px body text.
 
-## TqGroepen: REAL GAPS (7/9 paired, 3 flags + structure)
+## TqGroepen: FIXED thematiq#2326 (paired 7/9, flags -> 1 = Buildiq env); left: new-row group search with result list, 'Last change' aside
+(was: REAL GAPS 7/9 paired, 3 flags + structure)
 1. Existing rows show the group as a select ('Team Wilge...' truncated); the board draws text: display name bold, id muted below. Only the new row (Add connection) has the group search picker with its result list and '4 of 133 groups' footer.
 2. Delegated column: live = native multi-select listbox under the checkbox (4 visible options, the (EXAMPLE) sets first, selection invisible); board = pills of the allowed sets under 'Sub-admins choose'.
 3. 'Delegated to sub-admins' card: board has Group select + 'Allowed token sets' checkboxes (where the allowed sets are edited); live has only the text and the info note.
