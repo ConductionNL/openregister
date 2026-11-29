@@ -97,6 +97,31 @@ final class DocumentProcessingHandlerPdfImageTest extends TestCase {
 		$this->assertSame(["\0\0\0"], PdfImageFixture::pixels($this->outputSamples(), 3, [0, 0, 15, 15]), 'and burned, not refused for the missing text layer.');
 	}//end testAScannedPdfWhoseFindingHasNoBoxYetIsLocatedAndBurned()
 
+	public function testABurnedScanIsVerifiedForTheValuesOfItsRegions(): void {
+		$this->decidedRegion(page: 1);
+		$this->relations->method('findEntitiesForFile')->willReturn(
+			[['relation_id' => 7, 'entity_id' => 3, 'confidence' => 0.9, 'entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen']]
+		);
+		$handler = $this->pdfHandler();
+
+		$handler->anonymize(new DocumentAnonymisationRequest(node: $this->pdfNode(PdfImageFixture::onePage(PdfImageFixture::jpegImage())), entities: self::ENTITIES));
+
+		$verification = $handler->getLastVerification();
+		$this->assertSame('clean', $verification['verdict'] ?? null, 'The burned copy carries a verdict, not none.');
+		$this->assertTrue($verification['mayBePublished'] ?? false);
+		$this->assertNotSame([], $verification['routesChecked'] ?? []);
+	}//end testABurnedScanIsVerifiedForTheValuesOfItsRegions()
+
+	public function testABurnedScanWithoutATextValueIsNotCalledClean(): void {
+		$this->decidedRegion(page: 1);
+		$this->relations->method('findEntitiesForFile')->willReturn([]);
+		$handler = $this->pdfHandler();
+
+		$handler->anonymize(new DocumentAnonymisationRequest(node: $this->pdfNode(PdfImageFixture::onePage(PdfImageFixture::jpegImage())), entities: self::ENTITIES));
+
+		$this->assertSame('unverifiable', $handler->getLastVerification()['verdict'] ?? null, 'With nothing to look for, no verdict passes.');
+	}//end testABurnedScanWithoutATextValueIsNotCalledClean()
+
 	/**
 	 * The scan's metadata chunk carries these OCR words.
 	 *

@@ -555,10 +555,45 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$this->markAnonymized(fileId: $fileId);
 		}
 
+		// The burned copy is verified like a text-path copy, so the caller reads a verdict.
+		$this->verifyWrittenCopy(output: $anonymized, replacements: $this->burnedValues(fileId: $fileId, regions: $regions));
 		$this->persistAnonymisationLog(node: $file, replacements: count($regions));
 
 		return $anonymized;
 	}//end anonymizeImage()
+
+	/**
+	 * The text values of the burned regions, as the needles the verifier looks for.
+	 *
+	 * A region a detector drew (a face, a signature) has no text value and adds none.
+	 *
+	 * @param int                                                    $fileId  The source file.
+	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The burned regions.
+	 *
+	 * @return array<string, string> Value to an empty placeholder.
+	 *
+	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 */
+	private function burnedValues(int $fileId, array $regions): array {
+		$burned = [];
+		foreach ($regions as $region) {
+			$burned[(int)$region->relationId] = true;
+		}
+
+		$values = [];
+		if ($fileId <= 0 || $burned === []) {
+			return $values;
+		}
+
+		foreach ($this->redaction->entityRelationMapper->findEntitiesForFile($fileId) as $row) {
+			$value = (string)($row['entity_value'] ?? '');
+			if ($value !== '' && isset($burned[(int)($row['relation_id'] ?? 0)]) === true) {
+				$values[$value] = '';
+			}
+		}
+
+		return $values;
+	}//end burnedValues()
 
 	/**
 	 * Whether a file is a PDF without a text layer whose decided image regions are its redaction.
