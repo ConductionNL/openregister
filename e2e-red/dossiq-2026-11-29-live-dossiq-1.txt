@@ -10,5 +10,7 @@ STILL RED, diagnosed, free to take (lease e2e-dossiq-<spec>):
 - a-dashboard-the-reader-arranges x2: Dashboard renders no addressable widgets / no 'add widget' button.
 - apphost-adoption: metrics#index answers Forbidden.
 - bulk-actions-report-progress 'no simulation runs when the selection is refused for its versions': expected 3 got 4.
-- archive-opens-its-own-dialog, archived-cases-leave-the-lenses x4, ask-step-form x4: not diagnosed.
+- archived-cases-leave-the-lenses: #7243 makes 10/12 green; 2 Archived-lens tests red: under the Archived chip the page's 'Status: ongoing' (isFinalStatus=false) filter stays on, so 0 rows. Product call: should the Archived lens replace it?
+- ask-step-form x4: publish 409 'a node a token cannot leave'; a step without form refused; two refusals answer an HTML page (route?).
+- archive-opens-its-own-dialog: case-acts-list has no 'ending:archive' option.
 - bezwaar-beroep-package: refuses to run on a shared instance by design (needs a disposable rig flag).
