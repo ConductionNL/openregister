@@ -32,3 +32,47 @@ Quiet window (17:18Z, load ~2, nc-vue 2.259.2): floor 637-747 ms; Workspace admi
 - Script: Vue render of the grid and widgets, gridstack, dompurify; no single hot function after the grid fixes.
 - Server: Workspace HTML 300-400 ms vs Dashboard 165-260 ms under load; `PageController::index` ~150-180 ms profiled, 91 SQL queries per render (DashboardService::getVisibleToUser runs 3 times, ~12 ms each; placements read twice: `layout` (33 KB) duplicates `dashboardFirstLoad.active.placements` (46 KB); AcknowledgementService::getPending ~23 ms; announcement reactions read each announcement's likes one by one). Each is 10-25 ms and sits in feature code other lanes are changing (DashboardService, announcements), so not built here.
 - The manifest cache TTL is 60 s (archived change manifest-cached-per-user): a reader who comes back after a minute always sends GET /api/manifest (and with OpenRegister, an OR read). The perf spec loads fast enough to hide it.
+
+## Round 2, local lane help-launchpad-local-speed-2 (29-30 Nov 2026, 21:20-23:15Z)
+
+Same method on a fresh private sandbox (compose `speed2-lp` on :8079, NC 34.0.6, PostgreSQL 16, Redis, APCu, cron; launchpad from the lane's own clone, `occ launchpad:demo:load`). New in this round: Chromium selector stats (`disabled-by-default-blink.debug`, `SelectorStats`) to see which rules cost matching time, invalidation tracking (`disabled-by-default-devtools.timeline.invalidationTracking`) to see why each big recalc happens, and restyled-element counts (`UpdateLayoutTree.elementCount`) as an A/B signal. `firstrunwizard` was disabled for the final run: its "Nextcloud Hub" modal opened on every load for users who never closed it and forced a ~950-element restyle on the Workspace and the floor alike.
+
+### What the ~300 ms of style recalc was
+- Not the number of rules as such: rules filed under a class cost almost nothing on elements without it. The cost was (a) rules Blink cannot file under a class (last part `*`, `:is(a, b)`, `[class*=…]`, a subject-less `:has()`), tried on every element on every pass, and (b) how often the whole page is restyled: ~5,800 element restyles per Workspace load against ~130 on the Dashboard floor.
+- Top rules by matching time (admin Workspace, selector stats): splitpanes' `:has(.splitpanes--dragging)` 64 ms (from @nextcloud/vue NcAppContent), `#content[class*="app-"] *` 35 ms (core), `.button-vue[data-v-…] *` and other @nextcloud/vue `X *` rules (core/@nextcloud/vue, also on the floor), launchpad's `[class*='widget']` ground rules 32 ms, nextcloud-vue's `:is(.cn-index-page--with-side-panel, …)` family ~27 ms.
+- Whole-page restyles: any class change restyles the element's whole subtree on a Nextcloud page (server.css `button:not(.button-vue, [class^="vs__"]) *`; deleting the `[class…]` rules brought a class toggle from 645 to 1 element). `visibility` and `inert` inherit, so lifting them restyles everything under them (671 elements); `opacity` restyles 4, `aria-hidden` 1, a `data-*` attribute 0-32.
+
+### Built and merged
+- launchpad#2764: nextcloud-vue 2.263.0 -> 2.264.0 (carries nextcloud-vue#2505 from round 1).
+- launchpad#2772: the Workspace first load resolves the start dashboard from the visible list `index()` already read (one `getVisibleToUser` of three gone, ~12 ms; 20% of `PageController::index` was getVisibleToUser in round 1's excimer profile).
+- launchpad#2773: splitpanes' drag rule scoped to `html` by a build loader; ground/label rules name thematiq's classes instead of `[class*='widget']`; `:is()` lists written out. Selector matching 759 -> 636 ms (stats trace), recalc over floor 321 -> 278 ms (admin), 401 -> 329 ms (pieter).
+- nextcloud-vue#2526: GridStack starts with a `minRow`, so `_updateContainerHeight` no longer forces a whole-page recalc while the items are added (the 497-element `syncMinRow` pass is gone).
+- nextcloud-vue#2527: the side-panel index page selectors end in a class.
+- launchpad#2776: hand-over holds the mount point with `opacity: 0` + `aria-hidden` instead of `visibility: hidden` (lifting it restyled ~670 elements), and the grid's no-slide marker is a `data-settling` attribute instead of a class (645 -> 32 elements). Restyled per admin load 5,755/5,651 -> 4,791/4,791.
+- launchpad#2778: nextcloud-vue 2.264.0 -> 2.265.1 (carries #2526 and #2527).
+
+### Final run (d = development at the start of the round, 2.263.0; j = development after #2778; 3 interleaved rounds, load 9-19, medians over the floor of the same round)
+| Page | floor | total - floor d -> j | main-thread CPU - floor d -> j | recalc - floor d -> j | rule (+150) |
+| --- | --- | --- | --- | --- | --- |
+| Workspace (admin) | Dashboard | +697 -> +426 | +591 -> +327 | +247 -> +124 | RED (+276 over) |
+| Workspace (pieter, Vandaag) | Dashboard | +538 -> +399 | +437 -> +311 | +200 -> +128 | RED (+249 over) |
+
+A second j-only pair of rounds (j vs j-with-visibility-hold, load ~10) gave Workspace +378 (admin) and +378 (pieter) over the floor. A single all-pages run on j (load 11-14):
+
+| Page | total | floor | delta | rule |
+| --- | --- | --- | --- | --- |
+| Workspace (admin) | 1210 | 899 (Dashboard) | +311 | RED |
+| Marketplace /store | 779 | 899 | -120 | green |
+| Reports | 701 | 899 | -198 | green |
+| Flows | 822 | 899 | -77 | green |
+| Admin settings | 1103 | 1057 (Sharing) | +46 | green |
+| Start, Kiosk, Public share | not re-run (no tokens in this sandbox); round 1: 428-841 ms, all under the floor | | | green |
+
+First useful content: on both d and j the "last LCP candidate in main" lands after the hand-over (~1.0-1.4 s) in most loads; d showed the shell's 412-468 ms in 3 of 6 loads. The same pattern with the old visibility hold (j vs k), so it is not the opacity change. Rule 2 (300 ms) is not reachable on this box; the floor's own first content is 356-700 ms.
+
+### What still exceeds and where it is
+The Workspace is still ~+250-430 ms over the floor (rule +150). What is left:
+- Whole-page restyles still ~4,800 per admin load: the first grid pass (858 elements, unavoidable as the first style of the page), placeholder-to-widget swaps as lazy widgets mount (300-600 elements per wave), and core's late stylesheet inserts (notifications app chunk CSS arrives after the page is built and restyles it once, ~950 elements).
+- Per-element matching cost from core and @nextcloud/vue `X *` rules (`.button-vue *`, `.modal-mask *`, `.file-picker__row *`, popover `*`): these also sit on the floor but cost more on a page with 2x the elements and 40x the restyles. launchpad bundles all of @nextcloud/vue's component CSS into launchpad-main (100 style elements, 579 KB injected at boot); loading component CSS with the component would cut the rule count.
+- Server: `getVisibleToUser` still runs twice (`resolveActiveDashboard`, then `index()` after a possible template copy), `AcknowledgementService::getPending` checks each placement one by one, announcement `liked` is one query per announcement (5 on the demo), and the `layout` initial-state key (33 KB) is injected but read by no client code (removing it touches the initial-state contract spec). Each 5-25 ms.
+- The 60 s manifest cache (round 1) is unchanged.

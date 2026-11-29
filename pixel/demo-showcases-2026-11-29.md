@@ -81,3 +81,15 @@ Left after item 74, per gap:
 - T4 'Deelnemen' join button (De Linden, Van der Berg, Gemeente Duin): not built. The calendar list is nextcloud-vue's cn-calendar-widget, CalendarWidgetService maps no URL or conference property, and the demo events carry none: three repos and a release, not small.
 - T5 data the sandbox cannot give: dossiq, Mail, Tasks (Zaakbehandelaar extra 'Tasks'/'My tasks', 'New case'), kcc-api (Kcc 'Opnieuw proberen'), recent files show the reader's own files, external sources on LpManagement.
 - G10 (language switch, hidden-widgets line) and G11 (SharePoint widgets) as before; LpIntranet / LpManagement / LpDemoGemeenteDuin keep 24 to 40 failing components each.
+
+## Boards redrawn (30 Nov ~00:15 CET, help-launchpad-local-showcase-boards)
+
+Ruben's decisions of 29 Nov ~23:20 CET, drawn in design-system #1253 (eight LpDemo boards and their 1440 variants), #1254 (LpTitelWidget source) and #1255 (LpIntranet):
+
+- T1 tiles: one column wide, two rows high, 120 px on the 52 + 16 px pitch (141 x 120 at 1920, 100 x 120 at 1440); the same height as the counters beside the title. The showcase zips carry gridHeight 3 (188 px) and move to 2.
+- T2 list cards: the three board families already agreed within 2 px (LpAfdeling 8 + rule + 8, LpIntranet 8 + rule + 10, LpDemo 8 + rule + 9); the 29 px was launchpad's hairline header (workspace.css `launchpad-widget--list-head`: padding 8, rule, margin 8, then a 10 px row). The LpDemo rows now use LpIntranet's 10 px, so the board reads 20 px under the title; launchpad drops the hairline header to the boards' 8 + rule. Recent-work (no hairline on live) already measured 19.2 against 18.
+- T3 text cards: LpIntranet draws gap 10 (measured 12 to 13 under the title, live 14.2), so the LpDemo text cards draw LpIntranet's card: padding 16px 18px 16px, gap 10, meta on the title row. The 2 px left is launchpad's.
+- Title widget: title and subline at the left, More at the right of the same c6 r2 cell, as LpTitelWidget #1247 draws it. LpTitelWidget's source was stale (#1247 edited the flattened board only); #1254 brings the source in line, byte for byte.
+- LpDemoGemeenteDuin keeps LpIntranet's header (title row, language switch, hidden-widgets line); only its tiles moved to the pitch. LpAfdeling followed in #1256 (coordinator, 30 Nov: every board follows the pitch), its nested tile grid at 120 px high.
+
+Next: launchpad aligns the zips and the header, then rounds r12/r13 at 1920 and 1440 against these boards.
