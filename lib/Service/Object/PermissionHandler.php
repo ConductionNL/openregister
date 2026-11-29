@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
+use OCA\OpenRegister\Service\Rbac\AbsentAuthorizationDefault;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
 use OCA\OpenRegister\Service\Rbac\ClassificationCaller;
 use OCA\OpenRegister\Service\Rbac\ClassificationReadGate;
@@ -1285,6 +1286,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool
 	 *
 	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
 	 */
 	private function anonymousVerdict(PermissionCheck $check): bool {
 		if ($this->appPrincipalGrantsCreate(check: $check) === true) {
@@ -1301,7 +1303,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return true;
 		}
 
-		$this->recordAnonymousRefusal(evaluator: $evaluator, check: $check, failClosedWrite: false);
+		// A refusal on the absent default was logged as such; the declared-rule line is for declared rules.
+		if ((new AbsentAuthorizationDefault())->decides(authorization: $check->authorization) === false) {
+			$this->recordAnonymousRefusal(evaluator: $evaluator, check: $check, failClosedWrite: false);
+		}
+
 		return false;
 	}//end anonymousVerdict()
 
@@ -1411,11 +1417,22 @@ class PermissionHandler implements PermissionHandlerInterface {
 	/**
 	 * Whether the `public` group grants the action to a caller who is not a known user.
 	 *
+	 * A schema that declares no authorization grants such a caller nothing: the
+	 * absent default is authenticated. That refusal is logged once per schema.
+	 *
 	 * @param PermissionCheck $check The check
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
 	 */
 	private function publicGrantForStranger(PermissionCheck $check): bool {
+		$absentDefault = new AbsentAuthorizationDefault();
+		if ($absentDefault->decides(authorization: $check->authorization) === true) {
+			$absentDefault->record(logger: $this->data->logger, schema: $check->schema, action: $check->action);
+			return false;
+		}
+
 		return $this->hasGroupPermission(
 			request: (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
 				->forGroup(groupId: 'public', userGroup: null)
@@ -2829,6 +2846,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool True if the group has permission.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
 	 */
 	private function groupRuleVerdict(GroupRuleRequest $request): bool {
 		if ($this->tokenCeilingRefuses(request: $request) === true) {
@@ -2837,6 +2855,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 
 		if ($this->bypassesGroupRules(request: $request) === true) {
 			return true;
+		}
+
+		// The absent default is authenticated: a block that says nothing never answers yes for `public`.
+		if (empty($request->authorization) === true && $request->groupId === AuthorizationRuleEvaluator::PUBLIC_GROUP) {
+			return false;
 		}
 
 		if (empty($request->authorization) === true || $request->publicOptIn() === true) {

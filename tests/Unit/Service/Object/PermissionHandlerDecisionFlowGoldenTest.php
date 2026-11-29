@@ -89,6 +89,17 @@ use Throwable;
  */
 class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 
+	/**
+	 * Every run starts as a new request: the once-per-request refusal memory is static,
+	 * so a test run earlier in the same process must not decide which log lines are recorded.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
+	}//end setUp()
+
 	private const GOLDEN = __DIR__.'/../../../fixtures/permission-handler/decision-flow-golden.json';
 
 	private const GROUPS = ['alice' => ['editors'], 'root' => ['admin'], 'bob' => ['staff']];

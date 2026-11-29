@@ -117,9 +117,10 @@ return array (
   ),
   'no rules at all anonymous read' => 
   array (
-    'verdict' => true,
+    'verdict' => false,
     'log' => 
     array (
+      0 => 'info: [RBAC] Anonymous caller refused on schema "Zaak": it declares no authorization, and a schema without authorization is readable by signed-in users only. To open it to anonymous callers, give the schema (or its register) an authorization block with a read rule for the group `public`; to keep it closed, declare its authorization {"schemaId":"41","schema":"Zaak","action":"read","cause":"absent-default"}',
     ),
   ),
   'no rules at all anonymous create' => 

@@ -1,13 +1,14 @@
 {
     "wired / anonymous / none / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
-            "resolveAuthorization"
+            "resolveAuthorization",
+            "info: [RBAC] Anonymous caller refused on schema \"Golden\": it declares no authorization, and a schema without authorization is readable by signed-in users only. To open it to anonymous callers, give the schema (or its register) an authorization block with a read rule for the group `public`; to keep it closed, declare its authorization"
         ]
     },
     "wired / anonymous / none / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -16,7 +17,7 @@
         ]
     },
     "wired / anonymous / none / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -58,7 +59,7 @@
         ]
     },
     "wired / anonymous / none / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -67,21 +68,21 @@
         ]
     },
     "wired / anonymous / none / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous / none / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous / none / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -115,21 +116,21 @@
         ]
     },
     "wired / anonymous / none / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous / empty / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous / empty / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -138,7 +139,7 @@
         ]
     },
     "wired / anonymous / empty / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -180,7 +181,7 @@
         ]
     },
     "wired / anonymous / empty / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -189,21 +190,21 @@
         ]
     },
     "wired / anonymous / empty / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous / empty / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous / empty / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -237,7 +238,7 @@
         ]
     },
     "wired / anonymous / empty / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -3251,14 +3252,14 @@
         ]
     },
     "wired / anonymous evaluation / none / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous evaluation / none / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -3267,7 +3268,7 @@
         ]
     },
     "wired / anonymous evaluation / none / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -3309,7 +3310,7 @@
         ]
     },
     "wired / anonymous evaluation / none / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -3318,21 +3319,21 @@
         ]
     },
     "wired / anonymous evaluation / none / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous evaluation / none / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous evaluation / none / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -3366,21 +3367,21 @@
         ]
     },
     "wired / anonymous evaluation / none / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous evaluation / empty / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous evaluation / empty / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -3389,7 +3390,7 @@
         ]
     },
     "wired / anonymous evaluation / empty / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -3431,7 +3432,7 @@
         ]
     },
     "wired / anonymous evaluation / empty / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -3440,21 +3441,21 @@
         ]
     },
     "wired / anonymous evaluation / empty / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous evaluation / empty / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "wired / anonymous evaluation / empty / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -3488,7 +3489,7 @@
         ]
     },
     "wired / anonymous evaluation / empty / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -15528,14 +15529,14 @@
         ]
     },
     "inherit off / anonymous / none / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous / none / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -15544,7 +15545,7 @@
         ]
     },
     "inherit off / anonymous / none / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -15586,7 +15587,7 @@
         ]
     },
     "inherit off / anonymous / none / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -15595,21 +15596,21 @@
         ]
     },
     "inherit off / anonymous / none / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous / none / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous / none / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -15643,21 +15644,21 @@
         ]
     },
     "inherit off / anonymous / none / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous / empty / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous / empty / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -15666,7 +15667,7 @@
         ]
     },
     "inherit off / anonymous / empty / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -15708,7 +15709,7 @@
         ]
     },
     "inherit off / anonymous / empty / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -15717,21 +15718,21 @@
         ]
     },
     "inherit off / anonymous / empty / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous / empty / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous / empty / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -15765,7 +15766,7 @@
         ]
     },
     "inherit off / anonymous / empty / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -18779,14 +18780,14 @@
         ]
     },
     "inherit off / anonymous evaluation / none / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous evaluation / none / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -18795,7 +18796,7 @@
         ]
     },
     "inherit off / anonymous evaluation / none / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -18837,7 +18838,7 @@
         ]
     },
     "inherit off / anonymous evaluation / none / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -18846,21 +18847,21 @@
         ]
     },
     "inherit off / anonymous evaluation / none / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous evaluation / none / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous evaluation / none / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -18894,21 +18895,21 @@
         ]
     },
     "inherit off / anonymous evaluation / none / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous evaluation / empty / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous evaluation / empty / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -18917,7 +18918,7 @@
         ]
     },
     "inherit off / anonymous evaluation / empty / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -18959,7 +18960,7 @@
         ]
     },
     "inherit off / anonymous evaluation / empty / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization",
@@ -18968,21 +18969,21 @@
         ]
     },
     "inherit off / anonymous evaluation / empty / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous evaluation / empty / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
         ]
     },
     "inherit off / anonymous evaluation / empty / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -19016,7 +19017,7 @@
         ]
     },
     "inherit off / anonymous evaluation / empty / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "resolveAuthorization"
@@ -31052,14 +31053,14 @@
         ]
     },
     "bare / anonymous / none / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous / none / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -31067,7 +31068,7 @@
         ]
     },
     "bare / anonymous / none / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -31102,7 +31103,7 @@
         ]
     },
     "bare / anonymous / none / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -31110,21 +31111,21 @@
         ]
     },
     "bare / anonymous / none / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous / none / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous / none / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
@@ -31155,21 +31156,21 @@
         ]
     },
     "bare / anonymous / none / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous / empty / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous / empty / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -31177,7 +31178,7 @@
         ]
     },
     "bare / anonymous / empty / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -31212,7 +31213,7 @@
         ]
     },
     "bare / anonymous / empty / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -31220,21 +31221,21 @@
         ]
     },
     "bare / anonymous / empty / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous / empty / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous / empty / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
@@ -31265,7 +31266,7 @@
         ]
     },
     "bare / anonymous / empty / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
@@ -34183,14 +34184,14 @@
         ]
     },
     "bare / anonymous evaluation / none / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous evaluation / none / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -34198,7 +34199,7 @@
         ]
     },
     "bare / anonymous evaluation / none / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -34233,7 +34234,7 @@
         ]
     },
     "bare / anonymous evaluation / none / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -34241,21 +34242,21 @@
         ]
     },
     "bare / anonymous evaluation / none / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous evaluation / none / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous evaluation / none / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
@@ -34286,21 +34287,21 @@
         ]
     },
     "bare / anonymous evaluation / none / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous evaluation / empty / read / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous evaluation / empty / read / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -34308,7 +34309,7 @@
         ]
     },
     "bare / anonymous evaluation / empty / read / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -34343,7 +34344,7 @@
         ]
     },
     "bare / anonymous evaluation / empty / read / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly",
@@ -34351,21 +34352,21 @@
         ]
     },
     "bare / anonymous evaluation / empty / update / no object": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous evaluation / empty / update / own open": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
         ]
     },
     "bare / anonymous evaluation / empty / update / other closed": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"
@@ -34396,7 +34397,7 @@
         ]
     },
     "bare / anonymous evaluation / empty / update / object denies my group": {
-        "verdict": true,
+        "verdict": false,
         "calls": [
             "get OCA\\OpenRegister\\Service\\Object\\PermissionHandlerInterface",
             "debug: [MagicRbacHandler] PermissionHandler unavailable, using schema auth directly"

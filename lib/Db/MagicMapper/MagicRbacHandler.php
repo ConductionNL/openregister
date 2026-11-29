@@ -70,6 +70,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
 use OCA\OpenRegister\Service\Rbac\RbacFallbacks;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
+use OCA\OpenRegister\Service\Rbac\AbsentAuthorizationDefault;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
@@ -915,19 +916,26 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * Narrow the query to the rows the caller's owner and access rules admit.
 	 *
 	 * Without authorization the schema is open to every row that is not
-	 * private; with authorization, access is granted when ANY condition
-	 * matches, and denied outright when none applies.
+	 * private, for a signed-in caller only: an anonymous one gets none (the
+	 * absent default is authenticated). With authorization, access is granted
+	 * when ANY condition matches, and denied outright when none applies.
 	 *
 	 * @param RbacFilterCall $call The call being filtered, its authorization resolved.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
 	 */
 	private function applyAccessConditions(RbacFilterCall $call): void {
 		$qb = $call->qb;
 		$notPrivate = $qb->createFunction($this->reachableRowSqlFor(call: $call));
 		$ownerAdmits = $this->ownerAdmits(call: $call);
+
+		if ($this->refusedOnTheAbsentDefault(call: $call) === true) {
+			$call->denyAll();
+			return;
+		}
 
 		if (empty($call->authorization) === true) {
 			$this->logger->debug(
@@ -1920,8 +1928,9 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * The cascaded block (schema-level, else the register's block with its roles
 	 * expanded, with the `mcp` scope stripped) is the same block both list
-	 * emitters filter on. An empty block is open to everyone; a non-empty block
-	 * that does not list the action denies it (consistent with PermissionHandlerInterface).
+	 * emitters filter on. An empty block is open to every signed-in caller and
+	 * refuses an anonymous one (the absent default is authenticated); a non-empty
+	 * block that does not list the action denies it (consistent with PermissionHandlerInterface).
 	 *
 	 * Conditional match evaluation is delegated to the shared
 	 * {@see \OCA\OpenRegister\Service\ConditionMatcher} (ADR-011), which also
@@ -1931,8 +1940,16 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * @param RbacPermissionCheck $check The permission check.
 	 *
 	 * @return bool True when a rule grants the action.
+	 *
+	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
 	 */
 	private function rulesGrant(RbacPermissionCheck $check): bool {
+		$absentDefault = new AbsentAuthorizationDefault();
+		if ($absentDefault->refuses(authorization: $check->cascaded, userId: $check->userId) === true) {
+			$absentDefault->record(logger: $this->logger, schema: $check->schema, action: $check->action);
+			return false;
+		}
+
 		if (empty($check->cascaded) === true) {
 			return true;
 		}
@@ -2517,10 +2534,16 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * @param RbacAccessCall $call The call.
 	 *
 	 * @return array<int, string> Conditions to OR together; empty means deny all.
+	 *
+	 * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
 	 */
 	private function conditionsSql(RbacAccessCall $call): array {
 		$denyTerm = $this->denyFilterSqlFor(call: $call);
 		if ($denyTerm === false) {
+			return [];
+		}
+
+		if ($this->refusedOnTheAbsentDefault(call: $call) === true) {
 			return [];
 		}
 
@@ -2832,9 +2855,15 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @param RbacAccessCall $call The call.
 	 *
-	 * @return bool True for an open schema, or when a rule for the action admits the caller.
+	 * @return bool True for a schema without rules and a signed-in caller, or when a rule for the action admits the caller.
+	 *
+ * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
 	 */
 	private function authorizationAdmitsCaller(RbacAccessCall $call): bool {
+		if ($this->refusedOnTheAbsentDefault(call: $call) === true) {
+			return false;
+		}
+
 		if (empty($call->authorization) === true) {
 			return true;
 		}
@@ -2846,6 +2875,29 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		return $this->anyRuleAdmits(caller: $this->ruleCaller(call: $call), rules: $rules);
 	}//end authorizationAdmitsCaller()
+
+	/**
+	 * Whether the absent-authorization default refuses the call's caller, logged once per schema.
+	 *
+	 * An anonymous caller on a schema whose resolved block says nothing is refused:
+	 * the default is authenticated. Every declared block, `public` rules included,
+	 * is left to the rule chain exactly as before.
+	 *
+	 * @param RbacAccessCall $call The call, its authorization resolved.
+	 *
+	 * @return bool True when the call must admit no row.
+	 *
+ * @spec openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller
+	 */
+	private function refusedOnTheAbsentDefault(RbacAccessCall $call): bool {
+		$absentDefault = new AbsentAuthorizationDefault();
+		if ($absentDefault->refuses(authorization: $call->authorization, userId: $call->userId) === false) {
+			return false;
+		}
+
+		$absentDefault->record(logger: $this->logger, schema: $call->schema, action: $call->action);
+		return true;
+	}//end refusedOnTheAbsentDefault()
 
 	/**
 	 * Whether any rule admits the caller on some row.
