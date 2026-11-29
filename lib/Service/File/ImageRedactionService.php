@@ -124,8 +124,9 @@ class ImageRedactionService {
 	 * A finding stored after the OCR words (a detection, or a finding an officer
 	 * added by hand) has no box until it is located, and a scan or image is only
 	 * redacted through boxes. So the anonymise path locates the findings right
-	 * before it reads the decided regions. A file without OCR words is left as
-	 * it is. No detector runs and no detection run is recorded.
+	 * before it reads the decided regions. A file without OCR words has no
+	 * place to locate anything, so it is left as it is. No detector runs and no
+	 * detection run is recorded.
 	 *
 	 * @param File $file The scan or image.
 	 *
@@ -135,12 +136,8 @@ class ImageRedactionService {
 	 */
 	public function locateTextFindings(File $file): int {
 		$fileId = (int)$file->getId();
-		$ocr = $this->ocrWordsOf(fileId: $fileId);
-		if ($ocr['chunkId'] === null || $ocr['words'] === []) {
-			return 0;
-		}
 
-		return count($this->textRegions(fileId: $fileId, words: $ocr['words']));
+		return count($this->textRegions(fileId: $fileId, words: $this->ocrWordsOf(fileId: $fileId)['words']));
 	}//end locateTextFindings()
 
 	/**

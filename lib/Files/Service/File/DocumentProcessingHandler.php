@@ -376,14 +376,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$node = $request->node;
 		$this->resetRunState();
 
-		if (($node instanceof File) === true
-			&& in_array((string)$node->getMimeType(), ImageRedactionService::STANDALONE_TYPES, true) === true
-		) {
-			$this->redaction->images?->locateTextFindings(file: $node);
-			return $this->anonymizeImage(file: $node);
-		}
-
-		if (($node instanceof File) === true && $this->isScannedPdfWithRegions(file: $node) === true) {
+		if (($node instanceof File) === true && $this->takesTheImagePath(file: $node) === true) {
 			return $this->anonymizeImage(file: $node);
 		}
 
@@ -605,6 +598,27 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $rows;
 	}//end burnedRows()
+
+	/**
+	 * Whether a file is redacted by burning its regions: a standalone image always,
+	 * a PDF only when it is a scan with decided regions. An image's findings are
+	 * located on its OCR words first, as a scan's are in isScannedPdfWithRegions().
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return bool True when the image seam redacts it.
+	 *
+	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 */
+	private function takesTheImagePath(File $file): bool {
+		if (in_array((string)$file->getMimeType(), ImageRedactionService::STANDALONE_TYPES, true) === false) {
+			return $this->isScannedPdfWithRegions(file: $file);
+		}
+
+		$this->redaction->images?->locateTextFindings(file: $file);
+
+		return true;
+	}//end takesTheImagePath()
 
 	/**
 	 * Whether a file is a PDF without a text layer whose decided image regions are its redaction.

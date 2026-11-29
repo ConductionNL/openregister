@@ -49,6 +49,11 @@ trait PdfAnonymiseHarness {
 
 	private bool $outputDeleted = false;
 
+	/**
+	 * The scan's chunks with its OCR words; null gives the image seam none.
+	 *
+	 * @var ChunkSourceReaderInterface|null
+	 */
 	private ?ChunkSourceReaderInterface $chunkReader = null;
 
 	/**
@@ -122,7 +127,7 @@ trait PdfAnonymiseHarness {
 				sanitizer: $sanitizer,
 				anonymisationLogMapper: $logMapper,
 				images: new ImageRedactionService(
-					($this->chunkReader ?? $this->createMock(ChunkSourceReaderInterface::class)),
+					($this->chunkReader ?? $this->createMock(originalClassName: ChunkSourceReaderInterface::class)),
 					$this->relations,
 					$entities,
 					new ImageRegionDetectorRegistry($anonymiq),
