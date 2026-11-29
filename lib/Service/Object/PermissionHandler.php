@@ -63,6 +63,7 @@ use OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionDataServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices;
+use OCA\OpenRegister\Service\AppPrincipalContext;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Rbac\DenyQuestion;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
@@ -788,8 +789,12 @@ class PermissionHandler implements PermissionHandlerInterface {
 		}
 
 		$subject = $this->callerId(userId: $ask->userId);
+		if ($subject === null) {
+			// An app acting for an organisation answers differently from the plain public.
+			$subject = '_anon' . (AppPrincipalContext::principal() ?? '');
+		}
 
-		return sprintf('s%d|a%s|u%s|o%s|i%s', $schemaId, $ask->action, ($subject ?? '_anon'), ($ask->objectOwner ?? '_'), $objectKey);
+		return sprintf('s%d|a%s|u%s|o%s|i%s', $schemaId, $ask->action, $subject, ($ask->objectOwner ?? '_'), $objectKey);
 	}//end buildPermissionCacheKey()
 
 	/**
@@ -1282,6 +1287,10 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	private function anonymousVerdict(PermissionCheck $check): bool {
+		if ($this->appPrincipalGrantsCreate(check: $check) === true) {
+			return true;
+		}
+
 		$evaluator = $this->ruleEvaluator();
 		if ($evaluator->refusesAnonymousWrite(authorization: $check->authorization, action: $check->action) === true) {
 			$this->recordAnonymousRefusal(evaluator: $evaluator, check: $check, failClosedWrite: true);
@@ -1295,6 +1304,63 @@ class PermissionHandler implements PermissionHandlerInterface {
 		$this->recordAnonymousRefusal(evaluator: $evaluator, check: $check, failClosedWrite: false);
 		return false;
 	}//end anonymousVerdict()
+
+	/**
+	 * Whether the acting app's principal is granted a create on the schema.
+	 *
+	 * Asked only for a caller without a session, only for `create`, and only while
+	 * {@see AppPrincipalContext} names an app (opened by
+	 * ObjectService::runForOrganisationAsApp()). The rule must name the principal
+	 * `app:<appId>` itself: `public` and `authenticated` are not asked here, and a
+	 * schema without a create rule grants the principal nothing.
+	 *
+	 * @param PermissionCheck $check The check
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is the static scope helper.
+	 *
+	 * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+	 */
+	private function appPrincipalGrantsCreate(PermissionCheck $check): bool {
+		$principal = AppPrincipalContext::principal();
+		if ($principal === null || $check->action !== 'create') {
+			return false;
+		}
+
+		// Only a rule that names the verb can name the principal. A schema without a
+		// block, or one that opts in with `public: true`, answers through the default
+		// verdict for any group, which would open it to every acting app.
+		$authorization = $check->authorization;
+		if (is_array($authorization) === false
+			|| empty($authorization['create']) === true
+			|| ($authorization['public'] ?? null) === true
+		) {
+			return false;
+		}
+
+		$granted = $this->hasGroupPermission(
+			request: (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
+				->forGroup(groupId: $principal, userGroup: null)
+				->forUser(userId: null, objectOwner: $check->objectOwner)
+				->onObject(data: $check->objectData, organisation: $check->objectOrganisation)
+		);
+
+		if ($granted === true) {
+			$this->data->logger->info(
+				message: '[PermissionHandler] Create admitted for an app principal acting for an organisation',
+				context: [
+					'file' => __FILE__,
+					'line' => __LINE__,
+					'schemaId' => $check->schema->getId(),
+					'principal' => $principal,
+					'organisation' => OrganisationContext::current(),
+				]
+			);
+		}
+
+		return $granted;
+	}//end appPrincipalGrantsCreate()
 
 	/**
 	 * Record an anonymous refusal on the object plane, once per schema and verb per request.
@@ -3713,6 +3779,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			// of them from a claim would hand an identity provider the power to
 			// make somebody an administrator of this instance, which is the one
 			// escalation this mechanism could introduce.
+			// Nor an app principal (`app:<id>`): only ObjectService::runForOrganisationAsApp() acts as one.
 			$reserved = ['admin', 'public', 'authenticated', self::SCOPE_MCP];
 
 			return array_values(
@@ -3722,6 +3789,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 						area: $this->areaOf(schema: $schema)
 					),
 					static fn (string $group): bool => in_array($group, $reserved, true) === false
+						&& str_starts_with($group, AppPrincipalContext::PREFIX) === false
 				)
 			);
 		} catch (\Throwable $e) {
