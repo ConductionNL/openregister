@@ -42,6 +42,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+/**
+ * A scope naming one object and the readOnly fields an engine stamps on it.
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
+ */
 final class ReadOnlyStamp {
 
 	/**
