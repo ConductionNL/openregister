@@ -278,3 +278,4 @@
 2026-11-29T01:55:40Z GREEN prs=11077,11407,11417,11419 main=fddaa7e043 integrator-cloud (merge rc=0 via per-PR fallback; main now 77cdfcecd0)
 2026-11-29T02:07:55Z GREEN prs=11221,11416 main=77cdfcecd0 integrator-cloud (merge via per-PR fallback; main now 964e091d82; ExampleSetTalkStore failure is sandbox-inherited)
 2026-11-29T02:21:29Z GREEN prs=11420 main=964e091d82 integrator-cloud (merge via per-PR fallback; main now 31da83d3df)
+2026-11-29T02:53:51Z GREEN prs=11422 main=31da83d3df integrator-cloud (merge via per-PR fallback; main now e60aaed497)
