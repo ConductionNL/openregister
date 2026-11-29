@@ -1,1 +1,2 @@
 # live-launchpad-1 run 29 Nov 05:15Z-, own rig NC 34 (/opt) + MariaDB + Redis distributed/locking + APCu, php -S :8095, OR main, launchpad development e6b99909, demo seed + tests/e2e/seed.sh (BASE_URL) + tests/integration/seed.sh; taking the middle of the 'RED alone' list (helper-2 top down, helper-3 bottom up)
+grid-layout-rendering, grid-layout-drag-resize, grid-layout-defects: 18/18 GREEN alone at 1 worker (the 05Z reds were run interference); no PR
