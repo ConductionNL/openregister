@@ -6448,3 +6448,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T22:28:33Z or-fix-1: share unchanged since 21:38Z (main abdb1d7d, no head moved: nothing to fix). Fixed dossiq-blocking OR bug as openregister#11478 (merge engine readOnly status stamp), REVERIFY recorded
 2026-11-29T22:29:34Z precheck-20261129T214850-68519fcc CONFLICT-DEV #11148 199b32a5
 2026-11-29T22:30:08Z session-20261129T221902-a3b7d1aa b-filinq merged filinq #2557 #2547 #2569 #2570 #2572 #2573 #2574 #2575 #2576 #2571; built filinq#2579 (archiefwet 2.2 + archive), merge refused, queued
+2026-11-29T22:33:25Z b-stackiq stackiq#2351 opened, local green, merge refused by permission check -> queued; app pages measured on the reference stack (nginx/php-fpm/MariaDB/Redis): all six still +200..+450 ms over the Dashboard floor; next levers: JS eval before mount (~360 ms) and the index pages' schema->objects round trip
