@@ -1,0 +1,35 @@
+# opencatalogi live e2e, development e063381, NC34.0.6 PostgreSQL 16 php -S, OR main 2a61daff, listenerDeferral=inline, live-opencatalogi-1 29 Nov 18:45-19:23Z: 253 passed / 34 failed / 15 skipped / 53 did not run (globalTimeout 38 min hit at woo-category; woo-* and workflows/* not reached). Causes found: admin settings tabs (#harvest/#publishing) -> cloud/live-opencatalogi-admin-settings-tabs; 'Password confirmation is required' after 30 min of one session -> cloud/live-opencatalogi-password-confirm; boundary probe read '\\d+' verbatim -> cloud/live-opencatalogi-public-boundary.
+cors-allowlist.spec.ts:37:6 › Websites that may call the public API › an administrator saves two websites and reads them back  ::     Error: expect(locator).toBeVisible() failed
+cors-allowlist.spec.ts:75:6 › Websites that may call the public API › a line with a path is refused and named  ::     Test timeout of 60000ms exceeded.
+dcat-catalogue-completion.spec.ts:33:6 › DCAT catalogue completion › an editor picks a licence  ::     Test timeout of 60000ms exceeded.
+dcat-donl-registration.spec.ts:28:6 › DCAT catalogue completion: data.overheid.nl › the admin sees whether data.overheid.nl harvests us  ::     Test timeout of 60000ms exceeded.
+harvest-cms.spec.ts:185:6 › Harvest protocols › the six types are offered beside DCAT JSON-LD  ::     Error: expect(locator).toBeVisible() failed
+harvest-cms.spec.ts:202:6 › Harvest protocols › a wordpress-rest feed on the recorded site leaves draft publications keyed by the post link  ::     Error: expect(locator).toBeVisible() failed
+harvest-conflict-review.spec.ts:134:6 › Harvest conflicts › an administrator picks a policy and OpenRegister stores its strategy  ::     Error: expect(locator).toBeVisible() failed
+harvest-conflict-review.spec.ts:143:6 › Harvest conflicts › an editor merges one field and the item leaves the queue  ::     Error: expect(locator).toBeVisible() failed
+harvest-conflict-review.spec.ts:174:6 › Harvest conflicts › a bulk keep-ours over two items empties the queue  ::     Error: expect(locator).toBeVisible() failed
+harvest-feed.spec.ts:330:6 › Harvest feeds › a valid feed is saved as an OpenCatalogi source and gets a card  ::     Error: expect(locator).toBeVisible() failed
+harvest-observability.spec.ts:180:6 › Harvest feed page (HarvestFeedDetail) › an administrator reads why a run was partial  ::     Error: expect(locator).toBeVisible() failed
+integrations-page.spec.ts:88:6 › Integrations over the connection registry › lists the three declared connections, all of them OpenCatalogi's  ::     Error: list integriq/app_connection -> 404
+integrations-page.spec.ts:115:6 › Integrations over the connection registry › asks integriq to look again when the Woo-index registration is saved  ::     Error: expect(received).not.toBe(expected) // Object.is equality
+integrations-page.spec.ts:166:6 › Integrations over the connection registry › sends Add integration to integriq instead of offering a form  ::     Error: expect(locator).toBeVisible() failed
+officer-screen-reader.spec.ts:161:6 › A virtual screen reader walks the officer flow (REQ-OFA-003) › every control used is announced with a role and a name › create with a title and a category  ::     Test timeout of 300000ms exceeded.
+organisations-page.spec.ts:101:6 › Organizations: the shared organisation › another user reads but cannot edit  ::     Error: expect(locator).toHaveCount(expected) failed
+public-boundary.spec.ts:247:6 › the public boundary › every non-public route refuses an anonymous caller  ::     Error: harvestFeed#update PUT /index.php/apps/opencatalogi/api/harvest/feeds/boundary-probe -> 405
+publication-create.spec.ts:64:6 › Creating a publication › An editor adds a publication  ::     Test timeout of 120000ms exceeded.
+publication-schedule-guards.spec.ts:303:6 › Publication schedule guards › the officer is warned at save  ::     Test timeout of 120000ms exceeded.
+publication-schema-added-field.spec.ts:109:6 › A field added to the publication schema › An administrator adds a case number  ::     Test timeout of 120000ms exceeded.
+publications-merge-and-migrate.spec.ts:149:6 › Publications merge and migrate › Merge needs exactly two  ::     Error: provisioning oc-e2e-reader-pmm-1795979764439: {"ocs":{"meta":{"status":"failure","statuscode":403,"message":"Password confirmation is required"},"data":[]}}
+publish-rights.spec.ts:100:6 › Publish rights › the editor is not offered the publish actions, the publisher is  ::     Error: provisioning oc-e2e-editor-mx27zxjj: {"ocs":{"meta":{"status":"failure","statuscode":403,"message":"Password confirmation is required"},"data":[]}}
+shared-organisation.spec.ts:164:6 › Shared organisation: naming the unit scopes the rights › a draft that names the agency belongs to the agency  ::     Error: {"ocs":{"meta":{"status":"failure","statuscode":403,"message":"Password confirmation is required"},"data":[]}}
+spec-coverage/hermiq-ai-tooling.spec.ts:101:6 › Governed agent writes (hermiq-ai-tooling) › the four write tools are served, and depublish says it writes nothing  ::     Error: tools/list: {"code":-32000,"message":"Invalid or expired session"}
+spec-coverage/hermiq-ai-tooling.spec.ts:111:6 › Governed agent writes (hermiq-ai-tooling) › an agent drafts, publishes only what a person approved, and a draft stays private  ::     Error: tools/call: {"code":-32000,"message":"Invalid or expired session"}
+spec-coverage/hermiq-ai-tooling.spec.ts:138:6 › Governed agent writes (hermiq-ai-tooling) › a withdrawal by an agent waits for a publisher  ::     Error: tools/call: {"code":-32000,"message":"Invalid or expired session"}
+spec-coverage/hermiq-ai-tooling.spec.ts:166:6 › Governed agent writes (hermiq-ai-tooling) › an archive request for a draft is refused and writes nothing  ::     Error: tools/call: {"code":-32000,"message":"Invalid or expired session"}
+subjects.spec.ts:159:6 › Subjects › a subject lists what is filed under it  ::     Error: expect(locator).toBeVisible() failed
+value-list-curation.spec.ts:68:6 › Value list curation (REQ-WVL-002) › an administrator puts the most used category first  ::     Error: expect(locator).toBeVisible() failed
+value-list-curation.spec.ts:118:6 › Value list curation (REQ-WVL-002) › an explanation is served by the public category list  ::     Test timeout of 60000ms exceeded.
+value-list-curation.spec.ts:184:6 › Organisation type proposal (REQ-WVL-004) › a water board hides the categories it never publishes  ::     Error: expect(locator).toBeVisible() failed
+value-list-curation.spec.ts:248:6 › Activated organisations (REQ-WVL-005) › only activated organisations are offered  ::     Error: expect(locator).toBeVisible() failed
+value-lists.spec.ts:85:6 › Refusal grounds without dossiq › the settings say the grounds are a fixed copy, and 5.1.2.e can be cited  ::     Error: expect(locator).toBeVisible() failed
+woo-category.spec.ts:21:6 › Woo information categories › the category list holds the 18 codes with both names  ::     Error: expect(received).toBe(expected) // Object.is equality
