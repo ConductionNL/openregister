@@ -1,0 +1,16 @@
+# live-launchpad-2 run 29 Nov 01:45Z-04:50Z, NC 34.0.6 (/opt), MariaDB, Redis distributed+locking, APCu, php -S :8095 (upload 200M), OR main fddaa7e0, demo seed + tests/e2e/seed.sh
+# launchpad (development 2439ec03, #2536 Roles tab)
+targeted #2536 regression (admin-roles-board, admin-roles, admin-drawn-tabs, role-based-content, role-feature-permissions*, admin-roles-enforcement): 80 passed, 0 failed
+shard 1/8: 319 passed, 2 failed, 2 skipped, 6 did not run (29.9 min)
+admin-templates-distribution:635   SPEC (REQ-DASH-018 after #2522): owner without start dashboard opens the start page; fixed in #2543 (live-launchpad-1, draft)
+admin-templates-ui:400             SPEC: OR stub missed /api/v1; fixed by #2539 (merged after this run's checkout)
+shards 2-3 stopped: e2e-launchpad-full-suite lease held by live-launchpad-1 (no double runs)
+# dossiq (NEVER IDLE 2), development 65802813..7d9d088d, integriq development d0c92bf enabled for the ask
+#7123 MERGED  intake-says-when-the-term-starts 4/4 (x2 8/8): Contact tab, page date format, Europe/Amsterdam; a-request-form 2.2c ticked
+#7130 MERGED  helpers/orApiPath.ts: trackDossiqErrors + 4 specs match OR /api/v1 (CnPlanWidget's handled 404 at /api/v1/cases/{id} failed every 'no dossiq error' check)
+#7133 MERGED  handler-asks-for-missing-information 2/2 (x2 4/4): deadlineDefinition seeded, CSRF token on GET, fill test ids; task 3.2 ticked. Needs integriq + email_from_address on the instance
+#7135 MERGED  one-timeline REQ-TL-10 x4: list vs composer-only timeline (strict mode); file 17/17
+#7136 MERGED  link-case: Related under More (REQ-CDV-16); 2/2
+#7140 OPEN    case-page-and-list: queue row cards, last row shown, CPL-03 via More (0->2 green), beforeAll timeout. STILL RED (app, not spec): no split view declared for #Cases/#Queue though archived case-page-and-list-as-a-place 1.1 says so (REQ-CPL-01 x2), no _tab in the address; CPL-05 paging; CPL-04 teardown only
+aanvullingsverzoek-as-a-record 5/6 red on this instance: same missing deadlineDefinition as #7133 (not fixed this run)
+SANDBOX notes: dossiq e2e teardown needs DOSSIQ_E2E_OCC="php <server>/occ"; integriq needs php8.3-soap for composer
