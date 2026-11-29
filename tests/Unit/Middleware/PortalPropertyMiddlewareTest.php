@@ -85,7 +85,13 @@ class PortalPropertyMiddlewareTest extends TestCase {
 
 		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
 		$this->container->method('get')->willReturnCallback(
-			fn (string $id): object => ($id === ObjectOperationsInterface::class ? $this->objects : throw new RuntimeException('unexpected ' . $id))
+			function (string $id): object {
+				if ($id !== ObjectOperationsInterface::class) {
+					throw new RuntimeException('unexpected ' . $id);
+				}
+
+				return $this->objects;
+			}
 		);
 	}//end setUp()
 
