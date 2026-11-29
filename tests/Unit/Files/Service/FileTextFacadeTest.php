@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/file-text-facade/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @spec openspec/changes/file-text-facade/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 class FileTextFacadeTest extends TestCase {
 
