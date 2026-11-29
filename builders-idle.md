@@ -3047,3 +3047,4 @@
 2026-11-29T22:40:58Z help-versioniq-1 helped integriq: form-submission-registration-targets task 3 Test done live against Open Zaak (Docker) + bug fixed: a ZGW role had no roltype unless hand-entered (Open Zaak 400), now read from the target's Catalogi source before the case is created, #4151 MERGED; task 5 (StUF-ZDS KvK applicant) left: needs a real ZDS case system
 2026-11-29T22:41:36Z b-larpinq: learniq#2981 MERGED (coordinator); its COORDINATOR-QUEUE line is done. learniq enrolment-sync-classes-from-student-administration is archived on development.
 2026-11-29T22:42:05Z perf-K2 merged nextcloud-vue#2515: dossiq Dashboard 40 -> 30 requests, last API ~2.0 -> ~1.7 s (apps get it with their next nc-vue raise; dossiq first), +~1 KB JS
+2026-11-29T22:42:54Z help-portaliq-4 archived portaliq documents-grouped-per-record (#3080), task 5 evidenced by learniq school-documents-on-the-portal
