@@ -1074,3 +1074,8 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 ## Directory row in component-map.csv matches nothing (or-fix-0, #11450)
 - Symptom: ComponentDefinitionTest 'lib/Service/X/Y.php matches no component (Remainder)' although the PR added a row 'Service/X/,,Service,,,,,Core'; ComponentDependencyRulesTest shows Core -> Remainder edges.
 - Fix: component-patterns.py has no directory rows: replace it with one row per file, rerun python3 scripts/component-patterns.py. A new lib/Contract file also goes into ContractIsALeafTest::PUBLISHED (sorted).
+
+## Precheck 'deps failed' / SELECT-FETCHERR after integrate.sh prepare (or-fix-0, 29 Nov)
+- Symptom: precheck NORESULT 'deps failed' (composer: patches/llphant-*.patch could not be downloaded), $SIG_WORK/or HEAD detached on a foreign 'Prepare release' commit; then select says SELECT-FETCHERR 'couldn't find remote ref refs/heads/<new PR branch>'.
+- Cause: composer --prefer-source left vendor/sebastian/exporter with an empty .git, so its git checkout/remote set-url ran in the parent openregister clone: HEAD moved and remote.origin.url became sebastianbergmann/exporter.
+- Fix: cd $SIG_WORK/or; git remote remove composer; git config remote.origin.url https://github.com/ConductionNL/openregister; git config --unset remote.origin.pushurl; git checkout -f int; rm -rf vendor/sebastian/exporter; bash $SIG_WORK/bin/integrate.sh composer_deps_entry; then precheck next again.
