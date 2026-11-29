@@ -21,7 +21,7 @@ const mockRestart = jest.fn()
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnAppRoot: {
 		name: 'CnAppRoot',
-		props: ['manifest', 'registry', 'customComponents', 'pageTypes', 'translate', 'appId'],
+		props: ['manifest', 'registry', 'pageTypes', 'translate', 'appId'],
 		data: () => ({
 			userSettingsOpen: false,
 			walkthroughEnabled: false,
