@@ -84,11 +84,12 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 	 * Build a handler whose session starts with $user and whose createTag records the creator.
 	 *
 	 * @param IUser|null $user       The caller.
-	 * @param bool       $failCreate Whether createTag throws.
+	 * @param bool       $failCreate  Whether createTag throws.
+	 * @param bool       $failAccount Whether the file account lookup throws.
 	 *
 	 * @return TaggingHandler The handler.
 	 */
-	private function handler(?IUser $user, bool $failCreate = false): TaggingHandler {
+	private function handler(?IUser $user, bool $failCreate = false, bool $failAccount = false): TaggingHandler {
 		$this->active = $user;
 
 		$session = $this->createMock(originalClassName: IUserSession::class);
@@ -120,7 +121,11 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 		$mapper->method('getTagIdsForObjects')->willReturn([]);
 
 		$account = $this->createMock(originalClassName: FileOwnershipHandlerInterface::class);
-		$account->method('getUser')->willReturn($this->user(uid: 'openregister'));
+		if ($failAccount === true) {
+			$account->method('getUser')->willThrowException(new RuntimeException('no file account'));
+		} else {
+			$account->method('getUser')->willReturn($this->user(uid: 'openregister'));
+		}
 
 		return new TaggingHandler(
 			systemTagManager: $manager,
@@ -205,6 +210,22 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 		$this->assertNull(actual: $this->active);
 		$this->assertTrue(condition: \OC_User::isIncognitoMode());
 	}//end testAFailedCreateStillRestoresTheCaller()
+
+	/**
+	 * A failing file account lookup leaves incognito mode and the empty subject as they were.
+	 *
+	 * @return void
+	 */
+	public function testAFailedAccountLookupLeavesIncognitoOn(): void {
+		\OC_User::setIncognitoMode(true);
+		$handler = $this->handler(user: null, failAccount: true);
+
+		$handler->attachTagsToFile(fileId: '12', tags: ['portaliq-form-field:photo']);
+
+		$this->assertSame(expected: [], actual: $this->creators, message: 'nothing is created without the file account');
+		$this->assertNull(actual: $this->active);
+		$this->assertTrue(condition: \OC_User::isIncognitoMode(), message: 'incognito mode is never lifted');
+	}//end testAFailedAccountLookupLeavesIncognitoOn()
 
 	/**
 	 * The allow-list reads prefixes with something after them.

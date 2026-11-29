@@ -131,11 +131,13 @@ class TagCaller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OC_User's incognito mode is the only switch Session::getUser() honours first.
 	 */
 	private function asFileAccount(callable $create): ISystemTag {
+		// Resolve the account first: a throwing lookup must leave incognito as it was.
+		$fileUser          = $this->fileAccount->getUser();
 		$previousIncognito = \OC_User::isIncognitoMode();
 		\OC_User::setIncognitoMode(false);
-		$this->userSession->setVolatileActiveUser($this->fileAccount->getUser());
 
 		try {
+			$this->userSession->setVolatileActiveUser($fileUser);
 			return $create();
 		} finally {
 			// The caller had no user, so the subject goes back to none.
