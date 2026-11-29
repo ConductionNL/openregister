@@ -188,4 +188,40 @@ class DeepLinkRegistrationTest extends TestCase {
 
 		$this->assertNull($reg->resolveTaskUrl(taskData: ['uuid' => 'task-1']));
 	}
+	// -------------------------------------------------------------------------
+	// File route resolution (file-hits-open-in-their-app)
+	// -------------------------------------------------------------------------
+
+	/**
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function testFileUrlTemplateFillsTheFilePlaceholdersEncoded(): void {
+		$reg = new DeepLinkRegistration(
+			appId: 'filinq',
+			registerSlug: 'filinq',
+			schemaSlug: 'dossier',
+			urlTemplate: '/apps/filinq/dossiers/{uuid}',
+			fileUrlTemplate: '/apps/filinq/r/{register}/s/{schema}/{objectUuid}/my-documents?file={fileId}'
+		);
+
+		$url = $reg->resolveFileUrl(fileData: ['fileId' => 70, 'objectUuid' => 'dos/1', 'register' => 3, 'schema' => 12]);
+
+		$this->assertSame('/apps/filinq/r/3/s/12/dos%2F1/my-documents?file=70', $url);
+	}
+
+	/**
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function testNoBlankOrFilelessFileRouteResolvesToNull(): void {
+		$none  = new DeepLinkRegistration('procest', 'main', 'zaken', '/apps/procest/#/cases/{uuid}');
+		$blank = new DeepLinkRegistration('procest', 'main', 'zaken', '/apps/procest/#/cases/{uuid}', fileUrlTemplate: ' ');
+		$set   = new DeepLinkRegistration('procest', 'main', 'zaken', '/apps/procest/#/cases/{uuid}', fileUrlTemplate: '/apps/procest/files/{fileId}');
+
+		$this->assertNull($none->fileUrlTemplate);
+		$this->assertNull($none->resolveFileUrl(fileData: ['fileId' => 7]));
+		$this->assertNull($blank->resolveFileUrl(fileData: ['fileId' => 7]));
+		$this->assertNull($set->resolveFileUrl(fileData: ['fileId' => 0]));
+		$this->assertNull($set->resolveFileUrl(fileData: []));
+		$this->assertSame('/apps/procest/files/7', $set->resolveFileUrl(fileData: ['fileId' => '7']));
+	}
 }

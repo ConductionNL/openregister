@@ -142,7 +142,8 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 			urlTemplate: $registration->urlTemplate,
 			icon: $this->effectiveIcon(appId: $registration->appId, icon: ''),
 			displayName: $registration->displayName,
-			taskUrlTemplate: $registration->taskUrlTemplate
+			taskUrlTemplate: $registration->taskUrlTemplate,
+			fileUrlTemplate: $registration->fileUrlTemplate
 		);
 	}//end withEffectiveIcon()
 
@@ -306,6 +307,25 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveTaskUrl(taskData: $taskData);
 	}//end resolveTaskUrl()
+
+	/**
+	 * The owning app's own route for a file attached to an object of this register and schema.
+	 *
+	 * Null when no app claimed the pair or the app that did registered no file route;
+	 * the caller then links the object the file is attached to.
+	 *
+	 * @param int                  $registerId The object's register id.
+	 * @param int                  $schemaId   The object's schema id.
+	 * @param array<string, mixed> $fileData   The file hit (fileId, objectUuid, register, schema).
+	 *
+	 * @return string|null The URL, or null.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function resolveFileUrl(int $registerId, int $schemaId, array $fileData): ?string {
+		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
+		return $registration?->resolveFileUrl(fileData: $fileData);
+	}//end resolveFileUrl()
 
 	/**
 	 * Get the icon for a registered deep link, or null if no registration.

@@ -48,6 +48,10 @@ class DeepLinkRegistration {
 	 *                                     for tasks about an object of this schema,
 	 *                                     with {uuid} (the task), {objectUuid},
 	 *                                     {register} and {schema} placeholders
+	 * @param string|null $fileUrlTemplate Optional route of the app's own view of a
+	 *                                     file attached to an object of this schema,
+	 *                                     with {fileId}, {objectUuid}, {register}
+	 *                                     and {schema} placeholders
 	 *
 	 * @return void
 	 *
@@ -55,6 +59,7 @@ class DeepLinkRegistration {
 	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
 	 *
 	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function __construct(
 		public readonly string $appId,
@@ -64,8 +69,43 @@ class DeepLinkRegistration {
 		public readonly string $icon = '',
 		public readonly ?string $displayName = null,
 		public readonly ?string $taskUrlTemplate = null,
+		public readonly ?string $fileUrlTemplate = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The app's own route for a file attached to an object of this schema, or null when it registered none.
+	 *
+	 * Placeholders: {fileId} is the file, {objectUuid} the object it is attached
+	 * to, {register} and {schema} that object's register and schema ids. Each
+	 * value is URL-encoded. A file without a positive id has no route.
+	 *
+	 * @param array<string, mixed> $fileData The file hit: fileId, objectUuid, register, schema.
+	 *
+	 * @return string|null The URL, or null.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function resolveFileUrl(array $fileData): ?string {
+		if ($this->fileUrlTemplate === null || trim($this->fileUrlTemplate) === '') {
+			return null;
+		}
+
+		$fileId = (int) ($fileData['fileId'] ?? 0);
+		if ($fileId <= 0) {
+			return null;
+		}
+
+		return strtr(
+			$this->fileUrlTemplate,
+			[
+				'{fileId}' => (string) $fileId,
+				'{objectUuid}' => rawurlencode((string)($fileData['objectUuid'] ?? '')),
+				'{register}' => rawurlencode((string)($fileData['register'] ?? '')),
+				'{schema}' => rawurlencode((string)($fileData['schema'] ?? '')),
+			]
+		);
+	}//end resolveFileUrl()
 
 	/**
 	 * The app's own route for a task about an object of this schema, or null when it registered none.

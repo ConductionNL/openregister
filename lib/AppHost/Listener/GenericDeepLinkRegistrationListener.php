@@ -89,6 +89,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.5
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof DeepLinkRegistrationEvent === false) {
@@ -115,7 +116,8 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 				schemaSlug: (string)$schemaSlug,
 				urlTemplate: (string)$urlTemplate,
 				icon: (string)($link['icon'] ?? ''),
-				displayName: $displayName
+				displayName: $displayName,
+				fileUrlTemplate: self::optionalText(link: $link, key: 'fileUrlTemplate')
 			);
 		}//end foreach
 	}//end handle()
@@ -273,6 +275,25 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 
 		return $manifestPath;
 	}//end manifestPath()
+
+	/**
+	 * A deep-link entry's optional text field; null when absent, not a string or blank.
+	 *
+	 * @param array<string, mixed> $link The manifest's deep-link entry.
+	 * @param string               $key  The field.
+	 *
+	 * @return string|null The text.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	private static function optionalText(array $link, string $key): ?string {
+		$value = ($link[$key] ?? null);
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return $value;
+	}//end optionalText()
 
 	/**
 	 * Keep only the array entries of a deep-link list.

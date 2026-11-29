@@ -74,6 +74,36 @@ $event->register(
 | `{register}` | The subject's register id |
 | `{schema}` | The subject's schema id |
 
+### File Routes
+
+A registration may also name the app's own view of a file attached to an object
+of the claimed register and schema, with `fileUrlTemplate`. When Nextcloud's
+search bar finds a word inside such a file, the file hit opens that route
+instead of the object the file is attached to. Without a file route, or when
+a placeholder stays unfilled, the object stays the link. The route never
+changes which file hits a user sees: a file is found only through an object
+the user may read.
+
+In an app manifest:
+
+```json
+"deepLinks": [
+    {
+        "registerSlug": "filinq",
+        "schemaSlug": "dossier",
+        "urlTemplate": "/apps/filinq/dossiers/{uuid}",
+        "fileUrlTemplate": "/apps/filinq/my-documents?file={fileId}"
+    }
+]
+```
+
+| Variable | Resolves to |
+|----------|-------------|
+| `{fileId}` | The file's id |
+| `{objectUuid}` | The UUID of the object the file is attached to |
+| `{register}` | That object's register id |
+| `{schema}` | That object's schema id |
+
 ### Icon Resolution
 
 The icon is used in unified search results. If no icon is specified in the registration, the consuming app's default icon is used. Falls back to OpenRegister's icon if the app ID is not recognized by Nextcloud's icon system.
