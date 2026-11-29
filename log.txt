@@ -6085,3 +6085,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T03:08:37Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
 2026-11-29T03:08:45Z precheck-20261129T030832-6105d04d CONFLICT-DEV #11317 ade57c3e
 2026-11-29T03:08:53Z session-20261129T030648-99d16b65 or-fix-7 nothing to fix: main 8684c04d; lane 7 non-draft PRs: #11317 obsolete (conflicts only in spec/tasks, already commented), #10627 APPROVE at b3283ac8, merges clean, false sbom park already noted; precheck next 7 10: nothing left for lane 7
+2026-11-29T03:25:03Z session-20261129T032341-bf694f4b cloud-or-reviewer-1: idle; no reviewable lane-1 PR (REVERIFY 11089/11105/11313 already merged; 11305 conflicts with main; 11273 draft; 11009 base not main)
