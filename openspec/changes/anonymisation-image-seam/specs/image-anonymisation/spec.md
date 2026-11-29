@@ -44,7 +44,7 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 
 ### Requirement: Decided regions are burned into the pixels (REQ-AIS-003)
 
-`ImageRedactionService::redactImage()` SHALL paint every region whose `EntityRelation` is not marked `skipAnonymization` as an opaque fill into the pixel data, re-encode the image, and strip EXIF, XMP, IPTC and embedded thumbnails. It SHALL NOT draw an overlay, annotation or separate layer. For a PDF it SHALL replace each affected image XObject with the burned raster. For DOCX and ODT it SHALL replace the affected media file. The output SHALL be the `_anonymized` sibling the text path writes. After burning, every burned region SHALL be uniform fill when read back, and an OCR re-read supplied by the caller, when present, SHALL NOT contain any redacted value.
+`ImageRedactionService::redactImage()` SHALL paint every region whose `EntityRelation` is not marked `skipAnonymization` as an opaque fill into the pixel data, re-encode the image, and strip EXIF, XMP, IPTC and embedded thumbnails. It SHALL NOT draw an overlay, annotation or separate layer. For a PDF it SHALL replace each affected image XObject with the burned raster; a region whose box covers the whole page SHALL instead replace that page by a uniform fill, whatever the page holds (text, vectors, several images), keeping its size and position, so that no content of the original page survives in the output. For DOCX and ODT it SHALL replace the affected media file. The output SHALL be the `_anonymized` sibling the text path writes. After burning, every burned region SHALL be uniform fill when read back, and an OCR re-read supplied by the caller, when present, SHALL NOT contain any redacted value.
 
 #### Scenario: a photographed form is redacted
 - **GIVEN** a JPEG with a decided PERSON region
@@ -57,6 +57,13 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** a scanned PDF with a decided region on page 1
 - **WHEN** it is anonymised
 - **THEN** the page's image XObject is replaced by a burned raster, the original image stream is absent from the output, and no annotation is added
+
+#### Scenario: a whole born-digital page is withheld
+<!-- @e2e exclude Byte-level check on the PDF; covered by PHPUnit PdfPageBlankerTest::testABornDigitalPageIsBlankedAndNothingOfItSurvives. -->
+
+- **GIVEN** a 7-page PDF of text and vector graphics with full-page regions on pages 3 to 5
+- **WHEN** it is burned
+- **THEN** the output keeps 7 pages, pages 3 to 5 are one opaque fill with no extractable text and none of their text, images, annotations or thumbnails remain in the file, and pages 1, 2, 6 and 7 are unchanged
 
 ### Requirement: Every redaction path reaches the seam (REQ-AIS-004)
 
