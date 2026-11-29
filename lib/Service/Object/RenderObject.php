@@ -144,25 +144,20 @@ class RenderObject implements RenderObjectInterface {
 	private array $pageOwnFileIds = [];
 
 	/**
-	 * Whether a full page render is in progress (PERF-8).
+	 * The extended objects of the page render in progress; null when no page render is (PERF-8).
 	 *
-	 * Set by renderEntities() around its per-entity loop. When true, extendObject()
-	 * skips its per-entity preloadObjects() call and relies on the warm page-level
-	 * batch preload already populated into $objectsCache — avoiding duplicate
-	 * UUID collection + preload work for every row.
+	 * Set by renderPage() around its per-entity loop. While it is set,
+	 * extendObject() skips its per-entity preloadObjects() call and relies on
+	 * the warm page-level batch preload already populated into $objectsCache,
+	 * avoiding duplicate UUID collection + preload work for every row
+	 * (pageRenderActive()).
 	 *
-	 * @var boolean
-	 */
-	private bool $pageRenderActive = false;
-
-	/**
-	 * Within one page render: each extended object rendered once, by uuid, depth and cycle state.
-	 *
-	 * A list extends the same few objects on every row (100 cases, one case
-	 * type), and each row rendered that object again in full. An extended
-	 * object with nothing further to extend renders the same for every row of
-	 * the page, so the first rendering is kept for the rest of the page. Null
-	 * outside a page render: a single read renders as before.
+	 * It also holds each extended object rendered so far, by uuid, depth and
+	 * cycle state: a list extends the same few objects on every row (100
+	 * cases, one case type), and an extended object with nothing further to
+	 * extend renders the same for every row of the page, so the first
+	 * rendering is kept for the rest of the page. A single read renders as
+	 * before.
 	 *
 	 * @var array<string, array>|null
 	 */
@@ -1811,7 +1806,7 @@ class RenderObject implements RenderObjectInterface {
 	 * @return bool
 	 */
 	private function embedsBase64(array $fileConfig): bool {
-		return ($fileConfig['format'] ?? '') === 'base64' && $this->pageRenderActive === false;
+		return ($fileConfig['format'] ?? '') === 'base64' && $this->pageRenderActive() === false;
 	}//end embedsBase64()
 
 	/**
@@ -4285,6 +4280,15 @@ class RenderObject implements RenderObjectInterface {
 	}//end renderExtendedObject()
 
 	/**
+	 * Whether a full page render is in progress (PERF-8).
+	 *
+	 * @return bool
+	 */
+	private function pageRenderActive(): bool {
+		return $this->pageExtendedRenders !== null;
+	}//end pageRenderActive()
+
+	/**
 	 * The page-render memo key of an extended object, or null when its rendering may differ per row.
 	 *
 	 * Only an object with nothing further to extend is kept: its rendering
@@ -4307,7 +4311,7 @@ class RenderObject implements RenderObjectInterface {
 			return null;
 		}
 
-		$closesCycle = in_array($uuid, ($run->visitedIds ?? []), true);
+		$closesCycle = in_array($uuid, $run->visitedIds, true);
 		return $uuid.'|'.($run->depth + 1).'|'.(int) $closesCycle;
 	}//end pageExtendedRenderKey()
 
@@ -4577,7 +4581,7 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function preloadOwnExtendTargets(SourceRefRun $run): void {
-		if ($this->pageRenderActive === true && $run->depth === 0) {
+		if ($this->pageRenderActive() === true && $run->depth === 0) {
 			return;
 		}
 
@@ -5478,10 +5482,7 @@ class RenderObject implements RenderObjectInterface {
 		$request          = RenderRequest::page(selection: $selection);
 
 		// PERF-8: mark a page render so extendObject() skips per-row re-preloading.
-		$this->pageRenderActive = true;
-		// A page render nested in another keeps the outer page's renderings.
-		$outerExtendedRenders = $this->pageExtendedRenders;
-		$this->pageExtendedRenders = ($outerExtendedRenders ?? []);
+		$this->pageExtendedRenders = [];
 
 		try {
 			foreach ($entities as $entity) {
@@ -5500,9 +5501,8 @@ class RenderObject implements RenderObjectInterface {
 			// PERF-1: drop request-scoped file caches after the page render.
 			$this->fileObjectCache = [];
 			$this->fileTagsCache = [];
-			// PERF-8: clear the page-render flag.
-			$this->pageRenderActive = false;
-			$this->pageExtendedRenders = $outerExtendedRenders;
+			// PERF-8: clear the page-render flag, and the page's extended renderings with it.
+			$this->pageExtendedRenders = null;
 		}//end try
 
 		return $renderedEntities;
