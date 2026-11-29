@@ -1,0 +1,126 @@
+# dossiq live sweep 3, live-dossiq-2, 2026-11-29T22:10-23:15Z
+# NC 34.0.6 + MariaDB, php -S, OR main abdb1d7d, dossiq development 9742dd6f, decidiq+integriq development, ci-seed.sh (menu_structure=full), retries 0, 1 worker.
+# Slice: digital-post .. support-note-switch (69 files, 342 tests): 203 passed, 106 failed, 21 skipped, 12 did not run (1.2h). (TermEndRoll was patched mid-run on the rig; same fix as #7276.)
+# FIXED (merged, live green): intake-triage-and-refusal #7333 (13/13); markers-and-assessments-on-the-case #7334 (seed only, 4/14; rest app/page reds); field-rules #7335 (seed+publish only; rest: handler and holding group read the case as 404); grant-case #7336; my-open-work-widget #7337 (APP FIX: widget dropped every queue row, 2/2); navigation #7338 (6/6). every-term-on-the-working-calendar: same fix landed as #7276.
+# DIAGNOSED, free to take (lease e2e-dossiq-<spec>):
+# - fees-and-payments-on-the-case x7: calls /apps/shillinq/api/payment-requests/leges; shillinq is not in CI's additional-apps, so 404 everywhere. Either add shillinq to the e2e apps or the spec stands down without it.
+# - integrations-page x4: kadaster (order 85) is declared in lib/Settings/connections.json but missing from SEEDED_KEYS; berichtenbox/templates read 'unconfigured' because nothing sets berichtenbox_adapter=mock / beschikking_template_adapter (spec assumes a mock default); /api/settings/email/test-imap route no longer exists (mail moved to a Mail account).
+# - live-conversation-on-the-case x3: POST /api/complaints/{id}/hearings is gone (complaints-are-a-case-type: /api/cases/{caseId}/sessions); spec needs rewriting to the sessions route.
+# - document-correspondents x1: POST /apps/openregister/api/parties is not an OR route (HTML 404); parties live elsewhere now (pipelinq consumption).
+# - lists-let-the-reader-choose-columns x2: the handler's Cases/Tasks lists are empty, and an empty CnIndexPage draws no header; the spec must seed a row the handler can read. Tasks page also opened with a 'Due by: 1 through November 30' filter chip.
+# - leaf-integrations x2 + unit LeafIntegrationDeclarationsTest (red on development too): mailIntakeEntry has no mailObjectTemplate after the import; only 'case' is offered as create target.
+# - one-date-write-path: contact moment refused 'Invalid kanaal'; write paths disagree on 2028-01-31.
+# - routing-by-weight-position-and-area x6: create role -> 400 Validation failed (role schema changed), then the area/fallback asserts.
+# - planned-case-series: create case -> 400 Validation failed.
+# - renamed-api-aliases x8: the new addresses (/deadlines/instances/..., /payments/callback, /document-review/reports/throughput, /cases/{id}/checklist-results) answer the app page, not JSON: alias targets not routed.
+# - sensitive-fields x3: the seeded person reads 404 for the member.
+# - support-note-switch x2: provisioning a user needs password confirmation (OCS 403); use provisioningContext like field-rules.
+# - phase-terms-and-the-internal-target x8, pause-reason-with-chasing x3: the ask/bind of the statutory term fails first; the rest cascade.
+# - knowledge-base-on-the-case: Collectives not installed (sandbox) for 1 of 2.
+# Not diagnosed: digital-post x2, document-acts x2, duplicate-warning, dwell-time-clock, first-run-and-the-tour x3, handing-a-case-over x2, inbound-mail-filters, notifications-route-by-role-and-domain x6, one-personal-queue x6, ontvangstbevestiging x2, page-shells x3, pages x3, postvak-filter-panel, saved-view-link-by-uuid, scan-verdict, simple-structure-menu x2, splitting-a-case-and-its-incidents x2, status-capacity-limit.
+tests/e2e/digital-post.spec.ts:95:6 › digital post reaches integriq, or says why it did not › the compose dialog opens from the case, with the recipient filled in 
+tests/e2e/digital-post.spec.ts:109:6 › digital post reaches integriq, or says why it did not › a refusal reaches the handler in full, and the dialog stays open 
+tests/e2e/document-acts.spec.ts:79:6 › document acts reach a surface › Versions opens on the file the row named 
+tests/e2e/document-acts.spec.ts:106:6 › document acts reach a surface › a file is marked final from its row 
+tests/e2e/document-correspondents.spec.ts:60:6 › a document names its correspondents › a letter filed on the case names the addressed party, and the picker offers only that case 
+tests/e2e/duplicate-warning.spec.ts:238:6 › The duplicate warning at intake › offers a coordinator a way past, once they say why 
+tests/e2e/dwell-time-clock.spec.ts:147:6 › REQ-DT-30 the report says which clock it counted on › the page prints the clock in the column header 
+tests/e2e/every-term-on-the-working-calendar.spec.ts:125:6 › Every statutory term lands on a working day › a pause credit landing on Tweede Kerstdag moves to the next ordinary day 
+tests/e2e/every-term-on-the-working-calendar.spec.ts:203:6 › Every statutory term lands on a working day › the ingebrekestelling grace ending on a Sunday opens the window on the Monday 
+tests/e2e/fees-and-payments-on-the-case.spec.ts:117:6 › a case type declares its fee, per intake channel › the balie and the portal raise their own amounts 
+tests/e2e/fees-and-payments-on-the-case.spec.ts:142:6 › a case type declares its fee, per intake channel › a case type with no published fee raises nothing at all 
+tests/e2e/fees-and-payments-on-the-case.spec.ts:156:6 › a case type declares its fee, per intake channel › the article of the legesverordening is named on the case 
+tests/e2e/fees-and-payments-on-the-case.spec.ts:175:6 › the payment state is on the case and in the list › an outstanding fee shows on the case and on the Cases list 
+tests/e2e/fees-and-payments-on-the-case.spec.ts:194:6 › the payment state is on the case and in the list › the case record carries the state and no amount received 
+tests/e2e/fees-and-payments-on-the-case.spec.ts:230:6 › the case type decides whether an unpaid case proceeds › an unpaid aanvraag is refused its move, and the refusal names the rule 
+tests/e2e/fees-and-payments-on-the-case.spec.ts:266:6 › a case names the contract it was raised under › the case shows the contract and copies none of its terms 
+tests/e2e/field-rules.spec.ts:258:6 › field rules per role › the officer keeps the field and the handler does not receive it 
+tests/e2e/first-run-and-the-tour.spec.ts:153:6 › the first run names the minimum › the mail account item leads to the mail settings screen 
+tests/e2e/first-run-and-the-tour.spec.ts:171:6 › the first run names the minimum › an unconfigured item does not gate the app 
+tests/e2e/first-run-and-the-tour.spec.ts:213:6 › the first run names the minimum › a tour step whose surface is gone is reported beside the items 
+tests/e2e/grant-case.spec.ts:192:6 › A handler runs a grant from its case page › settling 35.000 of a 50.000 grant with 40.000 advanced proposes a 5.000 recovery 
+tests/e2e/handing-a-case-over.spec.ts:236:6 › handing a case over › a case carries a handler and a coordinator, and the People tab shows both 
+tests/e2e/handing-a-case-over.spec.ts:288:6 › handing a case over › an externally homed case is in the same list and points at its home 
+tests/e2e/inbound-mail-filters.spec.ts:129:6 › Inbound mail filters › the mail settings offer an account, not a password 
+tests/e2e/intake-triage-and-refusal.spec.ts:190:6 › what a case must answer before it exists › a field required before completion does not refuse the creation 
+tests/e2e/integrations-page.spec.ts:195:6 › Integrations › lists the twelve declared connections in order 
+tests/e2e/integrations-page.spec.ts:266:6 › Integrations › claims nothing it has not checked 
+tests/e2e/integrations-page.spec.ts:294:6 › Integrations › shows the failed mailbox test as an error, with a fresh timestamp 
+tests/e2e/integrations-page.spec.ts:654:6 › Integrations › says plainly that a mock adapter is running 
+tests/e2e/knowledge-base-on-the-case.spec.ts:120:6 › the case type carries its work instruction › the case type page offers the field to the person who authors the type 
+tests/e2e/knowledge-base-on-the-case.spec.ts:176:6 › the pages render through the leaf, or the tab is absent › the Knowledge tab is present exactly when Collectives is 
+tests/e2e/leaf-integrations.spec.ts:94:6 › The leaf declarations, as Open Register stored them › the two create-from-email templates survived the import 
+tests/e2e/leaf-integrations.spec.ts:120:6 › The leaf declarations, as Open Register stored them › only the case and the work queue are offered as create targets 
+tests/e2e/lists-let-the-reader-choose-columns.spec.ts:162:6 › a reader chooses which columns a list shows › the Cases list drops the Type column and brings it back 
+tests/e2e/lists-let-the-reader-choose-columns.spec.ts:200:6 › a reader chooses which columns a list shows › the Tasks list offers a switch for every column it shows 
+tests/e2e/live-conversation-on-the-case.spec.ts:162:6 › a live conversation on the case › the hoorzitting still works as it did 
+tests/e2e/live-conversation-on-the-case.spec.ts:250:6 › a live conversation on the case › a capture on a toezichtzaak becomes a document on the case 
+tests/e2e/live-conversation-on-the-case.spec.ts:280:6 › a live conversation on the case › a capture made for a task still files on the case, and says which task 
+tests/e2e/markers-and-assessments-on-the-case.spec.ts:222:6 › A case says what needs looking at, and who said so › clearing without a reason is refused, and the flag stays raised 
+tests/e2e/my-open-work-widget.spec.ts:111:6 › Mijn werk on the start page › answers a cases row and a tasks row through the item API 
+tests/e2e/my-open-work-widget.spec.ts:129:6 › Mijn werk on the start page › the button opens My work 
+tests/e2e/navigation.spec.ts:8:6 › Sidebar Navigation › shows all navigation items 
+tests/e2e/navigation.spec.ts:82:6 › Sidebar Navigation › sidebar links point to correct URLs 
+tests/e2e/notifications-route-by-role-and-domain.spec.ts:46:6 › notifications routed by role and domain › every notification names the layer that decided it 
+tests/e2e/notifications-route-by-role-and-domain.spec.ts:56:6 › notifications routed by role and domain › switching a notification records it as the reader own value 
+tests/e2e/notifications-route-by-role-and-domain.spec.ts:72:6 › notifications routed by role and domain › handing a notification back reports the layer below again 
+tests/e2e/notifications-route-by-role-and-domain.spec.ts:90:6 › notifications routed by role and domain › the settings can be shown as they apply to one domain 
+tests/e2e/notifications-route-by-role-and-domain.spec.ts:102:6 › notifications routed by role and domain › the daily digest names its deciding layer too 
+tests/e2e/notifications-route-by-role-and-domain.spec.ts:110:6 › notifications routed by role and domain › the digest switch and its routed entry agree 
+tests/e2e/one-date-write-path.spec.ts:179:6 › Every date on a case is written through one path › the same date through every write path stores one value 
+tests/e2e/one-date-write-path.spec.ts:238:6 › Every date on a case is written through one path › each stored value carries the offset the tenant zone gives that date 
+tests/e2e/one-personal-queue.spec.ts:120:6 › One personal queue › An item leaves when the task it points at is completed 
+tests/e2e/one-personal-queue.spec.ts:148:6 › One personal queue › Live work cannot be dismissed, and the group can be hidden instead 
+tests/e2e/one-personal-queue.spec.ts:204:6 › One personal queue › The end-of-day screen lists what was opened today 
+tests/e2e/one-personal-queue.spec.ts:222:6 › One personal queue › An update written on the end-of-day screen lands on the case 
+tests/e2e/one-personal-queue.spec.ts:265:6 › One personal queue › A note recorded at the end of the day is still listed after a reload 
+tests/e2e/one-personal-queue.spec.ts:276:6 › One personal queue › A planned item reaches the queue and is not a case 
+tests/e2e/ontvangstbevestiging.spec.ts:139:6 › Ontvangstbevestiging (Awb 4:3a) › a confirmed case carries the record a handler can read 
+tests/e2e/ontvangstbevestiging.spec.ts:275:6 › Ontvangstbevestiging (Awb 4:3a) › the case page carries the receipt confirmation 
+tests/e2e/page-shells.spec.ts:69:6 › Dashboard page shells › process mining dashboard renders its bottleneck-analysis heading 
+tests/e2e/page-shells.spec.ts:78:6 › Dashboard page shells › tenant onboarding renders as an administration section 
+tests/e2e/page-shells.spec.ts:93:6 › Dashboard page shells › termijn dashboard renders its deadline-monitoring heading 
+tests/e2e/pages.spec.ts:651:6 › Settings page › renders the configuration section and its save control 
+tests/e2e/pages.spec.ts:724:6 › Settings page › has schema configuration fields ─
+tests/e2e/pages.spec.ts:768:6 › Settings page › has case type management section 
+tests/e2e/pause-reason-with-chasing.spec.ts:166:6 › A pause names a reason, and the reason chases › a pause carries the declared reason and the party it waits on 
+tests/e2e/pause-reason-with-chasing.spec.ts:191:6 › A pause names a reason, and the reason chases › recording the aanvulling clears the reason and the reminders 
+tests/e2e/pause-reason-with-chasing.spec.ts:223:6 › A pause names a reason, and the reason chases › a reason this case type does not declare is refused, and nothing is suspended 
+tests/e2e/phase-terms-and-the-internal-target.spec.ts:111:6 › The four clocks on a case › four clocks on one case are four instances, each naming its kind 
+tests/e2e/phase-terms-and-the-internal-target.spec.ts:154:6 › The four clocks on a case › an ontvankelijkheidstoets has its own two weeks inside eight 
+tests/e2e/phase-terms-and-the-internal-target.spec.ts:183:6 › The four clocks on a case › an overrunning phase reads overdue while the case term reads on time 
+tests/e2e/phase-terms-and-the-internal-target.spec.ts:232:6 › The four clocks on a case › late against the plan and on time against the law reads as both 
+tests/e2e/phase-terms-and-the-internal-target.spec.ts:298:6 › The four clocks on a case › a subsidy round closes on a date, and a closed round still takes a case 
+tests/e2e/phase-terms-and-the-internal-target.spec.ts:354:6 › The four clocks on a case › an extension beyond the declared period is refused, and one inside it is not 
+tests/e2e/phase-terms-and-the-internal-target.spec.ts:392:6 › The four clocks on a case › the letter and the pause happen together, and a failed letter leaves the clock running 
+tests/e2e/phase-terms-and-the-internal-target.spec.ts:487:6 › The four clocks on a case › a case whose type declares no term says so rather than showing a blank panel 
+tests/e2e/planned-case-series.spec.ts:182:6 › A planned follow-up that repeats › a yearly inspection is planned once and comes back on schedule 
+tests/e2e/planned-case-series.spec.ts:249:6 › A planned follow-up that repeats › a follow-up with no repeat carries the planned date as before 
+tests/e2e/planned-case-series.spec.ts:301:6 › A planned follow-up that repeats › the cases a series opened show under it, and Stop series is offered 
+tests/e2e/postvak-filter-panel.spec.ts:32:6 › The mailbox filter panel › the Filter button opens a channel filter that narrows the triage answer 
+tests/e2e/renamed-api-aliases.spec.ts:77:7 › Renamed API addresses keep their old address › POST /vth/cases/00000000-0000-0000-0000-000000000000/inspection-result answers as /cases/00000000-0000-0000-0000-000000000000/checklist-results 
+tests/e2e/renamed-api-aliases.spec.ts:77:7 › Renamed API addresses keep their old address › GET /termijn/instances/00000000-0000-0000-0000-000000000000 answers as /deadlines/instances/00000000-0000-0000-0000-000000000000 
+tests/e2e/renamed-api-aliases.spec.ts:77:7 › Renamed API addresses keep their old address › POST /termijn/instances/00000000-0000-0000-0000-000000000000/pauze answers as /deadlines/instances/00000000-0000-0000-0000-000000000000/pause 
+tests/e2e/renamed-api-aliases.spec.ts:77:7 › Renamed API addresses keep their old address › POST /termijn/instances/00000000-0000-0000-0000-000000000000/hervat answers as /deadlines/instances/00000000-0000-0000-0000-000000000000/resume 
+tests/e2e/renamed-api-aliases.spec.ts:77:7 › Renamed API addresses keep their old address › POST /termijn/instances/00000000-0000-0000-0000-000000000000/verleng answers as /deadlines/instances/00000000-0000-0000-0000-000000000000/extend 
+tests/e2e/renamed-api-aliases.spec.ts:77:7 › Renamed API addresses keep their old address › POST /termijn/instances/00000000-0000-0000-0000-000000000000/voltooi answers as /deadlines/instances/00000000-0000-0000-0000-000000000000/complete 
+tests/e2e/renamed-api-aliases.spec.ts:77:7 › Renamed API addresses keep their old address › POST /dossiq/openconnector/dwangsom-payment-callback answers as /payments/callback 
+tests/e2e/renamed-api-aliases.spec.ts:77:7 › Renamed API addresses keep their old address › GET /woo/reports/throughput?from=2026-01-01&to=2026-01-31 answers as /document-review/reports/throughput?from=2026-01-01&to=2026-01-31 
+tests/e2e/routing-by-weight-position-and-area.spec.ts:98:6 › work is divided in proportion to what each member is there for › a part-time colleague receives a smaller share over a full cycle 
+tests/e2e/routing-by-weight-position-and-area.spec.ts:124:6 › a rule may name a position inside a team › the senior of team zuid gets it, and the senior of noord is never a candidate 
+tests/e2e/routing-by-weight-position-and-area.spec.ts:153:6 › the case holds the area it is in, and routing reads it › a case at an address in wijk Zuid routes to the team declared for it 
+tests/e2e/routing-by-weight-position-and-area.spec.ts:175:6 › the case holds the area it is in, and routing reads it › correcting the address re-resolves the area 
+tests/e2e/routing-by-weight-position-and-area.spec.ts:195:6 › the case holds the area it is in, and routing reads it › an address outside every boundary routes by the fallback and says so 
+tests/e2e/routing-by-weight-position-and-area.spec.ts:222:6 › work not taken up returns to the pool › the assignee's first edit accepts the case, so nothing is taken back 
+tests/e2e/saved-view-link-by-uuid.spec.ts:96:6 › ?savedView= applies the view it names › control: the numeric id applies the view 
+tests/e2e/scan-verdict.spec.ts:63:6 › scan verdict on the row › no scanner, no claim 
+tests/e2e/sensitive-fields.spec.ts:222:6 › sensitive fields behind an extra permission › the member receives the BSN and the handler does not 
+tests/e2e/sensitive-fields.spec.ts:250:6 › sensitive fields behind an extra permission › a reveal by a member leaves a field-access audit row 
+tests/e2e/sensitive-fields.spec.ts:282:6 › sensitive fields behind an extra permission › a save by the handler never costs the person their BSN 
+tests/e2e/simple-structure-menu.spec.ts:87:6 › The simple structure › the menu shows nine entries, the first group bare and two under a caption 
+tests/e2e/simple-structure-menu.spec.ts:126:6 › The simple structure › your queue is one link away from My work, and its page still opens by address 
+tests/e2e/splitting-a-case-and-its-incidents.spec.ts:100:6 › a case holds several dated incidents › the list reads as the sequence of events, not of write-ups 
+tests/e2e/splitting-a-case-and-its-incidents.spec.ts:134:6 › a case holds several dated incidents › an incident is handed over without moving the case 
+tests/e2e/status-capacity-limit.spec.ts:202:6 › A status that holds a limit › a full status can always be emptied, and then takes the next case 
+tests/e2e/support-note-switch.spec.ts:76:6 › The support note follows the administrator switch › switched on, a new user sees the note on the second load 
+tests/e2e/support-note-switch.spec.ts:82:6 › The support note follows the administrator switch › switched off, a new user sees no note on the second load 
