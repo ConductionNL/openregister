@@ -1,0 +1,7 @@
+live-thematiq-1, 29 Nov 2026 ~14:35-16:05Z, thematiq development 9b7ecc94 (#2333 #2334 #2336 #2338 admin tabs #2341 #2343 #2345 #2347 since the last full run on d6d250c1/2f5b5ffc), NC 34 sqlite php -S :8080 (8 workers, pcov off, router) + php8.3-imagick (no libmagickcore extra: not in this mirror), OR main 232b9774, Playwright 1.65.1.
+Newman (tests/integration/run-newman.sh): 85 requests / 181 assertions, 0 failed.
+Full e2e (one run, --global-timeout 0, 52.6 min, 658 tests): 641 passed, 0 failed, 1 flaky, 16 skipped.
+- flaky: ADR-124 perf 'Theming settings' failed on the cold first attempt (1525 ms vs 1337 floor, +188 > +150), passed on retry. Sandbox cold start (php -S + sqlite), same as runs 28 Nov f, 29 Nov c/d.
+- skips: environment or by design (Calendar/Deck/Mail not installed, too few apps for the apps-menu walkthrough, contrast audit sub-AA, self-skips); 16 vs 13 because the suite grew from 623 to 658 tests with the admin tabs.
+- first-time-setup zuiddrecht favicon passed this time (the SVG favicon test did not red).
+Result: no app red on development 9b7ecc94. The admin-settings-tabs-boards change (b-thematiq lease) has live tasks 2.2/2.3 pending its code; not taken here.

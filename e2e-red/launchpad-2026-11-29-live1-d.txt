@@ -1,3 +1,10 @@
 # live-launchpad-1 run 29 Nov 14:15Z-, own rig NC 34.0.6 (download) + MariaDB + Redis distributed/locking + APCu, php -S :8080, OR main 232b9774, launchpad development 942bdd8..984c704, demo --lang nl + tests/e2e/seed.sh + tests/integration/seed.sh, LAUNCHPAD_E2E_OCC set
 kiosk-playlist-transitions tasks 2-4 LIVE: dashboard-kiosk-mode + dashboard-show-on-a-screen 36/37 -> 37/37. PR #2679 (draft): SPEC :1757 check() on ChoiceCards' hidden radio -> click the card; APP: playlist dialog to LpKioskAfspeellijst (720 px, row handle/badge/select/seconds/icon buttons, Remove was clipped), Kiosk tab tables to LpBeheerKiosk (flex td left table layout + inherited nowrap: table 1288 px in a 1021 px card, Edit/Revoke off screen). Task 6 live check done; archive waits for task 5 (locales).
 admin-drawn-tabs.spec.ts:55 RED (not kiosk): 'app-catalogue is scrolled into view' viewport ratio 0 on dcad3e4+; untriaged, free
+PR #2679 CLOSED as duplicate: #2677 (cb73be6) made the same kiosk spec/dialog/tab fixes in parallel and archived kiosk-playlist-transitions. On development 362b82d the kiosk files are 37/37 in the regression below.
+# regression on development 362b82d (specs touched since 942bdd8 + show-on-a-screen + menu-widget*, 14 files, 1 worker): 106 passed, 5 failed, 5 did not run; the 5 red again alone:
+admin-section-cards.spec.ts:100   RED: Versions and analytics card headings differ (Views per dashboard, 4 lines)
+admin-section-cards.spec.ts:135   RED: Controls switch click timeout
+announcements-settings.spec.ts:309   RED: waitForResponse timeout (End now / Delete from the form)
+first-paint-subline-and-tiles.spec.ts:88   RED: kind chip y first paint 186 vs loaded 190 (tolerance 1)
+launcher-tile-internal-address.spec.ts:143   RED: 'This is not a valid network range' not found (office networks moved by #2689 Security tab?)
