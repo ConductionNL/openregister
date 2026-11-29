@@ -285,3 +285,4 @@
 2026-11-29T04:05:41Z RED prs=11425 main=66f42d9861 integrator-cloud (solo; failed-solo)
 2026-11-29T04:38:12Z GREEN prs=11426 main=66f42d9861 integrator-cloud (merge rc=0 via per-PR fallback; main now b88a194107)
 2026-11-29T04:48:43Z IDLE prs= main=b88a194107 integrator-cloud (session end after ~4h; 9781 11221? no: 9781 11425 failed-solo at head; 11035 11148 11317 conflict with main)
+2026-11-29T05:18:55Z GREEN prs=11427,11428 main=b88a194107 integrator-cloud (merge rc=0 via per-PR fallback; main now d822d27ac4)
