@@ -20,5 +20,5 @@
 
 ## 3. Live
 - [x] 3.1 Live pass on a sandbox: Nextcloud 34.0.6 on PostgreSQL 16, TimeManager 0.3.27, OpenRegister from this branch. No task or client: 409. Duration 0: 400. Client linked, capture with Idempotency-Key: 201, project `Pipelinq` and task named after the object created and linked. Same key and body: 201 `Idempotent-Replayed: true`, no second row. Same key, other body: 409. Second capture with the key in the body: 201 on the same task. Times stored in UTC (`10:15+01:00` gives `09:15`-`10:00`). TimeManager's own times page for the task shows the client, project, task and both entries; one commit row per capture
-- [ ] 3.2 Newman collection for 3.1 (the Newman environment needs TimeManager installed)
+- [x] 3.2 Newman collection `tests/integration/openregister-time-capture.postman_collection.json` (`time-capture` in `tests/newman/run-all.sh`). Without TimeManager it asserts the 501 and skips the rest; with TimeManager it walks 3.1. Run on the 3.1 sandbox: 16 requests, 19 assertions, 0 failed with TimeManager (twice); 9 assertions, 0 failed with TimeManager disabled
 - [ ] 3.3 pipelinq `time-entry-mobile-offline` 2.1-2.5 wire the nextcloud-vue capture widget to this route
