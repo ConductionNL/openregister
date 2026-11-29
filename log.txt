@@ -6432,3 +6432,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T21:43:24Z precheck-20261129T211545-1769ac00 GREEN tree dab6a84d06 on dev abdb1d7d8e prs 1 front=skip: Tests: 68710, Assertions: 245075, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
 2026-11-29T21:44:28Z session-20261129T213857-8f8a88df b-opencatalogi MERGE FIRST: merged opencatalogi #3381 #3375 #3379 #3380 #3382 #3383-#3392 (batch tree on f49d64b8, no new failures/findings); #3374 merged by another session meanwhile. development now 0bfc10bb
 2026-11-29T21:45:38Z precheck-20261129T211545-1769ac00 CONFLICT-DEV #11035 bf9e6900
+2026-11-29T21:54:26Z precheck-20261129T211545-1769ac00 GREEN tree a0dcdbda28 on dev abdb1d7d8e prs 1 front=skip: Tests: 68710, Assertions: 245075, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
