@@ -470,6 +470,7 @@ components:
       - ".*/lib/Service/File/ObjectFolderOptions[.]php"
       - ".*/lib/Service/File/OcrWords[.]php"
       - ".*/lib/Service/File/PdfImageBurner[.]php"
+      - ".*/lib/Service/File/PdfPageBlanker[.]php"
       - ".*/lib/Service/File/TiffCodec[.]php"
       - ".*/lib/Service/Form/FormPayloadFindings[.]php"
       - ".*/lib/Service/Form/LinkUpdateRun[.]php"
