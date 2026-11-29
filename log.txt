@@ -6320,3 +6320,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T10:09:14Z or-fix-9 (routine 'of 20', run as lane 9 of 10): nothing to fix: only share PR #10639 (6eee9f89, APPROVE at head) merges clean with main 232b9774 (NO CHURN), no composer.json/lock/sbom changes on main since f2a38f3a; precheck next 9 10: NONE nothing left for lane 9
 2026-11-29T10:09:33Z precheck-20261129T100916-4c3c36d6 CONFLICT-DEV #11035 bf9e6900
 2026-11-29T10:26:07Z session-20261129T102526-1650f43a cloud-or-reviewer-7: 0 reviewable; only open non-draft main PR with N%8==7 is 10639, already APPROVE at head 6eee9f89; no verdicts written
+2026-11-29T10:35:35Z or-fix-18: lane K=18 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
