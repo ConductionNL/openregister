@@ -1,0 +1,5 @@
+live-launchpad-1 (on dossiq) run 2, 29 Nov 2026 22:15Z-, NC 34 MariaDB + APCu + Redis, php -S :8080, OR main abdb1d7d, dossiq development, ci-seed.sh (full baseline), mail_smtpmode null.
+FIXED (PRs, live green, merges queued in COORDINATOR-QUEUE; this session's own merge call was refused by its permission check):
+- case-lifecycle-on-the-page #7303: 5/11 -> 11/11 (full draws the vertical CnTimelineStages, not the simple structure's bars).
+- case-objects-hinge #7305: 0/5 -> 4/5; 5th (reverse view) blocked by OpenRegister: /referenced-by empty on MySQL (pg_tables), exact-match _relations_contains vs uri relations, caseObject _name not resolved through $ref. Queued for the OR integrator.
+IN PROGRESS: batch case-page-and-list..case-timeline (non case-type) on full.
