@@ -597,3 +597,5 @@ launchpad#2584
 launchpad#2587
 pipelinq#4291
 pipelinq#4292
+thematiq#2319
+nextcloud-vue#2477
