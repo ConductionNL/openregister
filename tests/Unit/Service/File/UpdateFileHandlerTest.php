@@ -223,6 +223,21 @@ class UpdateFileHandlerTest extends TestCase {
 		$this->assertSame($file, $result);
 	}//end testUpdateWritesWhenUpdateable()
 
+	public function testUpdateWritesRawContentAsGiven(): void {
+		// Raw bytes that are not base64 (a PDF header with binary) are written
+		// unchanged. The strict decode answers false for them, and that false
+		// used to reach base64_encode() and throw a TypeError.
+		$raw = "%PDF-1.4\n\xE2\xE3\xCF\xD3 raw bytes";
+		$file = $this->fileResolvedById(updateable: true);
+		$file->expects($this->once())->method('putContent')->with(data: $raw);
+
+		$result = $this->handler->updateFile(
+			overwrite: new FileOverwrite(filePath: 42, content: $raw, tags: [], object: $this->createMock(ObjectEntity::class))
+		);
+
+		$this->assertSame($file, $result);
+	}//end testUpdateWritesRawContentAsGiven()
+
 	// =========================================================================
 	// updateFile - streamed (resource) content path (stream-file-content #110)
 	// =========================================================================
