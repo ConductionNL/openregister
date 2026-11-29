@@ -1734,7 +1734,7 @@ exports[`list page action menus golden registers 2`] = `
     "t:View APIs",
     [
       "open",
-      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Fapps%2Fopenregister%2Fapi%2Fregisters%2Foas",
+      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Fapps%2Fopenregister%2Fapi%2Fv1%2Fregisters%2Foas",
     ],
   ],
   [
@@ -1777,7 +1777,7 @@ exports[`list page action menus golden registers 2`] = `
     ],
     [
       "open",
-      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Findex.php%2Fapps%2Fopenregister%2Fapi%2Fregisters%2F1%2Foas",
+      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Findex.php%2Fapps%2Fopenregister%2Fapi%2Fv1%2Fregisters%2F1%2Foas",
     ],
   ],
   [
@@ -1853,7 +1853,7 @@ exports[`list page action menus golden registers 2`] = `
     ],
     [
       "open",
-      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Findex.php%2Fapps%2Fopenregister%2Fapi%2Fregisters%2F2%2Foas",
+      "https://redocly.github.io/redoc/?url=http%3A%2F%2Flocalhost%2Findex.php%2Fapps%2Fopenregister%2Fapi%2Fv1%2Fregisters%2F2%2Foas",
     ],
   ],
   [

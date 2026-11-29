@@ -334,7 +334,7 @@ describe('ObjectDetails — page size and task count', () => {
 
 		await methodCall('countOpenTasks', ctx)
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/flow-tasks', {
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/flow-tasks', {
 			params: { objectUuid: '42', scope: 'all', isTerminal: 'false', limit: 1 },
 		})
 		expect(ctx.openTaskCount).toBe(4)

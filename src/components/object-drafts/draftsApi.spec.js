@@ -32,7 +32,7 @@ jest.mock('@nextcloud/router', () => ({
 }))
 
 const TARGET = { register: 'zaken', schema: 'vergunning', id: 'v-1' }
-const BASE = '/index.php/apps/openregister/api/objects/zaken/vergunning/v-1/versions'
+const BASE = '/index.php/apps/openregister/api/v1/objects/zaken/vergunning/v-1/versions'
 
 beforeEach(() => {
 	jest.resetAllMocks()
@@ -94,7 +94,7 @@ describe('schemaPreviewUrl', () => {
 	it('is the declared template, else null, and null when the schema cannot be read', async () => {
 		axios.get.mockResolvedValueOnce({ data: { configuration: { previewUrl: 'https://site/{uuid}' } } })
 		expect(await schemaPreviewUrl('vergunning')).toBe('https://site/{uuid}')
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/schemas/vergunning')
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/schemas/vergunning')
 
 		axios.get.mockResolvedValueOnce({ data: { configuration: { previewUrl: '' } } })
 		expect(await schemaPreviewUrl('vergunning')).toBeNull()

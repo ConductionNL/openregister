@@ -1149,7 +1149,7 @@ export default {
 				return
 			}
 
-			await axios.post(generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/unlock`))
+			await axios.post(generateUrl(`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/unlock`))
 			const item = objectStore.objectItem
 			objectStore.setObjectItem({ ...item, locked: null, '@self': { ...(item['@self'] || {}), locked: null } })
 		},
@@ -1171,8 +1171,8 @@ export default {
 			}
 			try {
 				const [register, schema] = await Promise.all([
-					axios.get(generateUrl(`/apps/openregister/api/registers/${encodeURIComponent(ctx.register)}`)),
-					axios.get(generateUrl(`/apps/openregister/api/schemas/${encodeURIComponent(ctx.schema)}`)),
+					axios.get(generateUrl(`/apps/openregister/api/v1/registers/${encodeURIComponent(ctx.register)}`)),
+					axios.get(generateUrl(`/apps/openregister/api/v1/schemas/${encodeURIComponent(ctx.schema)}`)),
 				])
 				if (this.translationKey === key) {
 					this.translation = {
@@ -1379,7 +1379,7 @@ export default {
 			}
 
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/flow-tasks'), {
+				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/flow-tasks'), {
 					params: { objectUuid: String(context.id), scope: 'all', isTerminal: 'false', limit: 1 },
 				})
 				this.openTaskCount = Number(data?.total) || 0

@@ -17,15 +17,15 @@ jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/CogOutline.vue', () => ({}))
 
 const FULL = {
-	'/gen/apps/openregister/api/operations/console': { panes: [{ id: 'p' }], window: { hours: 48 } },
-	'/gen/apps/openregister/api/operations/jobs': { results: [{ id: 'j' }], unobserved: [{ id: 'u' }] },
-	'/gen/apps/openregister/api/operations/rule-runs': { holdingAnError: [{ id: 'r' }] },
+	'/gen/apps/openregister/api/v1/operations/console': { panes: [{ id: 'p' }], window: { hours: 48 } },
+	'/gen/apps/openregister/api/v1/operations/jobs': { results: [{ id: 'j' }], unobserved: [{ id: 'u' }] },
+	'/gen/apps/openregister/api/v1/operations/rule-runs': { holdingAnError: [{ id: 'r' }] },
 }
 
 const EMPTY = {
-	'/gen/apps/openregister/api/operations/console': { window: {} },
-	'/gen/apps/openregister/api/operations/jobs': {},
-	'/gen/apps/openregister/api/operations/rule-runs': {},
+	'/gen/apps/openregister/api/v1/operations/console': { window: {} },
+	'/gen/apps/openregister/api/v1/operations/jobs': {},
+	'/gen/apps/openregister/api/v1/operations/rule-runs': {},
 }
 
 /**
@@ -74,7 +74,7 @@ describe('OperationsConsoleIndex.load', () => {
 	})
 
 	it('shows the error and loads no further pane when a read fails', async () => {
-		const { '/gen/apps/openregister/api/operations/jobs': jobs, ...rest } = FULL
+		const { '/gen/apps/openregister/api/v1/operations/jobs': jobs, ...rest } = FULL
 		expect(jobs).toBeDefined()
 		expect(await load(rest)).toMatchSnapshot()
 	})

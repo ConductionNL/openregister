@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 282;
+	private const LISTENER_COUNT = 288;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -57,8 +57,13 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * TaskSequenceRejectedEvent (279 -> 281).
 	 * Then one PersonalTokenGrantRevokedListener registration on TokenInvalidatedEvent in
 	 * AccessListenerRegistrar (scoped-api-tokens, 281 -> 282).
+	 * Then two JourneyValidationListener registrations (ObjectCreatingEvent, ObjectUpdatingEvent)
+	 * (count 282 -> 284).
+	 * Then EntityEditAuditListener also took the three organisation events
+	 * (history-schema-and-settings-edits-audited), after the register events (count 284 -> 287).
+	 * Then TalkAppScriptListener in FlowsListenerRegistrar (files-leaf-save-to-object, 287 -> 288).
 	 */
-	private const SEQUENCE_SHA256 = 'bed45615368b7090bfa61de9aa0e171f5beee9ec49c4bad5bf3c432e9bdc368e';
+	private const SEQUENCE_SHA256 = '780881a193ff664033a9311356f6d78ba758a5653bf6a19650e3a8086ca713f8';
 
 	/**
 	 * The registration calls, in call order, with every argument.

@@ -56,7 +56,7 @@ describe('LogIntegrity seal coverage', () => {
 		const ctx = section()
 		await LogIntegrity.created.call(ctx)
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/audit-trails/integrity')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/audit-trails/integrity')
 		expect(ctx.status).toBe(status)
 		expect(ctx.error).toBe('')
 	})

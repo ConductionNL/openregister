@@ -68,7 +68,7 @@ describe('TokenGrantModal', () => {
 		await wrapper.find('[data-action="find"]').trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/tokens/grants/resolve', { password: 'secret' })
+		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/tokens/grants/resolve', { password: 'secret' })
 		expect(wrapper.vm.password).toBe('')
 		expect(wrapper.find('h3').text()).toBe('Supplier sync')
 		const editor = wrapper.findComponent({ name: 'TokenGrantEditor' })
@@ -94,7 +94,7 @@ describe('TokenGrantModal', () => {
 		wrapper.findComponent({ name: 'TokenGrantEditor' }).vm.$emit('save', grant)
 		await flushPromises()
 
-		expect(axios.put).toHaveBeenCalledWith('/index.php/apps/openregister/api/tokens/42/grant', { grant, label: 'Supplier sync' })
+		expect(axios.put).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/tokens/42/grant', { grant, label: 'Supplier sync' })
 		expect(wrapper.emitted('saved')).toEqual([['Grant saved']])
 	})
 
@@ -105,7 +105,7 @@ describe('TokenGrantModal', () => {
 		wrapper.findComponent({ name: 'TokenGrantEditor' }).vm.$emit('remove')
 		await flushPromises()
 
-		expect(axios.delete).toHaveBeenCalledWith('/index.php/apps/openregister/api/tokens/42/grant')
+		expect(axios.delete).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/tokens/42/grant')
 		expect(wrapper.emitted('saved')).toEqual([['Grant removed']])
 	})
 
@@ -127,7 +127,7 @@ describe('TokenGrantModal', () => {
 		wrapper.findComponent({ name: 'TokenGrantEditor' }).vm.$emit('preview', question)
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/tokens/grants/preview', question)
+		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/tokens/grants/preview', question)
 		expect(wrapper.findComponent({ name: 'TokenGrantEditor' }).props('previewResult')).toEqual(answer)
 	})
 })

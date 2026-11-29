@@ -96,6 +96,7 @@
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarValidationListener",
 		"OCA\\OpenRegister\\Listener\\DecisionTableValidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\ObjectWriteValidatorInterface",
+		"OCA\\OpenRegister\\Listener\\JourneyValidationListener",
 		"OCA\\OpenRegister\\Listener\\CodedValueValidationListener",
 		"OCA\\OpenRegister\\Listener\\DependentValueListener",
 		"OCA\\OpenRegister\\Listener\\RequiredWhenListener",
@@ -207,6 +208,7 @@
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarValidationListener",
 		"OCA\\OpenRegister\\Listener\\DecisionTableValidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\ObjectWriteValidatorInterface",
+		"OCA\\OpenRegister\\Listener\\JourneyValidationListener",
 		"OCA\\OpenRegister\\Listener\\CodedValueValidationListener",
 		"OCA\\OpenRegister\\Listener\\DependentValueListener",
 		"OCA\\OpenRegister\\Listener\\RequiredWhenListener",
@@ -217,6 +219,15 @@
 	],
 	"OCA\\OpenRegister\\Event\\ObjectsMergedEvent": [
 		"OCA\\OpenRegister\\Listener\\PartyMergeListener"
+	],
+	"OCA\\OpenRegister\\Event\\OrganisationCreatedEvent": [
+		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
+	],
+	"OCA\\OpenRegister\\Event\\OrganisationDeletedEvent": [
+		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
+	],
+	"OCA\\OpenRegister\\Event\\OrganisationUpdatedEvent": [
+		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
 	"OCA\\OpenRegister\\Event\\PersonLinkUpdatedEvent": [
 		"OCA\\OpenRegister\\Listener\\SlotOccupantAuditListener"
@@ -341,6 +352,7 @@
 	],
 	"OCP\\AppFramework\\Http\\Events\\BeforeTemplateRenderedEvent": [
 		"OCA\\OpenRegister\\Listener\\MailAppScriptListener",
+		"OCA\\OpenRegister\\Listener\\TalkAppScriptListener",
 		"OCA\\OpenRegister\\Listener\\IntegrationGlobalScriptListener",
 		"OCA\\OpenRegister\\Listener\\LeafScriptListener",
 		"OCA\\OpenRegister\\Listener\\PushClientScriptListener"

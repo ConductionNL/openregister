@@ -41,7 +41,7 @@ describe('fileMetadata API helpers', () => {
 			expect(fetchMock).toHaveBeenCalledTimes(1)
 			const [url, opts] = fetchMock.mock.calls[0]
 			expect(url).toBe(
-				'/index.php/apps/openregister/api/objects/5/28/obj-uuid/files/42/labels',
+				'/index.php/apps/openregister/api/v1/objects/5/28/obj-uuid/files/42/labels',
 			)
 			expect(opts.method).toBe('PUT')
 			expect(opts.headers['Content-Type']).toBe('application/json')
@@ -91,7 +91,7 @@ describe('fileMetadata API helpers', () => {
 			expect(fetchMock).toHaveBeenCalledTimes(1)
 			const [url, opts] = fetchMock.mock.calls[0]
 			expect(url).toBe(
-				'/index.php/apps/openregister/api/objects/5/28/obj-uuid/files/42',
+				'/index.php/apps/openregister/api/v1/objects/5/28/obj-uuid/files/42',
 			)
 			expect(opts.method).toBe('PUT')
 			const body = JSON.parse(opts.body)

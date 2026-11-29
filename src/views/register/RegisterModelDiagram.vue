@@ -192,8 +192,8 @@ export default {
 			this.error = false
 			const id = encodeURIComponent(String(this.registerId))
 			const [model, layout] = await Promise.allSettled([
-				axios.get(generateUrl(`/apps/openregister/api/registers/${id}/model`)),
-				axios.get(generateUrl(`/apps/openregister/api/preferences/${modelLayoutKey(this.registerId)}`)),
+				axios.get(generateUrl(`/apps/openregister/api/v1/registers/${id}/model`)),
+				axios.get(generateUrl(`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`)),
 			])
 
 			if (model.status === 'fulfilled') {
@@ -222,7 +222,7 @@ export default {
 
 			try {
 				await axios.put(
-					generateUrl(`/apps/openregister/api/preferences/${modelLayoutKey(this.registerId)}`),
+					generateUrl(`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`),
 					{ value: JSON.stringify(positions) },
 				)
 			} catch (error) {

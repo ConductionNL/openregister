@@ -84,7 +84,7 @@ describe('DeleteSchemaObjects.confirmDeletion', () => {
 		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(1)
 		expect(global.fetch.mock.calls).toEqual([
 			[
-				'/index.php/apps/openregister/api/bulk/2/5/delete-schema',
+				'/index.php/apps/openregister/api/v1/bulk/2/5/delete-schema',
 				{
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json', requesttoken: 'test-request-token' },
@@ -144,7 +144,7 @@ describe('ValidateSchema.startValidation', () => {
 		await vm.startValidation()
 		expect(global.fetch.mock.calls).toEqual([
 			[
-				'/index.php/apps/openregister/api/bulk/schema/5/validate',
+				'/index.php/apps/openregister/api/v1/bulk/schema/5/validate',
 				{ method: 'POST', headers: { 'Content-Type': 'application/json', requesttoken: 'test-request-token' } },
 			],
 		])

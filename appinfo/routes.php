@@ -286,8 +286,15 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'icon#mdi', 'url' => '/api/icon/mdi/{name}', 'verb' => 'GET', 'requirements' => ['name' => '[A-Za-z0-9-]+']],
 
         // Data sync / harvesting — manual trigger + status (data-sync-harvesting spec).
+        // Registered source types (app-harvest-fetchers-and-flow-node). Before the
+        // resource's show route so the literal segment wins over {id}.
+        ['name' => 'sources#types',      'url' => '/api/sources/types',            'verb' => 'GET'],
         ['name' => 'sources#syncNow',    'url' => '/api/sources/{id}/sync',        'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'sources#syncStatus', 'url' => '/api/sources/{id}/sync-status', 'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
+        // app-harvest-fetchers-and-flow-node (REQ-HAF-009): the conflict queue and its resolution. The bulk route first.
+        ['name' => 'syncRecords#resolveBulk', 'url' => '/api/sources/{id}/sync-records/resolve', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'syncRecords#resolve', 'url' => '/api/sources/{id}/sync-records/{recordId}/resolve', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+', 'recordId' => '\d+']],
+        ['name' => 'syncRecords#index', 'url' => '/api/sources/{id}/sync-records', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
 
         // Virtual registers over DBAL — connection test + introspection (dbal-virtual-registers spec).
         ['name' => 'sources#testConnection', 'url' => '/api/sources/{id}/test-connection', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
@@ -700,6 +707,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'dashboard#getAuditTrailStatistics', 'url' => '/api/dashboard/statistics/audit-trail', 'verb' => 'GET'],
         ['name' => 'dashboard#getAuditTrailActionDistribution', 'url' => '/api/dashboard/statistics/audit-trail-distribution', 'verb' => 'GET'],
         ['name' => 'dashboard#getMostActiveObjects', 'url' => '/api/dashboard/statistics/most-active-objects', 'verb' => 'GET'],
+        // Every chart and statistics panel in one read (dashboard-panels-in-one-read).
+        ['name' => 'dashboard#getPanels', 'url' => '/api/dashboard/panels', 'verb' => 'GET'],
         // Linked entities (mail sidebar, contacts sidebar, etc.).
         // Must be before objects/{register}/{schema} routes to avoid wildcard matching.
         ['name' => 'linked_entity#addObjectLink', 'url' => '/api/objects/{uuid}/_linked/{type}', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+', 'type' => '[^/]+']],
@@ -1186,6 +1195,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
             'verb' => 'POST',
             'requirements' => ['anchor' => '[A-Za-z0-9]+'],
         ],
+        // An `edit` link's journey: prefilled read and the change of its record.
+        ['name' => 'accessLinkJourney#show', 'url' => '/api/public/links/{anchor}/journey', 'verb' => 'GET', 'requirements' => ['anchor' => '[A-Za-z0-9]+']],
+        ['name' => 'accessLinkJourney#submit', 'url' => '/api/public/links/{anchor}/journey', 'verb' => 'POST', 'requirements' => ['anchor' => '[A-Za-z0-9]+']],
         // The file a file link names, streamed to its holder (access-by-link 7.7).
         ['name' => 'accessLink#download', 'url' => '/api/public/links/{anchor}/download', 'verb' => 'GET', 'requirements' => ['anchor' => '[A-Za-z0-9]+']],
         // The page a holder lands on (#4061): renders what the link opens for a
@@ -1306,6 +1318,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'forms#submit', 'url' => '/api/forms/{formId}/submit', 'verb' => 'POST'],
         ['name' => 'forms#upload', 'url' => '/api/forms/{formId}/uploads', 'verb' => 'POST'],
         ['name' => 'forms#draft', 'url' => '/api/forms/{formId}/draft', 'verb' => 'POST'],
+        // Journey runs (or-form-and-journey-registry): public and throttled; a saved run is the filer's or the resume token's draft.
+        ['name' => 'journeyRun#start', 'url' => '/api/journeys/{journeyId}/runs', 'verb' => 'POST'],
+        ['name' => 'journeyRun#answer', 'url' => '/api/journeys/{journeyId}/runs/answer', 'verb' => 'POST'],
+        ['name' => 'journeyRun#save', 'url' => '/api/journeys/{journeyId}/runs/save', 'verb' => 'POST'],
+        ['name' => 'journeyRun#resume', 'url' => '/api/journeys/{journeyId}/runs/resume', 'verb' => 'GET'],
         // A form open to visitors without an account (`access: anonymous`), on a page that needs no account.
         ['name' => 'publicFormPage#show', 'url' => '/forms/{formId}', 'verb' => 'GET'],
         ['name' => 'objectExport#export', 'url' => '/api/objects/{register}/{schema}/export', 'verb' => 'GET'],
@@ -1667,6 +1684,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'files#show', 'url' => '/api/objects/{register}/{schema}/{id}/files/{fileId}', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'fileId' => '\d+']],
         ['name' => 'objectFilesArchive#downloadFiles', 'url' => '/api/objects/{register}/{schema}/{id}/files/download', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'files#createMultipart', 'url' => '/api/objects/{register}/{schema}/{id}/files-multipart', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+		// Uploads in parts with resume and a completeness check (large-file-handling, REQ-LFH-002/003).
+		['name' => 'chunkedUpload#open', 'url' => '/api/objects/{register}/{schema}/{id}/uploads', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+		['name' => 'chunkedUpload#part', 'url' => '/api/objects/{register}/{schema}/{id}/uploads/{uploadId}/parts/{n}', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+', 'uploadId' => '[0-9a-f-]{36}', 'n' => '\\d+']],
+		['name' => 'chunkedUpload#status', 'url' => '/api/objects/{register}/{schema}/{id}/uploads/{uploadId}', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'uploadId' => '[0-9a-f-]{36}']],
+		['name' => 'chunkedUpload#complete', 'url' => '/api/objects/{register}/{schema}/{id}/uploads/{uploadId}/complete', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+', 'uploadId' => '[0-9a-f-]{36}']],
 		// Legacy camelCase address of the same upload, kept so existing clients keep working.
 		['name' => 'files#createMultipart', 'url' => '/api/objects/{register}/{schema}/{id}/filesMultipart', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+'], 'postfix' => 'legacy'],
 		['name' => 'files#update', 'url' => '/api/objects/{register}/{schema}/{id}/files/{fileId}', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+', 'fileId' => '\d+']],
@@ -1777,6 +1799,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
             'verb' => 'PATCH',
             'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+'],
         ],
+        // A record closed to new entries and notes (object-archive-state C29.4); DELETE reopens it.
+        ['name' => 'timelineClosure#show',   'url' => '/api/objects/{register}/{schema}/{id}/entries-closure', 'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
+        ['name' => 'timelineClosure#close',  'url' => '/api/objects/{register}/{schema}/{id}/entries-closure', 'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
+        ['name' => 'timelineClosure#reopen', 'url' => '/api/objects/{register}/{schema}/{id}/entries-closure', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
         [
             'name' => 'timelineEntries#source',
             'url' => '/api/objects/{register}/{schema}/{id}/timeline/{entryId}/source',
@@ -1864,6 +1890,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'schemas#discardDraft', 'url' => '/api/schemas/{id}/draft', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'schemas#download', 'url' => '/api/schemas/{id}/download', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'schemas#related', 'url' => '/api/schemas/{id}/related', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'schemas#changes', 'url' => '/api/schemas/{id}/changes', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+        ['name' => 'registers#changes', 'url' => '/api/registers/{id}/changes', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
         // The list surface a schema declares: columns and search fields, so a
         // generic surface renders any object type without a page of its own.
         [
@@ -2325,6 +2353,12 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'Settings\ConfigurationSettings#getArchivalSettings', 'url' => '/api/settings/archival', 'verb' => 'GET'],
 		['name' => 'Settings\ConfigurationSettings#updateArchivalSettings', 'url' => '/api/settings/archival', 'verb' => 'PUT'],
 		['name' => 'Settings\ConfigurationSettings#updateArchivalSettings', 'url' => '/api/settings/archival', 'verb' => 'PATCH', 'postfix' => 'patch'],
+
+		// Export keys of the encrypted instance set (exchange-encrypted-instance-export 4.1), admin only.
+		['name' => 'exportKeys#index', 'url' => '/api/export-keys', 'verb' => 'GET'],
+		['name' => 'exportKeys#create', 'url' => '/api/export-keys', 'verb' => 'POST'],
+		['name' => 'exportKeys#rotate', 'url' => '/api/export-keys/{id}/rotate', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+		['name' => 'exportKeys#destroy', 'url' => '/api/export-keys/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
 
 		// Retention management: destruction list approval workflow.
 		['name' => 'retention#approveDestructionList', 'url' => '/api/retention/destruction-lists/{id}/approve', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
