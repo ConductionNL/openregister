@@ -6232,3 +6232,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-29T07:40:21Z or-fix-0: nothing to fix; main f2a38f3a; share = #11040 (APPROVE at a404c876, merges clean, main's 26 new files PHP/openspec only, NO CHURN, NOTE recorded) and #8450 (parked superseded, already commented); 9880/10280 skipped by rule; precheck next 0 10: NONE left
 2026-11-29T07:40:22Z integrator-20261129T045141-73d7148c MERGED-TREE b7369b52c7: 1 PRs, main now 9654da79fa = tested tree
+2026-11-29T07:43:38Z session-20261129T073411-aa46fcca or-fix-4: share = #11434 only (green merged with main, NOTE recorded); precheck setup (integrate.sh prepare + sudo gitleaks install) refused by permission check, idle precheck skipped
