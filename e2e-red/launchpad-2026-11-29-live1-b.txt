@@ -3,3 +3,4 @@ grid-layout-rendering, grid-layout-drag-resize, grid-layout-defects: 18/18 GREEN
 icon-only-app-tiles, initial-state-first-loads, footer-customization-render-defects, launchpad-mobile-remote-access, link-button-widget-list: 61/61 GREEN alone; no PR
 news-widget-rendering, first-paint-shell (incl. :178 frames at 1440 px), files-widget-navigation, files-widget-actions (incl. 50 MB upload): 47/47 GREEN alone; no PR
 demo-seed-boards:99   PR #2555 merged SPEC: the spec ran demo:load without --lang, so a rig installed in en stored 'Today' (DemoLoadCommand picks first user's then server language); now --lang nl, 3/3 + demo-showcase-zuiddrecht + lpvandaag-start-page 10/10
+dashboard-edit-bar, dashboard-versioning-notes, dashboards-fork, demo-showcase-zuiddrecht, container-tile-sorting, dashboard-acknowledgements-template, chart-presets: 30/30 GREEN alone; no PR
