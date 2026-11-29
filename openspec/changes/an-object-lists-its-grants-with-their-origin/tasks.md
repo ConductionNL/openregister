@@ -12,6 +12,8 @@
 - [x] 2.4 Enforcing denies taken out of a row's verbs, staged ones reported (D-4)
 - [x] 2.5 `sharedBy` and display names for users, groups, remote and email principals (D-5)
 - [x] 2.6 `principalTypes` filter; link shares never listed
+- [x] 2.7 Rule rows fold per principal and origin, keeping the widest level and its role (decision 29 Nov 2026, found live by dossiq case-access-card 4.3: the Toegang card listed a group once per level)
+  - Test: GrantRowSetTest (fold to the widest level, role of the widest entry, equal-level role), ObjectGrantsReportTest::testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel (each red without the fix)
 
 ## 3. The endpoint
 - [x] 3.1 `Controller/ObjectGrantsController::index()` and its route beside `objectPermissions#index`
