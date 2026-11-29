@@ -74,10 +74,17 @@ class DashboardServiceAuditPairTotalsTest extends TestCase {
 
 	/**
 	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-2
+	 *
+	 * @return void
 	 */
 	public function testOneReadOfEveryPairAnswersTotalsRegistersPairsAndOrphans(): void {
 		$this->audit->expects($this->once())->method('statisticsTotalsOfEveryPair')->willReturn([
-			'5' => ['9' => ['total' => 3, 'size' => 30], '10' => ['total' => 2, 'size' => 20], '' => ['total' => 1, 'size' => 2], '11' => ['total' => 7, 'size' => 70]],
+			'5' => [
+				'9' => ['total' => 3, 'size' => 30],
+				'10' => ['total' => 2, 'size' => 20],
+				'' => ['total' => 1, 'size' => 2],
+				'11' => ['total' => 7, 'size' => 70],
+			],
 			'6' => ['9' => ['total' => 4, 'size' => 40], '10' => ['total' => 5, 'size' => 50]],
 			'' => ['9' => ['total' => 6, 'size' => 60], '' => ['total' => 8, 'size' => 80]],
 			'99' => ['9' => ['total' => 9, 'size' => 90]],
@@ -100,6 +107,8 @@ class DashboardServiceAuditPairTotalsTest extends TestCase {
 
 	/**
 	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-2
+	 *
+	 * @return void
 	 */
 	public function testTheEveryPairMemoDoesNotOutliveTheAnswer(): void {
 		$this->audit->expects($this->exactly(2))->method('statisticsTotalsOfEveryPair')->willReturnOnConsecutiveCalls(

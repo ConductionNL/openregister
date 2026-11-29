@@ -188,7 +188,9 @@ final class AuditTrailStatistics {
 			$result = $qb->executeQuery();
 			$totals = [];
 			while (($row = $result->fetch()) !== false) {
-				$totals[(string) ($row['register'] ?? '')][(string) ($row['schema'] ?? '')] = ['total' => (int) ($row['total'] ?? 0), 'size' => (int) ($row['size'] ?? 0)];
+				$register = (string) ($row['register'] ?? '');
+				$schema = (string) ($row['schema'] ?? '');
+				$totals[$register][$schema] = ['total' => (int) ($row['total'] ?? 0), 'size' => (int) ($row['size'] ?? 0)];
 			}
 
 			$result->closeCursor();

@@ -55,6 +55,8 @@ class AuditTrailStatisticsPerPairTest extends TestCase {
 
 	/**
 	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 *
+	 * @return void
 	 */
 	public function testEveryPairIsOneGroupedQueryOverTheWholeTable(): void {
 		$this->queuedRows = [[
@@ -80,6 +82,8 @@ class AuditTrailStatisticsPerPairTest extends TestCase {
 
 	/**
 	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 *
+	 * @return void
 	 */
 	public function testAFailedEveryPairReadIsNull(): void {
 		$db = $this->createMock(IDBConnection::class);
