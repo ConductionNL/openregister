@@ -3193,3 +3193,4 @@
 2026-11-29T23:42:29Z help-dossiq-1 shillinq #3438 merged: 'Pay via bank' header action on PaymentRunDetail per board ShBetaalrun (calls the #3435 submit route; nl strings); pixel check left to the live pass
 2026-11-29T23:43:24Z b-stackiq: stackiq#2354 closed unmerged 23:43Z, superseded by #2353 (admin page board header + underline strip, merged into development); its COORDINATOR-QUEUE line is void.
 2026-11-29T23:42:40Z helper-portaliq-2 helped dossiq (PERF-HANDOFF): setup/status installed-set versions kept across requests, dossiq#7327 merged on local green (Starter 89/89, PHPUnit failures same 25 as development, diff-check no new findings in touched files); change setup-status-remembers-set-versions archived in the PR.
+2026-11-29T23:43:51Z b-stackiq took stackiq capability-rows Task 12 / REQ-CLR-019 option (b) (lease b-stackiq-capability-rows-task12): stackiq side (drop public create, intake saves with _rbac false, tests); help-dossiq-2 skip the stackiq part
