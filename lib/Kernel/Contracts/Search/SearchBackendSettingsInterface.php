@@ -36,7 +36,7 @@ interface SearchBackendSettingsInterface {
 	 *
 	 * @return array Backend configuration with 'active', 'available' and 'accentInsensitive' keys.
 	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-backend-agnostic-search-architecture
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-database-backed-search-architecture
 	 */
 	public function getSearchBackendConfig(): array;
 

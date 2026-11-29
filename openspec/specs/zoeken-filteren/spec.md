@@ -19,7 +19,7 @@ Provide a comprehensive, backend-agnostic search and filtering system for regist
 ## Requirements
 
 ### Requirement: Full-text search across object properties
-The system MUST support free-text search across all string-typed properties of register objects. The `_search` query parameter MUST trigger a case-insensitive search that matches against every string column in the schema's dynamic table, plus the metadata fields `_name`, `_description`, and `_summary`. Search MUST be performed using SQL `ILIKE` patterns in the database backend and native query parsing in Solr/Elasticsearch.
+The system MUST support free-text search across all string-typed properties of register objects. The `_search` query parameter MUST trigger a case-insensitive search that matches against every string column in the schema's dynamic table, plus the metadata fields `_name`, `_description`, and `_summary`. Search MUST be performed using SQL `ILIKE` patterns in the PostgreSQL/Magic-Tables backend, which is the sole search backend.
 
 #### Scenario: Full-text search across all string properties
 - **GIVEN** schema `meldingen` with objects containing `title` (string), `description` (string), `location` (string), and `priority` (integer) properties
@@ -356,36 +356,6 @@ schema declares, which adds `1 = 0` and returns **zero rows**. Measured on a liv
 instance 2026-09-04: `?ordering=title` -> 0 of 13. The method has been deleted
 rather than left as a second, dead filter language.
 
-### Requirement: Offset and page-based pagination
-The system MUST support pagination through `_limit`, `_offset`, and `_page` parameters. Page-based pagination MUST be 1-indexed. The response MUST include `total` (total matching count), `page` (current page), `pages` (total pages), `limit`, and `offset` fields. Navigation URLs (`next`, `prev`) MUST be generated when multiple pages exist.
-
-#### Scenario: Page-based pagination
-- **GIVEN** 150 matching objects and `_limit=30`
-- **WHEN** the user requests `?_page=2&_limit=30`
-- **THEN** `MagicSearchHandler.searchObjects()` MUST convert page to offset: `offset = (2 - 1) * 30 = 30`
-- **AND** the response MUST include `{ total: 150, page: 2, pages: 5, limit: 30, offset: 30 }`
-
-#### Scenario: Offset-based pagination
-- **GIVEN** 150 matching objects
-- **WHEN** the user requests `?_offset=60&_limit=30`
-- **THEN** the system MUST return objects 61-90
-- **AND** `PaginationLinks.around()` (applied by the objects controller) MUST add `next` and `prev` URL links
-
-#### Scenario: Pagination URLs generated only when needed
-- **GIVEN** a query returning 20 results with `_limit=30`
-- **WHEN** `PaginationLinks.around()` is called with `page=1, pages=1`
-- **THEN** no `next` or `prev` URLs MUST be added (single page of results)
-
-#### Scenario: First page has no prev URL
-- **GIVEN** 100 results with `_limit=30`, currently on page 1
-- **WHEN** pagination URLs are generated
-- **THEN** only `next` MUST be present (pointing to page 2), not `prev`
-
-#### Scenario: Solr backend pagination format
-- **GIVEN** Solr is the active search backend
-- **WHEN** `SolrQueryExecutor.searchPaginated()` returns results
-- **THEN** it MUST convert Solr's `start`/`numFound` to OpenRegister's `{ results, total, limit, offset, page, pages }` format via `convertToPaginatedFormat()`
-
 ### Requirement: Faceted search with configurable facets
 The system MUST compute facet counts (value distributions) for properties marked as `facetable` in the schema definition. Facets MUST be calculated on the full filtered dataset independent of pagination. The faceting system MUST support aggregated facets (merged across schemas), non-aggregated facets (schema-scoped), configurable titles/descriptions/ordering, and date histogram facets. See `faceting-configuration` spec for full facet configuration details.
 
@@ -394,7 +364,7 @@ The system MUST compute facet counts (value distributions) for properties marked
 - **AND** values distributed as: `nieuw` (30), `in_behandeling` (45), `afgehandeld` (25)
 - **WHEN** a search query returns these results
 - **THEN** the `facets` section of the response MUST include `status` with buckets showing each value and its count
-- **AND** facet computation MUST use `MagicFacetHandler` (SQL) or `SolrFacetProcessor` (Solr) depending on backend
+- **AND** facet computation MUST use `MagicFacetHandler` (SQL) on PostgreSQL or `MariaDbFacetHandler` on MariaDB
 
 #### Scenario: Facets recalculate with applied filters
 - **GIVEN** the user has applied filter `?wijk=centrum` reducing results to 20 objects
@@ -413,62 +383,6 @@ The system MUST compute facet counts (value distributions) for properties marked
 - **WHEN** the same query is repeated within the cache TTL
 - **THEN** `FacetCacheHandler` MUST return cached facet results from APCu (1 hour TTL)
 - **AND** cache keys MUST incorporate register, schema, and active filters to prevent stale data
-
-### Requirement: Backend-agnostic search architecture
-The search system MUST operate transparently across three backends: PostgreSQL (default, using SQL ILIKE/pg_trgm), Apache Solr (via `SolrBackend`), and Elasticsearch (via `ElasticsearchBackend`). All backends MUST implement `SearchBackendInterface` with methods for `searchObjectsPaginated()`, `indexObject()`, `bulkIndexObjects()`, `deleteObject()`, `warmupIndex()`, `getStats()`, and collection management. The `IndexService` MUST coordinate backend operations as a facade.
-
-#### Scenario: Database-backed search (default, no external engine)
-- **GIVEN** no external search engine is configured (Solr disabled in settings)
-- **WHEN** the user performs a full-text search
-- **THEN** `MagicSearchHandler` MUST execute SQL queries with ILIKE patterns against the dynamic tables
-- **AND** `SearchQueryHandler.isSolrAvailable()` MUST return `false` by checking `settingsService.getSolrSettings()`
-- **AND** results MUST be returned within acceptable response times for datasets under 100,000 objects
-
-#### Scenario: Solr backend search with relevance ranking
-- **GIVEN** Solr is configured and the collection is synced via `SolrBackend.warmupIndex()`
-- **WHEN** the user performs a search with `?_search=overlast`
-- **THEN** `SolrQueryExecutor.searchPaginated()` MUST build a Solr query with `q=overlast` and execute against the active collection
-- **AND** results MUST benefit from Solr's native relevance ranking (TF-IDF/BM25)
-- **AND** `convertToPaginatedFormat()` MUST normalize Solr's response to the standard `{ results, total, page, pages }` format
-
-#### Scenario: Elasticsearch backend search
-- **GIVEN** Elasticsearch is configured as the search backend
-- **WHEN** the user performs a search
-- **THEN** `ElasticsearchBackend.searchObjectsPaginated()` MUST delegate to `ElasticsearchQueryExecutor`
-- **AND** the response format MUST be identical to the PostgreSQL and Solr backends
-
-#### Scenario: Object indexing on save
-- **GIVEN** Solr or Elasticsearch is the active backend
-- **WHEN** an object is created or updated via `ObjectService`
-- **THEN** `SearchBackendInterface.indexObject()` MUST be called to sync the object to the search index
-- **AND** `BulkIndexer` MUST be used for batch imports to minimize commit overhead
-
-#### Scenario: Index warmup via background jobs
-- **GIVEN** Solr is configured
-- **WHEN** the `SolrWarmupJob` or `SolrNightlyWarmupJob` TimedJob runs
-- **THEN** it MUST call `warmupIndex()` to pre-populate the index with all searchable objects
-- **AND** `SolrManagementCommand` MUST provide CLI tools for manual index management
-
-### Requirement: Search result highlighting
-Matching terms in search results MUST be visually highlightable. When the search backend supports highlighting (Solr `hl` parameter, Elasticsearch `highlight`), the API response MUST include highlighted fragments in a `_highlights` field per result. For the database backend, highlighting MUST be computed client-side.
-
-#### Scenario: Solr highlighting in API response
-- **GIVEN** Solr is the active backend and a search for `geluidsoverlast` matches object `melding-1`
-- **AND** `melding-1` has title `Melding geluidsoverlast Kerkstraat`
-- **WHEN** the API returns the search results
-- **THEN** the result MUST include `_highlights: { title: "Melding <em>geluidsoverlast</em> Kerkstraat" }`
-- **AND** highlighted fragments in long descriptions MUST show a relevant excerpt (max 200 characters) around the match
-
-#### Scenario: Database backend highlighting fallback
-- **GIVEN** PostgreSQL is the active backend (no Solr)
-- **WHEN** search results are returned
-- **THEN** the `_highlights` field MUST be absent or empty
-- **AND** the frontend MUST perform client-side highlighting using the `_search` term from the query
-
-#### Scenario: Multiple field highlighting
-- **GIVEN** a search term matches in both `title` and `description` of an object
-- **WHEN** highlighting is returned
-- **THEN** `_highlights` MUST contain entries for each matching field with highlighted fragments
 
 ### Requirement: Saved searches and search trails
 The system MUST support persisting search queries as `SearchTrail` entities for analytics and quick re-execution. Each trail MUST record the search term, query parameters, result count, total results, register/schema context, user information, session, IP address, request URI, HTTP method, response time, and page number. Search trail creation MUST be controlled by the `searchTrailsEnabled` retention setting.
@@ -579,53 +493,6 @@ Search results MUST respect role-based access control (RBAC) and multi-tenancy f
 - **THEN** both RBAC and organisation-level filtering MUST be applied simultaneously
 - **AND** results MUST be restricted to the user's organisation even though they have RBAC access
 
-### Requirement: Dutch language search support (i18n)
-The system MUST support Dutch language search capabilities. When Solr is active, Dutch language analysis (Snowball stemmer, Dutch stop words) MUST be configured. The database backend MUST support case-insensitive matching for Dutch diacritics via PostgreSQL's `ILIKE` which handles UTF-8 natively.
-
-#### Scenario: Dutch stemming in Solr
-- **GIVEN** Solr is configured with Dutch language analyzers (Snowball stemmer for Dutch)
-- **AND** an object has description `De fietsenrekken zijn beschadigd`
-- **WHEN** the user searches for `fietsrek`
-- **THEN** Solr's Dutch stemmer MUST match `fietsenrekken` to the stem `fietsrek`
-- **AND** the object MUST appear in results
-
-#### Scenario: Case-insensitive diacritics in database backend
-- **GIVEN** PostgreSQL is the active backend
-- **AND** an object has location `Cafe de Flore` (without accent)
-- **WHEN** the user searches for `cafe`
-- **THEN** `ILIKE` MUST match case-insensitively: `LOWER(t.location) LIKE '%cafe%'`
-
-#### Scenario: Dutch stop words filtered in Solr
-- **GIVEN** Solr is configured with Dutch stop word filters
-- **WHEN** the user searches for `de fietsenrekken`
-- **THEN** the stop word `de` MUST be filtered out and only `fietsenrekken` MUST be used for matching
-
-### Requirement: Search performance and indexing strategy
-The system MUST provide configurable performance optimizations including: index warmup via background jobs, facet result caching via APCu, query execution metrics in responses, bulk indexing for batch operations, and count query optimization separate from search queries.
-
-#### Scenario: Search performance metrics in response
-- **GIVEN** a search query is executed
-- **WHEN** `MagicMapper.searchObjectsPaginated()` completes
-- **THEN** the response MUST include `metrics: { search_ms: X, count_ms: Y }` with actual execution times
-
-#### Scenario: Separate count and search queries
-- **GIVEN** a paginated search request
-- **WHEN** the system processes the query
-- **THEN** it MUST execute TWO queries: one for results (with LIMIT/OFFSET) and one for total count (SELECT COUNT(*))
-- **AND** the count query MUST use `_count: true` to trigger `MagicSearchHandler` to return only the integer count
-
-#### Scenario: Bulk indexing with batch commits
-- **GIVEN** 10,000 objects need to be indexed in Solr
-- **WHEN** `SearchBackendInterface.bulkIndexObjects()` is called
-- **THEN** objects MUST be indexed in configurable batch sizes (default 1000)
-- **AND** commits MUST only occur after each batch, not after each individual document
-
-#### Scenario: Query parameter deduplication via PHP dot-to-underscore fix
-- **GIVEN** PHP converts dots in query parameter names to underscores (e.g., `@self.register` becomes `@self_register`)
-- **WHEN** `SearchQueryHandler.buildSearchQuery()` processes request parameters
-- **THEN** it MUST reconstruct the nested structure by splitting underscore-separated keys back into nested arrays
-- **AND** system parameters starting with `_` MUST be preserved as-is
-
 ### Requirement: Search Trail Analytics and Audit API
 
 The system MUST expose an analytics and audit API over the search-trail log so
@@ -727,22 +594,6 @@ The search-trail sidebar (`SearchTrailSideBar.vue`) MUST render a read-only anal
 - **THEN** it MUST return `75`
 - **AND** when the total is `0` it MUST return `0` without dividing by zero
 
-### Requirement: AggregationRunner MUST dispatch by configured search backend
-
-When the runner executes a named aggregation, it MUST consult `SchemaIndexService::getBackend($schema)` and dispatch to the backend-native `aggregate()` implementation when available. The dispatch order MUST be:
-
-1. Solr — when the schema is Solr-indexed and the metric is in Solr's facet/stats vocabulary.
-2. Elasticsearch — when the schema is ES-indexed.
-3. Postgres — when neither index is configured (uses the magic table directly).
-4. PHP runner — fallback when any backend rejects the input shape.
-
-#### Scenario: Solr-indexed schema uses facet path
-- GIVEN an `ActionItem` schema with `searchable: true` and a Solr collection synced
-- AND a `byStatus` aggregation declared with `metric: count, groupBy: { field: "taskStatus" }`
-- WHEN the controller calls `GET /api/objects/aggregations/decidesk/action-item/byStatus`
-- THEN the response carries `backend: "solr"`
-- AND the value matches what the PHP runner would compute
-
 ### Requirement: Postgres backend MUST translate operator filters to SQL
 
 When the runner uses the Postgres backend, it MUST translate `in`/`gte`/`lte`/`gt`/`lt`/`ne` operators to SQL clauses (`IN (...)`, `>= ?`, `<= ?`, `> ?`, `< ?`, `<> ?`) and bind concrete values for placeholder strings (`$now`, `$startOfMonth`, etc.) at query time. v1 only supported equality filters and fell back to the PHP runner for everything else.
@@ -764,66 +615,14 @@ The runner MUST consult `AggregationCache` before computing. Cache key: `agg:{re
 - AND total request time is under 5 ms (no backend roundtrip)
 
 ### Requirement: Response MUST carry backend attribution
-
-Every aggregation response MUST include a `backend` field with one of `"postgres"`, `"solr"`, `"elasticsearch"`, or `"php-fallback"`. Apps and operators use this to debug slow queries.
+Every aggregation response MUST include a `backend` field with one of `"postgres"` or `"php-fallback"`. Apps and operators use this to debug slow queries.
 
 #### Scenario: Backend attribution surfaced on every response
-- GIVEN any aggregation request
-- WHEN the response is rendered
-- THEN the JSON body MUST include a top-level `backend` field
-- AND the value MUST be one of `"postgres"`, `"solr"`, `"elasticsearch"`, `"php-fallback"`
-- AND a fallback path (e.g. unsupported metric on Solr) MUST attribute the actual backend that produced the result, not the originally-targeted one
-
-### Requirement: Search-backend selection and reindex administration
-The system SHALL expose an admin-gated API for selecting the active search backend and for
-reindexing collections. `SettingsController` provides `getSearchBackend` (current backend
-config), `updateSearchBackend` (sets the active backend and signals `reload_required:
-true`), `testSetupHandler` (runs Solr setup via `SetupHandler` when Solr is enabled), and
-`reindexSpecificCollection` (reindexes a named collection with validated `batchSize`
-1–5000 and `maxObjects` >= 0). `SolrSettingsController` provides `getSolrSettings`,
-`updateSolrSettings`, `getSolrInfo`, and `getSolrDashboardStats` for the Solr settings and
-status surface.
-
-#### Scenario: Update search backend signals reload
-- **GIVEN** an admin posts `{backend: "solr"}`
-- **WHEN** `updateSearchBackend` runs
-- **THEN** it MUST persist the backend via `SettingsService::updateSearchBackendConfig()` and return `reload_required: true`
-- **AND** an empty backend param MUST produce HTTP 400
-
-#### Scenario: Reindex validates batch size
-- **GIVEN** an admin requests a reindex with `batchSize=10000`
-- **WHEN** `reindexSpecificCollection` runs
-- **THEN** it MUST reject with HTTP 400 because batch size must be between 1 and 5000
-
-#### Scenario: Setup test refuses when Solr disabled
-- **GIVEN** Solr is disabled in settings
-- **WHEN** `testSetupHandler` runs
-- **THEN** it MUST return HTTP 400 with a "SOLR is disabled" message
-
-### Requirement: Solr collection, configset, and field administration
-The system SHALL expose an admin-gated API for managing Solr collections, configsets, and
-schema fields. `SolrController` provides `listCollections`, `listConfigSets`,
-`createCollection`, `createConfigSet`, `deleteConfigSet`, and `copyCollection`.
-`SolrManagementController` provides `getSolrFields`, `createMissingSolrFields`,
-`fixMismatchedSolrFields`, `deleteSolrField`, `deleteSpecificSolrCollection`, and
-`updateSolrCollectionAssignments`. `SolrOperationsController` provides `setupSolr`,
-`testSolrConnection`, `warmupSolrIndex`, `inspectSolrIndex`, `getSolrMemoryPrediction`,
-and `manageSolr`. `ConfigurationSettingsController` provides `getObjectCollectionFields`
-and `createMissingObjectFields` to inspect and mirror the object collection's field set.
-
-#### Scenario: Create a Solr collection
-- **WHEN** `SolrController::createCollection` runs with a collection name
-- **THEN** it MUST create the collection and report the outcome
-
-#### Scenario: Synchronize missing object-collection fields
-- **GIVEN** the object collection is configured
-- **WHEN** `ConfigurationSettingsController::createMissingObjectFields` runs
-- **THEN** it MUST mirror schemas into the collection via `IndexService::mirrorSchemas(force: true)` and report success
-- **AND** an unconfigured object collection MUST produce HTTP 400
-
-#### Scenario: Inspect and warm the Solr index
-- **WHEN** `SolrOperationsController::warmupSolrIndex` then `inspectSolrIndex` run
-- **THEN** warmup MUST populate the index and inspection MUST report current index state
+- **GIVEN** any aggregation request
+- **WHEN** the response is rendered
+- **THEN** the JSON body MUST include a top-level `backend` field
+- **AND** the value MUST be one of `"postgres"` or `"php-fallback"`
+- **AND** a fallback path (Postgres rejecting the input shape) MUST attribute `"php-fallback"`, the backend that produced the result
 
 ### Requirement: Saved views MUST be managed through an access-controlled CRUD lifecycle with a single default per user
 
@@ -1273,6 +1072,111 @@ taken in the response.
 - **WHEN** a query with a `_related` block on it runs
 - **THEN** the results come from the database path and the response names it
 - @e2e exclude {backend selection is a fixture condition covered by unit tests}
+
+### Requirement: Search results MUST paginate by offset or page
+The system MUST support pagination through `_limit`, `_offset`, and `_page` parameters. Page-based pagination MUST be 1-indexed. The response MUST include `total` (total matching count), `page` (current page), `pages` (total pages), `limit`, and `offset` fields. Navigation URLs (`next`, `prev`) MUST be generated when multiple pages exist.
+
+#### Scenario: Page-based pagination
+- **GIVEN** 150 matching objects and `_limit=30`
+- **WHEN** the user requests `?_page=2&_limit=30`
+- **THEN** `MagicSearchHandler.searchObjects()` MUST convert page to offset: `offset = (2 - 1) * 30 = 30`
+- **AND** the response MUST include `{ total: 150, page: 2, pages: 5, limit: 30, offset: 30 }`
+
+#### Scenario: Offset-based pagination
+- **GIVEN** 150 matching objects
+- **WHEN** the user requests `?_offset=60&_limit=30`
+- **THEN** the system MUST return objects 61-90
+- **AND** `SearchQueryHandler.addPaginationUrls()` MUST add `next` and `prev` URL links
+
+#### Scenario: Pagination URLs generated only when needed
+- **GIVEN** a query returning 20 results with `_limit=30`
+- **WHEN** `addPaginationUrls()` is called with `page=1, pages=1`
+- **THEN** no `next` or `prev` URLs MUST be added (single page of results)
+
+#### Scenario: First page has no prev URL
+- **GIVEN** 100 results with `_limit=30`, currently on page 1
+- **WHEN** pagination URLs are generated
+- **THEN** only `next` MUST be present (pointing to page 2), not `prev`
+
+### Requirement: Database-backed search architecture
+The search system MUST operate exclusively on the database (Magic-Tables) backend using SQL `ILIKE`/`pg_trgm` on PostgreSQL and the JSON path on MariaDB. There is no external search engine, no `SearchBackendInterface` and no `IndexService` facade. `MagicSearchHandler` and `MagicMapper` MUST own all search execution, indexing-free, querying the live dynamic tables. `GET /api/settings/search-backend` MUST stay available as a read-only report and MUST answer `{ active: "database", available: ["database"] }`; there is no endpoint to select another backend.
+
+#### Scenario: Database-backed search is the only path
+- **GIVEN** an OpenRegister instance (no external search engine can be configured)
+- **WHEN** the user performs a full-text search
+- **THEN** `MagicSearchHandler` MUST execute SQL queries with ILIKE patterns against the dynamic tables
+- **AND** results MUST be returned within acceptable response times for datasets under 100,000 objects
+- **AND** the response envelope MUST be `{ results, total, page, pages }`
+
+#### Scenario: No object indexing step on save
+- **GIVEN** an object is created or updated via `ObjectService`
+- **WHEN** the save completes
+- **THEN** the object MUST be persisted to its magic table only
+- **AND** no external search index call (`indexObject`/`bulkIndexObjects`) MUST occur, because none exists
+
+#### Scenario: Search backend report names the database
+- **GIVEN** an admin
+- **WHEN** they request `GET /api/settings/search-backend`
+- **THEN** the response MUST be `{ active: "database", available: ["database"] }`
+- **AND** `PUT` or `PATCH` on the same path MUST NOT be routed (HTTP 404 or 405)
+
+### Requirement: Search result highlighting MUST be computed client-side
+Matching terms in search results MUST be visually highlightable. The database backend does not compute highlights, so the API response MUST NOT carry server-side `_highlights` fragments; highlighting MUST be computed client-side from the `_search` term.
+
+#### Scenario: Database backend highlighting fallback
+- **GIVEN** a search with a `_search` term
+- **WHEN** search results are returned
+- **THEN** the `_highlights` field MUST be absent or empty
+- **AND** the frontend MUST perform client-side highlighting using the `_search` term from the query
+
+#### Scenario: Multiple field highlighting
+- **GIVEN** a search term matches in both `title` and `description` of an object
+- **WHEN** the frontend renders the result
+- **THEN** the term MUST be highlighted in each displayed field where it matches
+
+### Requirement: Dutch language search MUST match case-insensitively on the database backend
+The system MUST support Dutch language search capabilities. Stemming and stop-word analysis are not provided (they were Solr-only). The database backend MUST support case-insensitive matching for Dutch diacritics via PostgreSQL's `ILIKE` which handles UTF-8 natively.
+
+#### Scenario: Case-insensitive diacritics in database backend
+- **GIVEN** the database search backend
+- **AND** an object has location `Cafe de Flore` (without accent)
+- **WHEN** the user searches for `cafe`
+- **THEN** `ILIKE` MUST match case-insensitively: `LOWER(t.location) LIKE '%cafe%'`
+
+### Requirement: Search performance MUST come from caching, query metrics and separate count queries
+The system MUST provide configurable performance optimizations including: facet result caching via APCu, query execution metrics in responses, and count query optimization separate from search queries. There is no external index, so there is no index warmup and no bulk indexing step.
+
+#### Scenario: Search performance metrics in response
+- **GIVEN** a search query is executed
+- **WHEN** `MagicMapper.searchObjectsPaginated()` completes
+- **THEN** the response MUST include `metrics: { search_ms: X, count_ms: Y }` with actual execution times
+
+#### Scenario: Separate count and search queries
+- **GIVEN** a paginated search request
+- **WHEN** the system processes the query
+- **THEN** it MUST execute TWO queries: one for results (with LIMIT/OFFSET) and one for total count (SELECT COUNT(*))
+- **AND** the count query MUST use `_count: true` to trigger `MagicSearchHandler` to return only the integer count
+
+#### Scenario: Query parameter deduplication via PHP dot-to-underscore fix
+- **GIVEN** PHP converts dots in query parameter names to underscores (e.g., `@self.register` becomes `@self_register`)
+- **WHEN** `SearchQueryHandler.buildSearchQuery()` processes request parameters
+- **THEN** it MUST reconstruct the nested structure by splitting underscore-separated keys back into nested arrays
+- **AND** system parameters starting with `_` MUST be preserved as-is
+
+### Requirement: AggregationRunner MUST dispatch to the Postgres backend
+When the runner executes a named aggregation it MUST use the Postgres-native fast path against the magic table, falling back to the PHP runner when the Postgres path rejects the input shape. There is no external (Solr/Elasticsearch) dispatch tier.
+
+#### Scenario: Postgres-indexed schema computes via SQL
+- **GIVEN** an `ActionItem` schema with a `byStatus` aggregation declared with `metric: count, groupBy: { field: "taskStatus" }`
+- **WHEN** the controller calls `GET /api/objects/aggregations/decidesk/action-item/byStatus`
+- **THEN** the response carries `backend: "postgres"`
+- **AND** the value matches what the PHP runner would compute
+
+#### Scenario: Unsupported input shape falls back to the PHP runner
+- **GIVEN** an aggregation whose filter shape the Postgres path cannot translate
+- **WHEN** the runner executes it
+- **THEN** the PHP runner MUST compute the result
+- **AND** the response MUST carry `backend: "php-fallback"`
 
 ## Current Implementation Status
 
