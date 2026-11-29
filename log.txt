@@ -6194,3 +6194,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T06:38:31Z or-fix-3: nothing to fix; share (N%10==3, non-draft, base main) is only #11333, recorded obsolete/BLOCK at 7ac88fa4; precheck.sh next 3 10: NONE. gitleaks install refused by permission check (not needed this run).
 2026-11-29T06:39:15Z session-20261129T063832-ee7beb54 cloud-or-reviewer-0: idle; shard 0 non-draft main PRs 5968 11032 11040 all have APPROVE/BLOCK at current head (9880 never lands); no verdicts written
 2026-11-29T06:39:38Z or-fix-0: nothing to fix; main 8ad5c65f; share = #11040 (APPROVE at a404c876, merges clean, NO CHURN, NOTE recorded) and #8450 (obsolete, already commented); 9880/10280 skipped by rule; precheck next 0 10: NONE left
+2026-11-29T06:46:32Z precheck-20261129T063523-bd854faa CONFLICT-DEV #11035 bf9e6900
