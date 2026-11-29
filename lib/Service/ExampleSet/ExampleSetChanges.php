@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
@@ -542,7 +543,12 @@ class ExampleSetChanges {
 	 */
 	private function target(array $change, array $objects): array {
 		if (is_string($change['object'] ?? null) === true) {
-			return array_values(array_filter([($objects[$change['object']] ?? null)], static fn ($earlier): bool => $earlier !== null));
+			$earlier = ($objects[$change['object']] ?? null);
+			if (is_array($earlier) === false) {
+				return [];
+			}
+
+			return [$this->current(change: $change, earlier: $earlier)];
 		}
 
 		$where = (array) $change['where'];
@@ -555,4 +561,34 @@ class ExampleSetChanges {
 			where: $where
 		);
 	}//end target()
+
+	/**
+	 * The object a change names, as the instance holds it now; the row the set wrote when the instance has none.
+	 *
+	 * A change is applied by writing the whole object with its fields set. The
+	 * row the fragment wrote earlier is how the object stood BEFORE the
+	 * fragment's earlier changes to it, so writing over that row put back
+	 * every field those changes had set: of several changes on one object only
+	 * the last one stayed, and the read-back reported the others as written
+	 * but not kept. The row on the instance carries them. A check writes
+	 * nothing, so there the row the set would write is the object; a read that
+	 * fails keeps that row too, as before.
+	 *
+	 * @param array<string, mixed> $change  The declared change.
+	 * @param array<string, mixed> $earlier The row the fragment wrote earlier under the change's `object` key.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
+	 */
+	private function current(array $change, array $earlier): array {
+		$id = $this->store->idOf(row: $earlier);
+		if ($id === '') {
+			return $earlier;
+		}
+
+		$read = $this->store->readRow(ref: new ObjectRef(register: (string) $change['register'], schema: (string) $change['schema'], id: $id));
+
+		return ($read['row'] ?? $earlier);
+	}//end current()
 }//end class
