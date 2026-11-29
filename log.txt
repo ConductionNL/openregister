@@ -6245,3 +6245,7 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T08:15:52Z precheck-20261129T081516-2a3e5fc6 CONFLICT-DEV #11035 bf9e6900
 2026-11-29T08:16:12Z precheck-20261129T081516-2a3e5fc6 CONFLICT-DEV #11148 199b32a5
 2026-11-29T08:17:01Z session-20261129T080346-5a1078bb b-thematiq merged thematiq#2314 (REVIEW-THEMATIQ 16); taking 12
+2026-11-29T08:19:57Z integrator-20261129T081932-32f4e9ce CONFLICT-DEV #11317 ade57c3e
+2026-11-29T08:25:10Z session-20261129T075535-6b53eb33 live-thematiq-2: thematiq speed DONE check 4 measured GREEN 9/9 on sandbox reference stack (nginx/php-fpm/MariaDB/APCu/Redis, OR main): Theming -234..+126 vs Sharing, FC 46-306 ms under limit; Files 403-851 under floor. Lazy playground lever measured no gain (PERF-HANDOFF). Next: pixel + e2e on this stack
+2026-11-29T08:25:49Z session-20261129T082445-2667b4b0 cloud-or-reviewer-2: idle; only open non-draft main PR with N%8==2 is 8450, APPROVE at head 29819a35 (10466 never lands; 10946 11218 11410 drafts); no verdicts written
+2026-11-29T08:26:01Z session-20261129T082506-b94d9630 live-thematiq-1 run start: live re-check of REVIEW-THEMATIQ 15/16 (#2315 panel ground, #2314 named pins + search) and #2316 favicon, then full live e2e + Newman on development 90e9ae91 (#2312-#2316 since the last full run on 2f5b5ffc); NC 34 sqlite php -S :8080
