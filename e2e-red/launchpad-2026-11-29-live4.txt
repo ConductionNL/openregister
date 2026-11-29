@@ -10,3 +10,5 @@ more-menu-add-widget:75 / widgets-picker-board-sync:268   PR #2597 #2598 MERGED 
 add-widget-modal:295   GREEN on 0a1e736 (red on 493bb7cf: dashboard widgets' scrollers counted; fixed upstream by #2581 follow-ups or interference), no PR
 resource-uploads:1139   SANDBOX: php -S default upload_max_filesize 2M answers no_file for a 5 MB file (rigs need upload 200M)
 grid-layout-rendering:198, tiles-launch-target:312, tiles-rendering-defects:145   RED from #2580 (tile form renamed/reworked), taking them next
+grid-layout-rendering:198, tiles-rendering-defects:145   PR #2600 #2602 MERGED SPEC: #2580 tile form 'Set up widget: App or link tile'
+tiles-launch-target:312   PR #2601 MERGED SPEC: same rename, and the icon-type radio 'URL' (Icon/URL/File) matched getByLabel('URL'); now textbox only. 3 files 14/14
