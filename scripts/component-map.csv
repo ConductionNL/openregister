@@ -4403,6 +4403,10 @@ BackgroundJob/ExpiredObjectSweepJob.php,,BackgroundJob,,,,,Compliance
 Command/ExpirySweepCommand.php,,Command,,,,,Compliance
 Listener/RecordTypeAuditListener.php,,Listener,,,,,Compliance
 Listener/SchemaAuthorizationAuditListener.php,,Listener,,,,,Compliance
+Command/ReconcileOrganisationCommand.php,,Command,,,,,Core
+Exception/OrganisationFromPropertyException.php,,Exception,,,,,Kernel
+Service/Organisation/OrganisationAnnotation.php,,Service,,,,,Core
+Service/Organisation/OrganisationFromProperty.php,,Service,,,,,Core
 Formats/WebsiteFormat.php,96,Formats,Formats,Formats/WebsiteFormat.php,0,,Kernel
 Formats/NlPhoneFormat.php,68,Formats,Formats,Formats/NlPhoneFormat.php,0,,Kernel
 Service/Form/JourneyDefinition.php,279,Service,Work,Work/Service/Form/JourneyDefinition.php,0,,Kernel
