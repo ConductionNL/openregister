@@ -1,15 +1,26 @@
-# filinq e2e live pass, live-filinq-1, 29 Nov 2026 (own sandbox: NC 34.0.6 + PostgreSQL 16, php -S, OpenRegister main ac28fe08, filinq development; sqlite refuses signing request create: information_schema)
-# TIPS: build with the nextcloud-vue version development pins (^2.262.0 since admin-settings-tabs; an older node_modules opens General for #archiving);
-#       WebDAV with the session cookie needs the OCS-APIRequest header for anything but GET (401 otherwise);
-#       page.route stubs on /apps/openregister/api/objects/... miss: nextcloud-vue calls /api/v1/objects/... (use '**/api/**/objects/...');
-#       toasts are repeated in a hidden live region ("Error: ..."/"Success: ..."): anchor or exact-match toast text;
-#       set FILINQ_E2E_OCC="php <server>/occ" so flow-operations does not skip; a long full run outlives the stored admin session (401 wall after ~150 tests): run in chunks.
-FIXED (PRs, live green):
-- signing-trust-rebuild 5/5 (#2529, merged), schema-field-suggestions 3/3 (#2530, merged), app-chrome 7/7 (#2532), document-content-search 6/6 (#2533), intake-worklist-signals 5/5 (#2534),
-  mailbox-archive-import 4/4 (#2535), scan-separators 3+1skip (#2541), contracts + workflows/contract-lifecycle 12/12 (#2544), bulk-signing-field-builder 4/4 (#2547), dossier-management 6+1skip (#2548),
-  flow-operations OCS header (#2549: 4 passed, 4 real reds listed in the PR), digitisation headerActions app fix (#2539)
+# filinq e2e live pass, live-filinq-1, 29 Nov 2026 17:20-20:10Z (own sandbox: NC 34.0.6 + PostgreSQL 16, php -S 8 workers, OpenRegister main ac28fe08, filinq development, nextcloud-vue 2.262.0)
+# TIPS for the next live run:
+#  - sqlite refuses signing request create (information_schema): use PostgreSQL.
+#  - build with the nextcloud-vue version development pins (^2.262.0 since admin-settings-tabs); an older node_modules opens General for #archiving.
+#  - WebDAV with the session cookie needs the OCS-APIRequest header for anything but GET (401), filinq API POSTs need it too (412).
+#  - page.route stubs on /apps/openregister/api/objects/... miss: nextcloud-vue calls /api/v1/objects/... (use '**/api/**/objects/...').
+#  - toasts are repeated in a hidden live region ("Error: ..."/"Success: ..."): anchor (^) or exact-match toast text.
+#  - set FILINQ_E2E_OCC="php <server>/occ"; run the suite in chunks (a 150+ test run outlives the stored admin session: 401 wall); the config stops at 20 failures, pass --max-failures=0.
+#  - OpenRegister ignores GET /api/schemas?slug=..; use /api/schemas/{slug}. Its create answer echoes undeclared properties it does not store: re-read with GET.
+FIXED (PRs, live green; #2529-#2541 merged by the coordinator):
+ #2529 signing-trust-rebuild 5/5 (+ issues #284 #287 #289 closed with evidence) | #2530 schema-field-suggestions 3/3 + extraction-model-filled-fields archived | #2531 edit-through-the-open-editor no-editor path
+ #2532 app-chrome | #2533 document-content-search | #2534 intake-worklist-signals (weekend) | #2535 mailbox-archive-import | #2539 APP digitisation headerActions | #2541 scan-separators
+ OPEN for the coordinator: #2544 contracts+contract-lifecycle | #2547 bulk-signing-field-builder | #2548 dossier-management | #2549 flow-operations (OCS) | #2553 llm-entity-detection-provider | #2554 go() leading slash + letter-email-sending
+ #2555 organisation-settings | #2556 reversible-pseudonymization (OCS) | #2557 APP signingRequest schema declares signedDocumentRef+verificationToken (portal token was empty) | #2558 whole-collection-integrity-scan (non-admin test; server verified 403)
+ #2559 template-charts | #2560 templates columns | #2561 woo-publications | #2563 redaction-four-eyes-setting | #2564 pdfua-accessible-output | #2565 case-documents | #2566 document-detail-leaf-widgets | #2567 documents-in-and-out | #2568 leaf-integrations
 STILL RED (free to take, lease e2e-filinq-<spec>):
-- paper-archive-digitisation: Boxes object-table widget (endpointSource /api/digitisation/projects/{id}/boxes answers rows) shows "No boxes yet"; lifecycle menu shows raw "StartScanning"
-- flow-operations: PDF/A copy create event not logged; Woo-tagged document not in review queue; failure notification lacks operation+reason; runs listing shows relative time vs spec's absolute date
-- image-redaction: scope-page-range not clickable in scope-redaction-dialog; burn 400 waits openregister#11441
-- anonymiser-backend-warning: needs app_api absent (sandbox has it; precondition, not a red)
+ - paper-archive-digitisation: Boxes widget empty. ROOT CAUSE in nextcloud-vue: canonicalWidgetType('object-table') -> 'table', whose registry renderer is CnObjectListWidget (OpenRegister list), so content.endpointSource is ignored on detail pages (CnDetailWidgetHost.renderer -> resolveRegistryRenderer). Lifecycle menu labels the transition 'StartScanning' (raw id).
+ - flow-operations (after #2549): PDF/A copy create event not logged; Woo-tagged doc not in review queue; failure notification lacks operation+reason; runs listing relative vs absolute time.
+ - reversible-pseudonymization (after #2556): anonymize 409 document_not_reviewed; review check 409 not_extracted for a doc whose only findings are hand-entered (decide gate vs spec).
+ - image-redaction: scope-page-range radio label intercepts the click; '111222333' strict-mode (7 matches); burn 400 waits openregister#11441.
+ - documents-from-a-template: dossier seeds 'title' (needs 'name'); then layout edit 400, bundle manifest 400, document create 403.
+ - final-documents: refusal.version.finalisedBy undefined; predecessor supersededBy null; unfreeze 400.
+ - consent-workflow + publication-policy-toggle: retroactive prohibition listener not resolving in-flight records; notificationStatus 'skipped' vs 'pending'; moving an UNMATCHED record 400 (may need cron: the sandbox runs none).
+ - signing-folder: seeds documentFileId '0'; app now requires a document file id (spec must upload one).
+ - signing-workflow: SigningRequestDetail on /signing/:id renders nothing; templates-crud: created template not in API list; share-document-links: no 'Filter' button; archiefwet-retention: no PUT/PATCH on /api/settings/archival from the wiring panel; document-webhooks: POST /apps/openregister/api/webhooks never sent.
+ - SANDBOX (not app reds): MCP JSON-RPC 'Invalid or expired session' (document-rich-editing, no-office-suite; php -S workers share no cache); merge-to-pdf 500/503 (no PDF backend); entity-review needs backend 'regex' precondition; anonymiser-backend-warning needs app_api absent.
