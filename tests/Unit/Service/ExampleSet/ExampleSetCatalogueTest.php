@@ -309,4 +309,25 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 			$this->assertSame([], $gaps, $object['key']);
 		}
 	}
+
+	/**
+	 * The shipped wilgenboom file gathers with an empty cast: the school's
+	 * accounts come from learniq's po set, so the set creates and takes over none,
+	 * and portaliq's part installs after OpenRegister's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/wilgenboom-example-set/specs/example-sets/spec.md
+	 */
+	public function testTheShippedWilgenboomSetCreatesNoAccounts(): void {
+		$this->apps['openregister'] = dirname(__DIR__, 4);
+		$this->app(app: 'portaliq', set: 'wilgenboom', fragment: ['objects' => []]);
+
+		$plan = $this->catalogue->gather(set: 'wilgenboom');
+
+		$this->assertSame(expected: ['Basisschool De Wilgenboom', 'Europe/Amsterdam'], actual: [$plan['title'], $plan['timezone']]);
+		$this->assertSame(expected: [], actual: $plan['cast']['entries']);
+		$this->assertSame(expected: ['openregister', 'portaliq'], actual: array_column($plan['fragments'], 'app'));
+		$this->assertSame(expected: ['learniq'], actual: $plan['skipped']);
+	}
 }
