@@ -130,6 +130,27 @@ class MagicStatisticsHandlerPairWalkTest extends TestCase {
 		$this->assertSame(6, $this->handler->getStatistics(new StatisticsScope())['total']);
 	}
 
+	/**
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function testThePairWalkLoadsItsSchemasInOneQueryFirst(): void {
+		$this->registerMapper->method('findMultipleOptimized')->willReturn([1 => $this->register(id: 1), 2 => $this->register(id: 2)]);
+		$this->schemaMapper->expects($this->once())->method('preloadUnfiltered')->with([10, 11]);
+
+		$this->assertSame(6, $this->handler->getStatistics(new StatisticsScope())['total']);
+	}
+
+	/**
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function testAFailedSchemaBulkReadLeavesThePairWalkToOneReadPerSchema(): void {
+		$this->registerMapper->method('findMultipleOptimized')->willReturn([1 => $this->register(id: 1), 2 => $this->register(id: 2)]);
+		$this->schemaMapper->method('preloadUnfiltered')->willThrowException(new \Exception('no bulk'));
+
+		$this->assertSame(6, $this->handler->getStatistics(new StatisticsScope())['total']);
+		$this->assertSame([1, 1, 2], $this->countedRegisters);
+	}
+
 	public function testTheChartWalkLoadsItsRegistersInOneQueryFirst(): void {
 		$this->registerMapper->expects($this->once())->method('findMultipleOptimized')->with([1, 2])->willReturn(
 			[1 => $this->register(id: 1), 2 => $this->register(id: 2)]
