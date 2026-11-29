@@ -14,3 +14,4 @@ Tip: in a fresh browser the setup wizard covers the admin page; Escape closes it
 | LpBeheerAnalyse | admin, #versioning-audit | order + title fixed | launchpad#2542: Views per dashboard first, visibility rules last | Tile clicks inside Views per dashboard (board: own card); Retention card not built -> builder item |
 | LpBeheerSjablonen | admin, #templates | title fixed | launchpad#2542: 'Templates' | seed has no templates: Push changes / Ready-made reports cards not compared |
 | LpBeheerNavigatie | admin, #org-navigation | title fixed | launchpad#2542: 'Organisation menu' | 'Preview for <person>' and 'Footer' cards not built -> builder item |
+| LpBeheerAnalyse | admin, #versioning-audit | Retention card built | launchpad#2544: days field + bounds hint + Save, GET/PUT /api/admin/analytics/retention | opt-out switch: SPEC vs BOARD queued |
