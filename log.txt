@@ -6058,3 +6058,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T02:35:44Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
 2026-11-29T02:36:01Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no PR touched
 2026-11-29T02:36:47Z or-fix-6: share empty (only #10466, never-land); precheck setup refused by a permission check (gitleaks sudo install + integrate.sh prepare), not run
+2026-11-29T02:37:00Z session-20261129T023700-a6226db1 or-fix-18: lane K=18 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 13:40Z: a K>=10 run has no share and ends at once); no lease taken, no PR touched
