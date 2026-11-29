@@ -38,6 +38,11 @@ use PHPUnit\Framework\TestCase;
  */
 class ExampleSetChangesStackTest extends TestCase {
 
+	/**
+	 * The in-memory register the changes read and write.
+	 *
+	 * @var FakeExampleSetStore
+	 */
 	private FakeExampleSetStore $store;
 
 	protected function setUp(): void {
@@ -55,6 +60,12 @@ class ExampleSetChangesStackTest extends TestCase {
 
 	/**
 	 * Apply one change the way the installer does: resolve against the context, then write.
+	 *
+	 * @param ExampleSetChanges    $changes The changes writer.
+	 * @param array<string, mixed> $change  The declared change.
+	 * @param array<string, mixed> $context The install context with the fragment's objects.
+	 *
+	 * @return array<string, mixed> What apply() answered.
 	 */
 	private function make(ExampleSetChanges $changes, array $change, array $context): array {
 		$resolved = $changes->resolve($change, $context);
