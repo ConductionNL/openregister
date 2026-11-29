@@ -2661,8 +2661,7 @@ class ImportHandler {
 		// app/register own this slug" (how a foreign same-slug schema gets silently reused).
 		$run->slugToSchemaIds = $this->computeRegisterScopedSchemaIds(data: $run->data);
 
-		$this->importSchemaComponents(run: $run);
-		$this->importRegisterComponents(run: $run);
+		$this->importSchemasAndRegisters(run: $run);
 		$this->importMappingComponents(run: $run);
 		$this->seedSelectionLists(run: $run);
 		$this->seedProcessingCatalogue(run: $run);
@@ -2674,6 +2673,61 @@ class ImportHandler {
 		$run->data = $this->resolveSeedReferenceTokens(data: $run->data, appId: $run->appId);
 		$this->importListedObjects(run: $run);
 	}//end importComponents()
+
+	/**
+	 * Import the schemas and registers, or, for demo data onto installed registers, use theirs.
+	 *
+	 * A `type: mock` configuration whose registers all exist fills the app's
+	 * own schemas: it creates no schema and leaves the registers as they are.
+	 *
+	 * @param ImportRun $run The import.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+	 */
+	private function importSchemasAndRegisters(ImportRun $run): void {
+		$mock = new MockImportTarget(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper);
+		$target = $mock->resolve(data: $run->data);
+		if ($target === null) {
+			$this->importSchemaComponents(run: $run);
+			$this->importRegisterComponents(run: $run);
+			return;
+		}
+
+		$this->useMockImportTarget(run: $run, target: $target);
+		$without = $mock->withoutObjectsOf(data: $run->data, missing: $target['missing']);
+		$run->data = $without['data'];
+		$run->result['skipped']['objects'] += $without['removed'];
+	}//end importSchemasAndRegisters()
+
+	/**
+	 * Point the import maps at the installed registers and schemas a mock configuration fills.
+	 *
+	 * @param ImportRun $run    The import.
+	 * @param array     $target What {@see MockImportTarget::resolve()} found: registers, schemas and missing slugs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+	 */
+	private function useMockImportTarget(ImportRun $run, array $target): void {
+		foreach ($target['registers'] as $slug => $register) {
+			$this->registersMap[$slug] = $register;
+		}
+
+		foreach ($target['schemas'] as $slug => $schema) {
+			$this->schemasMap[$slug] = $schema;
+		}
+
+		foreach ($target['missing'] as $slug) {
+			$run->result['skipped']['schemas']++;
+			$this->logger->warning(
+				message: "[ImportHandler] Demo data names schema '{$slug}', which its register does not hold; not created, and its objects are not imported",
+				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $run->appId, 'schemaSlug' => $slug]
+			);
+		}
+	}//end useMockImportTarget()
 
 	/**
 	 * Import the schemas of a configuration in two passes.

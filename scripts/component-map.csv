@@ -1920,6 +1920,7 @@ Service/ApiVersion/ApiVersion.php,190,Service,Service,Service/ApiVersion/ApiVers
 Service/ApiVersion/ApiVersionCatalogue.php,147,Service,Service,Service/ApiVersion/ApiVersionCatalogue.php,0,197,Core
 Service/ApiVersion/ApiVersionNegotiation.php,23,Service,Service,Service/ApiVersion/ApiVersionNegotiation.php,0,,Core
 Service/ApiVersion/ApiVersionNegotiator.php,75,Service,Service,Service/ApiVersion/ApiVersionNegotiator.php,0,320,Core
+Service/AppPrincipalContext.php,137,Service,Service,Service/AppPrincipalContext.php,0,,Core
 Service/AppRegisterImportRunner.php,134,Service,Configuration,Configuration/Service/AppRegisterImportRunner.php,0,,Configuration
 Service/ApplicationService.php,91,Service,Configuration,Configuration/Service/ApplicationService.php,0,,Configuration
 Service/ApprovalChainAnnotationInstaller.php,128,Service,Flows,Flows/Service/ApprovalChainAnnotationInstaller.php,9,,Processes
@@ -2134,6 +2135,7 @@ Service/Configuration/ImportSelection.php,59,Service,Configuration,Configuration
 Service/Configuration/ImportedConfigurationUpdate.php,11,Service,Configuration,Configuration/Service/Configuration/ImportedConfigurationUpdate.php,0,,Configuration
 Service/Configuration/ImportedSchemaUpdate.php,17,Service,Configuration,Configuration/Service/Configuration/ImportedSchemaUpdate.php,0,,Configuration
 Service/Configuration/ListedSeed.php,27,Service,Configuration,Configuration/Service/Configuration/ListedSeed.php,0,,Configuration
+Service/Configuration/MockImportTarget.php,194,Service,Configuration,Configuration/Service/Configuration/MockImportTarget.php,0,,Configuration
 Service/Configuration/ObjectChangePreview.php,135,Service,Configuration,Configuration/Service/Configuration/ObjectChangePreview.php,0,,Configuration
 Service/Configuration/PreviewHandler.php,215,Service,Configuration,Configuration/Service/Configuration/PreviewHandler.php,0,,Configuration
 Service/Configuration/RateLimiterService.php,54,Service,Configuration,Configuration/Service/Configuration/RateLimiterService.php,0,,Configuration

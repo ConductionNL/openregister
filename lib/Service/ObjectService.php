@@ -975,6 +975,47 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end runForOrganisation()
 
     /**
+     * Run a callable acting for one organisation, as the named app, without a Nextcloud user.
+     *
+     * Like runForOrganisation(), with one addition: inside the callable a create that
+     * the `public` rules refuse is also decided by the schema's rules for the
+     * principal `app:<appId>`. A destination app grants that principal on its own
+     * schema (`"create": ["app:portaliq"]`) to accept another app's writes into a
+     * schema that is closed to the public; withdrawing the grant closes the door.
+     *
+     * Only create is admitted this way. Reads, updates and deletes are decided
+     * exactly as in runForOrganisation(): the session user, an API token's grant
+     * and the system scope do not apply, and the organisation filter always does.
+     * The system scope is never used, so the boundary of runAsSystem() (ADR-099)
+     * is unchanged.
+     *
+     * @param string   $appId            The Nextcloud app id that acts.
+     * @param string   $organisationUuid The organisation to act for.
+     * @param callable $operation        The operation to run.
+     *
+     * @return mixed Whatever the callable returns.
+     *
+     * @throws InvalidArgumentException When the app id is invalid, or the organisation does not exist or is not active.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is the static scope helper.
+     *
+     * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+     */
+    public function runForOrganisationAsApp(string $appId, string $organisationUuid, callable $operation)
+    {
+        if (AppPrincipalContext::isValidAppId(appId: $appId) === false) {
+            throw new InvalidArgumentException(
+                message: 'Cannot act as app "'.$appId.'": it is not a valid app id.'
+            );
+        }
+
+        return $this->runForOrganisation(
+            organisationUuid: $organisationUuid,
+            operation: static fn () => AppPrincipalContext::run($appId, $operation)
+        );
+    }//end runForOrganisationAsApp()
+
+    /**
      * Set the current register context.
      *
      * @param Register|string|int $register The register object or its ID/UUID
