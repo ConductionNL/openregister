@@ -6,14 +6,14 @@ A schema that implements a semantic kind MAY mark the property that holds an
 identifying number with the property-level annotation
 `x-openregister-identifier`, whose value is one of `bsn`, `kvk` or `phone`.
 OpenRegister SHALL publish `OCA\OpenRegister\Contract\IdentifierMatchInterface`,
-whose `findByIdentifier(identifier, value, kindUris, organisation)` answers,
+whose `findByIdentifier(identifier, value, kindUris)` answers,
 for every available schema implementing one of `kindUris`, the rows whose
 property annotated with `identifier` equals `value` exactly. Each answer
 SHALL carry only the owning app, the register and schema slugs, the row's
 uuid and its display name; never the number or any other field. The rows
-SHALL be read as the system, so the asking app needs no read on the field,
-and a row owned by an organisation outside the asking organisation's scope
-(the calculation-reference tenant rule) SHALL be left out. An unknown
+SHALL be read without RBAC, so the asking app needs no read on the field,
+and with organisation scoping on, so a row outside the calling account's
+organisations SHALL be left out. An unknown
 identifier kind, an empty value or a value longer than 64 characters SHALL
 answer no match, and a provider whose read fails SHALL answer no match for
 that provider only.
@@ -28,8 +28,8 @@ that provider only.
 
 #### Scenario: Another tenant's row is not answered
 
-- **GIVEN** the same row, owned by an organisation outside the asking organisation's scope
-- **WHEN** pipelinq calls `findByIdentifier` with the asking organisation
+- **GIVEN** the same row, owned by an organisation the calling account is not a member of
+- **WHEN** pipelinq calls `findByIdentifier` as that account
 - **THEN** it receives no entry
 
 #### Scenario: A property without the annotation is not searched

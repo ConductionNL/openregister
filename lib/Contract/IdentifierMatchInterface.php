@@ -51,15 +51,17 @@ interface IdentifierMatchInterface {
 	/**
 	 * The rows of the kinds' implementing schemas whose annotated property equals the value.
 	 *
-	 * @param string             $identifier   One of {@see self::KINDS}; any other answers nothing.
-	 * @param string             $value        The number, exactly as stored (no normalisation).
-	 * @param array<int, string> $kindUris     The semantic kinds to search (absolute IRIs).
-	 * @param string|null        $organisation The asking organisation's UUID; rows of other tenants are left out.
+	 * Only rows of the calling account's organisations are matched (organisation
+	 * scoping stays on); RBAC is not applied, since only where the row lives leaves the seam.
+	 *
+	 * @param string             $identifier One of {@see self::KINDS}; any other answers nothing.
+	 * @param string             $value      The number, exactly as stored (no normalisation).
+	 * @param array<int, string> $kindUris   The semantic kinds to search (absolute IRIs).
 	 *
 	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string}>
 	 *         One entry per matching row: owning app, register and schema slugs, uuid and display name.
 	 *
 	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
 	 */
-	public function findByIdentifier(string $identifier, string $value, array $kindUris, ?string $organisation=null): array;
+	public function findByIdentifier(string $identifier, string $value, array $kindUris): array;
 }//end interface

@@ -15,12 +15,11 @@ matches on it through a seam that answers only display name, app and id.
 - Property-level annotation `x-openregister-identifier: bsn | kvk | phone` on
   a schema that implements a semantic kind.
 - New published contract `OCA\OpenRegister\Contract\IdentifierMatchInterface::findByIdentifier()`:
-  given an identifier kind, a value, the semantic kinds to search and the
-  asking organisation, it answers `{app, register, schema, id, displayName}`
+  given an identifier kind, a value and the semantic kinds to search, it answers `{app, register, schema, id, displayName}`
   per matching row, never the number or any other field.
-- `IdentifierMatchService` implements it over the semantic provider list, a
-  system read of the annotated property, and the calculation-reference tenant
-  guard; bound in `CoreServiceBindings`.
+- `IdentifierMatchService` implements it over the semantic provider list and
+  a read of the annotated property without RBAC but with organisation scoping
+  (the calling account's organisations); bound in `CoreServiceBindings`.
 
 ## Impact
 

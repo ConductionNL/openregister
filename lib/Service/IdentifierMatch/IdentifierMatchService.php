@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
-use OCA\OpenRegister\Service\Calculation\ReferenceTenantGuard;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -38,14 +37,13 @@ use Throwable;
  * Matches an identifying number against the annotated property of every
  * available schema that implements one of the asked semantic kinds.
  *
- * The rows are read as the system (RBAC off), because the asking app has no
- * read on another app's personal-data field and must not get it: the answer
- * carries only where the row lives and its display name. The tenant boundary
- * is kept by {@see ReferenceTenantGuard}, the same rule calculation lookups use.
+ * The rows are read with RBAC off, because the asking app has no read on
+ * another app's personal-data field and must not get it: the answer carries
+ * only where the row lives and its display name. Organisation scoping stays
+ * on, so only rows of the calling account's organisations are matched.
  *
  * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Joins the provider list, the schema catalogue, the object read and the tenant guard.
  */
 final class IdentifierMatchService implements IdentifierMatchInterface {
 
@@ -65,14 +63,12 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 * @param SemanticProvidersInterface $providers     The schemas that provide each semantic kind.
 	 * @param SchemaCatalogInterface     $catalog       Loads a provider schema.
 	 * @param ObjectService              $objectService Reads the matching rows.
-	 * @param ReferenceTenantGuard       $tenantGuard   Keeps the answer inside the asking organisation.
 	 * @param LoggerInterface            $logger        Logs a failed read.
 	 */
 	public function __construct(
 		private readonly SemanticProvidersInterface $providers,
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly ObjectService $objectService,
-		private readonly ReferenceTenantGuard $tenantGuard,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -80,24 +76,23 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	/**
 	 * The rows of the kinds' implementing schemas whose annotated property equals the value.
 	 *
-	 * @param string             $identifier   One of {@see IdentifierMatchInterface::KINDS}.
-	 * @param string             $value        The number, exactly as stored.
-	 * @param array<int, string> $kindUris     The semantic kinds to search.
-	 * @param string|null        $organisation The asking organisation's UUID.
+	 * @param string             $identifier One of {@see IdentifierMatchInterface::KINDS}.
+	 * @param string             $value      The number, exactly as stored.
+	 * @param array<int, string> $kindUris   The semantic kinds to search.
 	 *
 	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string}>
 	 *
 	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
 	 */
 	#[\Override]
-	public function findByIdentifier(string $identifier, string $value, array $kindUris, ?string $organisation=null): array {
+	public function findByIdentifier(string $identifier, string $value, array $kindUris): array {
 		if ($this->isSearchable(identifier: $identifier, value: $value) === false) {
 			return [];
 		}
 
 		$matches = [];
 		foreach ($this->providersOf(kindUris: $kindUris) as $provider) {
-			foreach ($this->matchesIn(provider: $provider, query: new IdentifierQuery($identifier, $value, $organisation)) as $match) {
+			foreach ($this->matchesIn(provider: $provider, query: new IdentifierQuery(identifier: $identifier, value: $value)) as $match) {
 				$matches[$match['id']] = $match;
 			}
 		}
@@ -157,7 +152,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 * The matches in one provider schema; a failed read answers none (logged).
 	 *
 	 * @param array<string, mixed> $provider The provider row.
-	 * @param IdentifierQuery      $query    The identifier, value and organisation.
+	 * @param IdentifierQuery      $query    The identifier and value.
 	 *
 	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string}>
 	 */
@@ -201,11 +196,11 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	}//end annotatedProperties()
 
 	/**
-	 * The rows whose property holds exactly the value and that the organisation may see.
+	 * The rows of the calling account's organisations whose property holds exactly the value.
 	 *
 	 * @param array<string, mixed> $provider The provider row.
 	 * @param string               $property The annotated property.
-	 * @param IdentifierQuery      $query    The identifier, value and organisation.
+	 * @param IdentifierQuery      $query    The identifier and value.
 	 *
 	 * @return list<ObjectEntity>
 	 */
@@ -215,20 +210,15 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 			'limit'   => self::ROWS_PER_PROPERTY,
 		];
 
-		$rows = [];
-		foreach ($this->objectService->findAll($config, _rbac: false, _multitenancy: false) as $entity) {
-			if ($entity instanceof ObjectEntity === false
-				|| (($entity->getObject()[$property] ?? null) === $query->value) === false
-			) {
-				continue;
-			}
+		$rows = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: true);
 
-			if ($this->tenantGuard->admits(savingOrganisation: $query->organisation, referenced: $entity) === true) {
-				$rows[] = $entity;
-			}
-		}
-
-		return $rows;
+		return array_values(
+			array_filter(
+				$rows,
+				static fn (mixed $entity): bool => $entity instanceof ObjectEntity
+					&& ($entity->getObject()[$property] ?? null) === $query->value
+			)
+		);
 	}//end rowsWith()
 
 	/**

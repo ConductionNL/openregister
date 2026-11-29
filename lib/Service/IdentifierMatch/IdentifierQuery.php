@@ -1,7 +1,7 @@
 <?php
 
 /**
- * IdentifierQuery: the identifier kind, value and asking organisation of one match.
+ * IdentifierQuery: the identifier kind and value of one match.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -34,14 +34,12 @@ final class IdentifierQuery {
 	/**
 	 * Constructor.
 	 *
-	 * @param string      $identifier   The identifier kind (bsn, kvk or phone).
-	 * @param string      $value        The number, exactly as stored.
-	 * @param string|null $organisation The asking organisation's UUID.
+	 * @param string $identifier The identifier kind (bsn, kvk or phone).
+	 * @param string $value      The number, exactly as stored.
 	 */
 	public function __construct(
 		public readonly string $identifier,
 		public readonly string $value,
-		public readonly ?string $organisation,
 	) {
 	}//end __construct()
 }//end class
