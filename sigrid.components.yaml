@@ -485,6 +485,7 @@ components:
       - ".*/lib/Service/GraphQL/ListRequest[.]php"
       - ".*/lib/Service/Hinge/[^/]*"
       - ".*/lib/Service/History/[^/]*"
+      - ".*/lib/Service/IdentifierMatch/[^/]*"
       - ".*/lib/Service/Import/MatchLookupFailedException[.]php"
       - ".*/lib/Service/Import/MatchQuery[.]php"
       - ".*/lib/Service/Import/MatchResolver[.]php"
