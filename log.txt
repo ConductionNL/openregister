@@ -6321,3 +6321,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T10:09:33Z precheck-20261129T100916-4c3c36d6 CONFLICT-DEV #11035 bf9e6900
 2026-11-29T10:26:07Z session-20261129T102526-1650f43a cloud-or-reviewer-7: 0 reviewable; only open non-draft main PR with N%8==7 is 10639, already APPROVE at head 6eee9f89; no verdicts written
 2026-11-29T10:35:35Z or-fix-18: lane K=18 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T10:36:06Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z): no share; no lease taken, no PR touched
