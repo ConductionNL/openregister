@@ -338,23 +338,64 @@ class DashboardService {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-5
 	 */
 	public function getRegistersWithSchemas(?int $registerId = null, ?int $schemaId = null): array {
+		return $this->answer(
+			what: 'registers with schemas',
+			work: fn (): array => $this->dashboardEntries(scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId))
+		);
+	}//end getRegistersWithSchemas()
+
+	/**
+	 * Only the System Totals and Orphaned Items entries of the dashboard answer.
+	 *
+	 * The same two entries, with the same statistics, as getRegistersWithSchemas()
+	 * opens and closes with; no register entry, schema list or per-register
+	 * statistics are built (the Registers sidebar shows only these totals).
+	 *
+	 * @param int|null $registerId The register ID to filter by
+	 * @param int|null $schemaId The schema ID to filter by
+	 *
+	 * @throws \Exception If the totals cannot be read
+	 *
+	 * @return array<int, array<string, mixed>> The totals entry, then the orphaned entry.
+	 *
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.1
+	 */
+	public function getDashboardTotals(?int $registerId = null, ?int $schemaId = null): array {
+		return $this->answer(
+			what: 'dashboard totals',
+			work: fn (): array => $this->totalsEntries(scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId))
+		);
+	}//end getDashboardTotals()
+
+	/**
+	 * Build one dashboard answer with each register/schema pair counted once,
+	 * and drop the answer's memos afterwards.
+	 *
+	 * @param string            $what What is built, for the failure message.
+	 * @param callable(): array $work The read-only work that builds it.
+	 *
+	 * @throws \Exception If the work fails
+	 *
+	 * @return array The answer.
+	 *
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.1
+	 */
+	private function answer(string $what, callable $work): array {
 		try {
 			// One count per register/schema pair for the whole answer: the totals,
 			// register and schema entries walk the same pairs.
 			$this->buildingAnswer = true;
-			return $this->mappers->catalog->tables()->rememberPairCounts(
-				work: fn (): array => $this->dashboardEntries(scope: new DashboardScope(registerId: $registerId, schemaId: $schemaId))
-			);
+			return $this->mappers->catalog->tables()->rememberPairCounts(work: $work);
 		} catch (Exception $e) {
-			$this->logFailure(what: 'registers with schemas', error: $e);
-			throw new Exception('Failed to get registers with schemas: ' . $e->getMessage());
+			$this->logFailure(what: $what, error: $e);
+			throw new Exception('Failed to get ' . $what . ': ' . $e->getMessage());
 		} finally {
 			$this->buildingAnswer = false;
 			$this->webhookLogTotalsMemo = null;
 			$this->auditPairTotals = null;
 			$this->auditPairsCoverAll = false;
 		}
-	}//end getRegistersWithSchemas()
+	}//end answer()
 
 	/**
 	 * Run read-only dashboard work with each register/schema pair counted once.
@@ -410,6 +451,24 @@ class DashboardService {
 
 		return $result;
 	}//end dashboardEntries()
+
+	/**
+	 * The system totals and the orphaned items, without any register entry.
+	 *
+	 * The audit totals are read for the same registers as the full answer, so
+	 * both entries hold the same statistics as there.
+	 *
+	 * @param DashboardScope $scope The register and schema to narrow to.
+	 *
+	 * @return array<int, array<string, mixed>> The totals entry, then the orphaned entry.
+	 *
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.1
+	 */
+	private function totalsEntries(DashboardScope $scope): array {
+		$this->readAuditPairTotals(registers: $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters()));
+
+		return [$this->totalsEntry(scope: $scope), $this->orphanedEntry()];
+	}//end totalsEntries()
 
 	/**
 	 * The system totals, shaped as the first "register".
