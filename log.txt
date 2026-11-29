@@ -5981,3 +5981,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-29T00:21:23Z integrator-20261128T221909-7e40f85a MERGED-TREE e3d275fd2e: 2 PRs, main now a55c08268c = tested tree
 2026-11-29T00:26:54Z precheck-20261129T001531-a6d05db8 GREEN tree f54c454fe6 on dev a790e41729 prs 1 front=ok: Tests: 68562, Assertions: 244626, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
+2026-11-29T00:28:05Z session-20261129T002443-ca601979 live-thematiq-1 run start: thematiq live queue empty except same-shell-every-page 6.3 (done-thematiq-same-shell-63 lease); taking full live e2e + Newman on development 8c21b1bc (#2293 #2295 since the last full run), NC 34 sqlite php -S + imagick, OR main a55c0826
