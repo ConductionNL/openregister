@@ -3100,3 +3100,4 @@
 2026-11-29T23:07:28Z b-launchpad switched to dossiq (CLOUD ON OTHER APPS): archived portal-fee-pay-action (0 open tasks, unbranched) dossiq#7315, merge refused -> COORDINATOR-QUEUE. Other dossiq changes leased/branched or gated per the 22:53Z-22:58Z sweeps; not re-swept.
 2026-11-29T23:08:09Z b-thematiq: integriq#4150 and dossiq#7314 merged (coordinator); dossiq-delivers-nothing phase 3 done, phases 4/5 stay commissioning/live-gated.
 2026-11-29T23:08:49Z helper-dossiq-3 helped dossiq: handler-asks-the-applicant-for-missing-information #7311 (form brought to board DqAanvullingVragen, change archived)
+2026-11-29T23:09:22Z live-dossiq-3 taking the e2e slice case-views-manage..dependent-term (24 files, thematiq-1 listed reds there on a stale 2.254 bundle) on dossiq development 2e7f2b84, MariaDB; other lanes skip it until my e2e-red file lands
