@@ -1946,6 +1946,7 @@ components:
       - ".*/lib/Service/Configuration/ImportedSchemaUpdate[.]php"
       - ".*/lib/Service/Configuration/ListedSeed[.]php"
       - ".*/lib/Service/Configuration/LocalConfigurationFile[.]php"
+      - ".*/lib/Service/Configuration/MockImportTarget[.]php"
       - ".*/lib/Service/Configuration/ObjectChangePreview[.]php"
       - ".*/lib/Service/Configuration/ObjectPreviewTargets[.]php"
       - ".*/lib/Service/Configuration/PendingSchemaBaseline[.]php"
