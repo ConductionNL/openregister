@@ -349,6 +349,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-2",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/gen-2",
                     null
                 ]
@@ -626,6 +639,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -1009,6 +1035,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-new",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/u-new",
                     null
                 ]
@@ -1368,6 +1407,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/chosen-2",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/chosen-2",
                     null
                 ]
             ],
@@ -1745,6 +1797,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -2148,6 +2213,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-2",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-2",
                     null
                 ]
             ],
@@ -2671,6 +2749,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/created-1",
                     null
                 ]
@@ -2964,6 +3055,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -3338,6 +3442,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/chosen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/chosen-1",
                     null
                 ]
@@ -3651,6 +3768,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-1",
                     null
                 ]
             ],
@@ -4000,6 +4130,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/gen-1",
                     null
                 ]
@@ -4279,6 +4422,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -4667,6 +4823,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-9",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/u-9",
                     null
                 ]
@@ -5030,6 +5199,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/u-1",
                     null
                 ]
@@ -5345,6 +5527,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-1",
                     null
                 ]
             ],
@@ -5736,6 +5931,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/u-1",
                     null
                 ]
@@ -6049,6 +6257,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/gen-3",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/gen-3",
                     null
                 ]
             ],
@@ -6707,6 +6928,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/created-1",
                     null
                 ]
@@ -6984,6 +7218,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -7455,6 +7702,12 @@
                 ]
             ],
             [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
                 "deepLinks.resolveUrl",
                 [
                     4,
@@ -7809,6 +8062,12 @@
                 ]
             ],
             [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
                 "deepLinks.resolveUrl",
                 [
                     4,
@@ -8125,6 +8384,12 @@
                 [
                     "0/9/3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
                     null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
                 ]
             ],
             [
@@ -8626,6 +8891,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -9313,6 +9591,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/5/6/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/5/6/created-1",
                     null
                 ]
@@ -9687,6 +9978,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/sid-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/sid-1",
                     null
                 ]
@@ -9948,6 +10252,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
@@ -10397,6 +10714,19 @@
             [
                 "references.invalidateCache",
                 [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
                     "https://cloud.test/apps/openregister/objects/4/9/u-1",
                     null
                 ]
@@ -10750,6 +11080,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/u-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/u-1",
                     null
                 ]
             ],
@@ -11148,6 +11491,19 @@
                 "references.invalidateCache",
                 [
                     "https://cloud.test/apps/openregister/api/objects/4/9/created-1",
+                    null
+                ]
+            ],
+            [
+                "urls.getAbsoluteURL",
+                [
+                    "/"
+                ]
+            ],
+            [
+                "references.invalidateCache",
+                [
+                    "https://cloud.test/apps/openregister/api/v1/objects/4/9/created-1",
                     null
                 ]
             ],
