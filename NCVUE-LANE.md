@@ -1,4 +1,4 @@
-WIND DOWN (Ruben, 29 Nov 2026 ~14:30 CET): only launchpad and thematiq. If your lane or helper work is for another app, finish and push what you are on and end the run; never take a change outside launchpad and thematiq. See FINISH-ORDER.md WIND DOWN.
+CLOUD ON OTHER APPS (Ruben, 29 Nov 2026 ~17:30 CET; replaces the WIND DOWN note): never take launchpad or thematiq work (local agents finish those). Work the current app of the Order in FINISH-ORDER.md (dossiq first), one app at a time; see FINISH-ORDER.md CLOUD ON OTHER APPS.
 
 # NCVUE-LANE.md: the brief for the cloud nextcloud-vue lanes
 CI (Ruben, 23 Nov 2026): feature branches run WITHOUT GitHub CI. Every commit you push to a PR or feature branch gets `[skip ci]` in its message. Merges into development, main or beta do NOT get `[skip ci]`: the Release workflow runs on those pushes and must not be skipped. Local green is the gate. Never cancel or re-run workflows yourself.

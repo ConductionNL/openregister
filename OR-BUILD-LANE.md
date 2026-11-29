@@ -1,4 +1,4 @@
-WIND DOWN (Ruben, 29 Nov 2026 ~14:30 CET): tokens are running out. Finish and push what you are on (a draft is fine), then end the run. Do NOT start new openregister work unless a launchpad or thematiq task is blocked by it (named in REVIEW-LAUNCHPAD.md / REVIEW-THEMATIQ.md / COORDINATOR-QUEUE.md). See FINISH-ORDER.md WIND DOWN.
+CLOUD ON OTHER APPS (Ruben, 29 Nov 2026 ~17:30 CET; replaces the WIND DOWN note): never take launchpad or thematiq work (local agents finish those). Work the current app of the Order in FINISH-ORDER.md (dossiq first), one app at a time; see FINISH-ORDER.md CLOUD ON OTHER APPS.
 
 # OR-BUILD-LANE.md: the brief for a cloud OPENREGISTER BUILDER routine (coordinator, 24 Nov 2026 19:30 CET; Ruben: speed up to max cloud usage)
 
