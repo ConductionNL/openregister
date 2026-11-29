@@ -3,3 +3,7 @@
 # Newman: 185 requests, 254/254 assertions, 0 failed. Warm per-request (app token, serial): every launchpad API probed 40-80 ms (metrics 70-82, dashboards 49-74); Newman's 0.5-3.2 s rows are password basic auth + first login of fresh users, not the API
 # full suite on 8d151d9, 8 shards --workers 1: running
 # shards 1-4/8 on 8d151d9 (reference stack, --workers 1): 331+311+346+305 passed, 0 failed (28/19/23/21 min). GREEN
+# shards 5-8/8: 312/317/304/312 passed. Full suite on 8d151d9 (nc-vue 2.251.3, reference stack): 2538 passed, 7 failed, 54 skipped
+integrations-page:178/:195/:203/:221   SANDBOX: integriq not installed (green with integriq, help-launchpad-2 today)
+performance Workspace + workspace-first-paint   PERF RED: Workspace +313..+387 ms over the Dashboard floor (fc inside 300), PERF-HANDOFF item; Admin settings GREEN after #2559
+public-start-page-default-app:193   SPEC, already fixed on development by #2586 (switch in its own admin-default-app card since #2541); no PR
