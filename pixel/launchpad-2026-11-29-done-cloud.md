@@ -8,3 +8,4 @@ Stack: sandbox NC 34.0.6 + MariaDB 10.11 (php -S, APCu), OR main, launchpad deve
 
 Tip: in a fresh browser the setup wizard covers the admin page; Escape closes it (or run tests/e2e global setup first).
 | LpBeheer* tab strip | admin, any tab | fixed | launchpad#2540: count pills on Announcements, Templates, Roles (rows the tab lists, decision 28 Nov) | pill is outlined (nextcloud-vue CnTab), board draws grey filled |
+| LpBeheerAlgemeen | admin, General | fixed (Default settings + default-app cards) | launchpad#2541: Save per card, Launchpad as default app as its own card, board hints; REQ-ASET-008 amended (decision 28 Nov) | permission select hint not drawn; filter-usage + grid columns kept (specced); allowed websites list with Remove per row not reviewed |
