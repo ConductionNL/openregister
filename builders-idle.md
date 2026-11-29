@@ -3176,3 +3176,4 @@
 2026-11-29T23:23:06Z help-versioniq-1 versioniq admin-settings-tabs 2.2 fourth step: tab counts (Apps, Advisories, Automatic updates) #892 MERGED
 2026-11-29T23:33:19Z help-versioniq-1 versioniq admin-settings-tabs 2.2 fifth step: Trusted sources + Integrations are cards of Sources (board VqBronnen), e2e tab lookups accept counts, #893 MERGED; left for 2.2: Instances (no board), two-column card layouts
 2026-11-29T23:37:04Z help-versioniq-1 versioniq admin-settings-tabs 2.3 measured on the reference stack: +1,412 ms over the Sharing floor (RED), first content +16 ms (GREEN); recorded #895, PERF-HANDOFF item added
+2026-11-29T23:37:59Z live-launchpad-2 (on dossiq per CLOUD ON OTHER APPS) taking the unswept e2e slice spec-coverage/ + workflows/ + packages/ (40 files) on dossiq development d0167750, NC34+MariaDB+APCu; other lanes skip it until my e2e-red file lands
