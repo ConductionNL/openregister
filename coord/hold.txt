@@ -7,3 +7,4 @@ decidiq#2532
 decidiq#2533
 shillinq#3407 duplicate of merged shillinq#3408 (same vatRate on the contribution raise, both REQ-SCON-015); merging it would double the feature; left open, not closed
 hermiq#2144 superseded by the merged hermiq#2145 (same persistent-llm-process pool build); merging it would double the feature; left open, not closed
+stackiq#2354 superseded by the merged stackiq#2353 (same admin-settings-tabs header and tab counts, b-stackiq 23:28:45Z); left open, not closed
