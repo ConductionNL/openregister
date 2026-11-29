@@ -52,6 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
+use OCA\OpenRegister\Db\MagicMapper\UnionCounts;
 use OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest;
 use OCA\OpenRegister\Db\MagicMapper\PurposeBoundTables;
 use DateTime;
@@ -371,6 +372,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @var array<string, boolean>
 	 */
 	private array $tableExistsMemo = [];
+
+	/**
+	 * How many tables of the statistics walk's list were last marked as existing
+	 * in tableExistsMemo (-1: none yet), so the list is copied once per change,
+	 * not once per counted table.
+	 *
+	 * @var int
+	 */
+	private int $listedTablesMarked = -1;
 
 	/**
 	 * The row total the last single-statement UNION search counted alongside its page.
@@ -1003,11 +1013,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function wireStatisticsCountCallback(): void {
 		$this->statisticsHandler->setCountCallback(
 			function (array $query, Register $register, Schema $schema): int {
-				// The statistics walk counts tables it just listed from
-				// information_schema: they exist, so do not probe each again.
-				foreach ($this->statisticsHandler?->listedMagicTables() ?? [] as $tableName) {
-					$this->tableExistsMemo[$tableName] = true;
-				}
+				$this->markListedTablesExist();
 
 				return $this->countObjectsInRegisterSchemaTable(
 					query: $query,
@@ -1016,7 +1022,74 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 				);
 			}
 		);
+		$this->statisticsHandler->setBatchCountCallback(
+			fn (array $tables): array => $this->countManyIn(tables: $tables)
+		);
 	}//end wireStatisticsCountCallback()
+
+	/**
+	 * The statistics walk counts tables it just listed from information_schema:
+	 * they exist, so mark them and do not probe each again. Copied once per
+	 * change of the list (it was copied again for every counted table).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 */
+	private function markListedTablesExist(): void {
+		$listed = ($this->statisticsHandler?->listedMagicTables() ?? []);
+		if (count($listed) === $this->listedTablesMarked) {
+			return;
+		}
+
+		foreach ($listed as $tableName) {
+			$this->tableExistsMemo[$tableName] = true;
+		}
+
+		$this->listedTablesMarked = count($listed);
+	}//end markListedTablesExist()
+
+	/**
+	 * Count the objects of many register+schema tables, unfiltered, as
+	 * countIn() counts each (RBAC and multi-tenancy apply), with the count
+	 * statements sent together (UnionCounts) instead of one round trip each.
+	 *
+	 * A table without a table and without magic mapping counts 0, as in countIn().
+	 * A key missing from the answer could not be batched (its table could not
+	 * be resolved, its query not built, or its chunk not run): the caller
+	 * counts it on its own, with countIn()'s failure handling.
+	 *
+	 * @param array<string, RegisterSchema> $tables The tables, keyed by the caller.
+	 *
+	 * @return array<string, int> The counts made, by key.
+	 *
+	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 */
+	public function countManyIn(array $tables): array {
+		$this->markListedTablesExist();
+
+		$counts = [];
+		$queries = [];
+		foreach ($tables as $key => $table) {
+			try {
+				$target = $this->resolveCountTable(register: $table->register, schema: $table->schema);
+				if ($target === null) {
+					$counts[$key] = 0;
+					continue;
+				}
+
+				$queries[$key] = $this->searchHandler->countQueryBuilder(
+					query: ['_count' => true],
+					tableSearch: new TableSearch(table: $table, tableName: $target->tableName)
+				);
+			} catch (Exception $e) {
+				// Left to the caller's own count of this table.
+				continue;
+			}
+		}
+
+		return $counts + (new UnionCounts(db: $this->db))->counts(queries: $queries);
+	}//end countManyIn()
 
 	/**
 	 * What the magic-table handlers need to run hand-built SQL.
@@ -5628,6 +5701,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 */
 	public function invalidateTableMemos(): void {
 		$this->tableExistsMemo = [];
+		$this->listedTablesMarked = -1;
 		$this->liveMagicTablesMemo = null;
 
 		// The statistics handler keeps a THIRD memo of the same fact, and it was
