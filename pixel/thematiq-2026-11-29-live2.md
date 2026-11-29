@@ -28,3 +28,9 @@ Aside 'Last change' card (board) missing live.
 3. Theme per app card: board = 'Search apps' field + 3-column checkbox grid + '16 of 73 apps shown, 71 of 73 follow the house style' + Show more + Save; live = a collapsed '48 of 48 apps themed' toggle + Save.
 4. Aside 'Example: Learniq' (brand preview card) missing live.
 5. Mobile logo / home screen icon rows: board draws thumbnail + filename pill + Remove (seeded images); not seeded here.
+
+## Full admin-board run on development 71377dfc (after #2321-#2330), 09:4xZ
+Seeds: tests/compdiff/seed.sh + the three above (environment=test during the run, unset after), group mappings, two app brands, mobile logo + touch icon; tour reset per board with `occ user:setting admin thematiq apps_menu_walkthrough_seen_version --delete`.
+Flag-free (Buildiq env square ignored): 19/38 (this morning done-c: 12/37).
+- flag-free: TqTerugNaarNextcloud, TqBasistokens, TqOverridesUploaden, TqTokenToevoegen, TqTokenUitfaseren, TqBundel, TqGalerij, TqEigenSets, TqGroepen, TqOmgevingsmarkering, TqPersoonlijk (0/16 paired, option (c) redraw), TqOverridesOpslaan, TqVersieHerstellen, tours Meer/Ordenen/Vastzetten/Nieuw/Instellingen/Opnieuw
+- still flagged: TqTheming 2 (separator, gap), TqLayout 3, TqDonker 6 / TqTokenSet 3 / TqComponenten / TqEigenComponent / TqBeweging (REQ-ASET-103 leave-outs -> option (c) redraw, not on design-system main at af8f0a8), TqEigenCss 1, TqLogboek 1 (rowHeight), TqContrastrapport 1 (structure), TqAiAssistent 1, TqWissels 1 (Now active: needs a running switch), TqMerkPerApp mobile-logo card (file-name pill: API stores no name), TqEmailDocumenten 4 (gapBelowTitle), TqEigenTokens 2 (rowHeight), TqSetUploaden 2, TqTokensetToepassen 1, TqMenuRondleiding/Apps 1 each (CnWalkthrough close-button artefact)
