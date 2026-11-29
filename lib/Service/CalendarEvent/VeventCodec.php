@@ -212,9 +212,10 @@ final class VeventCodec {
 	 * @param array $link The linked object: registerId, schemaId, objectUuid, objectTitle.
 	 *
 	 * @return list<string> The iCalendar lines.
+	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
 	 */
 	private function eventLinkLines(array $link): array {
-		$linkUri = '/apps/openregister/api/objects/' . $link['registerId'] . '/' . $link['schemaId'] . '/' . $link['objectUuid'];
+		$linkUri = '/apps/openregister/api/v1/objects/' . $link['registerId'] . '/' . $link['schemaId'] . '/' . $link['objectUuid'];
 
 		return [
 			'X-OPENREGISTER-REGISTER:' . $link['registerId'],
