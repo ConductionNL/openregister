@@ -287,3 +287,4 @@
 2026-11-29T09:33:00Z ncvue-1 start
 2026-11-29T09:33:14Z ncvue-1 start
 2026-11-29T09:33:14Z ncvue-1 #2329 still left open (head 8bd67c56 unchanged, already commented; Babel 8 blocked by @vue/vue2-jest/vue3-jest peer @babel/core 7.x); only PR in lane share (open: 2381 lane 5, 2329, 2325 lane 3)
+2026-11-29T09:33:27Z ncvue-5 start
