@@ -18,6 +18,14 @@ Two deliberate properties:
 
 It is a FLOOR, not a census: a controller that reaches a schema through a
 service two frames down, or names it via a variable, is invisible here.
+
+Usage:
+
+    rbac-public-endpoint-survey.py <workspace> [app ...]
+
+<workspace> holds one checkout per app (each with its own lib/). With no app
+names every directory under <workspace> is surveyed. Record which ref each
+checkout was read from: the survey reads whatever is checked out.
 """
 
 import json
@@ -25,14 +33,12 @@ import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path('/home/rubenlinde/nextcloud-docker-dev/workspace/server/apps-extra')
+if len(sys.argv) < 2:
+    sys.exit(__doc__)
 
-APPS = [
-    'scholiq', 'shillinq', 'procest', 'openconnector', 'decidesk', 'hermiq',
-    'pipelinq', 'docudesk', 'larpingapp', 'portaliq', 'openregister',
-    'petstore', 'doriath', 'launchpad', 'opencatalogi', 'softwarecatalog',
-    'openbuild', 'zaakafhandelapp', 'nldesign',
-]
+ROOT = pathlib.Path(sys.argv[1])
+
+APPS = sys.argv[2:] or sorted(p.name for p in ROOT.iterdir() if (p / 'lib').is_dir())
 
 PUBLIC_RE = re.compile(r'#\[PublicPage\]|@PublicPage')
 # Any single-quoted or double-quoted bare identifier. Over-collects on
@@ -46,7 +52,16 @@ def schemas_of(app_dir):
     settings = app_dir / 'lib' / 'Settings'
     if not settings.is_dir():
         return out
-    for reg in sorted(settings.glob('*register*.json')):
+    # The app's own register is canonical. A *_mock_register.json or
+    # *_example_register.json is generated demo/seed data that repeats the
+    # schemas, often without their authorization block; read last and never
+    # allowed to overwrite a schema the canonical register already declared.
+    # (A dict keyed by name read in glob order let decidiq_mock_register.json
+    # overwrite decidesk_register.json and report decidiq's marked Decision
+    # schema as unmarked.)
+    regs = sorted(settings.glob('*register*.json'),
+                  key=lambda r: (('mock' in r.name or 'example' in r.name), r.name))
+    for reg in regs:
         try:
             doc = json.loads(reg.read_text(encoding='utf-8'))
         except Exception as exc:                       # noqa: BLE001
@@ -55,6 +70,8 @@ def schemas_of(app_dir):
         schemas = (doc.get('components') or {}).get('schemas') or {}
         for name, body in schemas.items():
             if not isinstance(body, dict):
+                continue
+            if name.lower() in out:
                 continue
             marked = isinstance(body.get('authorization'), dict)
             out[name.lower()] = (name, marked, reg.name)
@@ -79,6 +96,17 @@ def public_identifiers(app_dir):
 
 
 total_hits = 0
+census_marked = 0
+census_unmarked = 0
+print('app | marked | UNMARKED')
+for app in APPS:
+    found = schemas_of(ROOT / app)
+    marked_count = sum(1 for (_n, m, _r) in found.values() if m)
+    census_marked += marked_count
+    census_unmarked += len(found) - marked_count
+    print(f'{app} | {marked_count} | {len(found) - marked_count}')
+print(f'total | {census_marked} | {census_unmarked}')
+
 for app in APPS:
     app_dir = ROOT / app
     if not app_dir.is_dir():
