@@ -271,3 +271,5 @@
 2026-11-29T07:33:36Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged (head f85d86f1, base main, already commented), left open; no other N%6==5 PRs (open: 2381, 2329 lane 1, 2325 lane 3)
 2026-11-29T07:34:10Z ncvue-2 no open PRs with N%6==2 (open: #2381 lane 5, #2329 lane 1, #2325 lane 3); lane share empty, main b8be6976
 2026-11-29T08:30:58Z ncvue-1 start
+2026-11-29T08:31:17Z ncvue-1 start
+2026-11-29T08:31:17Z ncvue-1 #2329 still left open (head 8bd67c56 unchanged; @vue/vue3-jest + @vue/vue2-jest latest 29.2.6 still peer @babel/core 7.x, blocks Babel 8); only PR in lane share (open: 2475 lane 3, 2381 lane 5, 2329, 2325 lane 3); main da70da83
