@@ -612,6 +612,8 @@ final class CoreServiceBindings {
 		FilterPlaceholdersInterface::class => PlaceholderResolver::class,
 		PropertySearchProfileInterface::class => PropertySearchProfile::class,
 		\OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface::class => SemanticProviderCatalogue::class,
+		\OCA\OpenRegister\Contract\IdentifierMatchInterface::class
+			=> \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService::class,
 		\OCA\OpenRegister\Service\Operations\ReindexSelectionServiceInterface::class
 			=> \OCA\OpenRegister\Service\Operations\ReindexSelectionService::class,
 	];
