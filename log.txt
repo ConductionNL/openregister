@@ -6470,3 +6470,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T23:23:49Z session-20261129T225456-2abc35f9 live-pipelinq-1 merged pipelinq#4337 (FIX found live: soft opt-in import and preference-centre add were refused by OR's lifecycle initial-state check, now pending then confirm; list page/counts/audience missed memberships naming the list by slug; marketing-lists 13->19/19) and #4339 (cti-screenpop-adapter opens #connections tab, 0->6/6)
 2026-11-29T23:32:25Z precheck-20261129T232121-a91701e1 GREEN tree 87a8628b83 on dev 9157c13042 prs 1 front=ok: Tests: 68774, Assertions: 245247, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
 2026-11-29T23:35:28Z integrator-20261129T225054-bbc17eba GREEN tree ee93beb7da on dev 9157c13042 prs 8 front=ok: Tests: 68807, Assertions: 245380, Errors: 5, Failures: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 30.
+2026-11-29T23:35:57Z integrator-20261129T225054-bbc17eba PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
