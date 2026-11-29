@@ -50,3 +50,5 @@ assigned-cases-widget.spec.ts:70     PR #2519 merged SPEC: same app-info 'active
 # guarded/seed reruns on the same instance served on :8095 (8496e3fd): or-absent + ci/manifest-grants (after e2e-grantee reseeded per tests/e2e/seed.sh) + cli-commands: 46 passed, 0 failed (4.3 min). So shard 2 and the or-absent red of shard 6 were SANDBOX only.
 # note: the first shard-7 run was cut by the session's 2 h background limit at 32/320 and the instance was found in maintenance mode afterwards (cause not traced; occ maintenance:mode --off, then green)
 # shard 7/8 on 8496e3fd (:8095): 305 passed, 15 skipped, 0 failed (30.3 min). GREEN.
+# shard 8/8 on 8496e3fd (:8095): 312 passed, 4 skipped, 0 failed (27.9 min). GREEN.
+# Full suite on development 8496e3fd (8/8 shards + guarded reruns, one stack): 2547 passed; no app red. Reds only SANDBOX: ADR-124 perf x3 (php -S), integrations-page x4 (integriq not installed). Merged #2519 (assigned-cases probe).
