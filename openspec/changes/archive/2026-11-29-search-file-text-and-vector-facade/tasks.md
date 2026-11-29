@@ -14,7 +14,7 @@
 
 - [x] 3.1 `VectorSearchFacade` with `isAvailable()`, `searchSemantic()`, `searchHybrid()` and `embedTexts()`, the row shape of hermiq `vector-rag`, the views filter and the limit cap. Verify: `tests/Unit/Service/Search/VectorSearchFacadeTest.php` asserts the shape and that the filter ran. (verified: lib/Service/Search/VectorSearchFacade.php, `generateEmbedding()` added to `VectorizationServiceInterface` so the facade depends on the interface; tests/Unit/Service/Search/VectorSearchFacadeTest.php — dropping the read filter fails 2 of its tests)
 - [x] 3.3 A file scope on both searches: an optional `fileIds` on `searchSemantic()` and `searchHybrid()`, carried to the vector store as an `entity_type`/`entity_id` filter (`HybridSearchRequest::filters` reaches the hybrid vector side) and applied again on the keyword arm and the returned rows. Verify: `VectorSearchFacadeTest` (3 new tests). (verified: tests/Unit/Service/Search/VectorSearchFacadeTest.php; live on Nextcloud 34 + PostgreSQL 16 with the php backend: a scoped search returns passages of the named file only, an unscoped one both files.)
-- [ ] 3.2 Record the facade as a public contract in `openspec/specs/vector-embeddings/spec.md` at archive time. Verify: the spec lists the four signatures.
+- [x] 3.2 Record the facade as a public contract in `openspec/specs/vector-embeddings/spec.md` at archive time. Verify: the spec lists the four signatures.
 
 ## 4. Proof and docs
 

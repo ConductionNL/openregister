@@ -11,6 +11,15 @@ OpenRegister SHALL publish `VectorSearchFacade` with `isAvailable()`,
 search routes return SHALL be one the caller can open: a file through the
 caller's own folder, an object through the object read check.
 
+The class is `OCA\OpenRegister\Service\Search\VectorSearchFacade` and its
+four signatures are a published contract (they change only by adding an
+optional parameter at the end):
+
+- `isAvailable(): bool`
+- `searchSemantic(string $query, int $limit = 10, array $views = [], array $fileIds = []): array`
+- `searchHybrid(string $query, int $limit = 10, array $views = [], array $fileIds = []): array`
+- `embedTexts(array $texts): array`
+
 #### Scenario: hermiq retrieves passages for an agent
 
 - **GIVEN** an agent user who can read the register `beleid` and two of three files in a knowledge folder

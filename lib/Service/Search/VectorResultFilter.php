@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-file-text-and-vector-facade
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * caller. A hit of any other type is dropped: unknown means unreadable. Each
  * distinct entity is checked once per call, however many chunks of it rank.
  *
- * @spec openspec/changes/search-file-text-and-vector-facade
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 class VectorResultFilter {
 
@@ -71,7 +71,7 @@ class VectorResultFilter {
 	 *
 	 * @return array<int, array<string, mixed>> The readable hits.
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function readable(array $results): array {
 		if ($results === [] || $this->userSession->getUser() === null) {
@@ -106,7 +106,7 @@ class VectorResultFilter {
 	 *
 	 * @return array<int, array<string, mixed>> The hits inside the views.
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function inViews(array $results, array $viewIds): array {
 		if ($viewIds === []) {
