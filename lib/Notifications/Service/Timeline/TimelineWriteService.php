@@ -89,7 +89,8 @@ class TimelineWriteService {
 	public function write(ObjectEntity $object, array $data): TimelineEntry {
 		$message = $this->resolveMessage(object: $object, data: $data);
 
-		$note = $this->notes->createNote(
+		// As the session user, or as the system when a listener, a cron job or an import writes it.
+		$note = $this->notes->createEntryNote(
 			draft: new NoteDraft(
 				objectUuid: (string)$object->getUuid(),
 				message: $message,
