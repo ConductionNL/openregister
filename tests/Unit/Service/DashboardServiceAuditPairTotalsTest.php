@@ -72,6 +72,50 @@ class DashboardServiceAuditPairTotalsTest extends TestCase {
 		$this->registers->expects($this->never())->method('getSchemasByRegisterId');
 	}
 
+	/**
+	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-2
+	 */
+	public function testOneReadOfEveryPairAnswersTotalsRegistersPairsAndOrphans(): void {
+		$this->audit->expects($this->once())->method('statisticsTotalsOfEveryPair')->willReturn([
+			'5' => ['9' => ['total' => 3, 'size' => 30], '10' => ['total' => 2, 'size' => 20], '' => ['total' => 1, 'size' => 2], '11' => ['total' => 7, 'size' => 70]],
+			'6' => ['9' => ['total' => 4, 'size' => 40], '10' => ['total' => 5, 'size' => 50]],
+			'' => ['9' => ['total' => 6, 'size' => 60], '' => ['total' => 8, 'size' => 80]],
+			'99' => ['9' => ['total' => 9, 'size' => 90]],
+		]);
+		$this->audit->expects($this->never())->method('statisticsTotalsPerPair');
+
+		$entries = array_column($this->service()->getRegistersWithSchemas(), null, 'id');
+
+		$this->assertSame(['total' => 45, 'size' => 442], $entries['totals']['stats']['logs'], 'the instance totals are the sum over every stored pair');
+		$this->assertSame(['total' => 13, 'size' => 122], $entries[5]['stats']['logs'], 'a register is the sum over its stored schema values');
+		$this->assertSame(['total' => 2, 'size' => 20], $entries[5]['schemas'][1]['stats']['logs']);
+		$this->assertSame(['total' => 9, 'size' => 90], $entries[6]['stats']['logs']);
+		$this->assertSame(
+			['total' => 36, 'size' => 352],
+			$entries['orphaned']['stats']['logs'],
+			'orphans: a missing register or schema (1 + 6 + 8), a schema outside its register (7 + 5), an unknown register (9)'
+		);
+		$this->assertSame([], $this->counted, 'nothing is counted on its own');
+	}
+
+	/**
+	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-2
+	 */
+	public function testTheEveryPairMemoDoesNotOutliveTheAnswer(): void {
+		$this->audit->expects($this->exactly(2))->method('statisticsTotalsOfEveryPair')->willReturnOnConsecutiveCalls(
+			['5' => ['9' => ['total' => 3, 'size' => 30]]],
+			null
+		);
+		$this->audit->method('statisticsTotalsPerPair')->willReturn([]);
+
+		$service = $this->service();
+		$service->getRegistersWithSchemas();
+		$this->assertSame([], $this->counted);
+		$service->getRegistersWithSchemas();
+
+		$this->assertSame(['null/null', 'null/null'], $this->counted, 'without the every-pair read the instance totals and orphans are counted again');
+	}
+
 	public function testRegisterAndPairTotalsComeFromOneGroupedRead(): void {
 		$this->audit->expects($this->once())->method('statisticsTotalsPerPair')->with([5, 6])->willReturn([
 			'5' => ['9' => ['total' => 3, 'size' => 30], '' => ['total' => 1, 'size' => 2]],

@@ -53,14 +53,51 @@ class AuditTrailStatisticsPerPairTest extends TestCase {
 		$this->assertStringContainsString('"5","6"', $log, 'register ids are compared as the stored strings');
 	}
 
+	/**
+	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 */
+	public function testEveryPairIsOneGroupedQueryOverTheWholeTable(): void {
+		$this->queuedRows = [[
+			['register' => '5', 'schema' => '9', 'total' => '3', 'size' => '30'],
+			['register' => null, 'schema' => null, 'total' => '2', 'size' => '7'],
+			['register' => 5, 'schema' => null, 'total' => '1', 'size' => null],
+		]];
+
+		$totals = $this->mapper()->statisticsTotalsOfEveryPair();
+
+		$this->assertSame(
+			[
+				'5' => ['9' => ['total' => 3, 'size' => 30], '' => ['total' => 1, 'size' => 0]],
+				'' => ['' => ['total' => 2, 'size' => 7]],
+			],
+			$totals
+		);
+		$this->assertSame(1, $this->builderCount);
+		$log = implode("\n", $this->queryLog);
+		$this->assertStringContainsString('groupBy', $log);
+		$this->assertStringNotContainsString('where', strtolower($log), 'no register filter: every stored pair');
+	}
+
+	/**
+	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 */
+	public function testAFailedEveryPairReadIsNull(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willThrowException(new \Exception('no table'));
+
+		$this->assertNull($this->mapper(db: $db)->statisticsTotalsOfEveryPair());
+	}
+
 	public function testNoRegistersReadsNothing(): void {
 		$this->assertSame([], $this->mapper()->statisticsTotalsPerPair([]));
 		$this->assertSame(0, $this->builderCount);
 	}
 
-	private function mapper(): AuditTrailMapper {
-		$db = $this->createMock(IDBConnection::class);
-		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
+	private function mapper(?IDBConnection $db = null): AuditTrailMapper {
+		if ($db === null) {
+			$db = $this->createMock(IDBConnection::class);
+			$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
+		}
 
 		return new AuditTrailMapper(
 			$db,
