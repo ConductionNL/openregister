@@ -22,6 +22,7 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { seedFirstVisitOverlaysSeen } from '@conduction/nextcloud-vue/testing/playwright'
 import { expect, request as pwRequest, test } from '@playwright/test'
+import { randomBytes } from 'crypto'
 import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()
@@ -29,7 +30,7 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 
 /** A unique suffix so a re-run against the same instance never collides. */
-const RUN = Math.random().toString(36).slice(2, 10)
+const RUN = randomBytes(4).toString('hex')
 const REQUESTER = `e2e-rt-req-${RUN}`
 const ASSIGNEE = `e2e-rt-asg-${RUN}`
 const PASS = `E2e-Tasks-${RUN}-Pass-9`
