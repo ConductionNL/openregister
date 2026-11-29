@@ -5989,3 +5989,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T00:36:20Z or-fix-19: lane K=19 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
 - 2026-11-29T00:37:43Z or-fix-12 nothing to fix: main a55c0826; only non-draft open main PR in lane (N%20==12) is #11032 bc66f345, merges clean, recorded obsolete under decision (b) (closure queued for coordinator); no approved PR in lane for precheck.
 2026-11-29T00:40:17Z session-20261128T214121-73462e5b perf-K2 run ends (~3h): merged nextcloud-vue#2451, launchpad#2526 #2528 #2531, thematiq#2295; openregister#11401 #11414 ready; retirement deadline queued
+2026-11-29T00:40:32Z session-20261129T004032-e11dd5fd done-thematiq (cloud): lease held by session-20261128T233814-3b586d3a until 02:25Z (live-thematiq-1 and done-thematiq-same-shell-63 also held); this run ended without work
