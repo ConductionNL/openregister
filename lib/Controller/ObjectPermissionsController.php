@@ -39,7 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -101,7 +101,7 @@ class ObjectPermissionsController extends Controller {
 		IRequest $request,
 		ObjectPermissionsControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->objectService = $services->objectService;
 		$this->report = $services->report;
 		$this->gate = $services->gate;
@@ -157,7 +157,7 @@ class ObjectPermissionsController extends Controller {
 	 *
 	 * @return JSONResponse The history.
 	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable)
+	 * @SuppressWarnings(PHPMD.ShortVariable) Existing suppression, kept.
 	 * Reason: `at` is the query parameter's name, and Nextcloud binds a request
 	 *         parameter to the method argument that shares it. Renaming the
 	 *         argument renames the endpoint's contract.

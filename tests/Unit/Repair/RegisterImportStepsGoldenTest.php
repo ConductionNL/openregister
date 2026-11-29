@@ -38,13 +38,16 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Repair\AbstractRegisterImportStep
  * @covers \OCA\OpenRegister\Repair\ImportCredentialBrokerRegister
  * @covers \OCA\OpenRegister\Repair\ImportDecisionTableRegister
+ * @covers \OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister
  * @covers \OCA\OpenRegister\Repair\ImportDestructionListRegister
  * @covers \OCA\OpenRegister\Repair\ImportDismissedPairRegister
  * @covers \OCA\OpenRegister\Repair\ImportEdepotTransferRegister
  * @covers \OCA\OpenRegister\Repair\ImportFlowRegister
  * @covers \OCA\OpenRegister\Repair\ImportMergeOperationRegister
+ * @covers \OCA\OpenRegister\Repair\ImportFormsRegister
  * @covers \OCA\OpenRegister\Repair\ImportSurveyRegister
  * @covers \OCA\OpenRegister\Repair\ImportTrustConfigurationRegister
+ * @covers \OCA\OpenRegister\Repair\ImportRedactionPolicyRegister
  * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
  */
 class RegisterImportStepsGoldenTest extends TestCase {
@@ -58,8 +61,11 @@ class RegisterImportStepsGoldenTest extends TestCase {
 		'ImportDismissedPairRegister',
 		'ImportEdepotTransferRegister',
 		'ImportFlowRegister',
+		'ImportFormsRegister',
 		'ImportMergeOperationRegister',
+		'ImportRedactionPolicyRegister',
 		'ImportSurveyRegister',
+		'ImportTranslationGlossaryRegister',
 		'ImportTrustConfigurationRegister',
 	];
 

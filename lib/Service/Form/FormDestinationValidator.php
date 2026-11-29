@@ -42,7 +42,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Form;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
+use OCA\OpenRegister\Service\Object\ServerFilledProperty;
 use OCP\IL10N;
 
 /**
@@ -69,18 +69,27 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	public const DESTINATION_IS_STAGING = 'destination-is-staging';
 
 	/**
+	 * The audience of a portal binding whose portal writes for the organisation
+	 * (system-for-organisation scope), not as the visitor. Its destination need
+	 * not let the public create: the portal's mapping and challenge are the only
+	 * way in, and the schema's create rule stays closed to a direct API call
+	 * (coordinator decision (b), dossiq#7098, 28 November 2026).
+	 */
+	public const AUDIENCE_PORTAL_SYSTEM = 'portal-system';
+
+	/**
 	 * The property dialect block the two form markers live in.
 	 *
 	 * @var string
 	 */
-	public const DIALECT = 'x-openregister';
+	public const DIALECT = ServerFilledProperty::DIALECT;
 
 	/**
 	 * Marker: a listener or the server fills this property, so no field needs to.
 	 *
 	 * @var string
 	 */
-	public const MARKER_SERVER_SET = 'serverSet';
+	public const MARKER_SERVER_SET = ServerFilledProperty::MARKER_SERVER_SET;
 
 	/**
 	 * Marker: the submit response returns this property to the submitter.
@@ -261,8 +270,11 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	/**
 	 * Findings about the destination itself: staging, or closed to the form's audience.
 	 *
+	 * A `portal-system` audience skips the create check: the portal writes for
+	 * the organisation, so the schema's create rule is not what admits it.
+	 *
 	 * @param Schema $schema   The destination schema.
-	 * @param string $audience `public`, `authenticated`, or empty for an internal form.
+	 * @param string $audience `public`, `authenticated`, `portal-system`, or empty for an internal form.
 	 *
 	 * @return array<int, array{property: string, code: string, message: string}>
 	 */
@@ -272,7 +284,11 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 			$findings[] = $this->stagingFinding(slug: (string)$schema->getSlug());
 		}
 
-		if ($audience !== '' && $this->grantsCreateTo(schema: $schema, audience: $audience) === false) {
+		if ($audience === '' || $audience === self::AUDIENCE_PORTAL_SYSTEM) {
+			return $findings;
+		}
+
+		if ($this->grantsCreateTo(schema: $schema, audience: $audience) === false) {
 			$findings[] = $this->closedFinding(slug: (string)$schema->getSlug(), audience: $audience);
 		}
 
@@ -664,9 +680,10 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	/**
 	 * Whether the server fills a property: a default, a computation, a generated identifier, or the serverSet marker.
 	 *
-	 * The one definition of "no field needs to": the form's mapping check and
-	 * the draft policy's `required` excusals both ask it, so a draft that one
-	 * accepts the other accepts too.
+	 * The one definition of "no field needs to" lives in the save path's
+	 * ServerFilledProperty; the form's mapping check and the draft policy's
+	 * `required` excusals both ask it, so a draft that one accepts the other
+	 * accepts too.
 	 *
 	 * @param array<string, mixed> $property The schema property.
 	 *
@@ -675,17 +692,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public static function isServerFilled(array $property): bool {
-		if (array_key_exists('default', $property) === true || isset($property['computed']) === true) {
-			return true;
-		}
-
-		// An `x-openregister-generated` identifier is issued by the creating
-		// listener, and on the save that leaves draft (decision 227).
-		if (array_key_exists(GeneratedIdentifierDeclaration::ANNOTATION, $property) === true) {
-			return true;
-		}
-
-		return self::marker(property: $property, name: self::MARKER_SERVER_SET);
+		return ServerFilledProperty::isServerFilled(property: $property);
 	}//end isServerFilled()
 
 	/**

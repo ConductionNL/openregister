@@ -43,7 +43,7 @@ const SCHEMA = {
 	},
 }
 const REGISTER = { id: 2, schemas: [5] }
-const OBJECTS = '/index.php/apps/openregister/api/objects/2/5'
+const OBJECTS = '/index.php/apps/openregister/api/v1/objects/2/5'
 
 /**
  * Answer the list requests the tab makes on creation and the object lists.
@@ -53,10 +53,10 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/2/5'
  */
 function serve(objectsResponse) {
 	axios.get.mockImplementation((url) => {
-		if (url.endsWith('/api/schemas')) {
+		if (url.endsWith('/api/v1/schemas')) {
 			return Promise.resolve({ data: { results: [SCHEMA] } })
 		}
-		if (url.endsWith('/api/registers')) {
+		if (url.endsWith('/api/v1/registers')) {
 			return Promise.resolve({ data: { results: [REGISTER] } })
 		}
 		return Promise.resolve({ data: objectsResponse })
@@ -83,7 +83,7 @@ describe('ActionsTab objects requests', () => {
 		await flushPromises()
 
 		expect(objectCalls()).toEqual([
-			[OBJECTS, { params: { _limit: 20 }, timeout: 10000 }],
+			[OBJECTS, { params: { _limit: 20, _extend: 'status' }, timeout: 10000 }],
 		])
 		expect(wrapper.vm.searchResults[5]).toEqual([{ id: 'a' }])
 	})
@@ -98,11 +98,12 @@ describe('ActionsTab objects requests', () => {
 		await wrapper.vm.searchObjects(SCHEMA)
 
 		expect(objectCalls()).toEqual([
-			[OBJECTS, { params: { _search: 'acme', _limit: 20 }, timeout: 10000 }],
+			[OBJECTS, { params: { _search: 'acme', _limit: 20, _extend: 'status' }, timeout: 10000 }],
 		])
 		expect(Object.keys(objectCalls()[0][1].params)).toEqual([
 			'_search',
 			'_limit',
+			'_extend',
 		])
 		expect(wrapper.vm.searchResults[5]).toEqual([{ id: 'b' }])
 		expect(wrapper.vm.searching[5]).toBe(false)
@@ -118,7 +119,7 @@ describe('ActionsTab objects requests', () => {
 		await flushPromises()
 
 		expect(objectCalls()).toEqual([
-			[OBJECTS, { params: { _limit: 20 }, timeout: 10000 }],
+			[OBJECTS, { params: { _limit: 20, _extend: 'status' }, timeout: 10000 }],
 		])
 	})
 

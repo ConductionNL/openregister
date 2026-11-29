@@ -36,11 +36,11 @@ exports[`ExportRegister.exportObjects exports ids as csv, answering named 1`] = 
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":null,"exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":1}",
+  "state": "{"loading":false,"error":null,"exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":1}",
 }
 `;
 
@@ -65,11 +65,11 @@ exports[`ExportRegister.exportObjects exports ids as csv, answering oddDispositi
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Cannot read properties of undefined (reading 'replace')","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Cannot read properties of undefined (reading 'replace')","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -84,11 +84,11 @@ exports[`ExportRegister.exportObjects exports ids as csv, answering plainError 1
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Network","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Network","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -103,11 +103,11 @@ exports[`ExportRegister.exportObjects exports ids as csv, answering serverError 
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"No access","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"No access","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -122,11 +122,11 @@ exports[`ExportRegister.exportObjects exports ids as csv, answering silentError 
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Failed to export objects","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Failed to export objects","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -166,11 +166,11 @@ exports[`ExportRegister.exportObjects exports ids as csv, answering unnamed 1`] 
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":null,"exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":1}",
+  "state": "{"loading":false,"error":null,"exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":1}",
 }
 `;
 
@@ -210,11 +210,11 @@ exports[`ExportRegister.exportObjects exports ids as excel, answering named 1`] 
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":null,"exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":1}",
+  "state": "{"loading":false,"error":null,"exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":1}",
 }
 `;
 
@@ -239,11 +239,11 @@ exports[`ExportRegister.exportObjects exports ids as excel, answering oddDisposi
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Cannot read properties of undefined (reading 'replace')","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Cannot read properties of undefined (reading 'replace')","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -258,11 +258,11 @@ exports[`ExportRegister.exportObjects exports ids as excel, answering plainError
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Network","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Network","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -277,11 +277,11 @@ exports[`ExportRegister.exportObjects exports ids as excel, answering serverErro
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"No access","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"No access","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -296,11 +296,11 @@ exports[`ExportRegister.exportObjects exports ids as excel, answering silentErro
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Failed to export objects","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Failed to export objects","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -340,11 +340,11 @@ exports[`ExportRegister.exportObjects exports ids as excel, answering unnamed 1`
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/3/four/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/3/four/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":null,"exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":1}",
+  "state": "{"loading":false,"error":null,"exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":1}",
 }
 `;
 
@@ -352,7 +352,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as csv, answering nam
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -360,7 +360,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as csv, answering odd
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -368,7 +368,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as csv, answering pla
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -376,7 +376,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as csv, answering ser
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -384,7 +384,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as csv, answering sil
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -392,7 +392,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as csv, answering unn
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -400,7 +400,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as excel, answering n
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -408,7 +408,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as excel, answering o
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -416,7 +416,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as excel, answering p
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -424,7 +424,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as excel, answering s
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -432,7 +432,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as excel, answering s
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -440,7 +440,7 @@ exports[`ExportRegister.exportObjects exports noRegisterId as excel, answering u
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -448,7 +448,7 @@ exports[`ExportRegister.exportObjects exports noSchema as csv, answering named 1
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -456,7 +456,7 @@ exports[`ExportRegister.exportObjects exports noSchema as csv, answering oddDisp
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -464,7 +464,7 @@ exports[`ExportRegister.exportObjects exports noSchema as csv, answering plainEr
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -472,7 +472,7 @@ exports[`ExportRegister.exportObjects exports noSchema as csv, answering serverE
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -480,7 +480,7 @@ exports[`ExportRegister.exportObjects exports noSchema as csv, answering silentE
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -488,7 +488,7 @@ exports[`ExportRegister.exportObjects exports noSchema as csv, answering unnamed
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -496,7 +496,7 @@ exports[`ExportRegister.exportObjects exports noSchema as excel, answering named
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -504,7 +504,7 @@ exports[`ExportRegister.exportObjects exports noSchema as excel, answering oddDi
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -512,7 +512,7 @@ exports[`ExportRegister.exportObjects exports noSchema as excel, answering plain
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -520,7 +520,7 @@ exports[`ExportRegister.exportObjects exports noSchema as excel, answering serve
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -528,7 +528,7 @@ exports[`ExportRegister.exportObjects exports noSchema as excel, answering silen
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -536,7 +536,7 @@ exports[`ExportRegister.exportObjects exports noSchema as excel, answering unnam
 {
   "browser": [],
   "requests": [],
-  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Register and schema are required","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -576,11 +576,11 @@ exports[`ExportRegister.exportObjects exports slugs as csv, answering named 1`] 
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":null,"exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":1}",
+  "state": "{"loading":false,"error":null,"exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":1}",
 }
 `;
 
@@ -605,11 +605,11 @@ exports[`ExportRegister.exportObjects exports slugs as csv, answering oddDisposi
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Cannot read properties of undefined (reading 'replace')","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Cannot read properties of undefined (reading 'replace')","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -624,11 +624,11 @@ exports[`ExportRegister.exportObjects exports slugs as csv, answering plainError
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Network","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Network","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -643,11 +643,11 @@ exports[`ExportRegister.exportObjects exports slugs as csv, answering serverErro
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"No access","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"No access","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -662,11 +662,11 @@ exports[`ExportRegister.exportObjects exports slugs as csv, answering silentErro
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Failed to export objects","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Failed to export objects","exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -706,11 +706,11 @@ exports[`ExportRegister.exportObjects exports slugs as csv, answering unnamed 1`
           "type": "csv",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":null,"exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":1}",
+  "state": "{"loading":false,"error":null,"exportFormat":"csv","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":1}",
 }
 `;
 
@@ -750,11 +750,11 @@ exports[`ExportRegister.exportObjects exports slugs as excel, answering named 1`
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":null,"exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":1}",
+  "state": "{"loading":false,"error":null,"exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":1}",
 }
 `;
 
@@ -779,11 +779,11 @@ exports[`ExportRegister.exportObjects exports slugs as excel, answering oddDispo
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Cannot read properties of undefined (reading 'replace')","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Cannot read properties of undefined (reading 'replace')","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -798,11 +798,11 @@ exports[`ExportRegister.exportObjects exports slugs as excel, answering plainErr
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Network","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Network","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -817,11 +817,11 @@ exports[`ExportRegister.exportObjects exports slugs as excel, answering serverEr
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"No access","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"No access","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -836,11 +836,11 @@ exports[`ExportRegister.exportObjects exports slugs as excel, answering silentEr
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":"Failed to export objects","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":0}",
+  "state": "{"loading":false,"error":"Failed to export objects","exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":0}",
 }
 `;
 
@@ -880,10 +880,10 @@ exports[`ExportRegister.exportObjects exports slugs as excel, answering unnamed 
           "type": "excel",
         },
         "responseType": "blob",
-        "url": "/index.php/apps/openregister/api/objects/reg/sch/export",
+        "url": "/index.php/apps/openregister/api/v1/objects/reg/sch/export",
       },
     ],
   ],
-  "state": "{"loading":false,"error":null,"exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"}],"closed":1}",
+  "state": "{"loading":false,"error":null,"exportFormat":"excel","exportFormats":[{"label":"Excel","value":"excel"},{"label":"CSV","value":"csv"},{"label":"TSV","value":"tsv"},{"label":"JSON","value":"json"},{"label":"XML","value":"xml"}],"closed":1}",
 }
 `;

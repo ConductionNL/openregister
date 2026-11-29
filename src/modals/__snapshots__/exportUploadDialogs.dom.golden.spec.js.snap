@@ -81,7 +81,7 @@ exports[`import, export, upload and download dialogs (DOM golden) exportConfigur
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) exportRegister renders a reported error 1`] = `
-"<x-ncdialog name="export-register-dialog" title="t:Export Objects" size="small" noclose="">
+"<x-ncdialog name="t:Export Objects" size="small" noclose="">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -105,7 +105,7 @@ exports[`import, export, upload and download dialogs (DOM golden) exportRegister
     <div class="formContainer">
       <p>t:Export "{schema}" objects from "{register}" {"schema":"Sch","register":"Reg"}</p>
       <div class="formGroup"><label>t:Export Format:</label>
-        <x-ncselect modelvalue="excel" inputlabel="Export Format" options="[object Object],[object Object]" optionlabel="label" optionvalue="value" reduce="[fn]"></x-ncselect>
+        <x-ncselect modelvalue="excel" inputlabel="Export Format" options="[object Object],[object Object],[object Object],[object Object],[object Object]" optionlabel="label" optionvalue="value" reduce="[fn]"></x-ncselect>
       </div>
     </div>
   </slot-default>
@@ -113,7 +113,7 @@ exports[`import, export, upload and download dialogs (DOM golden) exportRegister
 `;
 
 exports[`import, export, upload and download dialogs (DOM golden) exportRegister renders while open 1`] = `
-"<x-ncdialog name="export-register-dialog" title="t:Export Objects" size="small" noclose="">
+"<x-ncdialog name="t:Export Objects" size="small" noclose="">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -133,7 +133,7 @@ exports[`import, export, upload and download dialogs (DOM golden) exportRegister
     <div class="formContainer">
       <p>t:Export "{schema}" objects from "{register}" {"schema":"Sch","register":"Reg"}</p>
       <div class="formGroup"><label>t:Export Format:</label>
-        <x-ncselect modelvalue="excel" inputlabel="Export Format" options="[object Object],[object Object]" optionlabel="label" optionvalue="value" reduce="[fn]"></x-ncselect>
+        <x-ncselect modelvalue="excel" inputlabel="Export Format" options="[object Object],[object Object],[object Object],[object Object],[object Object]" optionlabel="label" optionvalue="value" reduce="[fn]"></x-ncselect>
       </div>
     </div>
   </slot-default>

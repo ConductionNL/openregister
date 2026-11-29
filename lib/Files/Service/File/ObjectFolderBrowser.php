@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-folder-in-files-browser/specs/file-actions/spec.md#requirement-listing-an-objects-folder-and-its-subfolders-follows-the-objects-read-rule
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCA\OpenRegister\Service\File\FileRename;
  * upload's executable block and object tag, a file rename's or delete's lock
  * check), so a file in a subfolder is treated exactly like one at the top.
  *
- * @spec openspec/changes/object-folder-in-files-browser/specs/file-actions/spec.md#requirement-listing-an-objects-folder-and-its-subfolders-follows-the-objects-read-rule
+ * @spec openspec/specs/file-actions/spec.md
  */
 class ObjectFolderBrowser {
 
@@ -104,7 +104,7 @@ class ObjectFolderBrowser {
 	 * @throws InvalidArgumentException When the path could leave the object folder.
 	 * @throws NotFoundException        When the object has no folder or the path is not a folder of it.
 	 *
-	 * @spec openspec/changes/object-folder-in-files-browser/specs/file-actions/spec.md#requirement-listing-an-objects-folder-and-its-subfolders-follows-the-objects-read-rule
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function listFolder(ObjectEntity $object, string $path = ''): array {
 		$root = $this->objectFolder(object: $object);
@@ -127,9 +127,8 @@ class ObjectFolderBrowser {
 	/**
 	 * Create a folder inside the object folder.
 	 *
-	 * @param ObjectEntity $object The object, already known to be changeable.
-	 * @param string       $path   Where, relative to the object folder.
-	 * @param string       $name   The new folder's name: one segment.
+	 * @param ObjectEntity   $object   The object, already known to be changeable.
+	 * @param FolderCreation $creation Where, relative to the object folder, and the new folder's name: one segment.
 	 *
 	 * @return array<string, mixed> The new folder, described like a listing entry.
 	 *
@@ -137,12 +136,12 @@ class ObjectFolderBrowser {
 	 * @throws NotFoundException             When the path is not a folder of the object.
 	 * @throws ObjectFolderConflictException When the name is taken.
 	 *
-	 * @spec openspec/changes/object-folder-in-files-browser/specs/file-actions/spec.md#requirement-changing-an-objects-folder-and-its-subfolders-follows-the-objects-update-rule
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function createFolder(ObjectEntity $object, string $path, string $name): array {
+	public function createFolder(ObjectEntity $object, FolderCreation $creation): array {
 		$root = $this->objectFolder(object: $object);
-		$parent = $this->folderAt(root: $root, path: $path);
-		$name = $this->validName(name: $name);
+		$parent = $this->folderAt(root: $root, path: $creation->path);
+		$name = $this->validName(name: $creation->name);
 		$this->assertFree(folder: $parent, name: $name);
 
 		return $this->describe(root: $root, node: $parent->newFolder($name));
@@ -160,7 +159,7 @@ class ObjectFolderBrowser {
 	 * @throws ObjectFolderConflictException When the name is taken.
 	 * @throws Exception                     When the pipeline refuses the file (an executable, a write failure).
 	 *
-	 * @spec openspec/changes/object-folder-in-files-browser/specs/file-actions/spec.md#requirement-changing-an-objects-folder-and-its-subfolders-follows-the-objects-update-rule
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function upload(FolderUpload $upload): array {
 		$object = $upload->folder->object;
@@ -188,9 +187,8 @@ class ObjectFolderBrowser {
 	/**
 	 * Rename a file or folder inside the object folder, in place.
 	 *
-	 * @param ObjectEntity $object The object, already known to be changeable.
-	 * @param int          $nodeId The node.
-	 * @param string       $name   The new name: one segment.
+	 * @param ObjectEntity      $object      The object, already known to be changeable.
+	 * @param RenameInstruction $instruction The node and its new name: one segment.
 	 *
 	 * @return array<string, mixed> The renamed node, described like a listing entry.
 	 *
@@ -199,11 +197,12 @@ class ObjectFolderBrowser {
 	 * @throws ObjectFolderConflictException When the name is taken or a file below a folder is locked by someone else.
 	 * @throws Exception                     When the rename fails.
 	 *
-	 * @spec openspec/changes/object-folder-in-files-browser/specs/file-actions/spec.md#requirement-changing-an-objects-folder-and-its-subfolders-follows-the-objects-update-rule
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function rename(ObjectEntity $object, int $nodeId, string $name): array {
+	public function rename(ObjectEntity $object, RenameInstruction $instruction): array {
 		$root = $this->objectFolder(object: $object);
-		$rename = new NodeRename(object: $object, node: $this->nodeIn(root: $root, nodeId: $nodeId), name: $this->validName(name: $name));
+		$node = $this->nodeIn(root: $root, nodeId: $instruction->nodeId);
+		$rename = new NodeRename(object: $object, node: $node, name: $this->validName(name: $instruction->name));
 
 		return $this->describe(root: $root, node: $this->renamed(rename: $rename));
 	}//end rename()
@@ -248,7 +247,7 @@ class ObjectFolderBrowser {
 	 * @throws ObjectFolderConflictException When a file below a folder is locked by someone else.
 	 * @throws Exception                     When the delete fails.
 	 *
-	 * @spec openspec/changes/object-folder-in-files-browser/specs/file-actions/spec.md#requirement-changing-an-objects-folder-and-its-subfolders-follows-the-objects-update-rule
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function delete(ObjectEntity $object, int $nodeId): void {
 		$root = $this->objectFolder(object: $object);

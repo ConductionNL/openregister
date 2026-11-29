@@ -216,4 +216,85 @@ class ShareGrantorTest extends TestCase {
 
 		$this->assertNull($this->grantor->organisation());
 	}
+
+	/**
+	 * A grantor whose share resolves to this schema.
+	 *
+	 * @param Schema|null $schema The schema.
+	 *
+	 * @return ShareGrantor
+	 */
+	private function grantorFor(?Schema $schema): ShareGrantor {
+		$targets = $this->createMock(ShareTargets::class);
+		$targets->method('schema')->willReturn($schema);
+
+		return new ShareGrantor($this->session, $this->organisations, $this->gate, $targets);
+	}
+
+	public function testASchemaThatDeclaresNothingIsNotFederatable(): void {
+		$this->assertSame(
+			'This schema does not allow its objects to be shared with another instance',
+			$this->grantorFor(new Schema())->federationRefusal(share: $this->share('object', 'read'))
+		);
+	}
+
+	public function testASchemaThatDeclaresFalseIsNotFederatable(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['federatable' => false]);
+
+		$this->assertNotNull($this->grantorFor($schema)->federationRefusal(share: $this->share('schema', 'read')));
+	}
+
+	public function testAnUnresolvableSchemaIsNotFederatable(): void {
+		$this->assertNotNull($this->grantorFor(null)->federationRefusal(share: $this->share('query', 'read')));
+	}
+
+	public function testADeclaredSchemaIsFederatable(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['federatable' => true]);
+
+		$this->assertNull($this->grantorFor($schema)->federationRefusal(share: $this->share('object', 'read-write')));
+	}
+
+	/**
+	 * A grantor whose register share resolves to these schemas.
+	 *
+	 * @param array<int, Schema>|null $schemas The register's schemas, null when they do not resolve.
+	 *
+	 * @return ShareGrantor
+	 */
+	private function grantorForRegister(?array $schemas): ShareGrantor {
+		$targets = $this->createMock(ShareTargets::class);
+		$targets->expects($this->never())->method('schema');
+		$targets->method('registerSchemas')->willReturn($schemas);
+
+		return new ShareGrantor($this->session, $this->organisations, $this->gate, $targets);
+	}
+
+	private function federatable(bool $declared): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration(['federatable' => $declared]);
+		return $schema;
+	}
+
+	public function testARegisterShareNeedsEverySchemaToDeclareIt(): void {
+		$this->assertNull(
+			$this->grantorForRegister([$this->federatable(true), $this->federatable(true)])->federationRefusal(share: $this->share('register', 'read'))
+		);
+		$this->assertNull($this->grantorForRegister([])->federationRefusal(share: $this->share('register', 'read')));
+	}
+
+	public function testARegisterHoldingAnUndeclaredSchemaIsNotFederatable(): void {
+		$this->assertSame(
+			'This register holds a schema that does not allow its objects to be shared with another instance',
+			$this->grantorForRegister([$this->federatable(true), new Schema()])->federationRefusal(share: $this->share('register', 'read'))
+		);
+	}
+
+	public function testARegisterThatDoesNotResolveIsNotFederatable(): void {
+		$this->assertSame(
+			'This register cannot be shared with another instance: it or one of its schemas could not be found',
+			$this->grantorForRegister(null)->federationRefusal(share: $this->share('register', 'read'))
+		);
+	}
 }

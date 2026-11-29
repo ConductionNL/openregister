@@ -41,6 +41,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Notifications\Db\DedupeSighting;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeKey;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -51,6 +52,8 @@ use OCP\ICacheFactory;
  * Scheduled notification background job.
  *
  * @psalm-suppress UnusedClass
+ *
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class ScheduledNotificationJob extends TimedJob {
 
@@ -217,7 +220,12 @@ final class ScheduledNotificationJob extends TimedJob {
 		foreach ($notifications as $name => $spec) {
 			$trigger = $this->scheduledTrigger(spec: $spec);
 			if ($trigger !== null) {
-				$this->fireIfDue(fire: new ScheduledFire(schema: $schema, name: (string)$name, trigger: $trigger, nowDt: $nowDt));
+				$fire = new ScheduledFire(schema: $schema, name: (string)$name, trigger: $trigger, nowDt: $nowDt);
+				if (is_array($spec['reminder'] ?? null) === true) {
+					$fire->reminder = $spec['reminder'];
+				}
+
+				$this->fireIfDue(fire: $fire);
 			}
 		}
 	}//end processSchema()
@@ -472,6 +480,12 @@ final class ScheduledNotificationJob extends TimedJob {
 			return;
 		}
 
+		// A reminder counts from its anchor instead of deduplicating on a fingerprint.
+		if ($fire->reminder !== []) {
+			(new ScheduledReminders(sources: $this->sources, delivery: $this->delivery))->onMatch(fire: $fire, object: $object);
+			return;
+		}
+
 		$fire->fingerprint = $this->computeFingerprint(objectData: $objectData, watchedFields: $fire->watchedFields);
 		$this->dispatchUnlessUnchanged(fire: $fire, object: $object);
 	}//end fireOnMatch()
@@ -586,6 +600,9 @@ final class ScheduledNotificationJob extends TimedJob {
 	/**
 	 * The filter fields that use a time-window operator (`withinNext`, `olderThan`).
 	 *
+	 * The operator set is `ScheduledFilterGrammar::DURATION_OPERATORS`, so the
+	 * grammar stays enumerated in one place.
+	 *
 	 * @param array<string, mixed> $trigger Scheduled trigger
 	 *
 	 * @return string[]
@@ -597,7 +614,7 @@ final class ScheduledNotificationJob extends TimedJob {
 				continue;
 			}
 
-			if (in_array((string)($spec['operator'] ?? ''), ['withinNext', 'olderThan'], true) === true) {
+			if (in_array((string)($spec['operator'] ?? ''), ScheduledFilterGrammar::DURATION_OPERATORS, true) === true) {
 				$fields[] = $field;
 			}
 		}

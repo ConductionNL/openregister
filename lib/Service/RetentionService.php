@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use DateInterval;
 use DateTime;
@@ -85,6 +86,7 @@ class RetentionService implements RetentionServiceInterface {
 	public const REFUSAL_FROZEN = 'record_frozen';
 	public const REFUSAL_LEGAL_HOLD = 'legal_hold';
 	public const REFUSAL_ALREADY_LISTED = 'already_on_a_list';
+	public const REFUSAL_NOT_NOMINATED_FOR_ANONYMISING = 'not_nominated_for_anonymising';
 
 	/**
 	 * Valid archiefnominatie values.
@@ -119,6 +121,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @param IUserSession $userSession Current user session
 	 * @param LoggerInterface $logger Logger
 	 * @param InheritedAppraisal|null $inherited Holds an object back while a declared ancestor is kept permanently.
+	 * @param DestructionListLinkConflicts|null $linkConflicts Finds each new list entry's link conflicts; null records none.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) A DI constructor for an aggregate service.
 	 *              Every parameter is a distinct collaborator this class genuinely uses, and the tenth
@@ -131,6 +134,7 @@ class RetentionService implements RetentionServiceInterface {
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly ?InheritedAppraisal $inherited=null,
+		private readonly ?DestructionListLinkConflicts $linkConflicts=null,
 	) {
 	}//end __construct()
 
@@ -778,6 +782,56 @@ class RetentionService implements RetentionServiceInterface {
 	}//end findEligibleForDestruction()
 
 	/**
+	 * Find objects a destruction list should carry for anonymising.
+	 *
+	 * The same rules as {@see findEligibleForDestruction()} with the one word
+	 * changed: the appraisal is anonymise (any spelling). The list carries them
+	 * with `action: anonymise`, so the reviewer sees them beside the records to
+	 * destroy and an approval never destroys them (design D-1: anonymising is
+	 * its own action, not a destroy with exceptions).
+	 *
+	 * @param array $excludeUuids UUIDs to exclude (already on pending lists)
+	 *
+	 * @return ObjectEntity[] Array of eligible objects
+	 *
+	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 */
+	public function findEligibleForAnonymisation(array $excludeUuids = []): array {
+		$sweep = new DisposalSweep(today: (new DateTime())->format('Y-m-d'), excludeUuids: $excludeUuids);
+
+		$scan = $this->scanObjectsWithRetention(
+			accept: fn (ObjectEntity $object): bool => $this->anonymisationRefusalIn(object: $object, sweep: $sweep) === null
+		);
+
+		return $scan['objects'];
+	}//end findEligibleForAnonymisation()
+
+	/**
+	 * The first rule that keeps one object off a list as an anonymisation, or null when none does.
+	 *
+	 * The destruction rules, in the same order, over an anonymise nomination: a
+	 * record that is not live, not due, frozen, held, already listed or held
+	 * back by a permanently kept ancestor is not anonymised either.
+	 *
+	 * @param ObjectEntity  $object The object to judge.
+	 * @param DisposalSweep $sweep  Today, and the UUIDs already on a pending destruction list.
+	 *
+	 * @return string|null REFUSAL_NOT_NOMINATED_FOR_ANONYMISING, another REFUSAL_* reason, an InheritedAppraisal reason, or null.
+	 *
+	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 */
+	public function anonymisationRefusalIn(ObjectEntity $object, DisposalSweep $sweep): ?string {
+		$retention = ($object->getRetention() ?? []);
+		if (in_array(($retention['archiefnominatie'] ?? ''), Appraisal::ANONYMISE_ALIASES, true) === false) {
+			return self::REFUSAL_NOT_NOMINATED_FOR_ANONYMISING;
+		}
+
+		return ($this->dueAndLiveRefusal(retention: $retention, today: $sweep->today)
+			?? $this->objectDestructionRefusal(object: $object, excludeUuids: $sweep->excludeUuids)
+			?? $this->heldBackByAncestor(object: $object));
+	}//end anonymisationRefusalIn()
+
+	/**
 	 * Decide whether one object is eligible for destruction today.
 	 *
 	 * @param ObjectEntity  $object The object to judge.
@@ -843,6 +897,18 @@ class RetentionService implements RetentionServiceInterface {
 			return self::REFUSAL_NOT_NOMINATED;
 		}
 
+		return $this->dueAndLiveRefusal(retention: $retention, today: $today);
+	}//end retentionDestructionRefusal()
+
+	/**
+	 * Whether a nominated record is not live or not due yet, whatever it is nominated for.
+	 *
+	 * @param array  $retention The object's retention block.
+	 * @param string $today     Today, as Y-m-d.
+	 *
+	 * @return string|null REFUSAL_NOT_LIVE, REFUSAL_NOT_DUE, or null.
+	 */
+	private function dueAndLiveRefusal(array $retention, string $today): ?string {
 		if ($this->recordStateIsLive(retention: $retention) === false) {
 			return self::REFUSAL_NOT_LIVE;
 		}
@@ -852,7 +918,7 @@ class RetentionService implements RetentionServiceInterface {
 		}
 
 		return null;
-	}//end retentionDestructionRefusal()
+	}//end dueAndLiveRefusal()
 
 	/**
 	 * The first rule on the object's state that refuses destruction.
@@ -1115,6 +1181,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return array|null The destruction list data or null on failure
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	public function createDestructionList(array $objects): ?array {
 		if ($this->destructionListIds() === null) {
@@ -1126,12 +1193,25 @@ class RetentionService implements RetentionServiceInterface {
 
 		$userId = $this->currentUserIdOrSystem();
 
+		// Once for the whole list: the finder queries each referencing
+		// schema once for every entry together, never once per entry.
+		$conflicts = ($this->linkConflicts?->forEntries(entries: array_values($objects)) ?? []);
+
 		$objectEntries = [];
+		$conflictCount = 0;
 		foreach ($objects as $object) {
-			$objectEntries[] = $this->destructionListEntry(object: $object);
+			$entry = $this->destructionListEntry(object: $object);
+			$found = ($conflicts[(string) $object->getUuid()] ?? ['conflicts' => [], 'truncated' => false]);
+			$entry['linkConflicts']          = $found['conflicts'];
+			$entry['linkConflictsTruncated'] = $found['truncated'];
+			$conflictCount += count($found['conflicts']);
+			$objectEntries[] = $entry;
 		}
 
-		return self::newDestructionList(createdBy: $userId, entries: $objectEntries);
+		$list = self::newDestructionList(createdBy: $userId, entries: $objectEntries);
+		$list['linkConflictCount'] = $conflictCount;
+
+		return $list;
 	}//end createDestructionList()
 
 	/**
@@ -1194,6 +1274,10 @@ class RetentionService implements RetentionServiceInterface {
 			'register' => $object->getRegister(),
 			'archiefactiedatum' => $retention['archiefactiedatum'] ?? null,
 			'classification' => $retention['classification'] ?? null,
+			// What approving the list does to this entry. A list carries
+			// records nominated for anonymising beside the ones to destroy,
+			// and an approval never destroys an `anonymise` entry.
+			'action' => self::listActionOf(retention: $retention),
 			'softDeleted' => $object->isSoftDeleted(),
 			'wooGepubliceerd' => self::isWooPublished(object: $object, retention: $retention),
 			// Unassigned, said out loud, so a consumer reading a fresh
@@ -1201,6 +1285,23 @@ class RetentionService implements RetentionServiceInterface {
 			'reviewer' => null,
 		];
 	}//end destructionListEntry()
+
+	/**
+	 * The archival action a list entry carries: anonymise for an anonymise nomination, destroy otherwise.
+	 *
+	 * @param array<string, mixed> $retention The record's retention block.
+	 *
+	 * @return string Appraisal::ANONYMISE or Appraisal::DESTROY.
+	 *
+	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 */
+	public static function listActionOf(array $retention): string {
+		if (in_array(($retention['archiefnominatie'] ?? ''), Appraisal::ANONYMISE_ALIASES, true) === true) {
+			return Appraisal::ANONYMISE;
+		}
+
+		return Appraisal::DESTROY;
+	}//end listActionOf()
 
 	/**
 	 * Whether a record is published under the WOO, from its data or its retention metadata.

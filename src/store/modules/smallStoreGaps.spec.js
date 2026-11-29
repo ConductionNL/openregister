@@ -139,7 +139,7 @@ describe('translations store', () => {
 		axios.get.mockRejectedValue(new Error('timeout'))
 		const store = useTranslationsStore()
 		await expect(store.search({ q: 'a' })).rejects.toThrow('timeout')
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/translations/search', { params: { q: 'a' } })
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/translations/search', { params: { q: 'a' } })
 		expect(store.error).toBe('timeout')
 		expect(store.loading).toBe(false)
 		expect(errSpy).toHaveBeenCalledWith('[translations.search]', expect.any(Error))

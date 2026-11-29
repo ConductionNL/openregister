@@ -125,6 +125,113 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	}//end findFailedForRetry()
 
 	/**
+	 * How many failed deliveries are waiting for a retry that is not yet due.
+	 *
+	 * A failed delivery with retries left gets a `next_retry_at`; the retry
+	 * writes a new log row and leaves this one's `next_retry_at` in the past.
+	 * So a failed row whose retry time is still ahead is one queued retry.
+	 * A retry that is already due but not yet picked up is not counted.
+	 *
+	 * @param DateTime $now The clock instant.
+	 *
+	 * @return int The count.
+	 *
+	 * @spec openspec/changes/production-observability
+	 */
+	public function countPendingRetries(DateTime $now): int {
+		$qb = $this->db->getQueryBuilder();
+
+		$qb->select($qb->func()->count('*', 'cnt'))
+			->from($this->getTableName())
+			->where($qb->expr()->eq('success', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
+			->andWhere($qb->expr()->isNotNull('next_retry_at'))
+			->andWhere($qb->expr()->gt('next_retry_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countPendingRetries()
+
+	/**
+	 * The delivery durations as cumulative buckets, aggregated in one query.
+	 *
+	 * Only attempts with a recorded `duration_ms` count; rows written before
+	 * the column existed are left out. The bucket expressions are built from
+	 * the integer bounds, cast, never from text.
+	 *
+	 * @param array<int, int> $boundsMs The bucket upper bounds, in milliseconds.
+	 *
+	 * @return array{timed: int, sumMs: float, buckets: array<int, int>}
+	 *
+	 * @spec openspec/changes/production-observability
+	 */
+	public function deliveryDurationStats(array $boundsMs): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectAlias($qb->createFunction('COUNT(duration_ms)'), 'timed')
+			->selectAlias($qb->createFunction('SUM(duration_ms)'), 'sum_ms');
+
+		foreach ($boundsMs as $bound) {
+			$qb->selectAlias(
+				$qb->createFunction('SUM(CASE WHEN duration_ms <= '.(int) $bound.' THEN 1 ELSE 0 END)'),
+				'le_'.(int) $bound
+			);
+		}
+
+		$qb->from($this->getTableName());
+
+		$result = $qb->executeQuery();
+		$row    = $result->fetch();
+		$result->closeCursor();
+
+		if (is_array($row) === false) {
+			$row = [];
+		}
+
+		$buckets = [];
+		foreach ($boundsMs as $bound) {
+			$buckets[(int) $bound] = (int) ($row['le_'.(int) $bound] ?? 0);
+		}
+
+		return [
+			'timed' => (int) ($row['timed'] ?? 0),
+			'sumMs' => (float) ($row['sum_ms'] ?? 0),
+			'buckets' => $buckets,
+		];
+	}//end deliveryDurationStats()
+
+	/**
+	 * The successful and failed delivery attempts logged since an instant.
+	 *
+	 * Aggregated in one query, so a health check never loads log rows.
+	 *
+	 * @param DateTime $since The earliest `created` counted.
+	 *
+	 * @return array{successful: int, failed: int}
+	 *
+	 * @spec openspec/changes/production-observability
+	 */
+	public function outcomesSince(DateTime $since): array {
+		$qb   = $this->db->getQueryBuilder();
+		$sums = $this->outcomeSums(qb: $qb);
+
+		$qb->select($qb->createFunction($sums['successful']))
+			->addSelect($qb->createFunction($sums['failed']))
+			->from($this->getTableName())
+			->where($qb->expr()->gte('created', $qb->createNamedParameter($since, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+
+		$result = $qb->executeQuery();
+		$row    = $result->fetch();
+		$result->closeCursor();
+
+		return [
+			'successful' => (int) ($row['successful'] ?? 0),
+			'failed' => (int) ($row['failed'] ?? 0),
+		];
+	}//end outcomesSince()
+
+	/**
 	 * Insert a new webhook log
 	 *
 	 * @param Entity $entity WebhookLog entity to insert

@@ -168,6 +168,10 @@ DELETE /api/engines/{id}/workflows/{workflowId}   Delete a workflow from an engi
 
 ## Declarative Lifecycle Transitions (`x-openregister-lifecycle`)
 
+> A schema can also declare **object actions** ([object-actions.md](object-actions.md)): verbs such as
+> `publish`, `claim` or `hand-over` that run one of these transitions, a stored [flow](flows.md) or an
+> inline list of flow steps, listed per object with the person's rights and preconditions applied.
+
 Beyond hook-driven automation, a schema can declare a **state machine** on a
 single field via the `x-openregister-lifecycle` annotation (schema
 `configuration`). The shared `TransitionEngine` interprets it centrally, so apps
@@ -178,6 +182,11 @@ schema.
 GET  /api/objects/{id}/available-actions   List actions allowed from the current state
 POST /api/objects/{id}/transition          Apply a named action ({ "action": "<name>" })
 ```
+
+To move many objects through one action at once, start a bulk job with the
+`openregister:transition` action; each object goes through the same engine
+call and reports its own outcome. See
+[Bulk Jobs](../api/bulk-operations.md#change-status-openregistertransition).
 
 ### Static mode (`transitions`)
 
@@ -538,6 +547,26 @@ does. A stored value that skipped validation is not trusted at runtime
 either. A non-rule `autoWhen` counts as not holding, and logs a warning
 instead of firing.
 
+### Lifecycle action run records
+
+A declared action MAY carry a `key`, metadata an app uses to find its runs again:
+
+```json
+"transitions": { "indienen": { "from": "concept", "to": "ingediend", "actions": [
+  { "action": "set-fields", "key": "aut-91c0", "actionParameters": { "submittedAt": "{{now}}" } }
+] } }
+```
+
+Every declared action the executor reaches leaves one record with kind `lifecycle-action`: the key (empty when none), the action name, the transition, schema, register, object, time, an outcome and a message.
+
+| Outcome | When |
+| --- | --- |
+| `succeeded` | the handler returned and the transition's save completed |
+| `skipped` | its `condition` was false (message `condition is false`) |
+| `failed` | its handler threw (message: the handler's message); the transition still fails |
+
+The actions run before the save, so their records are held until the save completes. When an action throws, the actions before it in that transition are recorded `failed` with `transition rolled back`; a save that never completes leaves no `succeeded` record. Read them with `GET /api/automation-records?kind=lifecycle-action&key=<prefix>`, under the same filters, access rule and retention as notification records (see [Automation run records](webhooks-and-notifications.md#automation-run-records)).
+
 ## Standards
 
 | Standard | Role |
@@ -545,10 +574,12 @@ instead of firing.
 | CloudEvents v1.0 | Hook payload format |
 | BPMN 2.0 | Workflow definition format (n8n/Windmill native) |
 | `StoppableEventInterface` | Pre-mutation rejection via Nextcloud PSR-14 events |
+| JSON Schema | Object action inputs |
 
 ## Related Features
 
 - [Flows](flows.md): the built-in flow engine, for automation inside OpenRegister
+- [Object Actions](object-actions.md): declared verbs that run transitions, flows or inline steps
 - [Event-Driven Architecture](event-driven-architecture.md): hooks consume PSR-14 lifecycle events
 - [Registers & Schemas](registers-and-schemas.md): hooks are configured on schema definitions
 - [Data Import & Export](data-import-export.md): workflow-in-import triggers

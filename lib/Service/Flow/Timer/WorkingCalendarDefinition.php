@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
  */
 
 declare(strict_types=1);
@@ -95,6 +95,20 @@ final class WorkingCalendarDefinition {
 	private ?ServiceHours $serviceHours = null;
 
 	/**
+	 * The periods that refuse a kind of booking without stopping a term.
+	 *
+	 * @var CalendarBlackouts|null
+	 */
+	private ?CalendarBlackouts $blackouts = null;
+
+	/**
+	 * How this calendar numbers its weeks.
+	 *
+	 * @var CalendarWeekNumbering|null
+	 */
+	private ?CalendarWeekNumbering $weekNumbering = null;
+
+	/**
 	 * The calendar's name, trimmed and non-empty.
 	 *
 	 * @var string
@@ -118,6 +132,46 @@ final class WorkingCalendarDefinition {
 
 		$this->validate();
 	}//end __construct()
+
+	/**
+	 * This definition with a person's working days laid over it.
+	 *
+	 * The replaced weekdays and hours are validated like any definition. The
+	 * absences are added after validation, as non-working days beside the
+	 * calendar's own: a person's days off are enumerated by nature, and the
+	 * guard against a calendar of enumerated dates only protects the
+	 * administered calendar, which this copy is not and is never stored as.
+	 * A closure day keeps its own name.
+	 *
+	 * @param array<int, int>|null                          $weekdays The person's working weekdays, or null to keep the calendar's.
+	 * @param float|null                                    $hours    The person's hours per working day, or null to keep the calendar's.
+	 * @param array<int, array{date: string, name: string}> $absences The person's days off.
+	 *
+	 * @return self The overlaid copy.
+	 *
+	 * @throws FlowTimerValidationException When the replaced weekdays or hours are refused.
+	 *
+	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 */
+	public function withPersonalDays(?array $weekdays, ?float $hours, array $absences): self {
+		$raw = $this->raw;
+		if ($weekdays !== null) {
+			$raw['workingWeekdays'] = $weekdays;
+		}
+
+		if ($hours !== null) {
+			$raw['hoursPerWorkingDay'] = $hours;
+		}
+
+		$copy = new self(raw: $raw);
+		foreach ($absences as $absence) {
+			$copy->exceptions[$absence['date']] = ($copy->exceptions[$absence['date']] ?? $absence['name']);
+		}
+
+		ksort($copy->exceptions);
+
+		return $copy;
+	}//end withPersonalDays()
 
 	/**
 	 * The calendar's name.
@@ -192,6 +246,39 @@ final class WorkingCalendarDefinition {
 	}//end getTimezone()
 
 	/**
+	 * Whether the calendar names its zone, rather than falling back to UTC.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 */
+	public function declaresTimezone(): bool {
+		return self::isBlank(value: ($this->raw['timezone'] ?? null)) === false;
+	}//end declaresTimezone()
+
+	/**
+	 * The blackout periods.
+	 *
+	 * @return CalendarBlackouts
+	 *
+	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 */
+	public function getBlackouts(): CalendarBlackouts {
+		return ($this->blackouts ?? new CalendarBlackouts(slug: $this->slug, value: null));
+	}//end getBlackouts()
+
+	/**
+	 * The declared week numbering.
+	 *
+	 * @return CalendarWeekNumbering
+	 *
+	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 */
+	public function getWeekNumbering(): CalendarWeekNumbering {
+		return ($this->weekNumbering ?? new CalendarWeekNumbering(slug: $this->slug, value: null));
+	}//end getWeekNumbering()
+
+	/**
 	 * The hours of the day the clock runs, per weekday.
 	 *
 	 * @return ServiceHours The declared windows, empty when none are declared.
@@ -225,6 +312,15 @@ final class WorkingCalendarDefinition {
 		$this->hoursPerWorkingDay = $this->effectiveHours(hours: $hours);
 		$this->dayStartsAtMinute = $this->validDayStart();
 		$this->timezone = $this->validTimezone();
+		// Validated here, so a malformed declaration is refused on save (422)
+		// rather than on the first booking; built only when declared.
+		if (($this->raw['blackouts'] ?? null) !== null) {
+			$this->blackouts = new CalendarBlackouts(slug: $this->slug, value: $this->raw['blackouts']);
+		}
+
+		if (($this->raw['firstWeekOfYear'] ?? null) !== null) {
+			$this->weekNumbering = new CalendarWeekNumbering(slug: $this->slug, value: $this->raw['firstWeekOfYear']);
+		}
 	}//end validate()
 
 	/**

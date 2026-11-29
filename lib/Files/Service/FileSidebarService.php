@@ -26,8 +26,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service;
 
+use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
+use OCA\OpenRegister\Files\Service\TextExtraction\TextSearchedMarker;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Db\Register;
@@ -66,6 +69,7 @@ class FileSidebarService {
 		'anonymized' => false,
 		'anonymizedAt' => null,
 		'anonymizedFileId' => null,
+		'textSearched' => false,
 	];
 
 	/**
@@ -427,14 +431,21 @@ class FileSidebarService {
 	 *   entities: array<int, array{type: string, count: int}>,
 	 *   anonymized: bool,
 	 *   anonymizedAt: string|null,
-	 *   anonymizedFileId: int|null
-	 * }
+	 *   anonymizedFileId: int|null,
+	 *   textSearched: bool,
+	 *   ceilingBytes?: int,
+	 *   archive?: array<string, mixed>
+	 * } extractionStatus is `partial` for an archive with a member that was not read, and
+	 *   `skipped-too-large` (textSearched false, with the ceiling) for a file above the extraction ceiling.
 	 *
 	 * @spec openspec/specs/files-sidebar-tabs/spec.md
+	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/large-file-handling/tasks.md#task-1-3
 	 */
 	public function getExtractionStatus(int $fileId): array {
 		// Get chunks for this file.
-		$chunkCount = count($this->chunkMapper->findBySource('file', $fileId));
+		$chunks     = $this->chunkMapper->findBySource('file', $fileId);
+		$chunkCount = count($chunks);
 
 		// If no chunks exist, this file has not been extracted.
 		if ($chunkCount === 0) {
@@ -446,12 +457,57 @@ class FileSidebarService {
 		$entityRelations = $this->entityRelationMapper->findByFileId($fileId);
 		$entities        = $this->entitiesByType(entityRelations: $entityRelations);
 
-		return [
+		$status = [
 			'fileId' => $fileId, 'extractionStatus' => 'completed', 'chunkCount' => $chunkCount, 'entityCount' => count($entityRelations),
 			'riskLevel' => $this->riskLevelService->getRiskLevel($fileId), 'extractedAt' => $extractedAt, 'entities' => $entities,
 			'anonymized' => $this->anyAnonymized(entityRelations: $entityRelations), 'anonymizedAt' => null, 'anonymizedFileId' => null,
 		];
+
+		// A file above the extraction ceiling has its metadata chunk only: found
+		// by name and metadata, its content never read (REQ-LFH-001).
+		$status['textSearched'] = true;
+		$ceiling = TextSearchedMarker::skippedCeiling(chunks: $chunks);
+		if ($ceiling !== null) {
+			$status['extractionStatus'] = ExtractionCeiling::SKIPPED_TOO_LARGE;
+			$status['textSearched'] = false;
+			$status['ceilingBytes'] = $ceiling;
+		}
+
+		$archive = $this->archiveReport(chunks: $chunks);
+		if ($archive !== null) {
+			// An archive any member of which was not read is only partly indexed (REQ-AMS-003).
+			$status['archive'] = $archive;
+			if (($archive['status'] ?? 'complete') !== 'complete') {
+				$status['extractionStatus'] = 'partial';
+			}
+		}
+
+		return $status;
 	}//end getExtractionStatus()
+
+	/**
+	 * The archive report an archive's metadata chunk keeps, if the file is one.
+	 *
+	 * @param array<int, mixed> $chunks The file's chunks.
+	 *
+	 * @return array<string, mixed>|null The report: type, status, members read and the members not read with the reason.
+	 *
+	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 */
+	private function archiveReport(array $chunks): ?array {
+		foreach ($chunks as $chunk) {
+			if (($chunk instanceof Chunk) === false || $chunk->getChunkIndex() !== -1) {
+				continue;
+			}
+
+			$reference = ($chunk->getPositionReference() ?? []);
+			if (is_array($reference['archive'] ?? null) === true) {
+				return $reference['archive'];
+			}
+		}
+
+		return null;
+	}//end archiveReport()
 
 	/**
 	 * When the file's chunks were last updated, as ISO 8601, or null.

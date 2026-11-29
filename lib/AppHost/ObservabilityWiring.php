@@ -27,6 +27,7 @@ use OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor;
 use OCA\OpenRegister\AppHost\Observability\LocalHealthChecks;
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
 use OCA\OpenRegister\AppHost\Observability\MetricSources;
+use OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard;
 use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
 use OCA\OpenRegister\AppHost\Observability\MetricsRuntime;
 use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
@@ -34,7 +35,8 @@ use OCA\OpenRegister\AppHost\Observability\Source\AppConfigMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\TableMetricSource;
-use OCA\OpenRegister\Service\Task\TaskMetricsProviderInterface;
+use OCA\OpenRegister\Service\Observability\OpenRegisterHealthChecks;
+use OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -73,17 +75,28 @@ final class ObservabilityWiring {
 		self::registerEngineServices(context: $context);
 
 		// OpenRegister's own IMetricsProvider, under the alias
-		// ProviderMetricSource looks up for this app id. It carries the one
-		// metric the declarative kinds cannot express: overdue is
-		// COALESCE(due_at, expires_at) < now, and a tableCount filter
-		// compares one column to a literal. Registered here, in OR's own
+		// ProviderMetricSource looks up for this app id. It carries the
+		// metrics the declarative kinds cannot express because they compare
+		// with the clock: overdue tasks (COALESCE(due_at, expires_at) < now)
+		// and queued webhook retries (next_retry_at > now), while a
+		// tableCount filter compares one column to a literal. Registered here, in OR's own
 		// container, because the source resolves the alias from the CALLING
 		// app's container (#390) and OR is the calling app when it scrapes
 		// itself.
 		$context->registerService(
 			\OCA\OpenRegister\AppHost\IMetricsProvider::class . '::' . $appId,
 			function (ContainerInterface $container) {
-				return $container->get(TaskMetricsProviderInterface::class);
+				return $container->get(OpenRegisterMetricsProvider::class);
+			}
+		);
+
+		// OpenRegister's own IHealthCheckProvider, under the alias the health
+		// executor looks up for this app id: the search index, webhook
+		// delivery and database latency checks, all of degraded severity.
+		$context->registerService(
+			\OCA\OpenRegister\AppHost\IHealthCheckProvider::class . '::' . $appId,
+			function (ContainerInterface $container) {
+				return $container->get(OpenRegisterHealthChecks::class);
 			}
 		);
 
@@ -119,7 +132,7 @@ final class ObservabilityWiring {
 	 * Self-dogfood the GET /api/health and /api/metrics routes at the
 	 * generic AppHost controllers.
 	 *
-	 * appinfo/routes.php aliases these URLs
+	 * The appinfo/routes.php file aliases these URLs
 	 * to route names 'AppHost\Controller\GenericMetrics#index' /
 	 * 'AppHost\Controller\GenericHealth#index' — NC's RouteParser turns
 	 * that into the literal DI lookup key
@@ -265,7 +278,8 @@ final class ObservabilityWiring {
 				cacheFactory: $container->get('OCP\ICacheFactory'),
 				config: $container->get('OCP\IConfig')
 			),
-			logger: $container->get('Psr\Log\LoggerInterface')
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			health: $container->get(HealthCheckExecutor::class)
 		);
 	}//end metricsEngine()
 
@@ -299,7 +313,8 @@ final class ObservabilityWiring {
 			appName: $appId,
 			request: $container->get('OCP\IRequest'),
 			manifestLoader: $container->get(ManifestLoader::class),
-			engine: $container->get(MetricsEngine::class)
+			engine: $container->get(MetricsEngine::class),
+			accessGuard: $container->get(MetricsAccessGuard::class)
 		);
 	}//end metricsController()
 }//end class

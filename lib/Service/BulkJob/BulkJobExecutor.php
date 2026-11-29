@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\BulkJob;
 
 use DateTime;
 use OCA\OpenRegister\BulkAction\BulkActionInterface;
+use OCA\OpenRegister\BulkAction\BulkActionInvoker;
 use OCA\OpenRegister\BulkAction\BulkActionOutcomeInterface;
 use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\BulkAction\ReversibleBulkActionInterface;
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkActionRegistry;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -290,7 +292,8 @@ class BulkJobExecutor {
 			return $refusal;
 		}
 
-		return $pass->action->apply(
+		return (new BulkActionInvoker())->apply(
+			action: $pass->action,
 			step: new BulkStep(
 				object: $object,
 				parameters: ($pass->job->getParameters() ?? []),
@@ -331,7 +334,8 @@ class BulkJobExecutor {
 		// left before this job ever wrote (D-2).
 		$plan = $this->reversalPlanOf(pass: $pass, object: $object);
 
-		$result = $pass->action->apply(
+		$result = (new BulkActionInvoker())->apply(
+			action: $pass->action,
 			step: new BulkStep(
 				object: $object,
 				parameters: ($job->getParameters() ?? []),
@@ -371,11 +375,9 @@ class BulkJobExecutor {
 		}
 
 		$allowed = $this->services->permissionHandler->hasPermission(
-			schema: $schema,
-			action: 'update',
-			userId: $actorUid,
-			objectOwner: $object->getOwner(),
-			object: $object
+			ask: (new PermissionAsk(schema: $schema, action: 'update'))
+				->askedBy(userId: $actorUid, objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
 		);
 
 		if ($allowed === true) {

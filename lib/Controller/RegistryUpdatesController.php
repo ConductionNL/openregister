@@ -31,9 +31,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Registry\RegistryIdentity;
 use OCA\OpenRegister\Service\Registry\InboundUpdate;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\RegistryUpdatesControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Exception\ValidationException;
@@ -77,7 +77,7 @@ class RegistryUpdatesController extends Controller {
 		IRequest $request,
 		RegistryUpdatesControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->subscriptions = $services->subscriptions;
 		$this->logger = $services->logger;
 	}//end __construct()
@@ -105,7 +105,9 @@ class RegistryUpdatesController extends Controller {
 				update: new InboundUpdate(
 					identity: new RegistryIdentity(registry: $registry, identityValue: $this->requiredIdentity(data: $data)),
 					properties: $this->requiredProperties(data: $data),
-					eventReference: (string)($data['eventReference'] ?? '')
+					eventReference: (string)($data['eventReference'] ?? ''),
+					subscriptionState: self::subscriptionStateOf(data: $data),
+					error: (string)($data['error'] ?? '')
 				)
 			);
 			$this->assertNotAllRejected(result: $result);
@@ -133,6 +135,24 @@ class RegistryUpdatesController extends Controller {
 
 		return $identity;
 	}//end requiredIdentity()
+
+	/**
+	 * The connector's answer to a requested subscription: `active`, `failed`, or null.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	private static function subscriptionStateOf(array $data): ?string {
+		$state = (string)($data['subscriptionState'] ?? '');
+		if (in_array($state, ['active', 'failed'], true) === false) {
+			return null;
+		}
+
+		return $state;
+	}//end subscriptionStateOf()
 
 	/**
 	 * The pushed properties, which must be an object.

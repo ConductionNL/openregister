@@ -598,4 +598,55 @@ class PdfTextReplacerTest extends TestCase {
 		self::assertSame($outputWithoutOption, $outputExplicitFalse);
 		self::assertSame($outputWithoutOption, $outputExplicitTrue);
 	}//end testUntaggedOutputByteStable()
+
+	/**
+	 * A Word-style PDF (WinAnsi TrueType subsets, tests/fixtures/pdf/testdoc.pdf)
+	 * is redacted without residuals. With ddn/sapp 5c406e91 this threw a
+	 * TypeError in the fallback-font insert (PDFDoc.php:1156).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-anonymisation/spec.md
+	 */
+	public function testReplaceInWordStyleFixture(): void {
+		$pdf = (string) file_get_contents(filename: __DIR__ . '/../../../../fixtures/pdf/testdoc.pdf');
+
+		$result = $this->replacer->replaceInPdf(
+			pdfBytes: $pdf,
+			plan: new RedactionPlan(substitutions: ['SAPP' => '[PERSON: 1]'], strict: true)
+		);
+
+		self::assertSame(expected: [], actual: $result->residualEntities);
+		$extracted = (new PdfExtractor(logger: $this->logger))->extractText(pdfBytes: $result->bytes);
+		self::assertStringNotContainsString(needle: 'SAPP', haystack: $extracted);
+	}//end testReplaceInWordStyleFixture()
+
+	/**
+	 * A LibreOffice-written PDF (Carlito subsets listed WinAnsi but recoded to
+	 * glyph codes 0x01..) is redacted without residuals: an e-mail address and
+	 * a phone number. With ddn/sapp 5c406e91 every needle stayed a residual.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pdf-anonymisation/spec.md
+	 */
+	public function testReplaceInLibreOfficeFixture(): void {
+		$pdf = (string) file_get_contents(filename: __DIR__ . '/../../../../fixtures/pdf/libreoffice-carlito.pdf');
+
+		$result = $this->replacer->replaceInPdf(
+			pdfBytes: $pdf,
+			plan: new RedactionPlan(
+				substitutions: [
+					'woo.contact@zuiddrecht.example' => '[EMAIL: 1]',
+					'06-12345678'                    => '[PHONE: 1]',
+				],
+				strict: true
+			)
+		);
+
+		self::assertSame(expected: [], actual: $result->residualEntities);
+		$extracted = (new PdfExtractor(logger: $this->logger))->extractText(pdfBytes: $result->bytes);
+		self::assertStringNotContainsString(needle: 'woo.contact@zuiddrecht.example', haystack: $extracted);
+		self::assertStringNotContainsString(needle: '06-12345678', haystack: $extracted);
+	}//end testReplaceInLibreOfficeFixture()
 }//end class

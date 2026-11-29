@@ -155,13 +155,16 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Service\\FileService',
 				'OCA\\OpenRegister\\Files\\Service\\File\\RegisterFolderProvisionerInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\NoteServiceInterface',
-				'OCA\\OpenRegister\\Service\\TaskService',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ObjectCalendarTasksInterface',
 				'OCP\\IUserSession',
 				'OCP\\IGroupManager',
 				'OCP\\IUserManager',
 				'OCA\\OpenRegister\\Service\\Authorization\\GroupProvisioner',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\DeclaredGroupsReconcileInterface',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\DeclaredGroupRightsInterface',
 				'OCA\\OpenRegister\\Service\\Schema\\SchemaVersioningService',
 				'OCA\\OpenRegister\\Service\\Archival\\SelectionListSeeder',
+				'OCA\\OpenRegister\\Kernel\\Contracts\\ProcessingCatalogueSeederInterface',
 				'OCA\\OpenRegister\\Service\\Object\\SaveObject\\ObjectSlugHandler',
 			],
 			'OCA\\OpenRegister\\Service\\Configuration\\ExportHandler' => [
@@ -184,6 +187,9 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Service\\Configuration\\PreviewHandler',
 				'OCA\\OpenRegister\\Service\\Configuration\\ExportHandler',
 				'OCA\\OpenRegister\\Service\\Configuration\\UploadHandler',
+			],
+			'OCA\\OpenRegister\\Service\\Translation\\TranslationProviderInterface' => [
+				'OCA\\OpenRegister\\Service\\Translation\\TranslationProviderResolver',
 			],
 			'OCA\\OpenRegister\\Service\\Settings\\ValidationOperationsHandler' => [
 				'OCA\\OpenRegister\\Db\\SchemaMapperInterface',
@@ -250,6 +256,8 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore',
 				'OCA\\OpenRegister\\Db\\ConfigurationDeploymentMapperInterface',
 				'OCA\\OpenRegister\\Db\\ConfigurationBindingMapperInterface',
+				'OCA\\OpenRegister\\Db\\SchemaMapperInterface',
+				'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationBundleService' => [
 				'OCA\\OpenRegister\\Db\\ConfigurationBindingMapperInterface',

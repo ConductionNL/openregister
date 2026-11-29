@@ -37,6 +37,7 @@
                 "routingStrategy",
                 "routingFallback",
                 "performerType",
+                "requiredMandate",
                 "priority",
                 "dueAt",
                 "expiresAt",
@@ -139,6 +140,12 @@
                     "help": "Who gets the task when the strategy finds nobody."
                 },
                 {
+                    "key": "requiredMandate",
+                    "label": "Required mandate",
+                    "type": "text",
+                    "help": "A catalogue permission a delegate or stand-in must hold on the subject. Empty: read access."
+                },
+                {
                     "key": "priority",
                     "label": "Priority",
                     "type": "text",
@@ -202,7 +209,7 @@
                     "key": "formSchema",
                     "label": "Subject schema",
                     "type": "select",
-                    "optionsFrom": "/apps/openregister/api/schemas",
+                    "optionsFrom": "/apps/openregister/api/v1/schemas",
                     "help": "The schema the fields belong to. Required for a field form."
                 },
                 {

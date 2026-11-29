@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
+use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUseLog;
 use OCA\OpenRegister\Service\Sharing\AccessLinkViewReaders;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
@@ -125,7 +126,7 @@ class AccessLinkGoldenTest extends TestCase {
 	private function service(): AccessLinkService {
 		return new AccessLinkService(
 			mapper: $this->mapper,
-			useLog: new AccessLinkUseLog(auditTrail: $this->auditTrail, logger: $this->logger),
+			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->auditTrail), logger: $this->logger),
 			secrets: new AccessLinkSecrets(secureRandom: $this->secureRandom, hasher: $this->hasher),
 			urlGenerator: $this->urlGenerator
 		);
@@ -288,11 +289,11 @@ class AccessLinkGoldenTest extends TestCase {
 			],
 			'unknown capability' => [
 				array_merge($ok, ['capabilities' => ['read', ' Delete ']]),
-				"'delete' is not a link capability: use read, comment, upload.",
+				"'delete' is not a link capability: use read, comment, upload, edit.",
 			],
 			'bad capability beats missing expiry' => [
 				array_merge($ok, ['capabilities' => ['delete'], 'expiresAt' => null]),
-				"'delete' is not a link capability: use read, comment, upload.",
+				"'delete' is not a link capability: use read, comment, upload, edit.",
 			],
 			'missing expiry' => [
 				array_merge($ok, ['expiresAt' => null]),

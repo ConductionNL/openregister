@@ -168,6 +168,57 @@ class FederationShareServiceTest extends TestCase {
 	}//end testCreateOutgoingSharePersistsOutgoingAcceptedWithToken()
 
 	/**
+	 * A share declaring nothing crosses with the narrowest part, the data (REQ-PCF-002).
+	 *
+	 * @return void
+	 */
+	public function testAShareDeclaringNothingSendsOnlyTheData(): void {
+		$captured = null;
+		$this->shareMapper->method('createFromArray')->willReturnCallback(
+			function (array $data) use (&$captured): FederatedShare {
+				$captured = $data;
+				return new FederatedShare();
+			}
+		);
+
+		$this->service->createOutgoingShare(['scope' => 'object', 'objectUri' => 'u-1', 'permissions' => 'read']);
+
+		$this->assertSame(['data'], $captured['crosses']);
+	}//end testAShareDeclaringNothingSendsOnlyTheData()
+
+	/**
+	 * A declaration is stored as declared, and judged with the rest of the share.
+	 *
+	 * @return void
+	 */
+	public function testADeclarationIsStoredAndJudgedWithTheShare(): void {
+		$captured = null;
+		$this->shareMapper->method('createFromArray')->willReturnCallback(
+			function (array $data) use (&$captured): FederatedShare {
+				$captured = $data;
+				return new FederatedShare();
+			}
+		);
+
+		$this->service->createOutgoingShare(['scope' => 'object', 'objectUri' => 'u-1', 'permissions' => 'read', 'crosses' => ['files', 'data']]);
+
+		$this->assertSame(['data', 'files'], $captured['crosses']);
+		$this->assertSame(['data', 'files'], $this->judged[0]->getCrosses());
+	}//end testADeclarationIsStoredAndJudgedWithTheShare()
+
+	/**
+	 * A declaration naming an unknown part is refused before anything is stored.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownPartIsRefusedAndNotStored(): void {
+		$this->shareMapper->expects($this->never())->method('createFromArray');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->service->createOutgoingShare(['scope' => 'object', 'objectUri' => 'u-1', 'permissions' => 'read', 'crosses' => ['data', 'internalNotes']]);
+	}//end testAnUnknownPartIsRefusedAndNotStored()
+
+	/**
 	 * A share the caller may not grant is refused and never stored.
 	 *
 	 * @return void
@@ -180,6 +231,20 @@ class FederationShareServiceTest extends TestCase {
 		$this->expectExceptionMessage('This share needs the right to manage its schema');
 		$this->service->createOutgoingShare(['scope' => 'schema', 'register' => 'zaken', 'schema' => 'zaak', 'permissions' => 'read-write']);
 	}//end testASharePastTheCallersRightsIsRefusedAndNotStored()
+
+	/**
+	 * A share of a schema that does not declare itself federatable is refused and not stored.
+	 *
+	 * @return void
+	 */
+	public function testAShareOfAnUndeclaredSchemaIsRefusedAndNotStored(): void {
+		$this->grantor->method('federationRefusal')->willReturn('This schema does not allow its objects to be shared with another instance');
+		$this->shareMapper->expects($this->never())->method('createFromArray');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('This schema does not allow its objects to be shared with another instance');
+		$this->service->createOutgoingShare(['scope' => 'object', 'register' => 'zaken', 'schema' => 'zaak', 'objectUri' => 'zaak-1', 'permissions' => 'read']);
+	}//end testAShareOfAnUndeclaredSchemaIsRefusedAndNotStored()
 
 	/**
 	 * The grantor judges exactly the share that would be stored.

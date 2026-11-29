@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
+use InvalidArgumentException;
 use DateTime;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
@@ -27,6 +29,7 @@ use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
+use OCP\IUser;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\ICompositeExpression;
@@ -160,6 +163,66 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	}//end findByFileId()
 
 	/**
+	 * One page of the ids of the files that hold detected entities, ascending.
+	 *
+	 * For callers that report across every file with entities, such as a
+	 * personal data overview: they read page after page with the last file id
+	 * they saw until a page comes back shorter than the limit. Ids only: the
+	 * caller decides per file whether its reader may see it.
+	 *
+	 * @param int $afterFileId Only files with an id above this one.
+	 * @param int $limit       The page size, 1 to 1000.
+	 *
+	 * @return int[] The distinct file ids, lowest first.
+	 */
+	public function findFileIdsWithEntities(int $afterFileId=0, int $limit=500): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectDistinct('file_id')
+			->from($this->getTableName())
+			->where($qb->expr()->isNotNull('file_id'))
+			->andWhere($qb->expr()->gt('file_id', $qb->createNamedParameter($afterFileId, IQueryBuilder::PARAM_INT)))
+			->orderBy('file_id', 'ASC')
+			->setMaxResults(max(1, min($limit, self::MAX_IN_LIST_SIZE)));
+
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		$ids = [];
+		foreach ($rows as $row) {
+			$ids[] = (int) ($row['file_id'] ?? 0);
+		}
+
+		return $ids;
+	}//end findFileIdsWithEntities()
+
+	/**
+	 * One page of the entity relations that carry bases, in id order.
+	 *
+	 * For callers that walk every recorded basis once, such as an upgrade
+	 * step that re-points stored grounds to new codes: they read page after
+	 * page with the last id they saw until a page comes back empty.
+	 *
+	 * @param int $afterId Only relations with an id above this one.
+	 * @param int $limit   The page size, 1 to 1000.
+	 *
+	 * @return EntityRelation[] The relations, lowest id first.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function findWithBases(int $afterId=0, int $limit=500): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->isNotNull('bases'))
+			->andWhere($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
+			->orderBy('id', 'ASC')
+			->setMaxResults(max(1, min($limit, self::MAX_IN_LIST_SIZE)));
+
+		return $this->findEntities(query: $qb);
+	}//end findWithBases()
+
+	/**
 	 * Find entity relations by entity ID.
 	 *
 	 * @param int $entityId The entity ID.
@@ -194,6 +257,27 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $entities;
 	}//end findEntitiesForFile()
+
+	/**
+	 * The detections of a file's current run, with each one's redaction decision.
+	 *
+	 * @param int $fileId The file ID.
+	 *
+	 * @return list<array<string, mixed>> Rows with `relation_id`, `entity_type`, `entity_value`,
+	 *                                    `position_start` and `redaction_decision`.
+	 *
+	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 */
+	public function findDetectionsForReview(int $fileId): array {
+		$qb = $this->selectFileEntities(fileId: $fileId);
+		$qb->addSelect('r.redaction_decision')->orderBy('r.position_start', 'ASC');
+
+		$result = $qb->executeQuery();
+		$rows = $result->fetchAll();
+		$result->closeCursor();
+
+		return array_values($rows);
+	}//end findDetectionsForReview()
 
 	/**
 	 * Find anonymised entity relations with the full decision-metadata + entity context for a file.
@@ -631,10 +715,16 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @param int $fileId The file ID.
 	 *
+	 * Each row also carries the relation's `bases`, the exception grounds the
+	 * placeholder prints (REQ-PIS-011).
+	 *
 	 * @return array<int, array<string, mixed>> Array of entity rows joined with their Entity record.
+	 *
+	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public function findEntitiesForAnonymization(int $fileId): array {
 		$qb = $this->selectFileEntities(fileId: $fileId);
+		$qb->addSelect('r.bases');
 		$qb->andWhere($qb->expr()->eq('r.skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
 			->orderBy('r.position_start', 'ASC');
 
@@ -719,24 +809,52 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * timestamp, the subject (table + row id), and only the fields that
 	 * actually changed.
 	 *
-	 * @param DecisionMetadataEdit $edit The pre-loaded relation row (callers handle find/404), the
-	 *                                   whitelist keys with new values and the optional explicit acting
-	 *                                   user; without one it falls back to the session user, and without
-	 *                                   a session user the audit entry records the actor as 'system'.
+	 * Takes main's DecisionMetadataEdit, or the release's relation, fields and acting user, by name or
+	 * by position (a relation in the first slot); an edit wins.
+	 *
+	 * @param DecisionMetadataEdit|EntityRelation|null $edit       The pre-loaded relation row (callers handle find/404), the fields and the acting
+	 *                                                             user; a relation here is the release's positional `$relation`.
+	 * @param array|null                               $fields     The decision fields to change.
+	 * @param IUser|null                               $actingUser The user making the change.
+	 * @param EntityRelation|null                      $relation   The pre-loaded relation row.
 	 *
 	 * @return EntityRelation The (possibly unchanged) row.
 	 *
 	 * @throws CustomValidationException When a whitelist or shape violation
 	 *                                   is detected.
+	 *
+	 * @throws InvalidArgumentException When neither an edit nor a relation and fields is given.
 	 */
-	public function updateDecisionMetadata(DecisionMetadataEdit $edit): EntityRelation {
+	public function updateDecisionMetadata(
+		DecisionMetadataEdit|EntityRelation|null $edit = null,
+		array|null $fields = null,
+		IUser|null $actingUser = null,
+		EntityRelation|null $relation = null,
+	): EntityRelation {
+		if ($edit instanceof EntityRelation) {
+			$relation ??= $edit;
+			$edit       = null;
+		}
+
+		if ($edit === null) {
+			if ($relation === null || $fields === null) {
+				throw new InvalidArgumentException('updateDecisionMetadata() needs a relation and fields, or a DecisionMetadataEdit.');
+			}
+
+			$edit = new DecisionMetadataEdit(relation: $relation, fields: $fields, actingUser: $actingUser);
+		}
+
 		self::assertDecisionFieldsValid(fields: $edit->fields);
+		$actingUser    = ($edit->actingUser ?? $this->userSession->getUser());
 		$changedFields = self::applyDecisionChanges(relation: $edit->relation, fields: $edit->fields);
+		$changedFields += self::applyCapacityConfirmation(relation: $edit->relation, fields: $edit->fields, actingUser: $actingUser);
 		if (count($changedFields) === 0) {
 			return $edit->relation;
 		}
 
-		$actingUser = ($edit->actingUser ?? $this->userSession->getUser());
+		if (array_key_exists('decision', $changedFields) === true || array_key_exists('skipAnonymization', $changedFields) === true) {
+			self::stampDecider(relation: $edit->relation, actingUser: $actingUser);
+		}
 		$change     = new DecisionMetadataChange(relation: $edit->relation, changedFields: $changedFields, actingUser: $actingUser);
 		return $this->recordDecisionChange(change: $change);
 	}//end updateDecisionMetadata()
@@ -829,7 +947,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @throws CustomValidationException When a whitelist or shape violation is detected.
 	 */
 	private static function assertDecisionFieldsValid(array $fields): void {
-		$unknown = array_diff(array_keys($fields), ['bases', 'skipAnonymization']);
+		$unknown = array_diff(array_keys($fields), ['bases', 'skipAnonymization', 'decision', 'capacity']);
 		if (count($unknown) > 0) {
 			$first = (string)reset($unknown);
 			throw new CustomValidationException(
@@ -850,7 +968,100 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				errors: ['field' => 'skipAnonymization', 'reason' => 'must_be_boolean']
 			);
 		}
+
+		if (array_key_exists('capacity', $fields) === true
+			&& in_array($fields['capacity'], CapacityPolicy::CAPACITIES, true) === false
+		) {
+			throw new CustomValidationException(
+				message: 'Invalid capacity: must be one of ' . implode(', ', CapacityPolicy::CAPACITIES),
+				errors: ['field' => 'capacity', 'reason' => 'unknown_capacity']
+			);
+		}
+		self::assertDecisionShape(fields: $fields);
 	}//end assertDecisionFieldsValid()
+
+	/**
+	 * Reject a `decision` outside the three decisions, or one that contradicts `skipAnonymization`.
+	 *
+	 * @param array $fields The supplied fields.
+	 *
+	 * @return void
+	 *
+	 * @throws CustomValidationException When the decision is unknown or contradicts the skip flag.
+	 *
+	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+	 */
+	private static function assertDecisionShape(array $fields): void {
+		if (array_key_exists('decision', $fields) === false) {
+			return;
+		}
+
+		if (in_array($fields['decision'], EntityRelation::DECISIONS, true) === false) {
+			throw new CustomValidationException(
+				message: 'Invalid decision: must be one of ' . implode(', ', EntityRelation::DECISIONS),
+				errors: ['field' => 'decision', 'reason' => 'unknown_decision']
+			);
+		}
+
+		$skip = self::skipOf(decision: $fields['decision']);
+		if ($skip !== null && array_key_exists('skipAnonymization', $fields) === true && $fields['skipAnonymization'] !== $skip) {
+			throw new CustomValidationException(
+				message: 'The decision contradicts skipAnonymization',
+				errors: ['field' => 'decision', 'reason' => 'contradicts_skip_anonymization']
+			);
+		}
+	}//end assertDecisionShape()
+
+	/**
+	 * The skip flag a decision stands for, null for `undecided`.
+	 *
+	 * @param string $decision The decision.
+	 *
+	 * @return bool|null True to release, false to redact.
+	 */
+	private static function skipOf(string $decision): ?bool {
+		return match ($decision) {
+			EntityRelation::DECISION_RELEASE => true,
+			EntityRelation::DECISION_REDACT => false,
+			default => null,
+		};
+	}//end skipOf()
+
+	/**
+	 * The decision a skip flag stands for.
+	 *
+	 * @param bool $skip Whether the value is skipped.
+	 *
+	 * @return string `release` when skipped, else `redact`.
+	 */
+	private static function decisionOf(bool $skip): string {
+		if ($skip === true) {
+			return EntityRelation::DECISION_RELEASE;
+		}
+
+		return EntityRelation::DECISION_REDACT;
+	}//end decisionOf()
+
+	/**
+	 * Name the person who took the decision and when; an undecided relation names nobody.
+	 *
+	 * @param EntityRelation $relation   The relation, updated in place.
+	 * @param IUser|null     $actingUser The person deciding.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+	 */
+	private static function stampDecider(EntityRelation $relation, ?IUser $actingUser): void {
+		if ($relation->getRedactionDecision() === EntityRelation::DECISION_UNDECIDED) {
+			$relation->setDecidedBy(null);
+			$relation->setDecidedAt(null);
+			return;
+		}
+
+		$relation->setDecidedBy($actingUser?->getUID());
+		$relation->setDecidedAt(new \DateTime());
+	}//end stampDecider()
 
 	/**
 	 * Reject a `bases` value that is neither null nor an array of strings.
@@ -878,6 +1089,32 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			}
 		}
 	}//end assertBasesShape()
+
+	/**
+	 * Record a reviewer's confirmation of a person's capacity (REQ-DKP-002): the
+	 * capacity applied, who confirmed it and when. Confirming the capacity that
+	 * is already applied changes nothing, so the first confirmation is kept.
+	 *
+	 * @param EntityRelation       $relation   The relation being edited.
+	 * @param array<string, mixed> $fields     The validated edit fields.
+	 * @param IUser|null           $actingUser The reviewer.
+	 *
+	 * @return array<string, array{previous: mixed, new: mixed}> The audited change, empty when nothing changed.
+	 *
+	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.1
+	 */
+	private static function applyCapacityConfirmation(EntityRelation $relation, array $fields, ?IUser $actingUser): array {
+		if (array_key_exists('capacity', $fields) === false || $relation->getCapacityApplied() === $fields['capacity']) {
+			return [];
+		}
+
+		$change = ['capacityApplied' => ['previous' => $relation->getCapacityApplied(), 'new' => $fields['capacity']]];
+		$relation->setCapacityApplied($fields['capacity']);
+		$relation->setCapacityConfirmedBy($actingUser?->getUID());
+		$relation->setCapacityConfirmedAt(new DateTime());
+
+		return $change;
+	}//end applyCapacityConfirmation()
 
 	/**
 	 * Apply the supplied decision metadata to the relation and list what changed.
@@ -908,6 +1145,27 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 				'new' => $fields['skipAnonymization'],
 			];
 			$relation->setSkipAnonymization($fields['skipAnonymization']);
+		}
+
+		// The decision and the skip flag say the same thing. A flipped flag is a
+		// decision, recorded on the row; the change it announces stays the flag.
+		if (array_key_exists('decision', $fields) === false) {
+			if (array_key_exists('skipAnonymization', $changedFields) === true) {
+				$relation->setRedactionDecision(self::decisionOf(skip: $relation->getSkipAnonymization()));
+			}
+
+			return $changedFields;
+		}
+
+		$skip = self::skipOf(decision: $fields['decision']);
+		if ($skip !== null && $relation->getSkipAnonymization() !== $skip) {
+			$changedFields['skipAnonymization'] = ['previous' => $relation->getSkipAnonymization(), 'new' => $skip];
+			$relation->setSkipAnonymization($skip);
+		}
+
+		if ($relation->getRedactionDecision() !== $fields['decision']) {
+			$changedFields['decision'] = ['previous' => $relation->getRedactionDecision(), 'new' => $fields['decision']];
+			$relation->setRedactionDecision($fields['decision']);
 		}
 
 		return $changedFields;

@@ -32,9 +32,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\AppInfo\Application;
-use OCA\OpenRegister\BackgroundJob\QueuedJobClassesInterface;
+use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\TransferControllerServices;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRejection;
@@ -87,6 +87,13 @@ class TransferController extends Controller {
 	private readonly TransferListServiceInterface $transferListService;
 
 	/**
+	 * The services bundle, for the reads only some actions need.
+	 *
+	 * @var TransferControllerServices
+	 */
+	private readonly TransferControllerServices $services;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -98,11 +105,12 @@ class TransferController extends Controller {
 		TransferControllerServices $services,
 		private readonly IUserSession $userSession,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->transferRecordService = $services->transferRecords;
 		$this->jobList = $services->jobList;
 		$this->logger = $services->logger;
 		$this->transferListService = $services->transferListService;
+		$this->services = $services;
 
 	}//end __construct()
 
@@ -120,6 +128,46 @@ class TransferController extends Controller {
 
 		return new JSONResponse(data: ['results' => $lists, 'total' => count($lists)]);
 	}//end index()
+
+	/**
+	 * List the records that are due for transfer to the e-Depot today.
+	 *
+	 * GET /api/transfers/eligible. The records the daily transfer check would
+	 * put on a new transfer list: appraised to keep permanently, archiefactiedatum
+	 * passed, not transferred or destroyed, no active legal hold, and not on an
+	 * active transfer list already. A read only; it creates no list. Each row
+	 * names the record and its retention block, so an archivist can see what
+	 * is waiting before the check runs.
+	 *
+	 * @return JSONResponse `{results: [{uuid, name, register, schema, retention}], total, available}`.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
+	 */
+	#[NoCSRFRequired]
+	public function eligible(): JSONResponse {
+		$retention = $this->services->retention;
+		$transferRun = $this->services->transferRun;
+		if ($retention === null || $transferRun === null) {
+			return new JSONResponse(data: ['results' => [], 'total' => 0, 'available' => false]);
+		}
+
+		$onActiveLists = $transferRun->getObjectsOnActiveTransferLists(
+			activeTransferLists: $this->transferRecordService->listTransferLists()
+		);
+
+		$results = [];
+		foreach ($retention->findEligibleForTransfer(excludeUuids: $onActiveLists) as $object) {
+			$results[] = [
+				'uuid'      => $object->getUuid(),
+				'name'      => $object->getName(),
+				'register'  => $object->getRegister(),
+				'schema'    => $object->getSchema(),
+				'retention' => ($object->getRetention() ?? []),
+			];
+		}
+
+		return new JSONResponse(data: ['results' => $results, 'total' => count($results), 'available' => true]);
+	}//end eligible()
 
 	/**
 	 * Get a specific durable transfer list.
@@ -346,7 +394,7 @@ class TransferController extends Controller {
 	 * @return JSONResponse The 202 response.
 	 */
 	private function queueExecution(string $transferListUuid): JSONResponse {
-		$this->jobList->add(QueuedJobClassesInterface::TRANSFER_EXECUTION, ['transferListId' => $transferListUuid, 'attempt' => 1]);
+		$this->jobList->add(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, ['transferListId' => $transferListUuid, 'attempt' => 1]);
 
 		$this->logger->info(
 			message: '[TransferController] Dispatched transfer execution',

@@ -20,16 +20,21 @@
 namespace OCA\OpenRegister\Controller;
 
 use DateTime;
+use InvalidArgumentException;
 use Doctrine\DBAL\Connection;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\SourcePayload;
 use OCA\OpenRegister\Controller\Support\SourcesControllerServices;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\StoredFlowWriterInterface;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
+use OCA\OpenRegister\Service\Dbal\QueryPreviewException;
+use OCA\OpenRegister\Service\Dbal\QueryPreviewService;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
+use OCA\OpenRegister\Service\Sync\SourceRefused;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -67,7 +72,7 @@ class SourcesController extends Controller {
 	/**
 	 * The source mapper
 	 *
-	 * @var SourceMapperInterface
+	 * @var SourceMapperInterface<Source>
 	 */
 	private readonly SourceMapperInterface $sourceMapper;
 
@@ -104,7 +109,7 @@ class SourcesController extends Controller {
 		IRequest $request,
 		SourcesControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$this->sourceMapper = $services->mappers->sourceMapper;
 		$this->l10n = $services->platform->l10n;
@@ -237,9 +242,10 @@ class SourcesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200, Source, array<never, never>>
+	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array<never, never>>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function create(): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -247,7 +253,14 @@ class SourcesController extends Controller {
 			return $refusal;
 		}
 
-		$source = $this->sourceMapper->createFromArray(object: $this->payload->forCreate(data: $this->request->getParams()));
+		$data = $this->payload->forCreate(data: $this->request->getParams());
+		$service = $this->services->domain->sourceService;
+		try {
+			$source = $service?->create(data: $data) ?? $this->sourceMapper->createFromArray(object: $data);
+		} catch (SourceRefused $refused) {
+			return new JSONResponse(data: $refused->toArray(), statusCode: 422);
+		}
+
 		return new JSONResponse(data: $this->serializeSource(source: $source));
 	}//end create()
 
@@ -262,9 +275,10 @@ class SourcesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200, Source, array<never, never>>
+	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array<never, never>>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function update(int $id): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -273,7 +287,13 @@ class SourcesController extends Controller {
 		}
 
 		$data = $this->payload->forUpdate(data: $this->request->getParams());
-		$source = $this->sourceMapper->updateFromArray(id: $id, object: $data);
+		$service = $this->services->domain->sourceService;
+		try {
+			$source = $service?->update(id: $id, data: $data) ?? $this->sourceMapper->updateFromArray(id: $id, object: $data);
+		} catch (SourceRefused $refused) {
+			return new JSONResponse(data: $refused->toArray(), statusCode: 422);
+		}
+
 		return new JSONResponse(data: $this->serializeSource(source: $source));
 	}//end update()
 
@@ -310,6 +330,7 @@ class SourcesController extends Controller {
 	 * @psalm-return JSONResponse<200, array<never, never>, array<never, never>>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function destroy(int $id): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -317,7 +338,13 @@ class SourcesController extends Controller {
 			return $refusal;
 		}
 
-		// Find the source by ID and delete it, answering with an empty body.
+		// Find the source by ID and delete it (with its flow), answering with an empty body.
+		$service = $this->services->domain->sourceService;
+		if ($service !== null) {
+			$service->delete(id: $id);
+			return new JSONResponse(data: []);
+		}
+
 		$this->sourceMapper->delete($this->sourceMapper->find($id));
 		return new JSONResponse(data: []);
 	}//end destroy()
@@ -330,7 +357,9 @@ class SourcesController extends Controller {
 	 * non-owning admin receives a 404 rather than acting on another tenant's
 	 * source (per-object guard, no IDOR). The harvest pipeline runs inline
 	 * when a transport is available; sources without a registered fetcher are
-	 * rejected rather than silently dropped.
+	 * rejected rather than silently dropped. A source with a flow (a schedule
+	 * and runAs) starts that flow's manual trigger instead and answers with
+	 * the run id.
 	 *
 	 * @param int $id The source id to sync
 	 *
@@ -345,11 +374,18 @@ class SourcesController extends Controller {
 	 *   their organisation.
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function syncNow(int $id): JSONResponse {
 		$source = $this->adminSource(id: $id);
 		if ($source instanceof JSONResponse) {
 			return $source;
+		}
+
+		$flowId = trim((string)$source->getFlowId());
+		$flows  = $this->services->domain->flows;
+		if ($flowId !== '' && $flows !== null) {
+			return $this->startFlow(flows: $flows, flowId: $flowId);
 		}
 
 		$fetcher = $this->services->domain->fetcherRegistry->get((string)$source->getType());
@@ -359,6 +395,31 @@ class SourcesController extends Controller {
 
 		return $this->runSync(source: $source, fetcher: $fetcher);
 	}//end syncNow()
+
+	/**
+	 * Start a scheduled source's flow through its manual trigger.
+	 *
+	 * @param StoredFlowWriterInterface $flows  Starts the flow.
+	 * @param string                    $flowId The source's flow.
+	 *
+	 * @return JSONResponse `{runId, flowId}` (202), or the refusal.
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 */
+	private function startFlow(StoredFlowWriterInterface $flows, string $flowId): JSONResponse {
+		try {
+			$runId = $flows->startManual(uuid: $flowId);
+		} catch (DoesNotExistException $exception) {
+			return $this->fail(message: $this->l10n->t('Not Found'), status: 404);
+		} catch (Throwable $exception) {
+			return new JSONResponse(
+				data: ['error' => $this->l10n->t('Sync failed'), 'message' => $exception->getMessage()],
+				statusCode: 409
+			);
+		}
+
+		return new JSONResponse(data: ['runId' => $runId, 'flowId' => $flowId], statusCode: 202);
+	}//end startFlow()
 
 	/**
 	 * Run the harvest pipeline inline and record its outcome on the source.
@@ -397,6 +458,33 @@ class SourcesController extends Controller {
 		$source->setLastSyncDate(new DateTime());
 		$this->sourceMapper->update($source);
 	}//end recordSync()
+
+	/**
+	 * Lists every registered source type: OpenRegister's own and those apps add.
+	 *
+	 * Each entry carries the type, its display name, the owning app and the
+	 * JSON Schema of its `config`, so an app's form and the sources page read
+	 * the same list. Admin only, like the rest of the sources API.
+	 *
+	 * @return JSONResponse `{results: [{type, displayName, application, configSchema}]}`, or 403.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @no-admin-idor-exempt Admin-gated (isCurrentUserAdmin → 403) and reads no
+	 *   object: it lists the fetcher types registered in this instance.
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 */
+	public function types(): JSONResponse {
+		$refusal = $this->adminRefusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return new JSONResponse(data: ['results' => $this->services->domain->fetcherRegistry->types()]);
+	}//end types()
 
 	/**
 	 * Return the current sync status for a source.
@@ -502,6 +590,58 @@ class SourcesController extends Controller {
 
 		return new JSONResponse(data: ['success' => true]);
 	}//end probe()
+
+	/**
+	 * Preview a query for a query-backed schema on a `type: database` source.
+	 *
+	 * Runs the statement guard, then reads at most 50 rows of the query as a
+	 * derived table inside a read-only transaction with a statement timeout.
+	 * Answers `{columns: [{name, type}], rows}`; a refused statement is a 400
+	 * naming the rule, and a database error a 502 with a fixed sentence and
+	 * the error class only, never the database's message.
+	 *
+	 * @param int $id The database source id.
+	 *
+	 * @return JSONResponse The preview, or 400/403/404/422/502/503.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt Admin-gated (isCurrentUserAdmin → 403) AND
+	 *   organisation-scoped: the source is loaded via SourceMapperInterface::find(),
+	 *   which applies the active-organisation filter and 404s on a foreign
+	 *   tenant's id. The response never contains the credential value.
+	 *
+	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 */
+	public function queryPreview(int $id): JSONResponse {
+		$source = $this->databaseSource(id: $id);
+		if ($source instanceof JSONResponse) {
+			return $source;
+		}
+
+		$query = $this->request->getParam('query', '');
+		if (is_string($query) === false) {
+			$query = '';
+		}
+
+		$preview = ($this->services->domain->queryPreview ?? new QueryPreviewService(connectionFactory: $this->services->domain->connectionFactory));
+		try {
+			return new JSONResponse(data: $preview->preview(source: $source, query: $query));
+		} catch (InvalidArgumentException $exception) {
+			return $this->fail(message: $exception->getMessage(), status: 400);
+		} catch (DbalConnectionException $exception) {
+			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
+		} catch (QueryPreviewException $exception) {
+			$this->session->logger->warning(
+				'[SourcesController] query preview refused by the database: ' . $exception->errorClass,
+				['exception' => $exception->getPrevious()]
+			);
+			return new JSONResponse(
+				data: ['error' => $this->l10n->t('The database refused the query.'), 'errorClass' => $exception->errorClass],
+				statusCode: 502
+			);
+		}//end try
+	}//end queryPreview()
 
 	/**
 	 * Introspect a `type: database` source into a virtual register + schemas.

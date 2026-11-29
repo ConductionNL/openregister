@@ -254,7 +254,7 @@
                 "createCalendarObject",
                 3,
                 "<UID>.ics",
-                "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//OpenRegister//Events//EN\r\nBEGIN:VEVENT\r\nUID:<UID>\r\nDTSTAMP:<NOW>\r\nSUMMARY:S\r\nDTSTART:20260301T000000Z\r\nX-OPENREGISTER-REGISTER:1\r\nX-OPENREGISTER-SCHEMA:2\r\nX-OPENREGISTER-OBJECT:o\r\nLINK;LINKREL=\"related\";LABEL=\"T\";VALUE=URI:/apps/openregister/api/objects/1/2/o\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+                "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//OpenRegister//Events//EN\r\nBEGIN:VEVENT\r\nUID:<UID>\r\nDTSTAMP:<NOW>\r\nSUMMARY:S\r\nDTSTART:20260301T000000Z\r\nX-OPENREGISTER-REGISTER:1\r\nX-OPENREGISTER-SCHEMA:2\r\nX-OPENREGISTER-OBJECT:o\r\nLINK;LINKREL=\"related\";LABEL=\"T\";VALUE=URI:/apps/openregister/api/v1/objects/1/2/o\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
             ]
         ]
     },
@@ -296,7 +296,7 @@
                 "createCalendarObject",
                 3,
                 "<UID>.ics",
-                "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//OpenRegister//Events//EN\r\nBEGIN:VEVENT\r\nUID:<UID>\r\nDTSTAMP:<NOW>\r\nSUMMARY:Hoorzitting\\; a\\,b\\\\c\\nnext\r\nDTSTART:20260301T090000Z\r\nDTEND:20260301T103000Z\r\nLOCATION:Zaal\\, 2\r\nDESCRIPTION:Met de aanvrager\r\nATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION:mailto:a@example.org\r\nATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION:mailto:b@example.org\r\nX-OPENREGISTER-REGISTER:3\r\nX-OPENREGISTER-SCHEMA:4\r\nX-OPENREGISTER-OBJECT:obj-9\r\nLINK;LINKREL=\"related\";LABEL=\"Zaak\\; 1\\, \"a\"\";VALUE=URI:/apps/openregister/api/objects/3/4/obj-9\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+                "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//OpenRegister//Events//EN\r\nBEGIN:VEVENT\r\nUID:<UID>\r\nDTSTAMP:<NOW>\r\nSUMMARY:Hoorzitting\\; a\\,b\\\\c\\nnext\r\nDTSTART:20260301T090000Z\r\nDTEND:20260301T103000Z\r\nLOCATION:Zaal\\, 2\r\nDESCRIPTION:Met de aanvrager\r\nATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION:mailto:a@example.org\r\nATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION:mailto:b@example.org\r\nX-OPENREGISTER-REGISTER:3\r\nX-OPENREGISTER-SCHEMA:4\r\nX-OPENREGISTER-OBJECT:obj-9\r\nLINK;LINKREL=\"related\";LABEL=\"Zaak\\; 1\\, \"a\"\";VALUE=URI:/apps/openregister/api/v1/objects/3/4/obj-9\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
             ]
         ]
     },
@@ -334,7 +334,7 @@
                 "createCalendarObject",
                 3,
                 "<UID>.ics",
-                "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//OpenRegister//Events//EN\r\nBEGIN:VEVENT\r\nUID:<UID>\r\nDTSTAMP:<NOW>\r\nSUMMARY:Untitled event\r\nDTSTART:20260301T090000Z\r\nX-OPENREGISTER-REGISTER:3\r\nX-OPENREGISTER-SCHEMA:4\r\nX-OPENREGISTER-OBJECT:obj-9\r\nLINK;LINKREL=\"related\";LABEL=\"T\";VALUE=URI:/apps/openregister/api/objects/3/4/obj-9\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+                "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//OpenRegister//Events//EN\r\nBEGIN:VEVENT\r\nUID:<UID>\r\nDTSTAMP:<NOW>\r\nSUMMARY:Untitled event\r\nDTSTART:20260301T090000Z\r\nX-OPENREGISTER-REGISTER:3\r\nX-OPENREGISTER-SCHEMA:4\r\nX-OPENREGISTER-OBJECT:obj-9\r\nLINK;LINKREL=\"related\";LABEL=\"T\";VALUE=URI:/apps/openregister/api/v1/objects/3/4/obj-9\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
             ]
         ]
     },

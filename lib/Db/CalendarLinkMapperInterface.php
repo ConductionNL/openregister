@@ -56,6 +56,27 @@ interface CalendarLinkMapperInterface {
 	public function findByObjectAndEvent(string $objectUuid, string $eventUid): CalendarLink;
 
 	/**
+	 * The link rows attached to a VEVENT, oldest first, scoped to one calendar when given.
+	 *
+	 * @param string      $eventUid    The VEVENT UID.
+	 * @param string|null $calendarUri The calendar URI, or null for every calendar.
+	 *
+	 * @return CalendarLink[] The matching rows.
+	 */
+	public function findByEventUid(string $eventUid, ?string $calendarUri=null): array;
+
+	/**
+	 * The oldest link row for an object, event and calendar, or null when there is none.
+	 *
+	 * @param string $objectUuid  The object UUID.
+	 * @param string $eventUid    The VEVENT UID.
+	 * @param string $calendarUri The calendar URI.
+	 *
+	 * @return CalendarLink|null The row.
+	 */
+	public function findLink(string $objectUuid, string $eventUid, string $calendarUri): ?CalendarLink;
+
+	/**
 	 * Find calendar links by object UUID.
 	 *
 	 * @param string $objectUuid The object UUID.
@@ -72,4 +93,26 @@ interface CalendarLinkMapperInterface {
 	 * @return CalendarLink The inserted row, with its id.
 	 */
 	public function insert(Entity $entity): Entity;
+
+	/**
+	 * Save a changed row.
+	 *
+	 * @param Entity $entity The row to save.
+	 *
+	 * @return CalendarLink The saved row.
+	 *
+	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 */
+	public function update(Entity $entity): Entity;
+
+	/**
+	 * Delete one row.
+	 *
+	 * @param Entity $entity The row to delete.
+	 *
+	 * @return CalendarLink The deleted row.
+	 *
+	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 */
+	public function delete(Entity $entity): Entity;
 }//end interface

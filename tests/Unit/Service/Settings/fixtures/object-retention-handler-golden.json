@@ -11,7 +11,9 @@
             "selectielijstVersion": null,
             "destructionListRegister": null,
             "destructionListSchema": null,
-            "archivalRegister": null
+            "archivalRegister": null,
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -66,7 +68,9 @@
             "selectielijstVersion": null,
             "destructionListRegister": null,
             "destructionListSchema": null,
-            "archivalRegister": null
+            "archivalRegister": null,
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -119,7 +123,9 @@
             "selectielijstVersion": null,
             "destructionListRegister": null,
             "destructionListSchema": null,
-            "archivalRegister": null
+            "archivalRegister": null,
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -172,7 +178,9 @@
             "selectielijstVersion": null,
             "destructionListRegister": null,
             "destructionListSchema": null,
-            "archivalRegister": null
+            "archivalRegister": null,
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -225,7 +233,9 @@
             "selectielijstVersion": null,
             "destructionListRegister": null,
             "destructionListSchema": null,
-            "archivalRegister": null
+            "archivalRegister": null,
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -278,7 +288,9 @@
             "selectielijstVersion": null,
             "destructionListRegister": null,
             "destructionListSchema": null,
-            "archivalRegister": null
+            "archivalRegister": null,
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -333,7 +345,9 @@
             "selectielijstVersion": null,
             "destructionListRegister": null,
             "destructionListSchema": null,
-            "archivalRegister": null
+            "archivalRegister": null,
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": [
             [
@@ -345,7 +359,7 @@
             [
                 "setValueString",
                 "archival",
-                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null}",
+                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null,\"destructionCopyLocation\":null,\"destructionCopyEncryption\":\"off\"}",
                 false
             ],
             [
@@ -368,7 +382,9 @@
             "selectielijstVersion": null,
             "destructionListRegister": null,
             "destructionListSchema": null,
-            "archivalRegister": null
+            "archivalRegister": null,
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": [
             [
@@ -380,7 +396,7 @@
             [
                 "setValueString",
                 "archival",
-                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null}",
+                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null,\"destructionCopyLocation\":null,\"destructionCopyEncryption\":\"off\"}",
                 false
             ],
             [
@@ -403,7 +419,9 @@
             "selectielijstVersion": null,
             "destructionListRegister": null,
             "destructionListSchema": null,
-            "archivalRegister": null
+            "archivalRegister": null,
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": [
             [
@@ -415,7 +433,7 @@
             [
                 "setValueString",
                 "archival",
-                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null}",
+                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null,\"destructionCopyLocation\":null,\"destructionCopyEncryption\":\"off\"}",
                 false
             ],
             [
@@ -438,7 +456,9 @@
             "selectielijstVersion": null,
             "destructionListRegister": null,
             "destructionListSchema": null,
-            "archivalRegister": "ar"
+            "archivalRegister": "ar",
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": [
             [
@@ -450,7 +470,7 @@
             [
                 "setValueString",
                 "archival",
-                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":2,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":\"ar\"}",
+                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":2,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":\"ar\",\"destructionCopyLocation\":null,\"destructionCopyEncryption\":\"off\"}",
                 false
             ],
             [

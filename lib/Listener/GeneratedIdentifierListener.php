@@ -40,14 +40,16 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Service\Object\ObjectEventGateInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader;
-use OCA\OpenRegister\Service\SequenceScope;
-use OCA\OpenRegister\Service\SequenceServiceInterface;
+use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IConfig;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -67,18 +69,27 @@ class GeneratedIdentifierListener implements IEventListener {
 	public const ERROR_CODE = 'generated-identifier-frozen';
 
 	/**
+	 * The width of the openregister_sequences.scope_key column.
+	 *
+	 * @var int
+	 */
+	private const SCOPE_KEY_LENGTH = 64;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface $schemaMapper Resolves the object's schema.
-	 * @param SequenceServiceInterface $sequences Reserves a number, atomically.
+	 * @param RunningNumbersInterface $sequences Reserves a number, atomically.
 	 * @param LoggerInterface $logger PSR logger.
 	 * @param ObjectEventGateInterface $gate Decides what a draft is held from.
+	 * @param IConfig|null $config The instance secret that keys a random sequence.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly SequenceServiceInterface $sequences,
+		private readonly RunningNumbersInterface $sequences,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectEventGateInterface $gate,
+		private readonly ?IConfig $config=null,
 	) {
 	}//end __construct()
 
@@ -199,17 +210,76 @@ class GeneratedIdentifierListener implements IEventListener {
 		$declaration = $run->declarations[$field];
 		$supplied = (string)($run->data[$field] ?? '');
 		if ($supplied !== '') {
-			$this->advancePast(declaration: $declaration, value: $supplied);
+			$this->advancePast(declaration: $declaration, value: $supplied, partition: $this->partitionOf(declaration: $declaration, data: $run->data));
 			return null;
 		}
 
-		$scopeKey = $this->scopeKey(declaration: $declaration, period: $declaration->periodAt(moment: $run->now));
-		return $declaration->render(
-			sequenceValue: $this->sequences->reserveNext(new SequenceScope(registerId: 0, schemaId: 0, scopeKey: $scopeKey)),
-			moment: $run->now
+		$scope = $this->scopeKey(
+			declaration: $declaration,
+			period: $declaration->periodAt(moment: $run->now),
+			partition: $this->partitionOf(declaration: $declaration, data: $run->data)
 		);
 
+		return $this->firstUnreserved(declaration: $declaration, scope: $scope, moment: $run->now);
+
 	}//end numberFor()
+
+	/**
+	 * Take numbers from the counter until one renders to a value that is not reserved.
+	 *
+	 * A skipped number is spent, never handed out later, so a reserved value
+	 * stays unissued for good. A reserved pattern that matches every value would
+	 * spin forever; after MAX_RESERVED_SKIPS the issue fails and the create is refused.
+	 *
+	 * @param GeneratedIdentifierDeclarationInterface $declaration The identifier's declaration.
+	 * @param string                                  $scope       The key of the counter to take from.
+	 * @param DateTimeImmutable                       $moment      The moment of the create.
+	 *
+	 * @return string The first unreserved value.
+	 *
+	 * @throws RuntimeException When every value tried is reserved.
+	 *
+	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 */
+	private function firstUnreserved(GeneratedIdentifierDeclarationInterface $declaration, string $scope, DateTimeImmutable $moment): string {
+		for ($tried = 0; $tried <= GeneratedIdentifierDeclarationInterface::MAX_RESERVED_SKIPS; $tried++) {
+			$value = $declaration->render(
+				sequenceValue: $this->sequences->reserveNext($scope),
+				moment: $moment,
+				randomKey: $this->randomKey(declaration: $declaration)
+			);
+			if ($declaration->isReserved(value: $value) === false) {
+				return $value;
+			}
+		}
+
+		throw new RuntimeException(sprintf('every value of sequence "%s" tried was reserved', $declaration->sequence()));
+	}//end firstUnreserved()
+
+	/**
+	 * The permutation key of a random sequence: the instance secret narrowed to
+	 * the sequence's name, so two sequences never share a code order.
+	 *
+	 * @param GeneratedIdentifierDeclarationInterface $declaration The identifier's declaration.
+	 *
+	 * @return string|null The key, or null for a counter.
+	 *
+	 * @throws RuntimeException When the instance has no secret to key a random sequence with.
+	 *
+	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
+	 */
+	private function randomKey(GeneratedIdentifierDeclarationInterface $declaration): ?string {
+		if ($declaration->isRandom() === false) {
+			return null;
+		}
+
+		$secret = (string)($this->config?->getSystemValueString('secret', '') ?? '');
+		if ($secret === '') {
+			throw new RuntimeException('the instance has no secret to key a random sequence');
+		}
+
+		return hash_hmac('sha256', 'openregister-generated-identifier:'.$declaration->sequence(), $secret);
+	}//end randomKey()
 
 	/**
 	 * Refuse the write because a number could not be issued.
@@ -246,7 +316,9 @@ class GeneratedIdentifierListener implements IEventListener {
 	 */
 	private function freeze(ObjectUpdatingEvent $event): void {
 		$old = $event->getOldObject();
-		if ($old === null) {
+		// The audited identifier scheme migration is the one writer that may
+		// change an issued value; it keeps the old one as a foreign identifier.
+		if ($old === null || IdentityRewriteScope::isActive() === true) {
 			return;
 		}
 
@@ -339,19 +411,20 @@ class GeneratedIdentifierListener implements IEventListener {
 	 *
 	 * @param GeneratedIdentifierDeclarationInterface $declaration The property's declaration.
 	 * @param string $value The value that was supplied.
+	 * @param string $partition The value that splits the counter, '' for none.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
-	private function advancePast(GeneratedIdentifierDeclarationInterface $declaration, string $value): void {
+	private function advancePast(GeneratedIdentifierDeclarationInterface $declaration, string $value, string $partition=''): void {
 		$parsed = $declaration->parse(value: $value);
 		if ($parsed === null) {
 			return;
 		}
 
 		$this->sequences->advanceTo(
-			new SequenceScope(registerId: 0, schemaId: 0, scopeKey: $this->scopeKey(declaration: $declaration, period: $parsed['period'])),
+			$this->scopeKey(declaration: $declaration, period: $parsed['period'], partition: $partition),
 			reserved: $parsed['sequence']
 		);
 
@@ -366,17 +439,67 @@ class GeneratedIdentifierListener implements IEventListener {
 	 * sentinel is also what lets two schemas share a counter by naming it,
 	 * which a per-schema scope cannot express.
 	 *
+	 * A partitioned counter adds the partition value, encoded so that no value
+	 * can read as another sequence's name or period. An empty partition value
+	 * draws from the unpartitioned counter, the one the sequence had before it
+	 * was partitioned. A key that would not fit the scope_key column
+	 * (SCOPE_KEY_LENGTH) carries a hash of the sequence and partition instead.
+	 *
 	 * @param GeneratedIdentifierDeclarationInterface $declaration The property's declaration.
 	 * @param string $period The period keying the counter.
+	 * @param string $partition The value that splits the counter, '' for none.
 	 *
 	 * @return string The scope key.
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
+	 * @spec openspec/changes/generated-identifier-partition/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
-	private function scopeKey(GeneratedIdentifierDeclarationInterface $declaration, string $period): string {
-		return 'gen:'.$declaration->sequence().'|'.$period;
+	private function scopeKey(GeneratedIdentifierDeclarationInterface $declaration, string $period, string $partition=''): string {
+		if ($partition === '') {
+			return 'gen:'.$declaration->sequence().'|'.$period;
+		}
+
+		$key = 'gen:'.$declaration->sequence().'@'.rawurlencode($partition).'|'.$period;
+		if (strlen($key) <= self::SCOPE_KEY_LENGTH) {
+			return $key;
+		}
+
+		// Too long for the scope_key column: the sequence and partition are
+		// hashed together, so a long value (a uuid, a full name) still gets a
+		// counter of its own, the same one on every write, and the period
+		// still ends the key.
+		return 'gen:#'.sha1($declaration->sequence().'@'.$partition).'|'.$period;
 
 	}//end scopeKey()
+
+	/**
+	 * The value of the object's partition property, or '' when the sequence has
+	 * none or the object leaves it empty.
+	 *
+	 * Only a text or number value splits the counter; anything else (a list, an
+	 * object) is not a value two objects can sensibly share, and counts as empty.
+	 *
+	 * @param GeneratedIdentifierDeclarationInterface $declaration The property's declaration.
+	 * @param array<string, mixed> $data The object's data.
+	 *
+	 * @return string The partition value.
+	 *
+	 * @spec openspec/changes/generated-identifier-partition/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
+	 */
+	private function partitionOf(GeneratedIdentifierDeclarationInterface $declaration, array $data): string {
+		$property = $declaration->getPartitionBy();
+		if ($property === null) {
+			return '';
+		}
+
+		$value = ($data[$property] ?? null);
+		if (is_string($value) === true || is_int($value) === true) {
+			return trim((string)$value);
+		}
+
+		return '';
+
+	}//end partitionOf()
 
 	/**
 	 * Every property of the object's schema that declares a generated identifier.

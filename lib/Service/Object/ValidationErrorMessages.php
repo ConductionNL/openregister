@@ -94,6 +94,16 @@ final class ValidationErrorMessages {
 	];
 
 	/**
+	 * Build the message builder for one request.
+	 *
+	 * @param string|null $language The language the request resolved to, for declared messages.
+	 *
+	 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+	 */
+	public function __construct(private readonly ?string $language=null) {
+	}//end __construct()
+
+	/**
 	 * The message for a validation result: its primary error, or that it passed.
 	 *
 	 * @param ValidationResult $result The validation result from Opis JsonSchema.
@@ -131,6 +141,12 @@ final class ValidationErrorMessages {
 	 * @return string The message.
 	 */
 	private function forError(ValidationError $error): string {
+		// What the schema declares wins; without a declaration the message is today's.
+		$declared = (new DeclaredErrorMessage(language: $this->language))->forError(error: $error);
+		if ($declared !== null) {
+			return $declared;
+		}
+
 		$keyword = $error->keyword();
 		$path    = $this->propertyPath(error: $error);
 
@@ -139,7 +155,7 @@ final class ValidationErrorMessages {
 		}
 
 		return match ($keyword) {
-			'required' => $this->requiredMessage(args: $error->args()),
+			'required' => $this->requiredMessage(args: $error->args(), path: $path),
 			'type' => $this->typeMessage(error: $error, path: $path),
 			'minItems', 'maxItems' => $this->itemCountMessage(error: $error, path: $path),
 			'minLength', 'maxLength' => $this->lengthMessage(error: $error, path: $path),
@@ -181,14 +197,24 @@ final class ValidationErrorMessages {
 	/**
 	 * The message for missing required properties.
 	 *
+	 * A key missing inside a nested object is named by its full path
+	 * (`contactgegevens.email`), so the caller can tell which object lacks it.
+	 *
 	 * @param array<string, mixed> $args The error's arguments.
+	 * @param string               $path The path of the object missing the keys, `root` for the document.
 	 *
 	 * @return string The message.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
-	private function requiredMessage(array $args): string {
+	private function requiredMessage(array $args, string $path='root'): string {
 		$missing = ($args['missing'] ?? []);
 		if (is_array($missing) === false || count($missing) === 0) {
 			return 'Required property is missing';
+		}
+
+		if ($path !== 'root') {
+			$missing = array_map(static fn (mixed $key): string => $path.'.'.$key, $missing);
 		}
 
 		if (count($missing) === 1) {

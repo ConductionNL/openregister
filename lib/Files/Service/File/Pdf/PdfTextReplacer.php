@@ -37,6 +37,7 @@ namespace OCA\OpenRegister\Files\Service\File\Pdf;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -99,7 +100,7 @@ class PdfTextReplacer {
 	 *                                                       is created when omitted (test seam only —
 	 *                                                       production callers never pass this).
 	 *
-	 * @spec openspec/changes/tag-preserving-redaction/specs/tag-preserving-redaction/spec.md
+	 * @spec openspec/specs/tag-preserving-redaction/spec.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -129,7 +130,7 @@ class PdfTextReplacer {
 	 *                                   run when the output cannot be re-read.
 	 *
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
-	 * @spec openspec/changes/tag-preserving-redaction/specs/tag-preserving-redaction/spec.md
+	 * @spec openspec/specs/tag-preserving-redaction/spec.md
 	 */
 	public function replaceInPdf(string $pdfBytes, RedactionPlan $plan): PdfRedaction {
 		if (count($plan->substitutions) === 0) {
@@ -571,13 +572,16 @@ class PdfTextReplacer {
 	 * @return string Text with adjacent identical placeholders collapsed.
 	 *
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
+	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
 	 */
 	public static function collapseAdjacentDuplicatePlaceholders(string $text): string {
 		// Match `[TYPE: id]` followed by ([ \t\n\r_-]+ + same `[TYPE: id]`) one or more times.
 		// The backreference \\1 forces the two placeholders to be identical.
 		// PHP_INT_MAX iterations is the natural fixed-point: collapses runs of
 		// 2, 3, 4, ... duplicates down to one.
-		$pattern = '/(\[[A-Z][A-Z_]*: [A-Za-z0-9_-]+\])(?:[ \t\n\r_\-]+\1)+/u';
+		// A placeholder carrying exception grounds (`[TYPE: id; 5.1.2e]`) is
+		// matched whole, so only identical grounds collapse (REQ-PIS-011).
+		$pattern = '/(\[[A-Z][A-Z_]*: [A-Za-z0-9_-]+(?:; [^\[\]\r\n]+)?\])(?:[ \t\n\r_\-]+\1)+/u';
 
 		$result = preg_replace(pattern: $pattern, replacement: '$1', subject: $text);
 
@@ -631,7 +635,8 @@ class PdfTextReplacer {
 	 * bytes, the unsanitised input (which still carries the original
 	 * document metadata) is never returned.
 	 *
-	 * @param string $pdfBytes PDF bytes, typically the output of {@see replaceInPdf()}.
+	 * @param string            $pdfBytes PDF bytes, typically the output of {@see replaceInPdf()}.
+	 * @param MetadataMask|null $mask     An anonymisation run's substitution map: descriptive fields are masked, not stripped.
 	 *
 	 * @return string The re-serialised PDF without document metadata.
 	 *
@@ -639,7 +644,7 @@ class PdfTextReplacer {
 	 *
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
-	public function sanitizeMetadata(string $pdfBytes): string {
+	public function sanitizeMetadata(string $pdfBytes, ?MetadataMask $mask = null): string {
 		$doc = PDFDoc::from_string(buffer: $pdfBytes);
 		if ($doc === false) {
 			throw new PdfAnonymisationException(
@@ -649,7 +654,7 @@ class PdfTextReplacer {
 			);
 		}
 
-		(new PdfMetadataSanitizer(logger: $this->logger))->sanitize(doc: $doc);
+		(new PdfMetadataSanitizer(logger: $this->logger))->sanitize(doc: $doc, mask: $mask);
 		$serialised = $doc->to_pdf_file_s(rebuild: true);
 		if ($serialised === false || $serialised === '') {
 			throw new PdfAnonymisationException(

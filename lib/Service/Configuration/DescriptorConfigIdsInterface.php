@@ -49,6 +49,8 @@ interface DescriptorConfigIdsInterface {
 
 	public const EDEPOT_TRANSFERS = 'openregister.edepot-transfers';
 
+	public const EXTERNAL_REGISTERS = 'openregister.external-registers';
+
 	public const DESTRUCTION_LISTS = 'openregister.destruction-lists';
 
 	public const MERGE_OPERATION = 'openregister.merge-operation';
@@ -61,6 +63,10 @@ interface DescriptorConfigIdsInterface {
 
 	public const DSAR_POLICY_PACKS = 'openregister.dsar-policy-packs';
 
+	public const REDACTION_POLICY = 'openregister.redaction-policy';
+
+	public const TRANSLATION_GLOSSARY = 'openregister.translation-glossary';
+
 	/**
 	 * The descriptors that import under an id of their own, by file name.
 	 *
@@ -70,11 +76,14 @@ interface DescriptorConfigIdsInterface {
 		'decision_table_register.json' => self::DECISION_TABLES,
 		'dismissed_pair_register.json' => self::DISMISSED_PAIR,
 		'edepot_transfer_register.json' => self::EDEPOT_TRANSFERS,
+		'external_register_register.json' => self::EXTERNAL_REGISTERS,
 		'destruction_list_register.json' => self::DESTRUCTION_LISTS,
 		'merge_operation_register.json' => self::MERGE_OPERATION,
 		'trust_configuration_register.json' => self::TRUST_CONFIGURATION,
 		'vocabulary_register.json' => self::VOCABULARY,
 		'data_subject_request_register.json' => self::DSAR_CASES,
 		'dsar_policy_pack_register.json' => self::DSAR_POLICY_PACKS,
+		'redaction_policy_register.json' => self::REDACTION_POLICY,
+		'translation_glossary_register.json' => self::TRANSLATION_GLOSSARY,
 	];
 }//end interface

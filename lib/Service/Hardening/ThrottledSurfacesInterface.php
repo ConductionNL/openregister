@@ -33,6 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Hardening;
 
+use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
+
 /**
  * The throttler actions this app registers attempts against, as constants.
  *
@@ -46,7 +48,7 @@ interface ThrottledSurfacesInterface {
 	 *
 	 * @var string
 	 */
-	public const ACCESS_LINK = 'openregister_access_link';
+	public const ACCESS_LINK = AccessLinkServiceInterface::THROTTLE_ACTION;
 
 	/**
 	 * A calendar feed served against a token.
@@ -122,6 +124,16 @@ interface ThrottledSurfacesInterface {
 	public const FORM_SUBMIT = 'openregister_form_submit';
 
 	/**
+	 * Starting or answering a journey run.
+	 *
+	 * An unknown journey id registers an attempt, so walking journey ids to
+	 * find one that accepts anonymous writes slows down like a token guess.
+	 *
+	 * @var string
+	 */
+	public const JOURNEY_RUN = 'openregister_journey_run';
+
+	/**
 	 * Every throttled surface, as `name => throttler action`.
 	 *
 	 * @var array<string, string>
@@ -135,5 +147,6 @@ interface ThrottledSurfacesInterface {
 		'oauth2Callback' => self::OAUTH2_CALLBACK,
 		'elevation' => self::ELEVATION,
 		'formSubmit' => self::FORM_SUBMIT,
+		'journeyRun' => self::JOURNEY_RUN,
 	];
 }//end interface

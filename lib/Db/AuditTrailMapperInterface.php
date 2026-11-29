@@ -22,8 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTime;
+use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
@@ -33,12 +36,25 @@ use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
 use OCP\AppFramework\Db\Entity;
 
 /**
  * Every public method of AuditTrailMapper. Callers depend on this interface, not on the class.
+ *
+ * It extends the Core port through which Core records an action on one object.
  */
-interface AuditTrailMapperInterface {
+interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
+
+	/**
+	 * The most changes one slug backfill entry lists; the rest is in the log.
+	 *
+	 * Owned here, by the port, because the slug backfill (Core) splits its log
+	 * lines by the same number the entry is capped at.
+	 *
+	 * @var int
+	 */
+	public const SLUG_BACKFILL_MAX_CHANGES = 1000;
 
 	/**
 	 * Set the request-scoped import-job UUID stamped on all
@@ -198,6 +214,33 @@ interface AuditTrailMapperInterface {
 	): AuditTrail;
 
 	/**
+	 * Record one change to an object: the typed form of {@see createAuditTrail()}.
+	 *
+	 * It also carries the change's named markers (a revert names the point it
+	 * restored), which the positional form has no room for.
+	 *
+	 * @param AuditedChange $change The old and new state, the action, the cascade context and the markers.
+	 *
+	 * @return AuditTrail The created (or merged) audit trail
+	 *
+	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 */
+	public function recordChange(AuditedChange $change): AuditTrail;
+
+	/**
+	 * Record a read of one object, naming the read rule that granted it when one did.
+	 *
+	 * @param ObjectEntity $object      The object read.
+	 * @param string|null  $ruleDigest  The SHA-256 of the granting rule's canonical JSON, or null.
+	 * @param string|null  $ruleVersion The schema version that rule belonged to, or null.
+	 *
+	 * @return AuditTrail The `read` entry.
+	 *
+	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	public function recordRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail;
+
+	/**
 	 * Build (but do not persist) an audit trail entity for object changes.
 	 *
 	 * Contains the complete row-building logic shared by {@see createAuditTrail()}
@@ -243,6 +286,21 @@ interface AuditTrailMapperInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function applyRetentionExpiry(AuditTrail $auditTrail, ?ObjectEntity $objectEntity): AuditTrail;
+
+	/**
+	 * Record what referential integrity did to one object: build the row, stamp its expiry, insert it.
+	 *
+	 * The row's expiry follows the retention of `$entry->object` (or#4101); without
+	 * one it is retained indefinitely, as {@see applyRetentionExpiry()} says. A
+	 * database failure is thrown; the caller decides whether that blocks it.
+	 *
+	 * @param IntegrityAuditEntry $entry What happened to which object, by whom, and the object itself when found.
+	 *
+	 * @return AuditTrail The stored row.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function recordIntegrityAction(IntegrityAuditEntry $entry): AuditTrail;
 
 	/**
 	 * Create audit trail rows for many object changes with batched inserts.
@@ -322,6 +380,17 @@ interface AuditTrailMapperInterface {
 	 * @psalm-return array{total: int, size: int}
 	 */
 	public function statisticsTotals(AuditTrail\AuditStatisticsScope $scope): array;
+
+	/**
+	 * Totals per register and schema for the given registers, in one grouped read.
+	 *
+	 * @param int[] $registerIds The register ids.
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>> Stored register value => stored schema value ('' when none) => totals.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function statisticsTotalsPerPair(array $registerIds): array;
 
 	/**
 	 * Updates an entity in the database
@@ -435,6 +504,18 @@ interface AuditTrailMapperInterface {
 	public function clearLogs(): bool;
 
 	/**
+	 * Tombstone every audit-trail entry whose expiry has passed and count them.
+	 *
+	 * Rows retained indefinitely (`expires IS NULL`), rows whose expiry lies in
+	 * the future and rows already tombstoned are left alone.
+	 *
+	 * @return int The number of entries this run tombstoned.
+	 *
+	 * @spec openspec/changes/audit-trail-purge-by-age/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
+	 */
+	public function purgeExpiredLogs(): int;
+
+	/**
 	 * Count the audit rows that belong to one object, excluding the evidence
 	 * of its own destruction.
 	 *
@@ -467,6 +548,56 @@ interface AuditTrailMapperInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function findObjectActions(string $objectUuid, AuditTrail\ActionLookupOptions $options): array;
+
+	/**
+	 * The entries a delete wrote for the objects it acted on, by the uuid of the object that triggered it.
+	 *
+	 * Reads the indexed `trigger_object` column, so the dependants of one
+	 * delete are one indexed lookup rather than a scan of the `changed` JSON.
+	 * Purged rows are left out: their evidence is gone.
+	 *
+	 * @param string                         $triggerObject The uuid of the object whose delete cascaded.
+	 * @param AuditTrail\ActionLookupOptions $options       The actions to return (every action when empty) and the row cap.
+	 *
+	 * @return array<int, AuditTrail> The matching rows, oldest first.
+	 *
+	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 */
+	public function findTriggeredActions(string $triggerObject, AuditTrail\ActionLookupOptions $options): array;
+
+	/**
+	 * Destruction entries created since a moment, oldest first, one page.
+	 *
+	 * @param DestructionQuery $query The moment, register, schema, actor and page.
+	 *
+	 * @return array<int, AuditTrail> The matching destruction entries, oldest first.
+	 *
+	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 */
+	public function findDestructions(DestructionQuery $query): array;
+
+	/**
+	 * How many destruction entries a query matches, ignoring its page.
+	 *
+	 * @param DestructionQuery $query The moment, register, schema and actor.
+	 *
+	 * @return int The number of matching destruction entries.
+	 *
+	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 */
+	public function countDestructions(DestructionQuery $query): int;
+
+	/**
+	 * When the oldest destruction entry still held was written, or null when none is held.
+	 *
+	 * The audit trail has its own retention, so a destruction older than this
+	 * moment may no longer be on record.
+	 *
+	 * @return DateTimeImmutable|null The oldest destruction entry's `created`.
+	 *
+	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 */
+	public function oldestDestruction(): ?DateTimeImmutable;
 
 	/**
 	 * Tombstone the audit rows that belong to one object.

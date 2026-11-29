@@ -326,9 +326,40 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 			$context[$name] = $term;
 		}
 
+		$context = self::withCatalogueTerms(context: $context, schema: $schema);
+
 		$this->contextCache[$cacheKey] = $context;
 		return $context;
 	}//end buildSchemaContext()
+
+	/**
+	 * The catalogue terms, for a schema that carries a catalogue block: the
+	 * maintainer as `dcat:contactPoint`, the update frequency as
+	 * `dct:accrualPeriodicity`, so a DCAT harvester reads them.
+	 *
+	 * Added only where the context has no term of that name yet: a schema
+	 * property called `maintainer` keeps its own term. A schema without a
+	 * catalogue block gets the context it had before.
+	 *
+	 * @param array<string, mixed> $context The context so far.
+	 * @param Schema               $schema  The schema.
+	 *
+	 * @return array<string, mixed> The context.
+	 *
+	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
+	 */
+	private static function withCatalogueTerms(array $context, Schema $schema): array {
+		if ($schema->getCatalogue() === null) {
+			return $context;
+		}
+
+		return $context + [
+			'dcat'            => 'http://www.w3.org/ns/dcat#',
+			'dct'             => 'http://purl.org/dc/terms/',
+			'maintainer'      => 'dcat:contactPoint',
+			'updateFrequency' => 'dct:accrualPeriodicity',
+		];
+	}//end withCatalogueTerms()
 
 	/**
 	 * One context term per named schema property (mapped IRI or fragment term).
@@ -720,12 +751,26 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 * @return bool True when the value is an absolute IRI.
 	 */
 	public function isAbsoluteIri(mixed $value): bool {
+		return self::isAbsoluteIriValue(value: $value);
+	}//end isAbsoluteIri()
+
+	/**
+	 * Whether a value is an absolute IRI (it has a scheme), for callers without
+	 * an instance, such as schema-save validation. The same rule as isAbsoluteIri().
+	 *
+	 * @param mixed $value The candidate value.
+	 *
+	 * @return bool True when the value is a non-empty string with a scheme.
+	 *
+	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 */
+	public static function isAbsoluteIriValue(mixed $value): bool {
 		if (is_string($value) === false || $value === '') {
 			return false;
 		}
 
 		return preg_match('/^[a-zA-Z][a-zA-Z0-9+.-]*:/', $value) === 1;
-	}//end isAbsoluteIri()
+	}//end isAbsoluteIriValue()
 
 	/**
 	 * Whether a value is a resolvable JSON-LD term: an absolute IRI, or a

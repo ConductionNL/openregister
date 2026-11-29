@@ -50,6 +50,22 @@ final class SearchLeafScope {
 	public ?array $existingColumns = null;
 
 	/**
+	 * The accent folding of this search, or null for the historical comparison.
+	 *
+	 * @var SearchFolding|null
+	 */
+	public ?SearchFolding $folding = null;
+
+	/**
+	 * The text search configuration an operator-free term is also matched with
+	 * (stemmed, PostgreSQL only), or null for the substring match alone.
+	 *
+	 * @var string|null
+	 *
+	 */
+	public ?string $stemming = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Schema $schema     Schema for determining searchable columns

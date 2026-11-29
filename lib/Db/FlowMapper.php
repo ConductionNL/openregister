@@ -121,14 +121,57 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 * and `Entity`'s camelCase<->snake_case conversion only applies to
 	 * property access, never to a query builder's raw column literal.
 	 *
-	 * @param FlowSelection $selection Which flows: owning app id, OpenBuild virtual-app slug, organisation uuid and enabled state.
-	 * @param ListQuery     $query     The page size and offset.
+	 * Takes main's FlowSelection and ListQuery, or the release's separate filters and page, by name
+	 * or by position (strings in the first two slots); separate arguments, when given, win.
+	 *
+	 * @param FlowSelection|string|null $selection       Which flows: owning app id, OpenBuild virtual-app slug, organisation uuid and enabled
+	 *                                                   state; a string here is the release's positional `$app`.
+	 * @param ListQuery|string|null     $query           The page size and offset; a string here is the release's positional `$applicationSlug`.
+	 * @param string|null               $organisation    Only flows of this organisation.
+	 * @param bool|null                 $enabled         Only enabled (true) or disabled (false) flows.
+	 * @param int                       $limit           The page size.
+	 * @param int                       $offset          The offset.
+	 * @param string|null               $app             Only flows of this app.
+	 * @param string|null               $applicationSlug Only flows of this OpenBuild virtual app.
 	 *
 	 * @return array<int, Flow> The flows.
 	 *
-	 * @spec openspec/changes/flow-application-slug/specs/flow-engine/spec.md
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Main's form plus the release's separate arguments.
+	 *
+	 * @SuppressWarnings(PHPMD.NPathComplexity) The release's positional form is told apart by type.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The release's flag.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function findAllFlows(FlowSelection $selection=new FlowSelection(), ListQuery $query=new ListQuery(limit: 100, offset: 0)): array {
+	public function findAllFlows(
+		FlowSelection|string|null $selection = new FlowSelection(),
+		ListQuery|string|null $query = new ListQuery(limit: 100, offset: 0),
+		string|null $organisation = null,
+		bool|null $enabled = null,
+		int $limit = 100,
+		int $offset = 0,
+		string|null $app = null,
+		string|null $applicationSlug = null,
+	): array {
+		if (is_string($selection) === true || $selection === null) {
+			$app       ??= $selection;
+			$selection   = null;
+		}
+
+		if (is_string($query) === true || $query === null) {
+			$applicationSlug ??= $query;
+			$query             = null;
+		}
+
+		if ($selection === null || [$organisation, $enabled, $app, $applicationSlug] !== [null, null, null, null]) {
+			$selection = new FlowSelection(app: $app, applicationSlug: $applicationSlug, organisation: $organisation, enabled: $enabled);
+		}
+
+		if ($query === null || [$limit, $offset] !== [100, 0]) {
+			$query = new ListQuery(limit: $limit, offset: $offset);
+		}
+
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
@@ -171,7 +214,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @return integer The number of matching flows.
 	 *
-	 * @spec openspec/changes/flow-application-slug/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function countFlows(FlowSelection $selection=new FlowSelection()): int {
 		$qb = $this->db->getQueryBuilder();
@@ -261,6 +304,42 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 
 		return $this->findEntities(query: $qb);
 	}//end findScheduled()
+
+	/**
+	 * The flows, enabled or not, whose graph holds a node of one type.
+	 *
+	 * A text match on the stored `nodes` JSON narrows the rows; the caller
+	 * still reads the node list itself, so a type named in another field
+	 * of a node never counts. The column is cast to text first: on
+	 * PostgreSQL `nodes` is `json`, which has no LIKE, and the failed
+	 * statement would abort the transaction the caller runs in.
+	 *
+	 * @param string $nodeType The node type, e.g. `openregister.trigger-calendar`.
+	 *
+	 * @return array<int, Flow>
+	 *
+	 * `nodes` is a json column. PostgreSQL has no LIKE on json, and its error
+	 * aborts the surrounding transaction: a flow run that wrote an object
+	 * (the calendar index listener calls this on every object write) then
+	 * failed on its next write. castColumn() casts it to text per platform first.
+	 *
+	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-like-matches-percent-underscore-and-backslash-literally
+	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
+	 */
+	public function findWithNodeType(string $nodeType): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where(
+				$qb->expr()->like(
+					$qb->expr()->castColumn(column: 'nodes', type: IQueryBuilder::PARAM_STR),
+					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter($nodeType) . '%')
+				)
+			);
+
+		return $this->findEntities(query: $qb);
+	}//end findWithNodeType()
 
 	/**
 	 * The ids of the flows one user owns.

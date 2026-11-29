@@ -32,6 +32,21 @@ use OCP\AppFramework\Db\Entity;
 interface SchemaMapperInterface {
 
 	/**
+	 * Load the schemas with the given ids in one query, for find() without the organisation filter.
+	 *
+	 * A caller about to call find($id, _multitenancy: false) for many ids asks
+	 * this first; each of those finds is then answered from the request's find
+	 * cache. Ids already cached, unknown ids and fewer than two ids read nothing.
+	 *
+	 * @param array<int, int|string> $ids The ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/union-catalogue-one-read/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
+	 */
+	public function preloadUnfiltered(array $ids): void;
+
+	/**
 	 * Finds a schema by id, with optional extension for statistics
 	 *
 	 * This method automatically resolves schema extensions. If the schema has
@@ -117,6 +132,21 @@ interface SchemaMapperInterface {
 	 *                     none of the register's schemas carry this slug.
 	 */
 	public function findBySlugInIds(string $slug, array $schemaIds): ?Schema;
+
+	/**
+	 * Resolve a schema by a slug it answered to before a rename, scoped to a set of schema ids.
+	 *
+	 * Asked only after no schema in the set carries the slug now, so a current
+	 * slug always wins over a former one.
+	 *
+	 * @param string $slug      The slug the schema used to have.
+	 * @param int[]  $schemaIds The candidate schema ids (a register's schemas list).
+	 *
+	 * @return Schema|null The renamed schema within the id set, or null.
+	 *
+	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 */
+	public function findByFormerSlugInIds(string $slug, array $schemaIds): ?Schema;
 
 	/**
 	 * Resolve a schema identifier (numeric id, uuid, or slug) within a set of schema ids.
@@ -214,10 +244,18 @@ interface SchemaMapperInterface {
 	 * Searches for schemas matching the given slug with optional
 	 * multi-tenancy and RBAC filtering.
 	 *
-	 * @param string $slug The slug to search for
-	 * @param ListQuery $query The page: its limit and offset
-	 * @param bool $_rbac Whether to apply RBAC permission checks (default: true)
-	 * @param bool $_multitenancy Whether to apply multi-tenancy filtering (default: true)
+	 * Takes the page as main's ListQuery, or as the limit and offset of the published contract, by
+	 * name or by position (an int in the second slot).
+	 *
+	 * @param string             $slug              The slug to search for
+	 * @param ListQuery|int|null $query             The page: its limit and offset; an int here is the release's positional `$limit`.
+	 * @param bool|int           $_rbac             Whether to apply RBAC permission checks (default: true); an int here is the
+	 *                                              release's positional `$offset`.
+	 * @param bool               $_multitenancy     Whether to apply multi-tenancy filtering (default: true); the release's
+	 *                                              positional `$_rbac` when the call is positional.
+	 * @param bool               $positionalTenancy The release's positional `$_multitenancy`.
+	 * @param int                $limit             The page size.
+	 * @param int                $offset            The offset.
 	 *
 	 * @return Schema[] Array of matching schemas
 	 *
@@ -225,7 +263,15 @@ interface SchemaMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 */
-	public function findBySlug(string $slug, ListQuery $query, bool $_rbac = true, bool $_multitenancy = true): array;
+	public function findBySlug(
+		string $slug,
+		ListQuery|int|null $query = null,
+		bool|int $_rbac = true,
+		bool $_multitenancy = true,
+		bool $positionalTenancy = true,
+		int $limit = 10,
+		int $offset = 0,
+	): array;
 
 	/**
 	 * Finds all schemas, files: with optional extension for statistics
@@ -316,6 +362,15 @@ interface SchemaMapperInterface {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-schema-save-that-changes-nothing-publishes-nothing
 	 */
 	public function updateEventCount(int $schemaId): int;
+
+	/**
+	 * The advisory annotations the last schema save logged and ignored, one entry per family.
+	 *
+	 * @return list<array{family: string, schema: string, messages: list<string>}> The ignored annotations.
+	 *
+	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 */
+	public function discardedAnnotations(): array;
 
 	/**
 	 * From now on a notification url action that cannot be linked to only warns on save.

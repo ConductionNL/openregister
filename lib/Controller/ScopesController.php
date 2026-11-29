@@ -35,15 +35,22 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\ScopesControllerServices;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\ProvenanceRequest;
 
 /**
@@ -104,12 +111,14 @@ class ScopesController extends Controller {
 	 * @param ScopesControllerServices $services Register and schema lookups.
 	 * @param PermissionHandlerInterface $permissionHandler RBAC evaluator that
 	 *                                             owns the rule chain.
+	 * @param IUserManager|null $userManager Finds the user a matrix preview is for.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ControllerSession $session,
 		ScopesControllerServices $services,
 		private readonly PermissionHandlerInterface $permissionHandler,
+		private readonly ?IUserManager $userManager = null,
 	) {
 		$this->registerMapper = $services->registerMapper;
 		$this->schemaMapper = $services->schemaMapper;
@@ -170,15 +179,16 @@ class ScopesController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-5
+	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function index(?string $register = null, ?string $schema = null): JSONResponse {
 		$user = $this->userSession->getUser();
 		$userId = $user?->getUID();
 		$groups = $this->groupsOf(user: $user);
-		$isAdmin = in_array('admin', $groups, true);
+		$isAdmin = AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user);
 
 		$registers = $this->resolveRegisters(filter: $register);
-		$schemas = $this->resolveSchemas(filter: $schema);
+		$schemas = $this->resolveSchemas(filter: $schema, within: $this->narrowedTo(filter: $register, registers: $registers));
 		$scopes = $this->scopesFor(
 			catalogue: ['registers' => $registers, 'schemas' => $schemas],
 			caller: new ScopeCaller(userId: $userId, isAdmin: $isAdmin)
@@ -187,6 +197,53 @@ class ScopesController extends Controller {
 		return new JSONResponse(['user' => $userId, 'isAdmin' => $isAdmin, 'groups' => array_values($groups), 'scopes' => $scopes]);
 
 	}//end index()
+
+	/**
+	 * Preview the scopes a schema's department matrix compiles to for one user.
+	 *
+	 * Administrators only: the answer names another user's departments. It
+	 * runs the matrix compiler for that user and reads no objects.
+	 *
+	 * 200 `{schema, user, values, scopes}`; 403 for a caller who is not an
+	 * administrator; 404 for an unknown schema or user. A matrix row the
+	 * compiler cannot use compiles to nothing, as it does on the authorization
+	 * path, so the preview shows exactly what enforcement will do.
+	 *
+	 * @param string $id   The schema (id|uuid|slug).
+	 * @param string $user The user previewed.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @spec openspec/changes/rbac-department-role-matrix/tasks.md
+	 */
+	public function matrixPreview(string $id, string $user = ''): JSONResponse {
+		$caller = $this->userSession->getUser();
+		if ($caller === null || $this->groupManager->isAdmin($caller->getUID()) === false) {
+			return new JSONResponse(['error' => 'Only an administrator can preview a rights matrix'], Http::STATUS_FORBIDDEN);
+		}
+
+		$target = null;
+		if (trim($user) !== '') {
+			$target = $this->userManager?->get(trim($user));
+		}
+
+		if ($target === null) {
+			return new JSONResponse(['error' => 'User not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		try {
+			// Stays global: the matrix preview route names only the schema and the user.
+			$schema = $this->schemaMapper->find($id);
+		} catch (DoesNotExistException | MultipleObjectsReturnedException) {
+			return new JSONResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$preview = $this->permissionHandler->previewDepartmentMatrix($schema, $target);
+
+		return new JSONResponse(['schema' => $schema->getId(), 'user' => $target->getUID()] + $preview);
+	}//end matrixPreview()
 
 	/**
 	 * The caller's group ids; none for an unauthenticated caller.
@@ -284,20 +341,47 @@ class ScopesController extends Controller {
 	 *
 	 * SECURITY: see resolveRegisters() — multitenancy stays on.
 	 *
-	 * @param string|null $filter Optional schema filter (id|uuid|slug).
+	 * @param string|null   $filter Optional schema filter (id|uuid|slug).
+	 * @param Register|null $within The register a register filter narrowed to; a slug is looked up inside it first.
 	 *
 	 * @return Schema[] Schemas that should be reported on.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-5
+	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
 	 */
-	private function resolveSchemas(?string $filter): array {
+	private function resolveSchemas(?string $filter, ?Register $within = null): array {
 		if ($this->isFilter(filter: $filter) === true) {
-			return $this->orNothing(read: fn (): array => [$this->schemaMapper->find($filter, _rbac: false)]);
+			return $this->orNothing(
+				read: fn (): array => [(new SchemaRefInRegister(schemas: $this->schemaMapper))->find(schemaRef: $filter, register: $within, _rbac: false)]
+			);
 		}
 
 		return $this->orNothing(read: fn (): array => $this->schemaMapper->findAll(_rbac: false));
 
 	}//end resolveSchemas()
+
+	/**
+	 * The one register a register filter narrowed the scopes to, or null.
+	 *
+	 * @param string|null $filter    The register filter.
+	 * @param array       $registers What the filter resolved to.
+	 *
+	 * @return Register|null The register, or null without a filter.
+	 *
+	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 */
+	private function narrowedTo(?string $filter, array $registers): ?Register {
+		if ($this->isFilter(filter: $filter) === false || count($registers) !== 1) {
+			return null;
+		}
+
+		$only = reset($registers);
+		if (($only instanceof Register) === false) {
+			return null;
+		}
+
+		return $only;
+	}//end narrowedTo()
 
 	/**
 	 * Whether a narrowing filter was given.
@@ -396,7 +480,11 @@ class ScopesController extends Controller {
 		foreach (self::ACTIONS as $action) {
 			try {
 				// The owner and object stay at their null defaults: this is a schema-level probe.
-				$allowed = $this->permissionHandler->hasPermission(schema: $schema, action: $action, userId: $userId, _rbac: true);
+				$allowed = $this->permissionHandler->hasPermission(
+					ask: (new PermissionAsk(schema: $schema, action: $action))
+						->askedBy(userId: $userId, objectOwner: null),
+					_rbac: true
+				);
 			} catch (\Throwable $e) {
 				$allowed = false;
 			}

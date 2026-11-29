@@ -39,9 +39,10 @@ final class MetricSample {
 	 * Constructor.
 	 *
 	 * @param string $name Metric name (without `{app}_` prefix).
-	 * @param string $type Prometheus type (gauge|counter).
+	 * @param string $type Prometheus type (gauge|counter|histogram).
 	 * @param string $help HELP text.
-	 * @param array<int, array{labels: array<string,string>, value: float|int}> $samples Labelled samples.
+	 * @param array<int, array{labels: array<string,string>, value: float|int, suffix?: string}> $samples Labelled samples;
+	 *        a histogram point names its series (`_bucket`, `_sum`, `_count`) in `suffix`.
 	 */
 	public function __construct(
 		public readonly string $name,
@@ -50,4 +51,26 @@ final class MetricSample {
 		public readonly array $samples,
 	) {
 	}//end __construct()
+
+	/**
+	 * A metric with one sample.
+	 *
+	 * @param string                $name   Metric name.
+	 * @param string                $type   Prometheus type.
+	 * @param string                $help   HELP text.
+	 * @param float|int             $value  Sample value.
+	 * @param array<string, string> $labels Optional labels.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+	 */
+	public static function single(string $name, string $type, string $help, float|int $value, array $labels = []): self {
+		return new self(
+			name: $name,
+			type: $type,
+			help: $help,
+			samples: [['labels' => $labels, 'value' => $value]]
+		);
+	}//end single()
 }//end class

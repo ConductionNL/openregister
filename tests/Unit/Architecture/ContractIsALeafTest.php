@@ -38,11 +38,33 @@ class ContractIsALeafTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const PUBLISHED = [
+		'BulkBatchDefaults.php',
+		'BulkSaveOptions.php',
 		'EmailLinkReaderInterface.php',
+		'FileTextReaderInterface.php',
+		'LockRequest.php',
+		'LockRunStep.php',
+		'ObjectDeletion.php',
 		'ObjectEntityInterface.php',
+		'ObjectFileReaderInterface.php',
+		'ObjectFindOptions.php',
+		'ObjectFindTarget.php',
+		'ObjectPatch.php',
+		'ObjectSaveOptions.php',
+		'ObjectSelection.php',
 		'ObjectServiceInterface.php',
+		'ObjectTaskReaderInterface.php',
+		'ObjectTaskRecord.php',
+		'ObjectValidationVerdict.php',
+		'RegisterSchemaSlugs.php',
 		'RegisterSlugResolution.php',
 		'RegisterSlugResolverInterface.php',
+		'ReplyThreadResolutionInterface.php',
+		'SaveActor.php',
+		'SavePolicy.php',
+		'SearchOptions.php',
+		'ToolInvocationRecorderInterface.php',
+		'UnlockRequest.php',
 	];
 
 	/**

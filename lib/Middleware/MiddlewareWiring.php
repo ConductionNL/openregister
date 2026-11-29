@@ -47,6 +47,12 @@ final class MiddlewareWiring {
 		// sees the final response of every other middleware.
 		$context->registerMiddleware(ProblemDetailsMiddleware::class);
 
+		// Register the AddressAllowlistMiddleware (instance-hardening-controls
+		// REQ-IHC-003): a request to the administration surface or the API from
+		// an address outside that surface's administered allowlist is refused
+		// with a bare 403 before any controller runs. An empty list is unbound.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\AddressAllowlistMiddleware::class);
+
 		// Register the LanguageMiddleware for Accept-Language header parsing.
 		$context->registerMiddleware(LanguageMiddleware::class);
 
@@ -82,6 +88,14 @@ final class MiddlewareWiring {
 		// Any failure falls back to serving the request locally unchanged.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ChatCompatMiddleware::class);
 
+		// Register the LoadSheddingMiddleware (operate-load-shedding D-5): maps
+		// DependencyUnavailableException — thrown when a dependency's circuit
+		// breaker is open — onto 503 with a Retry-After and a problem document
+		// that names only the dependency class. BEFORE ObjectSourceErrorMiddleware
+		// so an open source breaker's refusal is not rewritten into a plain
+		// source error.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\LoadSheddingMiddleware::class);
+
 		// Register the ObjectSourceErrorMiddleware (dbal-virtual-registers D8):
 		// maps DbalObjectSourceException thrown during reads against an
 		// external-database-backed schema onto its declared 502/503 status —
@@ -94,6 +108,15 @@ final class MiddlewareWiring {
 		// searches/facets on a field flagged `x-openregister-encrypted` — onto a
 		// clear HTTP 400 instead of a silent zero-row result or a bare 500.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware::class);
+
+		// A request on behalf of a portal subject (X-Portal-Subject) reads only
+		// the properties marked `portal: read|edit` and changes only `edit` ones
+		// (a-property-says-what-the-portal-may-do-with-it).
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\PortalPropertyMiddleware::class);
+
+		// A refused `_where` condition tree answers 400 with the node path of
+		// the refused node (list-query-condition-groups).
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ConditionGroupMiddleware::class);
 
 		// Register the UnknownMetadataFieldMiddleware: maps
 		// UnknownMetadataFieldException — thrown when a `@self` filter names a
@@ -139,6 +162,28 @@ final class MiddlewareWiring {
 		// only refuses a caller an administrator actually bound, and the record
 		// swallows its own failures.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ApiCallerMiddleware::class);
+
+		// Names a breaking change of the last 30 days on that schema's object
+		// read and list responses (schema-breaking-change-notice).
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware::class);
+
+		// Binds the grant of the personal API token (app password) that opened
+		// the request, and refuses a call over its rate limit (scoped-api-tokens
+		// 1.1c). Global, because a token reaches OpenRegister's objects through
+		// other apps' controllers too, and the ceiling must hold there as well.
+		$context->registerMiddleware(PersonalTokenGrantMiddleware::class, global: true);
+
+
+		// A save that a `warn` validation let through carries the warning on
+		// its response (rules-compose-read-transitions-and-time, task 4.3b).
+		$context->registerMiddleware(SaveWarningsMiddleware::class);
+
+		// Counts, times and classifies each request for the request metrics
+		// (production-observability). Registered as the last app-scoped
+		// middleware: Nextcloud runs afterException in reverse order, so it
+		// sees an exception before any other middleware turns it into a
+		// response, and its afterController gets the response it became.
+		$context->registerMiddleware(RequestMetricsMiddleware::class);
 
 		// An anonymous caller gets no user ids in a record's `@self`. Global, because
 		// other apps answer public requests with OpenRegister's records too.

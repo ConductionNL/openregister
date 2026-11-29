@@ -21,14 +21,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
-use OCA\OpenRegister\AppHost\Store\FederatedStoreCatalog;
+use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreSearch;
+use OCA\OpenRegister\AppHost\Service\StoreSearchCache;
+use OCA\OpenRegister\AppHost\Service\StoreSharing;
+use OCA\OpenRegister\AppHost\Store\FederatedStoreCatalog;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
+use OCA\OpenRegister\Service\Config\ShareableConfigCatalogue;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -39,7 +45,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\AppHost\Service\StoreDescriptor
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifest
  * @uses \OCA\OpenRegister\AppHost\Service\StoreSearch
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreSearchCache
  * @uses \OCA\OpenRegister\AppHost\Store\DeclaredShareableType
+ * @uses \OCA\OpenRegister\Service\Config\ShareableConfigCatalogue
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestContent
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
@@ -58,6 +66,9 @@ class FederatedStoreCatalogTest extends TestCase {
 	/**
 	 * Build the collaborators.
 	 *
+	 * The catalogue reaches the registry and the federated engine through the
+	 * Configuration adapter of its port, so these cases pin the whole path.
+	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
@@ -70,8 +81,7 @@ class FederatedStoreCatalogTest extends TestCase {
 			->getMock();
 
 		$this->catalog = new FederatedStoreCatalog(
-			registry: $this->registry,
-			federated: $this->federated,
+			catalogue: new ShareableConfigCatalogue(registry: $this->registry, federated: $this->federated),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
@@ -85,10 +95,14 @@ class FederatedStoreCatalogTest extends TestCase {
 	 */
 	private function descriptor(array $types = ['openregister.configset']): StoreDescriptor {
 		return new StoreDescriptor(
-			appId: 'decidiq',
-			schema: '',
-			defaultRegister: '',
-			types: $types
+			listing: new StoreListing(
+				appId: 'decidiq',
+				schema: '',
+				defaultRegister: ''
+			),
+			sharing: new StoreSharing(
+				types: $types
+			)
 		);
 	}//end descriptor()
 
@@ -108,6 +122,82 @@ class FederatedStoreCatalogTest extends TestCase {
 		$type->method('getDisplayName')->willReturn($name);
 		return $type;
 	}//end type()
+
+	/**
+	 * Only the declared types an installed app registers are owned, in
+	 * declaration order: a type an optional, disabled app would own is left out.
+	 *
+	 * @return void
+	 */
+	public function testOwnedTypesKeepsOnlyRegisteredTypesInOrder(): void {
+		$registered = [
+			'openregister.configset' => $this->type(id: 'openregister.configset', topic: 'c', name: 'Configuration set'),
+			'openregister.flows'     => $this->type(id: 'openregister.flows', topic: 'f', name: 'Flows'),
+		];
+		$this->registry->expects($this->exactly(3))
+			->method('get')
+			->willReturnCallback(static fn (string $id) => ($registered[$id] ?? null));
+
+		$owned = $this->catalog->ownedTypes(typeIds: ['openregister.flows', 'nldesign.theme', 'openregister.configset']);
+
+		$this->assertSame(['openregister.flows', 'openregister.configset'], $owned);
+	}//end testOwnedTypesKeepsOnlyRegisteredTypesInOrder()
+
+	/**
+	 * With nothing registered, no declared type is owned.
+	 *
+	 * @return void
+	 */
+	public function testOwnedTypesIsEmptyWhenNothingIsRegistered(): void {
+		$this->registry->method('get')->willReturn(null);
+
+		$this->assertSame([], $this->catalog->ownedTypes(typeIds: ['nldesign.theme']));
+	}//end testOwnedTypesIsEmptyWhenNothingIsRegistered()
+
+	/**
+	 * A second search with the same terms comes from the cache, for
+	 * StoreSearchCache::TTL seconds; other terms are their own entry.
+	 *
+	 * @return void
+	 */
+	public function testASecondSearchComesFromTheCache(): void {
+		$this->registry->method('get')->willReturn(
+			$this->type(id: 'openregister.configset', topic: 'openregister-configset', name: 'Configuration set')
+		);
+		$this->federated->expects($this->exactly(count: 2))->method('discover')->willReturn([
+			['repo' => 'ConductionNL/default-gemeente', 'name' => 'default-gemeente', 'description' => '', 'url' => ''],
+		]);
+
+		$kept    = [];
+		$ttls    = [];
+		$cache   = $this->createMock(originalClassName: ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$kept) {
+			return $kept[$key] ?? null;
+		});
+		$cache->method('set')->willReturnCallback(static function (string $key, mixed $value, int $ttl=0) use (&$kept, &$ttls): bool {
+			$kept[$key] = $value;
+			$ttls[]     = $ttl;
+			return true;
+		});
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willReturn($cache);
+
+		$catalog = new FederatedStoreCatalog(
+			catalogue: new ShareableConfigCatalogue(registry: $this->registry, federated: $this->federated),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			searchCache: new StoreSearchCache(cacheFactory: $factory)
+		);
+
+		$first  = $catalog->search(descriptor: $this->descriptor());
+		$second = $catalog->search(descriptor: $this->descriptor());
+		$other  = $catalog->search(descriptor: $this->descriptor(), search: new StoreSearch(query: 'gemeente'));
+
+		$this->assertSame(expected: $first, actual: $second);
+		$this->assertCount(expectedCount: 1, haystack: $first['cards']);
+		$this->assertCount(expectedCount: 1, haystack: $other['cards']);
+		$this->assertSame(expected: [StoreSearchCache::TTL, StoreSearchCache::TTL], actual: $ttls);
+	}//end testASecondSearchComesFromTheCache()
 
 	/**
 	 * A discovered configuration set becomes one card naming its type.
@@ -172,6 +262,10 @@ class FederatedStoreCatalogTest extends TestCase {
 
 		$this->assertFalse($report['success']);
 		$this->assertSame('refused', $report['components'][0]['status']);
+		$this->assertSame(
+			'This organisation does not trust https://github.com/someone/else as a store source.',
+			$report['components'][0]['message']
+		);
 	}//end testUntrustedSourceIsRefused()
 
 	/**

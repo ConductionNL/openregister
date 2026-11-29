@@ -31,7 +31,7 @@
 
 ### Not in the first PR, and why
 
-- [ ] C29.2 A lifecycle state may declare that entering it freezes the object (D-C29-2).
+- [x] C29.2 A lifecycle state may declare that entering it freezes the object (D-C29-2). (`lib/Listener/StateEntryFreezeListener.php` on `ObjectTransitionedEvent`, after `ArchivalNominationListener`; `freezesObject` on a `states` block, checked as a boolean by `LifecycleStateValidator`; `tests/Unit/Listener/StateEntryFreezeListenerTest.php`.)
 
   The freeze itself ships, and `@self.frozen` already carries the `state` that
   declared it, so the marker this needs is in place. What is missing is the
@@ -42,9 +42,9 @@
   `ObjectTransitionedEvent` in the same file is how one of them gets dropped in
   a merge.
 
-- [ ] C29.4 An object closed to new entries while staying readable.
-- [ ] C29.5 A withdrawn entry: out of the working timeline, in the record, readable with actor and reason (D-C29-4).
-- [ ] C29.6 A locked note refusing edits, beside `note-edit-history`.
+- [x] C29.4 An object closed to new entries while staying readable. (`openregister_entry_closures` (`Version1Date20261125110000`, one row per closed object: by, at, reason); `EntryClosureService` closes with a reason and reopens, both needing the timeline manage right and written on the audit trail as `timeline.entries.closed` / `timeline.entries.reopened`; `GET`/`POST`/`DELETE /api/objects/{register}/{schema}/{id}/entries-closure` (`TimelineClosureController`, 404 for an object the caller may not read). Every path that adds an entry asks `EntryClosureCheckInterface::assertOpen()` before it writes: `NoteService::postNote()` before the comment exists, `TimelineEntryService::record()` before the insert, and `TimelineWriteService::writeToMany()` for every object before the first write; the refusal is `EntriesClosedException`, a 409 `{error, state: closed, by, at, reason}` from both the notes and the timeline endpoint. Existing entries and the object's data are untouched. `tests/Unit/Service/Timeline/EntryClosureServiceTest.php`, `EntriesClosedWritePathsTest.php`, `tests/Unit/Controller/TimelineClosureControllerTest.php`, `tests/Unit/Notifications/Db/EntryClosureMapperTest.php`, `tests/Unit/Migration/Version1Date20261125110000Test.php`, and the 409 cases in `NotesControllerTest` and `TimelineEntriesControllerTest`.)
+- [x] C29.5 A withdrawn entry: out of the working timeline, in the record, readable with actor and reason (D-C29-4). (`withdrawn_by`, `withdrawn_at`, `withdrawn_reason` on `openregister_timeline_entries` (`Version1Date20261113210000`); `TimelineEntryService::withdraw()` through `PATCH .../timeline/{entryId}` with `{withdrawn: {reason}}`, manage only, audited as `timeline.entry.withdrawn`; the working timeline, the entry search and the open follow-ups leave withdrawn entries out; `?withdrawn=true` returns them to a caller who may manage the object; `TimelineEntryServiceTest`, `TimelineEntriesControllerTest`.)
+- [x] C29.6 A locked note refusing edits, beside `note-edit-history`. (Delivered by `notes-leaf-rich-text-lock-export` 2.1 and 2.2: `NoteLockService`, verb `note-locked`, edit and delete refused with 423, audited; `tests/Unit/Service/NoteServiceLockTest.php`.)
 
   All three are about TIMELINE ENTRIES and NOTES, not about the object. They
   belong in the files the timeline lane owns, and building half of them here

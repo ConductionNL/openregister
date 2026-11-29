@@ -52,7 +52,7 @@ exports[`MigrationPacksIndex table shows every pack with its buttons (admin fals
   {
     "aria-label": "t:Export {name}{"name":"alpha"}",
     "download": "",
-    "href": "/apps/openregister/api/migration-packs/1/export",
+    "href": "/apps/openregister/api/v1/migration-packs/1/export",
     "variant": "tertiary",
   },
   {
@@ -62,7 +62,7 @@ exports[`MigrationPacksIndex table shows every pack with its buttons (admin fals
   {
     "aria-label": "t:Export {name}{"name":"Zeta"}",
     "download": "",
-    "href": "/apps/openregister/api/migration-packs/2/export",
+    "href": "/apps/openregister/api/v1/migration-packs/2/export",
     "variant": "tertiary",
   },
 ]
@@ -120,7 +120,7 @@ exports[`MigrationPacksIndex table shows every pack with its buttons (admin true
   {
     "aria-label": "t:Export {name}{"name":"alpha"}",
     "download": "",
-    "href": "/apps/openregister/api/migration-packs/1/export",
+    "href": "/apps/openregister/api/v1/migration-packs/1/export",
     "variant": "tertiary",
   },
   {
@@ -134,7 +134,7 @@ exports[`MigrationPacksIndex table shows every pack with its buttons (admin true
   {
     "aria-label": "t:Export {name}{"name":"Zeta"}",
     "download": "",
-    "href": "/apps/openregister/api/migration-packs/2/export",
+    "href": "/apps/openregister/api/v1/migration-packs/2/export",
     "variant": "tertiary",
   },
   {

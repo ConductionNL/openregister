@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-query-backed-type/specs/saved-search-views/spec.md
+ * @spec openspec/specs/saved-search-views/spec.md
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -41,7 +42,7 @@ use Throwable;
  * Read-only: Schema::getObjectSource() declares it so, and ObjectService refuses
  * writes to it with ReadOnlyTypeException (405).
  *
- * @spec openspec/changes/modelling-query-backed-type/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
  */
 class ViewObjectSourceProvider implements ObjectSourceProvider {
 
@@ -79,7 +80,7 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/modelling-query-backed-type/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
 	public function getId(): string {
 		return 'view';
@@ -90,7 +91,7 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/modelling-query-backed-type/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
 	public function isEnabled(): bool {
 		return true;
@@ -107,7 +108,7 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 * @SuppressWarnings(PHPMD.ShortVariable)         $id is the interface's name.
 	 *
-	 * @spec openspec/changes/modelling-query-backed-type/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		return ($this->findAll(source: $source, query: ['_ids' => [$id], 'limit' => 1])[0] ?? null);
@@ -123,7 +124,7 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 *
-	 * @spec openspec/changes/modelling-query-backed-type/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
 	public function findAll(SourcedTable $source, array $query = []): array {
 		return $this->readRows(request: new ViewRowsRequest(schema: $source->table->schema, query: $query, config: $source->config));
@@ -139,7 +140,7 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 *
-	 * @spec openspec/changes/modelling-query-backed-type/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
 	public function count(SourcedTable $source, array $query = []): int {
 		return $this->countRows(request: new ViewRowsRequest(schema: $source->table->schema, query: $query, config: $source->config));
@@ -159,9 +160,8 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 		}
 
 		return $this->rows->searchObjectsInRegisterSchemaTable(
-			query: self::withPaging(search: $source['query'], query: $request->query),
-			register: $source['register'],
-			schema: $source['schema']
+			table: new RegisterSchema(register: $source['register'], schema: $source['schema']),
+			query: self::withPaging(search: $source['query'], query: $request->query)
 		);
 	}//end readRows()
 

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser;
+use OCA\OpenRegister\Files\Service\File\RenameInstruction;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\FilesProvider;
 use OCA\OpenRegister\Service\ObjectService;
@@ -61,6 +62,7 @@ use Psr\Log\NullLogger;
  * @spec openspec/specs/file-actions/spec.md#requirement-every-openregister-file-path-honours-the-restriction-req-pfrr-003
  */
 class FileRestrictionPathsTest extends TestCase {
+	use PassThroughDigestsTrait;
 
 	private const RESTRICTED = 42;
 
@@ -201,7 +203,7 @@ class FileRestrictionPathsTest extends TestCase {
 		$this->fileService->expects($this->never())->method('renameAttachedFile');
 
 		$this->expectException(NotFoundException::class);
-		(new ObjectFolderBrowser($this->fileService, $this->guard(admitted: false)))->rename($this->object, self::RESTRICTED, 'x.pdf');
+		(new ObjectFolderBrowser($this->fileService, $this->guard(admitted: false)))->rename($this->object, new RenameInstruction(self::RESTRICTED, 'x.pdf'));
 	}//end testRenamingTheRestrictedFileThroughTheFolderBrowserIs404()
 
 	public function testTheFilesListLeavesTheRestrictedFileOut(): void {
@@ -247,7 +249,8 @@ class FileRestrictionPathsTest extends TestCase {
 			$this->createMock(MagicMapper::class),
 			$this->createMock(FileMapper::class),
 			new NullLogger(),
-			$container
+			$container,
+			$this->passThroughDigests()
 		);
 		$handler->setFileService($this->fileService);
 

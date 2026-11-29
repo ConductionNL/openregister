@@ -21,7 +21,7 @@ jest.mock('vue-material-design-icons/Plus.vue', () => ({ __esModule: true, defau
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({ __esModule: true, default: {} }))
 jest.mock('../../../modals/settings/EditWorkingCalendarModal.vue', () => ({ __esModule: true, default: {} }))
 
-const LIST = '/gen/apps/openregister/api/objects/flow-timers/working-calendar'
+const LIST = '/gen/apps/openregister/api/v1/objects/flow-timers/working-calendar'
 
 /**
  * A section context with its data, its methods and an identity `t`.
@@ -146,5 +146,37 @@ describe('WorkingCalendars', () => {
 		await ctx.remove({ slug: 'nl', '@self': { id: 'id-1' } })
 		expect(ctx.outcome).toEqual({ ok: false, message: 'The calendar could not be deleted.' })
 		expect(ctx.busy).toBe('')
+	})
+})
+
+describe('WorkingCalendars deep link', () => {
+	it('opens the linked calendar with its term for the "Try a date" panel', () => {
+		const nl = { slug: 'nl-national' }
+		const ctx = section({ calendars: [{ slug: 'be' }, nl] })
+
+		ctx.openDeepLink('?section=calendars&calendar=nl-national&sla=42:calendarDays:next')
+
+		expect(ctx.editing).toBe(true)
+		expect(ctx.selected).toBe(nl)
+		expect(ctx.linkedSla).toEqual({ value: 42, unit: 'calendarDays', rollToWorkingDay: 'next' })
+	})
+
+	it('opens nothing for a calendar the instance does not have, or a link elsewhere', () => {
+		const ctx = section({ calendars: [{ slug: 'be' }] })
+
+		ctx.openDeepLink('?section=calendars&calendar=nl-national&sla=2:businessDays')
+		ctx.openDeepLink('?section=files&calendar=be')
+
+		expect(ctx.editing).toBe(false)
+		expect(ctx.linkedSla).toBeNull()
+	})
+
+	it('drops the linked term once another calendar is opened by hand', () => {
+		const ctx = section({ calendars: [{ slug: 'nl-national' }, { slug: 'be' }] })
+		ctx.openDeepLink('?section=calendars&calendar=nl-national&sla=2:businessDays')
+
+		ctx.edit({ slug: 'be' })
+
+		expect(ctx.linkedSla).toBeNull()
 	})
 })

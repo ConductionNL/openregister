@@ -88,7 +88,9 @@ class GenericStoreControllerAccessGoldenTest extends TestCase
         $service = $this->getMockBuilder(GenericStoreService::class)->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'publish'])->getMock();
         $service->method('resolve')->willReturnCallback($resolver);
         $service->method('search')->willReturnCallback($searcher);
-        $catalog = $this->getMockBuilder(FederatedStoreCatalog::class)->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'install'])->getMock();
+        $catalog = $this->getMockBuilder(FederatedStoreCatalog::class)->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'install', 'ownedTypes'])->getMock();
+        // Every declared type is owned here: this golden records access outcomes, not ownership.
+        $catalog->method('ownedTypes')->willReturnCallback(static fn (array $typeIds): array => $typeIds);
         $catalog->method('resolve')->willReturnCallback($resolver);
         $catalog->method('search')->willReturnCallback($searcher);
         $catalog->method('install')->willReturnCallback(
@@ -137,7 +139,11 @@ class GenericStoreControllerAccessGoldenTest extends TestCase
             request: $request,
             services: new GenericStoreControllerServices(
                 sources: new GenericStoreSources(manifestLoader: $manifest, storeService: $service, gitHubSource: $github, catalog: $catalog),
-                install: new GenericStoreInstall(installer: $installer, actionAuthorizer: $authorizer),
+                install: new GenericStoreInstall(
+                    installer: $installer,
+                    actionAuthorizer: $authorizer,
+                    ledger: $this->createMock(originalClassName: \OCA\OpenRegister\AppHost\Store\StoreInstallLedger::class)
+                ),
                 platform: new GenericStorePlatform(userSession: $session, groupManager: $groups, logger: $this->createMock(LoggerInterface::class))
             )
         );
@@ -210,7 +216,15 @@ class GenericStoreControllerAccessGoldenTest extends TestCase
     {
         $response = $this->controller($caller, $store, $options)->search();
         $this->assertSame($status, $response->getStatus());
-        $this->assertSame($body, $response->getData());
+        // Where items are installed rides along with every configured search;
+        // this golden pins the access shape, so it is checked on its own.
+        $data = $response->getData();
+        if (array_key_exists(key: 'installed', array: $data) === true) {
+            $this->assertSame(expected: [], actual: $data['installed']);
+            unset($data['installed']);
+        }
+
+        $this->assertSame($body, $data);
         $this->assertSame($calls, $this->calls);
     }
 }

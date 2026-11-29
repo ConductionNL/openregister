@@ -24,15 +24,17 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Search\WebhookLogStatisticsInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
  * The methods of WebhookLogMapper that callers outside the Db component use.
  *
  * Callers type against this interface and resolve it from the container; the
- * registrar binds it to WebhookLogMapper.
+ * registrar binds it to WebhookLogMapper. getStatistics() is declared on the
+ * Search contract this interface extends.
  */
-interface WebhookLogMapperInterface {
+interface WebhookLogMapperInterface extends WebhookLogStatisticsInterface {
 
 	/**
 	 * Find a webhook log by ID
@@ -82,15 +84,35 @@ interface WebhookLogMapperInterface {
 	public function findFailedForRetry(DateTime $before): array;
 
 	/**
-	 * Get statistics for a webhook
+	 * How many failed deliveries are waiting for a retry that is not yet due.
 	 *
-	 * @param int $webhookId Webhook ID (0 for all webhooks)
+	 * @param DateTime $now The clock instant.
 	 *
-	 * @return int[] Statistics
-	 *
-	 * @psalm-return array{total: int, successful: int, failed: int}
+	 * @return int The count.
 	 */
-	public function getStatistics(int $webhookId): array;
+	public function countPendingRetries(DateTime $now): int;
+
+	/**
+	 * The successful and failed delivery attempts logged since an instant.
+	 *
+	 * @param DateTime $since The earliest `created` counted.
+	 *
+	 * @return array{successful: int, failed: int}
+	 *
+	 * @spec openspec/changes/production-observability
+	 */
+	public function outcomesSince(DateTime $since): array;
+
+	/**
+	 * The delivery durations as cumulative buckets: how many timed attempts took at most each bound.
+	 *
+	 * @param array<int, int> $boundsMs The bucket upper bounds, in milliseconds.
+	 *
+	 * @return array{timed: int, sumMs: float, buckets: array<int, int>}
+	 *
+	 * @spec openspec/changes/production-observability
+	 */
+	public function deliveryDurationStats(array $boundsMs): array;
 
 	/**
 	 * Insert a new webhook log

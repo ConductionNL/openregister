@@ -32,12 +32,15 @@
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
-use OCA\OpenRegister\BackgroundJob\JobHandles;
+use OCA\OpenRegister\Service\Audit\AuditCategory;
+use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Controller\Support\AuditObjectRef;
 use OCA\OpenRegister\Controller\Support\AuditTrailControllerServices;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageServiceInterface;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReadersInterface;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
@@ -46,6 +49,17 @@ use OCA\OpenRegister\Service\Audit\TrailPageOptions;
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
 use OCA\OpenRegister\Service\LogService;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMaskerInterface;
+use OCA\OpenRegister\Controller\Support\ResultWindow;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
+use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
+use OCA\OpenRegister\Service\WriteCause;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use Psr\Log\LoggerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -69,6 +83,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  *     would force a route-table reshuffle without removing any actual branching.
  */
 class AuditTrailController extends Controller {
+	use HandlesExceptionsTrait;
+
 	/**
 	 * The log service
 	 *
@@ -133,6 +149,13 @@ class AuditTrailController extends Controller {
 	private readonly ?ExplicitRevealTrailMaskerInterface $revealMasker;
 
 	/**
+	 * Logs a failed object history lookup; HandlesExceptionsTrait reads it to log a failed request.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor for AuditTrailController
 	 *
 	 * @param IRequest $request The request object
@@ -142,12 +165,13 @@ class AuditTrailController extends Controller {
 		IRequest $request,
 		AuditTrailControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->logService = $services->log->logService;
 		$this->auditTrailMapper = $services->mappers->auditTrailMapper;
 		$this->auditHashService = $services->log->auditHashService;
 		$this->userSession = $services->platform->userSession;
 		$this->groupManager = $services->platform->groupManager;
+		$this->logger = $services->log->logger;
 		$this->readableLister = $services->log->readableLister;
 		$this->auditPage = $services->log->auditPage;
 		$this->historyForReaders = $services->readers->historyForReaders;
@@ -343,6 +367,8 @@ class AuditTrailController extends Controller {
 			// The scoped list's cursor is where a walk resumes, not a column.
 			'cursor',
 			'_cursor',
+			// Validated and set by index() itself (REQ-HSA-011).
+			'category',
 		];
 
 		return array_filter(
@@ -353,6 +379,80 @@ class AuditTrailController extends Controller {
 			ARRAY_FILTER_USE_KEY
 		);
 	}//end buildFiltersFromParams()
+
+	/**
+	 * The instance-wide list's register, schema and period, read from the query.
+	 *
+	 * `extractRequestParameters()` drops `register` and `schema` because an
+	 * object's own trail carries them as route slugs; the instance-wide list
+	 * takes them from the query, where the audit page sends the ids. The
+	 * period comes as `dateFrom`/`dateTo` (or `from`/`to`), and a bare date as
+	 * the end means the whole of that day. Without this the page's register,
+	 * schema and date filters were silently dropped and the list answered the
+	 * whole trail.
+	 *
+	 * @param array<string, mixed> $filters The column filters read so far.
+	 *
+	 * @return array<string, mixed> The filters with the scope and the period.
+	 *
+	 * @throws \InvalidArgumentException When a bound is not a date.
+	 *
+	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 */
+	private function listScope(array $filters): array {
+		$params = $this->request->getParams();
+		unset($filters['dateFrom'], $filters['dateTo']);
+
+		foreach (['register', 'schema'] as $key) {
+			$value = ($params[$key] ?? null);
+			if (is_scalar($value) === true && ctype_digit((string) $value) === true) {
+				$filters[$key] = (int) $value;
+			}
+		}
+
+		$bounds = [];
+		$from = trim((string) ($params['dateFrom'] ?? $params['from'] ?? ''));
+		if ($from !== '') {
+			$bounds['gte'] = self::periodBound(value: $from, endOfDay: false);
+		}
+
+		$till = trim((string) ($params['dateTo'] ?? $params['to'] ?? ''));
+		if ($till !== '') {
+			$bounds['lte'] = self::periodBound(value: $till, endOfDay: true);
+		}
+
+		if ($bounds !== []) {
+			$filters['created'] = $bounds;
+		}
+
+		return $filters;
+	}//end listScope()
+
+	/**
+	 * A period bound as a UTC `Y-m-d H:i:s`; a bare date as the end is the end of that day.
+	 *
+	 * @param string $value    The bound as given (an ISO 8601 datetime or a date).
+	 * @param bool   $endOfDay Whether a bare date means the end of the day.
+	 *
+	 * @return string The bound.
+	 *
+	 * @throws \InvalidArgumentException When the value is not a date.
+	 *
+	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 */
+	private static function periodBound(string $value, bool $endOfDay): string {
+		try {
+			$date = new \DateTimeImmutable($value);
+		} catch (\Exception) {
+			throw new \InvalidArgumentException(sprintf('"%s" is not a date.', $value));
+		}
+
+		if ($endOfDay === true && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+			$date = $date->setTime(23, 59, 59);
+		}
+
+		return $date->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+	}//end periodBound()
 
 	/**
 	 * Whether the caller asked for the keyset-paged list.
@@ -368,25 +468,53 @@ class AuditTrailController extends Controller {
 	 * The audit page's filters, read from the request.
 	 *
 	 * Actor, period, action, register, schema and object. `user` is accepted
-	 * as a synonym of `actor`.
+	 * as a synonym of `actor`. `tool`, `actionPrefix` and `toolPrefix` narrow
+	 * the list to assistant tool calls (an exact tool id, or a prefix).
 	 *
 	 * @return array<string, mixed> The filters for AuditTrailPageQuery.
 	 *
 	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	private function pageFilters(): array {
 		$params = $this->request->getParams();
 		$filters = [
 			'actor' => ($params['actor'] ?? $params['user'] ?? null),
-			'from' => ($params['from'] ?? null),
-			'to' => ($params['to'] ?? null),
+			// The audit page sends its period as dateFrom/dateTo.
+			'from' => ($params['from'] ?? $params['dateFrom'] ?? null),
+			'to' => ($params['to'] ?? $params['dateTo'] ?? null),
 		];
-		foreach (['action', 'register', 'schema', 'object'] as $key) {
+		foreach (['action', 'register', 'schema', 'object', 'tool', 'actionPrefix', 'toolPrefix'] as $key) {
 			$filters[$key] = ($params[$key] ?? null);
 		}
 
 		return array_filter($filters, static fn ($value): bool => $value !== null && $value !== '');
 	}//end pageFilters()
+
+	/**
+	 * The category the list is asked for: `domain` unless the request names
+	 * `administrative`; null for any other value (REQ-HSA-011).
+	 *
+	 * Only index() reads it, and index() is administrator-only, so the
+	 * administrative rows never reach anyone else through this list. The
+	 * export keeps exporting whatever its filters select.
+	 *
+	 * @return string|null The category, or null when the request names an unknown one.
+	 *
+	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	private function requestedCategory(): ?string {
+		$asked = $this->request->getParam('category');
+		if ($asked === null || $asked === '') {
+			return AuditCategory::DOMAIN;
+		}
+
+		if (AuditCategory::isCategory(value: $asked) === false) {
+			return null;
+		}
+
+		return $asked;
+	}//end requestedCategory()
 
 	/**
 	 * One keyset page of the instance-wide audit trail.
@@ -402,7 +530,10 @@ class AuditTrailController extends Controller {
 
 		try {
 			$page = $this->auditPage->page(
-				query: $this->auditPage->query(filters: $this->pageFilters(), search: ($params['search'] ?? $params['_search'] ?? null)),
+				query: $this->auditPage->query(
+					filters: ($this->pageFilters() + ['category' => $this->requestedCategory()]),
+					search: ($params['search'] ?? $params['_search'] ?? null)
+				),
 				limit: $limit,
 				cursor: $cursor
 			);
@@ -432,11 +563,21 @@ class AuditTrailController extends Controller {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	public function index(): JSONResponse {
 		$denial = $this->requireAdmin();
 		if ($denial !== null) {
 			return $denial;
+		}
+
+		// REQ-HSA-011: one category at a time, record history unless asked.
+		$category = $this->requestedCategory();
+		if ($category === null) {
+			return new JSONResponse(
+				data: ['error' => 'category must be "' . AuditCategory::DOMAIN . '" or "' . AuditCategory::ADMINISTRATIVE . '"'],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
 		}
 
 		// The audit page asks by cursor: keyset paging over the six filters,
@@ -448,6 +589,12 @@ class AuditTrailController extends Controller {
 
 		// Extract common parameters.
 		$params = $this->extractRequestParameters();
+		try {
+			$params['filters'] = $this->listScope(filters: $params['filters']);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+		$params['filters']['category'] = $category;
 
 		// Get logs from service. An explicit-reveal value reads masked for an
 		// administrator too (property-explicit-reveal).
@@ -529,12 +676,35 @@ class AuditTrailController extends Controller {
 			options: new TrailPageOptions(
 				limit: (int)$params['limit'],
 				cursor: $cursor,
-				query: $this->readableLister->query(filters: ($params['filters'] ?? []), search: ($params['search'] ?? null))
+				query: $this->readableLister->query(filters: $this->readableFilters(filters: ($params['filters'] ?? [])), search: ($params['search'] ?? null))
 			)
 		);
 
 		return new JSONResponse(data: $page);
 	}//end readable()
+
+	/**
+	 * The scoped list's column filters, with `register` when it names a register id.
+	 *
+	 * The shared parameter reader leaves `register` out of the column filters,
+	 * so an app that lists the entries of its own register passes its register
+	 * id here. Anything other than a whole number is ignored, as before. It
+	 * narrows the list only: every row still passes the caller's read scope.
+	 *
+	 * @param array<string, mixed> $filters The column filters from the request.
+	 *
+	 * @return array<string, mixed> The filters, with the register id when one was given.
+	 *
+	 * @spec openspec/changes/record-history-on-every-detail-page/specs/audit-trail-immutable/spec.md#requirement-the-readable-audit-list-can-be-narrowed-to-one-register
+	 */
+	private function readableFilters(array $filters): array {
+		$register = $this->request->getParam(key: 'register');
+		if (is_scalar($register) === true && ctype_digit((string)$register) === true) {
+			$filters['register'] = (int)$register;
+		}
+
+		return $filters;
+	}//end readableFilters()
 
 	/**
 	 * Get lifetime audit trail counts, optionally scoped to a register/schema
@@ -683,7 +853,7 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */
 	public function objects(string $register, string $schema, string $id): JSONResponse {
-		return $this->objectLogs(object: new AuditObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->trailOfObject(object: new AuditObjectRef(register: $register, schema: $schema, id: $id));
 	}//end objects()
 
 	/**
@@ -695,7 +865,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
-	private function objectLogs(AuditObjectRef $object): JSONResponse {
+	private function trailOfObject(AuditObjectRef $object): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(
@@ -709,7 +879,7 @@ class AuditTrailController extends Controller {
 		}
 
 		return $this->adminObjectLogs(object: $object, params: $this->extractRequestParameters());
-	}//end objectLogs()
+	}//end trailOfObject()
 
 	/**
 	 * An administrator's read of one object's audit trail, read events included.
@@ -817,6 +987,277 @@ class AuditTrailController extends Controller {
 	}//end objectsForReader()
 
 	/**
+	 * One object's history on the object API route `/api/objects/{register}/{schema}/{id}/logs`.
+	 *
+	 * Whoever may read the object reads its history, redacted like the audit-trails route: a
+	 * non-admin is answered by the reader history (404 when the object GET would be, the
+	 * doelbinding guard, and no `session`, `request`, `ipAddress` or property the caller may
+	 * not see). An administrator reads the stored log of the object, masked for
+	 * explicit-reveal values. Moved here from ObjectsController::logs() unchanged.
+	 *
+	 * @param string                    $id            The ID of the object to retrieve logs for.
+	 * @param string                    $register      The register slug or identifier.
+	 * @param string                    $schema        The schema slug or identifier.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return JSONResponse JSON response with object audit logs.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: a non-admin is answered only through
+	 *     ReadableObjectHistoryInterface::page(), which resolves the object with the caller's
+	 *     read access and returns null, answered 404, when that read is refused.
+	 *
+	 * @psalm-return JSONResponse<200|404|409,
+	 *     array{results?: array<int, mixed>, total?: int<0, max>,
+	 *     page?: float|int<1, max>, pages?: 1|float, limit?: int<1, max>,
+	 *     offset?: int<0, max>, next?: string, prev?: string,
+	 *     message?: string, error?: string},
+	 *     array<never, never>>
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
+	 */
+	public function objectLogs(string $id, string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+		if ($this->inAdminGroup() === false) {
+			return $this->logsForReader(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		}
+
+		// Set the register and schema context first.
+		$objectService->setRegister(register: $register);
+		$objectService->setSchema(schema: $schema);
+
+		// Fetch the object by ID/UUID only (no register/schema filter yet).
+		$object = $this->historyObject(id: $id, objectService: $objectService);
+		if ($object instanceof JSONResponse) {
+			return $object;
+		}
+
+		if (self::livesAt(object: $object, route: self::resolvedRoute(route: [$register, $schema], objectService: $objectService)) === false) {
+			$msg = 'Object does not belong to specified register/schema';
+			return new JSONResponse(data: ['message' => $msg], statusCode: 404);
+		}
+
+		return $this->logsPage(id: $id, objectService: $objectService);
+	}//end objectLogs()
+
+	/**
+	 * Whether the session user is in the `admin` group, as the object API decides it.
+	 *
+	 * @return bool False without a session user.
+	 *
+	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 */
+	private function inAdminGroup(): bool {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return false;
+		}
+
+		return AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user);
+	}//end inAdminGroup()
+
+	/**
+	 * The paging, filters, order and search of this request, as the object API reads them.
+	 *
+	 * @return array{query: ListQuery, page: int|null, search: string|null} The request's listing.
+	 */
+	private function listingConfig(): array {
+		$params = $this->request->getParams();
+
+		unset($params['id']);
+		unset($params['_route']);
+
+		$listing = ['query' => ListQuery::fromParams(params: $params), 'page' => null, 'search' => null];
+		if (($params['page'] ?? $params['_page'] ?? null) !== null) {
+			$listing['page'] = (int)($params['page'] ?? $params['_page']);
+		}
+
+		if (($params['_search'] ?? null) !== null) {
+			$listing['search'] = (string)$params['_search'];
+		}
+
+		return $listing;
+	}//end listingConfig()
+
+	/**
+	 * The object whose history an administrator asks for.
+	 *
+	 * @param string                    $id            The object ID or UUID.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return ObjectEntity|JSONResponse The object, or the answer when it cannot be read.
+	 */
+	private function historyObject(string $id, ObjectOperationsInterface $objectService): ObjectEntity|JSONResponse {
+		try {
+			$object = WriteCause::asLookup(fn () => $objectService->find(id: $id));
+		} catch (MultipleObjectsReturnedException $e) {
+			return $this->ambiguousIdentifier(id: $id);
+		} catch (\Exception $e) {
+			return $this->historyLookupFailure(failure: $e);
+		}
+
+		return ($object ?? new JSONResponse(data: ['message' => 'Object not found'], statusCode: 404));
+	}//end historyObject()
+
+	/**
+	 * Answer an object history lookup that failed with a 404, logging anything but a plain miss.
+	 *
+	 * @param \Exception $failure The failure.
+	 *
+	 * @return JSONResponse The 404 answer.
+	 *
+	 * @throws DbalObjectSourceException|DbalWriteException For ObjectSourceErrorMiddleware to answer.
+	 */
+	private function historyLookupFailure(\Exception $failure): JSONResponse {
+		if ($failure instanceof DbalObjectSourceException || $failure instanceof DbalWriteException) {
+			throw $failure;
+		}
+
+		if ($failure instanceof DoesNotExistException === false) {
+			$this->logger->error(
+				message: '[AuditTrailController] Object history lookup failed',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $failure->getMessage()]
+			);
+		}
+
+		return new JSONResponse(data: ['message' => 'Object not found'], statusCode: 404);
+	}//end historyLookupFailure()
+
+	/**
+	 * Whether an object's stored register and schema are the given ones, ignoring case.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param array        $route  The register and schema to compare with.
+	 *
+	 * @return bool
+	 */
+	private static function livesAt(ObjectEntity $object, array $route): bool {
+		return strtolower((string)$object->getRegister()) === strtolower($route[0])
+			&& strtolower((string)$object->getSchema()) === strtolower($route[1]);
+	}//end livesAt()
+
+	/**
+	 * The ids a route's register and schema resolved to; a part that did not resolve stays as named.
+	 *
+	 * @param array                     $route         The register and schema on the route.
+	 * @param ObjectOperationsInterface $objectService The object service, with the route set.
+	 *
+	 * @return array The register and schema.
+	 */
+	private static function resolvedRoute(array $route, ObjectOperationsInterface $objectService): array {
+		return [
+			(string)($objectService->getCurrentRegisterEntity()?->getId() ?? $route[0]),
+			(string)($objectService->getCurrentSchemaEntity()?->getId() ?? $route[1]),
+		];
+	}//end resolvedRoute()
+
+	/**
+	 * One page of an object's audit log, masked for explicit-reveal values.
+	 *
+	 * @param string                    $id            The object ID or UUID.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return JSONResponse The page.
+	 */
+	private function logsPage(string $id, ObjectOperationsInterface $objectService): JSONResponse {
+		$config = $this->listingConfig();
+		$query = $config['query'];
+		$logs = $objectService->getLogs(uuid: $id, filters: $query->filters);
+
+		// An explicit-reveal value reads masked for an administrator too.
+		if ($this->revealMasker !== null) {
+			$logs = $this->revealMasker->mask(entries: $logs);
+		}
+
+		$window = new ResultWindow(total: count($logs), limit: $query->limit, offset: $query->offset, page: $config['page']);
+		$paginated = $window->over(results: $logs);
+
+		return new JSONResponse(data: array_merge($paginated, $this->pageLinks(page: (int)$paginated['page'], pages: (int)$paginated['pages'])));
+	}//end logsPage()
+
+	/**
+	 * The `next` link while a later page exists and the `prev` link past the first, on this request's URI.
+	 *
+	 * @param int $page  The current page.
+	 * @param int $pages The number of pages.
+	 *
+	 * @return array{next?: string, prev?: string} The links that apply.
+	 */
+	private function pageLinks(int $page, int $pages): array {
+		$targets = [];
+		if ($page < $pages) {
+			$targets['next'] = ($page + 1);
+		}
+
+		if ($page > 1) {
+			$targets['prev'] = ($page - 1);
+		}
+
+		$uri = $this->request->getRequestUri();
+
+		return array_map(
+			static function (int $target) use ($uri): string {
+				$count = 0;
+				$linked = (string)preg_replace('/([?&]_?page=)[^&]*/', '${1}'.$target, $uri, -1, $count);
+				if ($count > 0) {
+					return $linked;
+				}
+
+				$separator = '?';
+				if (str_contains($linked, '?') === true) {
+					$separator = '&';
+				}
+
+				return $linked.$separator.'page='.$target;
+			},
+			$targets
+		);
+	}//end pageLinks()
+
+	/**
+	 * One object's history for a non-admin on the object API route, when they may read the object.
+	 *
+	 * @param ObjectRef $ref The register, the schema and the object ID or UUID, as the route names them.
+	 *
+	 * @return JSONResponse 200 with the redacted page, 404 when the object is not readable to this caller,
+	 *                      or the doelbinding refusal.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
+	 */
+	private function logsForReader(ObjectRef $ref): JSONResponse {
+		$config = $this->listingConfig();
+		$query = $config['query'];
+
+		try {
+			$page = $this->historyForReaders->page(
+				ref: $ref,
+				params: [
+					'limit' => $query->limit,
+					'offset' => $query->offset,
+					'page' => $config['page'],
+					'filters' => $query->filters,
+					'sort' => $query->sort,
+					'search' => $config['search'],
+				]
+			);
+		} catch (ReadPurposeRefusalInterface $refusal) {
+			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
+		} catch (MultipleObjectsReturnedException $e) {
+			// The 409 an administrator gets on this route (#4037), not a 500.
+			return $this->ambiguousIdentifier(id: $ref->id);
+		}
+
+		if ($page === null) {
+			// The answer the object GET gives a caller who may not read the object.
+			return new JSONResponse(data: ['message' => 'Object not found'], statusCode: 404);
+		}
+
+		return new JSONResponse(data: $page);
+	}//end logsForReader()
+
+	/**
 	 * Export audit trail logs in specified format
 	 *
 	 * Admin-only at the framework level (no @NoAdminRequired). Body
@@ -897,12 +1338,7 @@ class AuditTrailController extends Controller {
 				statusCode: 400
 			);
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Export failed: ' . $e->getMessage(),
-				],
-				statusCode: 500
-			);
+			return $this->handleApiException(e: $e, context: 'Export failed');
 		}//end try
 	}//end exportAll()
 
@@ -942,8 +1378,8 @@ class AuditTrailController extends Controller {
 					'queued' => true,
 					'message' => sprintf(
 						'More than %d entries match. The export runs in the background and you get a notification when the file is in your Files under "%s".',
-						JobHandles::AUDIT_TRAIL_EXPORT_INLINE_LIMIT,
-						JobHandles::AUDIT_TRAIL_EXPORT_FOLDER
+						ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT,
+						ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_FOLDER
 					),
 				],
 				statusCode: Http::STATUS_ACCEPTED
@@ -1050,13 +1486,7 @@ class AuditTrailController extends Controller {
 				statusCode: 200
 			);
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: [
-					'success' => false,
-					'error' => 'Failed to clear audit trails: ' . $e->getMessage(),
-				],
-				statusCode: 500
-			);
+			return $this->handleApiException(e: $e, context: 'Failed to clear audit trails');
 		}//end try
 	}//end clearAll()
 
@@ -1086,10 +1516,7 @@ class AuditTrailController extends Controller {
 		try {
 			return new JSONResponse(data: $this->auditHashService->getIntegrityStatus());
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: ['error' => 'Integrity status failed: ' . $e->getMessage()],
-				statusCode: 500
-			);
+			return $this->handleApiException(e: $e, context: 'Integrity status failed');
 		}
 
 	}//end integrity()
@@ -1132,10 +1559,7 @@ class AuditTrailController extends Controller {
 			$result = $this->auditHashService->verifyChain($fromInt, $toInt);
 			return new JSONResponse(data: $result);
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: ['error' => 'Verification failed: ' . $e->getMessage()],
-				statusCode: 500
-			);
+			return $this->handleApiException(e: $e, context: 'Verification failed');
 		}
 	}//end verify()
 
@@ -1175,10 +1599,7 @@ class AuditTrailController extends Controller {
 			$results = $this->auditTrailMapper->getProcessingActivities($organisationId);
 			return new JSONResponse(data: $results);
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: ['error' => 'Failed to retrieve processing activities: ' . $e->getMessage()],
-				statusCode: 500
-			);
+			return $this->handleApiException(e: $e, context: 'Failed to retrieve processing activities');
 		}
 	}//end processingActivities()
 
@@ -1222,10 +1643,7 @@ class AuditTrailController extends Controller {
 		try {
 			return new JSONResponse(data: $this->maskedSubjectTrail(identifier: $identifier));
 		} catch (\Exception $e) {
-			return new JSONResponse(
-				data: ['error' => 'Subject audit-trail lookup failed: ' . $e->getMessage()],
-				statusCode: 500
-			);
+			return $this->handleApiException(e: $e, context: 'Subject audit-trail lookup failed');
 		}
 	}//end subjectAuditTrail()
 

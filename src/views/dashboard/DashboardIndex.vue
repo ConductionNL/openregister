@@ -437,7 +437,7 @@ export default {
 	/**
 	 * Lifecycle hook: preload dashboard and search-trail data on mount.
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md#REQ-ADS-002
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 * @return {Promise<void>}
 	 */
 	async mounted() {
@@ -505,14 +505,13 @@ export default {
 		 *
 		 * @spec openspec/specs/realtime-updates/spec.md
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md#REQ-ADS-002
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 */
 		async refetchLiveWidgets() {
 			try {
 				await Promise.all([
 					dashboardStore.fetchRegisters(),
-					dashboardStore.fetchAllChartData(),
-					dashboardStore.fetchAllStatistics(),
+					dashboardStore.fetchAllPanels(),
 				])
 			} catch (e) {
 				// Refetch hint failed — the widgets keep their last state and
@@ -549,18 +548,25 @@ export default {
 		/**
 		 * Load search-trail statistics and popular terms from the store.
 		 *
-		 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md#REQ-ADS-002
+		 * Both reads go out together: neither needs the other, and the popular
+		 * terms used to wait for the statistics, so on a full load they were
+		 * the page's last request. Both are settled before a failure falls
+		 * back to the empty defaults, so a late answer cannot overwrite them.
+		 *
+		 * @spec openspec/changes/dashboard-search-trail-reads-together/specs/built-in-dashboards/spec.md
 		 * @return {Promise<void>}
 		 */
 		async loadSearchTrailData() {
-			try {
-				await searchTrailStore.fetchStatistics({
+			const outcomes = await Promise.allSettled([
+				searchTrailStore.fetchStatistics({
 					from: this.kpiRange.from,
 					to: this.kpiRange.till,
-				})
-				await searchTrailStore.fetchPopularTerms()
-			} catch (error) {
-				console.error('Error loading search trail data:', error)
+				}),
+				searchTrailStore.fetchPopularTerms(),
+			])
+			const failed = outcomes.find((outcome) => outcome.status === 'rejected')
+			if (failed) {
+				console.error('Error loading search trail data:', failed.reason)
 				this.setEmptySearchTrailData()
 			}
 		},
@@ -569,7 +575,7 @@ export default {
 		 * Restore the persisted KPI date range from localStorage (falls back
 		 * to "all time"). Validates the stored preset against the known set.
 		 *
-		 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md#REQ-ADS-002
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 * @return {void}
 		 */
 		loadPersistedRange() {
@@ -584,7 +590,7 @@ export default {
 		 * Events): resolve its window, persist it, and refetch both metrics.
 		 *
 		 * @param {string} presetId The chosen preset id.
-		 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md#REQ-ADS-002
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 * @return {void}
 		 */
 		pickRange(presetId) {
@@ -599,7 +605,7 @@ export default {
 		/**
 		 * Reload all dashboard and search-trail data.
 		 *
-		 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md#REQ-ADS-002
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 * @return {Promise<void>}
 		 */
 		async refreshDashboard() {

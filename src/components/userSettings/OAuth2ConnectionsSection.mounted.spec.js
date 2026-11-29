@@ -47,9 +47,9 @@ jest.mock('@nextcloud/vue', () => ({
 	},
 }))
 
-const CREDENTIALS = '/index.php/apps/openregister/api/credentials'
-const PROVIDERS = '/index.php/apps/openregister/api/credentials/providers'
-const START = '/index.php/apps/openregister/api/credentials/oauth2/start'
+const CREDENTIALS = '/index.php/apps/openregister/api/v1/credentials'
+const PROVIDERS = '/index.php/apps/openregister/api/v1/credentials/providers'
+const START = '/index.php/apps/openregister/api/v1/credentials/oauth2/start'
 const MASTODON = { identifier: 'mastodon', title: 'Mastodon', kind: 'oauth2-token-set', requiresInstanceBaseUrl: true }
 
 let connections
@@ -177,7 +177,7 @@ describe('OAuth2ConnectionsSection mounted', () => {
 		const wrapper = await mountSection()
 		await byTestId(wrapper, 'oauth2-disconnect-4').trigger('click')
 		await flushPromises()
-		expect(axios.delete).toHaveBeenCalledWith('/index.php/apps/openregister/api/credentials/oauth2/4')
+		expect(axios.delete).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/credentials/oauth2/4')
 		expect(axios.get).toHaveBeenCalledTimes(4)
 		axios.delete.mockRejectedValueOnce(new Error('no'))
 		await byTestId(wrapper, 'oauth2-disconnect-4').trigger('click')

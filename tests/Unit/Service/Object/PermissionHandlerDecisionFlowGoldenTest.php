@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectAction\ActionElevation;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -83,6 +84,8 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
  * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  */
 class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 
@@ -210,6 +213,7 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 		$manager = $this->createStub(IUserManager::class);
 		$manager->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ($users[$uid] ?? null));
 		$groups = $this->createStub(IGroupManager::class);
+		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => in_array('admin', (self::GROUPS[$uid] ?? []), true));
 		$groups->method('getUserGroupIds')->willReturnCallback(static fn (IUser $user): array => self::GROUPS[$user->getUID()]);
 		$editors = $this->createStub(IGroup::class);
 		$editors->method('getUsers')->willReturn([$users['alice'], $users['bob']]);
@@ -305,13 +309,10 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 		$schema->setAuthorization($ask['block']);
 		$object = $this->objectOf($ask['object']);
 		$call   = static fn (): bool => $handler->hasPermission(
-			schema: $schema,
-			action: $ask['action'],
-			userId: $ask['user'],
-			objectOwner: $ask['owner'],
-			_rbac: $ask['rbac'],
-			object: $object,
-			register: $ask['register']
+			ask: (new PermissionAsk(schema: $schema, action: $ask['action']))
+				->askedBy(userId: $ask['user'], objectOwner: $ask['owner'])
+				->about(object: $object, register: $ask['register']),
+			_rbac: $ask['rbac']
 		);
 
 		$answers = [$this->answer($call), $this->answer($call)];
@@ -473,6 +474,48 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 
 		return $cases;
 	}//end recordReaders()
+
+	/**
+	 * A read list of only the owner sentinel targets the owner alone; mixed with a group it adds that group.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerOnlyReadTargetsTheOwnerAlone(): void {
+		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);
+
+		$ownerOnly = $this->newHandler(['block' => ['read' => ['@creator']]]);
+		$this->assertSame(['carol'], $ownerOnly->getReadableByUsers($object));
+
+		$withGroup = $this->newHandler(['block' => ['read' => ['@creator', 'editors']]]);
+		$this->assertSame(['alice', 'bob', 'carol'], $withGroup->getReadableByUsers($object));
+
+		$open = $this->newHandler(['block' => ['update' => ['editors']]]);
+		$this->assertSame([], $open->getReadableByUsers($object), 'no read rule is still no targeted list');
+	}//end testAnOwnerOnlyReadTargetsTheOwnerAlone()
+
+	/**
+	 * A read open to every signed-in user has no targeted list, like `public`; a named group still targets.
+	 *
+	 * `authenticated` is not a Nextcloud group. Resolved as one it had no members, so the
+	 * list held the owner alone and a watcher who could read the object was dropped as
+	 * having lost read on the first notification.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/notifications-new-notes-and-referrers/tasks.md
+	 */
+	public function testAnAuthenticatedReadIsABroadcastNotTheOwnerAlone(): void {
+		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);
+
+		$authenticated = $this->newHandler(['block' => ['read' => ['authenticated']]]);
+		$this->assertSame([], $authenticated->getReadableByUsers($object));
+
+		$withGroup = $this->newHandler(['block' => ['read' => ['editors', 'authenticated']]]);
+		$this->assertSame([], $withGroup->getReadableByUsers($object), 'authenticated beside a group still admits every signed-in user');
+
+		$group = $this->newHandler(['block' => ['read' => ['editors']]]);
+		$this->assertSame(['alice', 'bob', 'carol'], $group->getReadableByUsers($object), 'control: a named group still targets its members and the owner');
+	}//end testAnAuthenticatedReadIsABroadcastNotTheOwnerAlone()
 
 	/**
 	 * Every case.

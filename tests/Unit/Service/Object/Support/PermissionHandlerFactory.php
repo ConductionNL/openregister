@@ -19,6 +19,7 @@ use OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use OCA\OpenRegister\Service\ObjectAction\ObjectActionWriteElevation;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantResolver;
@@ -26,6 +27,8 @@ use OCA\OpenRegister\Service\Rbac\DerivedGrantStore;
 use OCA\OpenRegister\Service\Rbac\GrantConstraints;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
+use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
@@ -64,6 +67,8 @@ final class PermissionHandlerFactory {
 	 * @param DerivedGrantResolver|null $derivedGrantResolver Constructor argument.
 	 * @param TokenGrantSource|null     $tokenGrantSource     Constructor argument.
 	 * @param TokenGrantNarrower|null   $tokenGrantNarrower   Constructor argument.
+	 * @param PartyRoleSlotResolver|null $partyRoleSlots     Constructor argument.
+	 * @param BreakGlassService|null     $breakGlass         Constructor argument.
 	 *
 	 * @return array<int, object>
 	 */
@@ -88,6 +93,8 @@ final class PermissionHandlerFactory {
 		?DerivedGrantResolver $derivedGrantResolver = null,
 		?TokenGrantSource $tokenGrantSource = null,
 		?TokenGrantNarrower $tokenGrantNarrower = null,
+		?PartyRoleSlotResolver $partyRoleSlots = null,
+		?BreakGlassService $breakGlass = null,
 	): array {
 		return [
 			new PermissionCallerServices(
@@ -107,6 +114,9 @@ final class PermissionHandlerFactory {
 				eventDispatcher: $eventDispatcher,
 				objectScopeResolver: $objectScopeResolver,
 				objectGrantResolver: $objectGrantResolver,
+				writeElevation: new ObjectActionWriteElevation(),
+				partyRoleSlots: $partyRoleSlots,
+				breakGlass: $breakGlass,
 			),
 			new PermissionGrantServices(
 				deny: new PermissionDenyServices(

@@ -94,6 +94,17 @@ class SchemaMapperReadsGoldenTest extends TestCase {
 			'slug page' => [[[self::ROW, self::TWIN]], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 2, offset: 4))],
 			'slug without tenancy' => [[[self::ROW]], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10), _multitenancy: false)],
 			'slug none' => [[[]], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10))],
+			'slug none, former slug hit' => [
+				[[], [self::ROW + ['former_slugs' => '["seven"]'], self::TWIN + ['former_slugs' => '["sevens"]']]],
+				static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10)),
+			],
+			'former slug in ids hit' => [
+				[[self::TWIN + ['former_slugs' => '["sevens"]'], self::ROW + ['former_slugs' => '["old","seven"]']]],
+				static fn (SchemaMapper $mapper) => $mapper->findByFormerSlugInIds('seven', [7, 9]),
+			],
+			'former slug in ids miss' => [[[self::TWIN + ['former_slugs' => '["sevens"]']]], static fn (SchemaMapper $mapper) => $mapper->findByFormerSlugInIds('seven', [9])],
+			'former slug in ids empty set' => [[], static fn (SchemaMapper $mapper) => $mapper->findByFormerSlugInIds('seven', ['x', 0])],
+			'slug none, former slug miss' => [[[], []], static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 10), _multitenancy: false)],
 			'all defaults' => [[[self::ROW, self::TWIN]], static fn (SchemaMapper $mapper) => $mapper->findAll()],
 			'all without tenancy' => [[[self::ROW]], static fn (SchemaMapper $mapper) => $mapper->findAll(_multitenancy: false)],
 			'all filtered and searched' => [
@@ -143,6 +154,31 @@ class SchemaMapperReadsGoldenTest extends TestCase {
 		$this->assertNotEmpty($actual['slug in ids hit']['queries']);
 		$this->assertSame(json_decode((string) file_get_contents(self::FIXTURE), true), $actual);
 	}//end testReadsMatchGolden()
+
+	/**
+	 * findBySlug() runs the same query in main's ListQuery form and in the release's limit and offset form.
+	 */
+	public function testTheReleaseFormsOfFindBySlugRunTheSameQuery(): void {
+		$forms = [
+			static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 2, offset: 4), _multitenancy: false),
+			static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', 2, 4, true, false),
+			static fn (SchemaMapper $mapper) => $mapper->findBySlug(slug: 'seven', limit: 2, offset: 4, _multitenancy: false),
+		];
+
+		$runs = [];
+		foreach ($forms as $read) {
+			$this->queryLog = [];
+			$this->builderCount = 0;
+			$this->parameterCount = 0;
+			$this->queuedRows = [[self::ROW, self::TWIN]];
+			$outcome = $read($this->makeMapper());
+			$runs[] = ['outcome' => $this->render($outcome), 'queries' => $this->queryLog];
+		}
+
+		$this->assertNotEmpty($runs[0]['queries']);
+		$this->assertSame($runs[0], $runs[1]);
+		$this->assertSame($runs[0], $runs[2]);
+	}//end testTheReleaseFormsOfFindBySlugRunTheSameQuery()
 
 	/**
 	 * Which schema ids an outcome carries, or the scalar or map itself.

@@ -33,6 +33,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
+use OCA\OpenRegister\Kernel\Contracts\TimerChange;
+use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
 use OCA\OpenRegister\Service\Object\ObjectMove;
 use OCA\OpenRegister\Service\Object\MoveAddress;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -44,6 +48,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Service\Object\MoveObject;
+use OCA\OpenRegister\Service\Object\RelationAddressRewriteInterface;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -95,6 +100,8 @@ final class MoveObjectTest extends TestCase {
 
 	private AuditTrailMapper&MockObject $audit;
 
+	private RelationAddressRewriteInterface&MockObject $relations;
+
 	/**
 	 * What the mapper was asked to do, in order.
 	 *
@@ -114,7 +121,8 @@ final class MoveObjectTest extends TestCase {
 		$this->objects = $this->createMock(MagicMapper::class);
 		$this->validator = $this->createMock(ValidateObject::class);
 		$this->audit = $this->createMock(AuditTrailMapper::class);
-		$this->audit->method('recordObjectEvent')->willReturn(new AuditTrail());
+		$this->relations = $this->createMock(RelationAddressRewriteInterface::class);
+		$this->audit->method('writeObjectEvent');
 
 		$this->objects->method('update')->willReturnCallback(
 			function (ObjectEntity $entity): ObjectEntity {
@@ -138,7 +146,7 @@ final class MoveObjectTest extends TestCase {
 	 * @return MoveObject The service.
 	 */
 	private function service(): MoveObject {
-		return new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator);
+		return new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations);
 	}
 
 	/**
@@ -244,7 +252,7 @@ final class MoveObjectTest extends TestCase {
 		);
 		$object = $this->object();
 
-		$outcome = (new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $events), $this->validator))->perform(
+		$outcome = (new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $events), $this->validator, $this->relations))->perform(
 			move: new ObjectMove(
 				object: $object,
 				source: new MoveAddress(register: $this->register(1), schema: $this->schema(10)),
@@ -275,7 +283,7 @@ final class MoveObjectTest extends TestCase {
 			}
 		);
 
-		$reason = (new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $events), $this->validator))
+		$reason = (new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $events), $this->validator, $this->relations))
 			->keptReason(object: $this->object());
 
 		self::assertSame('Other records still need this object where it is, so it was not moved.', $reason);
@@ -353,7 +361,7 @@ final class MoveObjectTest extends TestCase {
 			}
 		);
 
-		$outcome = (new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator))->perform(
+		$outcome = (new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations))->perform(
 			move: new ObjectMove(
 				object: $this->object(),
 				source: new MoveAddress(register: $this->register(1), schema: $this->schema(10)),
@@ -446,7 +454,7 @@ final class MoveObjectTest extends TestCase {
 			}
 		);
 
-		$outcome = (new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator))->perform(
+		$outcome = (new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations))->perform(
 			move: new ObjectMove(
 				object: $object,
 				source: new MoveAddress(register: $this->register(1), schema: $this->schema(10)),
@@ -485,6 +493,169 @@ final class MoveObjectTest extends TestCase {
 	}
 
 	/**
+	 * The relation rows are pointed at the new address, after the object is there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 */
+	public function testTheRelationRowsArePointedAtTheNewAddressAfterTheMove(): void {
+		$this->relations->expects(self::once())->method('rewrite')
+			->with(self::UUID, 2, 20)
+			->willReturnCallback(
+				function (): int {
+					$this->calls[] = 'relations';
+					return 2;
+				}
+			);
+
+		$outcome = $this->service()->perform(
+			move: new ObjectMove(
+				object: $this->object(),
+				source: new MoveAddress(register: $this->register(1), schema: $this->schema(10)),
+				target: new MoveAddress(register: $this->register(2), schema: $this->schema(20)),
+				actor: 'anna'
+			)
+		);
+
+		self::assertTrue($outcome['moved']);
+		self::assertSame(['write', 'remove', 'relations'], $this->calls);
+	}
+
+	/**
+	 * A refused move leaves the relation rows naming the address the object still has.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 */
+	public function testARefusedMoveLeavesTheRelationRowsAlone(): void {
+		$this->relations->expects(self::never())->method('rewrite');
+
+		$outcome = $this->service()->perform(
+			move: new ObjectMove(
+				object: $this->object(),
+				source: new MoveAddress(register: $this->register(1), schema: $this->schema(10)),
+				target: new MoveAddress(register: $this->register(1), schema: $this->schema(10)),
+				actor: 'anna'
+			)
+		);
+
+		self::assertFalse($outcome['moved']);
+	}
+
+	/**
+	 * A rewrite that fails does not turn a completed move into a reported failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 */
+	public function testAFailedRelationRewriteStillReportsTheMove(): void {
+		$this->relations->method('rewrite')->willThrowException(new RuntimeException('relation table locked'));
+		$this->audit->expects(self::once())->method('writeObjectEvent');
+
+		$outcome = $this->service()->perform(
+			move: new ObjectMove(
+				object: $this->object(),
+				source: new MoveAddress(register: $this->register(1), schema: $this->schema(10)),
+				target: new MoveAddress(register: $this->register(2), schema: $this->schema(20)),
+				actor: 'anna'
+			)
+		);
+
+		self::assertTrue($outcome['moved']);
+		self::assertSame([], $outcome['errors']);
+		self::assertSame(['write', 'remove'], $this->calls);
+	}
+
+	/**
+	 * A move with this timer control.
+	 *
+	 * @param FlowTimerControlInterface $timers The timers.
+	 * @param int                       $to     The target schema id; the source's (10) makes it a move to where it already is.
+	 *
+	 * @return array The answer.
+	 */
+	private function moveWithTimers(FlowTimerControlInterface $timers, int $to=20): array {
+		$toRegister = 2;
+		if ($to === 10) {
+			$toRegister = 1;
+		}
+
+		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations, $this->timerContainer($timers));
+
+		return $service->perform(
+			move: new ObjectMove(
+				object: $this->object(),
+				source: new MoveAddress(register: $this->register(1), schema: $this->schema(10)),
+				target: new MoveAddress(register: $this->register($toRegister), schema: $this->schema($to)),
+				actor: 'anna'
+			)
+		);
+	}
+
+	/**
+	 * After the move the object's timers are asked to follow the target schema's calendar, with reason `moved`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	public function testTheTimersFollowTheTargetSchemasCalendarAfterTheMove(): void {
+		$timers = $this->createMock(FlowTimerControlInterface::class);
+		$timers->expects(self::once())->method('recalendarForSubject')->willReturnCallback(
+			function (TimerSubjectRef $subject, string $recordType, TimerChange $change): int {
+				$this->calls[] = 'timers';
+				self::assertSame(['object', self::UUID], [$subject->type, $subject->uuid]);
+				self::assertSame('20', $recordType);
+				self::assertSame([MoveObject::TIMER_REASON, 'anna'], [$change->reason, $change->actor]);
+				return 1;
+			}
+		);
+
+		$outcome = $this->moveWithTimers(timers: $timers);
+
+		self::assertTrue($outcome['moved']);
+		self::assertSame(['write', 'remove', 'timers'], $this->calls);
+	}
+
+	/**
+	 * A refused move leaves the timers on the calendar the object still has.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	public function testARefusedMoveLeavesTheTimersAlone(): void {
+		$timers = $this->createMock(FlowTimerControlInterface::class);
+		$timers->expects(self::never())->method('recalendarForSubject');
+
+		$outcome = $this->moveWithTimers(timers: $timers, to: 10);
+
+		self::assertFalse($outcome['moved']);
+	}
+
+	/**
+	 * Timers that cannot follow do not undo or fail a completed move.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 */
+	public function testAFailedTimerRecalendarStillReportsTheMove(): void {
+		$timers = $this->createMock(FlowTimerControlInterface::class);
+		$timers->method('recalendarForSubject')->willThrowException(new RuntimeException('timer table locked'));
+		$this->audit->expects(self::once())->method('writeObjectEvent');
+
+		$outcome = $this->moveWithTimers(timers: $timers);
+
+		self::assertTrue($outcome['moved']);
+		self::assertSame([], $outcome['errors']);
+		self::assertSame(['write', 'remove'], $this->calls);
+	}
+
+	/**
 	 * 🔴 A target the object does not fit refuses, and NOTHING is written.
 	 *
 	 * @return void
@@ -496,7 +667,7 @@ final class MoveObjectTest extends TestCase {
 		$validator->method('validateObject')->willThrowException(new RuntimeException('bouwjaar is required'));
 
 		$object = $this->object();
-		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $validator);
+		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $validator, $this->relations);
 
 		$outcome = $service->perform(
 			move: new ObjectMove(
@@ -529,7 +700,7 @@ final class MoveObjectTest extends TestCase {
 		$objects->expects(self::never())->method('deleteObjectEntity');
 
 		$object = $this->object();
-		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator);
+		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations);
 
 		$outcome = $service->perform(
 			move: new ObjectMove(
@@ -561,7 +732,7 @@ final class MoveObjectTest extends TestCase {
 		$objects->method('update')->willReturnArgument(0);
 		$objects->method('deleteObjectEntity')->willThrowException(new RuntimeException('source table is locked'));
 
-		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator);
+		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations);
 
 		$outcome = $service->perform(
 			move: new ObjectMove(
@@ -601,7 +772,7 @@ final class MoveObjectTest extends TestCase {
 			)
 			->willReturnArgument(0);
 
-		(new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator))->perform(
+		(new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations))->perform(
 			move: new ObjectMove(
 				object: $this->object(),
 				source: new MoveAddress(register: $this->register(1), schema: $this->schema(10)),
@@ -621,14 +792,14 @@ final class MoveObjectTest extends TestCase {
 	public function testOneMovedEntryNamesBothAddresses(): void {
 		$recorded = [];
 		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+		$audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (ObjectEntity $object, string $action, array $context = [], ?string $actorId = null) use (&$recorded): AuditTrail {
 				$recorded[] = ['action' => $action, 'context' => $context, 'actor' => $actorId];
 				return new AuditTrail();
 			}
 		));
 
-		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator);
+		$service = new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $this->validator, $this->relations);
 		$service->perform(
 			move: new ObjectMove(
 				object: $this->object(),
@@ -706,10 +877,24 @@ final class MoveObjectTest extends TestCase {
 		$validator = $this->createMock(ValidateObject::class);
 		$validator->method('validateObject')->willThrowException(new RuntimeException('schema is unreadable'));
 
-		$verdict = (new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $validator))
+		$verdict = (new MoveObject(new \OCA\OpenRegister\Service\Object\ObjectChangeRecording($this->objects, $this->audit, new NullLogger(), $this->createStub(IEventDispatcher::class)), $validator, $this->relations))
 			->fits(object: $this->object(), target: $this->schema(20));
 
 		self::assertFalse($verdict['fits']);
 		self::assertStringContainsString('could not be checked', $verdict['errors'][0]);
+	}
+
+	/**
+	 * A container that offers the given timer control, or none.
+	 *
+	 * @param mixed $timers The timer control, or null.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function timerContainer(mixed $timers): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn($timers !== null);
+		$container->method('get')->willReturn($timers);
+		return $container;
 	}
 }//end class

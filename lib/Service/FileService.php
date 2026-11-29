@@ -52,7 +52,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate;
 use Exception;
+use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -91,7 +93,7 @@ use OCA\OpenRegister\Service\File\FileVersioningHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
-use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
 use OCA\OpenRegister\Support\ContentDisposition;
@@ -124,6 +126,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyFields)            File service orchestrates many handler classes
  * @SuppressWarnings(PHPMD.LongVariable)             Handler properties use descriptive names for clarity
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+ * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
 class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
@@ -156,9 +159,9 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	/**
 	 * Builds share links for the host the visitor used
 	 *
-	 * @var ShareUrlBuilderInterface
+	 * @var ShareLinkUrlInterface
 	 */
-	private ShareUrlBuilderInterface $shareUrls;
+	private ShareLinkUrlInterface $shareUrls;
 
 
 	/**
@@ -246,6 +249,13 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	private DocumentProcessingHandlerInterface $documentProcessingHandler;
 
 	/**
+	 * Refuses anonymised output a person has not checked (REQ-RRS-002).
+	 *
+	 * @var RedactionReviewGate|null
+	 */
+	private ?RedactionReviewGate $reviewGate = null;
+
+	/**
 	 * File publishing handler (Single Responsibility: File publishing and ZIP archiving)
 	 *
 	 * @var FilePublishingHandler
@@ -307,15 +317,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	private array $folderAccessRevalidationCache = [];
 
 	/**
-	 * Root folder name for all OpenRegister files.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const ROOT_FOLDER = 'Open Registers';
-
-	/**
 	 * Application group name.
 	 *
 	 * @var string
@@ -371,35 +372,26 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 		FileContentHandlers $content,
 		FileLifecycleHandlers $lifecycle,
 	) {
-		$this->logger = $platform->logger;
-		$this->logger->debug(
-			message: '[FileService] FileService constructor started.',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		// REMOVED: registerMapper assignment (unused, caused circular dependency).
 		$this->adoptPlatform(platform: $platform);
 		$this->adoptStorage(storage: $storage);
 		$this->adoptContent(content: $content);
 		$this->adoptLifecycle(lifecycle: $lifecycle);
 		$this->attachServiceToHandlers();
-
-		$this->logger->debug(
-			message: '[FileService] FileService constructor completed.',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
 	}//end __construct()
 
 	/**
-	 * Take the root folder, share link builder and user session off the platform bundle.
+	 * Take the logger, root folder, share link builder and user session off the platform bundle.
 	 *
 	 * @param FileServicePlatform $platform The platform bundle
 	 *
 	 * @return void
 	 */
 	private function adoptPlatform(FileServicePlatform $platform): void {
+		$this->logger = $platform->logger;
 		$this->rootFolder = $platform->rootFolder;
 		$this->shareUrls = $platform->shareUrls;
 		$this->userSession = $platform->userSession;
+		$this->reviewGate = $platform->reviewGate;
 	}//end adoptPlatform()
 
 	/**
@@ -1130,8 +1122,16 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * See https://docs.nextcloud.com/server/latest/developer_manual/client_apis/OCS/ocs-share-api.html#create-a-new-share.
 	 *
-	 * @param ShareLinkRequest $request The path (from root), the share type (0=user, 1=group, 3=public link, 4=email,
-	 *                                  etc.) and the permissions (1=read, 2=update, 4=create, 8=delete, 16=share, 31=all).
+	 * Takes main's ShareLinkRequest, or the separate arguments of the published contract, by name
+	 * or by position (a path in the first slot); a ShareLinkRequest wins.
+	 *
+	 * @param ShareLinkRequest|string|null $request     The path (from root), the share type (0=user, 1=group, 3=public link, 4=email,
+	 *                                                  etc.) and the permissions (1=read, 2=update, 4=create, 8=delete, 16=share, 31=all);
+	 *                                                  a string here is the release's positional `$path`.
+	 * @param int|null                     $shareType   0=user, 1=group, 3=public link, 4=email, etc.
+	 * @param int|null                     $permissions 1=read, 2=update, 4=create, 8=delete, 16=share, 31=all;
+	 *                                                  null for read on a public link and all otherwise.
+	 * @param string|null                  $path        The path from root.
 	 *
 	 * @throws Exception If creating the share link fails
 	 *
@@ -1139,7 +1139,22 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @spec exclude Public share-link creation; deferred to the file-actions FileSharingHandler follow-up pass (see file-actions tasks.md DROP list).
 	 */
-	public function createShareLink(ShareLinkRequest $request): string {
+	public function createShareLink(
+		ShareLinkRequest|string|null $request = null,
+		?int $shareType = 3,
+		?int $permissions = null,
+		?string $path = null,
+	): string {
+		if (is_string($request) === true) {
+			$path ??= $request;
+			$request = null;
+		}
+
+		if ($request === null && $path === null) {
+			throw new InvalidArgumentException('createShareLink() needs a path or a ShareLinkRequest.');
+		}
+
+		$request ??= new ShareLinkRequest(path: (string) $path, shareType: $shareType, permissions: $permissions);
 		$path = trim(string: $request->path, characters: '/');
 
 		try {
@@ -1343,17 +1358,64 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * Delegates to CreateFileHandler for single-responsibility file creation operations.
 	 *
-	 * @param FileTarget $target The object (or its id) and, when the object does not name it, its register.
-	 * @param FileUpload $upload The file name, content, share toggle and tags.
+	 * Takes main's FileTarget and FileUpload, or the separate arguments of the published contract,
+	 * by name or by position (an object or id and a file name in the first two slots); value
+	 * objects win. `$_schema` and `$_register` are accepted for the published contract and not
+	 * read, as before.
+	 *
+	 * @param FileTarget|ObjectEntity|string|null $target       The object (or its id) and, when the object does not name it, its
+	 *                                                          register; an object or id here is the release's positional `$objectEntity`.
+	 * @param FileUpload|string|null              $upload       The file name, content, share toggle and tags; a string here is the
+	 *                                                          release's positional `$fileName`.
+	 * @param mixed                               $content      The file content.
+	 * @param bool                                $share        Whether to share the file.
+	 * @param array                               $tags         Tags for the file.
+	 * @param int|string|Schema|null              $_schema      Not read.
+	 * @param int|string|Register|null            $_register    Not read.
+	 * @param int|string|null                     $registerId   The register, when the object does not name it.
+	 * @param ObjectEntity|string|null            $objectEntity The object (or its id).
+	 * @param string|null                         $fileName     The file name.
 	 *
 	 * @return File The created file.
 	 *
 	 * @throws NotPermittedException If file creation fails due to permissions.
 	 * @throws Exception If file creation fails for other reasons.
 	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The published contract's share flag.
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Main's value objects plus the published separate arguments.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $_schema and $_register are kept for the published contract.
+	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-29
 	 */
-	public function addFile(FileTarget $target, FileUpload $upload): File {
+	public function addFile(
+		FileTarget|ObjectEntity|string|null $target = null,
+		FileUpload|string|null $upload = null,
+		mixed $content = null,
+		bool $share = false,
+		array $tags = [],
+		int|string|Schema|null $_schema = null,
+		int|string|Register|null $_register = null,
+		int|string|null $registerId = null,
+		ObjectEntity|string|null $objectEntity = null,
+		?string $fileName = null,
+	): File {
+		if ($target !== null && ($target instanceof FileTarget) === false) {
+			$objectEntity ??= $target;
+			$target = null;
+		}
+
+		if (is_string($upload) === true) {
+			$fileName ??= $upload;
+			$upload = null;
+		}
+
+		if (($target === null && $objectEntity === null) || ($upload === null && $fileName === null)) {
+			throw new InvalidArgumentException('addFile() needs an object and a file name, or a FileTarget and a FileUpload.');
+		}
+
+		$target ??= new FileTarget(object: $objectEntity, registerId: $registerId);
+		$upload ??= new FileUpload(fileName: (string) $fileName, content: $content, share: $share, tags: $tags);
+
 		return $this->createFileHandler->addFile(target: $target, upload: $upload);
 	}//end addFile()
 
@@ -1362,18 +1424,46 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * Delegates to CreateFileHandler for single-responsibility upsert operations.
 	 *
-	 * @param ObjectEntity $objectEntity The object entity to save the file to.
-	 * @param FileUpload   $upload       The file name, content, share toggle (new files only) and tags.
+	 * Takes main's FileUpload, or the separate arguments of the published contract, by name or by
+	 * position (a file name in the second slot); a FileUpload wins.
+	 *
+	 * @param ObjectEntity           $objectEntity The object entity to save the file to.
+	 * @param FileUpload|string|null $upload       The file name, content, share toggle (new files only) and tags; a string
+	 *                                             here is the release's positional `$fileName`.
+	 * @param mixed                  $content      The file content.
+	 * @param bool                   $share        Whether to share a new file.
+	 * @param array                  $tags         Tags for the file.
+	 * @param string|null            $fileName     The file name.
 	 *
 	 * @return File The saved file.
 	 *
 	 * @throws NotPermittedException If file operations fail due to permissions.
 	 * @throws Exception If file operations fail for other reasons.
 	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The published contract's share flag.
+	 *
 	 * @spec openspec/specs/file-actions/spec.md#file-creation-and-upsert-run-a-fixed-validate-write-own-tag-pipeline
 	 *   (creates/writes a file into an object's folder with optional tags and share toggle)
 	 */
-	public function saveFile(ObjectEntity $objectEntity, FileUpload $upload): File {
+	public function saveFile(
+		ObjectEntity $objectEntity,
+		FileUpload|string|null $upload = null,
+		mixed $content = null,
+		bool $share = false,
+		array $tags = [],
+		?string $fileName = null,
+	): File {
+		if (is_string($upload) === true) {
+			$fileName ??= $upload;
+			$upload = null;
+		}
+
+		if ($upload === null && $fileName === null) {
+			throw new InvalidArgumentException('saveFile() needs a file name or a FileUpload.');
+		}
+
+		$upload ??= new FileUpload(fileName: (string) $fileName, content: $content, share: $share, tags: $tags);
+
 		return $this->createFileHandler->saveFile(objectEntity: $objectEntity, upload: $upload);
 	}//end saveFile()
 
@@ -1477,7 +1567,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#file-retrieval-resolves-by-id-or-name-and-projects-nodes-to-metadata
 	 *   (resolves a single file node by NC file id, null on miss)
-	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function getFileById(int $fileId): ?File {
 		try {
@@ -1527,7 +1617,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @return bool True when it is an object's or a register's file or folder.
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function isManagedFile(Node $node): bool {
 		return $this->folderManagementHandler->isManagedNode(node: $node);
@@ -1540,7 +1630,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @return ObjectEntity|null The owning object.
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-reading-an-objects-files-follows-the-objects-read-rule-req-ofoa-002
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function findObjectForFile(Node $file): ?ObjectEntity {
 		return $this->folderManagementHandler->getObjectForFile(file: $file);
@@ -1713,16 +1803,49 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * This is a convenience method that creates replacement mappings
 	 * from entity detection results and applies them to a document.
 	 *
-	 * @param Node                  $node         The file node to anonymize.
-	 * @param DocumentAnonymization $anonymization The entities, the placeholder scope and the PDF structure option.
+	 * Takes main's DocumentAnonymization, or the published entities, scope, file key and structure
+	 * option, by name or by position (an entity list in the second slot).
+	 *
+	 * @param Node                             $node              The file node to anonymize.
+	 * @param DocumentAnonymization|array|null $anonymization     The entities, the placeholder scope and the PDF structure option;
+	 *                                                            an array here is the release's positional `$entities`.
+	 * @param string                           $scope             The placeholder scope.
+	 * @param string|null                      $fileKey           The file key placeholders are numbered under.
+	 * @param bool|null                        $preserveStructure Whether to keep a PDF's structure.
+	 * @param array|null                       $entities          The detected entities.
 	 *
 	 * @throws Exception If anonymization fails.
+	 * @throws \OCA\OpenRegister\Exception\ReviewRequiredException When review is required and the file was not checked.
 	 *
 	 * @return Node The anonymized file node.
 	 *
-	 * @spec exclude Delegation to DocumentProcessingHandler::anonymize; no facade-owned logic.
+	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
 	 */
-	public function anonymizeDocument(Node $node, DocumentAnonymization $anonymization): Node {
+	public function anonymizeDocument(
+		Node $node,
+		DocumentAnonymization|array|null $anonymization = null,
+		string $scope = 'document',
+		?string $fileKey = null,
+		?bool $preserveStructure = null,
+		?array $entities = null,
+	): Node {
+		if (is_array($anonymization) === true) {
+			$entities ??= $anonymization;
+			$anonymization = null;
+		}
+
+		if ($anonymization === null) {
+			if ($entities === null) {
+				throw new InvalidArgumentException('anonymizeDocument() needs entities or a DocumentAnonymization.');
+			}
+
+			$anonymization = new DocumentAnonymization(entities: $entities, scope: $scope, fileKey: $fileKey, preserveStructure: $preserveStructure);
+		}
+
+		// NOTHING IS WRITTEN UNTIL A PERSON HAS CHECKED IT, whoever calls:
+		// the endpoint, another app or a batch path (REQ-RRS-002).
+		$this->reviewGate?->assertMayAnonymise(fileId: $node->getId());
+
 		$options = new DocumentAnonymisationOptions(
 			scope: $anonymization->scope,
 			fileKey: $anonymization->fileKey,
@@ -1762,6 +1885,18 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	public function getLastStructurePreservation(): ?StructurePreservation {
 		return $this->documentProcessingHandler->getLastStructurePreservation();
 	}//end getLastStructurePreservation()
+
+	/**
+	 * The irreversibility verdict of the copy the most recent anonymizeDocument() call wrote.
+	 *
+	 * @return array<string, mixed>|null Verdict, mayBePublished, outputMode, routesChecked and
+	 *                                   findings (route and count), or null when no copy was verified.
+	 *
+	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 */
+	public function getLastVerification(): ?array {
+		return $this->documentProcessingHandler->getLastVerification();
+	}//end getLastVerification()
 
 	/**
 	 * Per-entity placeholder map from the most recent anonymizeDocument() call.
@@ -1901,6 +2036,25 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	}//end assertNameIsFree()
 
 	/**
+	 * Copy a file to another object, by separate arguments.
+	 *
+	 * The published call; copyAttachedFile() takes the same as one FileTransfer.
+	 *
+	 * @param ObjectEntity $sourceObject The object the file is attached to.
+	 * @param int          $fileId       The file.
+	 * @param ObjectEntity $targetObject The object to copy it to.
+	 *
+	 * @return File The new file copy.
+	 *
+	 * @throws Exception If the copy fails.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function copyFile(ObjectEntity $sourceObject, int $fileId, ObjectEntity $targetObject): File {
+		return $this->copyAttachedFile(transfer: new FileTransfer(source: $sourceObject, fileId: $fileId, target: $targetObject));
+	}//end copyFile()
+
+	/**
 	 * Copy a file to another object, as one transfer.
 	 *
 	 * @param FileTransfer $transfer The source object, the file id and the target object.
@@ -1999,6 +2153,25 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
 		throw new Exception("Could not resolve a non-conflicting copy name for '{$desiredName}' after 999 attempts");
 	}//end resolveCopyTargetName()
+
+	/**
+	 * Move a file to another object, by separate arguments.
+	 *
+	 * The published call; moveAttachedFile() takes the same as one FileTransfer.
+	 *
+	 * @param ObjectEntity $sourceObject The object the file is attached to.
+	 * @param int          $fileId       The file.
+	 * @param ObjectEntity $targetObject The object to move it to.
+	 *
+	 * @return File The moved file.
+	 *
+	 * @throws Exception If the move fails.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function moveFile(ObjectEntity $sourceObject, int $fileId, ObjectEntity $targetObject): File {
+		return $this->moveAttachedFile(transfer: new FileTransfer(source: $sourceObject, fileId: $fileId, target: $targetObject));
+	}//end moveFile()
 
 	/**
 	 * Move a file to another object (copy + delete source).

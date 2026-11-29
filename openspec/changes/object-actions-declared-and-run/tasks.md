@@ -39,7 +39,7 @@ section is one mergeable build (design D-11).
 
 ## 5. Docs and consumers (recorded here, built elsewhere)
 
-- [ ] 5.1 `docs/features/` page for object actions; remove the stale schema-hooks / n8n section of `docs/features/workflow-automation.md`.
+- [x] 5.1 `docs/features/` page for object actions; remove the stale schema-hooks / n8n section of `docs/features/workflow-automation.md`. (main has since split the automation docs: `flows.md` is the built-in engine, `workflow-automation.md` the external-tools page that keeps schema hooks and lifecycles, so that section stays; object actions are linked from `flows.md`, `workflow-automation.md` and the features README.)
 - [ ] 5.2 nextcloud-vue change: `useObjectActions`, manifest `type: object-action`, `actionsFrom: "openregister"`, input-schema dialog, disabled-with-reason, `CnMacrosWidget` over the same list.
 - [ ] 5.3 dossiq change: `publish`, `withdraw-publication`, case acts, claim/release, task effects to steps (design D-9).
 - [ ] 5.4 pipelinq change: `hand-over`, `assign-to-me`, article `publish`, remove `contracts/{id}/transition`.
@@ -48,4 +48,5 @@ section is one mergeable build (design D-11).
 ## 6. Tests
 
 - [ ] 6.1 `tests/e2e/ci/object-actions.spec.ts`: list, run with inputs through a dialog, precondition reason, history line (needs the nextcloud-vue half).
-- [ ] 6.2 Newman collection for the five routes, including the refusal order.
+- [x] 6.2 Newman collection for the five routes, including the refusal order.
+  - 2026-11-25: `tests/integration/openregister-object-actions.postman_collection.json`, 25 requests and 36 assertions green on a sandbox Nextcloud 34 on MariaDB; with main's code 19 assertions fail. Its first run found two defects, fixed in the same PR: both run routes named their parameter `{action}`, which Nextcloud's router keeps for the controller method, so the key reached the controller as null and every run answered 400 with an empty body (now `{key}`, same URL shape, with `RouteParametersAvoidRouterKeysTest`); and inline steps end at an End node, which stops the run cleanly, while the action path asked the run's status, so every steps action answered 422 "The run ended stopped." (now the run's outcome, as `FlowRun::getOutcome()` reads it). Seen, not changed: an entry is a grantable key only with `name` and `description` (`DeclaredActions::isDeclared()`), which the documented `label` shape lacks, so a documented action named in `authorization` is refused at save; the docs example's `set-fields` step uses `fields` (the node reads `set`) and changes only the item, so it writes nothing; a refused declaration (`DeclaredActionCheck`) answers 500, not 422; the 409 carries its code in `error`, not `code`.

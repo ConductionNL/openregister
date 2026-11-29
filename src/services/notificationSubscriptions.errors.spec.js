@@ -1,6 +1,6 @@
 import { subscribe, unsubscribe } from './notificationSubscriptions.js'
 
-const BASE = '/index.php/apps/openregister/api/notification-subscriptions'
+const BASE = '/index.php/apps/openregister/api/v1/notification-subscriptions'
 
 describe('notification subscriptions — request shapes and HTTP errors', () => {
 	beforeEach(() => {

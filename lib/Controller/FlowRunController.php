@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-tooling/specs/flow-tooling/spec.md
+ * @spec openspec/specs/flow-tooling/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,6 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use DateTimeZone;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\FlowRunControllerServices;
 use OCA\OpenRegister\Db\AuditFlowAttributionInterface;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -42,6 +41,7 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
 use OCA\OpenRegister\Exception\FlowSignalRefused;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunnableGuardInterface;
@@ -88,6 +88,10 @@ use Throwable;
  * filed away in a PR description nobody reads at the call site. Trimming that
  * explanation to duck the line counter is the same corrosive trade the other
  * three suppressions on this class already decline to make.
+ * @SuppressWarnings(PHPMD.TooManyMethods)           Each public method is one route of
+ * the flow-run REST surface (list, show, retry, resume, signal, objects, ...); the
+ * rest are the small private guard helpers named above. Splitting the routes over
+ * several controllers would move the shared run guard into a second place.
  */
 class FlowRunController extends Controller {
 	/**
@@ -170,7 +174,7 @@ class FlowRunController extends Controller {
 		IRequest $request,
 		FlowRunControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->mapper = $services->runs->mapper;
 		$this->runner = $services->runs->runner;
 		$this->resolvers = $services->runs->resolvers;
@@ -196,8 +200,8 @@ class FlowRunController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/or-flow-tooling/specs/flow-tooling/spec.md
-	 * @spec openspec/changes/flow-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-tooling/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -323,7 +327,7 @@ class FlowRunController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/flow-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -379,7 +383,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return array<int, string> The flow ids, empty when none were given.
 	 *
-	 * @spec openspec/changes/flow-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	private function flowIdsParam(): array {
 		$raw = $this->request->getParam('flowIds');
@@ -417,7 +421,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return DateTime|false|null The moment, null when absent, false when unreadable.
 	 *
-	 * @spec openspec/changes/flow-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	private function sinceParam(): DateTime|false|null {
 		$raw = $this->request->getParam('since');
@@ -467,7 +471,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return JSONResponse The refusal naming the parameter.
 	 *
-	 * @spec openspec/changes/flow-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	private function badSince(): JSONResponse {
 		return new JSONResponse(
@@ -507,7 +511,7 @@ class FlowRunController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/or-flow-active-runs/specs/flow-active-runs/spec.md
+	 * @spec openspec/specs/flow-active-runs/spec.md
 	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[NoAdminRequired]
@@ -653,7 +657,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return string|null The organisation uuid.
 	 *
-	 * @spec openspec/changes/or-flow-active-runs/specs/flow-active-runs/spec.md
+	 * @spec openspec/specs/flow-active-runs/spec.md
 	 */
 	private function activeOrganisation(): ?string {
 		$uuid = $this->organisationService->getActiveOrganisation()?->getUuid();
@@ -677,7 +681,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return array<string, mixed> The row shape.
 	 *
-	 * @spec openspec/changes/or-flow-active-runs/specs/flow-active-runs/spec.md
+	 * @spec openspec/specs/flow-active-runs/spec.md
 	 */
 	private function summarise(FlowRun $run): array {
 		$flowId = (string)$run->getFlowId();
@@ -715,7 +719,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return string The name, or the id.
 	 *
-	 * @spec openspec/changes/or-flow-active-runs/specs/flow-active-runs/spec.md
+	 * @spec openspec/specs/flow-active-runs/spec.md
 	 */
 	private function flowName(string $flowId): string {
 		$flow = $this->resolvers->resolveFlow(flowId: $flowId);
@@ -740,7 +744,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return string|null The step name(s), comma-joined.
 	 *
-	 * @spec openspec/changes/or-flow-active-runs/specs/flow-active-runs/spec.md
+	 * @spec openspec/specs/flow-active-runs/spec.md
 	 */
 	private function currentStep(FlowRun $run): ?string {
 		$marking = $run->getMarking();
@@ -763,7 +767,7 @@ class FlowRunController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/or-flow-tooling/specs/flow-tooling/spec.md
+	 * @spec openspec/specs/flow-tooling/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -919,7 +923,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/or-flow-tooling/specs/flow-tooling/spec.md
+	 * @spec openspec/specs/flow-tooling/spec.md
 	 */
 	#[NoAdminRequired]
 	public function retry(string $uuid): JSONResponse {

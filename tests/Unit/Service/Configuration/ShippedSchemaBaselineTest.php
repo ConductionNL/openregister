@@ -49,6 +49,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions
  * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  */
 class ShippedSchemaBaselineTest extends TestCase {
 
@@ -179,6 +184,35 @@ class ShippedSchemaBaselineTest extends TestCase {
 		);
 	}//end testAPendingBaselineIsRecordedForTheApp()
 
+	public function testAGuardedUpgradeRecordsItsConflictsBesideTheBaseline(): void {
+		$conflicts = [['path' => 'properties.title.type', 'shipped' => 'string', 'live' => 'text']];
+		$this->guard->method('guardUpgrade')->willReturn(['guarded' => true, 'baseline' => ['required' => []], 'definition' => ['required' => []], 'conflicts' => $conflicts]);
+		$this->guard->expects($this->once())->method('recordShippedSchema');
+		$this->guard->expects($this->once())->method('recordShippedConflicts')->with(
+			'case',
+			$this->callback(
+				static fn (ShippedDefinition $shipped): bool => $shipped->definition === ['conflicts' => $conflicts]
+					&& $shipped->app === 'dossiq' && $shipped->appVersion === '2.1.0'
+			)
+		);
+		$baseline = new ShippedSchemaBaseline($this->guard, $this->logger);
+
+		$pending = $baseline->resolve(new ImportedSchemaUpdate(['slug' => 'case', 'required' => []], $this->existing()), $this->app());
+		$baseline->recordPending($pending, $this->app());
+
+		$this->assertSame($conflicts, $pending->conflicts);
+	}//end testAGuardedUpgradeRecordsItsConflictsBesideTheBaseline()
+
+	public function testAnUnguardedPendingBaselineRecordsNoConflicts(): void {
+		$this->guard->expects($this->once())->method('recordShippedSchema');
+		$this->guard->expects($this->never())->method('recordShippedConflicts');
+
+		(new ShippedSchemaBaseline($this->guard, $this->logger))->recordPending(
+			new PendingSchemaBaseline(data: [], baseline: ['required' => []], slug: 'case'),
+			$this->app()
+		);
+	}//end testAnUnguardedPendingBaselineRecordsNoConflicts()
+
 	public function testNoBaselineRecordsNothing(): void {
 		$this->guard->expects($this->never())->method('recordShippedSchema');
 
@@ -207,4 +241,66 @@ class ShippedSchemaBaselineTest extends TestCase {
 		$baseline->recordCreated(['properties' => []], $this->app());
 		$baseline->recordCreated(['slug' => 'case'], new SchemaImportOptions());
 	}//end testACreatedSchemaWithoutSlugOrAppRecordsNothing()
+
+	public function testAnnotationsAreGuardedOnlyWhenTheAppShipsThem(): void {
+		$existing = $this->existing();
+		$existing->setConfiguration(['objectNameField' => 'title', 'x-openregister-quota' => ['perOrganisation' => 9]]);
+		$this->guard->expects($this->once())->method('guardUpgrade')->with(
+			$this->callback(
+				function (SchemaUpgrade $upgrade): bool {
+					$this->assertSame(['x-openregister-quota' => ['perOrganisation' => 9]], $upgrade->live['configuration']);
+					$this->assertSame(['x-openregister-quota' => ['perOrganisation' => 5]], $upgrade->incoming->definition['configuration']);
+					return true;
+				}
+			)
+		)->willReturn(
+			[
+				'guarded' => true,
+				'baseline' => [],
+				'definition' => ['properties' => [], 'configuration' => ['x-openregister-quota' => ['perOrganisation' => 9]]],
+				'conflicts' => [],
+			]
+		);
+
+		$data    = ['slug' => 'case', 'properties' => [], 'x-openregister-quota' => ['perOrganisation' => 5], 'configuration' => ['objectNameField' => 'name']];
+		$pending = (new ShippedSchemaBaseline($this->guard, $this->logger))->resolve(new ImportedSchemaUpdate($data, $existing), $this->app());
+
+		$this->assertSame(
+			['slug' => 'case', 'properties' => [], 'configuration' => ['objectNameField' => 'name', 'x-openregister-quota' => ['perOrganisation' => 9]]],
+			$pending->data,
+			'the kept quota is written nested, and no top-level copy can fold the shipped one back in'
+		);
+	}//end testAnnotationsAreGuardedOnlyWhenTheAppShipsThem()
+
+	public function testAnAppShippingNoAnnotationsLeavesTheStoredOnesAlone(): void {
+		$existing = $this->existing();
+		$existing->setConfiguration(['x-openregister-quota' => ['perOrganisation' => 9]]);
+		$this->guard->expects($this->once())->method('guardUpgrade')->with(
+			$this->callback(
+				function (SchemaUpgrade $upgrade): bool {
+					$this->assertArrayNotHasKey('configuration', $upgrade->live);
+					$this->assertArrayNotHasKey('configuration', $upgrade->incoming->definition);
+					return true;
+				}
+			)
+		)->willReturn(['guarded' => true, 'baseline' => [], 'definition' => ['properties' => []], 'conflicts' => []]);
+
+		$pending = (new ShippedSchemaBaseline($this->guard, $this->logger))->resolve(new ImportedSchemaUpdate(['properties' => []], $existing), $this->app());
+
+		$this->assertSame(['properties' => []], $pending->data);
+	}//end testAnAppShippingNoAnnotationsLeavesTheStoredOnesAlone()
+
+	public function testACreatedSchemaRecordsItsAnnotations(): void {
+		$this->guard->expects($this->once())->method('recordShippedSchema')->with(
+			'case',
+			$this->callback(
+				static fn (ShippedDefinition $shipped): bool => $shipped->definition === ['properties' => [], 'configuration' => ['x-openregister-quota' => ['perOrganisation' => 2]]]
+			)
+		);
+
+		(new ShippedSchemaBaseline($this->guard, $this->logger))->recordCreated(
+			['slug' => 'case', 'properties' => [], 'x-openregister-quota' => ['perOrganisation' => 2]],
+			$this->app()
+		);
+	}//end testACreatedSchemaRecordsItsAnnotations()
 }//end class

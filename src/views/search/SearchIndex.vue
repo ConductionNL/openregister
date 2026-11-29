@@ -1,21 +1,36 @@
 <script>
 import {
+	CnCardGrid,
 	CnIndexPage,
 	CnObjectCalendar,
 	CnObjectKanban,
+	CnPagination,
 } from '@conduction/nextcloud-vue'
 /**
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-across-registers-global-search
  */
 import { translate as t } from '@nextcloud/l10n'
-import { NcActionButton, NcActions, NcAppContent } from '@nextcloud/vue'
+import { NcActionButton, NcActions, NcAppContent, NcButton } from '@nextcloud/vue'
+import { toRaw } from 'vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import DatabaseExport from 'vue-material-design-icons/DatabaseExport.vue'
+import FileDocumentPlusOutline from 'vue-material-design-icons/FileDocumentPlusOutline.vue'
 import Merge from 'vue-material-design-icons/Merge.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import EditableCell from '../../components/tables/EditableCell.vue'
+import MapView from '../object/MapView.vue'
+import RecordsTreeView from './RecordsTreeView.vue'
+import {
+	recordOfCard as cardRecord,
+	cardSize,
+	galleryCardFields,
+	galleryCards,
+	gallerySchema,
+} from '../../services/galleryCards.js'
+import { searchWithinArea } from '../../services/geo/geoSearch.js'
+import { geoPropertyOf } from '../../services/geo/mapData.js'
 import { copyRows } from '../../services/objectCopy.js'
 import { isInlineEditable } from '../../services/propertyEditor.js'
 import {
@@ -25,6 +40,9 @@ import {
 	schemaStore,
 	viewsStore,
 } from '../../store/store.js'
+import { inheritedProperties } from './inheritedProperties.js'
+import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
+import { headerSortOf, orderParams } from './searchSort.js'
 
 /**
  * Normalize list so each row has top-level id for CnIndexPage rowKey.
@@ -40,6 +58,42 @@ function normalizeObjects(raw) {
 	})
 }
 
+/**
+ * Properties with every `order` turned into a number, in the same key order.
+ *
+ * @param {object} rawProperties The properties by name
+ * @return {object} The properties, each order a number
+ */
+function withNumericOrder(rawProperties) {
+	const properties = {}
+	for (const [key, prop] of Object.entries(rawProperties)) {
+		properties[key] =
+			prop.order !== undefined
+				? { ...prop, order: Number(prop.order) }
+				: prop
+	}
+	return properties
+}
+
+/**
+ * Ask the list to extend one more key, keeping the ones it already asks for.
+ *
+ * @param {string} key The `_extend` key.
+ * @return {boolean} True when the key was added.
+ */
+function extendSearch(key) {
+	const current = objectStore.searchParams?._extend
+	let extend = []
+	if (Array.isArray(current)) {
+		extend = current
+	} else if (current) {
+		extend = [current]
+	}
+	if (extend.includes(key)) return false
+	objectStore.updateSearchParams({ _extend: [...extend, key] })
+	return true
+}
+
 export default {
 	name: 'SearchIndex',
 	components: {
@@ -49,13 +103,19 @@ export default {
 		CnIndexPage,
 		CnObjectKanban,
 		CnObjectCalendar,
+		CnCardGrid,
+		CnPagination,
 		CheckCircle,
 		ContentCopy,
 		DatabaseExport,
+		FileDocumentPlusOutline,
 		Merge,
 		Pencil,
 		TrashCanOutline,
 		EditableCell,
+		MapView,
+		NcButton,
+		RecordsTreeView,
 	},
 
 	data() {
@@ -63,6 +123,8 @@ export default {
 			objectStore,
 			navigationStore,
 			viewsStore,
+			// Following, Recent and Unread quick filters (record-star-follow-and-unread-on-screen).
+			personalLenses: TABLE_LENSES,
 			isAddingNewObject: false,
 			// Kanban board state (REQ-VIEW-KANBAN-02): the pre-built `columns`
 			// shape from GET /api/views/{id}/kanban, refetched wholesale on
@@ -77,10 +139,29 @@ export default {
 			// (REQ-VIEW-CAL-04), refetched on CnObjectCalendar's `range-change`.
 			calendarObjects: [],
 			calendarLoading: false,
+			// Map presentation (geometry-on-a-map REQ-GEOMAP-002): open on
+			// request for a schema with a geometry property; `mapArea` is the
+			// drawn polygon and `mapAreaObjects` the records geo-search found
+			// inside it (null while no area is drawn).
+			mapOpen: false,
+			mapArea: null,
+			mapAreaObjects: null,
+			mapLoading: false,
+			mapError: '',
 		}
 	},
 
 	computed: {
+		/**
+		 * The column header state, read back from the search's `_order`.
+		 *
+		 * @return {{sortKey: string|null, sortOrder: string}} The header state.
+		 * @spec openspec/changes/case-insensitive-ordering/specs/case-insensitive-ordering/spec.md
+		 */
+		headerSort() {
+			return headerSortOf(objectStore.searchParams)
+		},
+
 		/**
 		 * The columns a reader with update rights may edit in their cell:
 		 * scalar text, numbers and choice lists of the searched schema.
@@ -158,6 +239,22 @@ export default {
 		},
 
 		/**
+		 * The searched register's id, as the string CnIndexPage takes.
+		 *
+		 * The index page's `register` is a string it puts into URLs. Handed the
+		 * register object, it asked for `/api/objects/[object Object]/...` on a
+		 * page opened by URL, and the list showed "An error occurred".
+		 *
+		 * @spec exclude UI plumbing — prop shape for the shared index page
+		 * @return {string}
+		 */
+		searchRegisterId() {
+			const register = objectStore.searchRegister
+			const id = register?.id ?? objectStore.searchParams?.register ?? ''
+			return id === null ? '' : String(id)
+		},
+
+		/**
 		 * Object-type slug derived from the selected register and schema.
 		 *
 		 * @spec exclude UI plumbing — derived identifier for the index page
@@ -181,30 +278,9 @@ export default {
 			if (!schema || !schema.properties) return schema
 			// Merge inherited properties from allOf parent schemas so extended schemas
 			// expose the full property set (own + inherited) for columns and form fields.
-			const allOf = schema.allOf || []
-			const inheritedProperties = {}
-			for (const ref of allOf) {
-				const schemaId = typeof ref === 'object' ? ref.id : ref
-				const parentSchema = schemaStore.schemaList.find(
-					(s) =>
-						s.id === schemaId
-						|| s.uuid === schemaId
-						|| String(s.id) === String(schemaId),
-				)
-				if (parentSchema?.properties) {
-					Object.assign(inheritedProperties, parentSchema.properties)
-				}
-			}
 			// Own properties take precedence over inherited; normalize order values
-			const rawProperties = { ...inheritedProperties, ...schema.properties }
-			const properties = {}
-			for (const [key, prop] of Object.entries(rawProperties)) {
-				properties[key] =
-					prop.order !== undefined
-						? { ...prop, order: Number(prop.order) }
-						: prop
-			}
-			return { ...schema, properties }
+			const rawProperties = { ...inheritedProperties(schema), ...schema.properties }
+			return { ...schema, properties: withNumericOrder(rawProperties) }
 		},
 
 		/**
@@ -242,7 +318,31 @@ export default {
 		 * @return {string}
 		 */
 		presentationType() {
+			if (this.mapOpen && this.geoProperty !== null) {
+				return 'map'
+			}
 			return this.activeView?.presentation?.viewType || 'table'
+		},
+
+		/**
+		 * The searched schema's geometry property, or null when it has none.
+		 * The map is offered only for a schema that has one.
+		 *
+		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @return {string|null}
+		 */
+		geoProperty() {
+			return geoPropertyOf(this.normalizedSchema)
+		},
+
+		/**
+		 * The records the map shows: those inside the drawn area, else the list's.
+		 *
+		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @return {Array<object>}
+		 */
+		mapObjects() {
+			return this.mapAreaObjects !== null ? normalizeObjects(this.mapAreaObjects) : this.normalizedObjects
 		},
 
 		/**
@@ -263,6 +363,77 @@ export default {
 		 */
 		calendarConfig() {
 			return this.activeView?.presentation?.calendar || {}
+		},
+
+		/**
+		 * The active view's tree config (`labelField`/`fields`).
+		 *
+		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @return {object}
+		 */
+		treeConfig() {
+			return this.activeView?.presentation?.tree || {}
+		},
+
+		/**
+		 * The register the tree lists from.
+		 *
+		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @return {string|number}
+		 */
+		treeRegister() {
+			const register = objectStore.searchRegister
+			return register?.id ?? register?.slug ?? register ?? ''
+		},
+
+		/**
+		 * The active view's gallery config (`coverField`/`titleField`/`cardFields`/`cardSize`).
+		 *
+		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @return {object}
+		 */
+		galleryConfig() {
+			return this.activeView?.presentation?.gallery || {}
+		},
+
+		/**
+		 * The page's records as gallery cards, each with its cover thumbnail.
+		 *
+		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @return {Array<object>}
+		 */
+		galleryObjects() {
+			return galleryCards(this.normalizedObjects, this.galleryConfig, this.normalizedSchema)
+		},
+
+		/**
+		 * The schema the cards are drawn with: the view's title field as the title, the cover as the image.
+		 *
+		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @return {object}
+		 */
+		galleryCardSchema() {
+			return gallerySchema(this.normalizedSchema, this.galleryConfig)
+		},
+
+		/**
+		 * The fields each card lists, at most four.
+		 *
+		 * @spec exclude UI plumbing — derived view config for CnCardGrid props
+		 * @return {Array<string>}
+		 */
+		galleryFields() {
+			return galleryCardFields(this.galleryConfig)
+		},
+
+		/**
+		 * The grid's size class from the view's card size.
+		 *
+		 * @spec exclude UI plumbing — derived CSS class
+		 * @return {string}
+		 */
+		galleryClass() {
+			return `search-gallery--${cardSize(this.galleryConfig)}`
 		},
 
 		/**
@@ -295,6 +466,18 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * A schema without a geometry property has no map.
+		 *
+		 * @param {string|null} newVal The geometry property.
+		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 */
+		geoProperty(newVal) {
+			if (newVal === null) {
+				this.closeMap()
+			}
+		},
+
 		'navigationStore.modal': function (newVal, oldVal) {
 			if (oldVal === 'viewObject' && !newVal && this.isAddingNewObject) {
 				this.isAddingNewObject = false
@@ -317,6 +500,9 @@ export default {
 			if (newVal && this.presentationType === 'kanban') {
 				this.fetchKanbanBoard()
 			}
+			if (newVal && this.presentationType === 'gallery') {
+				this.requestGalleryCover()
+			}
 		},
 	},
 
@@ -328,10 +514,74 @@ export default {
 		if (this.activeViewId && this.presentationType === 'kanban') {
 			this.fetchKanbanBoard()
 		}
+		if (this.activeViewId && this.presentationType === 'gallery') {
+			this.requestGalleryCover()
+		}
 	},
 
 	methods: {
 		t,
+
+		/**
+		 * Show the records on the map.
+		 *
+		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 */
+		openMap() {
+			this.mapOpen = true
+		},
+
+		/**
+		 * Back to the list; a drawn area is dropped with the map.
+		 *
+		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 */
+		closeMap() {
+			this.mapOpen = false
+			this.handleMapAreaCleared()
+		},
+
+		/**
+		 * An area was drawn: ask geo-search for the records inside it, with
+		 * the list's active filters.
+		 *
+		 * @param {object} area The GeoJSON Polygon or MultiPolygon.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 */
+		async handleMapArea(area) {
+			this.mapArea = area
+			this.mapLoading = true
+			this.mapError = ''
+			// `this.mapArea` reads back as Vue's reactive proxy of `area`, never `area`
+			// itself, so the comparison is on the raw object. On the proxy it was
+			// always false and no answer was ever shown.
+			const stillDrawn = () => toRaw(this.mapArea) === area
+			try {
+				const results = await searchWithinArea(objectStore.searchParams, area, this.geoProperty)
+				if (stillDrawn()) {
+					this.mapAreaObjects = results
+				}
+			} catch {
+				if (stillDrawn()) {
+					this.mapAreaObjects = []
+					this.mapError = t('openregister', 'The area search failed.')
+				}
+			} finally {
+				this.mapLoading = false
+			}
+		},
+
+		/**
+		 * The area was removed: the map shows the whole list again.
+		 *
+		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 */
+		handleMapAreaCleared() {
+			this.mapArea = null
+			this.mapAreaObjects = null
+			this.mapError = ''
+		},
 
 		/**
 		 * Ask the list for the reader's update right on each row
@@ -341,15 +591,24 @@ export default {
 		 * @return {void}
 		 */
 		requestUpdateRights() {
-			const current = objectStore.searchParams?._extend
-			let extend = []
-			if (Array.isArray(current)) {
-				extend = current
-			} else if (current) {
-				extend = [current]
+			extendSearch('@self.can')
+		},
+
+		/**
+		 * A gallery whose cover is not the schema's own image field asks the list
+		 * to extend that field, so the file is present to take the thumbnail of
+		 * (records-gallery-view D-2). The schema's image field is already
+		 * rendered as `@self.image`.
+		 *
+		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @return {void}
+		 */
+		requestGalleryCover() {
+			const field = this.galleryConfig.coverField
+			if (!field || field === this.normalizedSchema?.configuration?.objectImageField) return
+			if (extendSearch(field)) {
+				objectStore.refetchSearchCollection()
 			}
-			if (extend.includes('@self.can')) return
-			objectStore.updateSearchParams({ _extend: [...extend, '@self.can'] })
 		},
 
 		/**
@@ -402,14 +661,30 @@ export default {
 		/**
 		 * Apply a sort change and re-run the search.
 		 *
+		 * The sort goes out as `_order`, the parameter the object list reads;
+		 * any other name is read as a property filter and empties the list.
+		 *
 		 * @param {object} root0 The sort event payload.
 		 * @param {string} root0.key The sort column key.
 		 * @param {string} root0.order The sort order.
-		 * @spec exclude UI plumbing — sort handler delegates to the store
+		 * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
 		 * @return {void}
 		 */
 		handleSort({ key, order }) {
-			objectStore.updateSearchParams({ sortKey: key, sortOrder: order })
+			objectStore.updateSearchParams(orderParams(key, order))
+			objectStore.refetchSearchCollection()
+		},
+
+		/**
+		 * Apply a personal lens (Following, Recent, Unread) from the quick
+		 * filters and re-run the search from the first page.
+		 *
+		 * @param {number} index The quick-filter tab CnIndexPage reports
+		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @return {void}
+		 */
+		handleLensChange(index) {
+			objectStore.updateSearchParams(lensSearchParams(index, this.personalLenses))
 			objectStore.refetchSearchCollection()
 		},
 
@@ -449,6 +724,17 @@ export default {
 		},
 
 		/**
+		 * The record behind a gallery card, without the cover it was given for display.
+		 *
+		 * @param {object} card The card.
+		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @return {object}
+		 */
+		recordOfCard(card) {
+			return cardRecord(card)
+		},
+
+		/**
 		 * Open the view-object modal for a clicked row.
 		 *
 		 * @param {object} row The clicked object row.
@@ -482,6 +768,18 @@ export default {
 		handleCopyRow(row) {
 			objectStore.setObjectItem(row)
 			navigationStore.setDialog('copyObject')
+		},
+
+		/**
+		 * Open the save-as-template dialog for a row.
+		 *
+		 * @param {object} row The object row to keep as a template.
+		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+		 * @return {void}
+		 */
+		handleSaveAsTemplateRow(row) {
+			objectStore.setObjectItem(row)
+			navigationStore.setDialog('saveRecordTemplate')
 		},
 
 		/**
@@ -715,7 +1013,7 @@ export default {
 			Dispatch on the active view's presentation.viewType
 			(REQ-VIEW-PRES-05): `table` (or no active view / no presentation,
 			i.e. a legacy view) keeps the existing CnIndexPage list unchanged;
-			`kanban`/`calendar` render the shared nextcloud-vue components —
+			`kanban`/`calendar`/`gallery` render the shared nextcloud-vue components —
 			OpenRegister only wires props/events, it does not re-implement
 			rendering locally.
 		-->
@@ -727,7 +1025,7 @@ export default {
 			}"
 			:title="pageTitle"
 			:schema="normalizedSchema"
-			:register="objectStore.searchRegister"
+			:register="searchRegisterId"
 			:objects="normalizedObjects"
 			:store="objectStore"
 			:objectType="computedObjectType"
@@ -742,8 +1040,8 @@ export default {
 			"
 			:selectable="hasSelectedRegisters && hasSelectedSchemas"
 			:selectedIds="selectedIdsForPage"
-			:sortKey="objectStore.searchParams.sortKey"
-			:sortOrder="objectStore.searchParams.sortOrder"
+			:sortKey="headerSort.sortKey"
+			:sortOrder="headerSort.sortOrder"
 			:showTitle="false"
 			:showMassImport="false"
 			:showMassExport="false"
@@ -755,7 +1053,10 @@ export default {
 			showMassDelete
 			massActionNameField="title"
 			emptyText="No objects found. Select registers and schemas in the sidebar, then search."
+			:personalLenses="personalLenses"
+			showUnreadRows
 			@add="handleAddObject"
+			@quickFilterChange="handleLensChange"
 			@refresh="handleRefresh"
 			@massDelete="handleMassDelete"
 			@massCopy="handleMassCopy"
@@ -764,6 +1065,11 @@ export default {
 			@pageChanged="handlePageChanged"
 			@pageSizeChanged="handlePageSizeChanged"
 			@select="handleSelect">
+			<template v-if="geoProperty !== null" #header-actions>
+				<NcButton data-testid="search-open-map" @click="openMap">
+					{{ t('openregister', 'Show on map') }}
+				</NcButton>
+			</template>
 			<template
 				v-for="column in inlineEditableColumns"
 				:key="column"
@@ -816,6 +1122,12 @@ export default {
 						</template>
 						{{ t('openregister', 'Copy') }}
 					</NcActionButton>
+					<NcActionButton closeAfterClick @click="handleSaveAsTemplateRow(row)">
+						<template #icon>
+							<FileDocumentPlusOutline :size="20" />
+						</template>
+						{{ t('openregister', 'Save as template') }}
+					</NcActionButton>
 					<NcActionButton closeAfterClick @click="handleDeleteRow(row)">
 						<template #icon>
 							<TrashCanOutline :size="20" />
@@ -825,6 +1137,27 @@ export default {
 				</NcActions>
 			</template>
 		</CnIndexPage>
+
+		<div
+			v-else-if="presentationType === 'map'"
+			class="search-map"
+			data-testid="search-map">
+			<div class="search-map__toolbar">
+				<NcButton data-testid="search-close-map" @click="closeMap">
+					{{ t('openregister', 'Table') }}
+				</NcButton>
+			</div>
+			<p v-if="mapError" class="search-map__error" role="alert">
+				{{ mapError }}
+			</p>
+			<MapView
+				:objects="mapObjects"
+				:geoProperty="geoProperty"
+				drawable
+				@area="handleMapArea"
+				@areaCleared="handleMapAreaCleared"
+				@objectClick="handleRowClick" />
+		</div>
 
 		<CnObjectKanban
 			v-else-if="presentationType === 'kanban'"
@@ -854,10 +1187,115 @@ export default {
 			rowKey="id"
 			@rangeChange="handleCalendarRangeChange"
 			@objectClick="handleRowClick" />
+
+		<RecordsTreeView
+			v-else-if="presentationType === 'tree'"
+			:key="`tree-${activeViewId}`"
+			:register="treeRegister"
+			:schema="normalizedSchema"
+			:config="treeConfig"
+			:viewKey="String(activeViewId || '')"
+			@open="handleRowClick" />
+
+		<div
+			v-else-if="presentationType === 'gallery'"
+			:key="`gallery-${activeViewId}`"
+			class="search-gallery"
+			:class="galleryClass">
+			<CnCardGrid
+				:objects="galleryObjects"
+				:schema="galleryCardSchema"
+				:cardFields="galleryFields"
+				:loading="objectStore.searchLoading"
+				rowKey="id"
+				@click="(card) => handleRowClick(recordOfCard(card))">
+				<template #card-actions="{ object }">
+					<NcActions>
+						<NcActionButton closeAfterClick @click="handleRowClick(recordOfCard(object))">
+							<template #icon>
+								<Pencil :size="20" />
+							</template>
+							{{ t('openregister', 'Edit') }}
+						</NcActionButton>
+						<NcActionButton closeAfterClick @click="handleMergeRow(recordOfCard(object))">
+							<template #icon>
+								<Merge :size="20" />
+							</template>
+							{{ t('openregister', 'Merge') }}
+						</NcActionButton>
+						<NcActionButton closeAfterClick @click="handleCopyRow(recordOfCard(object))">
+							<template #icon>
+								<ContentCopy :size="20" />
+							</template>
+							{{ t('openregister', 'Copy') }}
+						</NcActionButton>
+						<NcActionButton closeAfterClick @click="handleSaveAsTemplateRow(recordOfCard(object))">
+							<template #icon>
+								<FileDocumentPlusOutline :size="20" />
+							</template>
+							{{ t('openregister', 'Save as template') }}
+						</NcActionButton>
+						<NcActionButton closeAfterClick @click="handleDeleteRow(recordOfCard(object))">
+							<template #icon>
+								<TrashCanOutline :size="20" />
+							</template>
+							{{ t('openregister', 'Delete') }}
+						</NcActionButton>
+					</NcActions>
+				</template>
+			</CnCardGrid>
+			<CnPagination
+				v-if="objectStore.searchPagination && objectStore.searchPagination.pages > 1"
+				:currentPage="objectStore.searchPagination.page || 1"
+				:totalPages="objectStore.searchPagination.pages || 1"
+				:totalItems="objectStore.searchPagination.total || 0"
+				:currentPageSize="objectStore.searchPagination.limit || 20"
+				@pageChanged="handlePageChanged"
+				@pageSizeChanged="handlePageSizeChanged" />
+		</div>
 	</NcAppContent>
 </template>
 
 <style scoped>
+.search-map {
+	padding: calc(var(--default-grid-baseline) * 4);
+}
+
+.search-map__toolbar {
+	display: flex;
+	justify-content: flex-end;
+	margin-block-end: calc(var(--default-grid-baseline) * 2);
+}
+
+.search-map__error {
+	color: var(--color-error-text);
+}
+
+/* The view's card size sets the grid's column width (records-gallery-view). */
+.search-gallery--small {
+	--cn-card-grid-min: 160px;
+}
+
+.search-gallery--small :deep(.cn-card-grid__grid) {
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+
+.search-gallery--medium {
+	--cn-card-grid-min: 240px;
+}
+
+.search-gallery--medium :deep(.cn-card-grid__grid) {
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.search-gallery--large {
+	--cn-card-grid-min: 360px;
+}
+
+.search-gallery--large :deep(.cn-card-grid__grid) {
+	grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+}
+
 .add-button-disabled :deep(.cn-actions-bar .button-vue--vue-primary) {
 	opacity: 0.5;
 	cursor: not-allowed;

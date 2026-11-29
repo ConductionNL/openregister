@@ -261,6 +261,10 @@
 					</CnDataTable>
 				</section>
 
+				<SeedReportSection />
+
+				<DependenciesSection />
+
 				<section class="consoleSection">
 					<h2>{{ t('openregister', 'Maintenance') }}</h2>
 
@@ -312,6 +316,8 @@
 						}}
 					</p>
 				</section>
+
+				<QueryConsoleSection />
 			</template>
 		</div>
 	</NcAppContent>
@@ -323,6 +329,9 @@ import axios from '@nextcloud/axios'
 import { n, t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
+import DependenciesSection from './DependenciesSection.vue'
+import QueryConsoleSection from './QueryConsoleSection.vue'
+import SeedReportSection from './SeedReportSection.vue'
 import { pageShellComponents } from '../pageShell.js'
 
 /**
@@ -341,9 +350,9 @@ import { pageShellComponents } from '../pageShell.js'
  */
 function fetchConsole() {
 	return Promise.all([
-		axios.get(generateUrl('/apps/openregister/api/operations/console')),
-		axios.get(generateUrl('/apps/openregister/api/operations/jobs')),
-		axios.get(generateUrl('/apps/openregister/api/operations/rule-runs')),
+		axios.get(generateUrl('/apps/openregister/api/v1/operations/console')),
+		axios.get(generateUrl('/apps/openregister/api/v1/operations/jobs')),
+		axios.get(generateUrl('/apps/openregister/api/v1/operations/rule-runs')),
 	])
 }
 
@@ -353,6 +362,9 @@ export default {
 	components: {
 		CnDataTable,
 		CogOutline,
+		DependenciesSection,
+		QueryConsoleSection,
+		SeedReportSection,
 		...pageShellComponents,
 	},
 
@@ -654,7 +666,7 @@ export default {
 			await this.perform(job.id, 'error', async () => {
 				await axios.post(
 					generateUrl(
-						`/apps/openregister/api/bulk-jobs/${job.id}/${verb}`,
+						`/apps/openregister/api/v1/bulk-jobs/${job.id}/${verb}`,
 					),
 				)
 				await this.load()
@@ -704,7 +716,7 @@ export default {
 
 			const answer = await axios.get(
 				generateUrl(
-					`/apps/openregister/api/operations/runs?${query.toString()}`,
+					`/apps/openregister/api/v1/operations/runs?${query.toString()}`,
 				),
 			)
 
@@ -719,7 +731,7 @@ export default {
 		 */
 		async loadMaintenance() {
 			const answer = await axios.get(
-				generateUrl('/apps/openregister/api/operations/maintenance'),
+				generateUrl('/apps/openregister/api/v1/operations/maintenance'),
 			)
 
 			this.maintenance = answer.data || { holds: false, message: '' }
@@ -733,7 +745,7 @@ export default {
 		 */
 		async loadFacts() {
 			const answer = await axios.get(
-				generateUrl('/apps/openregister/api/operations/facts'),
+				generateUrl('/apps/openregister/api/v1/operations/facts'),
 			)
 
 			this.facts = answer.data || {}
@@ -753,7 +765,7 @@ export default {
 		async runNow(slug) {
 			await this.perform(slug, 'message', async () => {
 				await axios.post(
-					generateUrl('/apps/openregister/api/operations/run-now'),
+					generateUrl('/apps/openregister/api/v1/operations/run-now'),
 					{ job: slug },
 				)
 				await this.loadRuns()
@@ -769,7 +781,7 @@ export default {
 		async enterMaintenance() {
 			await this.perform('maintenance', 'message', async () => {
 				const answer = await axios.post(
-					generateUrl('/apps/openregister/api/operations/maintenance'),
+					generateUrl('/apps/openregister/api/v1/operations/maintenance'),
 					{ message: this.maintenance.message || undefined },
 				)
 				this.maintenance = answer.data
@@ -785,7 +797,7 @@ export default {
 		async leaveMaintenance() {
 			await this.perform('maintenance', 'message', async () => {
 				const answer = await axios.delete(
-					generateUrl('/apps/openregister/api/operations/maintenance'),
+					generateUrl('/apps/openregister/api/v1/operations/maintenance'),
 				)
 				this.maintenance = answer.data
 			})

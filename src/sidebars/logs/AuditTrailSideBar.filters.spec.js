@@ -175,6 +175,16 @@ describe('AuditTrailSideBar filters', () => {
 		expect(eventBus.emit).toHaveBeenCalledWith('audit-trail-filters-changed', expect.any(Object))
 	})
 
+	it('filters on reveals of sensitive properties and reads that filter back by its label', () => {
+		const vm = sidebar({ selectedActions: [{ value: 'read' }, { value: 'property.revealed' }] })
+		expect(vm.buildQueryFromState()).toMatchObject({ action: 'read,property.revealed' })
+
+		const back = sidebar({ $route: { path: '/audit-trails', query: { action: 'property.revealed' } } })
+		back.applyQueryParamsFromRoute()
+		expect(back.selectedActions).toEqual([{ label: 'Reveal', value: 'property.revealed' }])
+		expect(auditTrailStore.setAuditTrailFilters).toHaveBeenCalledWith(expect.objectContaining({ action: 'property.revealed' }))
+	})
+
 	it('ignores other routes and empty route values', () => {
 		const elsewhere = sidebar({ $route: { path: '/deleted', query: { object: 'x' } } })
 		elsewhere.applyQueryParamsFromRoute()
@@ -192,6 +202,20 @@ describe('AuditTrailSideBar filters', () => {
 		vm.applyFiltersToStore()
 		expect(auditTrailStore.setAuditTrailFilters).toHaveBeenCalledTimes(1)
 		expect(auditTrailStore.refreshAuditTrailList).toHaveBeenCalledTimes(1)
+	})
+
+	// REQ-ADS-001: the date range reaches the server as text it can read.
+	it('sends the date range as ISO 8601 text', () => {
+		auditTrailStore.auditTrailFilters = {}
+		const vm = sidebar({
+			dateFrom: new Date('2026-11-25T08:00:00.000Z'),
+			dateTo: new Date('2026-11-26T17:30:00.000Z'),
+		})
+		vm.applyFiltersToStore()
+		expect(auditTrailStore.setAuditTrailFilters).toHaveBeenCalledWith({
+			dateFrom: '2026-11-25T08:00:00.000Z',
+			dateTo: '2026-11-26T17:30:00.000Z',
+		})
 	})
 
 	it('clears every filter and the scope', () => {

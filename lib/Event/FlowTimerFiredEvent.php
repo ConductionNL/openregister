@@ -22,14 +22,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event;
 
-use OCA\OpenRegister\Db\FlowTimer;
+use OCA\OpenRegister\Kernel\Contracts\FlowTimerInterface;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationNotice;
 use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
 use OCP\EventDispatcher\Event;
@@ -37,7 +37,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Carries the timer, the transition raised and its addressees.
  *
- * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
  */
 class FlowTimerFiredEvent extends Event {
 
@@ -58,12 +58,12 @@ class FlowTimerFiredEvent extends Event {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowTimer             $timer  The timer that fired.
+	 * @param FlowTimerInterface    $timer  The timer that fired.
 	 * @param TimerFiring           $firing The kind, the named transition raised and the rung key.
 	 * @param EscalationNotice|null $notice Recipients, priority, message and consequence; null for none.
 	 */
 	public function __construct(
-		private readonly FlowTimer $timer,
+		private readonly FlowTimerInterface $timer,
 		private readonly TimerFiring $firing,
 		?EscalationNotice $notice = null,
 	) {
@@ -74,11 +74,11 @@ class FlowTimerFiredEvent extends Event {
 	/**
 	 * The timer that fired.
 	 *
-	 * @return FlowTimer The timer.
+	 * @return FlowTimerInterface The timer.
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
-	public function getTimer(): FlowTimer {
+	public function getTimer(): FlowTimerInterface {
 		return $this->timer;
 	}//end getTimer()
 
@@ -87,7 +87,7 @@ class FlowTimerFiredEvent extends Event {
 	 *
 	 * @return string `rung` or `expiry`.
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
 	public function getKind(): string {
 		return $this->firing->kind;
@@ -98,7 +98,7 @@ class FlowTimerFiredEvent extends Event {
 	 *
 	 * @return string The transition.
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
 	public function getTransition(): string {
 		return $this->firing->transition;
@@ -109,18 +109,30 @@ class FlowTimerFiredEvent extends Event {
 	 *
 	 * @return string|null The key.
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
 	public function getRungKey(): ?string {
 		return $this->firing->rungKey;
 	}//end getRungKey()
 
 	/**
+	 * The rung's trigger, for a rung fire: a rung's key may be author-chosen,
+	 * so the key alone cannot say whether the rung warns before the deadline.
+	 *
+	 * @return string|null `preBreach`, `slaBreached` or `postBreach`; null for an expiry or when unknown.
+	 *
+	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 */
+	public function getRungTrigger(): ?string {
+		return $this->firing->rungTrigger;
+	}//end getRungTrigger()
+
+	/**
 	 * The resolved addressees.
 	 *
 	 * @return array<int, array{type: string, id: string, role: string}> The recipients.
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
 	public function getRecipients(): array {
 		return $this->notice->recipients;
@@ -131,7 +143,7 @@ class FlowTimerFiredEvent extends Event {
 	 *
 	 * @return string|null The priority.
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
 	public function getPriority(): ?string {
 		return $this->notice->priority;
@@ -142,7 +154,7 @@ class FlowTimerFiredEvent extends Event {
 	 *
 	 * @return string|null The message identity.
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
 	public function getMessage(): ?string {
 		return $this->notice->message;

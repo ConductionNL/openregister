@@ -2,23 +2,29 @@
 
 ## 1. Provider
 
-- [ ] 1.1 Add the `kind` field and file hits to the provider's result shape.
+- [x] 1.1 Add the `kind` field and file hits to the provider's result shape.
 - [x] 1.2 Parse scopes from the query and narrow the schema list before the
       PR 3528 chunk loop.
-- [ ] 1.3 Advertise available scopes in the OCS capability.
+- [x] 1.3 Advertise available scopes in the OCS capability.
 
 ## 2. Storage paths
 
 - [ ] 2.1 Backend path: query object and file collections in one round trip.
-- [ ] 2.2 Database path: file-chunk `LIKE` bounded by page size; name the
+- [x] 2.2 Database path: file-chunk `LIKE` bounded by page size; name the
       backend in the response.
 
 ## 3. Tests
 
 - [x] 3.1 Unit tests for scope parsing and the two paths.
-- [ ] 3.2 `tests/e2e/ci/content-search-index.spec.ts`: attach a text file to
+- [x] 3.2 `tests/e2e/ci/content-search-index.spec.ts`: attach a text file to
       an object, search a word from the file, see a file hit that deep-links
       to the object. (live pass, decision 139)
+      > 2026-11-25: written and run, 4/4 green on a Nextcloud 34 + MariaDB
+      > sandbox, through `/ocs/v2.php/search/providers/...`. Green needs #11229
+      > (the provider list answered 500 for a redeclared built-in `provider`
+      > filter) and #11230 (the cross-table search failed on MariaDB/MySQL with
+      > `GREATEST()` of one column). On SQLite object writes fail
+      > (`information_schema`), so the spec needs MariaDB or PostgreSQL.
 
 ## What was built: the scopes (1.2) and their test (part of 3.1)
 
@@ -48,6 +54,36 @@ Mutation-checked: turning the OR into an AND reddened three assertions.
 a schema with the first register that happens to load makes `register:dossiq`
 answer somebody else's rows — true-looking, and about the wrong data.
 
+## What the second pass built: the capability (1.3) and `app:` scopes
+
+`lib/Capabilities/SearchScopesCapability.php` advertises, under
+`openregister.search`, the provider id, the filter the scopes travel in
+(`scopes`) and the `app:`, `register:` and `schema:` scopes of the searchable
+schemas THIS USER may read (`PermissionCheckInterface::hasPermission(read)`;
+a check that throws keeps the schema out). Nobody signed in is offered
+nothing. It is excluded from the initial state Nextcloud renders into every
+page, because it costs a read check per searchable schema.
+
+`lib/Search/SearchScopeCatalog.php` is the one description of the searchable
+schemas both readers use — the provider to narrow, the capability to
+advertise — so a chip offered is read the same way when it comes back.
+
+🔴 **`app:` NOW NARROWS.** The first pass parsed it and `narrowSchemas()`
+ignored it, so `app:dossiq` searched every schema. It keeps the schemas the
+app claims in the deep-link registry, keyed on the (register, schema) pair;
+an app that claims nothing keeps nothing.
+
+🔑 **SLUGS ARE COMPARED IN LOWER CASE.** The tokens always were, so a schema
+stored as `Case` could never be named. Five rows of `SearchScopesGoldenTest`
+were re-recorded for these two changes, and say so.
+
+🔑 **`files` IS NOT ADVERTISED YET.** It narrows nothing until hits carry a
+`kind` (1.1), so a chip for it would look like a broken filter.
+
+Tests: `SearchScopesCapabilityTest` (5), `SearchScopeCatalogTest` (4), three
+more in `SearchScopesTest`, one provider-level `app:` test in
+`ObjectsProviderTest`. Each new file mutation-checked.
+
 ## Not built here, and named rather than claimed
 
 - **1.1, the `kind` field and file hits.** `_content_search` already widens the
@@ -56,9 +92,8 @@ answer somebody else's rows — true-looking, and about the wrong data.
   as `kind: file` with its file name and excerpt means carrying the chunk (and
   resolving its source file) through `QueryHandler` to the provider, which is a
   change to the pipeline's return shape and deserves its own PR.
-- **1.3, the OCS capability.** It advertises the scopes available TO THIS USER,
-  so it needs the per-user searchable set, not the instance's. Small, but it
-  belongs with 1.1's shape rather than ahead of it.
+- **`files` in the capability.** Added with 1.1, when a `files` scope keeps
+  only file hits.
 - **2.1 and 2.2, the two storage paths.** The database path exists
   (`ContentSearchHandler`); the backend path and naming the backend in the
   response are part of the same response-shape change as 1.1.
@@ -67,3 +102,45 @@ answer somebody else's rows — true-looking, and about the wrong data.
 The scopes were taken first because they are the half that is complete on its
 own: a caller can narrow a search today, and nothing about the result shape had
 to change to allow it.
+
+## What the third pass built: file hits (1.1) and the database path (2.2)
+
+`lib/Search/FileHitSearch.php` is the file arm. It asks the file-chunk table
+(`ChunkMapper::searchByKeyword()`, `source_type=file`, ranked on PostgreSQL and
+the unranked `LIKE` elsewhere) for at most one page of chunks, keeps one hit per
+file, and resolves each file to its owning object through `MagicMapper::find()`
+with RBAC and tenancy on. A file whose object the caller may not read, that is
+soft-deleted, or whose schema is not among the searched (searchable, scoped)
+schemas is no hit.
+
+`ObjectsProvider` marks every entry with the attributes `kind` (`object` or
+`file`) and `backend` (`database`). A file hit's title is the file name, its
+subline the excerpt around the term and the object's title, and its link the
+owning object's deep link; it also carries `fileId` and `fileName`.
+
+🔴 **ONE HIT, NOT TWO.** With the file arm wired the object arm no longer sets
+`_content_search`, which answered a file match as its OWNING OBJECT. Keeping
+both would list the same match twice, once as an object that does not contain
+the word. Without the file arm (a construction that does not pass it) the older
+widening stays.
+
+🔑 **FILE HITS RIDE ON THE FIRST PAGE ONLY**, after the object hits and bounded
+by the page size, so paging through the object hits never repeats them and the
+page boundary stays where the object arm put it.
+
+🔑 **`files` IS A KIND.** Alone it searches every searchable schema and answers
+file hits only; with place scopes it answers the file hits in those places. A
+`register` filter narrows file hits as it narrows object hits. The capability
+now offers `files`, after the place scopes, once anything is readable.
+
+Tests: `tests/Unit/Search/ContentSearchFileHitsTest.php` (7), through
+`ObjectsProvider::search()`; one assertion added to `SearchScopesCapabilityTest`.
+
+## Still not built
+
+- **2.1, the backend path.** There is no backend to query: the external
+  Solr/Elasticsearch tier was removed and `SearchBackendHandler` names
+  `database` as the only backend. The response already names the backend, so a
+  backend added later only has to answer the same shape.
+- **3.2, the e2e.** Needs a live instance with an attached, extracted file.
+

@@ -25,6 +25,8 @@
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\EntityChangesPage;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\RegisterAccessAudit;
 use OCA\OpenRegister\Controller\Support\RegisterDownloads;
@@ -33,6 +35,7 @@ use OCA\OpenRegister\Controller\Support\RegistersControllerServices;
 use OCA\OpenRegister\Controller\Support\RegisterStatistics;
 use OCA\OpenRegister\Controller\Support\RegisterUpdate;
 use OCA\OpenRegister\Controller\Support\RequestListPage;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -42,22 +45,32 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
+use OCA\OpenRegister\Exception\GrantExceedsGranterException;
+use OCA\OpenRegister\Service\Authorization\AddedGrants;
+use OCA\OpenRegister\Service\Authorization\GrantCeiling;
+use OCA\OpenRegister\Service\Authorization\GrantedRight;
 use OCA\OpenRegister\Exception\DatabaseConstraintException;
+use OCA\OpenRegister\Exception\RegisterNotFoundException;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppImportJobOwnersInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BundleImport;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterBundlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectImporterInterface;
-use OCA\OpenRegister\Service\AuthorizationAuditService;
-use OCA\OpenRegister\Service\ConfigurationServiceInterface;
-use OCA\OpenRegister\Service\Configuration\ConfigurationCollaborators;
+use OCA\OpenRegister\Service\Schemas\RegisterModelService;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
-use OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope;
+use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -108,7 +121,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ImportMapping;
  *
  * @spec openspec/specs/openapi-generation/spec.md
  */
-class RegistersController extends Controller {
+class RegistersController extends Controller implements EnvelopedDefinitionControllerInterface {
+	use HandlesExceptionsTrait;
+
 
 	/**
 	 * The boolean import flags and their defaults.
@@ -126,11 +141,11 @@ class RegistersController extends Controller {
 	];
 
 	/**
-	 * Configuration service for handling import/export operations
+	 * Configuration bundle import and export
 	 *
-	 * @var ConfigurationServiceInterface
+	 * @var RegisterBundlesInterface
 	 */
-	private readonly ConfigurationServiceInterface $configurationService;
+	private readonly RegisterBundlesInterface $bundles;
 
 	/**
 	 * Audit trail mapper for fetching log statistics
@@ -236,29 +251,26 @@ class RegistersController extends Controller {
 	 * Initializes controller with required dependencies for register operations.
 	 * Calls parent constructor to set up base controller functionality.
 	 *
-	 * @param string $appName Application name
 	 * @param IRequest $request HTTP request object
-	 * @param ControllerSession $session Session, group manager and logger.
-	 * @param RegistersControllerServices $services The registers controller services.
+	 * @param RegistersControllerServices $services The registers controller services, with the session, group manager and logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
-		ControllerSession $session,
 		RegistersControllerServices $services,
 	) {
+		$session      = $services->session;
 		$this->logger = $session->logger;
 		$this->logger->debug(
 			message: '[RegistersController] Constructor started.',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
-		$this->downloads = new RegisterDownloads(session: $session, services: $services);
+		$this->downloads = new RegisterDownloads(services: $services);
 		$this->statistics = new RegisterStatistics(services: $services);
-		$this->gitHub = new RegisterGitHubPublisher(request: $request, session: $session, services: $services);
+		$this->gitHub = new RegisterGitHubPublisher(request: $request, services: $services);
 		$this->registerService = $services->registers->registerService;
 		$this->userSession = $session->userSession;
 		$this->session = $session;
@@ -268,7 +280,7 @@ class RegistersController extends Controller {
 			message: '[RegistersController] Parent constructor called.',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
-		$this->configurationService = $services->integrations->configurationService;
+		$this->bundles = $services->integrations->bundles;
 		$this->logger->debug(
 			message: '[RegistersController] ConfigurationService assigned.',
 			context: ['file' => __FILE__, 'line' => __LINE__]
@@ -298,6 +310,7 @@ class RegistersController extends Controller {
 	 *
 	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-1
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(): JSONResponse {
 		// Get request parameters for filtering and searching.
@@ -460,6 +473,7 @@ class RegistersController extends Controller {
 	 *
 	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-2
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show($id): JSONResponse {
 		try {
@@ -469,14 +483,34 @@ class RegistersController extends Controller {
 			// falling through to Nextcloud's HTML error template.
 			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: 404);
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[RegistersController] Failed to retrieve register',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'register_id' => $id, 'error_message' => $e->getMessage()]
-			);
-
-			return new JSONResponse(data: ['error' => 'Failed to retrieve register: ' . $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Failed to retrieve register ' . $id);
 		}//end try
 	}//end show()
+
+	/**
+	 * The register's edit history: its register.created, register.updated and
+	 * register.deleted audit rows, newest first, with `_page` and `_limit`
+	 * (default 20, at most 100).
+	 *
+	 * Administrator only, by carrying no `NoAdminRequired`, as `GET /api/audit-trails`.
+	 *
+	 * @param int $id The register id.
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
+	 */
+	public function changes(int $id): JSONResponse {
+		$page = (new EntityChangesPage(auditTrails: $this->auditTrailMapper))->read(
+			kind: 'register',
+			id: $id,
+			params: $this->request->getParams()
+		);
+
+		return new JSONResponse(data: $page);
+	}//end changes()
 
 	/**
 	 * Answer with one register, when the caller may read it.
@@ -555,7 +589,7 @@ class RegistersController extends Controller {
 		} catch (AuthorizationBlockException | DBException | DatabaseConstraintException $e) {
 			return $this->writeRefusal(error: $e);
 		} catch (\Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Register creation failed');
 		}
 	}//end create()
 
@@ -661,8 +695,110 @@ class RegistersController extends Controller {
 			return new JSONResponse(data: ['error' => 'User does not have permission to manage this register'], statusCode: 403);
 		}
 
+		$refusal = $this->grantCeilingRefusal(existing: $existingRegister, document: $update->data);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		return $this->updateResponse(update: $update, existing: $existingRegister);
 	}//end update()
+
+	/**
+	 * Refuse a register authorization edit that gives an action the editor does not hold.
+	 *
+	 * A register's block decides every schema of the register that writes no
+	 * block of its own, so an action the edit adds is judged against each of
+	 * those schemas: the editor must hold it on all of them. Only what the edit
+	 * adds is judged, so a manager can still save a register whose block
+	 * already names rights they lack. With no schema to judge against, the
+	 * grant cannot be shown to be within the editor's rights and is refused.
+	 * Nothing is stored on refusal.
+	 *
+	 * @param Register             $existing The register as stored.
+	 * @param array<string, mixed> $document The incoming register.
+	 *
+	 * @return JSONResponse|null A 403 naming every excess right, or null when the write may go on.
+	 *
+	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	private function grantCeilingRefusal(Register $existing, array $document): ?JSONResponse {
+		if (array_key_exists('authorization', $document) === false) {
+			return null;
+		}
+
+		$actions = (new AddedGrants())->between(old: $existing->getAuthorization(), new: $document['authorization']);
+		if ($actions === [] || $this->isCurrentUserAdmin() === true) {
+			return null;
+		}
+
+		try {
+			$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
+		} catch (GrantExceedsGranterException $refusal) {
+			return new JSONResponse(data: $refusal->body(), statusCode: 403);
+		}
+
+		return null;
+	}//end grantCeilingRefusal()
+
+	/**
+	 * Throw unless the editor holds every added action on every schema the register decides.
+	 *
+	 * @param array<int, string> $actions  The added actions.
+	 * @param array<int, Schema> $schemas  The schemas the register's block decides.
+	 * @param Register           $register The register, named in a refusal.
+	 *
+	 * @return void
+	 *
+	 * @throws GrantExceedsGranterException When an action is beyond the editor's rights.
+	 */
+	private function assertWithinCeiling(array $actions, array $schemas, Register $register): void {
+		$granter = $this->userSession->getUser();
+		$ceiling = $this->container->get(GrantCeiling::class);
+		if ($granter === null || $schemas === [] || $ceiling instanceof GrantCeiling === false) {
+			// Nobody to hold the rights, nothing to hold them on, or no check to ask: refused, never stored on a guess.
+			throw new GrantExceedsGranterException(
+				excess: array_map(
+					static fn (string $action): array => ['register' => $register->getSlug(), 'schema' => null, 'action' => $action],
+					$actions
+				)
+			);
+		}
+
+		$grants = [];
+		foreach ($schemas as $schema) {
+			foreach ($actions as $action) {
+				$grants[] = new GrantedRight(schema: $schema, action: $action);
+			}
+		}
+
+		$ceiling->assertWithin(granter: $granter, grants: $grants);
+	}//end assertWithinCeiling()
+
+	/**
+	 * The schemas of a register that write no block of their own, so the register's block decides them.
+	 *
+	 * Read without RBAC or tenancy: a schema the editor cannot see is still one
+	 * the grant would reach, and leaving it out would let the grant through
+	 * unjudged there.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return array<int, Schema> The schemas.
+	 */
+	private function schemasDecidedBy(Register $register): array {
+		$ids = array_values(array_filter(($register->getSchemas() ?? []), static fn (mixed $id): bool => is_int($id) === true || is_string($id) === true));
+		if ($ids === []) {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				$this->schemaMapper->findMultiple(ids: $ids, _rbac: false, _multitenancy: false),
+				static fn (mixed $schema): bool => $schema instanceof Schema
+					&& (is_array($schema->getAuthorization()) === false || $schema->getAuthorization() === [])
+			)
+		);
+	}//end schemasDecidedBy()
 
 	/**
 	 * Save an update the caller may make and answer with the result.
@@ -719,7 +855,7 @@ class RegistersController extends Controller {
 	 */
 	private function logAccessChanges(RegisterAccessAudit $audit, Register $updated): void {
 		try {
-			$audit->log(service: $this->container->get(AuthorizationAuditService::class), after: $updated);
+			$audit->log(service: $this->container->get(RegisterAccessChangeLogInterface::class), after: $updated);
 		} catch (\Throwable $e) {
 			// Audit logging should not break the update operation.
 			$this->logger->warning(
@@ -788,8 +924,8 @@ class RegistersController extends Controller {
 			// Return 409 Conflict for cascade protection (objects still attached).
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 409);
 		} catch (Exception $e) {
-			// Return 500 for other errors.
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			// Typed failures keep their status; anything else is a generic 500.
+			return $this->handleApiException(e: $e, context: 'Register deletion failed');
 		}//end try
 	}//end destroy()
 
@@ -924,9 +1060,36 @@ class RegistersController extends Controller {
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: 404);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Internal server error: ' . $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Register schemas read failed');
 		}//end try
 	}//end schemas()
+
+	/**
+	 * The register's model: its schemas as nodes and the links between them as edges
+	 *
+	 * Read with the same checks as `registers#schemas`, from schema definitions only.
+	 *
+	 * @param int|string $id The ID, UUID, or slug of the register
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @return JSONResponse JSON response with nodes and edges, or an error
+	 *
+	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 */
+	public function model(int|string $id): JSONResponse {
+		try {
+			$register = $this->registerService->find($id);
+			return new JSONResponse(data: $this->container->get(RegisterModelService::class)->model(register: $register));
+		} catch (DoesNotExistException $e) {
+			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: 404);
+		} catch (Exception $e) {
+			$this->logger->error(message: '[RegistersController] Register model failed', context: ['register' => $id, 'error' => $e->getMessage()]);
+			return new JSONResponse(data: ['error' => 'The register model could not be read'], statusCode: 500);
+		}//end try
+	}//end model()
 
 	/**
 	 * Export a register and its related data
@@ -999,7 +1162,7 @@ class RegistersController extends Controller {
 			return new JSONResponse(data: ['error' => $errMsg], statusCode: 400);
 		}
 
-		$schema = $this->schemaMapper->find($schemaId);
+		$schema = $this->schemaInRegister(schemaRef: $schemaId, register: $register);
 		if ($format === 'pdf') {
 			return $this->downloads->pdf(register: $register, schema: $schema);
 		}
@@ -1056,7 +1219,7 @@ class RegistersController extends Controller {
 
 		// RBAC is enforced inside both find() calls (default _rbac=true).
 		$register = $this->registerMapper->find($id);
-		$schemaEntity = $this->schemaMapper->find($schema);
+		$schemaEntity = $this->schemaInRegister(schemaRef: $schema, register: $register);
 
 		if ($format === 'csv') {
 			return $this->downloads->templateCsv(register: $register, schema: $schemaEntity);
@@ -1324,7 +1487,7 @@ class RegistersController extends Controller {
 		}
 
 		try {
-			$options['pack'] = $this->services->registers->migrationPackService->findByPackSlug(packSlug: (string)$packId)->getDefinitionArray();
+			$options['pack'] = $this->services->registers->migrationPacks->definitionBySlug(packSlug: (string)$packId);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(data: ['error' => 'Migration pack "' . $packId . '" not found'], statusCode: 400);
 		}
@@ -1396,8 +1559,6 @@ class RegistersController extends Controller {
 	 *
 	 * @return array|JSONResponse The import summary, or an error response
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) KeepLifecycleStatesScope is an ambient marker; a static call is the whole point of it.
-	 *
 	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
 	 */
 	private function runImport(array $options): array|JSONResponse {
@@ -1409,7 +1570,8 @@ class RegistersController extends Controller {
 			return new JSONResponse(data: ['error' => 'Only an administrator can import historic data.'], statusCode: 403);
 		}
 
-		return KeepLifecycleStatesScope::run(fn (): array|JSONResponse => $this->runImporter(options: $options));
+		return $this->container->get(LifecycleStatesKeeperInterface::class)
+			->keepingStates(fn (): array|JSONResponse => $this->runImporter(options: $options));
 	}//end runImport()
 
 	/**
@@ -1518,7 +1680,7 @@ class RegistersController extends Controller {
 			return new JSONResponse(data: ['error' => 'Schema parameter is required for CSV imports.'], statusCode: 400);
 		}
 
-		$schema = $this->schemaMapper->find($schemaId);
+		$schema = $this->schemaInRegister(schemaRef: $schemaId, register: $options['register']);
 
 		$scope = new ImportScope(register: $options['register'], schema: $schema, currentUser: $this->userSession->getUser());
 
@@ -1547,12 +1709,16 @@ class RegistersController extends Controller {
 	 */
 	private function importJsonObjects(array $options): array|JSONResponse {
 		$peek = json_decode((string)file_get_contents($options['file']['tmp_name']), true);
+		if ($options['register'] === null && $this->isRegisterBundle(peek: $peek) === false) {
+			return $this->missingImportRegisterResponse(registerSlugOrId: (string)$options['id']);
+		}
+
 		$schemaId = $this->jsonImportSchemaId(peek: $peek);
 		if ($this->isBlank(value: $schemaId) === true && $this->isRegisterBundle(peek: $peek) === false) {
 			return new JSONResponse(data: ['error' => 'Could not determine schema for JSON import; pass a schema parameter.'], statusCode: 400);
 		}
 
-		$schema = $this->jsonImportSchema(schemaId: $schemaId);
+		$schema = $this->jsonImportSchema(schemaId: $schemaId, register: $options['register']);
 
 		$scope = new ImportScope(
 			register: $options['register'],
@@ -1567,6 +1733,23 @@ class RegistersController extends Controller {
 			_multitenancy: true
 		);
 	}//end importJsonObjects()
+
+	/**
+	 * The 404 for a JSON import whose register does not exist and whose upload is
+	 * not a register bundle that could create it: names the register and the two
+	 * remedies (create it first, or upload a full bundle).
+	 *
+	 * @param string $registerSlugOrId The register the import asked for
+	 *
+	 * @return JSONResponse The refusal
+	 *
+	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 */
+	private function missingImportRegisterResponse(string $registerSlugOrId): JSONResponse {
+		$refusal = RegisterNotFoundException::forImport(registerSlugOrId: $registerSlugOrId);
+
+		return new JSONResponse(data: ['error' => $refusal->getMessage()], statusCode: $refusal->getCode());
+	}//end missingImportRegisterResponse()
 
 	/**
 	 * The schema a JSON import names: the parameter, else the first object's `@self.schema`.
@@ -1593,7 +1776,8 @@ class RegistersController extends Controller {
 	/**
 	 * The schema entity of a JSON import, if it names one.
 	 *
-	 * @param mixed $schemaId The schema id, or blank
+	 * @param mixed         $schemaId The schema id, or blank
+	 * @param Register|null $register The register imported into; a slug is looked up inside it first
 	 *
 	 * @return Schema|null The schema
 	 *
@@ -1602,13 +1786,33 @@ class RegistersController extends Controller {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function jsonImportSchema(mixed $schemaId): ?Schema {
+	private function jsonImportSchema(mixed $schemaId, ?Register $register = null): ?Schema {
 		if ($this->isBlank(value: $schemaId) === true) {
 			return null;
 		}
 
-		return $this->schemaMapper->find($schemaId);
+		return $this->schemaInRegister(schemaRef: $schemaId, register: $register);
 	}//end jsonImportSchema()
+
+	/**
+	 * The schema a request names, looked up inside the route's register first.
+	 *
+	 * Slugs are unique within a register, so a slug two apps share resolves to
+	 * this register's schema; ids, uuids and slugs it does not carry resolve
+	 * globally, as before. RBAC still applies to the lookup.
+	 *
+	 * @param mixed         $schemaRef The schema's id, uuid or slug.
+	 * @param Register|null $register  The register in the route.
+	 *
+	 * @return Schema The schema.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no schema matches.
+	 *
+	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 */
+	private function schemaInRegister(mixed $schemaRef, ?Register $register): Schema {
+		return (new SchemaRefInRegister(schemas: $this->schemaMapper))->find(schemaRef: $schemaRef, register: $register);
+	}//end schemaInRegister()
 
 	/**
 	 * Whether decoded JSON is a register bundle with at least one register.
@@ -1662,9 +1866,9 @@ class RegistersController extends Controller {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function allowedBundle(array $options): array|JSONResponse {
-		$bundle = $this->configurationService->getUploadedJson(
-			data: $this->request->getParams(),
-			uploadedFiles: [$options['file']]
+		$bundle = $this->bundles->uploadedBundle(
+			params: $this->request->getParams(),
+			files: [$options['file']]
 		);
 		if ($bundle instanceof JSONResponse) {
 			return $bundle;
@@ -1684,14 +1888,15 @@ class RegistersController extends Controller {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function storeBundle(array $options, array $bundle): array {
-		// ImportFromJson takes a Configuration entity; this endpoint has none to pass.
-		$result = $this->configurationService->importFromJson(
-			data: $bundle,
-			configuration: null,
-			owner: $this->userSession->getUser()?->getUID(),
-			appId: $options['register']->getApplication(),
-			version: $this->request->getParam('version'),
-			force: $options['force']
+		// A bundle imported here belongs to no stored configuration.
+		$result = $this->bundles->importBundle(
+			bundle: $bundle,
+			import: new BundleImport(
+				owner: $this->userSession->getUser()?->getUID(),
+				appId: $options['register']->getApplication(),
+				version: $this->request->getParam('version'),
+				force: $options['force']
+			)
 		);
 
 		$summary = $this->configurationImportSummary(result: $result, register: $options['register']);
@@ -1718,7 +1923,7 @@ class RegistersController extends Controller {
 			return null;
 		}
 
-		$reason = ConfigurationCollaborators::registerBundleBinding(schemaMapper: $this->schemaMapper)->refusalFor(register: $register, bundle: $bundle);
+		$reason = $this->bundles->refusalFor(register: $register, bundle: $bundle);
 		if ($reason === null) {
 			return null;
 		}
@@ -1868,8 +2073,7 @@ class RegistersController extends Controller {
 	 * @return JSONResponse|null The refusal, or null when no app owns the job.
 	 */
 	private function appImportRefusal(string $importJobId): ?JSONResponse {
-		$owningApp = ConfigurationCollaborators::appImportJobsFrom(container: $this->container)
-			->appForJob(importJobId: $importJobId);
+		$owningApp = $this->container->get(AppImportJobOwnersInterface::class)->appForJob(importJobId: $importJobId);
 		if ($owningApp === null) {
 			return null;
 		}
@@ -1927,7 +2131,7 @@ class RegistersController extends Controller {
 			$report = $this->importService->softDeleteByImportJobId(importJobId: $importJobId);
 			return new JSONResponse(data: $report, statusCode: 200);
 		} catch (\Throwable $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Import soft delete failed');
 		}
 	}//end softDeleteImport()
 

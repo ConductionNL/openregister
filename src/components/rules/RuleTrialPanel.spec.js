@@ -57,7 +57,7 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-const URL = '/index.php/apps/openregister/api/schemas/7/rules/deadline/evaluate'
+const URL = '/index.php/apps/openregister/api/v1/schemas/7/rules/deadline/evaluate'
 
 /**
  * Mount the panel for rule "deadline" on schema 7.

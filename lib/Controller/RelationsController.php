@@ -22,13 +22,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\RelationsCollaboration;
 use OCA\OpenRegister\Controller\Support\RelationsControllerServices;
 use OCA\OpenRegister\Controller\Support\RelationsObjectLookup;
 use OCA\OpenRegister\Controller\Support\RelationTypeLookup;
 use OCA\OpenRegister\Controller\Support\RelationsRecords;
+use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -48,6 +49,8 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Aggregation of all relation types requires many dependencies
  */
 class RelationsController extends Controller {
+	use HandlesExceptionsTrait;
+
 
 	/**
 	 * The six built-in relation types, in response order. Each entry names the
@@ -163,7 +166,7 @@ class RelationsController extends Controller {
 			'method' => 'getLinkedReports',
 		],
 		'flow' => [
-			'class' => \OCA\OpenRegister\Service\FlowLinkServiceInterface::class,
+			'class' => \OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFlowOperationsInterface::class,
 			'available' => 'isFlowAvailable',
 			'method' => 'getLinkedOperations',
 		],
@@ -228,7 +231,7 @@ class RelationsController extends Controller {
 		IRequest $request,
 		RelationsControllerServices $services,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 		$this->records = $services->records;
 		$this->collaboration = $services->collaboration;
@@ -283,7 +286,9 @@ class RelationsController extends Controller {
 		} catch (MultipleObjectsReturnedException $e) {
 			return $this->ambiguousIdentifier(id: $ref->id);
 		} catch (Exception $e) {
-			return new JSONResponse(['error' => $e->getMessage()], 500);
+			// A typed failure keeps its status; anything else is a generic 500,
+			// the message in the server log only.
+			return $this->handleApiException(e: $e, context: 'Failed to list the relations of an object');
 		}//end try
 	}//end indexForObject()
 

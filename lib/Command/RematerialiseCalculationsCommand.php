@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Calculation\CalculationPayload;
 use OCA\OpenRegister\Service\Calculation\ReferringObject;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -105,7 +106,10 @@ class RematerialiseCalculationsCommand extends Command {
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$register = $this->storage->registerMapper->find((string)$input->getArgument('register'), _multitenancy: false);
-			$schema = $this->storage->schemaMapper->find((string)$input->getArgument('schema'), _multitenancy: false);
+			// The slug is read inside the register just named: two apps may
+			// both carry a schema with this slug.
+			$schema = (new SchemaRefInRegister(schemas: $this->storage->schemaMapper))
+				->find(schemaRef: (string)$input->getArgument('schema'), register: $register, _multitenancy: false);
 		} catch (\Throwable $e) {
 			$output->writeln('<error>' . $e->getMessage() . '</error>');
 			return Command::FAILURE;
@@ -444,7 +448,7 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @return array<string, mixed> The row with current data and the values still to change.
 	 *
-	 * @spec openspec/changes/rematerialise-rereads-before-save/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function withCurrentState(RematerialiseRun $run, array $row): array {
 		$current = $this->reread(run: $run, entity: $row['entity']);
@@ -469,7 +473,7 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @return array<string, mixed>|null The stored data, or null when the row cannot be read again.
 	 *
-	 * @spec openspec/changes/rematerialise-rereads-before-save/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function reread(RematerialiseRun $run, \OCA\OpenRegister\Db\ObjectEntity $entity): ?array {
 		try {
@@ -502,7 +506,7 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @return bool True when every expected value is on the saved row.
 	 *
-	 * @spec openspec/changes/rematerialise-writes-calculated-values/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function saveForMaterialisation(RematerialiseRun $run, array $row): bool {
 		$entity = $row['entity'];

@@ -27,6 +27,7 @@ use DateTime;
 use GraphQL\GraphQL;
 use OCA\OpenRegister\Controller\FederationController;
 use OCA\OpenRegister\Controller\McpController;
+use OCA\OpenRegister\Controller\ObjectExportController;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -44,6 +45,7 @@ use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolverShaping;
+use OCA\OpenRegister\Service\GraphQL\ListAggregations;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolverRights;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolverObjects;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
@@ -55,7 +57,6 @@ use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\AnonymousEnvelope;
-use OCA\OpenRegister\Service\WebhookService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -98,6 +99,12 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
  * @uses   \OCA\OpenRegister\Db\FederatedShare
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator
@@ -240,7 +247,7 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(WebhookService::class),
+			null,
 			$this->createMock(LoggerInterface::class)
 		);
 
@@ -375,8 +382,7 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 			),
 			new GraphQLResolverShaping(
 				$translation,
-				$this->createMock(AggregationRunner::class),
-				new TimeseriesRequestValidator()
+				new ListAggregations(runner: $this->createMock(AggregationRunner::class), validator: new TimeseriesRequestValidator())
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -459,6 +465,9 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 
 		$answers['graphql'] = json_encode($this->graphQlResult(signedIn: true));
 
+		// The list's syncWatermark is the read's own start time (REQ-SYNC-004); its shape is pinned, not its value.
+		$answers['index'] = (string)preg_replace('/"syncWatermark":"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00"/', '"syncWatermark":"<watermark>"', $answers['index']);
+
 		if (getenv('RECORD_GOLDEN') === '1') {
 			file_put_contents(self::GOLDEN, json_encode($answers, JSON_PRETTY_PRINT));
 		}
@@ -524,9 +533,26 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	}//end testASignedInAnswerIsNotRewritten()
 
 	/**
+	 * The export answers a file the middleware does not read, so it is public only
+	 * through its own path: rate limited for the anonymous caller, which writes
+	 * no `@self` block (PublicExportService, ExportService::documentRows()).
+	 *
+	 * @return void
+	 */
+	public function testTheExportIsPublicOnlyWithItsOwnLimit(): void {
+		$route = new ReflectionMethod(ObjectExportController::class, 'export');
+
+		$this->assertStringContainsString(needle: '@PublicPage', haystack: (string)$route->getDocComment());
+		$limits = $route->getAttributes(\OCP\AppFramework\Http\Attribute\AnonRateLimit::class);
+		$this->assertCount(1, $limits);
+		$this->assertSame(['limit' => 10, 'period' => 60], $limits[0]->getArguments());
+	}//end testTheExportIsPublicOnlyWithItsOwnLimit()
+
+	/**
 	 * The routes that answer records in a form the middleware does not read stay behind a login.
 	 *
-	 * Export answers a file, and MCP's public discovery catalogue carries no records.
+	 * MCP's public discovery catalogue carries no records. The export is public by
+	 * design and checked above.
 	 *
 	 * @param class-string $controller The controller.
 	 * @param string       $method     The route's method.
@@ -551,7 +577,6 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	 */
 	public static function signedInOnlyRoutes(): array {
 		return [
-			'export'         => [ObjectsController::class, 'export'],
 			'mcp capability' => [McpController::class, 'discoverCapability'],
 		];
 	}//end signedInOnlyRoutes()

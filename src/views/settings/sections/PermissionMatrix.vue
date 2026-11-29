@@ -378,14 +378,18 @@ export default {
 		},
 
 		/**
-		 * @param {object} register
-		 * @spec exclude settings-matrix lookup helper; resolves a register's schemas for display
+		 * The schemas of a register, whether the register lists them as ids or,
+		 * read with `_extend[]=schemas` as the register store does, as schema
+		 * objects. Matching only ids left every register of the matrix without
+		 * schema rows.
+		 *
+		 * @param {object} register The register
+		 * @return {Array<object>} Its schemas, in the order of the schema list
+		 * @spec openspec/changes/rights-screen-stated/specs/rbac-scopes/spec.md#requirement-rights-are-managed-in-a-permission-matrix-screen-req-rss-001
 		 */
 		getRegisterSchemas(register) {
-			const schemaIds = register.schemas || []
-			return this.schemas.filter(
-				(s) => schemaIds.includes(s.id) || schemaIds.includes(String(s.id)),
-			)
+			const schemaIds = (register.schemas || []).map((entry) => String(entry && typeof entry === 'object' ? entry.id : entry))
+			return this.schemas.filter((s) => schemaIds.includes(String(s.id)))
 		},
 
 		/**
@@ -495,7 +499,7 @@ export default {
 		/**
 		 * @param {object} register
 		 * @param {boolean} enabled
-		 * @spec exclude settings-matrix toggle wiring; mutates register read-auth and persists via store (auth-system contract)
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		async togglePublicAccess(register, enabled) {
 			const auth = { ...(register.authorization || {}) }
@@ -525,7 +529,7 @@ export default {
 		 * @param {object} schema
 		 * @param {object} register
 		 * @param {boolean} enabled
-		 * @spec exclude settings-matrix toggle wiring; mutates schema read-auth and persists via store (auth-system contract)
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		async toggleSchemaPublicAccess(schema, register, enabled) {
 			const schemaAuth =
@@ -589,7 +593,7 @@ export default {
 
 		/**
 		 * @param {object} register
-		 * @spec exclude settings-matrix bulk-action wiring; applies a role to a register's schemas via store (auth-system contract)
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		async applyBulkRole(register) {
 			const roleName = this.bulkRole[register.id]?.value

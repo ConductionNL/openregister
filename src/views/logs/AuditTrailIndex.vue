@@ -47,6 +47,38 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 			@pageSizeChanged="onPageSizeChanged"
 			@select="onSelect"
 			@massDelete="handleMassDelete">
+			<!-- REQ-HSA-011: record history by default; the administrative
+			     changes (schemas, registers, organisations, settings) on request. -->
+			<template #below-header>
+				<div
+					class="audit-category-switch"
+					role="radiogroup"
+					:aria-label="t('openregister', 'Which changes to show')">
+					<NcCheckboxRadioSwitch
+						:modelValue="auditTrailStore.auditTrailCategory"
+						:buttonVariant="true"
+						value="domain"
+						name="audit_category_radio"
+						type="radio"
+						buttonVariantGrouped="horizontal"
+						data-testid="audit-category-domain"
+						@update:modelValue="setCategory">
+						{{ t('openregister', 'Record history') }}
+					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch
+						:modelValue="auditTrailStore.auditTrailCategory"
+						:buttonVariant="true"
+						value="administrative"
+						name="audit_category_radio"
+						type="radio"
+						buttonVariantGrouped="horizontal"
+						data-testid="audit-category-administrative"
+						@update:modelValue="setCategory">
+						{{ t('openregister', 'Administrative changes') }}
+					</NcCheckboxRadioSwitch>
+				</div>
+			</template>
+
 			<!-- Export covers the current filter set rather than the row selection,
 			     so it stays a custom entry instead of the built-in mass export. -->
 			<template #action-items>
@@ -71,7 +103,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 						<Plus v-if="row.action === 'create'" :size="16" />
 						<Pencil v-else-if="row.action === 'update'" :size="16" />
 						<Delete v-else-if="row.action === 'delete'" :size="16" />
-						<Eye v-else-if="row.action === 'read'" :size="16" />
+						<Eye v-else-if="row.action === 'read' || row.action === 'property.revealed'" :size="16" />
 					</template>
 				</CnStatusBadge>
 			</template>
@@ -133,6 +165,7 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import {
 	NcActionButton,
 	NcAppContent,
+	NcCheckboxRadioSwitch,
 	NcDateTime,
 	NcEmptyContent,
 } from '@nextcloud/vue'
@@ -242,7 +275,7 @@ function appendSetFilters(params, filters) {
 async function fetchExport(options) {
 	// Make the API request
 	const response = await fetch(
-		`/index.php/apps/openregister/api/audit-trails/export?${exportParamsOf(options).toString()}`,
+		`/index.php/apps/openregister/api/v1/audit-trails/export?${exportParamsOf(options).toString()}`,
 	)
 	const result = await response.json()
 
@@ -280,6 +313,7 @@ export default {
 		NcAppContent,
 		NcEmptyContent,
 		NcActionButton,
+		NcCheckboxRadioSwitch,
 		NcDateTime,
 		CnIndexPage,
 		CnStatusBadge,
@@ -307,12 +341,13 @@ export default {
 			isRefreshing: false,
 			// Keys are matched case-insensitively against the badge label, so
 			// namespaced actions (file.renamed, referential_integrity.*) fall
-			// through to the neutral 'default' variant.
+			// through to the neutral 'default' variant; a reveal reads like a read.
 			actionColorMap: {
 				create: 'success',
 				update: 'warning',
 				delete: 'error',
 				read: 'info',
+				'property.revealed': 'info',
 			},
 		}
 	},
@@ -458,7 +493,7 @@ export default {
 		 * @return {Promise<void>}
 		 *
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#REQ-ADS-001
+		 * @spec openspec/specs/enhanced-audit-trail/spec.md
 		 */
 		async loadAuditTrails() {
 			try {
@@ -470,13 +505,29 @@ export default {
 		},
 
 		/**
+		 * Switch between the record history and the administrative changes,
+		 * from the first page, with nothing selected.
+		 *
+		 * @param {string} category - `domain` or `administrative`
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+		 */
+		setCategory(category) {
+			auditTrailStore.setAuditTrailCategory(category)
+			auditTrailStore.setAuditTrailPagination({ ...auditTrailStore.auditTrailPagination, page: 1 })
+			this.selectedAuditTrails = []
+			this.loadAuditTrails()
+		},
+
+		/**
 		 * Handle filter changes from sidebar
 		 *
 		 * @param {object} filters - Filter object from sidebar
 		 * @return {void}
 		 *
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#REQ-ADS-001
+		 * @spec openspec/specs/enhanced-audit-trail/spec.md
 		 */
 		handleFiltersChanged(filters) {
 			auditTrailStore.setAuditTrailFilters(filters)
@@ -491,7 +542,7 @@ export default {
 		 * @return {void}
 		 *
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#REQ-ADS-001
+		 * @spec openspec/specs/enhanced-audit-trail/spec.md
 		 */
 		handleExport(options) {
 			this.exportFilteredAuditTrails(options)
@@ -639,7 +690,7 @@ export default {
 		 * @return {void}
 		 *
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#REQ-ADS-001
+		 * @spec openspec/specs/enhanced-audit-trail/spec.md
 		 */
 		exportAuditTrails() {
 			this.exportFilteredAuditTrails({ format: 'csv', includeChanges: true })
@@ -652,7 +703,7 @@ export default {
 		 * @return {Promise<void>}
 		 *
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
-		 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#REQ-ADS-001
+		 * @spec openspec/specs/enhanced-audit-trail/spec.md
 		 */
 		async exportFilteredAuditTrails(options) {
 			try {
@@ -783,7 +834,7 @@ export default {
 			try {
 				// Make the API request to delete selected audit trails
 				const response = await fetch(
-					'/index.php/apps/openregister/api/audit-trails/bulk-delete',
+					'/index.php/apps/openregister/api/v1/audit-trails/bulk-delete',
 					{
 						method: 'DELETE',
 						headers: {
@@ -819,6 +870,12 @@ export default {
 
 <style scoped lang="scss">
 @use '../../styles/views.scss' as *;
+
+.audit-category-switch {
+	display: flex;
+	gap: 0;
+	margin-block: 8px;
+}
 
 /* Row accent, keyed on the CnStatusBadge variant that getRowClass resolves from
    actionColorMap — so the accent colour is always the Action badge's colour.

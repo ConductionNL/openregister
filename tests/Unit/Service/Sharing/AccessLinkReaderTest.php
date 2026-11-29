@@ -41,6 +41,8 @@ use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Contract\SearchOptions;
+use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
@@ -53,6 +55,10 @@ use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use OCA\OpenRegister\Service\Object\DraftService;
+use OCA\OpenRegister\Db\DraftVersionMapper;
+use OCA\OpenRegister\Db\DraftVersion;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -296,7 +302,7 @@ class AccessLinkReaderTest extends TestCase {
 		$this->objects->expects($this->once())->method('runAs')->with($minter, $this->anything());
 		$this->objects->expects($this->once())
 			->method('searchObjects')
-			->with($this->anything(), true, true, null, null, ['view-uuid'])
+			->with($this->anything(), true, true, $this->equalTo(new SearchOptions(views: ['view-uuid'], viewScopeRequired: true)))
 			->willReturn([$this->object(), $this->object()]);
 		$this->properties->method('filterReadableProperties')->willReturn(['onderwerp' => 'Bezwaar']);
 
@@ -306,6 +312,40 @@ class AccessLinkReaderTest extends TestCase {
 		$this->assertSame(2, $body['total']);
 		$this->assertSame('Bezwaar', $body['results'][0]['onderwerp']);
 		$this->assertArrayNotHasKey('owner', $body['results'][0]['@self']);
+	}
+
+	public function testAViewLinkKnownOnlyByItsKernelContractReadsAsItsMinter(): void {
+		$minter = $this->minter();
+		$this->objects->expects($this->once())->method('runAs')->with($minter, $this->anything());
+		$this->objects->method('searchObjects')->willReturn([$this->object()]);
+		$this->properties->method('filterReadableProperties')->willReturn(['onderwerp' => 'Bezwaar']);
+		$link = new class implements AccessLinkInterface {
+			public function getSubjectType(): ?string {
+				return AccessLinkInterface::SUBJECT_VIEW;
+			}
+
+			public function getSubjectId(): ?string {
+				return 'view-uuid';
+			}
+
+			public function getCreatedBy(): ?string {
+				return 'owner';
+			}
+		};
+
+		$body = $this->reader->read(link: $link);
+
+		$this->assertIsArray($body);
+		$this->assertSame(1, $body['total']);
+	}
+
+	public function testTheEntityNamesTheSubjectKindsOfItsKernelContract(): void {
+		$this->assertSame(
+			[AccessLinkInterface::SUBJECT_OBJECT, AccessLinkInterface::SUBJECT_VIEW, AccessLinkInterface::SUBJECT_FILE],
+			AccessLink::SUBJECT_TYPES
+		);
+		$this->assertSame(['object', 'view', 'file'], AccessLink::SUBJECT_TYPES);
+		$this->assertSame('owner', $this->link(subjectType: AccessLink::SUBJECT_VIEW)->getCreatedBy());
 	}
 
 	public function testAViewThatNoLongerResolvesServesNothing(): void {
@@ -405,4 +445,73 @@ class AccessLinkReaderTest extends TestCase {
 
 		$this->assertSame('gemeente', $seen['@self']['organisation'] ?? null);
 	}//end testThePropertyRulesReadTheRecordsOwnMetadata()
+
+	// ---- records-draft-versions 4.2: a preview link serves the merged draft. ----
+
+	private function previewReader(DraftVersionMapper $drafts): AccessLinkReader {
+		return new AccessLinkReader(
+			sources: new AccessLinkReaderSources(
+				objects: $this->objects,
+				subjects: new AccessLinkSubject(),
+				users: $this->users,
+				drafts: new DraftService($drafts, $this->createMock(PermissionCheckInterface::class))
+			),
+			filters: new AccessLinkReaderFilters(
+				schemas: $this->schemas,
+				properties: $this->properties,
+				timeline: $this->timeline
+			),
+			logger: $this->logger
+		);
+	}
+
+	private function previewDraft(): DraftVersion {
+		$draft = new DraftVersion();
+		$draft->setUuid('draft-uuid');
+		$draft->setObjectUuid('object-uuid');
+		$draft->setDraftKey('herziening');
+		$draft->setName('Herziening');
+		$draft->setDelta(['onderwerp' => 'Nieuwe titel']);
+
+		return $draft;
+	}
+
+	public function testAPreviewLinkReadsTheDraftMergedOntoThePublishedObject(): void {
+		$drafts = $this->createMock(DraftVersionMapper::class);
+		$drafts->method('findByUuid')->with('draft-uuid')->willReturn($this->previewDraft());
+		$published = $this->object(data: ['onderwerp' => 'Oude titel', 'status' => 'open']);
+		$this->objects->expects($this->once())->method('find')
+			->with('object-uuid', $this->anything(), false, false)
+			->willReturn($published);
+		$this->timeline->method('forObject')->willReturn([]);
+		$this->properties->method('filterReadableProperties')->willReturnCallback(static fn (Schema $schema, array $object): array => $object);
+		$reader = $this->previewReader(drafts: $drafts);
+		$link = $this->link(subjectType: AccessLink::SUBJECT_OBJECT_DRAFT, subjectId: 'draft-uuid');
+
+		$body = $reader->read(link: $link, object: $reader->subjectObject(link: $link));
+
+		$this->assertIsArray($body);
+		$this->assertSame('Nieuwe titel', $body['subject']['onderwerp']);
+		$this->assertSame('open', $body['subject']['status']);
+		$this->assertSame(['key' => 'herziening', 'name' => 'Herziening'], $body['version']);
+		$this->assertSame(['onderwerp' => 'Oude titel', 'status' => 'open'], array_diff_key($published->getObject(), ['id' => true]), 'The published object is not changed.');
+	}
+
+	public function testAPreviewLinkWhoseDraftIsGoneServesNothing(): void {
+		$drafts = $this->createMock(DraftVersionMapper::class);
+		$drafts->method('findByUuid')->willReturn(null);
+		$this->objects->expects($this->never())->method('find');
+		$reader = $this->previewReader(drafts: $drafts);
+
+		$link = $this->link(subjectType: AccessLink::SUBJECT_OBJECT_DRAFT, subjectId: 'draft-uuid');
+
+		$this->assertNull($reader->subjectObject(link: $link));
+		$this->assertNull($reader->read(link: $link));
+	}
+
+	public function testAPreviewLinkWithoutTheDraftStoreServesNothing(): void {
+		$this->objects->expects($this->never())->method('find');
+
+		$this->assertNull($this->reader->read(link: $this->link(subjectType: AccessLink::SUBJECT_OBJECT_DRAFT, subjectId: 'draft-uuid')));
+	}
 }

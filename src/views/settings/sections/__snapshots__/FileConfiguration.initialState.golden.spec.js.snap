@@ -94,6 +94,7 @@ exports[`file configuration initial state starts from the recorded defaults 1`] 
     "chunkingStrategy": "RECURSIVE_CHARACTER",
     "dolphinApiEndpoint": "",
     "dolphinApiKey": "",
+    "entityPatternSets": null,
     "entityRecognitionEnabled": false,
     "entityRecognitionMethod": {
       "id": "regex",
@@ -114,6 +115,7 @@ exports[`file configuration initial state starts from the recorded defaults 1`] 
     "openAnonymiserSource": "internal",
     "openAnonymiserUsername": "",
     "presidioApiEndpoint": "",
+    "requireReview": null,
     "textExtractor": {
       "id": "llphant",
       "label": "LLPhant",
@@ -287,6 +289,9 @@ exports[`file configuration initial state starts from the recorded defaults 1`] 
   "retryingFiles": false,
   "saveMessage": "",
   "saveMessageType": "success",
+  "savingStatement": null,
+  "statementDrafts": {},
+  "statementErrors": {},
   "testingBackendMethod": "",
   "testingOpenAnonymiser": false,
   "testingPresidio": false,

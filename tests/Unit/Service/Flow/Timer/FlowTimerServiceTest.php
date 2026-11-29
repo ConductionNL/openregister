@@ -863,6 +863,11 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame([['type' => 'group', 'id' => 'vergunningen', 'role' => 'handler']], $this->dispatched[0]->getRecipients(), 'the group path');
 		self::assertSame('low', $this->dispatched[0]->getPriority());
 		self::assertSame('termijn-7d', $this->dispatched[1]->getMessage());
+		self::assertSame(
+			expected: ['preBreach', 'preBreach'],
+			actual: array_map(callback: static fn (FlowTimerFiredEvent $e): ?string => $e->getRungTrigger(), array: $this->dispatched),
+			message: 'the fired event names the rung trigger, which a custom key cannot (flow-task-inbox-projections 7.1)'
+		);
 		self::assertSame(['handler', 'teamleader'], $this->store->fires[1]->getRecipientRoles());
 		self::assertSame('2026-10-25 09:00', $timer->getNextRungAt()->format('Y-m-d H:i'), 'next: the 2-day rung');
 		$this->assertInvariants($timer);
@@ -1118,4 +1123,19 @@ class FlowTimerServiceTest extends TestCase {
 			$this->assertInvariants($timer);
 		}
 	}//end testASubjectMayCarryThreeDeadlinesWithDifferentMomentsIndependently()
+
+	public function testTheReleaseFormOfArmArmsTheSameTimer(): void {
+		$sla  = ['sla' => ['value' => 33, 'unit' => 'calendarDays']];
+		$main = $this->service->arm(config: $this->config($sla), act: FlowTimerAct::of(actor: 'alice', now: $this->at('2026-09-01 09:00')));
+		$named = $this->service->arm(config: $this->config($sla), actor: 'alice', now: $this->at('2026-09-01 09:00'));
+		$positional = $this->service->arm($this->config($sla), 'alice', $this->at('2026-09-01 09:00'));
+
+		foreach ([$named, $positional] as $timer) {
+			self::assertSame($main->getFireAt()->format(DATE_ATOM), $timer->getFireAt()->format(DATE_ATOM));
+			self::assertSame($main->getAnchorAt()->format(DATE_ATOM), $timer->getAnchorAt()->format(DATE_ATOM));
+			self::assertSame($main->getState(), $timer->getState());
+		}
+
+		self::assertSame(['alice', 'alice', 'alice'], array_map(static fn ($event): ?string => $event->getActor(), $this->store->events));
+	}//end testTheReleaseFormOfArmArmsTheSameTimer()
 }//end class

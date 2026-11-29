@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 
 declare(strict_types=1);
@@ -33,13 +33,15 @@ use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCP\IUser;
 use Throwable;
 
 /**
  * Applies a decision to a relation and records it as a decision object.
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The decision flow meets the relation, its mapper, the decision
  * store, the policies and the ownership check; the conflict exception is the compare-and-swap's one extra collaborator.
@@ -67,11 +69,13 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @param RelationDecisionStores $stores    The relation store, the decision store and the transaction.
 	 * @param DecisionOwnership      $ownership The ownership rule.
 	 * @param ReviewPolicyResolver   $policies  The relation's policy.
+	 * @param CapacityPolicyReaderInterface|null $fileSettings The organisation's capacity policy (REQ-DKP-002); the shipped default without it.
 	 */
 	public function __construct(
 		private readonly RelationDecisionStores $stores,
 		private readonly DecisionOwnership $ownership,
 		private readonly ReviewPolicyResolver $policies,
+		private readonly ?CapacityPolicyReaderInterface $fileSettings=null,
 	) {
 	}//end __construct()
 
@@ -85,7 +89,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * the old one, and linked from the relation, all in one transaction.
 	 *
 	 * @param EntityRelation       $relation The relation.
-	 * @param array<string, mixed> $body     bases, skipAnonymization and decisionNote.
+	 * @param array<string, mixed> $body     bases, skipAnonymization, capacity and decisionNote.
 	 * @param IUser                $actor    The reviewer.
 	 *
 	 * @return array{relation: EntityRelation, decision: Decision|null} The relation and its current decision.
@@ -93,7 +97,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @throws DecisionOwnedException When the decision belongs to someone else, its record is missing, or another reviewer decided first.
 	 * @throws CustomValidationException When the body is malformed.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function decide(EntityRelation $relation, array $body, IUser $actor): array {
 		$given      = $this->givenOf(body: $body);
@@ -119,8 +123,43 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 		$note    = $this->noteFrom(body: $body);
 		unset($body[self::NOTE_FIELD]);
 
-		return new GivenDecision(fields: $body, hasNote: $hasNote, note: $note);
+		return new GivenDecision(fields: $this->withCapacityRule(body: $body), hasNote: $hasNote, note: $note);
 	}//end givenOf()
+
+	/**
+	 * A confirmed capacity brings the policy's decision and ground (REQ-DKP-002):
+	 * `release` releases the occurrence, `withhold` redacts it under the ground.
+	 * A decision or grounds the reviewer sets in the same body win over the policy.
+	 * An unknown capacity is left for the mapper to refuse.
+	 *
+	 * @param array<string, mixed> $body The decision fields.
+	 *
+	 * @return array<string, mixed> The fields, with the policy's decision and ground filled in.
+	 *
+	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.1
+	 */
+	private function withCapacityRule(array $body): array {
+		$capacity = ($body['capacity'] ?? null);
+		if (in_array($capacity, CapacityPolicy::CAPACITIES, true) === false) {
+			return $body;
+		}
+
+		$policy = CapacityPolicy::fromStored(stored: null);
+		if ($this->fileSettings !== null) {
+			$policy = $this->fileSettings->capacityPolicy();
+		}
+
+		$rule = $policy->ruleFor(capacity: $capacity);
+		if (array_key_exists('skipAnonymization', $body) === false) {
+			$body['skipAnonymization'] = ($rule['decision'] === 'release');
+		}
+
+		if (array_key_exists('bases', $body) === false && $rule['decision'] === 'withhold' && $rule['ground'] !== null) {
+			$body['bases'] = [$rule['ground']];
+		}
+
+		return $body;
+	}//end withCapacityRule()
 
 	/**
 	 * Write the change and, when it is a new decision, record and link it, in one transaction.

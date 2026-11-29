@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/query-related-schema-rows/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Service\Query;
  * satisfies every condition (a beschikking whose subsidieaanvraag belongs to
  * one case).
  *
- * @spec openspec/changes/query-related-schema-rows/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
  */
 final class RelatedRowFilter {
@@ -64,14 +64,23 @@ final class RelatedRowFilter {
 	 *                                                                               on the related row (inverse) or the object (forward).
 	 * @param array<int, array{field: string, operator: string, value: mixed}> $conditions The row conditions.
 	 * @param string                                                     $direction  DIRECTION_INVERSE or DIRECTION_FORWARD.
+	 * @param bool                                                       $throughList Forward only: the object's property holds a
+	 *                                                                                list of uuids, and the related row matches when
+	 *                                                                                its uuid is in that list.
+	 * @param string|null                                                $register   Forward only: the register the related schema is
+	 *                                                                               read in, when it is not the queried one (id or slug).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		public readonly string $schema,
 		public readonly string $foreignKey,
 		public readonly array $conditions,
 		public readonly string $direction = self::DIRECTION_INVERSE,
+		public readonly bool $throughList = false,
+		public readonly ?string $register = null,
 	) {
 	}//end __construct()
 }//end class

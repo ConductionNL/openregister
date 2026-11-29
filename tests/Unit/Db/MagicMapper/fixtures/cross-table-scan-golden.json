@@ -2,7 +2,7 @@
     "pg / multiple / deleted false": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -141,7 +141,7 @@
     "pg / multiple scoped / deleted false": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -205,7 +205,7 @@
     "pg / relation / deleted false": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -336,7 +336,7 @@
     "pg / multiple / deleted true": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -441,7 +441,7 @@
     "pg / multiple scoped / deleted true": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -503,7 +503,7 @@
     "pg / relation / deleted true": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -600,7 +600,7 @@
     "pg / multiple / union fails": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -632,7 +632,7 @@
     "pg / relation / union fails": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -664,7 +664,7 @@
     "pg / multiple / no tables": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -678,7 +678,7 @@
     "pg / relation / no tables": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -692,7 +692,169 @@
     "pg / multiple / scope matches nothing": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
+            },
+            {
+                "execute": [
+                    "oc_openregister_table_%"
+                ]
+            }
+        ],
+        "queries": [],
+        "found": []
+    },
+    "pg / multiple / schema scoped": {
+        "events": [
+            {
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
+            },
+            {
+                "execute": [
+                    "oc_openregister_table_%"
+                ]
+            },
+            {
+                "prepare": "SELECT 'oc_openregister_table_9101_9201' AS _source_table, _uuid AS found_uuid FROM oc_openregister_table_9101_9201 WHERE _uuid IN (?,?) AND _deleted IS NULL UNION ALL SELECT 'oc_openregister_table_9102_9202' AS _source_table, _uuid AS found_uuid FROM oc_openregister_table_9102_9202 WHERE _uuid IN (?,?) AND _deleted IS NULL"
+            },
+            {
+                "execute": [
+                    "u-1",
+                    "u-3",
+                    "u-1",
+                    "u-3"
+                ]
+            },
+            {
+                "schemaFind": [
+                    9201,
+                    [],
+                    true,
+                    true
+                ]
+            },
+            {
+                "schemaFind": [
+                    9202,
+                    [],
+                    true,
+                    true
+                ]
+            },
+            {
+                "log": "debug",
+                "message": "[MagicMapper] findMultipleAcrossAllMagicTables: Batch search complete",
+                "context": {
+                    "requestedCount": 2,
+                    "foundCount": 3,
+                    "tablesWithMatches": 4
+                }
+            }
+        ],
+        "queries": [
+            "#1 select(*)",
+            "#1 from(openregister_table_9101_9201, NULL)",
+            "#1 param :p1 = [\"u-1\",\"u-2\"], 102",
+            "#1 expr.in(_uuid, :p1, NULL)",
+            "#1 where(in(_uuid, :p1, NULL))",
+            "#1 expr.isNull(_deleted)",
+            "#1 andWhere(isNull(_deleted))",
+            "#1 executeQuery()",
+            "#2 select(*)",
+            "#2 from(openregister_table_9102_9202, NULL)",
+            "#2 param :p2 = [\"u-3\"], 102",
+            "#2 expr.in(_uuid, :p2, NULL)",
+            "#2 where(in(_uuid, :p2, NULL))",
+            "#2 expr.isNull(_deleted)",
+            "#2 andWhere(isNull(_deleted))",
+            "#2 executeQuery()"
+        ],
+        "found": [
+            [
+                "u-1",
+                "9101",
+                "9201",
+                "One"
+            ],
+            [
+                "u-2",
+                "9101",
+                "9201",
+                null
+            ],
+            [
+                "u-3",
+                "9102",
+                "9202",
+                "Three"
+            ]
+        ]
+    },
+    "pg / multiple / register and schema scoped": {
+        "events": [
+            {
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
+            },
+            {
+                "execute": [
+                    "oc_openregister_table_%"
+                ]
+            },
+            {
+                "prepare": "SELECT 'oc_openregister_table_9101_9201' AS _source_table, _uuid AS found_uuid FROM oc_openregister_table_9101_9201 WHERE _uuid IN (?,?) AND _deleted IS NULL"
+            },
+            {
+                "execute": [
+                    "u-1",
+                    "u-3"
+                ]
+            },
+            {
+                "schemaFind": [
+                    9201,
+                    [],
+                    true,
+                    true
+                ]
+            },
+            {
+                "log": "debug",
+                "message": "[MagicMapper] findMultipleAcrossAllMagicTables: Batch search complete",
+                "context": {
+                    "requestedCount": 2,
+                    "foundCount": 2,
+                    "tablesWithMatches": 4
+                }
+            }
+        ],
+        "queries": [
+            "#1 select(*)",
+            "#1 from(openregister_table_9101_9201, NULL)",
+            "#1 param :p1 = [\"u-1\",\"u-2\"], 102",
+            "#1 expr.in(_uuid, :p1, NULL)",
+            "#1 where(in(_uuid, :p1, NULL))",
+            "#1 expr.isNull(_deleted)",
+            "#1 andWhere(isNull(_deleted))",
+            "#1 executeQuery()"
+        ],
+        "found": [
+            [
+                "u-1",
+                "9101",
+                "9201",
+                "One"
+            ],
+            [
+                "u-2",
+                "9101",
+                "9201",
+                null
+            ]
+        ]
+    },
+    "pg / multiple / schema scope matches nothing": {
+        "events": [
+            {
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()"
             },
             {
                 "execute": [
@@ -706,7 +868,7 @@
     "maria / multiple / deleted false": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
@@ -815,7 +977,7 @@
     "maria / multiple scoped / deleted false": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
@@ -879,7 +1041,7 @@
     "maria / relation / deleted false": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
@@ -980,7 +1142,7 @@
     "maria / multiple / deleted true": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
@@ -1085,7 +1247,7 @@
     "maria / multiple scoped / deleted true": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
@@ -1147,7 +1309,7 @@
     "maria / relation / deleted true": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
@@ -1244,7 +1406,7 @@
     "maria / multiple / union fails": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
@@ -1276,7 +1438,7 @@
     "maria / relation / union fails": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
@@ -1308,7 +1470,7 @@
     "maria / multiple / no tables": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
@@ -1322,7 +1484,7 @@
     "maria / relation / no tables": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
@@ -1336,7 +1498,169 @@
     "maria / multiple / scope matches nothing": {
         "events": [
             {
-                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ?"
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
+            },
+            {
+                "execute": [
+                    "oc_openregister_table_%"
+                ]
+            }
+        ],
+        "queries": [],
+        "found": []
+    },
+    "maria / multiple / schema scoped": {
+        "events": [
+            {
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
+            },
+            {
+                "execute": [
+                    "oc_openregister_table_%"
+                ]
+            },
+            {
+                "prepare": "SELECT 'oc_openregister_table_9101_9201' AS _source_table, _uuid AS found_uuid FROM oc_openregister_table_9101_9201 WHERE _uuid IN (?,?) AND _deleted IS NULL UNION ALL SELECT 'oc_openregister_table_9102_9202' AS _source_table, _uuid AS found_uuid FROM oc_openregister_table_9102_9202 WHERE _uuid IN (?,?) AND _deleted IS NULL"
+            },
+            {
+                "execute": [
+                    "u-1",
+                    "u-3",
+                    "u-1",
+                    "u-3"
+                ]
+            },
+            {
+                "schemaFind": [
+                    9201,
+                    [],
+                    true,
+                    true
+                ]
+            },
+            {
+                "schemaFind": [
+                    9202,
+                    [],
+                    true,
+                    true
+                ]
+            },
+            {
+                "log": "debug",
+                "message": "[MagicMapper] findMultipleAcrossAllMagicTables: Batch search complete",
+                "context": {
+                    "requestedCount": 2,
+                    "foundCount": 3,
+                    "tablesWithMatches": 4
+                }
+            }
+        ],
+        "queries": [
+            "#1 select(*)",
+            "#1 from(openregister_table_9101_9201, NULL)",
+            "#1 param :p1 = [\"u-1\",\"u-2\"], 102",
+            "#1 expr.in(_uuid, :p1, NULL)",
+            "#1 where(in(_uuid, :p1, NULL))",
+            "#1 expr.isNull(_deleted)",
+            "#1 andWhere(isNull(_deleted))",
+            "#1 executeQuery()",
+            "#2 select(*)",
+            "#2 from(openregister_table_9102_9202, NULL)",
+            "#2 param :p2 = [\"u-3\"], 102",
+            "#2 expr.in(_uuid, :p2, NULL)",
+            "#2 where(in(_uuid, :p2, NULL))",
+            "#2 expr.isNull(_deleted)",
+            "#2 andWhere(isNull(_deleted))",
+            "#2 executeQuery()"
+        ],
+        "found": [
+            [
+                "u-1",
+                "9101",
+                "9201",
+                "One"
+            ],
+            [
+                "u-2",
+                "9101",
+                "9201",
+                null
+            ],
+            [
+                "u-3",
+                "9102",
+                "9202",
+                "Three"
+            ]
+        ]
+    },
+    "maria / multiple / register and schema scoped": {
+        "events": [
+            {
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
+            },
+            {
+                "execute": [
+                    "oc_openregister_table_%"
+                ]
+            },
+            {
+                "prepare": "SELECT 'oc_openregister_table_9101_9201' AS _source_table, _uuid AS found_uuid FROM oc_openregister_table_9101_9201 WHERE _uuid IN (?,?) AND _deleted IS NULL"
+            },
+            {
+                "execute": [
+                    "u-1",
+                    "u-3"
+                ]
+            },
+            {
+                "schemaFind": [
+                    9201,
+                    [],
+                    true,
+                    true
+                ]
+            },
+            {
+                "log": "debug",
+                "message": "[MagicMapper] findMultipleAcrossAllMagicTables: Batch search complete",
+                "context": {
+                    "requestedCount": 2,
+                    "foundCount": 2,
+                    "tablesWithMatches": 4
+                }
+            }
+        ],
+        "queries": [
+            "#1 select(*)",
+            "#1 from(openregister_table_9101_9201, NULL)",
+            "#1 param :p1 = [\"u-1\",\"u-2\"], 102",
+            "#1 expr.in(_uuid, :p1, NULL)",
+            "#1 where(in(_uuid, :p1, NULL))",
+            "#1 expr.isNull(_deleted)",
+            "#1 andWhere(isNull(_deleted))",
+            "#1 executeQuery()"
+        ],
+        "found": [
+            [
+                "u-1",
+                "9101",
+                "9201",
+                "One"
+            ],
+            [
+                "u-2",
+                "9101",
+                "9201",
+                null
+            ]
+        ]
+    },
+    "maria / multiple / schema scope matches nothing": {
+        "events": [
+            {
+                "prepare": "SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()"
             },
             {
                 "execute": [
