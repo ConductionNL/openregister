@@ -6141,3 +6141,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T05:09:14Z precheck-20261129T050853-9a4eb0b9 CONFLICT-DEV #11317 ade57c3e
 2026-11-29T05:09:14Z or-fix-14: lane K=14 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
 2026-11-29T05:12:34Z precheck-20261129T051211-d3eb17e5 CONFLICT-DEV #11035 bf9e6900
+2026-11-29T05:12:49Z precheck-20261129T051211-d3eb17e5 CONFLICT-DEV #11148 199b32a5
