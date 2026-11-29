@@ -13,3 +13,6 @@ admin-templates-distribution.spec.ts:635   PR #2543 merged SPEC: since #2522 an 
 dashboard-reactions:640, dashboard-versioning-ui:451   ORDER/SANDBOX: reactions = OCP LockedException '"/" is locked' on 10 parallel first logins (Redis locking, php -S); versioning-ui move panel not shown in-run. Both files alone 29/29 green. Shard 3/8 GREEN.
 # shard 4/8 on e316d342: 302 passed, 1 failed, 1 skipped, 2 did not run (16.3 min)
 demo-seed-boards:99   SANDBOX: this rig loaded the demo with the server in en before the spec, so boards were stored as 'Today' (seed is idempotent); earlier rigs loaded it in nl. Shard 4/8 GREEN otherwise.
+# shard 5/8 on e316d342: 311 passed, 5 failed (20.4 min): integrations-page x4 SANDBOX (integriq not installed); links-widget-editor:235 (custom icon URL stored as '') rerun below
+# shard 6/8: 314 passed, 4 failed, 14 skipped: ADR-124 perf x3 SANDBOX (php -S); navigation-editor-org-editor:422 = MY RIG: test tree had moved to e316d342 (#2542 title) while the instance ran 0eee2abf
+# shard 7/8: 304 passed, 1 failed, 15 skipped (21.6 min): setup-wizard:868, same tree/app mismatch (file changed since 0eee2abf); rerun below on e6b99909
