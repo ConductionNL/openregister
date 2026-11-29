@@ -2941,3 +2941,4 @@
 2026-11-29T21:44:07Z help-portaliq-4 skipped shillinq abstract-order-primitive: compliance re-point waits on Phase 3 (Order workspace live-verified) and RetireSubsidieSchema (data deletion, held); re-pointing now would read folded copies while PurchaseOrder/Subsidie stay the write path
 2026-11-29T21:44:07Z help-portaliq-4 portaliq unclaimed rest: a-task-opens 2.1 and pay-returns T03 are cross-app live walks (dossiq/buildiq), sign-in-with-an-email-link 14 waits on the security review
 2026-11-29T21:44:26Z b-buildiq: design-system#1244 merged (BqBeheerInstellingen tab strip); buildiq admin-settings-tabs 3.2 second half (pixel pass, live) is now startable for a live lane.
+2026-11-29T21:44:42Z b-decidiq: decidiq#2571 merged 21:42Z (coordinator); embargo-geheimhouding is archived on development.
