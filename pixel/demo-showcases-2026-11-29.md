@@ -41,3 +41,26 @@ Result: 0 of 10 boards MATCH by verdict.mjs at either width. Failing components 
 
 ## 1440 note
 The LpDemo* boards are drawn at 1920 and do not reflow at 1440 (the board page is cut at the right edge), so the 1440 numbers compare live 1440 against the 1920 drawing: widths 928>684 and counters "missing on live" are that, not a live defect. Boards need a 1440 variant to measure this width.
+
+## Round r8/r9 at 1920, after REVIEW-LAUNCHPAD 71 (29 Nov ~19:30 CET, help-launchpad-local-showcase-gaps)
+
+Same sandbox (:8078), launchpad branch fast/showcase-gaps-2026-11-29 with development merged in (includes the title widget, launchpad#2729/#2732) and nextcloud-vue 2.263.0 (nextcloud-vue#2506). Measured at 1920 only, top bar masked (`--ignore '.launchpad-ack-indicator|header[data-sc-header]|#header'`, G12 accepted). Drill-down steps now click Utrecht and Zeist (names, not codes).
+
+Result: 0 of 10 MATCH. The counts barely move, because every card below the title row now sits 91 to 128 px lower: since the title widget landed, a showcase shows the new title widget at the top AND its ground header (two titles), and grid rows are still 44 px against 52 (G3). That is item 70 / G3, not item 71; until the title widget agent converts the showcase ground headers, no showcase can pass.
+
+| board | 1920 failing / components (r6 → r8) | what changed |
+|---|---|---|
+| LpDemoZaakbehandelaar | 9/14 → 9/14 | counters with the board glyph square; header.actions left only on dossiq-backed cards (dossiq not on the sandbox) |
+| LpDemoDeBron | 9/12 → 9/12 | G1 icon square (title inset 73 = board), G2 14/3/6, G4 no menus at rest, G5 start-time day plan, G6 pill 2; left: y offsets (G3), titleInsetTop 35.8>29 (row height, G3) |
+| LpDemoDeLinden | 10/12 → 10/12 | as De Bron; pill 3 shows (compdiff pairs it as missing), Deelnemen button missing (see below) |
+| LpDemoDrilldown | 11/14 → 11/14 | G7 names (provinces, Utrecht's 26 gemeenten, Zeist's wijken; status words), G8 the active filters as a grid card under the counters with chips, path and outlined Filters wissen; compdiff still does not pair the card ("Actieve filters missing") |
+| LpDemoGemeenteDuin | 35/44 → 35/44 | G11 the announcement's read receipt now installs (requiresAcknowledgement 1, deadline +5 days); G9 / G10 open |
+| LpDemoHorizonLabs | 8/11 → 8/11 | counters 6/10, 3, 7 with glyph squares |
+| LpDemoKcc | 14/14 → 15/12 | G13 Kennisbank links are cards with a 32 px icon square, bold label and address; only label line height and colour left before r9's fix; KCC api tiles still empty (no kcc-api) |
+| LpDemoVanDerBerg | 9/12 → 9/12 | counters 4/62/6; Deelnemen missing |
+| LpIntranet | 31/40 → 31/40 | G9 / G10 (board and title widget) |
+| LpManagement | 29/36 → 29/36 | G9 / G10, external sources |
+
+Built for 71: G1, G2, G4, G5 (start-time list), G6, G7, G8, G11, G13 (launchpad PR and nextcloud-vue#2506).
+Not built: the board's "Deelnemen" button on an online event (G5 detail). The calendar source carries no join link (CalendarWidgetService maps no URL), so it needs an event URL in the source and in the demo events first.
+Still blocking 67: G3/G10 (title widget, item 70), G9 (boards), the Deelnemen detail.
