@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceHarvestRefused;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowRunAsScope;
 use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\Flow\FlowStop;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
@@ -82,9 +83,10 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	/**
 	 * Constructor.
 	 *
-	 * @param SourceHarvesterInterface $harvester Runs the source's harvest (Integrations).
-	 * @param IL10N                    $l10n      Translations.
-	 * @param IURLGenerator            $urls      Builds the icon URL.
+	 * @param SourceHarvesterInterface $harvester  Runs the source's harvest (Integrations).
+	 * @param IL10N                    $l10n       Translations.
+	 * @param IURLGenerator            $urls       Builds the icon URL.
+	 * @param FlowRunAsScope|null      $runAsScope Narrows the harvest to the run's acting identity.
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
@@ -92,6 +94,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 		private readonly SourceHarvesterInterface $harvester,
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
+		private readonly ?FlowRunAsScope $runAsScope=null,
 	) {
 	}//end __construct()
 
@@ -209,6 +212,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 * @throws FlowStop When the source cannot be harvested, or another run holds it.
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/flow-engine-consumer-seams/spec.md#requirement-a-contributed-node-executes-under-the-runs-acting-identity
 	 */
 	public function execute(FlowNodeCall $call): array {
 		if ($call->items === []) {
@@ -223,8 +227,18 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 			$executionId = (string)Uuid::v4();
 		}
 
+		$sourceId = trim((string)$call->config['sourceId']);
+		$harvest  = fn (): array => $this->harvester->harvest(sourceId: $sourceId, executionId: $executionId);
+
 		try {
-			return [$this->harvester->harvest(sourceId: trim((string)$call->config['sourceId']), executionId: $executionId)];
+			// The dispatcher runs engine-owned nodes bare, so this node narrows to
+			// the run's acting identity itself: a scheduled run in cron has no
+			// session user, and every import would be refused as anonymous.
+			if ($this->runAsScope !== null) {
+				return [$this->runAsScope->call(context: $context, operation: $harvest)];
+			}
+
+			return [$harvest()];
 		} catch (SourceHarvestRefused $refused) {
 			throw new FlowStop(reason: $refused->getMessage(), isError: $refused->isError());
 		}
