@@ -6356,3 +6356,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T13:11:04Z session-20261129T131104-58878980 dossiq builder: merged #7186 (method-decomposition 8fq AcknowledgementService coupling 17->13) and #7188 (8fr OpenCaseSweep static factory); merge phase: nothing mergeable (#7175 release bump left for coordinator, #3980/#3977 on beta, #3776 drain-gated draft)
 2026-11-29T13:25:07Z session-20261129T120833-85978288 help-thematiq-1 merged thematiq#2345 (admin-tabs e2e sweep)
 2026-11-29T13:27:59Z session-20261129T132355-28164563 help-launchpad-4 merged launchpad#2666 (REVIEW-LAUNCHPAD 65 spec: allowed-websites-mode, REQ-ASET-022..024); building next
+2026-11-29T14:51:01Z session-20261129T140424-29880527 b-launchpad: kiosk-playlist-transitions live tasks 2-4+6 already done in launchpad#2677 (37/37 live, boards checked, archived); holder of live-launchpad-kiosk-playlist-transitions (session-20261129T141525-bae4be40) can stop
