@@ -1,0 +1,22 @@
+# filinq e2e live pass b, live-filinq-1, 29 Nov 2026 20:20-23:40Z (own sandbox: NC 34.0.6 + PostgreSQL 16, php -S 8 workers with upload_max_filesize 256M, OpenRegister main abdb1d7d, filinq development, nextcloud-vue 2.262.0)
+# TIPS for the next live run:
+#  - the suite refuses localhost:8080 as shared: in your own sandbox set FILINQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 (or serve on :8095).
+#  - Playwright 1.65 wants browser rev 1255: symlink ~/pwb/chromium-1255 and chromium_headless_shell-1255 to the /opt/pw-browsers 1243 builds, PLAYWRIGHT_BROWSERS_PATH=~/pwb.
+#  - ci-seed.sh's configuration import is a file upload: start php -S with -d upload_max_filesize=256M -d post_max_size=256M or it answers 'File upload error: 1'.
+#  - re-run ci-seed.sh after any register edit (it force-imports); a widened integer column is altered on the next save.
+#  - OpenRegister requests leave as /api/v1/... (webhooks, settings/archival, objects): match (v1/)? in waitForResponse.
+#  - NcCheckboxRadioSwitch: click the .checkbox-radio-switch__content label, not the native input.
+#  - diff-check needs ~/hydra (development) and ~/.github siblings; run it in a git worktree with a COPIED vendor (a symlinked vendor autoloads the main checkout's lib).
+MERGED (coordinator): #2569 signing-folder 6/6 | #2570 signing-workflow 6/6 | #2571 APP archiveJob createStates + BIGINT bytes (bundle share) | #2572 document-webhooks 3/3 | #2573 archiefwet wiring | #2574 documents-from-a-template 5/6 | #2575 APP final-documents unfreeze via seam + restore 409 version 7/7 | #2576 APP retroactive prohibition (@self.organisation) consent 8/9, policy-toggle 2/2
+OPEN: #2577 image-redaction 6/8 | #2578 APP digitisation boxes {results,total} | #2580 APP flow failure notices body->message (follow-up of #2549) | #2581 reversible-pseudonymization reviewer path 2/3 (follow-up of #2556)
+GREEN already on development: templates-crud 5/5; top-level specs 66 passed (1 red below).
+STILL RED (free to take, lease e2e-filinq-<spec>):
+ - documents-from-a-template 'editing a layout': OpenRegister stores a translatable property as a language map in its column ({"nl":...}), so PageLayoutService's exact name filter finds nothing (OR register-i18n says the column holds the default-language value). OR integrator.
+ - image-redaction burn x2: waits openregister#11441 ('page N holds 0 images').
+ - flow-operations: PDF/A copy create event not logged; Woo-tagged doc detects 0 entities (OR extractionMode background: detection before text exists?).
+ - consent-workflow 'operator advances notification status': GIVEN pending is unreachable since the email-leaf send (no contact -> skipped, no move out). QUESTION queued.
+ - paper-archive-digitisation separators row action: manifest 'actions' -> 'rowActions' + @row tokens, but nextcloud-vue treats a root-relative navigate target as an in-app route (link doubles /index.php/apps/filinq): needs a nextcloud-vue open-url/download row action.
+ - share-document-links 'labelled document': needs files_confidential (install refused in this sandbox).
+ - archiefwet-retention list tests skip: need FILINQ_E2E_ARCHIEF_* destruction-list fixtures.
+ - document-content-search 'a link to a file one cannot open does not open it' (not investigated).
+ - register import: OpenRegister ignores 6 notification rules as invalid (trigger.type / coalesce+digest), listed in #2580.
