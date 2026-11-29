@@ -183,3 +183,4 @@
 2026-11-28T23:43:17Z ncvue-2 #2452 closed by rubenvdlinde as superseded by #2455 (same schema 2.205.0 fix, on main 24ba4bab); main green again on the schema-version test; lane share empty
 2026-11-29T00:31:16Z ncvue-5 start
 2026-11-29T00:31:27Z ncvue-5 only lane PR #2381 (bbrands02, colleague) unchanged (head f85d86f1, base main, already commented), left open; #1718 not open; no other N%6==5 PRs (open: 2381, 2329 lane 1, 2325 lane 3)
+2026-11-29T00:31:46Z ncvue-3 start
