@@ -6086,3 +6086,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T03:08:45Z precheck-20261129T030832-6105d04d CONFLICT-DEV #11317 ade57c3e
 2026-11-29T03:08:53Z session-20261129T030648-99d16b65 or-fix-7 nothing to fix: main 8684c04d; lane 7 non-draft PRs: #11317 obsolete (conflicts only in spec/tasks, already commented), #10627 APPROVE at b3283ac8, merges clean, false sbom park already noted; precheck next 7 10: nothing left for lane 7
 2026-11-29T03:25:03Z session-20261129T032341-bf694f4b cloud-or-reviewer-1: idle; no reviewable lane-1 PR (REVERIFY 11089/11105/11313 already merged; 11305 conflicts with main; 11273 draft; 11009 base not main)
+2026-11-29T03:25:24Z session-20261129T032515-e11e4e0e cloud-or-reviewer-6: 0 reviewable; no open non-draft main PR has N%8==6 (21 open non-draft main PRs checked); nothing to review
