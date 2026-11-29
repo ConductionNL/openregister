@@ -80,7 +80,15 @@ class TaskControllerCountsTest extends TestCase {
 		);
 
 		$request = $this->createMock(IRequest::class);
-		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($key === 'counts' ? $counts : $default));
+		$request->method('getParam')->willReturnCallback(
+			static function (string $key, mixed $default = null) use ($counts): mixed {
+				if ($key === 'counts') {
+					return $counts;
+				}
+
+				return $default;
+			}
+		);
 		$request->method('getParams')->willReturn(['counts' => $counts]);
 
 		$session = $this->createMock(IUserSession::class);
@@ -173,7 +181,8 @@ class TaskControllerCountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntryThatDoesNotParseAnswersNullWithItsReason(): void {
-		$results = $this->controller(counts: [['scope' => 'all', 'dueAfter' => 'not-a-date'], 'pooled', ['scope' => 'pooled']])->counts()->getData()['results'];
+		$counts  = [['scope' => 'all', 'dueAfter' => 'not-a-date'], 'pooled', ['scope' => 'pooled']];
+		$results = $this->controller(counts: $counts)->counts()->getData()['results'];
 
 		$this->assertNull($results[0]['count']);
 		$this->assertStringContainsString('dueAfter', $results[0]['error']);
