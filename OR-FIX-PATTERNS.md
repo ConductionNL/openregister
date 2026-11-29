@@ -1061,3 +1061,7 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 - Symptom: ComponentDependencyRulesTest '<file> -> lib/Service/OrganisationContext.php (Configuration -> Core)' (or another area).
 - Cause: OrganisationContext was mapped Core; it is a static scope holder whose only import is InvalidArgumentException.
 - Fix: its component-map.csv row is Kernel now (#11425 90b95e46); until that lands, set the row's last column to Kernel and run python3 scripts/component-patterns.py. modularity_check then lists 'new in Kernel: lib/Service/OrganisationContext.php' next to its other inherited reds.
+## Trap: 'integrate.sh wait deps' never returns (or-fix-7, 29 Nov)
+- Symptom: after 'integrate.sh prepare', 'integrate.sh wait deps' runs past the 600 s Bash timeout although run/deps.rc already exists.
+- Cause: phase_wait takes <secs> <job>; 'wait deps' sets secs=deps and job=suite, so it waits forever for suite.rc.
+- Fix: call 'integrate.sh wait 600 deps' (or just check run/deps.rc and vendor/.sig-lock), then precheck.sh next.
