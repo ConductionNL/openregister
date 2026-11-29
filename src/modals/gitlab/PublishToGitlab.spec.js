@@ -74,7 +74,7 @@ describe('PublishToGitlab', () => {
 		await flush()
 
 		expect(global.fetch).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/configurations/9/publish/gitlab',
+			'/index.php/apps/openregister/api/v1/configurations/9/publish/gitlab',
 			expect.objectContaining({ method: 'POST' }),
 		)
 		expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ namespace: 'conduction', project: 'config', branch: 'main', path: 'zaken.json' })

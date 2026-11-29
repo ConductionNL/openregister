@@ -63,7 +63,7 @@ export function geoSearchBody(searchParams, area, property = null) {
  */
 export async function searchWithinArea(searchParams, area, property = null) {
 	const { register, schema } = searchParams || {}
-	const url = generateUrl('/apps/openregister/api/objects/{register}/{schema}/geo-search', { register, schema })
+	const url = generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}/geo-search', { register, schema })
 	const response = await fetch(url, withRequestToken({
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },

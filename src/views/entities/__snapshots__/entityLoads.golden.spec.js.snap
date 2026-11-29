@@ -5,7 +5,7 @@ exports[`EntitiesIndex.loadEntities asks for the page with every filter 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities",
+        "/gen/apps/openregister/api/v1/entities",
         {
           "params": {
             "category": "pii",
@@ -45,7 +45,7 @@ exports[`EntitiesIndex.loadEntities asks for the page without filters 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities",
+        "/gen/apps/openregister/api/v1/entities",
         {
           "params": {
             "limit": 20,
@@ -82,7 +82,7 @@ exports[`EntitiesIndex.loadEntities handles a success without a count 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities",
+        "/gen/apps/openregister/api/v1/entities",
         {
           "params": {
             "limit": 20,
@@ -122,7 +122,7 @@ exports[`EntitiesIndex.loadEntities handles an unsuccessful answer 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities",
+        "/gen/apps/openregister/api/v1/entities",
         {
           "params": {
             "limit": 20,
@@ -157,7 +157,7 @@ exports[`EntitiesIndex.loadEntities shows and logs a failure 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities",
+        "/gen/apps/openregister/api/v1/entities",
         {
           "params": {
             "limit": 20,
@@ -198,7 +198,7 @@ exports[`EntityDetail.loadEntity handles a refusal with a message 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities/{id}{"id":"e-7"}",
+        "/gen/apps/openregister/api/v1/entities/{id}{"id":"e-7"}",
       ],
       "error": null,
       "loading": true,
@@ -229,7 +229,7 @@ exports[`EntityDetail.loadEntity handles a refusal without a message 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities/{id}{"id":"e-7"}",
+        "/gen/apps/openregister/api/v1/entities/{id}{"id":"e-7"}",
       ],
       "error": null,
       "loading": true,
@@ -260,7 +260,7 @@ exports[`EntityDetail.loadEntity handles an entity with relations 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities/{id}{"id":"e-7"}",
+        "/gen/apps/openregister/api/v1/entities/{id}{"id":"e-7"}",
       ],
       "error": null,
       "loading": true,
@@ -295,7 +295,7 @@ exports[`EntityDetail.loadEntity handles an entity without relations 1`] = `
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities/{id}{"id":"e-7"}",
+        "/gen/apps/openregister/api/v1/entities/{id}{"id":"e-7"}",
       ],
       "error": null,
       "loading": true,
@@ -326,7 +326,7 @@ exports[`EntityDetail.loadEntity shows and logs a failure with the API message 1
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities/{id}{"id":"e-7"}",
+        "/gen/apps/openregister/api/v1/entities/{id}{"id":"e-7"}",
       ],
       "error": null,
       "loading": true,
@@ -363,7 +363,7 @@ exports[`EntityDetail.loadEntity shows and logs a failure with the fallback 1`] 
   "during": [
     {
       "args": [
-        "/gen/apps/openregister/api/entities/{id}{"id":"e-7"}",
+        "/gen/apps/openregister/api/v1/entities/{id}{"id":"e-7"}",
       ],
       "error": null,
       "loading": true,

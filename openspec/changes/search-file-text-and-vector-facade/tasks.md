@@ -13,11 +13,12 @@
 ## 3. Facade
 
 - [x] 3.1 `VectorSearchFacade` with `isAvailable()`, `searchSemantic()`, `searchHybrid()` and `embedTexts()`, the row shape of hermiq `vector-rag`, the views filter and the limit cap. Verify: `tests/Unit/Service/Search/VectorSearchFacadeTest.php` asserts the shape and that the filter ran. (verified: lib/Service/Search/VectorSearchFacade.php, `generateEmbedding()` added to `VectorizationServiceInterface` so the facade depends on the interface; tests/Unit/Service/Search/VectorSearchFacadeTest.php — dropping the read filter fails 2 of its tests)
+- [x] 3.3 A file scope on both searches: an optional `fileIds` on `searchSemantic()` and `searchHybrid()`, carried to the vector store as an `entity_type`/`entity_id` filter (`HybridSearchRequest::filters` reaches the hybrid vector side) and applied again on the keyword arm and the returned rows. Verify: `VectorSearchFacadeTest` (3 new tests). (verified: tests/Unit/Service/Search/VectorSearchFacadeTest.php; live on Nextcloud 34 + PostgreSQL 16 with the php backend: a scoped search returns passages of the named file only, an unscoped one both files.)
 - [ ] 3.2 Record the facade as a public contract in `openspec/specs/vector-embeddings/spec.md` at archive time. Verify: the spec lists the four signatures.
 
 ## 4. Proof and docs
 
-- [ ] 4.1 Newman: extract a PDF, read `GET /api/files/{id}/text` as its owner (200) and as another user (404).
+- [x] 4.1 Newman: extract a PDF, read `GET /api/files/{id}/text` as its owner (200) and as another user (404). (verified: `tests/integration/openregister-file-text-read.postman_collection.json`, registered as `file-text-read` in `tests/newman/run-all.sh`; 13 requests, 20 assertions, 0 failed against a live Nextcloud 34 on PostgreSQL. The PDF is built per run around a word unique to the run; before extraction the owner reads 404 'not extracted yet', after it 200 with that word; a stranger reads 404 with no text, the same answer as for an id that does not exist.)
 - [x] 4.2 Document the text read and the facade in `docs/`, and close issue #4106 with the PR. (verified: docs/api/vector-search-api.md, sections "Reading a file's extracted text" and "Vector search facade"; the PR body closes #4106.)
 
 Acceptance:

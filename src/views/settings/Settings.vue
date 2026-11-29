@@ -68,6 +68,9 @@
 		<!-- Push Notifications Status Section -->
 		<PushNotificationsConfiguration :pushStatus="pushStatus" />
 
+		<!-- Notification rules that reached nobody -->
+		<NotificationRuleReach />
+
 		<!-- LLM Configuration Section -->
 		<LlmConfiguration />
 
@@ -84,6 +87,9 @@
 		<ApiTokenConfiguration />
 
 		<EdepotHostKeyConfiguration />
+
+		<!-- Export keys of the encrypted instance set: create, rotate, delete -->
+		<ExportKeysConfiguration />
 
 		<!-- Federated configuration sharing: sources, trusted keys, publish/install groups -->
 		<FederatedTrustConfiguration />
@@ -107,6 +113,7 @@ import ApiTokenConfiguration from './sections/ApiTokenConfiguration.vue'
 import CacheManagement from './sections/CacheManagement.vue'
 import DeclaredCredentialProviders from './sections/DeclaredCredentialProviders.vue'
 import EdepotHostKeyConfiguration from './sections/EdepotHostKeyConfiguration.vue'
+import ExportKeysConfiguration from './sections/ExportKeysConfiguration.vue'
 import FederatedTrustConfiguration from './sections/FederatedTrustConfiguration.vue'
 import FileConfiguration from './sections/FileConfiguration.vue'
 import FlowConfiguration from './sections/FlowConfiguration.vue'
@@ -114,6 +121,7 @@ import LlmConfiguration from './sections/LlmConfiguration.vue'
 import LoadSheddingConfiguration from './sections/LoadSheddingConfiguration.vue'
 import LogIntegrity from './sections/LogIntegrity.vue'
 import MultitenancyConfiguration from './sections/MultitenancyConfiguration.vue'
+import NotificationRuleReach from './sections/NotificationRuleReach.vue'
 import OrganisationConfiguration from './sections/OrganisationConfiguration.vue'
 import PermissionMatrix from './sections/PermissionMatrix.vue'
 import PushNotificationsConfiguration from './sections/PushNotificationsConfiguration.vue'
@@ -154,12 +162,14 @@ export default {
 		ActionRights,
 		LogIntegrity,
 		PushNotificationsConfiguration,
+		NotificationRuleReach,
 		LlmConfiguration,
 		TranslationConfiguration,
 		LoadSheddingConfiguration,
 		FileConfiguration,
 		ApiTokenConfiguration,
 		EdepotHostKeyConfiguration,
+		ExportKeysConfiguration,
 		FederatedTrustConfiguration,
 		DeclaredCredentialProviders,
 		Dialogs,

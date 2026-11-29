@@ -22,7 +22,7 @@ describe('exports area', () => {
 		expect(page.type).toBe('index')
 		expect(page.route).toBe('/exports')
 		expect(page.config.entitySource).toBe('endpoint')
-		expect(page.config.sourceConfig.url).toBe('/apps/openregister/api/exports')
+		expect(page.config.sourceConfig.url).toBe('/apps/openregister/api/v1/exports')
 		expect(page.config.sourceConfig.rowsPath).toBe('results')
 		expect(page.config.showAdd).toBe(false)
 	})

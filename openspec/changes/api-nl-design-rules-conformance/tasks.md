@@ -26,7 +26,8 @@
 
 ## 5. Register list dialog
 
-- [ ] 5.1 Add `src/dialogs/register/NlGovConformanceDialog.vue` (NcDialog) and a "Check Dutch API design rules" row action in `src/views/register/RegistersIndex.vue`; the "Probe responses" button shows only for administrators. Verify: `src/dialogs/register/NlGovConformanceDialog.spec.js` renders a report fixture grouped by result.
+- [x] 5.1 Add `src/dialogs/register/NlGovConformanceDialog.vue` (NcDialog) and a "Check Dutch API design rules" row action in `src/views/register/RegistersIndex.vue`; the "Probe responses" button shows only for administrators. Verify: `src/dialogs/register/NlGovConformanceDialog.spec.js` renders a report fixture grouped by result.
+  - Built: the dialog reads `GET /api/registers/{id}/oas/conformance` and groups the rules fail, deviation, manual, not-probed, pass (empty groups left out, an unknown result last), with the findings and the declared deviation reason per rule; "Probe responses" shows only when `getCurrentUser().isAdmin` and posts to `/conformance/probe`, keeping the report when the probe fails. The row action sits after "Download API Specification" in `RegistersIndex.vue`. Strings in en, nl and de. Verified by `src/dialogs/register/NlGovConformanceDialog.spec.js` (a report fixture grouped by result, the probe, the hidden button for a non-administrator, both failures) and `RegistersIndex.actions.golden.spec.js` (the entry opens the dialog for the clicked register).
 
 ## 6. CI lint
 
@@ -35,7 +36,18 @@
 ## 7. Docs and end-to-end test
 
 - [x] 7.1 Document the report, the marker, the probe, the occ command and each declared deviation with its reason in `docs/features/api-generation.md`. Verify: `npm run build` in `docs/` succeeds and the page names ruleset 2.2.1.
-- [ ] 7.2 Add `tests/e2e/ci/nl-api-design-rules.spec.ts`: an anonymous read of the report and the marker, an administrator probing from the register list dialog, and a non-administrator refused on the probe. Verify: the spec runs green in the Playwright CI project.
+- [x] 7.2 Add `tests/e2e/ci/nl-api-design-rules.spec.ts`: an anonymous read of the report and the marker, an administrator probing from the register list dialog, and a non-administrator refused on the probe. Verify: the spec runs green in the Playwright CI project.
+  - Built: `tests/e2e/ci/nl-api-design-rules.spec.ts`, 5 tests, 1 file, tagged to seven scenarios. An anonymous integrator
+    reads every rule once with one of the five results, the counts adding up to the rules, the three response rules
+    `not-probed` and `/core/uri-version` a deviation naming `API-Version`; a register whose version is `1.0` fails
+    `/core/semver` on `info.version`; the marker carries `2.2.1`, `/core/http-methods` under pass and the deviation;
+    `e2e-other` is refused the probe with 403 and nothing is probed; an administrator switches the register list to the
+    table, chooses "Check Dutch API design rules", presses "Probe responses", and the dialog and a later read of the
+    report agree on the probed result and the probe time. 5 passed, three runs, sandbox Nextcloud 34 on PostgreSQL 16.
+  - The rule count is read from the report rather than written as 34: the catalogue holds 35 rules (its own test pins
+    35), so the spec's "34 entries" is out of date. The trailing-slash scenario stays a unit test: the generator writes
+    no such path.
+  - The action is in the table view's row menu only; the register cards' menu does not carry it.
 
 ## Acceptance
 

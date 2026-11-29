@@ -187,7 +187,7 @@ describe('EditWebhook events and mappings', () => {
 		axios.get.mockResolvedValueOnce({ data: { events: [{ class: 'E', name: 'Created', category: 'Object', description: 'd', type: 't', properties: ['p'] }] } })
 		const vm = modal()
 		await vm.loadAvailableEvents()
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/webhooks/events')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/webhooks/events')
 		expect(vm.eventOptions).toEqual([{ value: 'E', label: 'Created (Object)', description: 'd', category: 'Object', type: 't', properties: ['p'] }])
 		expect(vm.loadingEvents).toBe(false)
 
@@ -201,7 +201,7 @@ describe('EditWebhook events and mappings', () => {
 		axios.get.mockResolvedValueOnce({ data: { results: [{ id: 1, name: 'M' }, { id: 2 }] } })
 		const vm = modal()
 		await vm.loadMappings()
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/mappings', { params: { _limit: 500 } })
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/mappings', { params: { _limit: 500 } })
 		expect(vm.mappingOptions).toEqual([{ value: 1, label: 'M' }, { value: 2, label: '2' }])
 
 		axios.get.mockRejectedValueOnce(new Error('x'))
@@ -214,14 +214,14 @@ describe('EditWebhook events and mappings', () => {
 		axios.post.mockResolvedValueOnce({ data: { body: 1 } })
 		const vm = modal({ webhookItem: { mapping: 3, configuration: { a: 1 } }, selectedEvent: 'E' })
 		await vm.previewPayload()
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/webhooks/preview', { mapping: 3, configuration: { a: 1 }, event: 'E' })
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/webhooks/preview', { mapping: 3, configuration: { a: 1 }, event: 'E' })
 		expect(vm.preview).toEqual({ body: 1 })
 
 		axios.post.mockRejectedValueOnce(new Error('x'))
 		vm.webhookItem = {}
 		vm.selectedEvent = null
 		await vm.previewPayload()
-		expect(axios.post).toHaveBeenLastCalledWith('/apps/openregister/api/webhooks/preview', { mapping: null, configuration: {}, event: undefined })
+		expect(axios.post).toHaveBeenLastCalledWith('/apps/openregister/api/v1/webhooks/preview', { mapping: null, configuration: {}, event: undefined })
 		expect(vm.previewError).toBe('Could not preview the payload')
 		expect(vm.previewing).toBe(false)
 	})

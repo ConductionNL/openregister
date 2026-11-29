@@ -50,7 +50,7 @@ describe('EdepotHostKeyConfiguration', () => {
 
 		await vm.load()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/edepot')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/edepot')
 		expect(vm.fingerprint).toBe('SHA256:abc')
 		expect(vm.loading).toBe(false)
 	})
@@ -71,7 +71,7 @@ describe('EdepotHostKeyConfiguration', () => {
 		await vm.save()
 
 		expect(axios.patch).toHaveBeenCalledWith(
-			'/gen/apps/openregister/api/settings/edepot',
+			'/gen/apps/openregister/api/v1/settings/edepot',
 			{ hostKeyFingerprint: 'SHA256:abc' },
 		)
 		expect(vm.fingerprint).toBe('SHA256:abc')

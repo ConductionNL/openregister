@@ -136,7 +136,7 @@ exports[`ExploreSchema.formatOptions lists the common formats when none was dete
 exports[`ExploreSchema.updateSchema request posts only the selected properties, then refreshes and closes 1`] = `
 [
   [
-    "/index.php/apps/openregister/api/schemas/7/update-from-exploration",
+    "/index.php/apps/openregister/api/v1/schemas/7/update-from-exploration",
     {
       "body": "{"properties":{"name":{"type":"string","title":"Name","description":"The name","required":true,"facetable":false},"age":{"type":"integer","title":"Age"}}}",
       "headers": {

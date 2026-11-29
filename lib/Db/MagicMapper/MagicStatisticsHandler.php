@@ -71,6 +71,15 @@ class MagicStatisticsHandler {
 	private ?array $magicTablesCache = null;
 
 	/**
+	 * Object counts per register/schema pair, kept only inside rememberPairCounts().
+	 *
+	 * Null outside that window, so a count after a write in the same request is never stale.
+	 *
+	 * @var array<string, int>|null
+	 */
+	private ?array $pairCountMemo = null;
+
+	/**
 	 * Registers already fetched this request, keyed by id.
 	 *
 	 * @var array<int, Register>
@@ -146,6 +155,36 @@ class MagicStatisticsHandler {
 	}//end setCountCallback()
 
 	/**
+	 * Run read-only statistics work that counts each register/schema pair at most once.
+	 *
+	 * A dashboard asks getStatistics() for the totals, for every register and for
+	 * every schema, and each of those walks the same pairs, so every table was
+	 * counted two or three times per call. Inside this window a pair's count is
+	 * kept and reused; the window ends with $work, so counts never outlive it.
+	 * Nested calls share the outer window.
+	 *
+	 * @param callable(): T $work Read-only work; it must not write objects.
+	 *
+	 * @return T What $work returns.
+	 *
+	 * @template T
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function rememberPairCounts(callable $work): mixed {
+		if ($this->pairCountMemo !== null) {
+			return $work();
+		}
+
+		$this->pairCountMemo = [];
+		try {
+			return $work();
+		} finally {
+			$this->pairCountMemo = null;
+		}
+	}//end rememberPairCounts()
+
+	/**
 	 * Forget the memoised magic-table list.
 	 *
 	 * The magicTablesCache memo answers "which magic tables exist" and nothing used to
@@ -191,6 +230,42 @@ class MagicStatisticsHandler {
 	}//end findRegisterCached()
 
 	/**
+	 * Load the registers of the given pairs that are not cached yet, in one query.
+	 *
+	 * Before, findRegisterCached() read them one by one (one query per register
+	 * of a pair walk). The rows are those find() returns with RBAC and multi-tenancy
+	 * off; a register the bulk read misses is still read on its own later.
+	 *
+	 * @param array<int, array{registerId: int|string, schemaId: int|string}> $pairs The register/schema pairs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	private function preloadRegisters(array $pairs): void {
+		$missing = [];
+		foreach ($pairs as $pair) {
+			$registerId = (int) $pair['registerId'];
+			if (isset($this->registerCache[$registerId]) === false) {
+				$missing[$registerId] = $registerId;
+			}
+		}
+
+		if (count($missing) < 2) {
+			return;
+		}
+
+		try {
+			foreach ($this->catalog->registers()->findMultipleOptimized(array_values($missing)) as $id => $register) {
+				$this->registerCache[(int) $id] = $register;
+			}
+		} catch (Exception $e) {
+			// Each register is then read on its own, as before.
+			return;
+		}
+	}//end preloadRegisters()
+
+	/**
 	 * Find a Schema, reusing the entity within this request.
 	 *
 	 * @param int $schemaId The schema id.
@@ -234,6 +309,22 @@ class MagicStatisticsHandler {
 
 		return ($this->countCallback)([], $register, $schema);
 	}//end countObjectsInRegisterSchemaTable()
+
+	/**
+	 * The magic tables this request already listed from the database catalogue,
+	 * without listing them (an empty list before the first pair walk).
+	 *
+	 * Each name exists: the list is what information_schema answered. The count
+	 * callback hands it to the mapper, so counting a listed table does not ask
+	 * information_schema again whether it exists.
+	 *
+	 * @return array<int, string> Table names without the prefix.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function listedMagicTables(): array {
+		return ($this->magicTablesCache ?? []);
+	}//end listedMagicTables()
 
 	/**
 	 * Get all magic mapper table names from the database.
@@ -352,7 +443,9 @@ class MagicStatisticsHandler {
 	 */
 	private function pairStatistics(StatisticsPairFilter $filter): array {
 		$total = 0;
-		foreach ($this->getAllRegisterSchemaPairs() as $pair) {
+		$pairs = $this->getAllRegisterSchemaPairs();
+		$this->preloadRegisters(pairs: $pairs);
+		foreach ($pairs as $pair) {
 			$ids = [(int)$pair['registerId'], (int)$pair['schemaId']];
 			if ($filter->matches(ids: $ids) === true) {
 				$total += $this->cachedPairCount(ids: $ids);
@@ -370,15 +463,26 @@ class MagicStatisticsHandler {
 	 * @return int The count; 0 when a read or the count fails (the table is skipped).
 	 */
 	private function cachedPairCount(array $ids): int {
+		$key = $ids[0].':'.$ids[1];
+		if ($this->pairCountMemo !== null && array_key_exists($key, $this->pairCountMemo) === true) {
+			return $this->pairCountMemo[$key];
+		}
+
 		try {
 			$register = $this->findRegisterCached(registerId: $ids[0]);
 			$schema = $this->findSchemaCached(schemaId: $ids[1]);
 
-			return $this->countObjectsInRegisterSchemaTable(register: $register, schema: $schema);
+			$count = $this->countObjectsInRegisterSchemaTable(register: $register, schema: $schema);
 		} catch (Exception $e) {
 			// Skip tables that can't be queried.
-			return 0;
+			$count = 0;
 		}
+
+		if ($this->pairCountMemo !== null) {
+			$this->pairCountMemo[$key] = $count;
+		}
+
+		return $count;
 	}//end cachedPairCount()
 
 	/**
@@ -487,14 +591,29 @@ class MagicStatisticsHandler {
 	 * The register-schema pairs that pass the filters, each with its object count.
 	 *
 	 * A pair whose register or schema cannot be read, or whose count fails, is left out.
+	 * The registers of all pairs are loaded in one query first (RegisterMapper
+	 * keeps them for the find() of each pair).
 	 *
 	 * @param RegisterSchemaFilter $filter The pairs to cover.
 	 *
 	 * @return array<int, array{registerId: int, schemaId: int, register: Register, schema: Schema, count: int}>
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
 	 */
 	private function countedPairs(RegisterSchemaFilter $filter): array {
 		$counted = [];
-		foreach ($this->getAllRegisterSchemaPairs() as $pair) {
+		$pairs = $this->getAllRegisterSchemaPairs();
+		$this->preloadRegisters(pairs: $pairs);
+		try {
+			// The schemas of every pair in one query too (32 single reads on the
+			// bundled registers, ~15 ms); a schema it misses is read on its own,
+			// and a failed bulk read leaves every schema to its own read.
+			$this->catalog->schemas()->preloadUnfiltered(ids: array_values(array_unique(array_map('intval', array_column($pairs, 'schemaId')))));
+		} catch (Exception $e) {
+			$this->sql->logger->debug(message: '[MagicStatisticsHandler] Schema bulk read failed: '.$e->getMessage());
+		}
+
+		foreach ($pairs as $pair) {
 			$ids = [(int)$pair['registerId'], (int)$pair['schemaId']];
 			$entry = null;
 			if ($filter->matches(ids: $ids) === true) {
@@ -520,9 +639,20 @@ class MagicStatisticsHandler {
 		try {
 			$register = $this->catalog->registers()->find($ids[0], _multitenancy: false, _rbac: false);
 			$schema = $this->catalog->schemas()->find($ids[1], _multitenancy: false, _rbac: false);
-			$count = $this->countObjectsInRegisterSchemaTable(register: $register, schema: $schema);
+			// Reused inside a rememberPairCounts() window: the objects-by-register
+			// and objects-by-schema charts count the same pairs, and read together
+			// (GET /api/dashboard/panels) each table was counted twice. Only a
+			// count that succeeded is kept, under its own key, so a pair whose
+			// count fails stays out of every chart (cachedPairCount() keeps such
+			// a pair as 0 for the totals).
+			$key   = 'chart:'.$ids[0].':'.$ids[1];
+			$count = ($this->pairCountMemo[$key] ?? $this->countObjectsInRegisterSchemaTable(register: $register, schema: $schema));
 		} catch (Exception $e) {
 			return null;
+		}
+
+		if ($this->pairCountMemo !== null) {
+			$this->pairCountMemo[$key] = $count;
 		}
 
 		return ['registerId' => $ids[0], 'schemaId' => $ids[1], 'register' => $register, 'schema' => $schema, 'count' => $count];

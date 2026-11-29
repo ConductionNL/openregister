@@ -111,7 +111,7 @@ describe('SubjectAccessLinks (#4061)', () => {
 		await ctx.create()
 		expect(axios.post).toHaveBeenCalledTimes(1)
 		const [url, body] = axios.post.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/access-links')
+		expect(url).toBe('/apps/openregister/api/v1/access-links')
 		expect([body.subjectType, body.subjectId, body.capabilities]).toEqual([subjectType, sent, ['read']])
 		expect(ctx.created).toEqual({ id: 9, url: 'u', pageUrl: 'p' })
 		expect(ctx.load).toHaveBeenCalledTimes(1)

@@ -109,6 +109,11 @@ final class MiddlewareWiring {
 		// clear HTTP 400 instead of a silent zero-row result or a bare 500.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware::class);
 
+		// A request on behalf of a portal subject (X-Portal-Subject) reads only
+		// the properties marked `portal: read|edit` and changes only `edit` ones
+		// (a-property-says-what-the-portal-may-do-with-it).
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\PortalPropertyMiddleware::class);
+
 		// A refused `_where` condition tree answers 400 with the node path of
 		// the refused node (list-query-condition-groups).
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ConditionGroupMiddleware::class);
@@ -161,6 +166,13 @@ final class MiddlewareWiring {
 		// Names a breaking change of the last 30 days on that schema's object
 		// read and list responses (schema-breaking-change-notice).
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware::class);
+
+		// Binds the grant of the personal API token (app password) that opened
+		// the request, and refuses a call over its rate limit (scoped-api-tokens
+		// 1.1c). Global, because a token reaches OpenRegister's objects through
+		// other apps' controllers too, and the ceiling must hold there as well.
+		$context->registerMiddleware(PersonalTokenGrantMiddleware::class, global: true);
+
 
 		// A save that a `warn` validation let through carries the warning on
 		// its response (rules-compose-read-transitions-and-time, task 4.3b).
