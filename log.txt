@@ -5998,3 +5998,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T01:07:15Z or-fix-14: lane K=14 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
 2026-11-29T01:07:31Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
 2026-11-29T01:17:23Z integrator-20261129T005239-212df46c GREEN tree 7582ba81a4 on dev a55c08268c prs 2 front=skip: Tests: 68567, Assertions: 244645, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 30.
+2026-11-29T01:17:38Z integrator-20261129T005239-212df46c PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
