@@ -9,3 +9,5 @@ announcements-settings.spec.ts:309   RED: waitForResponse timeout (End now / Del
 first-paint-subline-and-tiles.spec.ts:88   RED: kind chip y first paint 186 vs loaded 190 (tolerance 1)
 launcher-tile-internal-address.spec.ts:143   RED: 'This is not a valid network range' not found (office networks moved by #2689 Security tab?)
 announcements-settings.spec.ts:309   PR #2695 READY (merge refused by permission check, queued for coordinator) SPEC: delete question is the app's CnConfirmDialog since REVIEW 37 (d311a06), not window.confirm(); 5/5
+first-paint-subline-and-tiles.spec.ts:88   PR #2704 (draft) APP+SPEC: NoticeBanner buttons kept core's 3px margin (banner 62 vs first-paint 58 px; with the demo maintenance notice every widget moved 4 px at mount) -> 56/56; spec measured the tile by widget-placement-<id>, which TileWidget placements never carry. 3/3 x3; announcements + first-paint-shell 15/15
+first-paint-shell-contexts.spec.ts:194   RED (spec): expects tile frame shape 'tiles', since #2673 (nc-vue 2.259.2) a tile waits as one 'block'; taking next
