@@ -54,34 +54,69 @@ use RuntimeException;
  */
 class WebhookPerTargetDeliveryTest extends TestCase {
 	private const EVENT = 'opencatalogi.federation.broadcast';
+
 	// A public address literal: the outbound guard resolves host names, and a test must not need DNS.
 	private const PEER = 'https://93.184.216.34/apps/opencatalogi/api/directory';
 
+	/**
+	 * The webhook mapper double.
+	 *
+	 * @var WebhookMapper&MockObject
+	 */
 	private WebhookMapper&MockObject $webhookMapper;
+
+	/**
+	 * The webhook log mapper double.
+	 *
+	 * @var WebhookLogMapper&MockObject
+	 */
 	private WebhookLogMapper&MockObject $webhookLogMapper;
+
+	/**
+	 * The job list double.
+	 *
+	 * @var IJobList&MockObject
+	 */
 	private IJobList&MockObject $jobList;
+
+	/**
+	 * The logger double.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
 	private LoggerInterface&MockObject $logger;
+
+	/**
+	 * The service under test.
+	 *
+	 * @var WebhookService
+	 */
 	private WebhookService $service;
 
+	/**
+	 * Build the service over doubled stores and a doubled job list.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->webhookMapper = $this->createMock(WebhookMapper::class);
-		$this->webhookLogMapper = $this->createMock(WebhookLogMapper::class);
-		$this->jobList = $this->createMock(IJobList::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->webhookMapper    = $this->createMock(originalClassName: WebhookMapper::class);
+		$this->webhookLogMapper = $this->createMock(originalClassName: WebhookLogMapper::class);
+		$this->jobList          = $this->createMock(originalClassName: IJobList::class);
+		$this->logger           = $this->createMock(originalClassName: LoggerInterface::class);
 
 		$this->service = new WebhookService(
 			stores: new WebhookStores(
 				webhookMapper: $this->webhookMapper,
 				webhookLogMapper: $this->webhookLogMapper,
-				mappingMapper: $this->createMock(MappingMapper::class),
-				mappingService: $this->createMock(MappingService::class)
+				mappingMapper: $this->createMock(originalClassName: MappingMapper::class),
+				mappingService: $this->createMock(originalClassName: MappingService::class)
 			),
 			dispatch: new WebhookDispatchServices(jobList: $this->jobList),
 			logger: $this->logger
 		);
-	}
+	}//end setUp()
 
 	/**
 	 * A stored webhook row, per target or not.
@@ -96,11 +131,11 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 		$webhook->setUrl('https://template.invalid/');
 		$webhook->setEnabled(true);
 		$webhook->setMaxRetries(5);
-		$webhook->setEventsArray([self::EVENT]);
-		$webhook->setConfigurationArray([Webhook::PER_TARGET_DELIVERY => $perTarget]);
+		$webhook->setEventsArray(events: [self::EVENT]);
+		$webhook->setConfigurationArray(configuration: [Webhook::PER_TARGET_DELIVERY => $perTarget]);
 		$webhook->resetUpdatedFields();
 		return $webhook;
-	}
+	}//end webhook()
 
 	/**
 	 * Run a job's protected run() method.
@@ -111,25 +146,42 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	 * @return void
 	 */
 	private function runJob(object $job, mixed $argument): void {
-		$method = (new \ReflectionClass($job))->getMethod('run');
-		$method->setAccessible(true);
-		$method->invoke($job, $argument);
-	}
+		$method = (new \ReflectionClass(objectOrClass: $job))->getMethod(name: 'run');
+		$method->setAccessible(accessible: true);
+		$method->invokeArgs(object: $job, args: [$argument]);
+	}//end runJob()
 
+	/**
+	 * A delivery job for the jobs below, over a given mapper and service.
+	 *
+	 * @param WebhookMapper  $mapper  The webhook mapper.
+	 * @param WebhookService $service The webhook service.
+	 *
+	 * @return WebhookDeliveryJob
+	 */
+	private function deliveryJob(WebhookMapper $mapper, WebhookService $service): WebhookDeliveryJob {
+		return new WebhookDeliveryJob(
+			time: $this->createMock(originalClassName: ITimeFactory::class),
+			webhookMapper: $mapper,
+			webhookService: $service,
+			logger: $this->logger
+		);
+	}//end deliveryJob()
+
+	/**
+	 * DispatchTo() queues one job carrying the named URL as its target.
+	 *
+	 * @return void
+	 */
 	public function testDispatchToQueuesOneDeliveryToTheNamedUrl(): void {
+		$queuedArgument = null;
 		$this->jobList->expects($this->once())
 			->method('add')
-			->with(
-				$this->equalTo(WebhookDeliveryJob::class),
-				$this->equalTo(
-					[
-						'webhook_id' => 7,
-						'event_name' => self::EVENT,
-						'payload' => ['directory' => 'https://me.example.org/'],
-						'attempt' => 1,
-						'target_url' => self::PEER,
-					]
-				)
+			->willReturnCallback(
+				function (string $job, array $argument) use (&$queuedArgument): void {
+					$this->assertSame(expected: WebhookDeliveryJob::class, actual: $job);
+					$queuedArgument = $argument;
+				}
 			);
 
 		$queued = $this->service->dispatchTo(
@@ -138,130 +190,197 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 			url: self::PEER
 		);
 
-		$this->assertTrue($queued);
-	}
+		$this->assertTrue(condition: $queued);
+		$this->assertSame(
+			expected: [
+				'webhook_id' => 7,
+				'event_name' => self::EVENT,
+				'payload'    => ['directory' => 'https://me.example.org/'],
+				'attempt'    => 1,
+				'target_url' => self::PEER,
+			],
+			actual: $queuedArgument
+		);
+	}//end testDispatchToQueuesOneDeliveryToTheNamedUrl()
 
+	/**
+	 * DispatchTo() refuses a webhook without the per-target flag.
+	 *
+	 * @return void
+	 */
 	public function testDispatchToRefusesAWebhookThatIsNotPerTarget(): void {
 		$this->jobList->expects($this->never())->method('add');
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(exception: InvalidArgumentException::class);
 
 		$this->service->dispatchTo(
 			webhook: $this->webhook(perTarget: false),
 			event: new WebhookEvent(name: self::EVENT, payload: []),
 			url: self::PEER
 		);
-	}
+	}//end testDispatchToRefusesAWebhookThatIsNotPerTarget()
 
+	/**
+	 * DispatchTo() runs the outbound guard before anything is queued.
+	 *
+	 * @return void
+	 */
 	public function testDispatchToRefusesAnInternalAddressBeforeQueueing(): void {
 		$this->jobList->expects($this->never())->method('add');
-		$this->expectException(RuntimeException::class);
+		$this->expectException(exception: RuntimeException::class);
 
 		$this->service->dispatchTo(
 			webhook: $this->webhook(perTarget: true),
 			event: new WebhookEvent(name: self::EVENT, payload: []),
 			url: 'http://169.254.169.254/latest/meta-data/'
 		);
-	}
+	}//end testDispatchToRefusesAnInternalAddressBeforeQueueing()
 
+	/**
+	 * A job list that refuses the job answers false and logs it.
+	 *
+	 * @return void
+	 */
 	public function testARefusedEnqueueAnswersFalse(): void {
 		$this->jobList->method('add')->willThrowException(new \Exception('argument too long'));
 		$this->logger->expects($this->once())->method('error');
 
-		$this->assertFalse(
-			$this->service->dispatchTo(
-				webhook: $this->webhook(perTarget: true),
-				event: new WebhookEvent(name: self::EVENT, payload: []),
-				url: self::PEER
-			)
+		$queued = $this->service->dispatchTo(
+			webhook: $this->webhook(perTarget: true),
+			event: new WebhookEvent(name: self::EVENT, payload: []),
+			url: self::PEER
 		);
-	}
 
+		$this->assertFalse(condition: $queued);
+	}//end testARefusedEnqueueAnswersFalse()
+
+	/**
+	 * The event fan-out never queues a delivery for a per-target webhook.
+	 *
+	 * @return void
+	 */
 	public function testAnEventFanOutSkipsAPerTargetWebhook(): void {
 		$this->webhookMapper->method('findForEvent')->willReturn([$this->webhook(perTarget: true)]);
 		$this->jobList->expects($this->never())->method('add');
 
-		$this->service->dispatchEvent(self::EVENT, ['k' => 'v']);
-	}
+		$this->service->dispatchEvent(eventName: self::EVENT, payload: ['k' => 'v']);
+	}//end testAnEventFanOutSkipsAPerTargetWebhook()
 
+	/**
+	 * The retargeted copy sends to the target but never writes it back to the row.
+	 *
+	 * @return void
+	 */
 	public function testTheRetargetedCopyNeverStoresTheTargetAsTheRowUrl(): void {
 		$webhook = $this->webhook(perTarget: true);
 
 		$copy = $webhook->forTarget(url: self::PEER);
 		$copy->setTotalDeliveries(1);
 
-		$this->assertSame(self::PEER, $copy->getUrl());
-		$this->assertSame(7, $copy->getId());
-		$this->assertSame('https://template.invalid/', $webhook->getUrl());
-		$this->assertArrayNotHasKey('url', $copy->getUpdatedFields());
-		$this->assertArrayHasKey('totalDeliveries', $copy->getUpdatedFields());
-	}
+		$this->assertSame(expected: self::PEER, actual: $copy->getUrl());
+		$this->assertSame(expected: 7, actual: $copy->getId());
+		$this->assertSame(expected: 'https://template.invalid/', actual: $webhook->getUrl());
+		$this->assertArrayNotHasKey(key: 'url', array: $copy->getUpdatedFields());
+		$this->assertArrayHasKey(key: 'totalDeliveries', array: $copy->getUpdatedFields());
+	}//end testTheRetargetedCopyNeverStoresTheTargetAsTheRowUrl()
 
+	/**
+	 * The delivery job sends a per-target job to its target URL.
+	 *
+	 * @return void
+	 */
 	public function testTheDeliveryJobSendsToTheJobsTarget(): void {
-		$mapper = $this->createMock(WebhookMapper::class);
-		$mapper->method('find')->with(7)->willReturn($this->webhook(perTarget: true));
-		$service = $this->createMock(WebhookService::class);
+		$mapper = $this->createMock(originalClassName: WebhookMapper::class);
+		$mapper->method('find')->willReturn($this->webhook(perTarget: true));
+		$sent    = [];
+		$service = $this->createMock(originalClassName: WebhookService::class);
 		$service->expects($this->once())
 			->method('deliverWebhook')
-			->with(
-				$this->callback(
-					fn (WebhookDelivery $delivery): bool => $delivery->webhook->getUrl() === self::PEER
-						&& $delivery->event->name === self::EVENT
-				)
-			)
-			->willReturn(true);
+			->willReturnCallback(
+				function (WebhookDelivery $delivery) use (&$sent): bool {
+					$sent[] = [$delivery->webhook->getUrl(), $delivery->event->name];
+					return true;
+				}
+			);
 
-		$job = new WebhookDeliveryJob($this->createMock(ITimeFactory::class), $mapper, $service, $this->logger);
 		$this->runJob(
-			$job,
-			['webhook_id' => 7, 'event_name' => self::EVENT, 'payload' => [], 'attempt' => 1, 'target_url' => self::PEER]
+			job: $this->deliveryJob(mapper: $mapper, service: $service),
+			argument: ['webhook_id' => 7, 'event_name' => self::EVENT, 'payload' => [], 'attempt' => 1, 'target_url' => self::PEER]
 		);
-	}
 
-	public function testADeliveryWhoseTargetDoesNotMatchTheWebhookIsDropped(): void {
-		$mapper = $this->createMock(WebhookMapper::class);
-		$mapper->method('find')->willReturnOnConsecutiveCalls(
-			$this->webhook(perTarget: false),
-			$this->webhook(perTarget: true)
-		);
-		$service = $this->createMock(WebhookService::class);
+		$this->assertSame(expected: [[self::PEER, self::EVENT]], actual: $sent);
+	}//end testTheDeliveryJobSendsToTheJobsTarget()
+
+	/**
+	 * A target on a webhook that is no longer per target is dropped, not sent to the row URL.
+	 *
+	 * @return void
+	 */
+	public function testATargetOnAWebhookThatIsNotPerTargetIsDropped(): void {
+		$mapper = $this->createMock(originalClassName: WebhookMapper::class);
+		$mapper->method('find')->willReturn($this->webhook(perTarget: false));
+		$service = $this->createMock(originalClassName: WebhookService::class);
 		$service->expects($this->never())->method('deliverWebhook');
-		$this->logger->expects($this->exactly(2))->method('warning');
+		$this->logger->expects($this->once())->method('warning');
 
-		$job = new WebhookDeliveryJob($this->createMock(ITimeFactory::class), $mapper, $service, $this->logger);
-		// A target on a webhook that is no longer per target.
-		$this->runJob($job, ['webhook_id' => 7, 'event_name' => self::EVENT, 'payload' => [], 'target_url' => self::PEER]);
-		// A per-target webhook queued without a target.
-		$this->runJob($job, ['webhook_id' => 7, 'event_name' => self::EVENT, 'payload' => []]);
-	}
+		$this->runJob(
+			job: $this->deliveryJob(mapper: $mapper, service: $service),
+			argument: ['webhook_id' => 7, 'event_name' => self::EVENT, 'payload' => [], 'target_url' => self::PEER]
+		);
+	}//end testATargetOnAWebhookThatIsNotPerTargetIsDropped()
 
+	/**
+	 * A per-target webhook queued without a target is dropped, not sent to the row URL.
+	 *
+	 * @return void
+	 */
+	public function testAPerTargetJobWithoutATargetIsDropped(): void {
+		$mapper = $this->createMock(originalClassName: WebhookMapper::class);
+		$mapper->method('find')->willReturn($this->webhook(perTarget: true));
+		$service = $this->createMock(originalClassName: WebhookService::class);
+		$service->expects($this->never())->method('deliverWebhook');
+		$this->logger->expects($this->once())->method('warning');
+
+		$this->runJob(
+			job: $this->deliveryJob(mapper: $mapper, service: $service),
+			argument: ['webhook_id' => 7, 'event_name' => self::EVENT, 'payload' => []]
+		);
+	}//end testAPerTargetJobWithoutATargetIsDropped()
+
+	/**
+	 * A failed per-target delivery is retried to the URL of the failed attempt.
+	 *
+	 * @return void
+	 */
 	public function testARetryGoesToTheUrlTheFailedAttemptWentTo(): void {
 		$log = new WebhookLog();
 		$log->setId(3);
 		$log->setWebhook(7);
 		$log->setAttempt(1);
 		$log->setEventClass(self::EVENT);
-		$log->setPayloadArray(['directory' => 'https://me.example.org/']);
+		$log->setPayloadArray(payload: ['directory' => 'https://me.example.org/']);
 		$log->setUrl(self::PEER);
 
 		$this->webhookLogMapper->method('findFailedForRetry')->willReturn([$log]);
-		$this->webhookMapper->method('find')->with(7)->willReturn($this->webhook(perTarget: true));
-		$service = $this->createMock(WebhookService::class);
+		$this->webhookMapper->method('find')->willReturn($this->webhook(perTarget: true));
+		$sent    = [];
+		$service = $this->createMock(originalClassName: WebhookService::class);
 		$service->expects($this->once())
 			->method('deliverWebhook')
-			->with(
-				$this->callback(
-					fn (WebhookDelivery $delivery): bool => $delivery->webhook->getUrl() === self::PEER
-						&& $delivery->attempt === 2
-				)
-			)
-			->willReturn(true);
+			->willReturnCallback(
+				function (WebhookDelivery $delivery) use (&$sent): bool {
+					$sent[] = [$delivery->webhook->getUrl(), $delivery->attempt];
+					return true;
+				}
+			);
 
 		$job = new WebhookRetryJob(
-			$this->createMock(ITimeFactory::class),
-			new WebhookDeliveryStores($this->webhookMapper, $this->webhookLogMapper),
-			$service,
-			$this->logger
+			time: $this->createMock(originalClassName: ITimeFactory::class),
+			stores: new WebhookDeliveryStores(webhookMapper: $this->webhookMapper, webhookLogMapper: $this->webhookLogMapper),
+			webhookService: $service,
+			logger: $this->logger
 		);
-		$this->runJob($job, null);
-	}
+		$this->runJob(job: $job, argument: null);
+
+		$this->assertSame(expected: [[self::PEER, 2]], actual: $sent);
+	}//end testARetryGoesToTheUrlTheFailedAttemptWentTo()
 }//end class

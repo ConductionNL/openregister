@@ -504,6 +504,8 @@ class WebhookService {
 	 * @throws InvalidArgumentException When the webhook is not a per-target webhook.
 	 * @throws RuntimeException        When the URL is refused by the outbound guard.
 	 *
+	 * @orphaned-write-capability exclude Published for consuming apps; its first caller is OpenCatalogi's BroadcastService (change opencatalogi-delegate-broadcast-to-or-webhooks), built on top of this.
+	 *
 	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	public function dispatchTo(Webhook $webhook, WebhookEvent $event, string $url): bool {
@@ -556,7 +558,7 @@ class WebhookService {
 	 *
 	 * @return bool True to queue no job; always false for an administrator's webhook.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-see
+	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	private function ownedWebhookSkipsEvent(Webhook $webhook, string $eventName, array $payload): bool {
 		if (trim((string)$webhook->getOwner()) === '') {
@@ -776,7 +778,7 @@ class WebhookService {
 	 *
 	 * @return WebhookDelivery|null The delivery to send, or null.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-see
+	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	private function ownerView(WebhookDelivery $delivery): ?WebhookDelivery {
 		if (trim((string)$delivery->webhook->getOwner()) === '') {
