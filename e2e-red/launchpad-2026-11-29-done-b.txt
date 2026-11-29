@@ -5,3 +5,4 @@
 # SANDBOX (32): 32 passed with LAUNCHPAD_E2E_OCC set.
 # Newman on e6b9990: 185 requests, 254/254 assertions, 0 failed
 shard 1/8 (1 worker, 32.5 min): 330 passed, 1 failed, 2 skipped; calendar-widget-rendering:329 MKCALENDAR 401 transient, 1/1 alone -> 331/331 green
+shard 2/8 (22.2 min): 311 passed, 0 failed, 19 skipped
