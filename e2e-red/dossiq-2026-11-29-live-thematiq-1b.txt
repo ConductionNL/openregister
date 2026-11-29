@@ -33,3 +33,56 @@ tests/e2e/woo-refusal-grounds.spec.ts:47:6 › Woo refusal grounds › an admin 
 tests/e2e/woo-requester-notices.spec.ts:45:6 › A Woo requester hears from us, or the case says they did not › A Woo case with no address never reads as told
 tests/e2e/woo-review-reports.spec.ts:270:6 › Review reports › a member of the reader group sees the throughput table (REQ-WRR-002)
 tests/e2e/woo-term-rolls.spec.ts:44:6 › A Woo term is computed by law › The deadline rolls past Christmas, and the term extends once
+
+# SLICE 2, 2026-11-29T23:07:24Z: case-merge .. case-type-* (41 files, 243 tests), stopped by the 38 min globalTimeout after case-type-fields-filter: 78 passed, 40 failed, 3 skipped, 122 did not run.
+# Fixed since (PRs): case-merge #7300 draft (seed; merge itself blocked: OR MergeService stamps readOnly case.mergeState outside SystemOperationContext, handed to OR lanes), case-number-and-favourites #7304 (7/8; identifier readOnly -> refusal no longer names the issued number, spec REQ), team-queue-chips-are-case-types #7297, unread-state-on-the-case #7295.
+# Other lanes' PRs cover: case-objects/case-objects-hinge (#7246), case-type-* (#7253 #7254 #7256 #7262).
+# Diagnosed, free to take:
+#  - case-parties x3 / case-people-on-the-case: the Parties tab draws 'Contacts is not installed' (party list needs the Contacts app); CI's additional-apps has no contacts either, so CI is red the same way. Either add contacts to the e2e rig or the spec seeds what the tab shows without it.
+#  - case-priority x5: (a) case.impact/urgency carry schema default 'medium', which OpenRegister fills before CasePriorityService::resolve() sees an empty value, so a case type's defaultImpact/defaultUrgency never apply (APP red, register change); (b) the other updates write case.deadline, now readOnly (drive the term instead).
+#  - case-timeline x3: history is no longer in the app sidebar (no .app-sidebar on the case page); it is the History tab of the page strip. Spec still opens the sidebar (placement row A05): check the board, then follow the History tab.
+#  - case-search-declares-its-fields: a half case number still matches the full-number field (search answers both ids).
+#  - case-sharing-mints-access-links: pausing a link leaves state 'live'.
+#  - case-requester: GET brpPerson list -> 400; case-reminder: claim 409 (task not open).
+#  - task-form-draft: the Cases index Add button reads 'Add Case' (nc-vue default) while the spec and the Queue page say 'New case' (label/board question, case-create-form lane #7261 nearby).
+#  - Sandbox only (this rig): woo-dossier/woo-publish need OpenCatalogi; woo-dossier pause needs a digital-post channel; woo-review-reports throughput 503 = a review row pointing at a case an earlier run's teardown deleted; woo-recall afterAll cleanup > 120 s.
+tests/e2e/case-merge.spec.ts:103:6 › Merge two cases into one › The duplicate is merged and the survivor carries both parties
+tests/e2e/case-number-and-favourites.spec.ts:220:6 › The case number and the follows that replaced the star › an update that changes the number is refused, and the number stands
+tests/e2e/case-number-and-favourites.spec.ts:370:6 › The case number and the follows that replaced the star › the dashboard carries the followed cases and the case just opened
+tests/e2e/case-objects-hinge.spec.ts:113:6 › Objects as the hinge between cases › shows the linked object title on the case, and follows a rename
+tests/e2e/case-objects.spec.ts:379:6 › Case objects › an object linked from the case carries that case and shows up in the tab (3.0m)
+tests/e2e/case-objects.spec.ts:439:6 › Case objects › a link without an object type cannot be saved and the field is marked
+tests/e2e/case-objects.spec.ts:500:6 › Case objects › the index finds one building on two cases and leaves the vehicle out
+tests/e2e/case-objects.spec.ts:526:6 › Case objects › View case on a row opens that row case, not the row
+tests/e2e/case-objects.spec.ts:560:6 › Case objects › the sidebar groups by object type and All objects brings every row back
+tests/e2e/case-page-and-list-as-a-place.spec.ts:374:6 › A case opens beside the list it came from › a held order is one person's alone @spec REQ-CPL-05 (5.0m)
+tests/e2e/case-parties.spec.ts:359:6 › Case detail — the Parties tab › the tab lists this case parties with their delegation, and not another case one
+tests/e2e/case-parties.spec.ts:498:6 › Case detail — the Parties tab › a party added from the case carries that case and shows up in the tab (3.0m)
+tests/e2e/case-parties.spec.ts:790:7 › Case detail — the Parties tab › the team on a case and on a task › a team picked on the case page is stored and shows in the Team column
+tests/e2e/case-people-on-the-case.spec.ts:181:6 › People on the case › the People tab lists the party by name (3.0m)
+tests/e2e/case-priority.spec.ts:187:6 › A case carries a priority it did not have to be told › a case created without impact or urgency takes its type declared defaults
+tests/e2e/case-priority.spec.ts:350:6 › A case carries a priority it did not have to be told › a case inside two days of its term rises, and records the rule
+tests/e2e/case-priority.spec.ts:379:6 › A case carries a priority it did not have to be told › an extended term does not lower a priority the rule raised
+tests/e2e/case-priority.spec.ts:432:6 › A case carries a priority it did not have to be told › a handler sorts the case list by priority and gets the declared order
+tests/e2e/case-priority.spec.ts:473:6 › A case carries a priority it did not have to be told › the case page shows a priority nobody can type
+tests/e2e/case-reminder.spec.ts:200:6 › REQ-TASK-020 a reminder is a task with a kind › completing the reminder takes it off the case
+tests/e2e/case-requester.spec.ts:320:6 › The requester on the case › the New case form asks for a requester, and the field is enabled
+tests/e2e/case-search-declares-its-fields.spec.ts:139:6 › The case declares how each of its fields is searched › the identifier answers to the whole case number and not to half of it
+tests/e2e/case-sharing-mints-access-links.spec.ts:197:6 › A case share is an access link › the handler sees the state of every link on the case
+tests/e2e/case-timeline.spec.ts:154:6 › Case timeline — one history, in the sidebar › the Action filter narrows the list and never sits on Loading
+tests/e2e/case-timeline.spec.ts:86:6 › Case timeline — one history, in the sidebar › the sidebar offers History and no version history
+tests/e2e/case-timeline.spec.ts:98:6 › Case timeline — one history, in the sidebar › the newest write reads first, with its actor
+tests/e2e/case-type-authoring-extras.spec.ts:396:6 › Colour, versions, folders and the AVG fields › the case page draws the current status in its status’s colour
+tests/e2e/case-type-authoring-extras.spec.ts:427:6 › Colour, versions, folders and the AVG fields › a child that declares nothing shows its parent’s four statuses, marked Inherited
+tests/e2e/case-type-authoring-extras.spec.ts:650:6 › Colour, versions, folders and the AVG fields › an attribute saved without a case type is listed on every type, marked Shared
+tests/e2e/case-type-authoring-extras.spec.ts:806:6 › Colour, versions, folders and the AVG fields › a valid draft is published with its change note, and the version says so (3.0m)
+tests/e2e/case-type-create-form.spec.ts:149:6 › New case type dialog › opens on the title rather than alphabetically
+tests/e2e/case-type-edit-and-setup.spec.ts:210:6 › Case types — Edit goes to the detail page, not a modal › Edit navigates to the case type detail route
+tests/e2e/case-type-edit-and-setup.spec.ts:222:6 › Case types — Edit goes to the detail page, not a modal › Edit does not open a dialog over the index
+tests/e2e/case-type-edit-and-setup.spec.ts:290:6 › Setup — every step it offers is one it can finish › the server reports every actionable step, and reports the optional ones as outstanding
+tests/e2e/case-type-edit-and-setup.spec.ts:327:6 › Setup — every step it offers is one it can finish › a completed wizard does not keep the optional secret step outstanding
+tests/e2e/case-type-edit-and-setup.spec.ts:363:6 › Setup — every step it offers is one it can finish › a completed wizard stays closed on a fresh browser profile
+tests/e2e/case-type-edit-and-setup.spec.ts:648:6 › Walkthrough — it points at the configuration surfaces › the tour opens for a user who has not seen it, and offers all six steps
+tests/e2e/case-type-edit-and-setup.spec.ts:717:6 › Walkthrough — it points at the configuration surfaces › every menu stop can actually anchor to its nav item
+tests/e2e/case-type-fields-filter-the-case-list.spec.ts:137:6 › a case type says which of its fields are worth filtering on › the bar offers the declared field and not the silent one
+tests/e2e/case-type-fields-filter-the-case-list.spec.ts:164:6 › the case list filters on a case type own fields › a cost filter lists the expensive case and NOT the cheap one
