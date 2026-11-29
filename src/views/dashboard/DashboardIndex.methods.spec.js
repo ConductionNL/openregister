@@ -75,6 +75,13 @@ describe('DashboardIndex — KPI values', () => {
 		expect(computedCall('isLoading', {})).toBe(false)
 	})
 
+	// openspec/changes/dashboard-widgets-wait-in-their-cells task 1.1
+	it('awaits the first data only while loading with nothing to show', () => {
+		expect(computedCall('awaitingFirstData', { isLoading: true, hasData: false })).toBe(true)
+		expect(computedCall('awaitingFirstData', { isLoading: true, hasData: true })).toBe(false)
+		expect(computedCall('awaitingFirstData', { isLoading: false, hasData: false })).toBe(false)
+	})
+
 	it('scopes the live collection to the register and schema the sidebar picked', () => {
 		Object.assign(registerStore, { registerItem: { id: 5 } })
 		Object.assign(schemaStore, { schemaItem: { id: 9 } })

@@ -15,7 +15,6 @@ import {
 			:title="t('openregister', 'Dashboard')"
 			:widgets="widgetDefs"
 			:layout="dashboardLayout"
-			:loading="isLoading && !hasData"
 			:emptyLabel="t('openregister', 'No data available')"
 			:showRefresh="false"
 			@layoutChange="onLayoutChange">
@@ -34,120 +33,165 @@ import {
 
 			<!-- Objects KPI -->
 			<template #widget-count-objects>
-				<DashboardKpiCard
-					:label="t('openregister', 'Objects')"
-					:value="totalObjects"
-					:sub="objectsSub">
-					<template #icon>
-						<CubeOutline :size="24" />
-					</template>
-				</DashboardKpiCard>
+				<div v-if="awaitingFirstData" class="widget-loading" role="status" aria-busy="true">
+					<NcLoadingIcon :size="24" :name="t('openregister', 'Loading…')" />
+				</div>
+				<template v-else>
+					<DashboardKpiCard
+						:label="t('openregister', 'Objects')"
+						:value="totalObjects"
+						:sub="objectsSub">
+						<template #icon>
+							<CubeOutline :size="24" />
+						</template>
+					</DashboardKpiCard>
+				</template>
 			</template>
 
 			<!-- Registers KPI -->
 			<template #widget-count-registers>
-				<DashboardKpiCard
-					:label="t('openregister', 'Registers')"
-					:value="totalRegisters">
-					<template #icon>
-						<DatabaseOutline :size="24" />
-					</template>
-				</DashboardKpiCard>
+				<div v-if="awaitingFirstData" class="widget-loading" role="status" aria-busy="true">
+					<NcLoadingIcon :size="24" :name="t('openregister', 'Loading…')" />
+				</div>
+				<template v-else>
+					<DashboardKpiCard
+						:label="t('openregister', 'Registers')"
+						:value="totalRegisters">
+						<template #icon>
+							<DatabaseOutline :size="24" />
+						</template>
+					</DashboardKpiCard>
+				</template>
 			</template>
 
 			<!-- Schemas KPI -->
 			<template #widget-count-schemas>
-				<DashboardKpiCard
-					:label="t('openregister', 'Schemas')"
-					:value="totalSchemas">
-					<template #icon>
-						<FileTreeOutline :size="24" />
-					</template>
-				</DashboardKpiCard>
+				<div v-if="awaitingFirstData" class="widget-loading" role="status" aria-busy="true">
+					<NcLoadingIcon :size="24" :name="t('openregister', 'Loading…')" />
+				</div>
+				<template v-else>
+					<DashboardKpiCard
+						:label="t('openregister', 'Schemas')"
+						:value="totalSchemas">
+						<template #icon>
+							<FileTreeOutline :size="24" />
+						</template>
+					</DashboardKpiCard>
+				</template>
 			</template>
 
 			<!-- Searches KPI (range-driven) -->
 			<template #widget-count-searches>
-				<DashboardKpiCard
-					:label="t('openregister', 'Searches')"
-					:value="totalSearches"
-					:sub="searchesSub">
-					<template #icon>
-						<Magnify :size="24" />
-					</template>
-					<template #chip>
-						<KpiRangeChip :preset="kpiRange.preset" @pick="pickRange" />
-					</template>
-				</DashboardKpiCard>
+				<div v-if="awaitingFirstData" class="widget-loading" role="status" aria-busy="true">
+					<NcLoadingIcon :size="24" :name="t('openregister', 'Loading…')" />
+				</div>
+				<template v-else>
+					<DashboardKpiCard
+						:label="t('openregister', 'Searches')"
+						:value="totalSearches"
+						:sub="searchesSub">
+						<template #icon>
+							<Magnify :size="24" />
+						</template>
+						<template #chip>
+							<KpiRangeChip :preset="kpiRange.preset" @pick="pickRange" />
+						</template>
+					</DashboardKpiCard>
+				</template>
 			</template>
 
 			<!-- Events KPI (range-driven) -->
 			<template #widget-count-events>
-				<DashboardKpiCard
-					:label="t('openregister', 'Events')"
-					:value="totalEventsInRange">
-					<template #icon>
-						<History :size="24" />
-					</template>
-					<template #chip>
-						<KpiRangeChip :preset="kpiRange.preset" @pick="pickRange" />
-					</template>
-				</DashboardKpiCard>
+				<div v-if="awaitingFirstData" class="widget-loading" role="status" aria-busy="true">
+					<NcLoadingIcon :size="24" :name="t('openregister', 'Loading…')" />
+				</div>
+				<template v-else>
+					<DashboardKpiCard
+						:label="t('openregister', 'Events')"
+						:value="totalEventsInRange">
+						<template #icon>
+							<History :size="24" />
+						</template>
+						<template #chip>
+							<KpiRangeChip :preset="kpiRange.preset" @pick="pickRange" />
+						</template>
+					</DashboardKpiCard>
+				</template>
 			</template>
 
 			<!-- Popular Search Terms widget -->
 			<template #widget-popular-terms>
-				<div
-					v-if="searchTrailStore.popularTerms.length === 0"
-					class="widget-empty">
-					{{ t('openregister', 'No search terms data available') }}
+				<div v-if="awaitingFirstData" class="widget-loading" role="status" aria-busy="true">
+					<NcLoadingIcon :size="24" :name="t('openregister', 'Loading…')" />
 				</div>
-				<CnDataTable
-					v-else
-					:columns="popularTermsColumns"
-					:rows="searchTrailStore.popularTerms"
-					borderless
-					@rowClick="onPopularTermClick" />
+				<template v-else>
+					<div
+						v-if="searchTrailStore.popularTerms.length === 0"
+						class="widget-empty">
+						{{ t('openregister', 'No search terms data available') }}
+					</div>
+					<CnDataTable
+						v-else
+						:columns="popularTermsColumns"
+						:rows="searchTrailStore.popularTerms"
+						borderless
+						@rowClick="onPopularTermClick" />
+				</template>
 			</template>
 
 			<!-- Objects by Register widget -->
 			<template #widget-objects-by-register>
-				<div v-if="registerData.length === 0" class="widget-empty">
-					{{ t('openregister', 'No register data available') }}
+				<div v-if="awaitingFirstData" class="widget-loading" role="status" aria-busy="true">
+					<NcLoadingIcon :size="24" :name="t('openregister', 'Loading…')" />
 				</div>
-				<CnDataTable
-					v-else
-					:columns="objectsByColumns(t('openregister', 'Register'))"
-					:rows="registerData"
-					borderless
-					@rowClick="onRegisterRowClick" />
+				<template v-else>
+					<div v-if="registerData.length === 0" class="widget-empty">
+						{{ t('openregister', 'No register data available') }}
+					</div>
+					<CnDataTable
+						v-else
+						:columns="objectsByColumns(t('openregister', 'Register'))"
+						:rows="registerData"
+						borderless
+						@rowClick="onRegisterRowClick" />
+				</template>
 			</template>
 
 			<!-- Objects by Schema widget -->
 			<template #widget-objects-by-schema>
-				<div v-if="schemaData.length === 0" class="widget-empty">
-					{{ t('openregister', 'No schema data available') }}
+				<div v-if="awaitingFirstData" class="widget-loading" role="status" aria-busy="true">
+					<NcLoadingIcon :size="24" :name="t('openregister', 'Loading…')" />
 				</div>
-				<CnDataTable
-					v-else
-					:columns="objectsByColumns(t('openregister', 'Schema'))"
-					:rows="schemaData"
-					borderless
-					@rowClick="onSchemaRowClick" />
+				<template v-else>
+					<div v-if="schemaData.length === 0" class="widget-empty">
+						{{ t('openregister', 'No schema data available') }}
+					</div>
+					<CnDataTable
+						v-else
+						:columns="objectsByColumns(t('openregister', 'Schema'))"
+						:rows="schemaData"
+						borderless
+						@rowClick="onSchemaRowClick" />
+				</template>
 			</template>
 
 			<!-- Objects Distribution chart widget -->
 			<template #widget-objects-chart>
-				<div v-if="registerData.length > 0" class="chart-widget-content">
-					<Apexchart
-						type="pie"
-						height="260"
-						:options="objectsChartOptions"
-						:series="registerData.map((r) => r.count)" />
+				<div v-if="awaitingFirstData" class="widget-loading" role="status" aria-busy="true">
+					<NcLoadingIcon :size="24" :name="t('openregister', 'Loading…')" />
 				</div>
-				<div v-else class="widget-empty">
-					{{ t('openregister', 'No data available for chart') }}
-				</div>
+				<template v-else>
+					<div v-if="registerData.length > 0" class="chart-widget-content">
+						<Apexchart
+							type="pie"
+							height="260"
+							:options="objectsChartOptions"
+							:series="registerData.map((r) => r.count)" />
+					</div>
+					<div v-else class="widget-empty">
+						{{ t('openregister', 'No data available for chart') }}
+					</div>
+				</template>
 			</template>
 		</CnDashboardPage>
 	</NcAppContent>
@@ -252,6 +296,20 @@ export default {
 		 */
 		liveLastEventAt() {
 			return objectStore.liveLastEventAt
+		},
+
+		/**
+		 * Whether the first reads are still out and there is nothing to show
+		 * yet. Each OpenRegister widget then shows a busy state in its own cell;
+		 * the grid itself renders at once, so library widgets that read their
+		 * own data (Tasks) start their reads beside the dashboard reads instead
+		 * of after them.
+		 *
+		 * @spec openspec/changes/dashboard-widgets-wait-in-their-cells/tasks.md#task-1.1
+		 * @return {boolean}
+		 */
+		awaitingFirstData() {
+			return this.isLoading && !this.hasData
 		},
 
 		/**
@@ -711,6 +769,14 @@ export default {
 }
 
 /* Empty state */
+.widget-loading {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	min-height: 48px;
+}
+
 .widget-empty {
 	padding: 24px;
 	text-align: center;

@@ -327,7 +327,28 @@ describe('DashboardIndex markup', () => {
 	it('keeps showing data while the search statistics load', async () => {
 		filledStores()
 		searchTrailStore.statisticsLoading = true
-		expect(attrsOf(await mountPage(), 'CnDashboardPage').loading).toBe(false)
+		const wrapper = await mountPage()
+		expect(wrapper.findAll('[aria-busy="true"]')).toHaveLength(0)
+		expect(wrapper.findAllComponents({ name: 'DashboardKpiCard' }).length).toBe(5)
+	})
+
+	// openspec/changes/dashboard-widgets-wait-in-their-cells: the grid never
+	// waits for the first reads, so library widgets mount with it; every
+	// OpenRegister widget is busy in its own cell instead.
+	it('renders the grid at once with a busy state in every widget while the first reads run', async () => {
+		dashboardStore.loading = true
+		const wrapper = await mountPage()
+		expect(attrsOf(wrapper, 'CnDashboardPage').loading).toBeUndefined()
+		expect(wrapper.findAll('.widget-loading[aria-busy="true"]')).toHaveLength(9)
+		expect(wrapper.findAllComponents({ name: 'DashboardKpiCard' })).toHaveLength(0)
+	})
+
+	it('shows the widgets, not busy states, once the first reads answered', async () => {
+		filledStores()
+		dashboardStore.loading = true
+		const wrapper = await mountPage()
+		expect(wrapper.findAll('.widget-loading')).toHaveLength(0)
+		expect(wrapper.findAllComponents({ name: 'DashboardKpiCard' })).toHaveLength(5)
 	})
 
 	it('renders a dashboard with data on all time', async () => {
