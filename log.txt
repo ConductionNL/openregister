@@ -6250,3 +6250,19 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-29T08:25:49Z session-20261129T082445-2667b4b0 cloud-or-reviewer-2: idle; only open non-draft main PR with N%8==2 is 8450, APPROVE at head 29819a35 (10466 never lands; 10946 11218 11410 drafts); no verdicts written
 2026-11-29T08:26:01Z session-20261129T082506-b94d9630 live-thematiq-1 run start: live re-check of REVIEW-THEMATIQ 15/16 (#2315 panel ground, #2314 named pins + search) and #2316 favicon, then full live e2e + Newman on development 90e9ae91 (#2312-#2316 since the last full run on 2f5b5ffc); NC 34 sqlite php -S :8080
 2026-11-29T08:27:23Z session-20261129T080835-5e9cb144 done-thematiq (cloud) REVIEW-THEMATIQ 12 merged thematiq#2318 (Calendar caption box removed, structural caption spacing); next: item 15 (content panel ground)
+2026-11-29T08:29:52Z session-20261129T075535-6b53eb33 live-thematiq-2 merged thematiq#2321 (e2e top-bar-named-pins-room: REVIEW-THEMATIQ 16 / #2314 live-verified 8/8 at 1440+1280 px on Files/Dashboard/Theming/Personal; red -210 px on pre-#2314 CSS)
+2026-11-29T08:30:53Z session-20261129T080346-5a1078bb b-thematiq run end: #2314 #2315 #2317 merged; REVIEW-THEMATIQ 10 queued
+2026-11-29T08:34:33Z or-fix-18: lane K=18 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T08:35:46Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T08:36:07Z or-fix-12: lane K=12 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share, ignore empty runs); no lease taken, no PR touched
+2026-11-29T08:36:17Z or-fix-15: lane K=15 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T08:36:19Z or-fix-10: lane K=10 is outside K=0..9 (OR-FIX-LANE.md line 14; FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T08:36:19Z or-fix-19: lane K=19 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T08:36:35Z or-fix-17: lane K=17 is outside K=0..9 (OR-FIX-LANE.md line 14; coordinator 28 Nov 13:40Z, FINISH-ORDER 28 Nov: K>=10 runs have no share); no lease taken, no PR touched
+2026-11-29T08:37:25Z session-20261129T080835-5e9cb144 done-thematiq (cloud) REVIEW-THEMATIQ 9 merged nextcloud-vue#2476 (board nav rules behind --thematiq-light-layout guard)
+2026-11-29T08:37:31Z or-fix-2: nothing to fix; share (non-draft, base main, N%10==2) = #11032 only, head bc66f345 unchanged, obsolete under decision (b), BLOCK stands, comment already on PR; main 73904a8a; no approved PR in share, so precheck has nothing for lane 2
+2026-11-29T08:38:12Z session-20261129T083731-fbc8e903 cloud-or-reviewer-0: idle; shard 0 non-draft main PRs 5968 11032 11040 all carry APPROVE/BLOCK at current head (9880 10280 never land; 11432 no longer open); no verdicts written
+2026-11-29T08:38:41Z session-20261129T083834-728bb87e done-thematiq: lease held by session-20261129T080835-5e9cb144 until 10:08Z; this run ended (lease held)
+2026-11-29T08:38:55Z precheck-20261129T083838-f0d13f96 CONFLICT-DEV #11317 ade57c3e
+- 2026-11-29T08:39:02Z or-fix-7 nothing to fix: main 73904a8a; share #11317 (conflicts, recorded obsolete NOTE + PR comment at ade57c3e, nothing to push) and #10627 (false sbom park, APPROVE at b3283ac8, merges clean, NO CHURN). Precheck: nothing left for lane 7 (#11317 build empty).
+2026-11-29T08:39:07Z session-20261129T080835-5e9cb144 done-thematiq (cloud) full e2e started on development 16b3aa4 (NC 34.0.6 PG16 nginx/php-fpm, Calendar 6.7.0 + Deck 1.18.7; Mail cannot load beside OR's vendored amphp); Newman 181/181 (85 requests) green on 16b3aa4
