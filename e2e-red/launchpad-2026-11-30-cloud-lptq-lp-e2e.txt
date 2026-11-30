@@ -1,0 +1,103 @@
+# cloud-lptq-lp-e2e run 30 Nov 10:20Z-, own rig NC 34.0.6 + MariaDB + Redis + APCu, php -S :8097, OR main, launchpad development 77d1a804 (+ #2823-#2837 then merged), demo --lang nl + tests/e2e/seed.sh, allow_local_remote_servers=true.
+Full suite 3 workers (2651 tests, config globalTimeout 38 min stops it: pass --global-timeout=0): ~224 red under load. Serial re-run of every red + not-run file (426 tests, 1 worker): 211 passed, 98 red, 115 did not run (serial describes after a red).
+Sandbox notes: launchpad symlinked into apps/ makes support/occ.ts miss occ (symlink occ at <checkout>/../../occ or run from the server root); header-search-is-core (Deck absent), integrations-page (integriq absent), iframe-embed-widget:737 (fixture on 127.0.0.1 is private; Launchpad refuses private hosts by design) are environment.
+PRs this run (all local green live): #2855 APP fragments drop attrs (AdminTable, AdminAnalytics, WidgetMiniature, SetupWizardModal) + Analytics cards framed; #2856 APP first paint title frame = title widget (padding, gap, 15px line, grid 12px, notice 32px from #2704, exact slot width); #2857 admin tab specs; #2858 allowed-sites list mode specs; #2859 versioning restore + icon specs; #2860 picker inert miniatures spec. #2704 (other lane) is superseded by #2856's app part; its spec part is stale.
+Still red after this run (serial, not fixed, owner-free unless named):
+admin-board-differences.spec.ts:33 | Error: expect(locator).toBeVisible() failed
+admin-drawn-tabs.spec.ts:57 | Error: expect(locator).toBeVisible() failed
+admin-drawn-tabs.spec.ts:85 | Error: expect(locator).toContainText(expected) failed
+admin-section-cards.spec.ts:134 | TimeoutError: locator.click: Timeout 10000ms exceeded.
+admin-settings-page.spec.ts:38 | Error: expect(locator).toBeVisible() failed
+allowed-websites-list.spec.ts:208 | TimeoutError: locator.fill: Timeout 10000ms exceeded.
+dashboard-acknowledgements-ask.spec.ts:91 | Error: expect(locator).toBeVisible() failed
+dashboard-icons.spec.ts:756 | Error: expect(received).toEqual(expected) // deep equality
+dashboard-period-and-download.spec.ts:373 | Error: {"error":"Access denied"}
+dashboard-title-widget.spec.ts:254 | Error: width
+dashboard-versioning-ui.spec.ts:263 | Error: expect(locator).toBeVisible() failed
+dashboard-versioning-ui.spec.ts:375 | Error: expect(locator).toBeVisible() failed
+dashboards-group-admin.spec.ts:135 | Error: expect(locator).toBeVisible() failed
+dashboards-group-shared.spec.ts:469 | TypeError: Cannot read properties of undefined (reading 'find')
+dashboards-personal-layer.spec.ts:196 | Error: expect(locator).toHaveCount(expected) failed
+dashboards-publication.spec.ts:572 | TimeoutError: page.waitForResponse: Timeout 10000ms exceeded while waiting for event "response"
+dashboards-refusals-and-guards.spec.ts:299 | Error: expect(locator).toBeVisible() failed
+demo-seed-boards.spec.ts:102 | Error: expect(locator).toBeVisible() failed
+demo-showcase-case-handler.spec.ts:283 | Error: expected the four promised widgets, got title, stat, stat, stat, object-list, nc-widget, calendar, nc-w
+demo-showcase-case-handler.spec.ts:356 | Error: the showcase promises four widgets; the grid rendered a different number
+demo-showcase-zuiddrecht.spec.ts:141 | Error: expect(received).toEqual(expected) // deep equality
+embedded-analytics.spec.ts:360 | Error: expect(locator).toContainText(expected) failed
+first-paint-shell-contexts.spec.ts:194 | Error: expect(received).toBe(expected) // Object.is equalit
+first-paint-shell.spec.ts:157 | Error: expect(locator).toHaveText(expected) failed
+first-paint-subline-and-tiles.spec.ts:91 | Error: expect(locator).toHaveText(expected) failed
+grid-layout-drag-resize.spec.ts:324 | Error: expect(received).toEqual(expected) // deep equality
+header-search-is-core.spec.ts:135 | Error: expect(locator).toBeVisible() failed
+header-widget-a11y.spec.ts:79 | Error: focus lands on the heading or on the widget's accessible region (role=null, tag=MAIN)
+iframe-embed-widget.spec.ts:374 | Error: https://status.e2e.invalid/board
+image-widget-clickthrough.spec.ts:73 | Error: expect(received).toMatch(expected)
+image-widget-scenarios.spec.ts:977 | Error: expect(locator).toHaveText(expected) failed
+initial-state-contract.spec.ts:166 | Error: workspace initial state lacks "layout"
+integrations-page.spec.ts:178 | Error: list integriq/app_connection -> 404
+integrations-page.spec.ts:195 | Error: expect(received).toBe(expected) // Object.is equalit
+integrations-page.spec.ts:203 | Error: expect(received).toBe(expected) // Object.is equalit
+integrations-page.spec.ts:221 | Error: expect(locator).toBeVisible() failed
+keyboard-widget-repositioning.spec.ts:86 | Error: expect(received).toBeGreaterThan(expected)
+kiosk-looks-like-the-dashboard.spec.ts:118 | Error: expect(locator).toHaveCount(expected) failed
+launcher-tile-internal-address.spec.ts:143 | Error: expect(locator).toContainText(expected) failed
+links-widget-config.spec.ts:276 | Error: expect(locator).toHaveText(expected) failed
+live-data-tile-widget.spec.ts:437 | Error: expect(locator).toBeVisible() failed
+more-menu-add-widget.spec.ts:75 | TimeoutError: locator.click: Timeout 10000ms exceeded.
+news-widget-server.spec.ts:169 | Error: expect(locator).toHaveText(expected) failed
+permissions-compulsory-indicator.spec.ts:150 | Error: compulsory title (placement 11878) shows no lock or Required marker in edit mode
+permissions.spec.ts:671 | Error: expect(received).toContain(expected) // indexOf
+phone-hidden-widgets-many.spec.ts:147 | Error: expect(locator).toHaveCount(expected) failed
+public-live-widgets.spec.ts:149 | Error: expect(locator).toContainText(expected) failed
+public-start-page.spec.ts:119 | Error: expect(locator).toBeVisible() failed
+resource-uploads.spec.ts:1139 | Error: {"status":"error","error":"no_file","message":"No file was uploaded"}
+responsive-grid-breakpoints.spec.ts:207 | Error: tile 0
+role-feature-permissions-fresh-install.spec.ts:106 | Error: exit 255
+role-feature-permissions.spec.ts:458 | Error: expect(received).toHaveLength(expected)
+role-feature-permissions.spec.ts:505 | Error: expect(received).toEqual(expected) // deep equality
+role-feature-permissions.spec.ts:547 | Error: expect(received).toHaveLength(expected)
+role-feature-permissions.spec.ts:729 | Error: expect(received).toEqual(expected) // deep equality
+role-feature-permissions.spec.ts:782 | Error: expect(received).toBe(expected) // Object.is equalit
+role-feature-permissions.spec.ts:831 | Error: expect(received).toBe(expected) // Object.is equalit
+role-feature-permissions.spec.ts:1120 | Error: expect(received).toMatchObject(expected)
+runtime-shell.spec.ts:370 | Error: expect(locator).toBeVisible() failed
+service-health-ping.spec.ts:460 | Error: expect(locator).toBeVisible() failed
+setup-wizard.spec.ts:977 | TimeoutError: locator.fill: Timeout 10000ms exceeded.
+start-page.spec.ts:72 | Error: expect(received).toEqual(expected) // deep equality
+template-reaches-member.spec.ts:123 | Error: expect(locator).toBeVisible() failed
+tile-launch-types.spec.ts:111 | Error: expect(received).toBe(expected) // Object.is equalit
+tiles-add-tiles-dialog.spec.ts:142 | Error: expect(locator).toHaveCount(expected) failed
+tiles-add-tiles-dialog.spec.ts:226 | Error: expect(locator).toHaveCount(expected) failed
+tiles-form-board-sync.spec.ts:251 | Error: expect(locator).toHaveCount(expected) failed
+tiles-form-board-sync.spec.ts:327 | Error: expect(locator).toHaveCount(expected) failed
+tiles-form-board-sync.spec.ts:350 | Error: expect(locator).toHaveCount(expected) failed
+tiles-form-board-sync.spec.ts:474 | Error: expect(locator).toHaveCount(expected) failed
+tiles-icon-only-app-tiles.spec.ts:213 | Error: expect(locator).toHaveCount(expected) failed
+tiles-icon-only-app-tiles.spec.ts:265 | Error: expect(locator).toHaveCount(expected) failed
+tiles-icon-only-app-tiles.spec.ts:289 | Error: expect(locator).toHaveCount(expected) failed
+tiles-icon-only-app-tiles.spec.ts:334 | Error: expect(locator).toHaveCount(expected) failed
+tiles-icon-only-app-tiles.spec.ts:417 | Error: expect(locator).toHaveCount(expected) failed
+tiles-icon-only-app-tiles.spec.ts:466 | Error: expect(locator).toHaveCount(expected) failed
+tiles-icon-only-app-tiles.spec.ts:381 | Error: expect(locator).toHaveCount(expected) failed
+tiles-import-discovery.spec.ts:203 | Error: expect(locator).toHaveText(expected) failed
+tiles-rendering-defects.spec.ts:145 | Error: expect(locator).toBeVisible() failed
+video-widget-files.spec.ts:520 | Error: e2e-video-nl-1796042826865-639 does not see the shared placement
+well-app-list.spec.ts:136 | Error: expect(locator).toBeVisible() failed
+widget-action-menu.spec.ts:74 | Error: expect(locator).toHaveCount(expected) failed
+widget-calculated-fields.spec.ts:226 | Error: this context is acting as "(unknown)", not "e2e-calc-1796042919891-7988". Every refusal probed with it 
+widget-context-menu.spec.ts:212 | TimeoutError: locator.click: Timeout 10000ms exceeded.
+widgets-context-menu-contract.spec.ts:134 | Error: expect(received).toBe(expected) // Object.is equalit
+widgets-context-menu-contract.spec.ts:293 | Error: expect(received).toBe(expected) // Object.is equalit
+widgets-picker-assistant.spec.ts:142 | Error: expect(locator).toHaveCount(expected) failed
+widgets-picker-assistant.spec.ts:153 | Error: expect(locator).toHaveCount(expected) failed
+widgets-picker-assistant.spec.ts:199 | Error: expect(locator).toHaveCount(expected) failed
+widgets-picker-board-sync.spec.ts:212 | Error: expect(locator).toHaveCount(expected) failed
+widgets-picker-board-sync.spec.ts:270 | Error: expect(locator).toHaveCount(expected) failed
+widgets-picker-board-sync.spec.ts:300 | Error: expect(locator).toHaveCount(expected) failed
+widgets-picker-board-sync.spec.ts:335 | Error: expect(locator).toHaveCount(expected) failed
+widgets-picker.spec.ts:334 | TimeoutError: locator.fill: Timeout 10000ms exceeded.
+widgets-placements-api.spec.ts:337 | Error: {"ocs":{"meta":{"status":"failure","statuscode":997,"message":"Unauthorised"},"data":[]}}
+widgets-rendering.spec.ts:229 | Error: expect(locator).toHaveCount(expected) failed
+wiki-widget.spec.ts:132 | Error: {"message":""}
+work-packages-widget.spec.ts:132 | Error: {"message":""}
