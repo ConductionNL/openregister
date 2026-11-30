@@ -7,7 +7,7 @@
  * the columns and writes the objects. The routes are administrator-only; the
  * server refuses anyone else whatever the screens offer.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -27,7 +27,7 @@ export const RECORD_FILE_EXTENSIONS = ['csv', 'tsv', 'tab', 'xlsx', 'jsonl', 'nd
  * @param {{name?: string}|null} file The dropped file.
  * @return {boolean} True for a CSV, TSV, XLSX or JSON-lines file.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 export function isRecordFile(file) {
 	const name = String(file?.name ?? '')
@@ -101,7 +101,7 @@ function progress(onProgress) {
  * @param {{register: string|number, schema: string|number, file: File, onProgress?: (fraction: number) => void}} request The file and target.
  * @return {Promise<{format: string, columns: string[], properties: string[], mapped: object, unmatched: string[]}>} The proposal.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
+ * @spec openspec/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
  */
 export async function proposeMapping({ register, schema, file, onProgress }) {
 	const response = await axios.post(importUrl(register, schema, '/mapping'), body(file), progress(onProgress))
@@ -114,7 +114,7 @@ export async function proposeMapping({ register, schema, file, onProgress }) {
  * @param {{register: string|number, schema: string|number, file: File, decisions: object, identifier: string|null, onProgress?: (fraction: number) => void, progressToken?: string}} request The import.
  * @return {Promise<object>} The report, `dryRun: true`.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-a-dry-run-must-report-outcomes-without-writing
+ * @spec openspec/specs/widget-record-import/spec.md#requirement-a-dry-run-must-report-outcomes-without-writing
  */
 export async function dryRunImport({ register, schema, file, decisions, identifier, onProgress, progressToken }) {
 	const response = await axios.post(importUrl(register, schema, '/dry-run'), body(file, decisions, identifier, progressToken), progress(onProgress))
@@ -127,7 +127,7 @@ export async function dryRunImport({ register, schema, file, decisions, identifi
  * @param {{register: string|number, schema: string|number, file: File, decisions: object, identifier: string|null, onProgress?: (fraction: number) => void, progressToken?: string}} request The import.
  * @return {Promise<object>} The import status.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-a-record-import-must-write-through-the-streaming-path
+ * @spec openspec/specs/widget-record-import/spec.md#requirement-a-record-import-must-write-through-the-streaming-path
  */
 export async function runImport({ register, schema, file, decisions, identifier, onProgress, progressToken }) {
 	const response = await axios.post(importUrl(register, schema), body(file, decisions, identifier, progressToken), progress(onProgress))
@@ -140,7 +140,7 @@ export async function runImport({ register, schema, file, decisions, identifier,
  * @param {{columns: string[], mapped: object}} proposal The proposal.
  * @return {object} Column => property name, or undefined while undecided.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
+ * @spec openspec/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
  */
 export function initialDecisions(proposal) {
 	const decisions = {}
@@ -157,7 +157,7 @@ export function initialDecisions(proposal) {
  * @param {object} decisions Column => property name, null (ignored) or undefined (undecided).
  * @return {string[]} The undecided columns.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
+ * @spec openspec/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
  */
 export function undecidedColumns(decisions) {
 	return Object.keys(decisions ?? {}).filter((column) => decisions[column] === undefined || decisions[column] === '')
@@ -170,7 +170,7 @@ export function undecidedColumns(decisions) {
  * @param {string} fileName The imported file's name.
  * @return {{name: string, blob: Blob}|null} The file.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-failed-rows-must-be-exportable-in-the-inputs-shape
+ * @spec openspec/specs/widget-record-import/spec.md#requirement-failed-rows-must-be-exportable-in-the-inputs-shape
  */
 export function failedRowsFile(result, fileName) {
 	if (typeof result?.failedRows !== 'string' || result.failedRows === '') {
@@ -185,7 +185,7 @@ export function failedRowsFile(result, fileName) {
  * A fresh token that names one running import, for its progress to be read under.
  *
  * @return {string} 32 hexadecimal characters.
- * @spec openspec/changes/widget-record-import/tasks.md#5.2
+ * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
  */
 export function newProgressToken() {
 	const bytes = new Uint8Array(16)
@@ -198,7 +198,7 @@ export function newProgressToken() {
  *
  * @param {string} token The import's progress token.
  * @return {Promise<{rows: number, done: boolean}|null>} The progress.
- * @spec openspec/changes/widget-record-import/tasks.md#5.2
+ * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
  */
 export async function fetchImportProgress(token) {
 	try {
@@ -223,7 +223,7 @@ export async function fetchImportProgress(token) {
  * @param {(progress: {rows: number, done: boolean}) => void} options.onRows Receives each reported progress.
  * @param {number} [options.interval] Milliseconds between polls.
  * @return {() => void} Stops the polling.
- * @spec openspec/changes/widget-record-import/tasks.md#5.2
+ * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
  */
 export function watchImportProgress({ token, onRows, interval = 1000 }) {
 	let stopped = false

@@ -1281,6 +1281,136 @@ The object query SHALL accept `_ref[<property>][<field>]` with a value, or with 
 - **THEN** the response is HTTP 400 naming `woonplaatz`
 - @e2e exclude {parser; covered by unit tests}
 
+### Requirement: A list query takes a condition group
+
+The list API SHALL accept a reserved parameter `_where` holding a condition
+group: `{"type": "AND" | "OR", "children": [...]}`, where each child is a
+group or a leaf `{"field", "operator", "value"}`. A leaf SHALL mean exactly
+what the flat filter on the same property and operator means. The group
+SHALL be ANDed with the flat filters, RBAC and organisation scoping, and
+paging, the total, the count and facets SHALL be computed on the same
+condition. PHP callers SHALL pass the same tree through
+`searchObjectsPaginated()`, `countSearchObjects()` and `findAll()`.
+
+#### Scenario: one property, or one of two others
+
+- **GIVEN** clients with `place` "Zuiddrecht" and `industry` "horeca" (4), "detailhandel" (3) or "bouw" (5), and 6 horeca clients in another place
+- **WHEN** a caller lists them with `_where` = AND(place eq Zuiddrecht, OR(industry in [horeca], industry in [detailhandel]))
+- **THEN** the 7 Zuiddrecht clients in horeca or detailhandel are returned
+- **AND** the total is 7
+- @e2e exclude {specified only; task 2.1 adds the Newman case}
+
+#### Scenario: a group cannot widen what the caller may see
+
+- **GIVEN** a user whose organisation scope admits only organisation A
+- **WHEN** the user lists with `_where` = OR(place eq Zuiddrecht, place isnull true)
+- **THEN** only objects of organisation A are returned
+- @e2e exclude {specified only; covered by the RBAC case of task 1.3}
+
+#### Scenario: the count and a facet agree with the list
+
+- **GIVEN** the tree of the first scenario
+- **WHEN** the caller asks the count and the `industry` facet with the same `_where`
+- **THEN** the count is 7 and the facet holds horeca 4 and detailhandel 3
+- @e2e exclude {specified only; covered by task 1.4}
+
+### Requirement: A condition group OpenRegister cannot answer is refused
+
+The list API SHALL answer 400 with the error and the path of the failing node
+when `_where` is not a valid group, a group is empty, a type is not `AND` or
+`OR`, a leaf names an undeclared or encrypted property, an operator is
+unknown, the tree is deeper than 5 groups or holds more than 200 leaves, or
+the schema's search backend does not support condition groups. It SHALL NOT
+return an empty list or an unfiltered list in those cases.
+
+#### Scenario: an unknown property
+
+- **WHEN** a caller sends `_where` = AND(place eq Zuiddrecht, OR(branche eq horeca)) and the schema declares no `branche`
+- **THEN** the answer is 400 with path `$.children[1].children[0]`
+- @e2e exclude {specified only; covered by task 1.5}
+
+#### Scenario: a backend without support
+
+- **GIVEN** a schema searched through Solr
+- **WHEN** a caller sends any `_where`
+- **THEN** the answer is 400 saying the backend does not support condition groups
+- @e2e exclude {specified only; covered by task 1.5}
+
+### Requirement: A property can ask for an index without being a facet
+
+A schema property MAY declare `indexed: true`. The system SHALL create a btree index on
+the property's magic-table column when the table is created or synced, and SHALL drop
+a convention-named index on sync when no property flag (`indexed`, `facetable` or a
+relation) asks for it any more. A hand-made index MUST NOT be dropped.
+
+#### Scenario: A functional administrator indexes a date for sorting
+
+- **GIVEN** a functional administrator editing the property `registratiedatum` of the schema `zaken`
+- **WHEN** they switch on Index for filtering and sorting, save, and run the table sync
+- **THEN** `GET /api/schemas/{id}/indexes` lists an index on `registratiedatum` asked for by `indexed`
+- **AND** `registratiedatum` does not appear in the facet response
+- @e2e exclude {specified only; task 2.1 adds tests/e2e/property-index-switch.spec.ts}
+
+#### Scenario: Switching the index off removes it
+
+- **GIVEN** the indexed property `registratiedatum` that is not facetable and not a relation
+- **WHEN** the administrator switches the index off and runs the table sync
+- **THEN** the index list no longer shows that index
+- @e2e exclude {specified only; task 1.2 adds the unit test}
+
+### Requirement: The property editor offers both index kinds
+
+The property editor SHALL show a switch for `indexed` and a switch for `searchable`
+beside Facetable. The `searchable` switch MUST be disabled, with the reason shown, when
+the instance cannot build a trigram index.
+
+#### Scenario: The text index switch explains itself on MariaDB
+
+- **GIVEN** an instance running on MariaDB
+- **WHEN** an administrator opens the property editor
+- **THEN** Index for text search is disabled and says it needs PostgreSQL with pg_trgm
+- @e2e exclude {specified only; task 2.1 covers the switch on the PostgreSQL CI run; the MariaDB text is a component test}
+
+### Requirement: A list filter can match a value or no value in one query
+
+The list API SHALL accept the comparison operator `inOrEmpty` on a property,
+as `?<property>_inOrEmpty[]=<value>` or `<property>[inOrEmpty][]=<value>`, and
+SHALL return the objects whose property equals one of the values or is null,
+missing, an empty string or an empty array. Paging, totals and facets SHALL be
+computed on the same condition.
+
+#### Scenario: a game master sees one world plus the shared objects
+
+- **GIVEN** a game master in larpinq, and 12 characters with `setting` "Aldoria", 5 with `setting` "Norheim" and 3 with no `setting`
+- **WHEN** larpinq lists `GET /api/objects/larpinq/character?setting_inOrEmpty[]=<Aldoria uuid>&_limit=10`
+- **THEN** the first page holds 10 characters from Aldoria or with no setting, none from Norheim
+- **AND** the total is 15
+- @e2e exclude {specified only; task 2.1 adds the Newman case}
+
+#### Scenario: the operator works on a list property
+
+- **GIVEN** items whose `settings` is an array, one with `["Aldoria"]`, one with `[]` and one with `["Norheim"]`
+- **WHEN** the list is filtered with `settings_inOrEmpty[]=<Aldoria uuid>`
+- **THEN** the first two items are returned
+- @e2e exclude {specified only; covered by MagicSearchHandlerInOrEmptyTest in task 1.1}
+
+### Requirement: A @self filter can name a field inside the archival metadata
+A `@self` filter key MUST be able to name a field inside the `retention` or `tmlo` metadata block with a dotted key (`retention.archiefactiedatum`). It MUST take the operator vocabulary of a filter inside an object property and MUST be applied identically on the QueryBuilder path and the raw UNION path. A dotted key into any other metadata column MUST still be refused as an unknown metadata field. (REQ-SFR-001)
+
+#### Scenario: Dossiers past their archive action date
+- **GIVEN** objects whose `retention.archiefactiedatum` is 2026-03-31 and 2027-03-31
+- **WHEN** the caller filters with `@self[retention.archiefactiedatum][lt]=2026-11-24`
+- **THEN** only the object dated 2026-03-31 MUST be returned
+
+#### Scenario: Retention not resolved
+- **GIVEN** an object whose `retention` holds no `archiefnominatie`
+- **WHEN** the caller filters with `@self[retention.archiefnominatie][isnull]=true`
+- **THEN** that object MUST be returned
+
+#### Scenario: A path into an access column is refused
+- **WHEN** the caller filters with `@self[authorization.read]=x`
+- **THEN** the filter MUST be refused as an unknown metadata field, never evaluated
+
 ## Current Implementation Status
 
 **Substantially implemented.** The search and filtering system is mature with comprehensive SQL-based and Solr-based backends.

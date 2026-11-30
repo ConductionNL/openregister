@@ -155,7 +155,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
-	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function configForm(): array {
 		// `scope` ({ property, value }) is a keyed structure the field vocabulary
@@ -242,7 +242,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 *
 	 * @throws InvalidArgumentException When the filter is on another event or malformed.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-object-trigger-can-start-a-flow-on-a-state-change
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-object-trigger-can-start-a-flow-on-a-state-change
 	 */
 	private function assertTransition(array $config): void {
 		if (array_key_exists('transition', $config) === false) {
@@ -279,7 +279,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 *
 	 * @throws InvalidArgumentException When the list is on another event or malformed.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	private function assertChangedFields(array $config): void {
 		if (array_key_exists('changedFields', $config) === false) {

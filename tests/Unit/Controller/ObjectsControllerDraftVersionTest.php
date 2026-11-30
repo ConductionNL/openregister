@@ -4,7 +4,7 @@
  * Reading an object at a draft version through show(): a draft the caller may not see
  * answers like a missing object.
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  *
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Controller
@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Controller\ObjectsController
  * @uses   \OCA\OpenRegister\Controller\Support\DraftVersionRead
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 class ObjectsControllerDraftVersionTest extends TestCase {
 

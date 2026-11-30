@@ -1699,6 +1699,130 @@ An anonymous export SHALL return at most 10,000 rows per response, SHALL honour 
 - **AND** following the links returns the remaining 13,500 rows over two more responses
 - @e2e exclude {specified only; task 2.2 covers it in tests/Unit/Service/ExportServiceAnonymousPagingTest.php}
 
+### Requirement: An import leaves a durable record with an outcome per row (REQ-RCN-005)
+
+An import SHALL write a run record carrying the file name, a fingerprint of
+the file, the column mapping, the conflict policy, the actor, the moment,
+and the counts of created, updated, skipped and refused rows. Each row SHALL
+have an outcome on the run naming what happened to it and, where it was
+skipped or refused, why, with the object it wrote or matched where there is
+one. The run SHALL be readable after the import has finished, and its rows
+SHALL be paged.
+
+#### Scenario: last month's load is still readable
+
+- **GIVEN** an import run that finished four weeks ago
+- **WHEN** it is read
+- **THEN** the file, the mapping, the policy, the actor and the counts are returned
+- **AND** its rows are readable with their outcomes
+
+#### Scenario: a refused row says why
+
+- **GIVEN** a run holding a row refused by the conflict policy
+- **WHEN** that row is read
+- **THEN** the reason names the policy and the objects it matched
+
+#### Scenario: the written object is reachable from the row
+
+- **GIVEN** a run holding a row that created an object
+- **WHEN** the row is read
+- **THEN** it names the object it created
+- @e2e exclude {run read, covered by unit tests}
+
+### Requirement: The failed rows of an import are exportable and retryable (REQ-RCN-006)
+
+The refused and skipped rows of a run SHALL be exportable in the shape they
+were submitted, so they can be corrected and loaded again. A retry SHALL
+create a new run naming the original as its cause, and SHALL NOT change the
+original. Audit entries produced by a run SHALL name that run as their
+cause.
+
+#### Scenario: the corrections are loaded as their own run
+
+- **GIVEN** a run with twelve refused rows, exported and corrected
+- **WHEN** they are imported again
+- **THEN** a new run is created naming the original as its cause
+- **AND** the original run is unchanged
+
+#### Scenario: the trail points back at the load
+
+- **GIVEN** an object created by an import run
+- **WHEN** its audit trail is read
+- **THEN** the creating entry names the run as its cause
+
+### Requirement: Import detail is pruned while the run survives (REQ-RCN-007)
+
+Per-row detail SHALL be pruned by the retention pass on an administered
+period, and the run header with its counts SHALL survive the prune. A run
+whose detail has been pruned SHALL say so rather than reading as a run with
+no rows.
+
+#### Scenario: an old run keeps its shape
+
+- **GIVEN** a run whose per-row detail has passed the retention period
+- **WHEN** the retention pass runs and the run is read afterwards
+- **THEN** the header and the counts are returned
+- **AND** the run reports that its row detail was pruned
+- @e2e exclude {retention pass, covered by unit tests}
+
+### Requirement: Schema slugs are unique per application, not per organisation
+The system SHALL scope schema and register slug-uniqueness by
+`(organisation, application, slug)` rather than `(organisation, slug)`, so two
+applications sharing one OpenRegister instance MAY each own a schema (or register)
+with the same generic slug. The `Version1Date20260723000000` migration MUST replace
+the `(organisation, slug)` unique indexes on `openregister_schemas` and
+`openregister_registers` with `(organisation, application, slug)` indexes, and MUST
+be idempotent (swap each index only when the old one is present and the new one is
+absent).
+
+#### Scenario: Two apps import a schema with the same slug
+- **GIVEN** application `pipelinq` already owns a schema with slug `conversation`
+- **WHEN** application `hermiq` imports its own schema with slug `conversation`
+- **THEN** the database MUST accept both rows
+- **AND** each schema MUST retain its own `application` (`pipelinq` and `hermiq`)
+- **AND** neither schema's definition is overwritten by the other's import
+
+### Requirement: Schema import binds only to schemas the importing app owns
+When `ImportHandler::importSchema()` runs with an application context, it MUST
+resolve the existing schema by `(slug, application)` — an application only ever
+updates a schema it owns. If a schema with the same slug exists but is owned by a
+different application, the import MUST create the importing application's own schema
+(and SHOULD log the foreign owner) rather than binding to or overwriting the foreign
+schema. Imports without an application context (manual/UI single imports) retain the
+historical global slug behaviour.
+
+#### Scenario: Importing a slug owned by another app creates your own schema
+- **GIVEN** slug `conversation` is owned by application `pipelinq`
+- **WHEN** application `hermiq` imports a schema with slug `conversation`
+- **THEN** a new schema owned by `hermiq` MUST be created
+- **AND** `pipelinq`'s `conversation` schema MUST be left unchanged
+
+### Requirement: A slug resolves within its register context
+When an object operation carries a register context, `ObjectService` MUST resolve a
+schema slug among the schemas that register references, so a generic slug resolves to
+the schema the register owns rather than an arbitrary same-slug row from another
+application. When the register does not reference a schema with that slug, resolution
+MUST fall back to the global lookup so register-less callers are unaffected.
+
+#### Scenario: Saving an object resolves the app's own schema
+- **GIVEN** register `hermiq` references schema `conversation` owned by `hermiq`
+- **AND** another application owns a different schema with slug `conversation`
+- **WHEN** a caller does `saveObject(register: 'hermiq', schema: 'conversation')`
+- **THEN** the object MUST be validated and stored against `hermiq`'s `conversation`
+  schema, not the other application's
+
+### Requirement: Re-import heals a register polluted with a foreign schema
+When `ImportHandler` reconciles an application's auto-created register, it MUST prune
+any referenced schema id that is shadowed by a freshly-imported schema sharing the
+same slug, so a register that had a foreign application's same-slug schema bound into
+it before this change is cleaned up on the next import.
+
+#### Scenario: Re-import drops a foreign shadowed schema id
+- **GIVEN** register `hermiq` still lists `pipelinq`'s `conversation` schema id
+- **WHEN** `hermiq` re-imports and creates its own `conversation` schema
+- **THEN** the register MUST list `hermiq`'s `conversation` schema id
+- **AND** the register MUST NOT list `pipelinq`'s `conversation` schema id
+
 ### Requirement: A seed is never written into another app's schema its register does not list
 
 When an import resolves a seed object's `@self.schema` slug, it SHALL skip the

@@ -1706,7 +1706,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return string|null The template, or null.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public function getPreviewUrl(): ?string {
 		$template = ($this->getConfiguration()[Schema\PreviewUrlTemplate::KEY] ?? null);

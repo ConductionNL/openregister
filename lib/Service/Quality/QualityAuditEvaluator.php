@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * 1. The population score is the mean of the records' scores over the whole
  * rule set; a run passes when that score reaches the tolerance.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditEvaluator {
 
@@ -84,7 +84,7 @@ class QualityAuditEvaluator {
 	 *
 	 * @return array<int, string> The faults; empty when the audit can be saved.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function definitionFaults(array $audit): array {
 		$faults = [];
@@ -117,7 +117,7 @@ class QualityAuditEvaluator {
 	 * @return array{startedAt: string, startedBy: string, evaluated: int, score: float, tolerance: float, verdict: string,
 	 *     failed: int, failures: array<int, array{record: string, rules: array<int, string>}>}
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function evaluate(array $audit, iterable $population, DateTimeImmutable $now, string $startedBy, ?callable $onFailure = null): array {
 		$rules = array_values((array)($audit['rules'] ?? []));
@@ -172,7 +172,7 @@ class QualityAuditEvaluator {
 	 *
 	 * @return string `pass` or `fail`.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function verdict(float $score, float $tolerance): string {
 		if ($score >= $tolerance) {
@@ -189,7 +189,7 @@ class QualityAuditEvaluator {
 	 *
 	 * @return string The CSV, with a header row.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function failuresCsv(array $run): string {
 		$handle = fopen('php://temp', 'r+');
@@ -216,7 +216,7 @@ class QualityAuditEvaluator {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public static function ruleLabel(array $rule): string {
 		$name = trim((string)($rule['name'] ?? ''));

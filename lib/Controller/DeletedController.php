@@ -642,7 +642,7 @@ class DeletedController extends Controller {
 	 *                      (on the object or on one of its cascade), 409 over the cascade cap.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function restoreFound(ObjectEntity $object): JSONResponse {
 		if ($object->isSoftDeleted() === false) {
@@ -714,7 +714,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return bool True unless the request turned the cascade off.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function cascadeRequested(): bool {
 		$cascade = $this->request->getParam('cascade', true);
@@ -732,7 +732,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return array<string, mixed> restored and relinked, or nothing.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function restoreCounts(?CascadeRestoreResult $result): array {
 		if ($result === null) {
@@ -760,7 +760,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return JSONResponse The plan: 200, or 400 when not deleted, 403 without the right, 404, 409 over the cap.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function restorePreview(string $id): JSONResponse {
 		if ($this->services->access->userSession->getUser() === null) {
@@ -811,7 +811,7 @@ class DeletedController extends Controller {
 	 * @return void
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	private function recordRestore(ObjectEntity $object, mixed $window, array $extra=[]): void {
 		$user = $this->services->access->userSession->getUser();

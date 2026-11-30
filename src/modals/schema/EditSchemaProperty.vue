@@ -1189,7 +1189,7 @@ export default {
 		 * The format choices of the edited property: geometry formats for an
 		 * object, string formats otherwise.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 * @return {object}
 		 */
 		propertyFormatOptions() {
@@ -1199,7 +1199,7 @@ export default {
 		/**
 		 * Whether the edited property's type has no format to choose.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 * @return {boolean}
 		 */
 		formatDisabled() {
@@ -1584,7 +1584,7 @@ export default {
 		 * may never be built.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
 		 */
 		async loadTextSearchIndexAvailability() {
 			const schemaId = schemaStore.schemaItem?.id

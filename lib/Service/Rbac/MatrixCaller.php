@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use DateTimeInterface;
 /**
  * The caller's own field values, for `$self`, and the moment `until` is read against.
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class MatrixCaller {
 	/**

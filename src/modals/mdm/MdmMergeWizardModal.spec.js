@@ -2,7 +2,7 @@
  * MdmMergeWizardModal: the preview lists the references that will move onto
  * the survivor by schema and count, and shows no list when nothing moves.
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

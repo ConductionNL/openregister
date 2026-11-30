@@ -64,7 +64,7 @@ class RegisterNotFoundException extends Exception {
 	 * @phpstan-param Exception|null $previous
 	 * @phpstan-param string|null $remedies
 	 *
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
 	 */
 	public function __construct(string $registerSlugOrId, int $code = 404, ?Exception $previous = null, ?string $remedies = null) {
 		parent::__construct(message: self::messageFor(registerSlugOrId: $registerSlugOrId, remedies: $remedies), code: $code, previous: $previous);
@@ -86,7 +86,7 @@ class RegisterNotFoundException extends Exception {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
 	 */
 	public static function forImport(string $registerSlugOrId): self {
 		return new self(registerSlugOrId: $registerSlugOrId, code: 404, remedies: self::IMPORT_REMEDIES);

@@ -30,7 +30,7 @@ use Exception;
  * Carries one entry per conflicting field: the field, the draft's value and
  * the published value, which the promote route answers as its 409 body.
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 class DraftConflictException extends Exception {
 
@@ -51,7 +51,7 @@ class DraftConflictException extends Exception {
 	 *
 	 * @return array<int, array{field: string, draft: mixed, live: mixed}>
 	 *
-	 * @spec openspec/changes/records-draft-versions/design.md
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
 	public function getConflicts(): array {
 		return $this->conflicts;

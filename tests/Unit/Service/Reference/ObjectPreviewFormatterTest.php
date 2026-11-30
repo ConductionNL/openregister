@@ -193,7 +193,7 @@ class ObjectPreviewFormatterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function testParseReferenceVersionedApiUrl(): void {
 		$parsed = $this->formatter->parseReference('https://cloud.example.com/index.php/apps/openregister/api/v1/objects/10/20/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');

@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\FlowRun;
  * A run object (ADR-011 Rule 3): built once the run is read, shared by the
  * verdict, the write and the answer, and never handed outside the service.
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
  */
 final class FlowRunMigrationRun {
 
@@ -48,7 +48,7 @@ final class FlowRunMigrationRun {
 	 * @param FlowRun          $run       The run, as read.
 	 * @param FlowRunMigration $migration The migration asked for.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function __construct(
 		public readonly FlowRun $run,

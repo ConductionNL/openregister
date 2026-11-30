@@ -68,7 +68,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
  */
 final class LockHandlerBreakLockTest extends TestCase {
 

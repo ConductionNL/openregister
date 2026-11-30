@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\Export\SpreadsheetCell;
  * right encoding, and every cell goes through {@see SpreadsheetCell} so a
  * value that would read as a formula (`=`, `+`, `-`, `@`, ...) is made inert.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 class AdminQueryExport {
 
@@ -60,7 +60,7 @@ class AdminQueryExport {
 	 *
 	 * @throws NoTabularResultException When the result holds no list.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function tableOf(array $result): array {
 		$rows = $this->firstList(data: ($result['data'] ?? []));
@@ -91,7 +91,7 @@ class AdminQueryExport {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `SpreadsheetCell::csvRow()` is a stateless value helper.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function toCsv(array $table): string {
 		$handle = fopen('php://temp', 'r+');
@@ -119,7 +119,7 @@ class AdminQueryExport {
 	 *
 	 * @return string The JSON document.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function toJson(array $table): string {
 		return (string) json_encode($table['rows'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -134,7 +134,7 @@ class AdminQueryExport {
 	 *
 	 * @return list<mixed>|null The records, or null.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	private function firstList(mixed $data): ?array {
 		if (is_array($data) === false) {

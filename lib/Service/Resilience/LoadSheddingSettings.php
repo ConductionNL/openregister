@@ -17,7 +17,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * breakers can only be tuned; only database-pressure shedding can be
  * switched off.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 class LoadSheddingSettings {
 
@@ -92,7 +92,7 @@ class LoadSheddingSettings {
 	 *
 	 * @return array{values: array<string, int|bool>, defaults: array<string, int|bool>, bounds: array<string, array{min: int, max: int}>} The form.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function read(): array {
 		$values   = ['pressureEnabled' => $this->readSwitch()];
@@ -116,7 +116,7 @@ class LoadSheddingSettings {
 	 *
 	 * @throws InvalidArgumentException When a field is not a whole number within its bounds, or the switch is not a boolean; nothing is stored then.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function write(array $input): array {
 		$numbers = [];

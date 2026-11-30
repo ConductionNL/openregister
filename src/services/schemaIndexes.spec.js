@@ -1,7 +1,7 @@
 /**
  * The schema index read: its URL and the defaults for a field the server left out.
  *
- * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

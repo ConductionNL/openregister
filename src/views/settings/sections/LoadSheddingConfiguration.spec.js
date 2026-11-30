@@ -2,7 +2,7 @@
  * LoadSheddingConfiguration: shows the thresholds in force with their defaults,
  * refuses a wrong field before sending, and stores the whole form as numbers.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

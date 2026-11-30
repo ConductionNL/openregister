@@ -167,7 +167,7 @@ import {
  * administrator may promote anyway. Preview appears when the schema declares
  * `previewUrl` and opens the filled URL in a new tab.
  *
- * Spec: openspec/changes/records-draft-versions (tasks 5.1, 5.2)
+ * Spec: openspec/changes/archive/2026-11-30-records-draft-versions (tasks 5.1, 5.2)
  */
 export default {
 	name: 'DraftsTab',
@@ -236,7 +236,7 @@ export default {
 		/**
 		 * Read the drafts and the schema's preview template.
 		 *
-		 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -260,7 +260,7 @@ export default {
 		 * Open the draft form: empty for a new draft, with the draft's changes otherwise.
 		 *
 		 * @param {object|null} draft The draft, or null.
-		 * @spec openspec/changes/records-draft-versions
+		 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 		 * @return {Promise<void>}
 		 */
 		async openEditor(draft) {
@@ -298,7 +298,7 @@ export default {
 		 * Show or hide the compare of a draft against the published version.
 		 *
 		 * @param {object} draft The draft.
-		 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
 		 * @return {Promise<void>}
 		 */
 		async toggleCompare(draft) {
@@ -319,7 +319,7 @@ export default {
 		 *
 		 * @param {object} draft The draft.
 		 * @param {boolean} force Overwrite the conflicting fields (administrators).
-		 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
 		 * @return {Promise<void>}
 		 */
 		async promote(draft, force) {
@@ -342,7 +342,7 @@ export default {
 		 * Discard a draft after the confirmation.
 		 *
 		 * @param {object} draft The draft.
-		 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
 		 * @return {Promise<void>}
 		 */
 		async discard(draft) {
@@ -360,7 +360,7 @@ export default {
 		 * Make a preview link and open the filled preview URL in a new tab.
 		 *
 		 * @param {object} draft The draft.
-		 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 		 * @return {Promise<void>}
 		 */
 		async preview(draft) {

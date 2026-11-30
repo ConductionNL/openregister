@@ -3310,7 +3310,7 @@
               "// lock goes: a lock held by anybody else, a flow run included, survives",
               "// the write.",
               "//",
-              "// Specified in openspec/changes/run-scoped-object-locking, requirement",
+              "// Specified in openspec/changes/archive/2026-11-30-run-scoped-object-locking, requirement",
               "// 'A lock refuses a write and names its holder', scenario 'A successful",
               "// write releases only the writer's own lock'. Steps 17b1 and 17b2 below",
               "// cover the release that a write did not already perform.",

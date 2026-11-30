@@ -6,7 +6,9 @@ This spec covers RECORDS. File upload — moving bytes into Nextcloud storage �
 a separate concern handled by `FileService`, and nothing here parses or stores
 file content beyond reading rows out of it.
 
-## Requirement: A record import MUST write through the streaming path
+## ADDED Requirements
+
+### Requirement: A record import MUST write through the streaming path
 
 An import MUST call `SaveObject::saveObjectsStreaming()` rather than
 `SaveObjects::saveObjects()`.
@@ -34,7 +36,7 @@ because verdicts from an earlier import must not decide this one.
 - **THEN** rows 1–399 and 401–1000 are written
 - **AND** the status reports exactly one failed row, carrying its reason
 
-## Requirement: Column mapping MUST be confirmed, never inferred silently
+### Requirement: Column mapping MUST be confirmed, never inferred silently
 
 The import MUST propose a mapping from file columns to schema properties, and
 MUST NOT write until the user has confirmed it.
@@ -50,7 +52,7 @@ someone who cannot tell whether it was ever sent.
 - **THEN** `postcode` is listed as unmatched
 - **AND** the user must either map it or explicitly choose to ignore it before proceeding
 
-## Requirement: A dry run MUST report outcomes without writing
+### Requirement: A dry run MUST report outcomes without writing
 
 The import MUST offer a pass that produces the same per-row classification —
 created, updated, unchanged, failed — as a real run, while writing nothing.
@@ -61,7 +63,7 @@ created, updated, unchanged, failed — as a real run, while writing nothing.
 - **THEN** the register still contains 10 objects
 - **AND** the report states how many WOULD be created and updated
 
-## Requirement: Failed rows MUST be exportable in the input's shape
+### Requirement: Failed rows MUST be exportable in the input's shape
 
 The result MUST offer the failed rows as a file with the same columns as the
 input, plus a reason column.
@@ -75,7 +77,7 @@ correctable unit is the file they started from, minus what already worked.
 - **THEN** the file contains 37 rows with the original columns and a reason column
 - **AND** re-importing that file after correction creates or updates only those 37
 
-## Requirement: Re-importing the same file MUST NOT duplicate
+### Requirement: Re-importing the same file MUST NOT duplicate
 
 Where the mapping nominates an identifying column, a row whose identifier already
 exists MUST update rather than create.
@@ -97,7 +99,7 @@ recognised as the same record.
 - **THEN** the import states that every row will be created as a new object
 - **AND** does not select an identifying column on the user's behalf
 
-## Requirement: The widget MUST delegate, not implement
+### Requirement: The widget MUST delegate, not implement
 
 The widget's drop target MUST hand the file to the import surface. It MUST NOT
 parse rows, map columns, or write objects.

@@ -10,7 +10,7 @@
  * is put on `window.L` before the plugin is imported. Both are imported on
  * demand, so pages without a map do not load them.
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 
 let loading = null
@@ -19,7 +19,7 @@ let loading = null
  * Leaflet with the draw control, loaded once.
  *
  * @return {Promise<object>} The Leaflet namespace, with `L.Control.Draw`.
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function loadLeaflet() {
 	if (loading === null) {

@@ -168,7 +168,7 @@ class WebhookDeliveryJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	private function deliverFromArgument(array $argument): void {
 		$webhook = $this->targetOf(argument: $argument, webhook: $this->webhookMapper->find($argument['webhook_id']));
@@ -201,7 +201,7 @@ class WebhookDeliveryJob extends QueuedJob {
 	 *
 	 * @return Webhook|null The webhook to deliver with, or null (logged) to drop the job.
 	 *
-	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	private function targetOf(array $argument, Webhook $webhook): ?Webhook {
 		$target = $argument['target_url'] ?? null;

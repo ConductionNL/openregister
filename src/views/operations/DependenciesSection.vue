@@ -3,7 +3,7 @@
   Reads GET /api/operations/dependencies and resets a breaker through
   POST /api/operations/dependencies/{key}/reset (administrator only).
 
-  @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+  @spec openspec/specs/load-shedding/spec.md
 
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -82,7 +82,7 @@ import { NcButton, NcNoteCard } from '@nextcloud/vue'
 /**
  * The breakers with state, the database pressure, and a reset per open breaker.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 export default {
 	name: 'DependenciesSection',
@@ -123,7 +123,7 @@ export default {
 		/**
 		 * Whether the breakers are kept per PHP worker rather than shared.
 		 *
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 * @return {boolean} True without a shared cache.
 		 */
 		perWorker() {
@@ -133,7 +133,7 @@ export default {
 		/**
 		 * The database pressure in words, and whether it wants attention.
 		 *
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 * @return {{text: string, attention: boolean}} The line.
 		 */
 		pressureLine() {
@@ -201,7 +201,7 @@ export default {
 		 * Read the breakers and the pressure.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 */
 		async load() {
 			this.error = ''
@@ -223,7 +223,7 @@ export default {
 		 *
 		 * @param {string} key The breaker key.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 */
 		async reset(key) {
 			this.resetting = key

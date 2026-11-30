@@ -30,7 +30,7 @@ import { translate as t } from '@nextcloud/l10n'
  * is the fallback, and shows what will be saved. The server validates the
  * geometry on save (REQ-GEOMAP-001).
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 import { NcTextArea } from '@nextcloud/vue'
 import { drawnGeometry, drawShapes, parseGeometryText } from '../../services/geo/geometryValue.js'
@@ -111,7 +111,7 @@ export default {
 		 * The JSON text changed: emit it when it is an object, else say why not.
 		 *
 		 * @param {string} text The text.
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 */
 		onText(text) {
 			this.text = text
@@ -129,7 +129,7 @@ export default {
 		 * A shape was drawn: it replaces the value.
 		 *
 		 * @param {object} layer The drawn Leaflet layer.
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 */
 		onDrawn(layer) {
 			const geometry = drawnGeometry(layer, this.geoType)

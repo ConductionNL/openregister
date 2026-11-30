@@ -4,7 +4,7 @@
  * The old address of a moved object: show() asks where it went on a miss,
  * under the caller's own scope, and reads it again at its new address, once.
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+ * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
  *
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Controller

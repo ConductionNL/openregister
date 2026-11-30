@@ -370,7 +370,7 @@ class ObjectsControllerGeoTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 	 */
 	public function testTheGeoSearchBodyIsWithheldFromItsListingOnly(): void {
 		$parser = $this->createMock(GeoFilterParser::class);
@@ -400,7 +400,7 @@ class ObjectsControllerGeoTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 	 */
 	public function testAWithheldParameterReachesNoListingQuery(): void {
 		$controller = $this->controllerWithGeoSearch([], null, null);

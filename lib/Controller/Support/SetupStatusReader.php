@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/shell-reads-from-initial-state/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IAppConfig;
  * unit test holds the two to the same document (the controller lives in
  * another area and may not reference this class, ADR-013).
  *
- * @spec openspec/changes/shell-reads-from-initial-state/specs/first-time-setup/spec.md
+ * @spec openspec/specs/first-time-setup/spec.md
  */
 final class SetupStatusReader {
 	/**
@@ -70,7 +70,7 @@ final class SetupStatusReader {
 	 *
 	 * @return array{version: int, completed: true, datasets: array, steps: array<string, array{done: bool}>}
 	 *
-	 * @spec openspec/changes/shell-reads-from-initial-state/specs/first-time-setup/spec.md
+	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function read(): array {
 		$demoDecided = $this->appConfig->getValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, '') !== '';

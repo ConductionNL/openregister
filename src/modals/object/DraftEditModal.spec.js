@@ -5,7 +5,7 @@
  * The draft form: a new draft with key, name and changes; added changes to an
  * existing one; a non-object refused before any call; the server's refusal shown.
  *
- * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+ * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import DraftEditModal from './DraftEditModal.vue'

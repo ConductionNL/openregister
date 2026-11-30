@@ -10,7 +10,9 @@ retrofit_extensions:
 
 @e2e exclude backend version tracking — covered by PHPUnit
 Content versioning provides a complete lifecycle for register objects, enabling users to track every change as a numbered version, create named draft versions for work-in-progress edits, compare any two versions with field-level diffs, and roll back to any previous state. This capability is essential for government compliance (WOO, Archiefwet), editorial workflows where changes require review before publication, and multi-user collaboration where concurrent edits must be managed safely.
+
 ## Requirements
+
 ### Requirement: Every save operation MUST produce a new version
 Each create or update operation on an object MUST increment the object's semantic version number and record the full change set in the audit trail. The version number MUST follow semantic versioning (MAJOR.MINOR.PATCH) where PATCH increments on every save, MINOR increments on draft promotion, and MAJOR increments on schema-breaking changes or explicit user action.
 
@@ -473,6 +475,95 @@ This requirement (tracked as REQ-018) documents the observed event-dispatch cont
 - `FileVersionRestoredEvent` extends `OCP\EventDispatcher\Event`. Its constructor declares the three carried fields as `private readonly` promoted properties, exposed via `getObjectUuid()`, `getFileId()`, and `getData()`. Listeners MUST NOT mutate the event payload — there is no setter API.
 - The `data` array is intentionally untyped: REQ-017 currently only writes `versionId` into it, but the open-ended shape lets future restore-related metadata (e.g. `restoredBy`, `previousVersionId`) be added without breaking the event signature.
 - This requirement is paired with the audit-trail `file.version_restored` entry and REQ-017 (the `FileVersioningHandler::restoreVersion()` operation itself). All three fire on the same successful restore; only this requirement governs the typed-event side effect.
+
+### Requirement: A revert is saved like an edit and audited as a revert
+
+`POST /api/objects/{register}/{schema}/{id}/revert` SHALL write the restored
+state through the object save path as an update: validated against the
+schema as it is now, passing the object update listeners and the lock check,
+and recorded in the audit trail with action `revert` and the version restored
+to. A restored state that the current schema refuses SHALL NOT be written, and
+the answer SHALL be 422 with the validation errors.
+
+#### Scenario: a record editor restores an earlier version
+
+- **GIVEN** a record editor with `update` on record `contract-7`, which has versions 1.0.1, 1.0.2 and 1.0.3
+- **WHEN** the editor calls `POST /api/objects/contracten/contract/{id}/revert` with `{"version": "1.0.1"}`
+- **THEN** the record holds the values of 1.0.1 as a new version
+- **AND** the audit trail has an entry with action `revert` and `revertedToVersion` 1.0.1
+
+#### Scenario: a version the schema no longer accepts is not restored
+
+- **GIVEN** schema `contract` made `einddatum` required after version 1.0.1, which has no `einddatum`
+- **WHEN** the editor reverts to 1.0.1
+- **THEN** the answer is 422 naming `einddatum`, and the record is unchanged
+
+### Requirement: A refused revert answers a fixed sentence
+
+The revert route SHALL answer 403, 404, 423 and 500 with fixed sentences and
+SHALL NOT include exception text in any response body. A 500 SHALL carry a
+request id that is also in the log entry holding the exception.
+
+#### Scenario: a locked record
+
+- **GIVEN** record `contract-7` locked by another user
+- **WHEN** the editor calls the revert route
+- **THEN** the answer is 423 with "This record is locked by someone else." and nothing about who or why beyond that sentence
+- @e2e exclude {API contract; covered by RevertControllerTest in task 2.1}
+
+### Requirement: A draft can be previewed on an outside site through an expiring link
+
+A schema MAY declare `previewUrl`, a URL template that may use `{uuid}`, `{version}`
+and `{token}`. A user who may see a draft SHALL be able to create a preview link for
+it: a read-only access link scoped to that draft with a required expiry. The link's
+public route SHALL return the draft merged onto the published version, and MUST stop
+answering after the expiry or a revocation.
+
+#### Scenario: A web editor previews a draft on the municipal website
+
+- **GIVEN** the schema `nieuwsberichten` with `previewUrl` `https://www.voorbeeld.nl/preview/{uuid}?versie={version}&token={token}`
+- **AND** a draft `herziening` of a news item
+- **WHEN** a web editor on the Drafts tab chooses Preview
+- **THEN** a new tab opens the website URL with the draft's uuid, `herziening` and a token
+- **AND** the website's call to the access link route with that token returns the draft's title, not the published one
+- @e2e exclude {specified only; task 5.2 adds the preview check to tests/e2e/record-drafts.spec.ts}
+
+#### Scenario: An expired preview link shows nothing
+
+- **GIVEN** a preview link created with an expiry of one hour
+- **WHEN** the website calls the access link route two hours later
+- **THEN** the response is 404
+- @e2e exclude {specified only; task 4.2 adds the API test}
+
+### Requirement: Drafts are managed on the object page
+
+The object detail page SHALL offer a Drafts tab that lists the drafts the user may
+see with their key, name, creator and changed fields, and SHALL let the user edit,
+compare with the published version, preview, promote and discard a draft.
+
+#### Scenario: A caseworker promotes a named draft
+
+- **GIVEN** a published permit with status `nieuw` and a draft `status-update` that sets status `in_behandeling`
+- **WHEN** a caseworker with write access opens the permit, goes to the Drafts tab and promotes `status-update`
+- **THEN** the permit's published status is `in_behandeling`
+- **AND** the draft no longer appears in the tab
+- **AND** a colleague who opened the permit before promotion saw status `nieuw`
+- @e2e exclude {specified only; task 5.1 adds tests/e2e/record-drafts.spec.ts}
+
+### Requirement: Drafts never appear as objects in lists or search
+
+Drafts SHALL be stored apart from objects, so that no list, count, facet, search or
+relation query returns a draft as an object. A caller MAY ask with `_drafts=true` for
+the keys of the drafts it may see on each returned object, in `@self.drafts`, without
+changing which objects are returned.
+
+#### Scenario: A list is the same with and without drafts
+
+- **GIVEN** a schema with 40 objects, three of which have drafts
+- **WHEN** a caseworker lists the schema with and without `_drafts=true`
+- **THEN** both lists contain the same 40 objects
+- **AND** with `_drafts=true` the three objects carry their draft keys in `@self.drafts`
+- @e2e exclude {specified only; task 2.3 adds the API test}
 
 ## Current Implementation Status
 - **Implemented:**
