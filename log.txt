@@ -6590,3 +6590,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-30T04:58:22Z integrator-20261130T032014-6950574a MERGED-TREE 15dfff4f45: 4 PRs, main now c13f5c9cdc = tested tree
 2026-11-30T04:58:44Z session-20261130T042516-6d3bd2b1 or-fix-1/6: #11481 merged main + conflicts resolved (new head 2d971b85); K=1 rest and K=6 share need no fix (#11486/#11496 green merged with main); precheck idle step refused by a permission check (sigint setup/gitleaks install), not run
+2026-11-30T04:59:43Z or-fix-3/8: K=3 lease held by session-20261130T042935-aefc3626, skipped. K=8: #11488 merged main (component-map.csv conflict), new head 1f3b306f, REVERIFY; #5968 APPROVE and clean, #11148 obsolete (already noted). Idle precheck not run: gitleaks install refused by permission check (already queued).
