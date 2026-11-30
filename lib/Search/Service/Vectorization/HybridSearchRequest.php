@@ -62,7 +62,7 @@ final class HybridSearchRequest {
 	 *
 	 * @return self A copy carrying the filters.
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function withFilters(array $filters): self {
 		$copy = clone $this;
@@ -76,7 +76,7 @@ final class HybridSearchRequest {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function filters(): array {
 		return $this->filters;

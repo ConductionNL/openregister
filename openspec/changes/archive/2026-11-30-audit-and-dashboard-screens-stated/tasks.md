@@ -18,4 +18,4 @@ The screens are built; these tasks tie them to the requirements and add the chec
 
 ## 3. Matrix
 
-- [ ] 3.1 When the tasks are done, archive this change into `enhanced-audit-trail` and `built-in-dashboards` and repoint `hist-viewer` and `op-dashboard` in `openspec/parity/capabilities.json` to the main spec requirement.
+- [x] 3.1 When the tasks are done, archive this change into `enhanced-audit-trail` and `built-in-dashboards` and repoint `hist-viewer` and `op-dashboard` in `openspec/parity/capabilities.json` to the main spec requirement.

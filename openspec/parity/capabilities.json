@@ -2776,7 +2776,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "src/views/schema/SchemaDetails.vue:46 'Add Property' opens src/modals/schema/EditSchemaProperty.vue (type/format/relation form, typeOptions :1185), saved via Schemas resource appinfo/routes.php:6",
     "spec": "openspec/specs/entity-management-modals",
-    "requirement": "openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md :: A schema's fields are built in a form (REQ-MSR-004)",
+    "requirement": "openspec/specs/entity-management-modals :: A schema's fields are built in a form (REQ-MSR-004)",
     "plan": "fields-a-user-adds-and-choices-a-record-narrows"
    },
    "reachedOn": "/schemas/:id",
@@ -3207,7 +3207,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Service/Object/ValidateObject.php:2167 formatValidationError builds message with property path; returned 400 by ObjectsController.php:3376-3378 on create/update (Schemas/objects routes)",
     "spec": "openspec/specs/format-validators",
-    "requirement": "openspec/changes/modelling-stated-requirements/specs/objects-crud/spec.md :: A refused save names the field that broke the rule (REQ-MSR-001)",
+    "requirement": "openspec/specs/objects-crud :: A refused save names the field that broke the rule (REQ-MSR-001)",
     "plan": [
      "modelling-required-when-enforced",
      "records-validate-without-saving"
@@ -3246,7 +3246,7 @@
     "evidence": "Concept scheme URI field in EditSchemaProperty.vue:647; lib/Listener/CodedValueValidationListener.php:103 refuses values outside the vocabulary, registered Application.php:3346-3347; ConceptDeleteGuardListener Application.php:3358",
     "spec": "openspec/specs/skos-concept-registers",
     "requirement": [
-     "openspec/changes/modelling-stated-requirements/specs/skos-concept-registers/spec.md :: A coded property takes its allowed values from a concept scheme (REQ-MSR-003)",
+     "openspec/specs/skos-concept-registers :: A coded property takes its allowed values from a concept scheme (REQ-MSR-003)",
      "openspec/specs/skos-concept-registers :: A property uses the hierarchy, the context and the weights (REQ-CLH-002)"
     ],
     "plan": [
@@ -5749,7 +5749,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "src/views/settings/sections/PermissionMatrix.vue:543 saves schema authorization via schemaStore.saveSchema; RbacConfiguration.vue; mounted src/views/settings/Settings.vue:36-39",
     "spec": "openspec/specs/rbac-scopes",
-    "requirement": "openspec/changes/rights-screen-stated/specs/rbac-scopes/spec.md :: Rights are managed in a permission matrix screen (REQ-RSS-001)",
+    "requirement": "openspec/specs/rbac-scopes :: Rights are managed in a permission matrix screen (REQ-RSS-001)",
     "plan": [
      "rights-administration-hardening",
      "special-right-to-manage-grants"
@@ -6190,7 +6190,7 @@
     "evidence": "src/views/logs/AuditTrailIndex.vue:50 export action calling /api/audit-trails/export (:581), auditTrail#export routes.php:1350, index routes.php:1342; page src/manifest.json:173",
     "spec": "openspec/specs/enhanced-audit-trail",
     "requirement": [
-     "openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md :: The audit trail page browses, filters and exports entries (REQ-ADS-001)",
+     "openspec/specs/enhanced-audit-trail :: The audit trail page browses, filters and exports entries (REQ-ADS-001)",
      "openspec/specs/audit-trail-immutable :: Audit-Trail Access, Export, and Administrative Deletion Surface"
     ],
     "plan": [
@@ -8500,7 +8500,7 @@
     "evidence": "src/views/dashboard/DashboardIndex.vue:36 object, register, schema and search counts, activity over a date range :277; page src/manifest.json:53 (route /)",
     "spec": "openspec/specs/built-in-dashboards",
     "requirement": [
-     "openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md :: The app opens on a dashboard of registers, counts and activity (REQ-ADS-002)",
+     "openspec/specs/built-in-dashboards :: The app opens on a dashboard of registers, counts and activity (REQ-ADS-002)",
      "openspec/specs/built-in-dashboards :: DashboardService MUST assemble OR-canned statistics and chart payloads with fail-soft semantics"
     ],
     "plan": "dashboard-live-updates"
@@ -9856,7 +9856,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Service/Object/ValidateObject.php:1827 validates the whole object against the schema with the Opis JSON Schema validator, so a property of type object with its own properties, required list and formats is checked before save; nested objects keep their structure for validation (ValidateObject.php:837 'nested-object'); the nested schema is set through src/views/schema/SchemaDetails.vue:60 upload modal -> src/modals/schema/UploadSchema.vue:144 -> src/store/modules/schema.js:321 /api/schemas/upload",
     "spec": "openspec/specs/runtime-schema-api",
-    "requirement": "openspec/changes/modelling-stated-requirements/specs/objects-crud/spec.md :: An object-typed property is validated against its own JSON Schema (REQ-MSR-002)"
+    "requirement": "openspec/specs/objects-crud :: An object-typed property is validated against its own JSON Schema (REQ-MSR-002)"
    },
    "reachedOn": "schema details, upload schema (JSON Schema) modal, then every object save",
    "provider": "openregister",

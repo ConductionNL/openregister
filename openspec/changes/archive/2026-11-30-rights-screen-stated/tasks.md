@@ -14,4 +14,4 @@ The screen is built; these tasks tie it to the requirement and add the checks th
 
 ## 3. Matrix
 
-- [ ] 3.1 When the tasks are done, archive this change into `rbac-scopes` and repoint `acc-admin-screen` in `openspec/parity/capabilities.json` to the main spec requirement.
+- [x] 3.1 When the tasks are done, archive this change into `rbac-scopes` and repoint `acc-admin-screen` in `openspec/parity/capabilities.json` to the main spec requirement.

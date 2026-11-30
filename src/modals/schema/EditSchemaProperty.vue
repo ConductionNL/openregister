@@ -1749,7 +1749,7 @@ export default {
 		/**
 		 * Load an existing property's values into the property form when it opens.
 		 *
-		 * @spec openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
 		 */
 		initializeSchemaItem() {
 			if (!schemaStore.schemaPropertyKey) return
@@ -2211,7 +2211,7 @@ export default {
 		/**
 		 * Save the property form: assemble the property and save the schema through the schema store.
 		 *
-		 * @spec openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
 		 */
 		addSchemaProperty() {
 			this.applyTitleRows()
@@ -2296,7 +2296,7 @@ export default {
 		 * absent, which is what JSON Schema means by "no constraint".
 		 *
 		 * @param {object} property The property about to be saved; changed in place
-		 * @spec openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
 		 * @return {void}
 		 */
 		dropUnsetNumbers(property) {

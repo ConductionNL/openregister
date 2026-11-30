@@ -22,4 +22,4 @@ The behaviour is built; these tasks tie the code to the requirements and add the
 
 ## 4. Matrix
 
-- [ ] 4.1 When the tasks are done, archive this change into the three main specs and repoint `mod-visual-builder`, `mod-validate`, `mod-json-field-schema` and `mod-vocabulary` in `openspec/parity/capabilities.json` to the main spec holding their requirement.
+- [x] 4.1 When the tasks are done, archive this change into the three main specs and repoint `mod-visual-builder`, `mod-validate`, `mod-json-field-schema` and `mod-vocabulary` in `openspec/parity/capabilities.json` to the main spec holding their requirement.
