@@ -5497,12 +5497,19 @@ class MagicSearchHandler {
 	/**
 	 * The substring predicates on the schema's text properties
 	 *
+	 * Each property compares with the pattern its declared match type asks for:
+	 * `exact` the whole value, `prefix` the start, anything else the `%term%`
+	 * substring this search has always used. The parsed-term path and the
+	 * UNION path already read the declaration; without it here an identifier
+	 * declaring `exact` answered to half an identifier on a plain term.
+	 *
 	 * @param SearchTermRun      $run     The search: filter pass and leaf scope.
 	 * @param IParameter|string $pattern The bound `%term%` parameter.
 	 *
 	 * @return list<string|\Stringable> The predicates, in property order
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
 	 */
 	private function propertySearchPredicates(SearchTermRun $run, IParameter|string $pattern): array {
 		$qb         = $run->qb();
@@ -5512,20 +5519,55 @@ class MagicSearchHandler {
 				continue;
 			}
 
+			$columnPattern = $this->substringColumnPattern(run: $run, propertyConfig: $propertyConfig, pattern: $pattern);
+
 			// Quote the column to handle reserved words (e.g., 'case', 'status').
 			// Without quoting, LOWER(t.case) raises a PostgreSQL syntax error.
 			$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: $run->scope->isPostgres);
 			if ($run->scope->folding !== null) {
-				$folded       = $run->scope->folding->match(quotedColumn: "t.{$quotedCol}", quotedPattern: (string)$pattern, nullSafe: false);
+				$folded       = $run->scope->folding->match(quotedColumn: "t.{$quotedCol}", quotedPattern: (string)$columnPattern, nullSafe: false);
 				$predicates[] = $qb->createFunction($folded);
 				continue;
 			}
 
-			$predicates[] = $qb->expr()->like($qb->createFunction("LOWER(t.{$quotedCol})"), $pattern);
+			$predicates[] = $qb->expr()->like($qb->createFunction("LOWER(t.{$quotedCol})"), $columnPattern);
 		}
 
 		return $predicates;
 	}//end propertySearchPredicates()
+
+	/**
+	 * The bound pattern one property compares with on the substring path: the
+	 * shared `%term%` for a full-text or fuzzy property, else a pattern shaped
+	 * by its `exact` or `prefix` match type, escaped as a parsed term is.
+	 *
+	 * A handler built without a search profile keeps the shared pattern, as
+	 * this path did before it read match types.
+	 *
+	 * @param SearchTermRun     $run            The search: filter pass and leaf scope.
+	 * @param array             $propertyConfig The property definition.
+	 * @param IParameter|string $pattern        The bound `%term%` parameter.
+	 *
+	 * @return IParameter|string The bound pattern for this column.
+	 *
+	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 */
+	private function substringColumnPattern(SearchTermRun $run, array $propertyConfig, IParameter|string $pattern): IParameter|string {
+		if ($this->searchProfile === null) {
+			return $pattern;
+		}
+
+		$matchType = $this->searchProfile->matchTypeFor(property: $propertyConfig);
+		if ($matchType !== PropertySearchProfileInterface::MATCH_EXACT
+			&& $matchType !== PropertySearchProfileInterface::MATCH_PREFIX
+		) {
+			return $pattern;
+		}
+
+		$leaf = $run->scope->term(pattern: (string)$pattern, literal: $run->term());
+
+		return $run->qb()->createNamedParameter($this->patternForMatchType(matchType: $matchType, leaf: $leaf));
+	}//end substringColumnPattern()
 
 	/**
 	 * Whether the substring search scans a property: a text property that is
