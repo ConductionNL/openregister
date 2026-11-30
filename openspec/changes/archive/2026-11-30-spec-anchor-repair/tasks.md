@@ -10,6 +10,6 @@
 - [x] task-8: Gate-46 re-verify — broken 5,051 → 1,408 (all repointed anchors resolve).
 - [x] task-9: File the 1,408 residual-dangling anchors for human triage (`residual-dangling.md` + umbrella issue).
 - [x] task-10: STALE-BASE GUARD before push — `git diff --numstat origin/development` is `@spec`-lines-only (no logic deletions).
-- [ ] task-11: PR to `development`, admin-merge, archive change.
+- [x] task-11: PR to `development`, admin-merge, archive change. (Done on `main`, which openregister develops on since ADR-122: #10278 merged 2026-11-13 with 1,490 anchors repointed in 472 files, comment-only proof `non_spec_lines=0`; archived 2026-11-30. The change has no delta spec, so nothing is synced.)
 
 > 2026-11-13: re-applied on main (the earlier run never landed). Base had 4,092 broken anchors; the repointer rewrote 1,490 (329 to a requirement heading, 1,161 to the spec file) in 472 files, leaving 2,602 for triage. `prove_comment_only.sh . origin/main`: 2,980 changed lines, 0 non-`@spec`, 0 asymmetric files, nothing outside `lib/` and `src/`. task-11 stays open: the PR is opened, merging and archiving are not part of this build.
