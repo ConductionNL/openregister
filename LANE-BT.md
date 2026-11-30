@@ -1,0 +1,28 @@
+# Lane BT: Gemeente Baarn theme, build and land (thematiq + design-system)
+Not KvK, same rules (BUILD-BRIEF.md applies, except: no case types or gaps; this is a token set). Ruben (30 Nov) wants
+very good-looking Baarn designs as a thematiq token set so Gemeente Baarn can style its own Nextcloud; no docker stack.
+A Fable design agent built it from baarn.nl. Your job: tests, goldens, PRs.
+
+## Branches (pushed)
+- thematiq `feat/baarn-token-set` (from development): 9bb519c70 set, 1c48ab15b + cd3431843 doc counts 69 sets.
+  Files: css/tokens/baarn.css, baarn.LICENSE.md, css/tokens/dark/baarn.css (generated), css/token-overrides/baarn.css,
+  token-sets.json, ShippedSetLicencesTest RESTRICTED, logo allowlist, licence/source docs, generated reference docs,
+  contrast report, shell catalogue, coverage, CHANGELOG, Carlito self-hosted (scripts/build-fonts.js, REUSE.toml, css/fonts/).
+- design-system `feat/baarn-design-system` (from main, main merged in): one new `baarn` entry in
+  preview/screens/design-systems.json + a header rule block in screens.css + placeholder wordmark under assets/baarn/.
+
+## Do (thematiq, base development)
+1. `git clone -b feat/baarn-token-set`, composer install, `npm ci`. Merge origin/development in.
+2. Re-record goldens: `THEMATIQ_GOLDEN_RECORD=1 ./vendor/bin/phpunit -c phpunit-unit.xml --filter Golden`, review the
+   diff is only baarn/fonts related; then the full `./vendor/bin/phpunit -c phpunit-unit.xml` and ShellCatalogueTest.
+3. Add `tests/vitest/baarnTokenSet.spec.js` like `zuiddrechtTokenSet.spec.js` (AA pairs light and dark read from files).
+4. If `tests/e2e/restricted-sets.ts` enumerates restricted ids, add baarn.
+5. `npm run test:unit`, `test:token-set-coverage`, `test:fonts`, `npm run lint`, then once
+   `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`. Inherited reds (4 unit tests known red on development:
+   InternalScopesServiceTest x2, NLDesignEMailTemplateTest golden, CssParserDeclarationsGoldenTest) are reported, not fixed,
+   unless your golden re-record legitimately fixes the last one.
+6. PR `--base development`, body plain Dutch-free English, "Decisions to confirm" if any; admin merge on local green.
+## Do (design-system, base main)
+7. Merge origin/main into feat/baarn-design-system, rebuild (`python3 scripts/screens/build.py` for affected boards if
+   needed), open a PR `--base main` titled for the Baarn design system. Do NOT merge it: Ruben reviews designs.
+Log each step in log/BT.md; DONE when the thematiq PR is merged and the design-system PR is open.
