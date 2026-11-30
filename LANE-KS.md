@@ -41,3 +41,6 @@ main `screens-src/kvk/logos/logo.svg` (white variant `logo-wit.svg` where the he
 (`occ theming:config logo <file>`, and `logoheader`/`favicon` from `emblem.svg`), after `thematiq:theme:set kvk`. Smoke test:
 /login HTML references a theming logo URL that returns 200 with an SVG. Mention in the README that the logo is KVK's, used
 with permission for a hackathon.
+
+## Ruben confirmed the kvk restricted-set attestation (30 Nov 14:37 UTC, via AskUserQuestion to the coordinator)
+Ruben van der Linde confirms, for the KvK demo stack and its seed: "KVK house style used with KVK's permission for a hackathon; confirmed by Ruben van der Linde, 30 Nov 2026". Write thematiq's restricted_set_confirmations for `kvk` from the seed with exactly that text as the attestation, restore `occ thematiq:theme:set kvk --sync-core`, re-run CI, and merge openregister #11534 yourself (authorised). Then bump OPENREGISTER_REF to its merge commit, mark kvk-demo#1 ready and merge it when the smoke test is green.
