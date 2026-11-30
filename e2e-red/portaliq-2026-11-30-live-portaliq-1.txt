@@ -1,0 +1,105 @@
+# portaliq live e2e, live-portaliq-1, 2026-11-30 ~01:30-02:31Z: NC 34.0.6 + PostgreSQL 16 + APCu/Redis, php -S; OpenRegister main 12774b4c; portaliq development 3bca1c69; dossiq, pipelinq, buildiq, opencatalogi, thematiq development; ci-seed.sh (opencatalogi import 400 tolerated: registers already present) + zuiddrecht site/set. 320 passed, 102 failed, 61 skipped, 38 did not run (1.0h, workers 1, retries 0).
+# Fixed this run (spec PRs): #3106 case-actions-row, #3107 articles, #3108 intake-catalogue, #3109 leaf-integrations, #3110 operate-portals route table, #3111 maintenance-notice, #3112 search-suggestions, #3113 portal-intake-form-as-an-object; party-tree in progress (dossiq kvkCompany parent edge).
+# Sandbox, not app: identity-staff-account/mail-templates/form-statements mailed (no mail transport), integrations-page (integriq not installed), intake-conditional (OR PRs, see #3096), change-proposals 1 (QUESTION queued).
+[chromium] › tests/e2e/articles.spec.ts:302:2 › marketing-articles: the screens › a pipelinq campaign template shows up as a usage, marked as pipelinq, with a link 
+[chromium] › tests/e2e/case-actions-row-inputs-and-conditions.spec.ts:219:2 › case-actions-row-inputs-and-conditions › the action shows only on the row that offers it, the reason on the other 
+[chromium] › tests/e2e/case-actions-row-inputs-and-conditions.spec.ts:233:2 › case-actions-row-inputs-and-conditions › a member picks a reason, fills in the row input and reads the answer 
+[chromium] › tests/e2e/case-actions-row-inputs-and-conditions.spec.ts:262:2 › case-actions-row-inputs-and-conditions › a member leaves the reason empty; a refusal on an input stays open under it 
+[chromium] › tests/e2e/change-proposals-reach-the-case-page.spec.ts:230:2 › change proposals reach the case page › the colleague gets the form over the declared properties, the handler the queue 
+[chromium] › tests/e2e/form-statements-intro-and-confirmation-mail.spec.ts:449:2 › form-statements-intro-and-confirmation-mail › Mail with a summary: both statements sent, the confirmation page and the address it went to 
+[chromium] › tests/e2e/identity-staff-account-screens.spec.ts:84:2 › identity-staff-account-screens › A withdrawn invitation stops working 
+[chromium] › tests/e2e/intake-catalogue-and-address-without-sign-in.spec.ts:45:2 › intake-catalogue-and-address-without-sign-in › the other intake routes still need a session 
+[chromium] › tests/e2e/intake-conditional-questions-and-drafts.spec.ts:258:2 › intake-conditional-questions-and-drafts › a question appears when it applies, and disappears again 
+[chromium] › tests/e2e/intake-conditional-questions-and-drafts.spec.ts:285:2 › intake-conditional-questions-and-drafts › the embedded form behaves the same 
+[chromium] › tests/e2e/intake-conditional-questions-and-drafts.spec.ts:305:2 › intake-conditional-questions-and-drafts › a resident submits from a site page without the hidden question, and sees the reference 
+[chromium] › tests/e2e/intake-conditional-questions-and-drafts.spec.ts:334:2 › intake-conditional-questions-and-drafts › a visitor saves, keeps the code, and resumes in another browser 
+[chromium] › tests/e2e/intake-conditional-questions-and-drafts.spec.ts:377:2 › intake-conditional-questions-and-drafts › a signed-in resident saves and is asked to continue when they come back 
+[chromium] › tests/e2e/intake-pay-on-submit.spec.ts:338:2 › intake-pay-on-submit: a request that costs money › an anonymous visitor is asked to sign in, with the amount, before any question 
+[chromium] › tests/e2e/integrations-page.spec.ts:145:2 › Integrations over the connection registry › lists the two declared connections, all of them portaliq's 
+[chromium] › tests/e2e/integrations-page.spec.ts:173:2 › Integrations over the connection registry › reads the switched-off message once provider none is saved 
+[chromium] › tests/e2e/integrations-page.spec.ts:214:2 › Integrations over the connection registry › sends Add integration to integriq instead of offering a form 
+[chromium] › tests/e2e/leaf-integrations.spec.ts:81:2 › leaf-integrations › the staff bundle registers the three adopted leaves 
+[chromium] › tests/e2e/leaf-integrations.spec.ts:116:2 › leaf-integrations › a submission is visible to staff, without its payload in the list 
+[chromium] › tests/e2e/leaf-integrations.spec.ts:145:2 › leaf-integrations › an anonymous visitor is served no leaf and no leaf artifact 
+[chromium] › tests/e2e/mail-templates-admin-screen.spec.ts:206:2 › mail-templates-admin-screen › Test before saving: the test mail goes to the admin's own address only 
+[chromium] › tests/e2e/operate-availability-report.spec.ts:82:2 › operate-availability-report › an administrator reads twelve months, the outages and how it is measured 
+[chromium] › tests/e2e/operate-maintenance-notice.spec.ts:93:1 › a closed notice stays closed while browsing, and a second one still shows 
+[chromium] › tests/e2e/operate-portals-per-organisation.spec.ts:448:1 › the route table names every portal API route 
+[chromium] › tests/e2e/page-public-on-purpose.spec.ts:232:2 › page-public-on-purpose › a draft page answers as absent, and cancelling Publish leaves it a draft 
+[chromium] › tests/e2e/partner-tasks.spec.ts:83:2 › partner-tasks-in-the-portal › a handler raises an ask, the partner sees it and nothing else 
+[chromium] › node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Dashboard is usable within its budget 
+[chromium] › node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Portals is usable within its budget 
+[chromium] › node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Articles is usable within its budget 
+[chromium] › node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Accounts is usable within its budget 
+[chromium] › node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Submissions is usable within its budget 
+[chromium] › node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Request forms is usable within its budget 
+[chromium] › tests/e2e/portal-inbox.spec.ts:130:2 › portal-inbox-v2 › merged inbox with unread badge, 2:10 metadata, and read-state toggle 
+[chromium] › tests/e2e/portal-intake-form-as-an-object.spec.ts:463:2 › portal-intake-form-as-an-object › the entry point lists the published catalogue, and an entry names the route that starts its form 
+[chromium] › tests/e2e/portal-visibility-follows-the-party-tree.spec.ts:183:2 › portal-visibility-follows-the-party-tree › one mandate covers the group, and each case names the entity it belongs to 
+[chromium] › tests/e2e/portal-visibility-follows-the-party-tree.spec.ts:228:2 › portal-visibility-follows-the-party-tree › a flat mandate stays flat, and a case type that refuses the tree stays with its entity 
+[chromium] › tests/e2e/portal-visibility-follows-the-party-tree.spec.ts:264:2 › portal-visibility-follows-the-party-tree › a subsidiary sold today is gone today, and one acquired today is there 
+[chromium] › tests/e2e/portals-open-site.spec.ts:195:2 › Portals overview — open a portal › the pre-existing row actions still work alongside it 
+[chromium] › tests/e2e/resident-identity-in-forms.spec.ts:174:2 › resident-identity-in-forms › REQ-RIF-001 @e2e: an empty required signature is refused, a signature image is accepted 
+[chromium] › tests/e2e/resident-identity-in-forms.spec.ts:211:2 › resident-identity-in-forms › REQ-RIF-002 @e2e: a verified e-mail field refuses an unchecked address and a wrong code 
+[chromium] › tests/e2e/resident-identity-in-forms.spec.ts:255:2 › resident-identity-in-forms › a form without a verified e-mail field sends no code 
+[chromium] › tests/e2e/resident-identity-in-forms.spec.ts:268:2 › resident-identity-in-forms › REQ-RIF-003 @e2e: a form that needs co-signing holds the request for its co-signer 
+[chromium] › tests/e2e/resident-identity-in-forms.spec.ts:371:2 › resident-identity-in-forms › REQ-RIF-004 @e2e: a Yivi form lists what it asks for, and a session below its level does not open it 
+[chromium] › tests/e2e/resident-identity-in-forms.spec.ts:426:2 › resident-identity-in-forms › REQ-RIF-005 @e2e: a user outside the desk group is refused staff mode, and a resident cannot name an applicant 
+[chromium] › tests/e2e/search-suggestions-while-typing.spec.ts:246:2 › search-suggestions-while-typing › Three suggestions: typing and pausing lists the matching titles with their kind 
+[chromium] › tests/e2e/signin-session-idle-warning.spec.ts:48:2 › signin-session-idle-warning › The warning opens two minutes before expiry and Stay signed in extends it 
+[chromium] › tests/e2e/site-design-system.spec.ts:294:2 › site renderer — NL Design System adoption › the footer renders both bands, not one 
+[chromium] › tests/e2e/site-location-map.spec.ts:47:1 › Three places of the municipality, and the Afval chip narrows list and map 
+[chromium] › tests/e2e/site-mandates-the-represented-manage.spec.ts:215:2 › site-mandates-the-represented-manage › another party's mandate or invitation is not found 
+[chromium] › tests/e2e/site-member-voting-record.spec.ts:165:2 › site-member-voting-record › The communications officer builds the council page 
+[chromium] › tests/e2e/site-member-voting-record.spec.ts:184:2 › site-member-voting-record › A resident checks how her councillor voted 
+[chromium] › tests/e2e/site-member-voting-record.spec.ts:217:2 › site-member-voting-record › A resident narrows a voting record to one meeting 
+[chromium] › tests/e2e/site-mijn-action-rows.spec.ts:93:2 › site-mijn-action-rows › an unread message carries "Nieuw" inside its link 
+[chromium] › tests/e2e/site-mijn-action-rows.spec.ts:119:2 › site-mijn-action-rows › no messages yet reads as a sentence, with no empty list 
+[chromium] › tests/e2e/site-mijn-case-cards.spec.ts:107:2 › site-mijn-case-cards › Mijn zaken lists its cases as case cards 
+[chromium] › tests/e2e/site-mijn-case-cards.spec.ts:117:2 › site-mijn-case-cards › My tasks: a 502 reads as an error with a retry, not as no open tasks 
+[chromium] › tests/e2e/site-mijn-description-list.spec.ts:45:2 › site-mijn-description-list › a selected case shows its fields as a description list 
+[chromium] › tests/e2e/site-mijn-omgeving-live.spec.ts:153:2 › site-mijn-omgeving-live › /mijn opens the home: greeting, what is still to do, case cards, new messages 
+[chromium] › tests/e2e/site-mijn-omgeving-live.spec.ts:184:2 › site-mijn-omgeving-live › a menu: false page is not in the menu, and its route still opens it 
+[chromium] › tests/e2e/site-mijn-switching.spec.ts:143:2 › site-mijn-switching › the guardian switches child: the route names the child and the page shows it 
+[chromium] › tests/e2e/site-mijn-switching.spec.ts:165:2 › site-mijn-switching › a family page: the switcher subtitle from the group, a text from the record, tiles for the open child 
+[chromium] › tests/e2e/site-mijn-switching.spec.ts:224:2 › site-mijn-switching › Linda acts for her father: one bar with "Wissel naar" on Mijn zaken and Mijn overzicht, on a phone 
+[chromium] › tests/e2e/site-mijn-widgets.spec.ts:104:2 › site-mijn-widgets: signed out › each Mijn omgeving widget shows a sign-in prompt and sends no subject request 
+[chromium] › tests/e2e/site-multisite.spec.ts:57:2 › site renderer — multi-site › S5: two portals publish the same route and do not leak into each other 
+[chromium] › tests/e2e/site-multisite.spec.ts:77:2 › site renderer — multi-site › S5b: a page listing carries only its own site 
+[chromium] › tests/e2e/site-multisite.spec.ts:149:2 › site renderer — multi-site › S7b: a named site that does not exist does not fall through to the host 
+[chromium] › tests/e2e/site-multisite.spec.ts:158:2 › site renderer — multi-site › S6b: the API reports a distinct theme REFERENCE per site 
+[chromium] › tests/e2e/site-multisite.spec.ts:185:2 › site renderer — multi-site › S20: two portals compute DIFFERENT styles, not just different class names 
+[chromium] › tests/e2e/site-multisite.spec.ts:246:2 › site renderer — multi-site › S25: a portal that allows no anonymous mode serves no content anonymously 
+[chromium] › tests/e2e/site-page-editing.spec.ts:200:2 › portal page editing › S0: the link the server hands out is the route the manifest declares 
+[chromium] › tests/e2e/site-page-seo-history-and-media.spec.ts:43:2 › site-page-seo-history-and-media › the served HTML carries the page head, and a draft lends nothing 
+[chromium] › tests/e2e/site-page-seo-history-and-media.spec.ts:92:2 › site-page-seo-history-and-media › restoring Monday puts it in the draft; the live page keeps Friday until published 
+[chromium] › tests/e2e/site-page-seo-history-and-media.spec.ts:187:2 › site-page-seo-history-and-media › a draft library item stays private, and a used image is not deleted 
+[chromium] › tests/e2e/site-security.spec.ts:22:2 › site renderer — security properties › S4: a draft page and a non-existent route are indistinguishable 
+[chromium] › tests/e2e/site-security.spec.ts:41:2 › site renderer — security properties › S8: anonymous and authenticated responses are marked for different caches 
+[chromium] › tests/e2e/site-security.spec.ts:58:2 › site renderer — security properties › S9: hostile markdown does not execute, and the safe prose survives 
+[chromium] › tests/e2e/site-security.spec.ts:104:2 › site renderer — security properties › S10: a non-public widget degrades and the rest of the page survives 
+[chromium] › tests/e2e/site-shared-page-blocks.spec.ts:265:2 › site-shared-page-blocks › REQ-SPB-002: a resident sees the block on the home page of both portals 
+[chromium] › tests/e2e/site-theme.spec.ts:217:2 › portal-theme-application › two sites on different themes compute different colours for the same element 
+[chromium] › tests/e2e/site-widget-palette.spec.ts:228:2 › site-widget-palette › the palette groups its widgets and says how many a search finds 
+[chromium] › tests/e2e/site-widget-palette.spec.ts:282:2 › site-widget-palette › a widget can be dragged onto the grid 
+[chromium] › tests/e2e/site-widget-palette.spec.ts:338:2 › site-widget-palette › the palette closes with Escape and gives focus back 
+[chromium] › tests/e2e/site-widget-palette.spec.ts:365:2 › site-widget-palette › a widget can be placed with the keyboard alone 
+[chromium] › tests/e2e/site-without-javascript.spec.ts:90:2 › without JavaScript › a visitor without JavaScript is told and given a way on 
+[chromium] › tests/e2e/site-without-javascript.spec.ts:113:2 › without JavaScript › a text page reads the same without JavaScript 
+[chromium] › tests/e2e/site-without-javascript.spec.ts:136:2 › without JavaScript › a part that needs JavaScript says so 
+[chromium] › tests/e2e/site-without-javascript.spec.ts:157:2 › the plain page and what a request carries › a draft or a session never leaks 
+[chromium] › tests/e2e/site-without-javascript.spec.ts:179:2 › the plain page and what a request carries › a visitor with JavaScript sees no notice 
+[chromium] › tests/e2e/site-without-javascript.spec.ts:192:2 › publications without JavaScript › a search works with JavaScript off 
+[chromium] › tests/e2e/site-without-javascript.spec.ts:214:2 › publications without JavaScript › a publication and its documents open without JavaScript 
+[chromium] › tests/e2e/site-without-javascript.spec.ts:248:2 › publications without JavaScript › missing and withheld look the same 
+[chromium] › tests/e2e/traffic-kpi-cards.spec.ts:136:2 › traffic KPI cards › a measured portal opens with its four cards, and they follow the page period 
+[chromium] › tests/e2e/traffic-kpi-cards.spec.ts:199:2 › traffic KPI cards › a card opens the Traffic page on its portal, where the numbers are cards too 
+[chromium] › tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts:224:2 › what a citizen may write on their own case › a citizen corrects an answer and adds the missing document 
+[chromium] › tests/e2e/what-the-citizen-may-write-on-their-own-case.spec.ts:306:2 › what a citizen may write on their own case › the window closes and the case says why 
+[chromium] › tests/e2e/woo-journey.spec.ts:513:2 › the Woo citizen journey across four apps › J1 a Woo request decision and an active disclosure become public publications 
+[chromium] › tests/e2e/woo-parity.spec.ts:91:2 › Authored WOO site reaches parity with the bundle › the portal and every walked page exist as content 
+[chromium] › tests/e2e/woo-parity.spec.ts:120:3 › Authored WOO site reaches parity with the bundle › / renders its authored blocks with content 
+[chromium] › tests/e2e/woo-parity.spec.ts:120:3 › Authored WOO site reaches parity with the bundle › /onderwerpen renders its authored blocks with content 
+[chromium] › tests/e2e/woo-parity.spec.ts:140:2 › Authored WOO site reaches parity with the bundle › search returns real publications and one opens on its own page 
+[chromium] › tests/e2e/woo-parity.spec.ts:203:2 › Authored WOO site reaches parity with the bundle › an unknown publication answers not found 
+[chromium] › tests/e2e/woo-search-at-scale.spec.ts:153:2 › The WOO search at a realistic register size › the endpoint counts every published row and no unpublished one 
