@@ -54,21 +54,29 @@ final class GitHubApiBase {
 	private const APP_ID = 'openregister';
 
 	/**
-	 * The API base the app config names, or the default.
+	 * Constructor.
 	 *
-	 * @param IAppConfig|null $appConfig The app config; the default when null.
+	 * @param IAppConfig|null $appConfig The app config; the default base when null.
+	 */
+	public function __construct(
+		private readonly ?IAppConfig $appConfig = null,
+	) {
+	}//end __construct()
+
+	/**
+	 * The API base the app config names, or the default.
 	 *
 	 * @return string The base, without a trailing slash.
 	 *
 	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 */
-	public static function from(?IAppConfig $appConfig): string {
-		if ($appConfig === null) {
+	public function url(): string {
+		if ($this->appConfig === null) {
 			return self::DEFAULT;
 		}
 
-		return self::normalise(value: $appConfig->getValueString(self::APP_ID, self::CONFIG_KEY, ''));
-	}//end from()
+		return self::normalise(value: $this->appConfig->getValueString(self::APP_ID, self::CONFIG_KEY, ''));
+	}//end url()
 
 	/**
 	 * A configured value as an API base, or the default when it is not a usable one.

@@ -198,7 +198,7 @@ class GitHubRepoReader {
 
 		try {
 			$response = $this->transport->clientService->newClient()->get(
-				GitHubApiBase::from(appConfig: $this->appConfig) . $fullPath,
+				(new GitHubApiBase(appConfig: $this->appConfig))->url() . $fullPath,
 				['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
 			);
 			return self::answer(status: $response->getStatusCode(), body: (string)$response->getBody(), brokerUsed: false);

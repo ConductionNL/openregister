@@ -808,7 +808,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private function anonymousRead(string $path): array {
 		try {
 			$response = $this->transport->clientService->newClient()->get(
-				GitHubApiBase::from(appConfig: $this->appConfig) . $path,
+				(new GitHubApiBase(appConfig: $this->appConfig))->url() . $path,
 				['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
 			);
 			return self::readResult(status: $response->getStatusCode(), body: (string)$response->getBody(), brokerUsed: false);
@@ -881,7 +881,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		}
 
 		$response = $this->transport->clientService->newClient()->get(
-			GitHubApiBase::from(appConfig: $this->appConfig) . $path,
+			(new GitHubApiBase(appConfig: $this->appConfig))->url() . $path,
 			['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
 		);
 		return (string)$response->getBody();
@@ -1007,7 +1007,12 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 */
 	private function repoReader(): GitHubRepoReader {
-		return ($this->repoReader ?? new GitHubRepoReader(transport: $this->transport, extractor: new GitHubArchiveExtractor(), logger: $this->logger, appConfig: $this->appConfig));
+		return ($this->repoReader ?? new GitHubRepoReader(
+			transport: $this->transport,
+			extractor: new GitHubArchiveExtractor(),
+			logger: $this->logger,
+			appConfig: $this->appConfig
+		));
 	}//end repoReader()
 
 	/**

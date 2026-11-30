@@ -32,20 +32,20 @@ use PHPUnit\Framework\TestCase;
 final class GitHubApiBaseTest extends TestCase {
 
 	public function testWithoutAppConfigOrSettingTheBaseIsGitHub(): void {
-		self::assertSame('https://api.github.com', GitHubApiBase::from(appConfig: null));
+		self::assertSame('https://api.github.com', (new GitHubApiBase())->url());
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->expects(self::once())->method('getValueString')
 			->with('openregister', 'federated_config_api_base', '')
 			->willReturn('');
-		self::assertSame('https://api.github.com', GitHubApiBase::from(appConfig: $appConfig));
+		self::assertSame('https://api.github.com', (new GitHubApiBase(appConfig: $appConfig))->url());
 	}
 
 	public function testAConfiguredBaseIsUsedWithoutItsTrailingSlash(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(' http://store-fixtures.test:8089/api/ ');
 
-		self::assertSame('http://store-fixtures.test:8089/api', GitHubApiBase::from(appConfig: $appConfig));
+		self::assertSame('http://store-fixtures.test:8089/api', (new GitHubApiBase(appConfig: $appConfig))->url());
 	}
 
 	/**
