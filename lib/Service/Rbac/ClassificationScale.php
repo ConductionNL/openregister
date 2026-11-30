@@ -46,18 +46,35 @@ final class ClassificationScale {
 	public const ANNOTATION = Schema::CLASSIFICATION_ANNOTATION;
 
 	/**
+	 * The block key choosing how an administrator is cleared.
+	 */
+	public const ADMINISTRATOR_CLEARANCE = 'administratorClearance';
+
+	/**
+	 * An administrator is cleared to the top level (the default).
+	 */
+	public const ADMINISTRATORS_TOP = 'top';
+
+	/**
+	 * An administrator is cleared from the group mappings like everyone else.
+	 */
+	public const ADMINISTRATORS_FROM_GROUPS = 'groups';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string                                          $property   The object property carrying the label.
 	 * @param array<int, string>                              $levels     The labels, least restrictive first.
 	 * @param array<int, array{group: string, level: string}> $clearances Group to level mappings.
 	 * @param string|null                                     $default    The level of a principal no mapping names.
+	 * @param bool                                            $bindsAdmin Whether an administrator is cleared from the mappings.
 	 */
 	public function __construct(
 		private readonly string $property,
 		private readonly array $levels,
 		private readonly array $clearances=[],
 		private readonly ?string $default=null,
+		private readonly bool $bindsAdmin=false,
 	) {
 	}//end __construct()
 
@@ -69,6 +86,7 @@ final class ClassificationScale {
 	 * @return self
 	 *
 	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public static function fromBlock(array $block): self {
 		$default = null;
@@ -80,9 +98,21 @@ final class ClassificationScale {
 			property: (string)($block['property'] ?? ''),
 			levels: array_values(array_map('strval', (array)($block['levels'] ?? []))),
 			clearances: array_values(array_filter((array)($block['clearances'] ?? []), 'is_array')),
-			default: $default
+			default: $default,
+			bindsAdmin: ($block[self::ADMINISTRATOR_CLEARANCE] ?? null) === self::ADMINISTRATORS_FROM_GROUPS
 		);
 	}//end fromBlock()
+
+	/**
+	 * Whether an administrator resolves their clearance from the group mappings instead of the top level.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function bindsAdministrators(): bool {
+		return $this->bindsAdmin;
+	}//end bindsAdministrators()
 
 	/**
 	 * The object property that carries the label.
