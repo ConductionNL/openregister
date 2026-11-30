@@ -6,6 +6,7 @@
 - [x] 1.2 A read's exception goes through OpenRegister's `afterException` chain and its response through the `afterController` chain, reverse registration order, transport recorders left out; a problem `instance` names the read's path; an unanswered exception is a logged 500.
 - [x] 1.3 Each read is counted against `index()`'s `#[UserRateLimit]` under Nextcloud's key; a read over the limit answers 429.
 - [x] 1.4 A read with a parameter in `UNBATCHABLE_PARAMS`, or any read of a batch with `X-Portal-Subject`, answers 422 `{batchable: false}`.
+- [x] 1.4a A request-read parameter is batched when the batch request carries the same value itself (`?_lang=` on the POST), so the list widgets, which always send `_lang`, can batch; a read that differs from the batch request on one is refused as in 1.4.
 - [x] 1.5 `PlatformCapability` publishes `objectReadBatch: true`.
 
 ## 2. Verification

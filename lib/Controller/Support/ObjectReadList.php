@@ -118,25 +118,76 @@ final class ObjectReadList {
 	}//end isWellFormed()
 
 	/**
+	 * Parameters naming the route itself: never taken from a read's query.
+	 *
+	 * @var list<string>
+	 */
+	public const ROUTE_PARAMS = ['register', 'schema', 'id', 'uuid', '_route'];
+
+	/**
 	 * The parameter that keeps a read out of the batch, or null.
 	 *
-	 * @param string $query The read's query string.
+	 * Code below the controller reads the BATCH request, so a request-read
+	 * parameter is answered right exactly when the batch request carries the
+	 * same value the read does: `POST /api/objects/reads?_lang=nl` answers
+	 * reads carrying `_lang=nl` like their GETs. A read that differs from the
+	 * batch request on one of them (it carries one the batch does not, a
+	 * different value, or lacks one the batch carries) is kept out. Route keys
+	 * are never batched.
 	 *
-	 * @return string|null The first unbatchable parameter it carries.
+	 * @param string                $query       The read's query string.
+	 * @param array<string, string|null> $batchParams The batch request's own request-read parameters (name => value).
+	 *
+	 * @return string|null The first parameter that keeps it out.
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
 	 */
-	public function unbatchableParam(string $query): ?string {
+	public function unbatchableParam(string $query, array $batchParams = []): ?string {
 		$params = [];
 		parse_str($query, $params);
 		foreach (self::UNBATCHABLE_PARAMS as $name) {
-			if (array_key_exists($name, $params) === true) {
+			$inRead  = array_key_exists($name, $params);
+			$inBatch = array_key_exists($name, $batchParams);
+			if ($inRead === false && $inBatch === false) {
+				continue;
+			}
+
+			if (in_array($name, self::ROUTE_PARAMS, true) === true
+				|| $inRead !== $inBatch
+				|| is_string($params[$name]) === false
+				|| $params[$name] !== $batchParams[$name]
+			) {
 				return $name;
 			}
 		}
 
 		return null;
 	}//end unbatchableParam()
+
+	/**
+	 * The request-read parameters a batch request carries itself.
+	 *
+	 * @param array<string, mixed> $requestParams The batch request's parameters (query and body).
+	 *
+	 * @return array<string, string|null> Name => value (null for a non-string value, which no read matches); route keys left out.
+	 *
+	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
+	 */
+	public function batchParams(array $requestParams): array {
+		$carried = [];
+		foreach (self::UNBATCHABLE_PARAMS as $name) {
+			if (in_array($name, self::ROUTE_PARAMS, true) === true || array_key_exists($name, $requestParams) === false) {
+				continue;
+			}
+
+			$carried[$name] = null;
+			if (is_string($requestParams[$name]) === true) {
+				$carried[$name] = $requestParams[$name];
+			}
+		}
+
+		return $carried;
+	}//end batchParams()
 
 	/**
 	 * The key under which identical reads are answered once.

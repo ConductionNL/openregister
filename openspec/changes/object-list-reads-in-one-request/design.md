@@ -22,7 +22,7 @@ inventoried (30 Nov 2026):
 | RenderObject | `_translationMeta` | refused (422, sent as GET) |
 | RecurrenceOccurrences | `recurrenceOccurrences` | refused |
 | PurposeContext | `_purpose`, `X-Processing-Purpose` | param refused; header is the caller's |
-| LanguageMiddleware | `_translations`, `_lang`, `language`, Accept-Language | params refused; header is the caller's |
+| LanguageMiddleware | `_translations`, `_lang`, `language`, Accept-Language | params refused unless the batch request carries the same value itself (the middleware runs once, on the batch request); header is the caller's |
 | OasValidationMiddleware | `_validate`, body | param refused; a GET has no body |
 | PortalPropertyMiddleware | `X-Portal-Subject` + `schema` | the whole batch refused when the header is set |
 | AuthorizationService, JsonLdSerializer, ObjectEventDeferral, RateLimitMiddleware | headers | the caller's, identical |

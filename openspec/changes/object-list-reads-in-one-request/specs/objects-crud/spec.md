@@ -46,13 +46,24 @@ throws unanswered SHALL answer 500 without the exception's message.
 
 A read whose query carries a parameter that is read from the request below
 the controller (`_translations`, `_translationMeta`, `_lang`, `language`,
-`_purpose`, `_validate`, `recurrenceOccurrences`, or a route key), and every
-read of a batch sent with the portal subject header, SHALL answer 422 with
-`batchable: false` and SHALL NOT run, so the client sends it as its GET.
+`_purpose`, `_validate`, `recurrenceOccurrences`) with a value the batch
+request does not carry itself, a read that lacks such a parameter the batch
+request carries, a read with a route key, and every read of a batch sent with
+the portal subject header, SHALL answer 422 with `batchable: false` and SHALL
+NOT run, so the client sends it as its GET. A read whose request-read
+parameters are exactly the batch request's own (for example
+`POST /api/objects/reads?_lang=nl` with reads carrying `_lang=nl`) SHALL be
+batched: the code below the controller reads the batch request and so sees the
+read's own values.
 
 #### Scenario: a translated list
 - **WHEN** a batch carries a read with `_translations=all`
 - **THEN** that result SHALL be 422 with `batchable: false` and the other reads SHALL still answer
+- @e2e exclude {API contract; covered by ObjectReadBatchTest}
+
+#### Scenario: a list in the page's language
+- **WHEN** a batch is posted to `/api/objects/reads?_lang=nl` with one read carrying `_lang=nl`, one carrying `_lang=en` and one carrying no `_lang`
+- **THEN** the first SHALL be answered like its GET and the other two SHALL be 422 with `batchable: false`
 - @e2e exclude {API contract; covered by ObjectReadBatchTest}
 
 ### Requirement: A client can tell whether the batch is served
