@@ -6667,3 +6667,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T07:09:26Z integrator-20261130T032014-6950574a PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-30T07:09:50Z integrator-20261130T032014-6950574a MERGED-TREE c769a5fd7a: 1 PRs, main now 5a4bdd32a5 = tested tree
+2026-11-30T07:14:14Z session-20261130T060834-591bb67e b-dossiq merged dossiq#7495 (method-decomposition 8gs: join answer leaves ZrcController, ca6f9148; PHPUnit set = development 32, phpstan OK, lint same 9); 8gt (six pass-throughs) next
