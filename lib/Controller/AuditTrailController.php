@@ -397,7 +397,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @throws \InvalidArgumentException When a bound is not a date.
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	private function listScope(array $filters): array {
 		$params = $this->request->getParams();
@@ -438,7 +438,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @throws \InvalidArgumentException When the value is not a date.
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	private static function periodBound(string $value, bool $endOfDay): string {
 		try {
@@ -474,7 +474,7 @@ class AuditTrailController extends Controller {
 	 * @return array<string, mixed> The filters for AuditTrailPageQuery.
 	 *
 	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	private function pageFilters(): array {
 		$params = $this->request->getParams();
@@ -563,7 +563,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	public function index(): JSONResponse {
 		$denial = $this->requireAdmin();

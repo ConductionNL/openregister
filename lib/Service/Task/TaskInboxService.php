@@ -222,6 +222,25 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	}//end formSurface()
 
 	/**
+	 * The inbox total for a criteria, without reading a page of rows.
+	 *
+	 * Exactly the `total` inbox() answers for the same criteria.
+	 *
+	 * @param TaskInboxCriteria $criteria Who asks and what they select.
+	 *
+	 * @return int The number of tasks.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	public function count(TaskInboxCriteria $criteria): int {
+		if (trim($criteria->uid) === '') {
+			return 0;
+		}
+
+		return $this->tasks->countInbox(criteria: $criteria);
+	}//end count()
+
+	/**
 	 * One task as an API row: stored fields, DERIVED temporal projection,
 	 * subject context, and a display title that is synthesized when the
 	 * stored title is null — and never written back.

@@ -271,6 +271,41 @@ class JwtValidatorBehaviourTest extends TestCase
         $this->assertSame('The token is not yet valid', $e->getMessage());
     }//end testValidClaimsWithinTheSkewAndWithoutJtiPass()
 
+    public function testAZgwConsumersIatMayLieUpToThreeHundredSecondsAhead(): void
+    {
+        $now       = time();
+        $validator = new JwtValidator();
+
+        // The VNG ZGW collections sign with iat = now + 257 s.
+        $validator->validateZgwClaims(['iat' => $now + 257]);
+        $validator->validateZgwClaims(['iat' => $now + 280, 'exp' => $now + 3600]);
+
+        $tooFar = $this->refusal(static fn() => $validator->validateZgwClaims(['iat' => $now + 600]));
+        $this->assertSame('The token has an invalid issue time', $tooFar->getMessage());
+        $this->assertSame(300, JwtValidator::ZGW_ISSUE_TIME_SKEW_SECONDS);
+    }//end testAZgwConsumersIatMayLieUpToThreeHundredSecondsAhead()
+
+    public function testEveryOtherConsumerKeepsTheSixtySecondIatSkew(): void
+    {
+        $now = time();
+
+        $e = $this->refusal(static fn() => (new JwtValidator())->validateClaims(['iat' => $now + 257]));
+
+        $this->assertSame('The token has an invalid issue time', $e->getMessage());
+    }//end testEveryOtherConsumerKeepsTheSixtySecondIatSkew()
+
+    public function testAZgwConsumerKeepsTheNotBeforeAndExpiryChecks(): void
+    {
+        $now       = time();
+        $validator = new JwtValidator();
+
+        $notYet  = $this->refusal(static fn() => $validator->validateZgwClaims(['iat' => $now + 257, 'nbf' => $now + 257]));
+        $expired = $this->refusal(static fn() => $validator->validateZgwClaims(['iat' => $now - 600, 'exp' => $now - 300]));
+
+        $this->assertSame('The token is not yet valid', $notYet->getMessage());
+        $this->assertSame('The token has expired', $expired->getMessage());
+    }//end testAZgwConsumerKeepsTheNotBeforeAndExpiryChecks()
+
     public function testAJtiWithoutACacheCannotBeCheckedAndIsRefused(): void
     {
         $e = $this->refusal(static fn() => (new JwtValidator())->validateClaims(['iat' => time(), 'jti' => 'one']));

@@ -488,7 +488,7 @@ class MagicFacetHandler {
 	 * @throws InvalidArgumentException When the configuration or a name is unusable.
 	 * @throws \OCP\DB\Exception If a database error occurs.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function addTableReferenceFacets(TermsFacetTable $table, FacetResults $run, mixed $references): void {
 		if ($references === null) {
