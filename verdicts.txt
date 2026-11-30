@@ -6190,3 +6190,4 @@
 11499 643691a25db0450ca0de55ced9cdf8b33d9c967e APPROVE cloud-or-reviewer: archive of audit-and-dashboard-screens-stated into enhanced-audit-trail and built-in-dashboards; parity entries repointed; js/vue/test changes are @spec comments only; Arch green on main 94965f74
 11479 c9c11ea9baf85b01d6d72fa5b7a79d347d6fe810 APPROVE cloud-or-reviewer: fast path, PR-side diff identical to the approved 9324912f (only a main merge); earlier verdict stands
 11488 1f3b306f61af6ca324401a0a9812a8568845db2a APPROVE cloud-or-reviewer: fast path, PR-side diff identical to the approved 4cd9d64c (only a main merge, component-map rows); earlier verdict stands
+11479 773f4af707e2f813ddf55d110892d34c8b085e44 REVERIFY or-fix-9: merged main bbe4f741 (scripts/component-map.csv conflict, both sides' rows kept; PR diff otherwise unchanged); phpstan clean on the 4 lib files, ListFacetCache+BulkCacheInvalidator 15, Service/Object 5095, Controller 11123, Arch 2405 green; review needed
