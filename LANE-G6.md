@@ -11,3 +11,6 @@ are no quick actions that write into Dossiq. Build generically (no KVK in code):
    colleague, a request of a given type), declared in configuration, with permission checks before the write.
 pipelinq demo data with KC-2026-nnnn references is on pipelinq branch feat/kvk-demo-example-set (PR #4435) and the
 cast on openregister PR #11528: use them to check the page. Repos: pipelinq (development), nextcloud-vue (development).
+
+## Extra task (coordinator, 30 Nov 13:00 UTC)
+The pipelinq kvk example set (merged in #4435) mentions dossiq case numbers HR-2026-0nnn only in text; its tickets carry no `caseReference`. Dossiq #7577 (example set with those identifiers) is merged now: add lookups so the KC tickets link to their dossiq cases (e.g. KC-2026-2231 to HR-2026-0388 and HR-2026-0393), as a small separate pipelinq PR, keeping KvkExampleSetTest and validate_example_set.py green.

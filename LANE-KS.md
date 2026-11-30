@@ -30,3 +30,6 @@ Differences from zuiddrecht:
 BUILD-BRIEF.md (this branch) applies: work on a branch, PR to main of kvk-demo, admin merge once the Actions build and
 smoke test pass (that IS local green here: read the run result once at the end of a run, never poll). Conventional
 Commits, no Co-Authored-By. Log in log/KS.md; DONE when main builds green with the full KvK seed and the image is on ghcr.
+
+## Update (coordinator, 30 Nov 13:00 UTC)
+UNBLOCKED: openregister #11528 (33a58eda8e) and pipelinq #4435 (b9e768c7) are merged. Build the full KvK seed now. cast.md on this branch is refreshed (Gouden Korst is not registered yet: its inschrijving is a live case).
