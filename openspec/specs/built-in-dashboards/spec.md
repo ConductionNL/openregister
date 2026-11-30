@@ -7,7 +7,9 @@ status: redirect
 
 @e2e exclude redirect stub — no scenarios
 This spec is a redirect stub. The canonical specification for built-in dashboards lives in the root openspec (cross-app pattern). This stub exists to preserve the spec slug locally and MUST NOT be treated as authoritative.
+
 ## Requirements
+
 ### Requirement: Consult the canonical built-in-dashboards spec
 Implementers MUST consult the canonical `built-in-dashboards` specification owned by the root openspec instead of treating this stub as authoritative.
 
@@ -55,3 +57,25 @@ points which MUST surface a wrapped exception to the caller.
 - **THEN** the mapper-produced `{labels, series}` envelope MUST be returned
 - **AND** on an underlying error an empty `{labels: [], series: []}` envelope MUST be returned after logging
 
+### Requirement: The dashboard answer reads its audit totals in one grouped query
+
+`GET /api/dashboard` SHALL read the audit trail totals of every stored
+register/schema pair in one grouped query and answer from it the instance
+totals, each register's and each pair's totals, and the orphaned totals. A row
+SHALL count as orphaned unless both its stored register and schema equal the ids
+of a register/schema combination that exists. When that read fails the answer
+SHALL fall back to counting per register and per scope. The answer SHALL be the
+same as before.
+
+#### Scenario: a fleet install with orphaned audit rows
+- **GIVEN** audit rows for valid pairs, for a schema outside its register, for an unknown register and without a register or schema
+- **WHEN** an administrator reads `GET /api/dashboard`
+- **THEN** the audit trail SHALL be read with one grouped query and no per-scope count
+- **AND** the totals, register, pair and orphaned audit figures SHALL equal those of the per-scope counts
+- @e2e exclude {query count has no screen of its own; covered by DashboardServiceAuditPairTotalsTest and the live byte comparison}
+
+#### Scenario: the grouped read is not available
+- **GIVEN** the every-pair read fails
+- **WHEN** an administrator reads `GET /api/dashboard`
+- **THEN** each register's totals SHALL come from the grouped read per register, and the instance totals and orphans from their own counts
+- @e2e exclude {covered by DashboardServiceAuditPairTotalsTest}
