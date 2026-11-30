@@ -1,0 +1,226 @@
+From d0a8ac4c6b060bbed1557ef57050d800eb4b3047 Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <ruben@conduction.nl>
+Date: Mon, 30 Nov 2026 07:55:27 +0000
+Subject: [PATCH 1/2] test(decisions): a record is created inside the
+ keep-states scope, a request outside it [skip ci]
+
+The listener test now proves the fix: a payload with a record block reaches
+createDecision() while OpenRegister's KeepLifecycleStatesScope is active, one
+without a record does not, and a refused create ends the scope unhandled.
+Fails on development (the record create ran outside the scope). Adds a test
+stub of the OpenRegister scope, copied from openregister main.
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ .../Lifecycle/KeepLifecycleStatesScope.php    | 72 +++++++++++++++++
+ .../DecisionRequestedListenerTest.php         | 80 +++++++++++++++++++
+ 2 files changed, 152 insertions(+)
+ create mode 100644 tests/Stubs/Service/Lifecycle/KeepLifecycleStatesScope.php
+
+diff --git a/tests/Stubs/Service/Lifecycle/KeepLifecycleStatesScope.php b/tests/Stubs/Service/Lifecycle/KeepLifecycleStatesScope.php
+new file mode 100644
+index 00000000..54e21503
+--- /dev/null
++++ b/tests/Stubs/Service/Lifecycle/KeepLifecycleStatesScope.php
+@@ -0,0 +1,72 @@
++<?php
++
++// SPDX-License-Identifier: EUPL-1.2
++// Copyright (C) 2026 Conduction B.V.
++
++/**
++ * Test stub for OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope.
++ *
++ * Stands in for the real class only when the OpenRegister app is not
++ * installed. Signatures and behaviour are copied from
++ * ConductionNL/openregister@main, lib/Service/Lifecycle/KeepLifecycleStatesScope.php:
++ * run() nests a static depth around the callable, isActive() reads it.
++ *
++ * @category Test
++ * @package  OCA\OpenRegister\Service\Lifecycle
++ *
++ * @author    Conduction Development Team <info@conduction.nl>
++ * @copyright 2026 Conduction B.V.
++ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
++ *
++ * @link https://conduction.nl
++ */
++
++declare(strict_types=1);
++
++namespace OCA\OpenRegister\Service\Lifecycle;
++
++/**
++ * A scope in which a create keeps the lifecycle state it carries (test stub).
++ */
++final class KeepLifecycleStatesScope {
++
++	/**
++	 * Nesting depth of active scopes.
++	 *
++	 * @var integer
++	 */
++	private static int $depth = 0;
++
++	/**
++	 * A static scope holder; not instantiated.
++	 */
++	private function __construct() {
++	}//end __construct()
++
++	/**
++	 * Run a callable in which creates keep their lifecycle state.
++	 *
++	 * @param callable $operation The work to run.
++	 *
++	 * @return mixed Whatever the callable returns.
++	 */
++	public static function run(callable $operation): mixed {
++		self::$depth++;
++		try {
++			$result = $operation();
++		} finally {
++			self::$depth--;
++		}
++
++		return $result;
++	}//end run()
++
++	/**
++	 * Whether a create now keeps its lifecycle state.
++	 *
++	 * @return bool
++	 */
++	public static function isActive(): bool {
++		return self::$depth !== 0;
++	}//end isActive()
++}//end class
+diff --git a/tests/Unit/Listener/DecisionRequestedListenerTest.php b/tests/Unit/Listener/DecisionRequestedListenerTest.php
+index d2f7727c..436a2baf 100644
+--- a/tests/Unit/Listener/DecisionRequestedListenerTest.php
++++ b/tests/Unit/Listener/DecisionRequestedListenerTest.php
+@@ -25,6 +25,7 @@ namespace OCA\Decidiq\Tests\Unit\Listener;
+ use OCA\Decidiq\Event\DecisionRequestedEvent;
+ use OCA\Decidiq\Listener\DecisionRequestedListener;
+ use OCA\Decidiq\Service\DecisionIntegrationService;
++use OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope;
+ use OCP\EventDispatcher\Event;
+ use PHPUnit\Framework\TestCase;
+ use Psr\Log\LoggerInterface;
+@@ -227,6 +228,85 @@ class DecisionRequestedListenerTest extends TestCase {
+ 
+ 	}//end testHandleWithoutContextForwardsNone()
+ 
++	/**
++	 * A record of a decision already taken is created inside OpenRegister's
++	 * KeepLifecycleStatesScope, so its `decided` state is not refused as a
++	 * non-initial start; a request without a record is created outside it.
++	 * Observed live: every ZGW besluit dossiq's BRC raised answered 503.
++	 *
++	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
++	 *
++	 * @return void
++	 */
++	public function testOnlyARecordIsCreatedInsideTheKeepStatesScope(): void {
++		$scopes = [];
++		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
++		$integration->method('createDecision')->willReturnCallback(
++			function () use (&$scopes): array {
++				$scopes[] = KeepLifecycleStatesScope::isActive();
++				return ['success' => true, 'decisionId' => 'dec-5', 'created' => true];
++			}
++		);
++		$listener = new DecisionRequestedListener(
++			integrationService: $integration,
++			logger: $this->createMock(originalClassName: LoggerInterface::class),
++		);
++
++		$payloads = [
++			['title' => 'Vergunning verleend', 'decisionDate' => '2026-11-20', 'record' => ['besluittype' => 'https://ztc.example/besluittypen/1']],
++			['title' => 'Kan de vergunning worden verleend?'],
++		];
++		foreach ($payloads as $payload) {
++			$event = new DecisionRequestedEvent(
++				sourceApp: 'dossiq',
++				subjectRegister: 'dossiq',
++				subjectSchema: 'case',
++				subjectId: 'case-9',
++				decisionType: 'zgw-besluit',
++				actorId: 'alice',
++				payload: $payload,
++				externalReference: 'besluit-1',
++			);
++			$listener->handle($event);
++			self::assertSame(expected: 'dec-5', actual: $event->getDecisionId());
++		}
++
++		self::assertSame(expected: [true, false], actual: $scopes);
++		self::assertFalse(condition: KeepLifecycleStatesScope::isActive(), message: 'The scope must end with the create');
++
++	}//end testOnlyARecordIsCreatedInsideTheKeepStatesScope()
++
++	/**
++	 * A refused record create still ends the scope and leaves the event unhandled.
++	 *
++	 * @spec openspec/changes/a-zgw-besluit-is-a-taken-decision/specs/decidesk-decision-events/spec.md
++	 *
++	 * @return void
++	 */
++	public function testARefusedRecordCreateEndsTheScopeUnhandled(): void {
++		$integration = $this->createMock(originalClassName: DecisionIntegrationService::class);
++		$integration->method('createDecision')->willThrowException(new \RuntimeException('refused'));
++		$event = new DecisionRequestedEvent(
++			sourceApp: 'dossiq',
++			subjectRegister: 'dossiq',
++			subjectSchema: 'case',
++			subjectId: 'case-9',
++			decisionType: 'zgw-besluit',
++			actorId: 'alice',
++			payload: ['title' => 'Vergunning verleend', 'record' => ['besluittype' => 'https://ztc.example/besluittypen/1']],
++			externalReference: 'besluit-1',
++		);
++
++		(new DecisionRequestedListener(
++			integrationService: $integration,
++			logger: $this->createMock(originalClassName: LoggerInterface::class),
++		))->handle($event);
++
++		self::assertFalse(condition: $event->isHandled());
++		self::assertFalse(condition: KeepLifecycleStatesScope::isActive());
++
++	}//end testARefusedRecordCreateEndsTheScopeUnhandled()
++
+ 	/**
+ 	 * Any other event is ignored: nothing is created and nothing is logged.
+ 	 *
+-- 
+2.43.0
+
+
+From d90b69e93c6e23b35db4fb7cfb0420dc3997ab31 Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <ruben@conduction.nl>
+Date: Mon, 30 Nov 2026 07:56:17 +0000
+Subject: [PATCH 2/2] fix(decisions): the keep-states scope constant is typed
+ as a string [skip ci]
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ lib/Listener/DecisionRequestedListener.php | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/Listener/DecisionRequestedListener.php b/lib/Listener/DecisionRequestedListener.php
+index d2c59baa..5723b0dd 100644
+--- a/lib/Listener/DecisionRequestedListener.php
++++ b/lib/Listener/DecisionRequestedListener.php
+@@ -62,7 +62,7 @@ class DecisionRequestedListener implements IEventListener {
+ 	/**
+ 	 * OpenRegister's scope in which a create keeps the lifecycle state it carries.
+ 	 *
+-	 * @var class-string
++	 * @var string
+ 	 */
+ 	private const KEEP_STATES_SCOPE = 'OCA\\OpenRegister\\Service\\Lifecycle\\KeepLifecycleStatesScope';
+ 
+-- 
+2.43.0
+
