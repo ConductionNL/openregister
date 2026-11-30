@@ -79,10 +79,10 @@ class KvkCastTest extends ExampleSetTestCase {
 		$this->assertSame(expected: $kvk, actual: array_values(array_unique($kvk)));
 		$this->assertSame(expected: [], actual: array_values(array_filter($kvk, static fn (string $n): bool => preg_match('/^9\d{7}$/', $n) !== 1)));
 		foreach ($plan['cast']['people'] as $key => $person) {
-			$this->assertStringEndsWith('.example', $person['email'], $key);
+			$this->assertStringEndsWith(suffix: '.example', string: $person['email'], message: $key);
 			if (isset($person['bsn']) === true) {
-				$this->assertTrue(ExampleSetPeople::passesElevenTest(bsn: $person['bsn']), $key.' '.$person['bsn']);
-				$this->assertStringStartsWith('999997', $person['bsn'], $key);
+				$this->assertTrue(condition: ExampleSetPeople::passesElevenTest(bsn: $person['bsn']), message: $key.' '.$person['bsn']);
+				$this->assertStringStartsWith(prefix: '999997', string: $person['bsn'], message: $key);
 			}
 		}
 	}//end testEveryNumberIsFictional()
@@ -109,9 +109,10 @@ class KvkCastTest extends ExampleSetTestCase {
 		$values = new ExampleSetValues();
 		$this->assertNotSame(expected: [], actual: $plan['fragments'][0]['objects']);
 		foreach ($plan['fragments'][0]['objects'] as $object) {
-			$gaps = [];
-			$values->fill(value: $object['data'], scope: new ExampleSetFillScope(context: ['cast' => $plan['cast']['entries'], 'objects' => [], 'today' => $this->today()], gaps: $gaps));
-			$this->assertSame([], $gaps, $object['key']);
+			$gaps    = [];
+			$context = ['cast' => $plan['cast']['entries'], 'objects' => [], 'today' => $this->today()];
+			$values->fill(value: $object['data'], scope: new ExampleSetFillScope(context: $context, gaps: $gaps));
+			$this->assertSame(expected: [], actual: $gaps, message: $object['key']);
 		}
 	}//end testEveryPlaceholderResolves()
 }//end class
