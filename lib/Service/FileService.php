@@ -1844,7 +1844,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
 		// NOTHING IS WRITTEN UNTIL A PERSON HAS CHECKED IT, whoever calls:
 		// the endpoint, another app or a batch path (REQ-RRS-002).
-		$this->reviewGate?->assertMayAnonymise(fileId: $node->getId());
+		$this->reviewGate?->assertMayAnonymise(fileId: $node->getId(), fourEyes: $anonymization->fourEyes);
 
 		$options = new DocumentAnonymisationOptions(
 			scope: $anonymization->scope,

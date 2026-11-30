@@ -579,6 +579,10 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 			$settings[self::REQUIRE_REVIEW_KEY] = ($settings[self::REQUIRE_REVIEW_KEY] === true);
 		}
 
+		if (array_key_exists(self::FOUR_EYES_KEY, $settings) === true) {
+			$settings[self::FOUR_EYES_KEY] = ($settings[self::FOUR_EYES_KEY] === true);
+		}
+
 		if (array_key_exists(self::ORIGINAL_RETENTION_KEY, $settings) === true) {
 			$settings[self::ORIGINAL_RETENTION_KEY] = self::normaliseRetention(value: $settings[self::ORIGINAL_RETENTION_KEY]);
 		}
@@ -602,6 +606,18 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	public function requireReview(): bool {
 		return (($this->storedAnonymisation()[self::REQUIRE_REVIEW_KEY] ?? false) === true);
 	}//end requireReview()
+
+	/**
+	 * Whether the person who checked a document may not also anonymise it.
+	 * Off unless an administrator switched it on: only `true` turns it on.
+	 *
+	 * @return bool True when a colleague must anonymise what someone checked.
+	 *
+	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 */
+	public function fourEyes(): bool {
+		return (($this->storedAnonymisation()[self::FOUR_EYES_KEY] ?? false) === true);
+	}//end fourEyes()
 
 	/**
 	 * How long an unredacted original is kept after its redacted copy is
@@ -797,12 +813,17 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 			'personRegisterBoost'          => true,
 			'placeRegister'                => true,
 			self::REQUIRE_REVIEW_KEY       => true,
+			self::FOUR_EYES_KEY            => true,
 			self::ORIGINAL_RETENTION_KEY   => true,
 			BackendStatement::SETTINGS_KEY => true,
 		];
 		$submitted += array_intersect_key($this->storedAnonymisation(), $kept);
 		if (array_key_exists(self::REQUIRE_REVIEW_KEY, $submitted) === true) {
 			$submitted[self::REQUIRE_REVIEW_KEY] = ($submitted[self::REQUIRE_REVIEW_KEY] === true);
+		}
+
+		if (array_key_exists(self::FOUR_EYES_KEY, $submitted) === true) {
+			$submitted[self::FOUR_EYES_KEY] = ($submitted[self::FOUR_EYES_KEY] === true);
 		}
 
 		if (array_key_exists(self::ORIGINAL_RETENTION_KEY, $submitted) === true) {
