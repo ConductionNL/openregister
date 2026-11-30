@@ -12,3 +12,5 @@ dossiq#7476 superseded by the merged dossiq#7486 (nc-vue ^2.269.3 over ^2.269.2)
 dossiq#7490 duplicate of the merged dossiq#7486 (same nc-vue ^2.269.3 raise); left open, not closed
 dossiq#7483 superseded by the merged dossiq#7482 (same pages.spec.ts 'New case' selector change); left open, not closed
 filinq#2629 duplicate of merged filinq#2634 + #2635 (redaction-guarantees-from-the-engine task 3, help-filinq-1 08:32Z/08:38Z); left open, not closed
+versioniq#933 superseded by versioniq#932 (merged, same files) - 2026-11-30T10:50Z coordinator A
+design-system#1273 superseded by design-system#1272 (merged) - 2026-11-30T10:50Z coordinator A
