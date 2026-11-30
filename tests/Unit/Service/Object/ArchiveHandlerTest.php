@@ -320,12 +320,12 @@ final class ArchiveHandlerTest extends TestCase {
 		$this->magic->expects($this->never())->method('updateObjectEntity');
 		$this->audit->expects($this->never())->method('recordChange');
 
-		$this->expectException(NotAuthorizedException::class);
+		$this->expectException(exception: NotAuthorizedException::class);
 
 		try {
 			$this->handler()->archiveWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
 		} finally {
-			$this->assertFalse($object->isArchived());
+			$this->assertFalse(condition: $object->isArchived());
 		}
 	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeArchived()
 
@@ -343,12 +343,12 @@ final class ArchiveHandlerTest extends TestCase {
 		$this->magic->method('readsOnlyAsShippedConfiguration')->willReturn(true);
 		$this->magic->expects($this->never())->method('updateObjectEntity');
 
-		$this->expectException(NotAuthorizedException::class);
+		$this->expectException(exception: NotAuthorizedException::class);
 
 		try {
 			$this->handler()->freeze(request: new ObjectStateRequest(identifier: self::OBJ, reason: 'bezwaar', register: null, schema: null));
 		} finally {
-			$this->assertFalse($object->isFrozen());
+			$this->assertFalse(condition: $object->isFrozen());
 		}
 	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeFrozen()
 
