@@ -1,0 +1,38 @@
+# dossiq live pass, live-dossiq-1, 2026-11-30 00:45Z - ~03:45Z
+# Own NC 34.0.6 + MariaDB, php -S :8080 (8 workers, pcov off, router), OpenRegister main 12774b4c, dossiq development 8af0af36, decidiq + integriq development, tests/e2e/ci-seed.sh (menu_structure=full).
+# Every PR below: merge refused by this session's permission check, queued in COORDINATOR-QUEUE.md.
+FIXED, live green (PR, result):
+- document-acts 4/4 #7365 (spec: a file on the case via OR's folder API)
+- document-correspondents 1/1 #7370 (APP FIX: DocumentMetadataDialog reads scanVerdict off the dossier row; per-file /scan 404s for every case file. Spec: brpPerson parties, no POST /api/parties)
+- handing-a-case-over 10+1skip #7374
+- notifications-route-by-role-and-domain 6/6 #7375 (rewritten onto CnNotificationMatrix; hand-back via store reset, per the shared-screen proposal)
+- one-personal-queue 7/10 #7381 (3 end-of-day reds = APP RED below)
+- scan-verdict 2/2 #7383
+- simple-structure-menu 1/2 #7386 (menu-entries test = spec/app label conflict, needs a board check)
+- page-shells 6/6 #7387 CLOSED: same fix landed as #7377
+- status-capacity-limit 6/6 #7389
+- splitting-a-case-and-its-incidents 5/5 #7390
+- saved-view-link-by-uuid 2/2 #7392 CLOSED: same fix landed as #7382
+- pages 13/13 #7395 (tabbed admin page)
+- inbound-mail-filters 5+2skip #7398 (APP FIX: house style offers the thematiq theme/logo only where thematiq is installed)
+- decision-outcomes-on-the-case 2 more green #7401 (zgw-besluit; 'granted' still red, see below)
+- live-conversation-on-the-case 5+2skip #7407 (APP FIX x2: capture links its document by uri; ComplaintService::updateComplaint merges over the stored complaint -> every complaint transition was 500)
+- sensitive-fields 2+1skip #7410 (staff group + _reveal)
+- lists-let-the-reader-choose-columns 1/2 #7412 (Tasks Columns tab = APP/LIB RED)
+- integrations-page 7/11 #7413 (kadaster, berichtenbox default, literal titles)
+- one-date-write-path 4/4 #7415 (APP FIX: AdviceRequestFiling read OR's ObjectEntity; advice requests answered [] and never stored decisionRef)
+- spec-coverage/queue: APP FIX #7420 (old list addresses keep their deep-link query); the 3 tests stay red, see below
+- openspec decision-templates-render-through-a-vendor 2.6 ticked live #7423 (filinq enabled -> FilinqTemplateEngineAdapter, disabled -> Mock)
+STILL RED, diagnosed (details in builders-idle.md, 30 Nov live-dossiq-1 lines):
+- APP: end-of-day counts the term-start timeline note (written as the case creator) as the reader's own note (one-personal-queue x3)
+- APP/LIB: Tasks list Columns tab offers no switches without a schema (lists-let-the-reader-choose-columns x1)
+- APP: Document templates row never reported on a fresh install (recordTemplates only on save) (integrations-page x2); integrations-page test-imap route gone (scenario has no surface)
+- INTEGRATION: dossiq's approval decision carries no governanceBody -> decidiq 'restricted' domain, never decidable (decision-outcomes 'granted' + 6 serial tests behind it)
+- DESIGN: team-queue table comes from /api/work-queue, ignores caseType/title (spec-coverage/queue x3)
+- BOARD: simple menu labels Queue/Work board/Objects vs spec Team queue/Board, Objects in settings (simple-structure-menu x1)
+- QUESTION queued: VNG ZGW collections sign iat = now+257, OR refuses > 60 s skew -> every ZGW Newman run 401 (brc 3.1 not ticked; with iat fixed, POST besluit -> 503 decidiq not handling)
+- fees-and-payments x7: CI has no shillinq (404); with shillinq installed shillinq's leaf create answers 400 with no message
+- Pre-existing unit reds on development: vitest adminAdvancedTab, structureProfile sidebar; PHPUnit Architecture\OneDateWritePathTest (CalendarDay DateTimeZone)
+Already green on development, nothing to do: code-lists-from-concepts 3/3.
+Left to others (lease held): first-run-and-the-tour, ontvangstbevestiging, postvak-filter-panel, duplicate-warning (live-thematiq-1).
+COMBINED CHECK ~03:45Z: the 20 spec files above in one run, on a bundle carrying all this run's app fixes, shillinq/filinq disabled (CI's app set): 90 passed, 12 failed, 7 skipped, 6 did not run (decision-outcomes serial tail). The 12 failures are exactly the diagnosed STILL RED set above; nothing else.

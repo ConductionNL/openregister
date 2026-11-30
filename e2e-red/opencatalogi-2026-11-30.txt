@@ -1,0 +1,10 @@
+# opencatalogi live e2e, development 702524b (= 86e348d code + #3430 docs), NC 34.0.6 MariaDB behind nginx + php-fpm 8.3 (opcache), APCu local + Redis distributed/locking, cron.php loop, OR main 6212f6a6, CI seed, directory.opencatalogi.nl listings synced, no integriq/Collabora; live-opencatalogi-1 30 Nov 05:05-05:30Z, globalTimeout lifted, Redis flushed first: 319 passed / 15 failed / 14 skipped / 6 did not run (25.1m; was 318/16 at 01:27Z). Flows now inside its speed budget. Reds and why:
+data-file-import-failure-alert.spec.ts:94:6 + :152:6 :: green 2/2 alone right after; order interference in the full run (notification state), not an app red
+instance-staging-mode.spec.ts:49:6 :: sandbox: shared-instance guard on :8080; green 2/2 on :8081 (same nginx/php-fpm, OPENCATALOGI_E2E_OCC)
+woo-national-output-assurance.spec.ts:74:6 :: sandbox: same guard; green on :8081
+woo-national-output-assurance.spec.ts:82:6 (not red in the full run, red alone on both ports) :: sandbox: incident reads 'No gateway is installed' (integriq not installed here); green with integriq per 30 Nov 00:55Z
+integrations-page.spec.ts:88/115/166 :: sandbox: integriq not installed (3/3 green with integriq, 30 Nov 00:55Z)
+organisations-page.spec.ts:101:6 :: OR: member PATCH 500 not 403 (as before)
+shared-organisation.spec.ts:169:6 :: waits OR object-organisation-from-a-property (openregister#10281)
+publication-create.spec.ts:64:6 + publication-schema-added-field.spec.ts:109:6 :: app: New Publication opens the generic property table, needs design/build (as before)
+performance.js Dashboard/Search/Catalogs/Directory :: speed RED, numbers in PERF-HANDOFF 04:52Z (Search first content 512 ms after #3423, was ~1150)

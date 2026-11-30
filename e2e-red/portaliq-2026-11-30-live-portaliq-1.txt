@@ -1,6 +1,8 @@
-# portaliq live e2e, live-portaliq-1, 2026-11-30 ~01:30-02:31Z: NC 34.0.6 + PostgreSQL 16 + APCu/Redis, php -S; OpenRegister main 12774b4c; portaliq development 3bca1c69; dossiq, pipelinq, buildiq, opencatalogi, thematiq development; ci-seed.sh (opencatalogi import 400 tolerated: registers already present) + zuiddrecht site/set. 320 passed, 102 failed, 61 skipped, 38 did not run (1.0h, workers 1, retries 0).
-# Fixed this run (spec PRs): #3106 case-actions-row, #3107 articles, #3108 intake-catalogue, #3109 leaf-integrations, #3110 operate-portals route table, #3111 maintenance-notice, #3112 search-suggestions, #3113 portal-intake-form-as-an-object; party-tree in progress (dossiq kvkCompany parent edge).
-# Sandbox, not app: identity-staff-account/mail-templates/form-statements mailed (no mail transport), integrations-page (integriq not installed), intake-conditional (OR PRs, see #3096), change-proposals 1 (QUESTION queued).
+# portaliq live e2e, live-portaliq-1, 2026-11-30: NC 34.0.6 + PostgreSQL 16 + APCu/Redis, php -S; OpenRegister main 12774b4c; portaliq development 3bca1c69; dossiq, pipelinq, buildiq, opencatalogi, thematiq development; ci-seed.sh (opencatalogi import 400 tolerated: registers already present) + zuiddrecht site/set.
+# Full run 01:30-02:31Z: 320 passed, 102 failed, 61 skipped, 38 did not run. 02:20-02:31Z had 503s from this lane's own dossiq composer install (sandbox), so all 140 failed/not-run were rerun on development 02:45-03:20Z: 45 passed, 69 failed, 26 did not run. Net on development: 365 passed, 69 failed (list below).
+# Spec-fix PRs from this run (queued, merge refused by permission check): #3106 case-actions-row, #3107 articles, #3108 intake-catalogue, #3109 leaf-integrations, #3110 operate-portals route table, #3111 maintenance-notice, #3112 search-suggestions, #3113 portal-intake-form-as-an-object, #3115 party-tree (+ dossiq#7409), #3117 portals-open-site, #3118 portal-inbox, #3120 what-the-citizen, #3121 intake-pay-on-submit, #3122 site-location-map, #3123 idle-warning, #3124 site-mijn-action-rows, #3127 page-public-on-purpose; DRAFT #3126 availability (app red: manifest table widgets ignore @page.portal change).
+# Not app reds: mail transport absent (identity-staff-account, mail-templates, form-statements mailed), integriq not installed (integrations-page), decidiq not installed (site-member-voting-record), OR main lacks openregister.portalTask.create (partner-tasks), intake-conditional (#3096 + OR PRs), change-proposals 1 (QUESTION queued), resident-identity-in-forms (help lease, #3088).
+# Systemic: PortalContributionProvider reads only the lowest-id active portalPage per audience; specs that leave pages behind shadow later specs of the same audience (see #3115, #3124).
 [chromium] › tests/e2e/articles.spec.ts:302:2 › marketing-articles: the screens › a pipelinq campaign template shows up as a usage, marked as pipelinq, with a link 
 [chromium] › tests/e2e/case-actions-row-inputs-and-conditions.spec.ts:219:2 › case-actions-row-inputs-and-conditions › the action shows only on the row that offers it, the reason on the other 
 [chromium] › tests/e2e/case-actions-row-inputs-and-conditions.spec.ts:233:2 › case-actions-row-inputs-and-conditions › a member picks a reason, fills in the row input and reads the answer 
@@ -54,41 +56,8 @@
 [chromium] › tests/e2e/site-member-voting-record.spec.ts:184:2 › site-member-voting-record › A resident checks how her councillor voted 
 [chromium] › tests/e2e/site-member-voting-record.spec.ts:217:2 › site-member-voting-record › A resident narrows a voting record to one meeting 
 [chromium] › tests/e2e/site-mijn-action-rows.spec.ts:93:2 › site-mijn-action-rows › an unread message carries "Nieuw" inside its link 
-[chromium] › tests/e2e/site-mijn-action-rows.spec.ts:119:2 › site-mijn-action-rows › no messages yet reads as a sentence, with no empty list 
-[chromium] › tests/e2e/site-mijn-case-cards.spec.ts:107:2 › site-mijn-case-cards › Mijn zaken lists its cases as case cards 
-[chromium] › tests/e2e/site-mijn-case-cards.spec.ts:117:2 › site-mijn-case-cards › My tasks: a 502 reads as an error with a retry, not as no open tasks 
 [chromium] › tests/e2e/site-mijn-description-list.spec.ts:45:2 › site-mijn-description-list › a selected case shows its fields as a description list 
-[chromium] › tests/e2e/site-mijn-omgeving-live.spec.ts:153:2 › site-mijn-omgeving-live › /mijn opens the home: greeting, what is still to do, case cards, new messages 
-[chromium] › tests/e2e/site-mijn-omgeving-live.spec.ts:184:2 › site-mijn-omgeving-live › a menu: false page is not in the menu, and its route still opens it 
-[chromium] › tests/e2e/site-mijn-switching.spec.ts:143:2 › site-mijn-switching › the guardian switches child: the route names the child and the page shows it 
-[chromium] › tests/e2e/site-mijn-switching.spec.ts:165:2 › site-mijn-switching › a family page: the switcher subtitle from the group, a text from the record, tiles for the open child 
-[chromium] › tests/e2e/site-mijn-switching.spec.ts:224:2 › site-mijn-switching › Linda acts for her father: one bar with "Wissel naar" on Mijn zaken and Mijn overzicht, on a phone 
 [chromium] › tests/e2e/site-mijn-widgets.spec.ts:104:2 › site-mijn-widgets: signed out › each Mijn omgeving widget shows a sign-in prompt and sends no subject request 
-[chromium] › tests/e2e/site-multisite.spec.ts:57:2 › site renderer — multi-site › S5: two portals publish the same route and do not leak into each other 
-[chromium] › tests/e2e/site-multisite.spec.ts:77:2 › site renderer — multi-site › S5b: a page listing carries only its own site 
-[chromium] › tests/e2e/site-multisite.spec.ts:149:2 › site renderer — multi-site › S7b: a named site that does not exist does not fall through to the host 
-[chromium] › tests/e2e/site-multisite.spec.ts:158:2 › site renderer — multi-site › S6b: the API reports a distinct theme REFERENCE per site 
-[chromium] › tests/e2e/site-multisite.spec.ts:185:2 › site renderer — multi-site › S20: two portals compute DIFFERENT styles, not just different class names 
-[chromium] › tests/e2e/site-multisite.spec.ts:246:2 › site renderer — multi-site › S25: a portal that allows no anonymous mode serves no content anonymously 
-[chromium] › tests/e2e/site-page-editing.spec.ts:200:2 › portal page editing › S0: the link the server hands out is the route the manifest declares 
-[chromium] › tests/e2e/site-page-seo-history-and-media.spec.ts:43:2 › site-page-seo-history-and-media › the served HTML carries the page head, and a draft lends nothing 
-[chromium] › tests/e2e/site-page-seo-history-and-media.spec.ts:92:2 › site-page-seo-history-and-media › restoring Monday puts it in the draft; the live page keeps Friday until published 
-[chromium] › tests/e2e/site-page-seo-history-and-media.spec.ts:187:2 › site-page-seo-history-and-media › a draft library item stays private, and a used image is not deleted 
-[chromium] › tests/e2e/site-security.spec.ts:22:2 › site renderer — security properties › S4: a draft page and a non-existent route are indistinguishable 
-[chromium] › tests/e2e/site-security.spec.ts:41:2 › site renderer — security properties › S8: anonymous and authenticated responses are marked for different caches 
-[chromium] › tests/e2e/site-security.spec.ts:58:2 › site renderer — security properties › S9: hostile markdown does not execute, and the safe prose survives 
-[chromium] › tests/e2e/site-security.spec.ts:104:2 › site renderer — security properties › S10: a non-public widget degrades and the rest of the page survives 
-[chromium] › tests/e2e/site-shared-page-blocks.spec.ts:265:2 › site-shared-page-blocks › REQ-SPB-002: a resident sees the block on the home page of both portals 
-[chromium] › tests/e2e/site-theme.spec.ts:217:2 › portal-theme-application › two sites on different themes compute different colours for the same element 
-[chromium] › tests/e2e/site-widget-palette.spec.ts:228:2 › site-widget-palette › the palette groups its widgets and says how many a search finds 
-[chromium] › tests/e2e/site-widget-palette.spec.ts:282:2 › site-widget-palette › a widget can be dragged onto the grid 
-[chromium] › tests/e2e/site-widget-palette.spec.ts:338:2 › site-widget-palette › the palette closes with Escape and gives focus back 
-[chromium] › tests/e2e/site-widget-palette.spec.ts:365:2 › site-widget-palette › a widget can be placed with the keyboard alone 
-[chromium] › tests/e2e/site-without-javascript.spec.ts:90:2 › without JavaScript › a visitor without JavaScript is told and given a way on 
-[chromium] › tests/e2e/site-without-javascript.spec.ts:113:2 › without JavaScript › a text page reads the same without JavaScript 
-[chromium] › tests/e2e/site-without-javascript.spec.ts:136:2 › without JavaScript › a part that needs JavaScript says so 
-[chromium] › tests/e2e/site-without-javascript.spec.ts:157:2 › the plain page and what a request carries › a draft or a session never leaks 
-[chromium] › tests/e2e/site-without-javascript.spec.ts:179:2 › the plain page and what a request carries › a visitor with JavaScript sees no notice 
 [chromium] › tests/e2e/site-without-javascript.spec.ts:192:2 › publications without JavaScript › a search works with JavaScript off 
 [chromium] › tests/e2e/site-without-javascript.spec.ts:214:2 › publications without JavaScript › a publication and its documents open without JavaScript 
 [chromium] › tests/e2e/site-without-javascript.spec.ts:248:2 › publications without JavaScript › missing and withheld look the same 

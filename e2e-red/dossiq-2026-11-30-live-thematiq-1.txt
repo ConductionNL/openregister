@@ -1,0 +1,27 @@
+# dossiq live re-sweep, live-thematiq-1, 2026-11-30T03:13:03Z
+# NC 34.0.6 + MariaDB, php -S, OR main 12774b4c, dossiq development 49b4d0a2 (nc-vue 2.266.0), decidiq+integriq development, ci-seed, mail_smtpmode=null + dossiq email_from_address, CI=1, retries 0, 1 worker.
+# Slice task-* .. woo-* (40 files, 143 tests): 114 passed, 14 failed, 11 skipped, 4 did not run (24.4 min). Was 29 failed on a4fe5199 (29 Nov).
+# Known/diagnosed:
+#  - task-cutover-resume: fixed by dossiq#7406 (retired dossiq.setField node), queued.
+#  - term-configuration first response: APP GAP, FirstResponseOutcome::record() has no caller (REQ-TCF-01 unwired); see #7405.
+#  - task-form-draft: Cases index draws nc-vue 'Add Case', spec/queue say 'New case': board/label question, not decided.
+#  - tenant-follows-the-active-organisation: QUESTION queued (#7269).
+#  - task-as-a-first-class-record form: OR flow-tasks list rows carry form:null (OR or nc-vue).
+#  - woo-dossier x2 / woo-publish: need OpenCatalogi + a digital-post channel (sandbox); woo-recall: afterAll cleanup > 120 s; woo-review-reports: a review row pointing at a case an earlier run deleted (rig residue).
+#  - task-search-fields, unread-state x2, woo-objection: being looked at by live-thematiq-1 (lease e2e-dossiq-<spec>).
+tests/e2e/task-as-a-first-class-record.spec.ts:227:6 › The task as a first-class record › the form is filled in place, and a blank required field refuses 
+tests/e2e/task-cutover-resume.spec.ts:610:6 › Task cutover — a completed engine task resumes its run › completing a suspended run's task through the engine verb resumes the run and moves the case 
+tests/e2e/task-form-draft.spec.ts:178:6 › A form keeps what the handler typed (REQ-TM-DRAFT-01) › Save draft stores the case as a draft with required fields empty @spec REQ-TM-DRAFT-01 
+tests/e2e/task-search-fields.spec.ts:247:6 › Narrow to one case › keeps that case's tasks and drops the other case's 
+tests/e2e/tenant-follows-the-active-organisation.spec.ts:200:6 › The tenant follows the active organisation › a dossiq write is checked against the matrix of the organisation set active in OpenRegister 
+tests/e2e/term-configuration-beyond-the-case-type.spec.ts:89:6 › A term is more than one number on one case type › A missed first response stores how late it was, and a met one is recorded too 
+tests/e2e/unread-state-on-the-case.spec.ts:179:6 › Unread state on the case › the Unread chip shows the case that changed and not the one that did not 
+tests/e2e/unread-state-on-the-case.spec.ts:202:6 › Unread state on the case › marking a case unread from its row puts it back on the lens 
+tests/e2e/woo-dossier-shared-with-the-requester.spec.ts:308:6 › The Woo dossier shared with the requester › a paused term says why 
+tests/e2e/woo-dossier-shared-with-the-requester.spec.ts:328:6 › The Woo dossier shared with the requester › the link appears after publishing 
+tests/e2e/woo-objection.spec.ts:307:6 › An objection against a Woo decision › the Cases page lists the new objection under Bezwaar 
+tests/e2e/woo-publish-from-the-case.spec.ts:176:6 › Publish a Woo decision from the case › the handler publishes without a decision id, sees the link, and withdraws 
+tests/e2e/woo-recall.spec.ts:321:6 › The stopping rule and the recall estimate, on the Woo case page › a sample of 20 with two relevant is below the target and records nothing (REQ-WRS-002, REQ-WRS-003) 
+tests/e2e/woo-review-reports.spec.ts:270:6 › Review reports › a member of the reader group sees the throughput table (REQ-WRR-002) 
+# 2026-11-30T03:34:30Z update: task-search-fields Narrow -> dossiq#7431 (+ nextcloud-vue#2545); unread-state x2 -> #7436; woo-review-reports = QUESTION queued (fail-closed read log vs deleted case); task-form-draft = QUESTION queued (label); task-as-a-first-class-record form = handed to nc-vue/OR lanes (list rows carry no form); task-search-fields 'Due window inside a lens' red on plain development since ~03:20Z (time-dependent window), not taken.
+# 2026-11-30T03:34:53Z task-search-fields 'Due window inside a lens' diagnosis: after fill+Enter, the Due between control shows 'Custom range' with From 2026-11-30 (today) instead of the typed 2026-12-02, while To keeps 2026-12-05; the From value is dropped (date-range control vs the preset select), so the 40-day task stays. Passed at ~02:55Z, red on every run after 03:20Z on plain development 49b4d0a2. Free to take (nc-vue date-range or the spec's entry order).
