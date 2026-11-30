@@ -378,3 +378,4 @@ tests/e2e/workflows/product-crud.spec.ts:132:2 › Products — full CRUD with p
     Error: locator.click: Test timeout of 90000ms exceeded.
 tests/e2e/template-block-editor.spec.ts:57:2 › template block editor round trip › a heading, a text, a button and the articles block come back in order after a save
     Error: locator.click: Test timeout of 180000ms exceeded.
+# 30 Nov 02:5xZ live-opencatalogi-1 (NC34+MariaDB+Redis, OR main 12774b4c, pipelinq development 429cc3d + integriq development): spec-coverage/dashboard 21->25 passed (#4358; Report Export x5 + Navi still red), request-management 11/11 (#4359), declarative-view-system 14/15 (#4361; Client 360 needs a rewrite to the redesigned detail page), marketing-lists, cti-screenpop-adapter, contactmomenten all green now, messaging-saved-replies only 'writes an email in Mail' red (Mail not installed).
