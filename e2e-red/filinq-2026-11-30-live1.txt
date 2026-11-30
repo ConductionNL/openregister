@@ -1,0 +1,22 @@
+# filinq e2e live pass, live-filinq-1, 30 Nov 2026 00:20-02:35Z (own sandbox: NC 34.0.6 + PostgreSQL 16, php -S 8 workers upload 256M, OpenRegister main 12774b4c, filinq development 3c85396, nextcloud-vue 2.262.0)
+# Full suite (3 workers): 454 passed / 22 failed / 80 skipped / 17 did not run. Serial rerun of the unexplained reds: see below.
+# TIPS for the next live run:
+#  - use PostgreSQL, not sqlite: OR object saves query information_schema.columns (MagicNumberColumnSizes) and every create answers 403 on sqlite.
+#  - OR MCP needs a distributed cache (Redis) or tools/list answers 'Invalid or expired session'; but WITH a distributed cache OR's scheduled notification rules fire at most once per intervalSec, so flow-operations' two notify tests fail after the first runJobs. Turn memcache.distributed off again for e2e (CI has none).
+#  - a full run rewrites tracked docs/tutorials screenshots and adds a visual snapshot: git checkout -- them before committing.
+#  - raising appinfo <version> on a branch and checking out development afterwards leaves 'needsDbUpgrade': php occ config:app:set filinq installed_version --value=<development's version>.
+#  - other TIPS of filinq-2026-11-29-live1-b.txt still hold (FILINQ_E2E_ALLOW_SHARED_INSTANCE, browser rev symlinks, upload size).
+OPEN PRs (live-filinq-1, each local green, merge refused in this session -> COORDINATOR-QUEUE):
+ - #2586 readingFailed rules digest-only (decision 23:40Z): OR validator 3 refusals -> 0
+ - #2587 hermiq-ai-tooling 4.1 MCP surface probe ticked (McpSurfaceTest 6/179 live)
+ - #2588 paper-archive-digitisation separators: rowActions + mPDF pcre.backtrack_limit (40 sheets); 3/3 live with nextcloud-vue#2535 (instance-page links) applied; raise nc-vue after #2535 is released
+ - #2589 consent operator advance starts from failed (decision 22:42Z): 1/1 live
+ - #2590 merge-to-pdf: mergeJob createStates running (every merge was 500) + unknown id 404 (was 503): 5/5 live
+ - #2591 templates-crud: list checks read every page (test order): 5 passed 1 skipped
+STILL RED (free to take, lease e2e-filinq-<spec>):
+ - final-documents 'an unfreeze leaves a scar': 400 'No transition allows moving status from final to draft' again: OR's lifecycle guard now also needs a declared-state mark only OR's example-set refresh can set. QUESTION queued (recommend a guarded unfreeze transition).
+ - documents-from-a-template 'editing a layout': unchanged (OR translatable column filter; integrator).
+ - image-redaction 'a scanned page yields image entities with boxes': waits openregister#11441.
+ - share-document-links 'labelled document': needs files_confidential.
+ - performance budget x6 and visual baselines x2: php -S/sandbox, not representative (reference stack not built this run).
+ - SANDBOX ONLY: anonymiser-backend-warning (app_api ships with NC34, precondition says absent), entity-review consolidated endpoint (precondition: regex backend configured), flow-operations notify x2 (only with a distributed cache, see TIPS), ocr-trigger toggle and flow besluit-profile (passed on serial rerun).

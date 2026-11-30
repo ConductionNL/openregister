@@ -6501,3 +6501,7 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T02:03:56Z session-20261130T010934-c98aea0a b-dossiq merged dossiq#7348 (493de4ce), #7350 (1714e3b6), #7351 (ea183c23): fixed NEW phpcs/phpmd findings on each (named args, StoredZgwWireNames, ZgwStoredStringFields::fieldsOf, WOO authorization tests read the 403); batch local green (PHPUnit set = development, psalm php8.4 same 1848, lint same 9)
 2026-11-30T02:09:45Z session-20261130T020945-34c131ac b-dossiq overlap: lease b-dossiq held by session-20261130T010934-c98aea0a (taken 01:09Z, expires 05:09Z; it merged #7348/#7350/#7351 at 02:03Z); this run (02:10Z) ended without merging or building.
 2026-11-30T02:14:14Z precheck-20261130T021332-44df4857 CONFLICT-DEV #11148 199b32a5
+2026-11-30T02:20:58Z session-20261130T010934-c98aea0a b-dossiq merge sweep batch2: merged dossiq#7301,#7345,#7347,#7349,#7352,#7353,#7354,#7357,#7344,#7323 (lanes' leases expired; NEW phpcs/phpmd fixed on #7323,#7344); left #7304 (conflicts with development), lane-leased PRs, drafts, release bumps
+2026-11-30T02:25:14Z precheck-20261130T022442-f3f77320 CONFLICT-DEV #11035 bf9e6900
+2026-11-30T02:26:18Z session-20261130T022618-fdb0f944 b-dossiq overlap: lease b-dossiq held by session-20261130T010934-c98aea0a (taken 01:09Z, expires 05:09Z; active, dossiq development moved 02:20-02:22Z by its merge sweep); no own cloud/b-dossiq-* builder PR open; this run (02:30Z) ended without merging or building.
+2026-11-30T02:28:16Z precheck-20261130T022442-f3f77320 NORESULT tree ca887ef6ee: deps failed
