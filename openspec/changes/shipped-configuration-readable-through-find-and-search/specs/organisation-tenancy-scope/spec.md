@@ -7,7 +7,7 @@ reads and native aggregations) MUST admit rows owned by the configured Default O
 or code acting for an organisation, whose scope names one or more organisations, because an app's
 shipped configuration is stamped with the organisation that imported it. Rows of every other
 organisation MUST stay outside unless an existing tenant rule admits them. Writes MUST NOT follow this
-widening: updates, bulk saves and deletes decide on the caller's own organisations.
+widening: updates, bulk saves, deletes, reverts and locks decide on the caller's own organisations.
 
 #### Scenario: A case in another organisation reads its shipped case type
 - **GIVEN** a case type owned by the Default Organisation
@@ -24,6 +24,11 @@ widening: updates, bulk saves and deletes decide on the caller's own organisatio
 - **GIVEN** a caller of organisation `zuiddrecht` with delete rights on the schema
 - **WHEN** it deletes a row owned by the Default Organisation
 - **THEN** the delete MUST be refused
+
+#### Scenario: A revert or lock stays with the Default Organisation
+- **GIVEN** a caller of organisation `zuiddrecht` with update rights on the schema
+- **WHEN** it reverts or locks a row owned by the Default Organisation
+- **THEN** the revert or lock MUST be refused and the row MUST be unchanged
 
 #### Scenario: No Default Organisation configured
 - **GIVEN** no Default Organisation in the app configuration, or a configuration that cannot be read
