@@ -8,9 +8,12 @@ OpenRegister SHALL serve `POST /api/objects/aggregations/batch` with a body
 `{reads: [{kind, register, schema, query}]}`, `kind` one of `value`,
 `grouped`, `timeseries` and `query` the query string of the read's GET. It
 SHALL answer `{results: [{status, data, cache}]}` with one result per read in
-the order asked, where `status` and `data` are what that read's GET answers
-for the same caller (the same validation, filter spellings, RBAC,
-multitenancy and cache) and `cache` is its `X-OR-Cache` verdict. Identical
+the order asked, where `status` is the status that read's GET answers for the
+same caller (the same validation, filter spellings, RBAC, multitenancy and
+cache), `data` is the body its GET answers on success and the action's own
+`{error}` body on a refusal (the problem-details envelope of the API wraps an
+HTTP response, not an item of the batch), and `cache` is its `X-OR-Cache`
+verdict. Identical
 reads SHALL run once. A batch that is not a list, carries more than 50 reads,
 or has a read without a known kind, a scalar register and schema or a string
 query SHALL be refused whole with 400 and run nothing. A read that fails

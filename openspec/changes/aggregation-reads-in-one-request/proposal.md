@@ -20,7 +20,9 @@ floor is paid 16 times.
   through the same controller action its GET reaches, with its query string
   parsed as `$_GET` is, as the same caller: validation, filter spelling,
   RBAC, multitenancy and the aggregation cache are unchanged, and each answer
-  is `{status, data, cache}` where `data` is the body its GET returns.
+  is `{status, data, cache}` where `data` is the body its GET returns
+  (a refusal carries the action's own `{error}` body; the problem-details
+  envelope wraps HTTP responses, not batch items).
 - Identical reads in one batch run once. A malformed batch, or more than 50
   reads, is refused whole with 400. A read that fails answers its own status
   (400, 403, 404, or 500 when it throws) and the others still answer.
