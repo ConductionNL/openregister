@@ -1,0 +1,18 @@
+# dossiq live pass, live-dossiq-2, 2026-11-30 07:55Z -
+# Own NC 34.0.6 + MariaDB, php -S :8080 (8 workers, router, pcov off), OpenRegister main, dossiq development 9e563a44 -> 0c1edeb9 (+ each PR), ci-seed (menu_structure=full), email_from_address set, mail_smtpmode null; integriq + decidiq development added at ~09:30Z (php-soap needed for integriq composer).
+FIXED, live green, MERGED:
+- reply-logs-a-contact-moment 0/2 (hung) -> 2/2 x3 with DOSSIQ_E2E_LIVE_SEND=1  #7511 (APP FIX: PortalMessageDialog Send awaited nothing, a Send before the case read was refused 'no portal account'; spec: resident thread exists only in the simple structure, spec switches + restores; portalSubject seeded; release fixme dropped, nc-vue ^2.269.3 carries it)
+- spec-coverage/related-case-linking skip -> 1/1 x3  #7514 (first list row was a purpose-gated case; Related is an overflow tab; seeds its own case, openCasePanel)
+- spec-coverage/ui-pages 3/4 -> 4/4  #7521 ('New case' per the 30 Nov decision)
+- spec-coverage/document-zaakdossier ZIP 4/5 -> 5/5 x2  #7524 (APP FIX: IRootFolder::getFirstNodeById misses the first OpenRegister-owned file in a request; owner-folder fallback via IUserMountCache; same pattern open in DocumentIntegrityVerifier/GeneratedDocumentFiler, FOUND line in builders-idle)
+- knowledge-base-on-the-case 4/6 -> 6/6 (+1 skip, no Collectives) x2  #7534 (APP FIX: case-knowledge-pages declares visibleWhen appInstalled collectives, nc-vue drew a 'needs the Collectives app' card against REQ 'No Collectives, no page list'; spec: exact 'Work instruction')
+- integrations-page 'claims nothing it has not checked' -> green  #7539 (a checked Error row must carry checkedAt + statusMessage; shipped StUF endpoints read Error with integriq). #7537 closed: opened by mistake on the stale merged branch of #7413.
+SWEEPS:
+- spec-coverage/ (29 files): 97 passed, 4 failed, 6 skipped, 5 did not run. Reds: brp-kvk-initiator (open #7366), gis-integration (open #7380, needs nc-vue#2536), ui-pages + document-zaakdossier (fixed above).
+- workflows/ + packages/: 21 passed, 1 skipped, 1 red = dso-intake (SANDBOX: integriq dso schema not set; 'upgrade Dossiq to turn it on').
+- e*..o* (31 files, one-personal-queue left out: leased): 140 passed, 15 failed, 10 skipped, 8 did not run. 11 of the reds were SANDBOX (no shillinq / integriq / decidiq); with integriq + decidiq: handler-asks-for-missing-information 2/2, one-date-write-path green, integrations-page 9/11.
+STILL RED:
+- integrations-page 'shows the failed mailbox test as an error': posts /api/settings/email/test-imap, removed on purpose (port prober, EmailSettingsController docblock). admin-settings spec scenarios 'A failed mailbox test shows Error' (spec.md:808) and 'reaches the row' (:1047) still describe it: needs an openspec amendment (retire the scenarios or bind them to the Mail-account check), then the test follows.
+- fees-and-payments-on-the-case: SANDBOX (no shillinq register).
+- ontvangstbevestiging 'a confirmed case carries the record': the case never recorded its acknowledgement (mail sender; open branch cloud/e2e-dossiq-ontvangstbevestiging).
+- handler-asks-for-missing-information test 2 needs integriq on the instance: without it dossiq refuses every send ('integriq could not say whether this person may be messaged'); CI without integriq stays red on it.
