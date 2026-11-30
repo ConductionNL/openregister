@@ -14,3 +14,6 @@ cast on openregister PR #11528: use them to check the page. Repos: pipelinq (dev
 
 ## Extra task (coordinator, 30 Nov 13:00 UTC)
 The pipelinq kvk example set (merged in #4435) mentions dossiq case numbers HR-2026-0nnn only in text; its tickets carry no `caseReference`. Dossiq #7577 (example set with those identifiers) is merged now: add lookups so the KC tickets link to their dossiq cases (e.g. KC-2026-2231 to HR-2026-0388 and HR-2026-0393), as a small separate pipelinq PR, keeping KvkExampleSetTest and validate_example_set.py green.
+
+## Correction (coordinator, 30 Nov 14:35 UTC)
+nextcloud-vue #2584 and #2585 target `development`, which is never released (nextcloud-vue develops on main). Recreate both on branches from origin/main (cherry-pick the feature commits, not development merges), PR `--base main`, close #2584/#2585 with a pointer to the new PRs, then merge on local green (Ruben authorised lanes to merge) and do the pipelinq lock bump once a release contains them.
