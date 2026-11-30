@@ -395,7 +395,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @return array<int, string> Refusals.
 	 *
-	 * @spec openspec/changes/example-set-changes-see-earlier-fragments/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-field-a-schema-keeps-as-json-text-is-sent-as-text-req-exs-012
 	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
 	 */

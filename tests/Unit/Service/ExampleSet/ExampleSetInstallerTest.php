@@ -463,7 +463,7 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 	 * A change in one fragment on an object an earlier fragment of the same install creates passes the check on a
 	 * fresh instance, and the install makes it.
 	 *
-	 * @spec openspec/changes/example-set-changes-see-earlier-fragments/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 */
 	public function testAChangeOnAnObjectAnEarlierFragmentCreatesPassesTheCheckAndIsMade(): void {
 		$this->app(app: 'events', fragment: ['objects' => [['key' => 'event-1', 'register' => 'cases', 'schema' => 'case', 'data' => ['title' => 'Warmtenet Oost']]]]);
