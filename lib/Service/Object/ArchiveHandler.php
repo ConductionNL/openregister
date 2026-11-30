@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ArchiveNotOfferedException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
 
@@ -246,10 +247,13 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *                                    object in another one is not reachable from this address.
 	 *
 	 * @throws ArchiveNotOfferedException When the schema does not declare archiving.
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller lacks `update`.
+	 * @throws NotAuthorizedException When the caller lacks `update`, or reads the object only as
+	 *                                 the Default Organisation's shipped configuration.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such object exists or it is out of scope.
 	 *
 	 * @return array{object: ObjectEntity, register: Register, schema: Schema} The resolved context.
+	 *
+	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
 	 */
 	private function resolveAndAuthorize(ObjectStateRequest $request): array {
 		$result = $this->recording->objects->findAcrossAllSources(
@@ -292,6 +296,12 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 			),
 			_rbac: true
 		);
+
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; archiving or freezing it stays with that organisation.
+		if ($this->recording->objects->readsOnlyAsShippedConfiguration(row: $object) === true) {
+			throw new NotAuthorizedException(message: 'You do not have permission to change the state of this object');
+		}
 
 		return [
 			'object' => $object,
