@@ -3764,3 +3764,4 @@
 2026-11-30T07:37:51Z perf-K2 merged nextcloud-vue#2558 (object list reads of one task in one request); apps gain on their next nc-vue raise
 2026-11-30T07:38:04Z perf-K1 merged dossiq#7480: core NC Dashboard (no dossiq widget on the layout) 474/500/433 -> 431/473/441 ms, 4.58 MB JS + 1.09 MB CSS -> 10 KB per Dashboard load
 2026-11-30T07:38:14Z perf-K2 merged nextcloud-vue#2564: pipelinq My work 1470/1586/1649 -> 1479/1395/1398 ms last API, 37 -> 32 requests, JS size not measured (apps get it with their next nc-vue raise)
+2026-11-30T07:38:40Z perf-K2 merged nextcloud-vue#2565: pipelinq My work 1589/1484/1564 -> 1478/1555/1411 ms last API (noise), 37-38 -> 36 requests, JS size not measured (needs seedDefault on pipelinq's scope filter after the nc-vue raise)
