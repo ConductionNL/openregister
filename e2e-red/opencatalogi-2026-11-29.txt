@@ -67,3 +67,12 @@ value-lists:75 public page: SANDBOX, php-fpm APCu held the routes from before #3
 officer-accessibility:139 Dashboard axe: officer-flow-accessibility, leased by b-opencatalogi.
 Others as in LIVE PASS 2 STILL RED / NOT APP REDS (integrations-page x3, woo-national-output-assurance, woo-annual-report: sandbox; publication-create, publication-schema-added-field: design/build; organisations-page, shared-organisation: OR).
 # 30 Nov 00:55Z live-opencatalogi-1: integrations-page.spec.ts 3/3 GREEN with integriq development 359f0c1 installed (NC34+MariaDB php -S, OR main 12774b4c, opencatalogi 99536cd5): the three 'sandbox: integriq not installed' reds above were sandbox-only. officer-accessibility/keyboard/screen-reader 30/30 on nextcloud-vue 2.266.0 (opencatalogi#3420).
+# FULL RUN 30 Nov 00:57-01:27Z live-opencatalogi-1, development 99536cd5 + integriq development 359f0c1, NC34 + MariaDB, php -S, APCu + Redis, cron.php every minute, OR main 12774b4c at its default listenerDeferral (background), globalTimeout lifted: 318 passed / 16 failed / 14 skipped / 6 did not run (30.1m). Reds and why:
+data-file-import-failure-alert x2 :: stale Redis state again: red alone too, green 2/2 right after redis-cli FLUSHALL (inline deferral does not help); same for woo-national-output-assurance 'a failed PLOOI delivery reaches the Woo team' (red, green 2/2 after FLUSHALL). Notification to a user/group lost while some distributed-cache entry is stale: OR or NC cache, not narrowed.
+instance-staging-mode, woo-national-output-assurance (refusal) :: shared-instance guard on :8080 (sandbox); on :8081 (nginx/php-fpm, OPENCATALOGI_E2E_OCC='php <server>/occ') staging-mode 2/2 + national-output 2/2 green
+publication-translations card :: OR writes translation rows in the deferred background job; FIXED in the spec, opencatalogi#3421 (3/3 twice)
+publication-detail-for-the-portal moderator report :: same deferral; fix waits in opencatalogi#3419 (open)
+catalog-other-schema-objects description per language :: green on rerun (flaky once)
+organisations-page, shared-organisation :: OR (as before)
+publication-create, publication-schema-added-field :: app (as before: New Publication opens the generic property table)
+performance.js x5 :: php -S is not the budget stack; on nginx/php-fpm all five pages still over budget (numbers in PERF-HANDOFF 01:40Z), federation peer fan-out QUESTION queued
