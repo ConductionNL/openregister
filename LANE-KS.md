@@ -62,3 +62,8 @@ Dossiq/Pipelinq lookups find them (one lookup each). Add a "Demoregisters" secti
    received), small dossiq PR, keep KvkLookupsFindOneRowTest green.
 4. Launchpad has no kvk start pages; `launchpad:demo:load` loads Zuiddrecht users. If lane G9's team-lead template
    (launchpad #2852) is merged, use it for ruud.hofstede; otherwise leave the default.
+
+## Coordinator (30 Nov 16:55 UTC): both blockers cleared
+1. openregister #11537 MERGED by the coordinator: 23b20142e626baa2eb8533a18b3fe27b3bcc9432. Bump OPENREGISTER_REF to it.
+2. The kvk theme confirmation is now in snapshot/seed.sh on feat/kvk-demo-stack (commit 5526ae8, by the coordinator with Ruben's direct consent): restricted_set_confirmations + theme:set kvk. Do not change or remove it.
+Then: CI green -> mark kvk-demo#1 ready and merge it, confirm the image is on ghcr, log DONE.
