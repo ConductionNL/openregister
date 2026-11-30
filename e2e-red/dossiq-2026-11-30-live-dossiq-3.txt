@@ -1,8 +1,14 @@
 # dossiq live pass, live-dossiq-3, 2026-11-30 03:55Z -
-# NC 34.0.6 + MariaDB, php -S :8080 (8 workers, router, pcov off), OpenRegister main 94965f74, dossiq development 851e78d3, decidiq + integriq development, tests/e2e/ci-seed.sh green, mail_smtpmode=null + dossiq email_from_address.
-# Slice: case-type-fields-filter .. dependent-term (28 files, 137 tests; leased/fixed files of other lanes left out), CI=1, 1 worker, retries 0.
+# NC 34.0.6 + MariaDB, php -S :8080 (8 workers, router, pcov off), OpenRegister main 94965f74, dossiq development 851e78d3 (+ each PR), decidiq + integriq development, tests/e2e/ci-seed.sh green, mail_smtpmode=null + dossiq email_from_address.
+# SLICE 1: case-type-fields-filter .. dependent-term (28 files, 137 tests; other lanes' leased/fixed files left out), CI=1, 1 worker, retries 0: 126 passed, 10 failed, 1 skipped (31.5 min).
 FIXED, live green, MERGED:
-- case-type-fields-filter-the-case-list 5/6 -> 6/6 #7448 (refusal test: OR spec says a non-uuid definition matches nothing; the list's _element request now answered with OR's 400 { error } refusal shape; dossiq half asserted)
+- case-type-fields-filter-the-case-list 5/6 -> 6/6 #7448 (refusal test: OR spec says a non-uuid definition matches nothing; the list's _element request is answered with OR's 400 { error } refusal shape; dossiq half asserted)
 - case-type-parent-chain 1/2 -> 2/2 x2 #7451 ('Create case' button; UI-filed case put on the run ledger so teardown removes it)
 - cases-with-drafts 0/1 -> 1/1 #7453 (took over the abandoned branch of an expired lease: colleague joins dossiq-medewerkers)
+- columns-follow-the-case-type 2/3 -> 3/3 #7470 (handhaving order test seeds its two cases; CI has no demo data). NOTE: #7469 is an EMPTY squash with the same title (opened on an older same-named branch whose change was already in development); harmless.
+- citizen-lookup 0/5 -> 4/5 #7472 (APP FIX: CitizenLookupRecorder writes the audit row as the system, so refused lookups are recorded (REQ-SEC-CL-3); spec: route /api/contactmomenten, handler+officer are dossiq-medewerkers)
+STILL RED, diagnosed:
+- citizen-lookup 'a call handler outside the group receives the lookup without them': QUESTION queued (access control). listForBurger filters on geidentificeerdeBurgerId as the caller; OR refuses that filter for a reader outside dossiq-sensitive (400), swallowed to [].
+- casetype-field-vocabulary 'a type this instance does not know keeps its value': SPEC/FIXTURE. propertyDefinition.propertyType is an enum of OR's vocabulary, so the API refuses to seed 'polyline' (400 enum); the scenario's GIVEN (a row from a wider vocabulary) needs a seed path that bypasses validation (direct table write / import), not decided here.
+- RIG NOTE: citizen-lookup is rate limited per account per hour; reruns within the hour turn the outsider's 403 into 429 (clear oc_ratelimit_entries on a sandbox).
 OR NOTE (not fixed): GET objects/<r>/<s>?_element[properties]=x answers 500 HTML; ArrayElementFilter::blocks() InvalidArgumentException is not mapped to 400 (RelatedRowFilterMiddleware maps only RelatedRowFilterNotSupportedException).
