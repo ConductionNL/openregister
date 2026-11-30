@@ -1,0 +1,49 @@
+# integriq full chromium e2e, live-integriq-1, 2026-11-30T04:22:25Z
+# NC 34.0.6 + MariaDB (php -S, 8 workers, memcache.local/distributed = APCu as CI), OR main 12774b4c, integriq development ba84940 (all of #4198-#4214 in): 352 passed / 37 failed / 29 skipped / 8 did not run
+# (earlier today at 359f0c18 + this run's fixes in the working copy: 357 / 35; 29 Nov baseline 319 / 62)
+tests/e2e/action-rights-coverage.spec.ts:161:6 Test timeout of 60000ms exceeded.
+tests/e2e/api-design-rules.spec.ts:177:6 Error: the refusal lists the one open finding
+tests/e2e/api-inventory.spec.ts:182:6 Error: seeding a api_product: {"type":"about:blank","title":"Conflict","status":409,"detail":"The API product cannot be made active: 1 design rule error is open. Fix it o
+tests/e2e/api-product-usage.spec.ts:229:6 Error: seeding a api_product: {"type":"about:blank","title":"Conflict","status":409,"detail":"The API product cannot be made active: 1 design rule error is open. Fix it o
+tests/e2e/catalog-webshop-template.spec.ts:189:6 Error: at most one source is made from the template
+tests/e2e/connector-catalogue.spec.ts:29:6 Error: expect(received).not.toContain(expected) // indexOf
+tests/e2e/connector-catalogue.spec.ts:53:6 Test timeout of 60000ms exceeded.
+tests/e2e/events-async-api-products.spec.ts:123:6 Error: {"type":"about:blank","title":"Conflict","status":409,"detail":"The API product cannot be made active: 1 design rule error is open. Fix it or waive it with a reaso
+tests/e2e/events-async-api-products.spec.ts:161:6 Error: {"type":"about:blank","title":"Conflict","status":409,"detail":"The API product cannot be made active: 1 design rule error is open. Fix it or waive it with a reaso
+tests/e2e/intake-channels.spec.ts:177:6 Error: the report reached its rule and waits for the app that owns the case type
+tests/e2e/intake-channels.spec.ts:392:6 Test timeout of 60000ms exceeded.
+tests/e2e/integration-regression-tests.spec.ts:653:7 Error: expect(received).toEqual(expected) // deep equality
+tests/e2e/job-calendar-schedule.spec.ts:439:6 Test timeout of 60000ms exceeded.
+tests/e2e/mail-intake-import.spec.ts:168:6 Test timeout of 60000ms exceeded.
+tests/e2e/observability-log-filters.spec.ts:254:7 Error: expect(locator).toBeVisible() failed
+tests/e2e/observability-log-filters.spec.ts:288:7 Error: expect(locator).toContainText(expected) failed
+tests/e2e/observability-log-filters.spec.ts:353:7 Test timeout of 60000ms exceeded.
+tests/e2e/observability-log-filters.spec.ts:413:7 Test timeout of 60000ms exceeded.
+tests/e2e/outbound-call-log.spec.ts:130:6 Error: the replay is an attempt on the same record
+tests/e2e/outbound-call-log.spec.ts:153:6 Error: the chosen version is recorded, and neither version is applied silently
+tests/e2e/product-change-notice.spec.ts:247:6 Error: seeding a api_product: {"type":"about:blank","title":"Conflict","status":409,"detail":"The API product cannot be made active: 1 design rule error is open. Fix it o
+tests/e2e/registration-targets.spec.ts:371:6 Test timeout of 60000ms exceeded.
+tests/e2e/sharepoint-publications.spec.ts:434:6 Test timeout of 60000ms exceeded.
+tests/e2e/sms-providers.spec.ts:297:6 Error: {"type":"about:blank","title":"Unauthorized","status":401,"detail":"refused","error":"refused"}
+tests/e2e/source-owned-records.spec.ts:173:6 Error: the first run has to have written a contract
+tests/e2e/source-owned-records.spec.ts:226:6 Error: the first run has to have written a contract
+tests/e2e/source-owned-records.spec.ts:278:6 Error: the run has to have written a contract
+tests/e2e/spec-coverage/configuration-import-export-ui.spec.ts:168:6 Error: choosing a configuration group must enable Export
+tests/e2e/spec-coverage/dead-letters-ui.spec.ts:443:6 Error: the webhook row must be listed
+tests/e2e/spec-coverage/dead-letters-ui.spec.ts:465:6 Error: expect(locator).toBeVisible() failed
+tests/e2e/zgw-set-install.spec.ts:146:6 Error: setting the language to "nl": 403 {"ocs":{"meta":{"status":"failure","statuscode":403,"message":"Password confirmation is required"},"data":[]}}
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Dashboard (/index.php/apps/integriq/) loaded in 3746 ms (median of 3931, 3676, 3746 ms), 1864 ms over the 1882 ms Nextcloud floor; a page may add at most 150 ms; a
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Endpoints (/index.php/apps/integriq/endpoints) loaded in 3117 ms (median of 3434, 3117, 2785 ms), 1235 ms over the 1882 ms Nextcloud floor; a page may add at most 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Sources (/index.php/apps/integriq/sources) loaded in 2716 ms (median of 2646, 2722, 2716 ms), 834 ms over the 1882 ms Nextcloud floor; a page may add at most 150 m
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Synchronizations (/index.php/apps/integriq/synchronizations) loaded in 3249 ms (median of 3603, 3249, 3053 ms), 1367 ms over the 1882 ms Nextcloud floor; a page ma
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Flows (/index.php/apps/integriq/flows) loaded in 2577 ms (median of 2720, 2500, 2577 ms), 695 ms over the 1882 ms Nextcloud floor; a page may add at most 150 ms; a
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 Error: Mappings (/index.php/apps/integriq/mappings) loaded in 2559 ms (median of 2566, 2546, 2559 ms), 677 ms over the 1882 ms Nextcloud floor; a page may add at most 150
+# --- triage (live-integriq-1, 30 Nov ~04:25Z) ---
+# SANDBOX SETUP for live lanes: CI configures memcache.local + memcache.distributed = \OC\Memcache\APCu (apt php8.3-apcu, apc.enable_cli=1). Without it endpoint-cache and other cache-backed specs read as app reds. allow_local_remote_servers is NOT set in CI and is not needed.
+# NEXT, one shared cause (4 specs): api-inventory:182, api-product-usage:229, events-async-api-products:123/161, product-change-notice:247 seed an ACTIVE api_product and get 409 gemeente/servers-https (instance is http, CI too). Order-dependent (they pass alone). Fix: seed draft -> POST /api/products/{id}/design-check -> waive open errors -> PATCH active; the helper activateWithWaivers() is written in draft #4215 (product-change-notice), lift it into tests/e2e/support and use it in all four.
+# DRAFT #4215 product-change-notice: notice written + its AnnotationNotificationDispatchJob found and executed via occ, still no notification for the developer (works by hand for an admin-POSTed notice); lead in the PR body.
+# QUESTION queued: source-owned-records (3) needs sync fetch to honour source mock mode (or a fixture endpoint). outbound-call-log replay (2): call_log append-only QUESTION of 29 Nov. sms-providers:297 Twilio receipt 401: QUESTION of 29 Nov.
+# KNOWN: observability-log-filters (4): OR filters created[] on @self.created, backdated call_log seeds never fall in the window; needs a property-level time filter or a different seed (not done).
+# PASS ALONE, RED IN SUITE (order/residue; each 2x green alone today): mail-intake-import:168, job-calendar-schedule:439, sharepoint-publications:434, intake-channels (passed alone 30 Nov tri), api-inventory (see 409 above).
+# NOT DIAGNOSED: action-rights-coverage:161, api-design-rules:177, catalog-webshop-template:189, connector-catalogue:29/53, integration-regression-tests:653, registration-targets:371, configuration-import-export-ui:168, dead-letters-ui:443/465, zgw-set-install:146 (language PUT needs password confirmation: 403).
+# PERF (6): pages 2.5-3.7 s on php -S (not the reference stack); see PERF-HANDOFF.
