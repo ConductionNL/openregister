@@ -49,6 +49,7 @@ use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -757,6 +758,79 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 
 		$this->assertSame([$nl, $nl], array_map(fn (ObjectEntity $row) => $row->getTranslationCompleteness(), $rows));
 	}//end testACompletenessServiceWithoutTheBatchContractIsAskedPerRow()
+
+	/**
+	 * A container answering only the read-state marker.
+	 *
+	 * @param ObjectUnreadMarkerInterface $readState The read-state service.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function containerWithReadState(ObjectUnreadMarkerInterface $readState): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($readState): object {
+				if ($id === ObjectUnreadMarkerInterface::class) {
+					return $readState;
+				}
+
+				throw new RuntimeException('not in this test: '.$id);
+			}
+		);
+
+		return $container;
+	}//end containerWithReadState()
+
+	/**
+	 * A read-state service for a reader, answering unread from a set.
+	 *
+	 * @param string|null  $uid    The reader, null for anonymous.
+	 * @param list<string> $unread The unread uuids.
+	 *
+	 * @return ObjectUnreadMarkerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private function readState(?string $uid, array $unread = []): ObjectUnreadMarkerInterface {
+		$readState = $this->createMock(ObjectUnreadMarkerInterface::class);
+		$readState->method('callerUid')->willReturn($uid);
+		$readState->method('isUnreadForCaller')->willReturnCallback(fn (string $uuid): bool => in_array($uuid, $unread, true));
+
+		return $readState;
+	}//end readState()
+
+	/**
+	 * A page asks the read state of all its rows once, on its first row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function testAPagePrimesItsReadStateOnce(): void {
+		$this->givenSchema();
+		$readState = $this->readState(uid: 'anna', unread: ['u-2']);
+		$readState->expects($this->once())->method('primeUnreadMarkers')->with(['u-1', 'u-2', 'u-3']);
+
+		$rows = $this->render(container: $this->containerWithReadState($readState))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame([false, true, false], array_map(fn (ObjectEntity $row): ?bool => $row->jsonSerialize()['@self']['unread'] ?? null, $rows));
+	}//end testAPagePrimesItsReadStateOnce()
+
+	/**
+	 * An anonymous page and a single read prime nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function testNoReadStatePrimeForAnonymousOrOutsideAPage(): void {
+		$this->givenSchema();
+		$anonymous = $this->readState(uid: null);
+		$anonymous->expects($this->never())->method('primeUnreadMarkers');
+		$this->render(container: $this->containerWithReadState($anonymous))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+
+		$single = $this->readState(uid: 'anna', unread: [self::UUID]);
+		$single->expects($this->never())->method('primeUnreadMarkers');
+		$this->render(container: $this->containerWithReadState($single))->renderEntity(entity: $this->entity());
+	}//end testNoReadStatePrimeForAnonymousOrOutsideAPage()
 
 	/**
 	 * Registry state is read only for an annotated schema; a failure is only logged.

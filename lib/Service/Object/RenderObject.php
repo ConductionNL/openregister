@@ -187,6 +187,16 @@ class RenderObject implements RenderObjectInterface {
 	private ?array $pageTranslationCompleteness = null;
 
 	/**
+	 * The uuids of the page being rendered whose read state is not asked yet.
+	 *
+	 * Set by renderPage(), asked in one go by the first row with a signed-in
+	 * reader, then emptied; null outside a page render.
+	 *
+	 * @var list<string>|null
+	 */
+	private ?array $pageUnreadUuids = null;
+
+	/**
 	 * The relation vocabulary reader, created on first use.
 	 *
 	 * Held rather than constructed per call because it memoises a schema's
@@ -3740,6 +3750,7 @@ class RenderObject implements RenderObjectInterface {
 				return;
 			}
 
+			$this->primePageUnreadMarkers(readState: $readState);
 			$entity->setUnread($readState->isUnreadForCaller(objectUuid: $uuid));
 		} catch (\Throwable $e) {
 			// A read-state lookup must never take out object rendering.
@@ -3748,6 +3759,28 @@ class RenderObject implements RenderObjectInterface {
 			);
 		}//end try
 	}//end applyReadStateMarkers()
+
+	/**
+	 * Ask the read state of the page being rendered in one go, once.
+	 *
+	 * Called by the first row with a signed-in reader. Outside a page render
+	 * every row is answered from the reader's seen set as before.
+	 *
+	 * @param ObjectUnreadMarkerInterface $readState The read-state service.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	private function primePageUnreadMarkers(ObjectUnreadMarkerInterface $readState): void {
+		if ($this->pageUnreadUuids === null || $this->pageUnreadUuids === []) {
+			return;
+		}
+
+		$uuids = $this->pageUnreadUuids;
+		$this->pageUnreadUuids = [];
+		$readState->primeUnreadMarkers(objectUuids: $uuids);
+	}//end primePageUnreadMarkers()
 
 	/**
 	 * Attach `@self.can`: whether the reader may update this object, and run each declared action on it.
@@ -5611,6 +5644,8 @@ class RenderObject implements RenderObjectInterface {
 		// PERF-8: mark a page render so extendObject() skips per-row re-preloading.
 		$this->pageExtendedRenders = [];
 
+		$this->pageUnreadUuids = self::pageUuids(entities: $entities);
+
 		try {
 			foreach ($entities as $entity) {
 				$renderedEntity = $this->render(
@@ -5632,6 +5667,7 @@ class RenderObject implements RenderObjectInterface {
 			// PERF-8: clear the page-render flag, and the page's extended renderings with it.
 			$this->pageExtendedRenders = null;
 			$this->pageTranslationCompleteness = null;
+			$this->pageUnreadUuids = null;
 		}//end try
 
 		return $renderedEntities;
