@@ -33,10 +33,13 @@ use OCA\OpenRegister\Exception\ReviewRequiredException;
 use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
 use OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate;
 use OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint;
+use OCA\OpenRegister\Service\File\DocumentAnonymization;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\Files\File;
 use OCP\IAppConfig;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -61,16 +64,39 @@ class ReviewGateTest extends TestCase {
 	 * The gate over file 42's detections, with the latest mark on it and the setting as given.
 	 *
 	 * @param list<array<string, mixed>> $detections The current run.
+	 * @param RedactionReviewMark|null   $mark       The latest mark on the file.
+	 * @param bool                       $required   Whether review is required.
+	 * @param bool                       $fourEyes   Whether the four-eyes setting is on.
+	 * @param string|null                $actor      Who is signed in; null for nobody.
+	 *
+	 * @return RedactionReviewGate
 	 */
-	private function gate(array $detections, ?RedactionReviewMark $mark, bool $required = true): RedactionReviewGate {
+	private function gate(
+		array $detections,
+		?RedactionReviewMark $mark,
+		bool $required = true,
+		bool $fourEyes = false,
+		?string $actor = 'j.devries',
+	): RedactionReviewGate {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn((string) json_encode(['anonymisation' => ['requireReview' => $required]]));
+		$appConfig->method('getValueString')->willReturn(
+			(string) json_encode(['anonymisation' => ['requireReview' => $required, 'fourEyes' => $fourEyes]])
+		);
 		$relations = $this->createMock(EntityRelationMapper::class);
 		$relations->method('findDetectionsForReview')->with(42)->willReturn($detections);
 		$marks = $this->createMock(RedactionReviewMarkMapper::class);
 		$marks->method('findLatestForFile')->with(42)->willReturn($mark);
 
-		return new RedactionReviewGate(settings: new FileSettingsHandler($appConfig), relations: $relations, marks: $marks);
+		$session = $this->createMock(IUserSession::class);
+		$user = null;
+		if ($actor !== null) {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($actor);
+		}
+
+		$session->method('getUser')->willReturn($user);
+
+		return new RedactionReviewGate(settings: new FileSettingsHandler($appConfig), relations: $relations, marks: $marks, userSession: $session);
 	}//end gate()
 
 	/**
@@ -87,9 +113,9 @@ class ReviewGateTest extends TestCase {
 		return $mark;
 	}//end mark()
 
-	private function refusal(RedactionReviewGate $gate): ReviewRequiredException {
+	private function refusal(RedactionReviewGate $gate, ?bool $fourEyes = null): ReviewRequiredException {
 		try {
-			$gate->assertMayAnonymise(fileId: 42);
+			$gate->assertMayAnonymise(fileId: 42, fourEyes: $fourEyes);
 		} catch (ReviewRequiredException $e) {
 			return $e;
 		}
@@ -149,4 +175,71 @@ class ReviewGateTest extends TestCase {
 		$this->gate(detections: [['redaction_decision' => 'undecided'] + self::JAN], mark: null, required: false)->assertMayAnonymise(fileId: 42);
 		$this->addToAssertionCount(1);
 	}//end testWithTheSettingOffNothingChanges()
+
+	public function testUnderFourEyesTheCheckerMayNotAnonymise(): void {
+		$e = $this->refusal($this->gate(detections: [self::JAN], mark: self::mark(detections: [self::JAN]), fourEyes: true, actor: 'j.devries'));
+
+		$this->assertSame('four-eyes-same-person', $e->reason);
+		$this->assertSame(
+			['error' => 'review-required', 'reason' => 'four-eyes-same-person', 'undecided' => 0, 'message' => $e->getMessage()],
+			$e->toRefusal()
+		);
+		$this->assertStringContainsString('a colleague must anonymise it', $e->getMessage());
+	}//end testUnderFourEyesTheCheckerMayNotAnonymise()
+
+	public function testUnderFourEyesAColleagueMayAnonymise(): void {
+		$this->gate(detections: [self::JAN], mark: self::mark(detections: [self::JAN]), fourEyes: true, actor: 'p.bakker')->assertMayAnonymise(fileId: 42);
+		$this->addToAssertionCount(1);
+	}//end testUnderFourEyesAColleagueMayAnonymise()
+
+	public function testUnderFourEyesAnUnknownAnonymiserIsRefused(): void {
+		$e = $this->refusal($this->gate(detections: [self::JAN], mark: self::mark(detections: [self::JAN]), fourEyes: true, actor: null));
+
+		$this->assertSame('four-eyes-anonymiser-unknown', $e->reason);
+		$this->assertStringContainsString('It is not known who is anonymising', $e->getMessage());
+	}//end testUnderFourEyesAnUnknownAnonymiserIsRefused()
+
+	public function testWithoutFourEyesTheCheckerMayAnonymise(): void {
+		$this->gate(detections: [self::JAN], mark: self::mark(detections: [self::JAN]), actor: 'j.devries')->assertMayAnonymise(fileId: 42);
+		$this->addToAssertionCount(1);
+	}//end testWithoutFourEyesTheCheckerMayAnonymise()
+
+	public function testFourEyesRequiresReviewEvenWithReviewOff(): void {
+		$e = $this->refusal($this->gate(detections: [self::JAN], mark: null, required: false, fourEyes: true, actor: 'p.bakker'));
+
+		$this->assertSame('no-mark', $e->reason);
+	}//end testFourEyesRequiresReviewEvenWithReviewOff()
+
+	public function testACallerMayAskForFourEyesOnOneRun(): void {
+		$gate = $this->gate(detections: [self::JAN], mark: self::mark(detections: [self::JAN]), required: false, actor: 'j.devries');
+
+		$this->assertSame('four-eyes-same-person', $this->refusal($gate, fourEyes: true)->reason);
+		$gate->assertMayAnonymise(fileId: 42, fourEyes: null);
+	}//end testACallerMayAskForFourEyesOnOneRun()
+
+	public function testACallerCannotSwitchOffTheFourEyesSetting(): void {
+		$gate = $this->gate(detections: [self::JAN], mark: self::mark(detections: [self::JAN]), fourEyes: true, actor: 'j.devries');
+
+		$this->assertSame('four-eyes-same-person', $this->refusal($gate, fourEyes: false)->reason);
+	}//end testACallerCannotSwitchOffTheFourEyesSetting()
+
+	public function testTheServicePassesTheRunsFourEyesToTheGate(): void {
+		$handler = $this->createMock(DocumentProcessingHandlerInterface::class);
+		$handler->expects($this->never())->method('anonymize');
+
+		$service = $this->getMockBuilder(FileService::class)->disableOriginalConstructor()->onlyMethods([])->getMock();
+		(new ReflectionProperty(FileService::class, 'documentProcessingHandler'))->setValue($service, $handler);
+		$gate = $this->gate(detections: [self::JAN], mark: self::mark(detections: [self::JAN]), required: false, actor: 'j.devries');
+		(new ReflectionProperty(FileService::class, 'reviewGate'))->setValue($service, $gate);
+
+		$node = $this->createMock(File::class);
+		$node->method('getId')->willReturn(42);
+
+		$this->expectException(ReviewRequiredException::class);
+		$this->expectExceptionMessage('Four eyes are required');
+		$service->anonymizeDocument(
+			node: $node,
+			anonymization: new DocumentAnonymization(entities: [['text' => 'Jan Jansen', 'entityType' => 'PERSON', 'key' => 'p1']], fourEyes: true)
+		);
+	}//end testTheServicePassesTheRunsFourEyesToTheGate()
 }//end class

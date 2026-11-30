@@ -50,6 +50,16 @@ class ReviewRequiredException extends Exception {
 	public const STALE_MARK = 'stale-mark';
 
 	/**
+	 * Under four eyes, the person anonymising is the one who checked the document.
+	 */
+	public const SAME_PERSON = 'four-eyes-same-person';
+
+	/**
+	 * Under four eyes, nobody is signed in, so the checker cannot be shown to be someone else.
+	 */
+	public const ANONYMISER_UNKNOWN = 'four-eyes-anonymiser-unknown';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $reason    One of the reason constants.

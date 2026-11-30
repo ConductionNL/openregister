@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
 use OCA\OpenRegister\Exception\ReviewRequiredException;
+use OCP\IUserSession;
 
 /**
  * Nothing is written until a person has checked it.
@@ -36,6 +37,12 @@ use OCA\OpenRegister\Exception\ReviewRequiredException;
  * every detection of the file's current run has a decision and a review mark
  * matches the run's fingerprint. Enforced where the copy is written, so the
  * endpoint, a direct service call and every batch path meet the same refusal.
+ *
+ * With `anonymisation.fourEyes` on (or a caller asking for it on one run), the
+ * person who checked the document may not also anonymise it: a colleague must.
+ * Four eyes requires review by itself, whatever `requireReview` says.
+ * A run with nobody signed in is refused then too, because a missing name
+ * cannot be shown to differ from the checker's.
  */
 class RedactionReviewGate {
 
@@ -51,27 +58,35 @@ class RedactionReviewGate {
 	 * @param RedactionSettingsInterface $settings  Whether review is required.
 	 * @param EntityRelationMapperInterface $relations The file's detections and their decisions.
 	 * @param RedactionReviewMarkMapper $marks     The file's review marks.
+	 * @param IUserSession|null $userSession Who is anonymising, for the four-eyes rule.
 	 */
 	public function __construct(
 		private readonly RedactionSettingsInterface $settings,
 		private readonly EntityRelationMapperInterface $relations,
 		private readonly RedactionReviewMarkMapper $marks,
+		private readonly ?IUserSession $userSession = null,
 	) {
 	}//end __construct()
 
 	/**
 	 * Refuse anonymised output of a file a person has not checked.
 	 *
-	 * @param int $fileId The file.
+	 * @param int       $fileId   The file.
+	 * @param bool|null $fourEyes True to require four eyes on this run whatever
+	 *                            the setting says; null follows `anonymisation.fourEyes`.
+	 *                            False never switches off a four-eyes setting.
 	 *
 	 * @return void
 	 *
-	 * @throws ReviewRequiredException When a detection is undecided, or no mark matches the current run.
+	 * @throws ReviewRequiredException When a detection is undecided, no mark matches the current run,
+	 *                                 or under four eyes the checker is the one anonymising or unknown.
 	 *
 	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
 	 */
-	public function assertMayAnonymise(int $fileId): void {
-		if ($this->settings->requireReview() === false) {
+	public function assertMayAnonymise(int $fileId, ?bool $fourEyes = null): void {
+		// Four eyes needs a check by someone, so it requires review on its own.
+		$requireFourEyes = ($fourEyes === true || $this->settings->fourEyes() === true);
+		if ($requireFourEyes === false && $this->settings->requireReview() === false) {
 			return;
 		}
 
@@ -115,5 +130,40 @@ class RedactionReviewGate {
 				)
 			);
 		}
+
+		if ($requireFourEyes === true) {
+			$this->assertSomeoneElseChecked(checkedBy: $mark->getCheckedBy());
+		}
 	}//end assertMayAnonymise()
+
+	/**
+	 * Refuse when the person anonymising is the one who checked, or is not known.
+	 *
+	 * @param string $checkedBy Who checked the current run.
+	 *
+	 * @return void
+	 *
+	 * @throws ReviewRequiredException When the checker anonymises, or nobody is signed in.
+	 *
+	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 */
+	private function assertSomeoneElseChecked(string $checkedBy): void {
+		$actor = trim((string)$this->userSession?->getUser()?->getUID());
+		if ($actor === '') {
+			throw new ReviewRequiredException(
+				reason: ReviewRequiredException::ANONYMISER_UNKNOWN,
+				undecided: 0,
+				message: 'It is not known who is anonymising this document, so it cannot be shown that someone else checked it. '
+				. 'Sign in and try again.'
+			);
+		}
+
+		if ($actor === trim($checkedBy)) {
+			throw new ReviewRequiredException(
+				reason: ReviewRequiredException::SAME_PERSON,
+				undecided: 0,
+				message: 'You checked the detections of this document yourself. Four eyes are required: a colleague must anonymise it.'
+			);
+		}
+	}//end assertSomeoneElseChecked()
 }//end class
