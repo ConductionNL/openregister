@@ -2759,3 +2759,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 >>>>>>> 867f9d40f5055da64c912e442e6b1b0ba086a177
 - 2026-11-30T15:36Z coordinator (local) merge sweep: launchpad #2865 (Hide for me / unpublish fixes) merged; design-system #1286 and thematiq #2402 already merged by lanes. thematiq #2389 draft + conflicting, with its lane.
 - 2026-11-30T15:36Z coordinator (local) merge sweep: launchpad #2865 (Hide for me / unpublish fixes) merged; design-system #1286 and thematiq #2402 already merged by lanes. thematiq #2389 draft + conflicting, with its lane.
+- 2026-11-30T15:39:26Z b-decidiq UPDATE dossiq#7627: development 4a08e0db (incl. #7572, now merged) merged in, tasks.md conflict resolved (both 8zc1 and 8zu1 entries kept); head e6b59928; tests/Unit/Controller + Service/Support 3685 OK, phpmd clean on ZrcController, suppression baseline 139 matches the count. Merge at that head, please.
