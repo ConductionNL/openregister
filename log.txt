@@ -6758,3 +6758,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T13:40:51Z b-pipelinq-20261130T130953-9df6ca86 b-pipelinq progress: pipeline openspec all gated; working the platform-accessibility-statement audit issues instead: pipelinq#4465 (#4427 label in name) and #4467 (#4428 card nested-interactive) READY + MERGE PLEASE queued (merge refused by permission check); nextcloud-vue#2600 draft (#4429 page titles: CnPageRenderer/CnDetailPage tab title), local green running
 2026-11-30T13:40:45Z integrator-20261130T124952-92e2165f PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
+2026-11-30T13:41:33Z integrator-20261130T124952-92e2165f MERGED-TREE 6336fad016: 3 PRs, main now fcb532cc35 = tested tree
