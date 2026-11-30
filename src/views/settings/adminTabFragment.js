@@ -1,0 +1,97 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * The admin page keeps its open tab in the address fragment (`#<tab id>`,
+ * `CnAdminSettingsShell` `tabInFragment`). Links written before the page had
+ * tabs point at a section instead (`#api-tokens`, `#section-llm`: the
+ * connections declaration, the import dialog, bookmarks). These helpers turn
+ * such an address into the tab that holds the section before the page mounts,
+ * and bring the section into view once its tab has drawn.
+ *
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ */
+
+/** The tab ids of the admin page, in strip order (the fragment; never renamed). */
+export const ADMIN_TAB_IDS = Object.freeze(['general', 'access', 'flows', 'retention', 'search', 'notifications', 'cache', 'integrations'])
+
+/** The element id a section draws, and the tab that holds it. */
+export const SECTION_TABS = Object.freeze({
+	'register-descriptors': 'general',
+	'default-organisation': 'access',
+	'api-tokens': 'access',
+	'working-calendars': 'flows',
+	'log-integrity': 'retention',
+	'edepot-host-key': 'retention',
+	'search-configuration': 'search',
+	'section-text-extraction': 'search',
+	'section-llm': 'search',
+	translation: 'search',
+	'push-notifications': 'notifications',
+	'notification-rule-reach': 'notifications',
+	'declared-credential-providers': 'integrations',
+	'federated-config-trust': 'integrations',
+	'export-keys': 'integrations',
+})
+
+/**
+ * Rewrite `#<section id>` to `#<tab id>` without a new history entry.
+ *
+ * An address that already names a tab, names nothing, or names an element no
+ * section draws is left as it is.
+ *
+ * @param {Window} win The window whose address is read and replaced.
+ * @return {string} The section id the old address pointed at, or '' when nothing changed.
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ */
+export function moveSectionAnchorToTab(win = globalThis.window) {
+	if (!win?.location || !win.history?.replaceState) {
+		return ''
+	}
+	const anchor = decodeURIComponent(String(win.location.hash || '').replace(/^#/, ''))
+	if (anchor === '' || ADMIN_TAB_IDS.includes(anchor)) {
+		return ''
+	}
+	const tab = Object.hasOwn(SECTION_TABS, anchor) ? SECTION_TABS[anchor] : null
+	if (tab === null) {
+		return ''
+	}
+	const url = new URL(win.location.href)
+	url.hash = '#' + tab
+	win.history.replaceState(win.history.state, '', url.toString())
+	return anchor
+}
+
+/**
+ * Scroll the element with this id into view as soon as it exists. A lazy tab
+ * draws its panel a few frames after mount, so this looks again on each
+ * animation frame, up to `frames` times, then gives up quietly.
+ *
+ * @param {string} id The element id.
+ * @param {object} options The document and frame scheduler to use.
+ * @param {Document} options.doc The document to look in.
+ * @param {(callback: () => void) => void} options.nextFrame Schedules a callback for the next frame.
+ * @param {number} options.frames How many frames to look before giving up.
+ * @return {void}
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ */
+export function scrollToWhenDrawn(id, {
+	doc = globalThis.document,
+	nextFrame = (cb) => globalThis.window.requestAnimationFrame(cb),
+	frames = 120,
+} = {}) {
+	if (!id || !doc) {
+		return
+	}
+	const look = (left) => {
+		const element = doc.getElementById(id)
+		if (element) {
+			element.scrollIntoView({ block: 'start' })
+			return
+		}
+		if (left > 0) {
+			nextFrame(() => look(left - 1))
+		}
+	}
+	look(frames)
+}

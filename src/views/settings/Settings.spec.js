@@ -152,4 +152,59 @@ describe('Settings', () => {
 		expect(wrapper.find('.stub-NcButton').text()).toBe('Clearing...')
 		expect(wrapper.find('.stub-NcLoadingIcon').exists()).toBe(true)
 	})
+
+	describe('tabs (admin-settings-tabs)', () => {
+		/**
+		 * The names of the sections drawn in one slot of the shell.
+		 *
+		 * @param {object} wrapper The mounted page.
+		 * @param {string} slot The shell slot (`default`, `tab-access`, ...).
+		 * @return {string[]} The section stub names, in order.
+		 */
+		function sectionsIn(wrapper, slot) {
+			const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
+			const render = shell.vm.$slots[slot]
+			if (!render) return []
+			return render({}).map((vnode) => vnode.type?.name).filter((name) => typeof name === 'string')
+		}
+
+		it('draws one underline strip of eight tabs, the open one in the fragment, mounted lazily', async () => {
+			const shell = (await mountIt()).findComponent({ name: 'CnAdminSettingsShell' })
+			expect(shell.vm.$attrs.tabs.map((tab) => tab.id)).toEqual(['general', 'access', 'flows', 'retention', 'search', 'notifications', 'cache', 'integrations'])
+			expect(shell.vm.$attrs.tabs.map((tab) => tab.label)).toEqual(['General', 'Access', 'Flows and calendars', 'Retention and logs', 'Search and text', 'Notifications', 'Cache and load', 'Integrations'])
+			expect(shell.vm.$attrs.tabsVariant).toBe('underline')
+			expect(shell.vm.$attrs.look).toBe('board')
+			expect(shell.vm.$attrs).toHaveProperty('tabInFragment')
+			expect(shell.vm.$attrs.tabInFragment).not.toBe(false)
+			expect(shell.vm.$attrs).toHaveProperty('lazyTabs')
+			expect(shell.vm.$attrs.lazyTabs).not.toBe(false)
+		})
+
+		it('puts the overview on the first tab and every other section under its own tab', async () => {
+			const wrapper = await mountIt()
+			expect(sectionsIn(wrapper, 'default')).toEqual(['StatisticsOverview', 'RegisterDescriptors'])
+			expect(sectionsIn(wrapper, 'tab-access')).toEqual(['RbacConfiguration', 'PermissionMatrix', 'MultitenancyConfiguration', 'OrganisationConfiguration', 'ApiTokenConfiguration', 'ActionRights', 'ReadEventVisibilityConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-flows')).toEqual(['FlowConfiguration', 'WorkingCalendars'])
+			expect(sectionsIn(wrapper, 'tab-retention')).toEqual(['RetentionConfiguration', 'LogIntegrity', 'EdepotHostKeyConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-search')).toEqual(['SearchConfiguration', 'FileConfiguration', 'LlmConfiguration', 'TranslationConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-notifications')).toEqual(['PushNotificationsConfiguration', 'NotificationRuleReach'])
+			expect(sectionsIn(wrapper, 'tab-cache')).toEqual(['CacheManagement', 'LoadSheddingConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-integrations')).toEqual(['DeclaredCredentialProviders', 'FederatedTrustConfiguration', 'ExportKeysConfiguration'])
+		})
+
+		it('has a panel for every tab but the first, and keeps the dialogs outside the tabs', async () => {
+			const wrapper = await mountIt()
+			const shell = wrapper.findComponent({ name: 'CnAdminSettingsShell' })
+			const slots = Object.keys(shell.vm.$slots)
+			for (const tab of shell.vm.$attrs.tabs.slice(1)) {
+				expect(slots).toContain(`tab-${tab.id}`)
+			}
+			expect(slots).not.toContain('tab-general')
+			for (const slot of slots) {
+				expect(sectionsIn(wrapper, slot)).not.toContain('Dialogs')
+			}
+			expect(wrapper.findComponent({ name: 'Dialogs' }).exists()).toBe(true)
+		})
+	})
 })
+

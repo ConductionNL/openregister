@@ -1,109 +1,107 @@
 <template>
-	<CnAdminSettingsShell
-		appId="openregister"
-		appName="Open Register"
-		docUrl="https://docs.openregister.nl"
-		:appVersion="settingsStore.versionInfo.appVersion || 'Unknown'"
-		:isUpToDate="true"
-		:showReimport="false">
-		<!-- Clear App Store Cache action in the version card header -->
-		<template #actions>
-			<NcButton
-				variant="secondary"
-				:disabled="settingsStore.clearingAppStoreCache"
-				@click="settingsStore.clearAppStoreCache('all')">
-				<template #icon>
-					<NcLoadingIcon
-						v-if="settingsStore.clearingAppStoreCache"
-						:size="20" />
-					<Refresh v-else :size="20" />
-				</template>
-				{{
-					settingsStore.clearingAppStoreCache
-						? 'Clearing...'
-						: 'Clear App Store Cache'
-				}}
-			</NcButton>
-		</template>
+	<div class="openregister-admin-settings">
+		<!-- One admin page, one tab strip (hydra admin-settings-tabs, ADR-004 Settings):
+		     the open tab is the address fragment, only the open tab mounts. -->
+		<CnAdminSettingsShell
+			appId="openregister"
+			appName="Open Register"
+			look="board"
+			docUrl="https://docs.openregister.nl"
+			:appVersion="settingsStore.versionInfo.appVersion || 'Unknown'"
+			:isUpToDate="true"
+			:showReimport="false"
+			:tabs="tabs"
+			tabsVariant="underline"
+			tabInFragment
+			lazyTabs>
+			<!-- Clear App Store Cache action in the version card header -->
+			<template #actions>
+				<NcButton
+					variant="secondary"
+					:disabled="settingsStore.clearingAppStoreCache"
+					@click="settingsStore.clearAppStoreCache('all')">
+					<template #icon>
+						<NcLoadingIcon
+							v-if="settingsStore.clearingAppStoreCache"
+							:size="20" />
+						<Refresh v-else :size="20" />
+					</template>
+					{{
+						settingsStore.clearingAppStoreCache
+							? 'Clearing...'
+							: 'Clear App Store Cache'
+					}}
+				</NcButton>
+			</template>
 
-		<!-- System Statistics Section -->
-		<StatisticsOverview />
+			<!-- General: the version card (drawn by the shell), then the instance overview -->
+			<StatisticsOverview />
+			<RegisterDescriptors />
 
-		<!-- Cache Management Section -->
-		<CacheManagement />
+			<template #tab-access>
+				<RbacConfiguration />
+				<PermissionMatrix />
+				<MultitenancyConfiguration />
+				<OrganisationConfiguration />
+				<ApiTokenConfiguration />
+				<!-- Action rights: who may author flows and put powerful steps in them -->
+				<ActionRights />
+				<!-- Who sees who read a record: read entries on the audit trail -->
+				<ReadEventVisibilityConfiguration />
+			</template>
 
-		<!-- RBAC Configuration Section -->
-		<RbacConfiguration />
+			<template #tab-flows>
+				<FlowConfiguration />
+				<!-- Working calendars: the one clock every deadline is counted against -->
+				<WorkingCalendars />
+			</template>
 
-		<!-- Permission Matrix Section -->
-		<PermissionMatrix />
+			<template #tab-retention>
+				<RetentionConfiguration />
+				<!-- Audit hash-chain health: seal coverage + on-demand verification -->
+				<LogIntegrity />
+				<EdepotHostKeyConfiguration />
+			</template>
 
-		<!-- Organisation Configuration Section -->
-		<OrganisationConfiguration />
+			<template #tab-search>
+				<!-- Search: accent-insensitive object search -->
+				<SearchConfiguration />
+				<FileConfiguration />
+				<LlmConfiguration />
+				<!-- AI translation through Nextcloud's Task Processing -->
+				<TranslationConfiguration />
+			</template>
 
-		<!-- Multitenancy Configuration Section -->
-		<MultitenancyConfiguration />
+			<template #tab-notifications>
+				<PushNotificationsConfiguration :pushStatus="pushStatus" />
+				<!-- Notification rules that reached nobody -->
+				<NotificationRuleReach />
+			</template>
 
-		<!-- Retention Configuration Section -->
-		<FlowConfiguration />
+			<template #tab-cache>
+				<CacheManagement />
+				<!-- Load shedding: dependency breakers and database pressure -->
+				<LoadSheddingConfiguration />
+			</template>
 
-		<!-- Search: accent-insensitive object search -->
-		<SearchConfiguration />
+			<template #tab-integrations>
+				<!-- Credential providers other apps declare: review, approve, reject, revoke -->
+				<DeclaredCredentialProviders />
+				<!-- Federated configuration sharing: sources, trusted keys, publish/install groups -->
+				<FederatedTrustConfiguration />
+				<!-- Export keys of the encrypted instance set: create, rotate, delete -->
+				<ExportKeysConfiguration />
+			</template>
+		</CnAdminSettingsShell>
 
-		<!-- Working calendars: the one clock every deadline is counted against -->
-		<WorkingCalendars />
-
-		<RetentionConfiguration />
-
-		<!-- Who sees who read a record: read entries on the audit trail -->
-		<ReadEventVisibilityConfiguration />
-
-		<!-- Action rights: who may author flows and put powerful steps in them -->
-		<ActionRights />
-
-		<!-- Audit hash-chain health: seal coverage + on-demand verification -->
-		<LogIntegrity />
-		<RegisterDescriptors />
-
-		<!-- Push Notifications Status Section -->
-		<PushNotificationsConfiguration :pushStatus="pushStatus" />
-
-		<!-- Notification rules that reached nobody -->
-		<NotificationRuleReach />
-
-		<!-- LLM Configuration Section -->
-		<LlmConfiguration />
-
-		<!-- AI translation through Nextcloud's Task Processing -->
-		<TranslationConfiguration />
-
-		<!-- Load shedding: dependency breakers and database pressure -->
-		<LoadSheddingConfiguration />
-
-		<!-- File Configuration Section -->
-		<FileConfiguration />
-
-		<!-- API Token Configuration Section -->
-		<ApiTokenConfiguration />
-
-		<EdepotHostKeyConfiguration />
-
-		<!-- Export keys of the encrypted instance set: create, rotate, delete -->
-		<ExportKeysConfiguration />
-
-		<!-- Federated configuration sharing: sources, trusted keys, publish/install groups -->
-		<FederatedTrustConfiguration />
-
-		<!-- Credential providers other apps declare: review, approve, reject, revoke -->
-		<DeclaredCredentialProviders />
-
-		<!-- Dialogs -->
+		<!-- Dialogs stay mounted whichever tab is open -->
 		<Dialogs />
-	</CnAdminSettingsShell>
+	</div>
 </template>
 
 <script>
 import { CnAdminSettingsShell } from '@conduction/nextcloud-vue'
+import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import { mapStores } from 'pinia'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
@@ -134,10 +132,13 @@ import StatisticsOverview from './sections/StatisticsOverview.vue'
 import TranslationConfiguration from './sections/TranslationConfiguration.vue'
 import WorkingCalendars from './sections/WorkingCalendars.vue'
 import { useSettingsStore } from '../../store/settings.js'
+import { ADMIN_TAB_IDS } from './adminTabFragment.js'
 
 /**
- * Main settings component that orchestrates all settings sections using Pinia store.
- * This component serves as a container and delegates all data management to the settings store.
+ * The OpenRegister admin page: one CnAdminSettingsShell with a tab strip
+ * (General, Access, Flows and calendars, Retention and logs, Search and text,
+ * Notifications, Cache and load, Integrations). Each section manages its own
+ * data through the settings store; only the open tab is mounted.
  */
 export default {
 	name: 'Settings',
@@ -188,6 +189,28 @@ export default {
 
 	computed: {
 		...mapStores(useSettingsStore),
+
+		/**
+		 * The tab strip of the admin page. The ids are the address fragment
+		 * (`/settings/admin/openregister#access`), so they never change once
+		 * shipped; the first tab carries the version card.
+		 *
+		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-tabbed-shell
+		 * @return {Array<{id: string, label: string}>} The tabs, in strip order.
+		 */
+		tabs() {
+			const labels = {
+				general: t('openregister', 'General'),
+				access: t('openregister', 'Access'),
+				flows: t('openregister', 'Flows and calendars'),
+				retention: t('openregister', 'Retention and logs'),
+				search: t('openregister', 'Search and text'),
+				notifications: t('openregister', 'Notifications'),
+				cache: t('openregister', 'Cache and load'),
+				integrations: t('openregister', 'Integrations'),
+			}
+			return ADMIN_TAB_IDS.map((id) => ({ id, label: labels[id] }))
+		},
 	},
 
 	/**
