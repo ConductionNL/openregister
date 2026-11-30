@@ -183,6 +183,53 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
 	public function validateConfig(array $config): void {
+		$this->validateSchedule(config: $config);
+		$this->validateActingIdentity(config: $config);
+	}//end validateConfig()
+
+	/**
+	 * Refuse the config of a schedule trigger on a DISABLED flow.
+	 *
+	 * The same checks as {@see validateConfig()}, except that an EMPTY `runAs`
+	 * is accepted. A published app ships schedule flows that cannot know a user
+	 * of the instance they are installed on, so they are imported switched off
+	 * and the administrator names the account when switching them on. Enabling
+	 * runs {@see validateConfig()} again, so nothing ever fires without an
+	 * identity an administrator chose.
+	 *
+	 * A `runAs` that IS given is still checked: naming an account that does not
+	 * exist is a mistake whether or not the flow is on yet.
+	 *
+	 * @param array $config The node configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the cron or timezone is malformed, or `runAs` names nobody.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function validateConfigWhileDisabled(array $config): void {
+		$this->validateSchedule(config: $config);
+
+		if (trim((string)($config['runAs'] ?? '')) === '') {
+			return;
+		}
+
+		$this->validateActingIdentity(config: $config);
+	}//end validateConfigWhileDisabled()
+
+	/**
+	 * Refuse a missing or malformed cron expression or timezone.
+	 *
+	 * @param array $config The node configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the cron expression is missing or malformed.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
+	 */
+	private function validateSchedule(array $config): void {
 		$cron = trim((string)($config['cron'] ?? ''));
 		if ($cron === '') {
 			throw new InvalidArgumentException(
@@ -193,8 +240,7 @@ class TriggerScheduleNode extends TriggerNodeBase implements TriggerScheduleNode
 
 		$this->assertFiveFields(cron: $cron);
 		$this->assertKnownTimezone(config: $config);
-		$this->validateActingIdentity(config: $config);
-	}//end validateConfig()
+	}//end validateSchedule()
 
 	/**
 	 * Refuse a timezone that is not a timezone identifier PHP knows.

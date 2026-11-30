@@ -5312,9 +5312,11 @@ Controller/Support/SetupStatusReader.php,,Controller,,,,,Core
 Controller/Support/ShellBootReads.php,,Controller,,,,,Core
 Kernel/Contracts/ProcessingCatalogueSeederInterface.php,,Kernel,,,,,Kernel
 Service/Lifecycle/TransitionInputPaths.php,,Service,,,,,Processes
+Service/RedactionPolicy/ProfileResolver.php,293,Service,Configuration,Configuration/Service/RedactionPolicy/ProfileResolver.php,0,,Configuration
 Service/CapturedTime.php,143,Service,Integrations,Integrations/Service/CapturedTime.php,0,,Integrations
 Service/TimeManagerRows.php,224,Service,Integrations,Integrations/Service/TimeManagerRows.php,0,,Integrations
 Service/TimeEntryCaptureService.php,236,Service,Integrations,Integrations/Service/TimeEntryCaptureService.php,0,,Integrations
 Controller/Support/TimeCaptureEndpoint.php,137,Controller,Integrations,Integrations/Controller/Support/TimeCaptureEndpoint.php,0,,Integrations
 Service/ExampleSet/ExampleSetPlannedTargets.php,88,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetPlannedTargets.php,0,,Configuration
+Exception/SourcedObjectNotFoundException.php,,Exception,,,,,Kernel
 Db/MagicMapper/TranslatableValueMatch.php,,Db,,,,,Core

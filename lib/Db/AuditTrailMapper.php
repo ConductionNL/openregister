@@ -793,7 +793,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @throws InvalidArgumentException When an operator other than gte, lte or lt is given.
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	private static function applyCreatedRange(IQueryBuilder $qb, array $bounds): void {
 		$unknown = array_diff(array_keys($bounds), ['gte', 'lte', 'lt']);
