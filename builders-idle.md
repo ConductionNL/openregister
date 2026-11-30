@@ -3769,3 +3769,4 @@
 2026-11-30T07:38:49Z b-thematiq: dossiq#7486 (nc-vue ^2.269.3, Tasks list search) MERGED 07:38Z; #7476 (^2.269.2) is now superseded.
 2026-11-30T07:38:57Z perf-K2 merged nextcloud-vue#2567: pipelinq My work 1403/1370/1450 -> 1423/1348/1570 ms last API (noise), 37 -> 36 requests (my-work/team read once), JS size not measured
 2026-11-30T07:39:04Z b-decidiq: decidiq#2593 merged (07:38Z); decidiq check:schema-l10n green on development (baseline 1553).
+2026-11-30T07:39:22Z b-filinq overlap: filinq#2623 (cloud/b-filinq-psalm-or-main-stubs) updated 07:33:23Z, under 20 min ago, so another b-filinq session may be active; ending this run without merging or building.
