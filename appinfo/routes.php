@@ -1185,7 +1185,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // Distinct from `objectShareLink#show` above, which resolves a CORE
         // Files share token on the object's folder: that one is read-only,
         // declares no capability set, requires no expiry and attributes nothing.
-        // @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+        // @spec openspec/specs/public-access-links/spec.md
         ['name' => 'accessLink#open', 'url' => '/api/public/links/{anchor}', 'verb' => 'GET', 'requirements' => ['anchor' => '[A-Za-z0-9]+']],
         [
             'name' => 'accessLink#comment',
@@ -2488,6 +2488,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'task#open', 'url' => '/flow-tasks/{uuid}', 'verb' => 'GET', 'requirements' => ['uuid' => '[^/]+']],
 		['name' => 'task#index', 'url' => '/api/flow-tasks', 'verb' => 'GET'],
 		['name' => 'task#create', 'url' => '/api/flow-tasks', 'verb' => 'POST'],
+		// Several inbox totals in one request (a quick-filter bar's tab counts).
+		['name' => 'task#counts', 'url' => '/api/flow-tasks/counts', 'verb' => 'POST'],
 		['name' => 'task#show', 'url' => '/api/flow-tasks/{uuid}', 'verb' => 'GET', 'requirements' => ['uuid' => '[^/]+']],
 		['name' => 'task#edit', 'url' => '/api/flow-tasks/{uuid}', 'verb' => 'PATCH', 'requirements' => ['uuid' => '[^/]+']],
 		['name' => 'task#audit', 'url' => '/api/flow-tasks/{uuid}/audit', 'verb' => 'GET', 'requirements' => ['uuid' => '[^/]+']],
