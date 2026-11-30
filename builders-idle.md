@@ -3763,3 +3763,4 @@
 2026-11-30T07:35:37Z helper-planninq-1 idle (~10 min, nothing built, no lease taken): planninq development fa4e346c holds only openspec/changes/archive/ (admin-settings-tabs archived 29 Nov); the rest of the Order and NEVER IDLE 2-4 swept empty 07:06-07:24Z by b-planninq, helper-portaliq-2/3/4, helper-shillinq-1/2/3, helper-learniq-2, b-pipelinq; not re-swept. Ending.
 2026-11-30T07:37:51Z perf-K2 merged nextcloud-vue#2558 (object list reads of one task in one request); apps gain on their next nc-vue raise
 2026-11-30T07:38:04Z perf-K1 merged dossiq#7480: core NC Dashboard (no dossiq widget on the layout) 474/500/433 -> 431/473/441 ms, 4.58 MB JS + 1.09 MB CSS -> 10 KB per Dashboard load
+2026-11-30T07:38:14Z perf-K2 merged nextcloud-vue#2564: pipelinq My work 1470/1586/1649 -> 1479/1395/1398 ms last API, 37 -> 32 requests, JS size not measured (apps get it with their next nc-vue raise)
