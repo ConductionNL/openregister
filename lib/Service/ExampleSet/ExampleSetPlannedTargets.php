@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-set-changes-see-earlier-fragments/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
  * earlier fragment has written it by then. The stand-in's own markers are
  * taken off, so the changed object is validated as the declared one would be.
  *
- * @spec openspec/changes/example-set-changes-see-earlier-fragments/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
  */
 final class ExampleSetPlannedTargets {
 
@@ -54,7 +54,7 @@ final class ExampleSetPlannedTargets {
 	 *
 	 * @return array<int, array<string, mixed>> None, one, or every match, without the stand-in markers.
 	 *
-	 * @spec openspec/changes/example-set-changes-see-earlier-fragments/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 */
 	public function matching(array $change, array $planned): array {
 		$where = (array) ($change['where'] ?? []);
