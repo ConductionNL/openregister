@@ -10588,7 +10588,7 @@
    "reachedOn": "API only: GET /api/registers/{id}/oas and every API response header",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "an OpenAPI document and a narrow self-check, not conformance to the full ADR ruleset or its linter; since #4059 (2026-09-27) the document lists PATCH and the method check accepts it, so the rating stays partial only for the unchecked rules. built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something. OpenSpec pass 2026-09-27: specified in openspec/changes/api-nl-design-rules-conformance. The built half stays as the evidence describes; the change covers the missing half.",
+   "note": "an OpenAPI document and a narrow self-check, not conformance to the full ADR ruleset or its linter; since #4059 (2026-09-27) the document lists PATCH and the method check accepts it, so the rating stays partial only for the unchecked rules. built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something. OpenSpec pass 2026-09-27: specified in openspec/changes/archive/2026-11-30-api-nl-design-rules-conformance. The built half stays as the evidence describes; the change covers the missing half.",
    "objects-api": "yes",
    "directus": "partial",
    "strapi": "partial",
