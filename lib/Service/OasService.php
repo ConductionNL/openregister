@@ -345,7 +345,7 @@ class OasService implements OasServiceInterface {
 	 *
 	 * @var array<string, mixed>
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private const WHERE_QUERY_PARAMETER = [
 		'name' => '_where',

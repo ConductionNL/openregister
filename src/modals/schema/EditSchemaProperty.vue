@@ -1584,7 +1584,7 @@ export default {
 		 * may never be built.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
 		 */
 		async loadTextSearchIndexAvailability() {
 			const schemaId = schemaStore.schemaItem?.id
