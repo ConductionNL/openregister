@@ -1,0 +1,29 @@
+# shillinq FULL SUITE, helper-shillinq-3, 2026-11-30T13:45:56Z: NC 34.0.6 + PostgreSQL 16, php -S, OR main bf7f5b90, shillinq development 76631ea8, ci-seed green, CI=1 --workers 3 --retries 0: 449 passed, 33 failed, 156 skipped, 11 did not run (19.2 min). Was 385/108 at ~06:47Z.
+# Sandbox-bound (not app reds): mcp-action-tool-surface x3, platform-help-agent (hermiq), pipelinq-customer-bridge (pipelinq), iv3-report-takes-case-costs (dossiq), contacts-kvk-lookup (integriq), bookings-slots (rate limit), performance.js x6 (php -S, not a reference stack). Taken by helper-shillinq-3: ledger-retention-due-records.
+NavSixClusters.spec.js:93:6 › nav-six-clusters — Dashboard + 6 domain clusters (REQ-NAVC-001..009) › the rendered top-level nav shows exactly 7 entries with the expected labels 
+bookings-slots-follow-availability.spec.ts:221:6 › bookings-slots-follow-availability: slots follow rules, breaks and constraints › a Wednesday afternoon off and a lunch break are not offered, and
+budget-known-costs.spec.ts:116:6 › budget-known-costs — the operator-triggered run (design.md §12) › Regenerate known costs on the Derivations page runs the writer and shows the summary 
+contacts-kvk-lookup.spec.ts:211:6 › contacts-kvk-lookup — without a KvK source › a typed number saves and the form says why there is no lookup 
+integration-leaves-consume.spec.ts:471:6 › integration-leaves-consume: files, calendar, contacts and talk on the detail pages › a receipt image is listed on ReceiptDetail and both receipts' images
+integration-leaves-consume.spec.ts:505:6 › integration-leaves-consume: files, calendar, contacts and talk on the detail pages › imported statements list on BankConnectionDetail and the filed VAT a
+iv3-report-takes-case-costs-by-case-type.spec.ts:472:6 › iv3-report-takes-case-costs-by-case-type: case costs per taakveld and per case type › without dossiq the case cost section and the per type
+ledger-group-close.spec.ts:258:6 › ledger-group-close: elimination in the soft close and the consolidation run › the soft close eliminates the EUR 12,000 sale and the consolidation shows EUR 688,0
+ledger-multi-administration.spec.ts:251:6 › Working in more than one administration › a new administration starts from the template saved from the first 
+ledger-retention-due-records.spec.ts:108:6 › ledger-retention-due-records: the records due for destruction › a 2018 transaction is due for destruction, a 2022 one is not, and a legal hold takes it
+ledger-retention-due-records.spec.ts:162:6 › ledger-retention-due-records: the records due for destruction › an ARInvoice under a legal hold stays off the list
+ledger-sealed-entries.spec.ts:194:6 › ledger-sealed-entries: the seal chain › Check ledger seal on the general ledger page shows the result
+mcp-action-tool-surface.spec.ts:428:6 › mcp-action-tool-surface: shillinq's tools on both MCP surfaces (tasks 1 and 5) › the MCP server lists 26 derived tools plus the catalogue, with no collision
+mcp-action-tool-surface.spec.ts:441:6 › mcp-action-tool-surface: shillinq's tools on both MCP surfaces (tasks 1 and 5) › OpenRegister finds shillinq's provider by its per-app alias
+mcp-action-tool-surface.spec.ts:640:6 › mcp-action-tool-surface: shillinq's tools on both MCP surfaces (tasks 1 and 5) › through the JSON-RPC surface, a GLTransaction delete and a payroll read ans
+people-ib47-statement.spec.ts:153:6 › people-ib47-statement: the annual IB47 batch and statement › a freelancer's payments land in the 2026 batch, and a second prepare writes no duplicate
+pipelinq-customer-bridge.spec.ts:180:6 › pipelinq customer-bridge — admin configuration panel › endpoint persists across a full reload 
+platform-custom-record-types.spec.ts:165:6 › platform-custom-record-types › the admin settings list the own schema and not a shipped one 
+platform-help-agent.spec.ts:127:6 › platform-help-agent: the Shillinq helper in hermiq (task 3.2) › the period close guide page is a help article with its documentation link
+platform-mobile-pwa.spec.ts:127:6 › Shillinq Mobile at phone width › a receipt and an invoice draft saved offline are queued, then synced once 
+public-sector-grant-accountability.spec.ts:373:6 › public-sector-grant-accountability: grants, SiSa and EU declarations › proposing the 2026-Q3 declaration bundles two expenditures with evidence, 
+public-sector-task-field-allocation.spec.ts:253:6 › public-sector-task-field-allocation: task fields, allocation run and cost price › an allocation run splits EUR 100,000.01 over three participant
+receipt-extraction-consume.spec.ts:215:6 › receipt-extraction-consume — ReceiptCapture prefill + correction (REQ-RXC-003 / REQ-RXC-004) › operator corrects a low-confidence field and commits 
+receivables-payment-links.spec.ts:185:6 › receivables-payment-links: Send payment link and the payment source › Send payment link on a pending request follows the status
+receivables-sepa-direct-debit.spec.ts:162:6 › A direct debit batch from mandate to pain.008 › a registered mandate puts its open invoice on a proposed batch 
+reporting-cash-flow-statement.spec.ts:112:6 › reporting-cash-flow-statement: the cash flow statement › the page shows the statement and its account check
+sales-quote-and-order-to-invoice.spec.ts:174:6 › sales-quote-and-order-to-invoice: quote to order to invoice › "Create sales order" on an accepted quote opens a draft sales order with the quote's 
