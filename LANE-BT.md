@@ -29,3 +29,4 @@ Log each step in log/BT.md; DONE when the thematiq PR is merged and the design-s
 
 ## Update (coordinator, 30 Nov 12:30 UTC)
 Ruben: baarn.nl is square, the set must be too. Radii are now 0 (thematiq 7th commit "Baarn is square", design-system the same). Regenerate the generated docs/reports that list radius (token reference, shell catalogue, contrast/coverage) so they match, and make the vitest assert radius 0 for controls/cards (pill stays 100px).
+- design-system: also 0a1ae5a42 "a design system can be square": theme.js sets data-sc-shape from the system's `shape`, screens.css squares inline radii except 50%/999/100% when shape is square; Baarn has shape "square". Keep it in the PR and mention it as a generic option.
