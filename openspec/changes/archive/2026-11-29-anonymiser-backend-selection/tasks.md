@@ -57,4 +57,4 @@
 ## 7. Spec sync
 
 - [x] 7.1 Add the auto-select-on-first-run requirement (and full-beats-light tie-break) to the change's `spec.md`.
-- [ ] 7.2 Run `/opsx:verify` then sync the delta into `openspec/specs/anonymiser-backend-selection/` at archive time.
+- [x] 7.2 Run `/opsx:verify` then sync the delta into `openspec/specs/anonymiser-backend-selection/` at archive time.

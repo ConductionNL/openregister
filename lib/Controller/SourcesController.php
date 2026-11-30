@@ -611,7 +611,7 @@ class SourcesController extends Controller {
 	 *   which applies the active-organisation filter and 404s on a foreign
 	 *   tenant's id. The response never contains the credential value.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function queryPreview(int $id): JSONResponse {
 		$source = $this->databaseSource(id: $id);

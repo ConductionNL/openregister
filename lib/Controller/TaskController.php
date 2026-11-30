@@ -312,9 +312,33 @@ class TaskController extends Controller {
 		$audience = new TaskInboxAudience(uid: $uid, groupIds: $this->groupIds(uid: $uid), isAdmin: $this->isAdmin(uid: $uid), scope: $scope);
 		$due = new TaskInboxDueWindow(overdueAt: $overdueAt, dueAfter: $window['after'], dueBefore: $window['before']);
 		$criteria = new TaskInboxCriteria(audience: $audience, selection: $this->inboxSelection(query: $query, due: $due));
+		$page = new TaskInboxPage(limit: $query->limit, offset: (int)$query->offset);
 
-		return new JSONResponse($this->inbox->inbox(criteria: $criteria, page: new TaskInboxPage(limit: $query->limit, offset: (int)$query->offset)));
+		if ($this->isAnchored(query: $query) === true) {
+			return new JSONResponse($this->inbox->inboxWithForms(criteria: $criteria, page: $page, forms: $this->forms));
+		}
+
+		return new JSONResponse($this->inbox->inbox(criteria: $criteria, page: $page));
 	}//end inboxPage()
+
+	/**
+	 * Whether a listing is anchored to one record or one run.
+	 *
+	 * An anchored list is the one a record's tasks tab works in place, so its
+	 * rows carry each task's form, as the single read does. The open inbox
+	 * does not: its rows open the task, whose read carries the form, and a
+	 * form per row there would read every row's run and graph for nothing.
+	 *
+	 * @param ListQuery $query The listing.
+	 *
+	 * @return bool True when `objectUuid` or `runUuid` names an anchor.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
+	 */
+	private function isAnchored(ListQuery $query): bool {
+		return $this->trimmedOrNull(value: $query->filters['objectUuid']) !== null
+			|| $this->trimmedOrNull(value: $query->filters['runUuid']) !== null;
+	}//end isAnchored()
 
 	/**
 	 * What an inbox listing selects: its filter, due window, anchor and order.

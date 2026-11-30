@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 /**
  * Previews a query against a database source (design D-3).
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 class QueryPreviewService {
 
@@ -87,7 +87,7 @@ class QueryPreviewService {
 	 * @throws DbalConnectionException  When the source cannot be connected to.
 	 * @throws QueryPreviewException    When the database refuses the query.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function preview(SourceInterface $source, string $query): array {
 		$sql = trim($query);
@@ -124,7 +124,7 @@ class QueryPreviewService {
 	 *
 	 * @return array<int, array{name: string, type: string}> The columns, in order.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public static function columnsOf(array $rows): array {
 		if ($rows === []) {
