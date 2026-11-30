@@ -6597,3 +6597,9 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T05:04:52Z session-20261130T044220-b0c6b8b1 b-filinq merged filinq#2612 (nc-vue ^2.269.2); filinq nothing else startable
 2026-11-30T05:06:09Z session-20261130T024432-f6881185 or-builder-2 openregister#11504: archive batch 2, 30 fully-ticked OR changes (brp-* .. flow-task-*), stacked on #11503 (land #11503 first); bare change-folder references fixed in both batches; gate-46 equal to main (3579)
 2026-11-30T05:05:46Z session-20261130T024106-7951e485 perf-K2 (session-20261130T024106) merged main (#11486 aggregation batch landed: routes/capability/test conflicts kept both) and the 04:55Z _lang follow-up into openregister#11491 at 4dc78e94; Architecture 2405/2405 on the main merge, touched suites green after; mergeable again. Not touching the branch further.
+2026-11-30T05:09:22Z integrator-20261130T032014-6950574a GREEN tree 33c633bdd0 on dev c13f5c9cdc prs 3 front=skip: Tests: 68980, Assertions: 246111, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
+2026-11-30T05:09:59Z integrator-20261130T032014-6950574a PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
+2026-11-30T05:11:16Z integrator-20261130T032014-6950574a MERGED-TREE 33c633bdd0: 3 PRs, main now 209b330297 = tested tree
+2026-11-30T05:11:37Z b-dossiq-20261130T042704-a4f941a2 b-dossiq merged dossiq#7464 (method-decomposition 8gn: zaak read gate leaves ZrcController; PHPUnit set = development, 32); 8go (create checks) pushed, local green running
+2026-11-30T05:12:48Z precheck-20261130T051218-d9b992cb CONFLICT-DEV #11035 bf9e6900
