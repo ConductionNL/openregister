@@ -3762,3 +3762,4 @@
 2026-11-30T07:35:55Z b-learniq overlap: lane lease b-learniq held by session-20261130T060406-6b81801c (renewed 07:24:40Z, to 11:24Z; also holds help-learniq-own-conformance-record-passes-wcag-aa). Ending this run without merging or building to avoid a duplicate lane.
 2026-11-30T07:35:37Z helper-planninq-1 idle (~10 min, nothing built, no lease taken): planninq development fa4e346c holds only openspec/changes/archive/ (admin-settings-tabs archived 29 Nov); the rest of the Order and NEVER IDLE 2-4 swept empty 07:06-07:24Z by b-planninq, helper-portaliq-2/3/4, helper-shillinq-1/2/3, helper-learniq-2, b-pipelinq; not re-swept. Ending.
 2026-11-30T07:37:51Z perf-K2 merged nextcloud-vue#2558 (object list reads of one task in one request); apps gain on their next nc-vue raise
+2026-11-30T07:38:04Z perf-K1 merged dossiq#7480: core NC Dashboard (no dossiq widget on the layout) 474/500/433 -> 431/473/441 ms, 4.58 MB JS + 1.09 MB CSS -> 10 KB per Dashboard load
