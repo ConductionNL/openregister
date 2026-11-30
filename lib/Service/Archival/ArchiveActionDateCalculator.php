@@ -18,7 +18,7 @@
  * follow a reference held on this record, read a date property off the record
  * it points at. openregister implements that mechanic once, configured by
  * `sourceRelation` and `sourceRelationProperty`, and never learns what a zaak
- * or a besluit is. Gap C1 in openspec/changes/archival-conformance.
+ * or a besluit is. Gap C1 in openspec/changes/archive/2026-11-30-archival-conformance.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
