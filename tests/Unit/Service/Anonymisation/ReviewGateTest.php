@@ -64,6 +64,12 @@ class ReviewGateTest extends TestCase {
 	 * The gate over file 42's detections, with the latest mark on it and the setting as given.
 	 *
 	 * @param list<array<string, mixed>> $detections The current run.
+	 * @param RedactionReviewMark|null   $mark       The latest mark on the file.
+	 * @param bool                       $required   Whether review is required.
+	 * @param bool                       $fourEyes   Whether the four-eyes setting is on.
+	 * @param string|null                $actor      Who is signed in; null for nobody.
+	 *
+	 * @return RedactionReviewGate
 	 */
 	private function gate(
 		array $detections,
