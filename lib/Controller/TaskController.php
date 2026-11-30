@@ -116,6 +116,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
 class TaskController extends Controller {
 
 	/**
+	 * The most inbox queries one counts() request may ask.
+	 *
+	 * @var integer
+	 */
+	private const MAX_COUNTS = 50;
+
+	/**
 	 * The authorized lifecycle.
 	 *
 	 * @var TaskManagerInterface
@@ -301,17 +308,11 @@ class TaskController extends Controller {
 			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		// The derived-overdue filter takes its clock instant from the one
-		// derivation class, so filter and projection cannot disagree.
-		$overdueAt = $this->overdueAt(overdue: $query->filters['overdue']);
-		$window = $this->dueWindow(dueAfter: $query->filters['dueAfter'], dueBefore: $query->filters['dueBefore']);
-		if ($window['error'] !== null) {
-			return new JSONResponse(['error' => $window['error']], Http::STATUS_BAD_REQUEST);
+		$criteria = $this->inboxCriteria(uid: $uid, scope: $scope, query: $query);
+		if (is_string($criteria) === true) {
+			return new JSONResponse(['error' => $criteria], Http::STATUS_BAD_REQUEST);
 		}
 
-		$audience = new TaskInboxAudience(uid: $uid, groupIds: $this->groupIds(uid: $uid), isAdmin: $this->isAdmin(uid: $uid), scope: $scope);
-		$due = new TaskInboxDueWindow(overdueAt: $overdueAt, dueAfter: $window['after'], dueBefore: $window['before']);
-		$criteria = new TaskInboxCriteria(audience: $audience, selection: $this->inboxSelection(query: $query, due: $due));
 		$page = new TaskInboxPage(limit: $query->limit, offset: (int)$query->offset);
 
 		if ($this->isAnchored(query: $query) === true) {
@@ -320,6 +321,113 @@ class TaskController extends Controller {
 
 		return new JSONResponse($this->inbox->inbox(criteria: $criteria, page: $page));
 	}//end inboxPage()
+
+	/**
+	 * The inbox criteria of a caller's query, or why there are none.
+	 *
+	 * One builder for the inbox page and for counts(), so a count is the
+	 * inbox's `total` for the same query by construction.
+	 *
+	 * @param string    $uid   The session user.
+	 * @param string    $scope The audience scope.
+	 * @param ListQuery $query The page, filters and sort.
+	 *
+	 * @return TaskInboxCriteria|string The criteria, or the message for an unparseable due instant.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	private function inboxCriteria(string $uid, string $scope, ListQuery $query): TaskInboxCriteria|string {
+		// The derived-overdue filter takes its clock instant from the one
+		// derivation class, so filter and projection cannot disagree.
+		$overdueAt = $this->overdueAt(overdue: $query->filters['overdue']);
+		$window = $this->dueWindow(dueAfter: $query->filters['dueAfter'], dueBefore: $query->filters['dueBefore']);
+		if ($window['error'] !== null) {
+			return (string)$window['error'];
+		}
+
+		$audience = new TaskInboxAudience(uid: $uid, groupIds: $this->groupIds(uid: $uid), isAdmin: $this->isAdmin(uid: $uid), scope: $scope);
+		$due = new TaskInboxDueWindow(overdueAt: $overdueAt, dueAfter: $window['after'], dueBefore: $window['before']);
+
+		return new TaskInboxCriteria(audience: $audience, selection: $this->inboxSelection(query: $query, due: $due));
+	}//end inboxCriteria()
+
+	/**
+	 * Several inbox totals in one request: `POST /api/flow-tasks/counts`.
+	 *
+	 * Body `{ "counts": [ { <the inbox query parameters> }, ... ] }`; answer
+	 * `{ "results": [ { "count": <int|null> } ] }`, one per entry, in order.
+	 * Each count is exactly the `total` of `GET /api/flow-tasks` with the same
+	 * parameters (same criteria builder, same audience: the session user, their
+	 * groups and admin flag, never anything from the body), without reading a
+	 * page of rows, their subjects or their verbs. An entry whose parameters
+	 * do not parse answers `count: null` with its `error`; identical entries
+	 * are counted once. A quick-filter bar asks for its tab counts this way
+	 * instead of one `limit=1` inbox read per tab.
+	 *
+	 * @return JSONResponse The counts; 400 for a body that is not a list of entries, 401 without a session.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	#[NoAdminRequired]
+	public function counts(): JSONResponse {
+		$entries = $this->request->getParam('counts');
+		if ($entries === null || $entries === []) {
+			return new JSONResponse(['results' => []]);
+		}
+
+		if (is_array($entries) === false || array_is_list($entries) === false || count($entries) > self::MAX_COUNTS) {
+			return new JSONResponse(
+				['error' => 'counts must be a list of at most ' . self::MAX_COUNTS . ' inbox queries'],
+				Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		$uid = $this->uid();
+		if ($uid === null) {
+			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$known = [];
+		$results = [];
+		foreach ($entries as $entry) {
+			$key = json_encode($entry);
+			$known[$key] ??= $this->inboxCount(uid: $uid, entry: $entry);
+			$results[] = $known[$key];
+		}
+
+		return new JSONResponse(['results' => $results]);
+	}//end counts()
+
+	/**
+	 * The inbox total of one counts() entry.
+	 *
+	 * @param string $uid   The session user.
+	 * @param mixed  $entry The entry: the inbox query parameters.
+	 *
+	 * @return array{count: int|null, error?: string} The count, or null with the reason.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TaskInboxRequest::fromParams() is the value object's named constructor (ADR-011 Rule 6).
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	private function inboxCount(string $uid, mixed $entry): array {
+		if (is_array($entry) === false) {
+			return ['count' => null, 'error' => 'an entry is an object of inbox query parameters'];
+		}
+
+		try {
+			$request = TaskInboxRequest::fromParams(params: $entry);
+		} catch (ActionParameterTypeException $e) {
+			return ['count' => null, 'error' => $e->getMessage()];
+		}
+
+		$criteria = $this->inboxCriteria(uid: $uid, scope: $request->scope, query: $request->query);
+		if (is_string($criteria) === true) {
+			return ['count' => null, 'error' => $criteria];
+		}
+
+		return ['count' => $this->inbox->count(criteria: $criteria)];
+	}//end inboxCount()
 
 	/**
 	 * Whether a listing is anchored to one record or one run.
