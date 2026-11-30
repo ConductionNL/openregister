@@ -87,6 +87,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * @uses   \OCA\OpenRegister\Exception\CustomValidationException
  * @uses   \OCA\OpenRegister\Exception\DuplicateBlockedException
  * @uses   \OCA\OpenRegister\Exception\FolderAccessDeniedException
+ * @uses   \OCA\OpenRegister\Exception\SourcedObjectNotFoundException
  * @uses   \OCA\OpenRegister\Exception\HookStoppedException
  * @uses   \OCA\OpenRegister\Exception\LockedException
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
@@ -162,6 +163,7 @@ class ObjectsControllerPatchGoldenTest extends TestCase {
 			'external write' => ['dbal'],
 			'object state' => ['state'],
 			'refused by the rules' => ['rules'],
+			'a sourced record the caller may not write' => ['sourcedNotFound'],
 			'anything else' => ['other'],
 		];
 	}
@@ -246,6 +248,7 @@ class ObjectsControllerPatchGoldenTest extends TestCase {
 			'dbal' => new DbalWriteException('external', 418),
 			'state' => new ObjectStateWriteException('frozen'),
 			'rules' => new NotAuthorizedException('refused by a rule'),
+			'sourcedNotFound' => new \OCA\OpenRegister\Exception\SourcedObjectNotFoundException('Organisation "o1" does not exist.'),
 			'other' => new RuntimeException('no'),
 		};
 	}

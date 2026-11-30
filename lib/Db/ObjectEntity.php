@@ -1383,6 +1383,17 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	}//end setCan()
 
 	/**
+	 * What the reader may do with this object, as set by setCan(); null when nobody set it.
+	 *
+	 * @return array<string, bool>|null
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 */
+	public function getCan(): ?array {
+		return $this->can;
+	}//end getCan()
+
+	/**
 	 * Initialize the entity and define field types
 	 */
 	public function __construct() {

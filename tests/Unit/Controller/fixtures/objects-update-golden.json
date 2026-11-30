@@ -1,4 +1,47 @@
 {
+    "failure a sourced record the caller may not write": {
+        "status": 404,
+        "headers": {
+            "Content-Type": "application/json; charset=utf-8"
+        },
+        "data": {
+            "error": "Organisation \"o1\" does not exist."
+        },
+        "calls": [
+            {
+                "findSilent": [
+                    "object-1",
+                    [],
+                    false,
+                    3,
+                    7,
+                    true,
+                    true
+                ]
+            },
+            {
+                "saveObject": [
+                    {
+                        "title": "x"
+                    },
+                    [],
+                    3,
+                    7,
+                    "stored-uuid",
+                    true,
+                    true,
+                    false,
+                    true,
+                    null,
+                    null,
+                    false,
+                    false,
+                    false,
+                    null
+                ]
+            }
+        ]
+    },
     "failure anything else": {
         "status": 403,
         "headers": {
