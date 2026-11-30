@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPlatform;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubjects;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -65,11 +66,12 @@ class TransitionEngineStringTypesTest extends TestCase {
 	/**
 	 * An engine over a bank line read with its JSON text decoded.
 	 *
-	 * @param array<int, array<string, mixed>> $inputs The transition's declared inputs.
+	 * @param array<int, array<string, mixed>> $inputs   The transition's declared inputs.
+	 * @param bool                             $restorer Whether the engine is given the string-type restorer.
 	 *
 	 * @return TransitionEngine
 	 */
-	private function engine(array $inputs = []): TransitionEngine {
+	private function engine(array $inputs = [], bool $restorer = true): TransitionEngine {
 		$line = new ObjectEntity();
 		$line->setUuid(self::OBJ);
 		$line->setRegister('1');
@@ -119,7 +121,8 @@ class TransitionEngineStringTypesTest extends TestCase {
 			new TransitionSubjects($objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapperInterface::class))),
 			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
 			new TransitionPlatform($this->createMock(IUserSession::class), $appConfig, $this->createMock(LoggerInterface::class)),
-			$permission
+			$permission,
+			($restorer === true ? new SchemaTypeConverter() : null)
 		);
 	}//end engine()
 
@@ -151,4 +154,17 @@ class TransitionEngineStringTypesTest extends TestCase {
 		$this->assertSame(['not' => 'text'], $this->saved['note']);
 		$this->assertIsString($this->saved['rawPayload']);
 	}//end testAnInputTheCallerSentIsLeftAsSent()
+
+	/**
+	 * Without the restorer the data is saved as read, so the refusal stays loud.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheRestorerTheDataIsSavedAsRead(): void {
+		$this->engine(restorer: false)->transition(self::OBJ, 'mark-matched', []);
+
+		$this->assertIsArray($this->saved);
+		$this->assertSame('matched', $this->saved['status']);
+		$this->assertSame(['amount' => 85, 'remittanceInfo' => 'Winter Court WC26-E2E Anna'], $this->saved['rawPayload']);
+	}//end testWithoutTheRestorerTheDataIsSavedAsRead()
 }//end class

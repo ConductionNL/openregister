@@ -188,6 +188,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use OCA\OpenRegister\Service\Object\SchemaUriResolverInterface;
 use OCA\OpenRegister\Service\Object\TransitionAuthorizationInterface;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
@@ -503,6 +504,7 @@ final class CoreServiceBindings {
 		SaveObjectUpdaterInterface::class => SaveObject::class,
 		SaveObjectWriterInterface::class => SaveObject::class,
 		SchemaTypeConverterInterface::class => SchemaTypeConverter::class,
+		StringTypedValuesRestorerInterface::class => SchemaTypeConverter::class,
 		SchemaUriResolverInterface::class => ValidateObject::class,
 		TransitionAuthorizationInterface::class => PermissionHandler::class,
 		TranslationHandlerInterface::class => TranslationHandler::class,
