@@ -120,6 +120,7 @@ use OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest;
 use OCA\OpenRegister\Service\Geo\GeocodeOptions;
 use OCA\OpenRegister\Service\Object\PaginationLinks;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
@@ -2081,7 +2082,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			container: $this->container,
 			limiter: $this->container->get(ILimiter::class),
 			user: $this->userSession->getUser(),
-			logger: $this->logger
+			logger: $this->logger,
+			replay: $this->container->get(ControllerMiddlewareReplayInterface::class)
 		);
 
 		return $batch->respond(reads: $this->request->getParam('reads'));

@@ -1,0 +1,284 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
+
+use Exception;
+use OCA\OpenRegister\Controller\Support\ObjectReadBatch;
+use OCA\OpenRegister\Controller\Support\ObjectReadRequest;
+use OCA\OpenRegister\Middleware\Support\MiddlewareReplay;
+use OCA\OpenRegister\Middleware\PortalPropertyMiddleware;
+use OCA\OpenRegister\Middleware\ProblemDetailsMiddleware;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
+use OCP\AppFramework\Middleware;
+use OCP\IRequest;
+use OCP\IUser;
+use OCP\Security\RateLimiting\ILimiter;
+use OCP\Security\RateLimiting\IRateLimitExceededException;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * Pins the batch of object list reads: order, identical reads once, the
+ * refusals of a malformed batch, reads sent back to their GET, the middleware
+ * replay (exception and response, reverse order, transport recorders left
+ * out), the problem instance, the rate limit and the middleware list.
+ *
+ * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ */
+final class ObjectReadBatchTest extends TestCase {
+
+	/** @var list<string> */
+	private array $calls = [];
+
+	/** @var array<class-string, Middleware> */
+	private array $middlewares = [];
+
+	/** @var list<array{string, string, array}> */
+	private array $answered = [];
+
+	private ?Exception $throw = null;
+
+	private ?Response $response = null;
+
+	private string $portalHeader = '';
+
+	protected function setUp(): void {
+		parent::setUp();
+		$this->calls       = [];
+		$this->middlewares = [];
+		$this->answered    = [];
+	}
+
+	private function recorder(string $class): Middleware {
+		$calls = &$this->calls;
+		return new class($class, $calls) extends Middleware {
+			public function __construct(private string $name, private array &$calls) {
+			}
+
+			public function afterController($controller, $methodName, Response $response): Response {
+				$this->calls[] = 'after:' . substr(strrchr($this->name, '\\'), 1) . ':' . $methodName;
+				return $response;
+			}
+
+			public function afterException($controller, $methodName, Exception $exception): Response {
+				$this->calls[] = 'exception:' . substr(strrchr($this->name, '\\'), 1);
+				throw $exception;
+			}
+		};
+	}
+
+	private function batch(?ILimiter $limiter = null, ?IUser $user = null, ?LoggerInterface $logger = null): ObjectReadBatch {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(fn (string $class) => $this->middlewares[$class] ?? ($this->middlewares[$class] = $this->recorder($class)));
+
+		$request = $this->createMock(IRequest::class);
+		$request->method('getPathInfo')->willReturn('/apps/openregister/api/v1/objects/reads');
+		$request->method('getRequestUri')->willReturn('/index.php/apps/openregister/api/v1/objects/reads');
+		$request->method('getHeader')->willReturnCallback(fn (string $name): string => $name === PortalPropertyMiddleware::HEADER ? $this->portalHeader : '');
+
+		return new ObjectReadBatch(
+			request: $request,
+			container: $container,
+			limiter: $limiter ?? $this->createMock(ILimiter::class),
+			user: $user,
+			logger: $logger ?? $this->createMock(LoggerInterface::class),
+			replay: new MiddlewareReplay(container: $container),
+			controllerFor: fn (ObjectReadRequest $read): Controller => new class('openregister', $read) extends Controller {
+				public function readParams(): array {
+					return $this->request->getParams();
+				}
+			},
+			index: function (Controller $controller, string $register, string $schema): Response {
+				$this->answered[] = [$register, $schema, $controller->readParams()];
+				if ($this->throw !== null) {
+					throw $this->throw;
+				}
+				return $this->response ?? new JSONResponse(['results' => [$register . '/' . $schema], 'query' => $this->answered[array_key_last($this->answered)][2]]);
+			}
+		);
+	}
+
+	private function results(JSONResponse $response): array {
+		$this->assertSame(200, $response->getStatus());
+		return $response->getData()['results'];
+	}
+
+	public function testReadsAreAnsweredInOrderEachWithItsOwnQuery(): void {
+		$results = $this->results($this->batch()->respond(reads: [
+			['register' => 'crm', 'schema' => 'lead', 'query' => '_limit=3'],
+			['register' => 'crm', 'schema' => 'deal', 'query' => 'stage=won'],
+		]));
+
+		$this->assertSame([['crm/lead'], ['crm/deal']], array_column(array_column($results, 'data'), 'results'));
+		$this->assertSame([200, 200], array_column($results, 'status'));
+		$this->assertSame('3', $this->answered[0][2]['_limit']);
+		$this->assertSame('won', $this->answered[1][2]['stage']);
+		$this->assertArrayNotHasKey('stage', $this->answered[0][2]);
+	}
+
+	public function testIdenticalReadsRunOnce(): void {
+		$read    = ['register' => 'crm', 'schema' => 'lead', 'query' => '_limit=1'];
+		$results = $this->results($this->batch()->respond(reads: [$read, $read, ['register' => 'crm', 'schema' => 'lead', 'query' => '_limit=2']]));
+
+		$this->assertCount(3, $results);
+		$this->assertCount(2, $this->answered);
+		$this->assertSame($results[0], $results[1]);
+	}
+
+	public function testAnEmptyOrMissingListAnswersNothing(): void {
+		$this->assertSame(['results' => []], $this->batch()->respond(reads: null)->getData());
+		$this->assertSame(['results' => []], $this->batch()->respond(reads: [])->getData());
+	}
+
+	/**
+	 * @return array<string, array{mixed}>
+	 */
+	public static function malformedBatches(): array {
+		return [
+			'not a list' => [['a' => ['register' => 'r', 'schema' => 's']]],
+			'a string' => ['reads'],
+			'no schema' => [[['register' => 'r']]],
+			'empty register' => [[['register' => '', 'schema' => 's']]],
+			'array schema' => [[['register' => 'r', 'schema' => ['s']]]],
+			'query not a string' => [[['register' => 'r', 'schema' => 's', 'query' => ['_limit' => 1]]]],
+			'too many' => [array_fill(0, ObjectReadBatch::MAX_READS + 1, ['register' => 'r', 'schema' => 's'])],
+		];
+	}
+
+	/**
+	 * @dataProvider malformedBatches
+	 */
+	public function testAMalformedBatchRunsNothing(mixed $reads): void {
+		$response = $this->batch()->respond(reads: $reads);
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertArrayHasKey('error', $response->getData());
+		$this->assertSame([], $this->answered);
+	}
+
+	public function testIntegerIdsAreWellFormed(): void {
+		$this->assertTrue(ObjectReadBatch::isWellFormed(read: ['register' => 5, 'schema' => 7]));
+	}
+
+	public function testAReadWithARequestReadParameterIsSentAsItsGet(): void {
+		$results = $this->results($this->batch()->respond(reads: [
+			['register' => 'crm', 'schema' => 'lead', 'query' => '_limit=2&_translations=all'],
+			['register' => 'crm', 'schema' => 'lead', 'query' => '_limit=2'],
+		]));
+
+		$this->assertSame([422, 200], array_column($results, 'status'));
+		$this->assertFalse($results[0]['data']['batchable']);
+		$this->assertCount(1, $this->answered);
+	}
+
+	public function testEveryUnbatchableParameterIsRecognised(): void {
+		foreach (ObjectReadBatch::UNBATCHABLE_PARAMS as $name) {
+			$this->assertSame($name, ObjectReadBatch::unbatchableParam(query: '_limit=1&' . $name . '=x'), $name);
+		}
+
+		$this->assertNull(ObjectReadBatch::unbatchableParam(query: '_limit=1&_extend[]=caseType&_order[deadline]=asc'));
+	}
+
+	public function testABatchWithThePortalHeaderIsSentAsGets(): void {
+		$this->portalHeader = 'subject-1';
+
+		$results = $this->results($this->batch()->respond(reads: [['register' => 'crm', 'schema' => 'lead']]));
+
+		$this->assertSame(422, $results[0]['status']);
+		$this->assertSame([], $this->answered);
+	}
+
+	public function testTheResponseIsHandedThroughTheMiddlewaresInReverseOrderWithoutTheRecorders(): void {
+		$this->batch()->respond(reads: [['register' => 'crm', 'schema' => 'lead']]);
+
+		$expected = array_map(
+			static fn (string $class): string => 'after:' . substr(strrchr($class, '\\'), 1) . ':index',
+			array_reverse(MiddlewareReplay::replayed())
+		);
+		$this->assertSame($expected, $this->calls);
+		foreach (MiddlewareReplay::TRANSPORT_RECORDERS as $recorder) {
+			$this->assertNotContains($recorder, MiddlewareReplay::replayed());
+		}
+		$this->assertNotContains('after:RequestMetricsMiddleware:index', $this->calls);
+	}
+
+	public function testAnExceptionIsAnsweredByTheFirstMiddlewareThatAnswersIt(): void {
+		$this->throw = new RuntimeException('encrypted field in filter');
+		$this->middlewares[ProblemDetailsMiddleware::class] = new class extends Middleware {
+			public function afterException($controller, $methodName, Exception $exception): Response {
+				return new JSONResponse(['type' => 'about:blank', 'status' => 400, 'detail' => $exception->getMessage(), 'instance' => '/index.php/apps/openregister/api/v1/objects/reads'], 400);
+			}
+		};
+
+		$results = $this->results($this->batch()->respond(reads: [['register' => 'crm', 'schema' => 'lead', 'query' => '_limit=1']]));
+
+		$this->assertSame(400, $results[0]['status']);
+		$this->assertSame('encrypted field in filter', $results[0]['data']['detail']);
+		$this->assertSame('/index.php/apps/openregister/api/v1/objects/crm/lead', $results[0]['data']['instance']);
+		// Every replayed middleware later in the order saw the exception first, then the response went through afterController.
+		$exceptionCalls = array_values(array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'exception:')));
+		$this->assertCount(count(MiddlewareReplay::replayed()) - 1, $exceptionCalls);
+		$this->assertContains('after:LanguageMiddleware:index', $this->calls);
+	}
+
+	public function testAnUnansweredExceptionIsALogged500WithoutItsMessage(): void {
+		$this->throw = new RuntimeException('secret table name');
+		$logger      = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error');
+
+		$results = $this->results($this->batch(logger: $logger)->respond(reads: [
+			['register' => 'crm', 'schema' => 'lead'],
+		]));
+
+		$this->assertSame(500, $results[0]['status']);
+		$this->assertStringNotContainsString('secret', (string)json_encode($results[0]['data']));
+	}
+
+	public function testOnlyTheReadsOwnHeadersArePassedOn(): void {
+		$response = new JSONResponse(['results' => []]);
+		$response->addHeader('X-OR-Cache', 'hit');
+		$response->addHeader('Link', '<next>; rel="next"');
+		$response->addHeader('API-Version', '1');
+		$response->addHeader('Content-Security-Policy', "default-src 'none'");
+		$this->response = $response;
+
+		$results = $this->results($this->batch()->respond(reads: [['register' => 'crm', 'schema' => 'lead']]));
+
+		$this->assertSame(['X-OR-Cache' => 'hit', 'Link' => '<next>; rel="next"', 'API-Version' => '1'], array_diff_key($results[0]['headers'], ['Content-Type' => 1]));
+	}
+
+	public function testEachReadCountsAgainstTheGetsRateLimit(): void {
+		$user    = $this->createMock(IUser::class);
+		$limit   = ObjectReadBatch::indexUserRateLimit();
+		$limiter = $this->createMock(ILimiter::class);
+		$limiter->expects($this->exactly(2))->method('registerUserRequest')
+			->with('OCA\\OpenRegister\\Controller\\ObjectsController::index', $limit->getLimit(), $limit->getPeriod(), $user);
+
+		$this->batch(limiter: $limiter, user: $user)->respond(reads: [
+			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=1'],
+			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=2'],
+		]);
+	}
+
+	public function testAReadOverTheRateLimitAnswers429AndRunsNot(): void {
+		$limiter = $this->createMock(ILimiter::class);
+		$limiter->method('registerUserRequest')->willThrowException(new class extends Exception implements IRateLimitExceededException {
+		});
+
+		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(IUser::class))->respond(reads: [['register' => 'crm', 'schema' => 'lead']]));
+
+		$this->assertSame(429, $results[0]['status']);
+		$this->assertSame([], $this->answered);
+	}
+}
