@@ -135,3 +135,20 @@ What still blocks the 1440 pass is the same at 1920, so it is not a 1440 fix and
 - Deelnemen / join button (T4; cloud-lptq-1 has it in progress).
 - header.actions on dossiq/mail/object-list cards and the external sources (T5). On LpIntranet / LpManagement / Gemeente Duin: G10 and G11.
 - Seen at 1280 / 1024 only, data rather than code: an open acknowledgement for pieter puts the 130 px "1 item te bevestigen" pill in the title row, which can still cut a long title ("Demo drill-down: 50.000 meldi..."). The drilldown counter "50.000 meldingen" also overflows the card on the board itself (the board draws it outside the card).
+
+## Rounds r-intra-1 to r-intra-4 at 1920: LpIntranet, LpDemoGemeenteDuin, LpManagement (30 Nov, help-launchpad-local-showcase-intranet)
+
+Same :8078 sandbox, launchpad development 45db079c and later (bundle rebuilt), design-system main 66e7839. pieter had confirmed the maintenance notice on 29 Nov, so LpIntranet and LpDemoGemeenteDuin were measured without the board's notice bar; from r-intra-2 the receipt is reset for those two and LpManagement (no notice on its board) is measured with it confirmed (rounds r-intra-3m, r-intra-4m).
+
+| board | r17 / r-intra-1 | r-intra-4 | of which position only / missing / extra / style |
+|---|---|---|---|
+| LpIntranet | 38/40 | 37/40 | 12 / 5 / 8 / 12 |
+| LpDemoGemeenteDuin | 41/45 | 40/45 | 12 / 6 / 8 / 14 |
+| LpManagement | 24/35 | 24/35 | 7 / 8 / 2 / 7 |
+
+Merged (launchpad, --admin on local green):
+- #2819 notice bar: line height 1.2, the x outline at 60% white, the check named by its visible "Gelezen", on the warning bar labelled in the bar's colour. Left: the bar's 3 px extra per button (core's button margin) is #2704, open and ready (merge refused for its lane and for this one; it merges cleanly after the conflict in its e2e spec is resolved to development's title/subline lines plus its tile selector).
+- #2820 Verlof en rooster and Declaraties in LpIntranet's red and field grey (a seed tile entry may carry its own colour) with the plane and receipt glyphs LpVandaag and LpIntranet both draw; the Gemeente Duin Intranetmenu is a vertical tree (it rendered as a horizontal dropdown bar). Both tile backgrounds pass.
+- #2821 reactions bar: padding 14 by 18, question 14px semibold, 34px chips with 12px sides and a 17px radius, core's 3 px button margin dropped. LpIntranet's bar now fails on position only.
+
+G10 is not a live fix: the three boards draw the page header from before the title widget (a 96 px content-sized section with the language switch and the hidden-widgets line; LpManagement with Downloaden and the period buttons in the title row), and none of their cards sit on the 52 + 16 pitch. Queued for the coordinator (COORDINATOR-QUEUE, this lane): redraw on LpTitelWidget's c12 r2 header and on the pitch, and decide the reader language switch, the hidden-widgets line and LpIntranet's compact Nieuws list against REQ-ANN-010. Card looks left that need data the sandbox lacks: video and image media, Talk (communities), people photos and birthdays, the management sources (dossiq, KCC, Power BI, financeq), and the filter card (needs a chosen filter).
