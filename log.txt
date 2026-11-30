@@ -6562,3 +6562,6 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T04:30:07Z precheck-20261130T040538-7b2647ca CONFLICT-DEV #11148 199b32a5
 2026-11-30T04:30:23Z integrator-20261130T032014-6950574a GREEN tree 6be829e5c4 on dev 0c83f093b3 prs 5 front=skip: Tests: 68960, Assertions: 246065, Errors: 5, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
 2026-11-30T04:30:47Z precheck-20261130T040538-7b2647ca NORESULT tree : floor not measured (exit 9)
+2026-11-30T04:30:41Z integrator-20261130T032014-6950574a PUSH-REFUSED remote: fatal error in commit_refs_rules        
+To https://github.com/ConductionNL/openregister
+ ! [remote rejected]         6be829e5c4fb4048a1c2822692a6907623; per-PR merges
