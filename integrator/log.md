@@ -314,3 +314,4 @@
 2026-11-30T06:45:10Z GREEN prs=11509 main=8bd07da80f integrator-cloud (merge via per-PR fallback; main now 76d5734ce6)
 2026-11-30T06:58:21Z GREEN prs=11508 main=76d5734ce6 integrator-cloud (merge via per-PR fallback; main now b79ac65ed0)
 2026-11-30T07:10:05Z GREEN prs=11505 main=b79ac65ed0 integrator-cloud (merge via per-PR fallback; 1 inherited sandbox failure ExampleSetTalkStoreBehaviourTest excused; main now 5a4bdd32a5)
+2026-11-30T08:01:05Z GREEN prs=11510,11512 main=5a4bdd32a5 integrator-cloud (merge via per-PR fallback; gitleaks go-install build timed out the 120 s checker scan twice, release binary fixed it; main now 7cfe729a20)
