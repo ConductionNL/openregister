@@ -259,4 +259,51 @@ class EmailLinkMapperQueriesTest extends TestCase {
 		);
 		$this->assertSame('<a1@x>', $this->bound(':p0'));
 	}//end testRecordRfcMessageIdWritesOnlyANullId()
+
+	/**
+	 * An account's links are those to a stored message, by id.
+	 *
+	 * @return void
+	 */
+	public function testFindByMailAccountSkipsLinksWithoutALocalMessage(): void {
+		$db = $this->recordingDb();
+		$db->method('tableExists')->willReturn(true);
+		$this->results[] = [['id' => 4], ['id' => 6]];
+
+		$links = (new EmailLinkMapper($db))->findByMailAccount(3);
+
+		$this->assertSame([4, 6], array_map(static fn (EmailLink $l): int => $l->getId(), $links));
+		$this->assertSame(
+			'select(*) from(openregister_email_links) where(eq(mail_account_id, :p0)) andWhere(gt(mail_message_id, :p1)) orderBy(id, ASC) executeQuery()',
+			$this->sql()
+		);
+		$this->assertSame([3, IQueryBuilder::PARAM_INT], $this->params[':p0']);
+		$this->assertSame([0, IQueryBuilder::PARAM_INT], $this->params[':p1']);
+	}//end testFindByMailAccountSkipsLinksWithoutALocalMessage()
+
+	/**
+	 * Without the link table there are no links and no query.
+	 *
+	 * @return void
+	 */
+	public function testFindByMailAccountWithoutTheTableIsEmpty(): void {
+		$this->assertSame([], $this->mapper->findByMailAccount(3));
+		$this->assertSame([], $this->queries);
+	}//end testFindByMailAccountWithoutTheTableIsEmpty()
+
+	/**
+	 * Repointing writes the copy's id and uid on the one link.
+	 *
+	 * @return void
+	 */
+	public function testRepointToMessageWritesIdAndUid(): void {
+		$this->assertSame(1, $this->mapper->repointToMessage(7, 91, '15'));
+		$this->assertSame(
+			'update(openregister_email_links) set(mail_message_id, :p0) set(mail_message_uid, :p1) where(eq(id, :p2)) executeStatement()',
+			$this->sql()
+		);
+		$this->assertSame([91, IQueryBuilder::PARAM_INT], $this->params[':p0']);
+		$this->assertSame('15', $this->bound(':p1'));
+		$this->assertSame([7, IQueryBuilder::PARAM_INT], $this->params[':p2']);
+	}//end testRepointToMessageWritesIdAndUid()
 }//end class

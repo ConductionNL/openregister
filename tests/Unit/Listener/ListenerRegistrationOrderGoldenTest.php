@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 288;
+	private const LISTENER_COUNT = 289;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -62,8 +62,9 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then EntityEditAuditListener also took the three organisation events
 	 * (history-schema-and-settings-edits-audited), after the register events (count 284 -> 287).
 	 * Then TalkAppScriptListener in FlowsListenerRegistrar (files-leaf-save-to-object, 287 -> 288).
+	 * Then MailMessageDeletedListener in FlowsListenerRegistrar, on Mail's MessageDeletedEvent (288 -> 289).
 	 */
-	private const SEQUENCE_SHA256 = '780881a193ff664033a9311356f6d78ba758a5653bf6a19650e3a8086ca713f8';
+	private const SEQUENCE_SHA256 = '469522cb57ef300275255f980643f241108c3f93f18a6791c88844f72607cc46';
 
 	/**
 	 * The registration calls, in call order, with every argument.

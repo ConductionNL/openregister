@@ -44,6 +44,7 @@ use OCA\OpenRegister\Listener\FrozenNodeWriteListener;
 use OCA\OpenRegister\Listener\IntegrationGlobalScriptListener;
 use OCA\OpenRegister\Listener\LeafScriptListener;
 use OCA\OpenRegister\Listener\MailAppScriptListener;
+use OCA\OpenRegister\Listener\MailMessageDeletedListener;
 use OCA\OpenRegister\Listener\NativeFlowTriggerListener;
 use OCA\OpenRegister\Listener\OcmResourceTypeListener;
 use OCA\OpenRegister\Listener\PartyMergeListener;
@@ -229,6 +230,10 @@ final class FlowsListenerRegistrar {
 		if (class_exists('OCA\\Tables\\Event\\TableDeletedEvent') === true) {
 			$context->registerEventListener('OCA\\Tables\\Event\\TableDeletedEvent', TablesTableDeletedListener::class);
 		}
+
+		// Links to mail that Mail removed are repointed or removed. Registered by
+		// name: the dispatcher never loads the class, so Mail may be absent.
+		$context->registerEventListener(MailMessageDeletedListener::EVENT, MailMessageDeletedListener::class);
 
 		// A completed task sequence advances the approval chain it belongs to.
 		$context->registerEventListener(TaskSequenceCompletedEvent::class, ApprovalChainAdvanceListener::class);
