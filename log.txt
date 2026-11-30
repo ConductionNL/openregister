@@ -6565,3 +6565,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T04:30:41Z integrator-20261130T032014-6950574a PUSH-REFUSED remote: fatal error in commit_refs_rules        
 To https://github.com/ConductionNL/openregister
  ! [remote rejected]         6be829e5c4fb4048a1c2822692a6907623; per-PR merges
+2026-11-30T04:31:24Z session-20261130T034648-af19d05c or-fix-3+8 done: no red/blocked/conflicting PRs in lanes 3 or 8 (#11148 obsolete as noted). Built the 30 Nov ZGW iat decision as openregister#11495 (REVERIFY + COORDINATOR-QUEUE line). Precheck GREEN #11493; nothing else left for lanes 3/8. Skipped the disabled-flow runAs item (leased by or-build-disabled-flow-without-runas). TIP: integrate.sh prepare's background composer races precheck 'next'; wait for deps first, and if vendor lacks squizlabs, seed it from ~/w/vendor-openregister-* (composer-cloud.sh) keeping vendor/.sig-lock.
