@@ -1,0 +1,20 @@
+# integriq full chromium e2e, live-integriq-1 (second session), 2026-11-30T07:41:28Z
+# NC 34.0.6 + MariaDB, php -S 8 workers, APCu as CI, demo data loaded; OR main c13f5c9c; integriq development ad8dcf977 + open #4230 #4232 #4233 #4215: 384 passed / 12 failed / 29 skipped / 1 did not run
+# (first run this session on 8ba2278a2 + #4222/#4224: 373 / 23; previous session's last run 352 / 37)
+tests/e2e/consumer-credentials.spec.ts:143:6 › consumer credentials › a partner moves to a new key 
+tests/e2e/sms-providers.spec.ts:297:6 › SMS providers › a signed Twilio delivery receipt marks the message delivered 
+tests/e2e/spec-coverage/configuration-import-export-ui.spec.ts:168:6 › REQ-006: Export a configuration from the UI › export dialog downloads a JSON file with no credential fields 
+tests/e2e/spec-coverage/dead-letters-ui.spec.ts:443:6 › Event deliveries — action kind and provenance (REQ-DLR-013) › each row shows a badge matching its OWN action kind 
+tests/e2e/spec-coverage/dead-letters-ui.spec.ts:465:6 › Event deliveries — action kind and provenance (REQ-DLR-013) › the Nextcloud-event filter keeps /nextcloud/ sources and drops an OR-object 
+tests/e2e/zgw-set-install.spec.ts:146:6 › installing a ZGW set › a second set on the same schema is refused in Dutch, naming the set that holds it 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Dashboard is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Endpoints is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Sources is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Synchronizations is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Flows is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Mappings is usable within its budget 
+# --- triage ---
+# PERF (6): php -S only, not the reference stack (perf-K1 measured integriq on it 28 Nov, PERF-HANDOFF line 364).
+# sms-providers:297: decided (a) 29 Nov, not built; design gap in builders-idle.md (WebhookGate needs an account-only entry; Twilio signs URL+fields).
+# consumer-credentials:143: new this run (strict mode, two key rows carry the old label); passed in run 1.
+# configuration-import-export-ui:168, dead-letters-ui:443/465, zgw-set-install:146: pass/fail by order; looked at next.
