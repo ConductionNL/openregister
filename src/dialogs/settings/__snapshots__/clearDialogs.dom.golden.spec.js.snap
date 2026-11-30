@@ -1,8 +1,20 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`clear dialog audit renders with clearing false 1`] = `
-"<x-ncdialog name="Confirm Clear Audit Trails" size="small" noclose="false" class="" open="true">
+"<x-ncdialog name="Confirm Clear Audit Trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-1" class="cn-dialog-header__title" data-testid="cn-dialog-title">Confirm Clear Audit Trails</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-dialog-content">
       <h3>⚠️ Confirm Clear All Audit Trails</h3>
       <p>This operation will permanently delete all audit trail logs from the database. This action cannot be undone.</p>
@@ -24,8 +36,20 @@ exports[`clear dialog audit renders with clearing false 1`] = `
 `;
 
 exports[`clear dialog audit renders with clearing true 1`] = `
-"<x-ncdialog name="Confirm Clear Audit Trails" size="small" noclose="false" class="" open="true">
+"<x-ncdialog name="Confirm Clear Audit Trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-2" class="cn-dialog-header__title" data-testid="cn-dialog-title">Confirm Clear Audit Trails</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-dialog-content">
       <h3>⚠️ Confirm Clear All Audit Trails</h3>
       <p>This operation will permanently delete all audit trail logs from the database. This action cannot be undone.</p>
@@ -47,8 +71,20 @@ exports[`clear dialog audit renders with clearing true 1`] = `
 `;
 
 exports[`clear dialog blob renders with clearing false 1`] = `
-"<x-ncdialog name="Confirm Clear Blob Objects" size="small" noclose="false" class="" open="true">
+"<x-ncdialog name="Confirm Clear Blob Objects" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-4" class="cn-dialog-header__title" data-testid="cn-dialog-title">Confirm Clear Blob Objects</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-dialog-content">
       <h3>⚠️ Confirm Clear All Blob Storage Objects</h3>
       <p>This operation will permanently delete all objects stored in blob storage mode from the database. Magic Mapper objects will NOT be affected.</p>
@@ -71,8 +107,20 @@ exports[`clear dialog blob renders with clearing false 1`] = `
 `;
 
 exports[`clear dialog blob renders with clearing true 1`] = `
-"<x-ncdialog name="Confirm Clear Blob Objects" size="small" noclose="false" class="" open="true">
+"<x-ncdialog name="Confirm Clear Blob Objects" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-5" class="cn-dialog-header__title" data-testid="cn-dialog-title">Confirm Clear Blob Objects</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-dialog-content">
       <h3>⚠️ Confirm Clear All Blob Storage Objects</h3>
       <p>This operation will permanently delete all objects stored in blob storage mode from the database. Magic Mapper objects will NOT be affected.</p>
@@ -95,8 +143,20 @@ exports[`clear dialog blob renders with clearing true 1`] = `
 `;
 
 exports[`clear dialog search renders with clearing false 1`] = `
-"<x-ncdialog name="Confirm Clear Search Trails" size="small" noclose="false" class="" open="true">
+"<x-ncdialog name="Confirm Clear Search Trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-7" class="cn-dialog-header__title" data-testid="cn-dialog-title">Confirm Clear Search Trails</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-dialog-content">
       <h3>⚠️ Confirm Clear All Search Trails</h3>
       <p>This operation will permanently delete all search trail logs from the database. This action cannot be undone.</p>
@@ -118,8 +178,20 @@ exports[`clear dialog search renders with clearing false 1`] = `
 `;
 
 exports[`clear dialog search renders with clearing true 1`] = `
-"<x-ncdialog name="Confirm Clear Search Trails" size="small" noclose="false" class="" open="true">
+"<x-ncdialog name="Confirm Clear Search Trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-8" class="cn-dialog-header__title" data-testid="cn-dialog-title">Confirm Clear Search Trails</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-dialog-content">
       <h3>⚠️ Confirm Clear All Search Trails</h3>
       <p>This operation will permanently delete all search trail logs from the database. This action cannot be undone.</p>

@@ -471,8 +471,20 @@ exports[`dialog clearCacheModal shows the busy state 1`] = `
 `;
 
 exports[`dialog clearTableDialog asks 1`] = `
-"<x-ncdialog name="N" size="small" noclose="false" class="" open="true">
+"<x-ncdialog name="N" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-1" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-dialog-content">
       <h3>⚠️ H</h3>
       <p>D</p>
@@ -507,8 +519,20 @@ exports[`dialog clearTableDialog cancels 1`] = `
 `;
 
 exports[`dialog clearTableDialog confirms 1`] = `
-"<x-ncdialog name="N" size="small" noclose="false" class="" open="true">
+"<x-ncdialog name="N" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-4" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-dialog-content">
       <h3>⚠️ H</h3>
       <p>D</p>
@@ -555,8 +579,20 @@ exports[`dialog clearTableDialog dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog clearTableDialog shows the busy state 1`] = `
-"<x-ncdialog name="N" size="small" noclose="false" class="" open="true">
+"<x-ncdialog name="N" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-5" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-dialog-content">
       <h3>⚠️ H</h3>
       <p>D</p>

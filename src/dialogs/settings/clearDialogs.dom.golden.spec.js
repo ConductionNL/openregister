@@ -117,7 +117,9 @@ describe.each(Object.keys(DIALOGS))('clear dialog %s', (name) => {
 
 	it('reports closing and confirming', () => {
 		const wrapper = dialog(name, false)
+		// The dialog shell draws its own header close button first; the dialog's own two buttons follow.
 		const [cancel, confirm] = wrapper.findAllComponents({ name: 'NcButton' })
+			.filter((button) => button.attributes('data-testid') !== 'cn-dialog-close')
 		cancel.vm.$emit('click')
 		confirm.vm.$emit('click')
 		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('closing')
