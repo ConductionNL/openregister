@@ -1,0 +1,102 @@
+From 9cdfdbdc6711d0901221f115388eee29e7bcd8b1 Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <ruben@conduction.nl>
+Date: Mon, 30 Nov 2026 11:51:05 +0000
+Subject: [PATCH] fix(gate-55): config.headerWidget is a placement (ADR-062
+ rule 8)
+
+CnDetailPage draws the widget named by config.headerWidget in the header and its grid skips that widget's cell, so rule 8 reported a placed widget as 'maps to 0 layout cell(s)' (decidiq ConfidentialityRestrictionDetail). Pass case plus two controls in test_check_detail_page_placement.
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ .../lib/check_detail_page_discipline.py       | 26 +++++++++++++++++
+ .../lib/test_check_detail_page_placement.py   | 29 +++++++++++++++++++
+ 2 files changed, 55 insertions(+)
+
+diff --git a/hydra-gates/scripts/lib/check_detail_page_discipline.py b/hydra-gates/scripts/lib/check_detail_page_discipline.py
+index ef5c4c7..790cd36 100644
+--- a/hydra-gates/scripts/lib/check_detail_page_discipline.py
++++ b/hydra-gates/scripts/lib/check_detail_page_discipline.py
+@@ -535,6 +535,25 @@ def _side_column_widget_ids(cfg):
+     return [entry for entry in entries if isinstance(entry, str) and entry]
+ 
+ 
++def _header_widget_id(cfg):
++    """
++    The widget id the page places in its header (`config.headerWidget`).
++
++    CnDetailPage renders the declared widget named by `headerWidget` inside
++    the header, under the title, and its body grid skips a cell for that id
++    (nextcloud-vue CnDetailPage, `headerWidgetDef` and the grid's item
++    filter). So the header is a placement like the side column and the band:
++    the widget is correctly absent from `layout`.
++
++    :param cfg: The page's config object.
++    :return: The widget id, or None when the page names none.
++    """
++    wid = cfg.get("headerWidget")
++    if isinstance(wid, str) and wid:
++        return wid
++    return None
++
++
+ def _band_widget_ids(cfg):
+     """
+     Widget ids the page places in its band (`config.band`).
+@@ -670,8 +689,15 @@ def check_page(path, page, page_ids, findings):
+         # a band entry naming no declared widget renders nothing.
+         band = _band_widget_ids(cfg)
+         band_count = Counter(band)
++        # THE HEADER IS A PLACEMENT TOO. `config.headerWidget` names a page
++        # widget CnDetailPage draws in the header; the grid skips its cell, so
++        # it is correctly absent from `layout` (decidiq's
++        # ConfidentialityRestrictionDetail, 2026-11-30).
++        header = _header_widget_id(cfg)
+         for wid in sorted(set(widget_ids)):
+             n = lc.get(wid, 0)
++            if wid == header:
++                continue
+             if wid in band_count:
+                 if n:
+                     findings.append(
+diff --git a/hydra-gates/scripts/lib/test_check_detail_page_placement.py b/hydra-gates/scripts/lib/test_check_detail_page_placement.py
+index 1aaa0fd..f7d6662 100644
+--- a/hydra-gates/scripts/lib/test_check_detail_page_placement.py
++++ b/hydra-gates/scripts/lib/test_check_detail_page_placement.py
+@@ -301,5 +301,34 @@ class BandPlacementTest(unittest.TestCase):
+         self.assertIn("config.band names widget 'thing-gone'", found[0])
+ 
+ 
++
++class HeaderWidgetPlacementTest(unittest.TestCase):
++
++    def test_a_widget_named_by_the_header_is_placed(self):
++        page = _page(
++            [{"id": "thing-data", "type": "data"}, {"id": "thing-steps", "type": "stages"}],
++            [_cell("thing-data")],
++            headerWidget="thing-steps",
++        )
++        self.assertEqual(_findings(page), [])
++
++    def test_control_a_widget_the_header_does_not_name_still_fails(self):
++        page = _page(
++            [{"id": "thing-data", "type": "data"}, {"id": "thing-steps", "type": "stages"}],
++            [_cell("thing-data")],
++            headerWidget="thing-data",
++        )
++        found = _findings(page)
++        self.assertEqual(len(found), 1)
++        self.assertIn("'thing-steps' maps to 0 layout cell(s)", found[0])
++
++    def test_control_an_empty_header_widget_places_nothing(self):
++        page = _page(
++            [{"id": "thing-data", "type": "data"}, {"id": "thing-steps", "type": "stages"}],
++            [_cell("thing-data")],
++            headerWidget="",
++        )
++        self.assertEqual(len(_findings(page)), 1)
++
+ if __name__ == "__main__":
+     unittest.main()
+-- 
+2.43.0
+
