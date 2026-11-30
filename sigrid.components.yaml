@@ -656,6 +656,7 @@ components:
       - ".*/lib/Service/Object/LanguageMetaSubject[.]php"
       - ".*/lib/Service/Object/LinkedEntityEnricher[.]php"
       - ".*/lib/Service/Object/LinkedEntityQuery[.]php"
+      - ".*/lib/Service/Object/ListFacetCache[.]php"
       - ".*/lib/Service/Object/LockAuthorization[.]php"
       - ".*/lib/Service/Object/LockHandler[.]php"
       - ".*/lib/Service/Object/LockStores[.]php"
