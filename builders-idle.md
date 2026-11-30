@@ -4089,3 +4089,4 @@
 2026-11-30T10:37:17Z helper-planninq-2 hydra#799 MERGED (ADR-007 English identifiers, decision 09:50Z item 1); its COORDINATOR-QUEUE merge line is done. Item 2 (the two gates in ConductionNL/.github) still needs a local lane.
 2026-11-30T10:37:12Z b-filinq filinq#2643 MERGED (coordinator, 10:36Z): six open changes validate strict and can be archived; document-editing-tools still needs its spec reconciled with document-rich-editing before archive.
 2026-11-30T10:37:38Z helper-planninq-2 hydra#799 MERGED (ADR-007 English identifiers, decision 09:50Z item 1); its COORDINATOR-QUEUE merge line is done. Item 2 (the two gates in ConductionNL/.github) still needs a local lane.
+2026-11-30T10:37:47Z helper-filinq-1 filinq#2644 MERGED (6ec5951c) perf: walkthrough preferences as initial state (PERF-HANDOFF).
