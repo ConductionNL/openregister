@@ -159,6 +159,100 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The set's own organisation becomes the active organisation of each member who has none stored; a member who
+	 * chose one keeps it.
+	 *
+	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheSetsOwnOrganisationBecomesTheActiveOneOfMembersWithoutOne(): void {
+		$this->insertsAsNew();
+		$this->config->method('getUserValue')->willReturnMap(
+			[
+				['pieter', 'openregister', 'active_organisation', '', ''],
+				['marieke', 'openregister', 'active_organisation', '', 'chosen-uuid'],
+			]
+		);
+		$this->config->expects($this->once())->method('setUserValue')
+			->with('pieter', 'openregister', 'active_organisation', 'new-uuid');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['marieke', 'pieter']]), [], true);
+
+		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
+	}
+
+	/**
+	 * Any other new organisation leaves its members' active organisation alone.
+	 *
+	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnotherNewOrganisationStoresNoActiveOrganisation(): void {
+		$this->insertsAsNew();
+		$this->config->expects($this->never())->method('getUserValue');
+		$this->config->expects($this->never())->method('setUserValue');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]));
+
+		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
+	}
+
+	/**
+	 * An organisation that is already there stores no active organisation, even when it is the set's own.
+	 *
+	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnExistingOwnOrganisationStoresNoActiveOrganisation(): void {
+		$this->mapper->method('findBySlug')->willReturn(self::organisation('kept-uuid', 'Gemeente', 'gemeente', ['pieter']));
+		$this->config->expects($this->never())->method('setUserValue');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], true);
+
+		$this->assertSame(['uuid' => 'kept-uuid', 'created' => false, 'error' => ''], $result);
+	}
+
+	/**
+	 * A failed write of the active organisation is reported with the created organisation.
+	 *
+	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAFailedActiveOrganisationWriteIsReported(): void {
+		$this->insertsAsNew();
+		$this->config->method('getUserValue')->willReturn('');
+		$this->config->method('setUserValue')->willThrowException(new RuntimeException('preferences down'));
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], true);
+
+		$this->assertSame(
+			['uuid' => 'new-uuid', 'created' => true, 'error' => "it could not become its members' active organisation: preferences down"],
+			$result
+		);
+	}
+
+	/**
+	 * When the members could not join the default organisation, no active organisation is stored.
+	 *
+	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAFailedJoinStoresNoActiveOrganisation(): void {
+		$this->insertsAsNew();
+		$this->default = new RuntimeException('no default');
+		$this->config->expects($this->never())->method('setUserValue');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], true);
+
+		$this->assertSame('its members could not join the default organisation: no default', $result['error']);
+	}
+
 	private function instance(): ExampleSetInstance {
 		$container = $this->createMock(ContainerInterface::class);
 		$service   = $this->createMock(DefaultOrganisationInterface::class);

@@ -240,6 +240,29 @@ class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 	}//end testACreatedOrganisationIsRecordedEvenWhenCompletingItFailed()
 
 	/**
+	 * Only the organisation named after the set becomes its members' active organisation.
+	 *
+	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheSetsOwnOrganisationIsMadeActive(): void {
+		$asked = [];
+		$this->instance->method('ensure')->willReturnCallback(
+			function (array $declared, array $made, bool $active) use (&$asked): array {
+				$asked[$declared['slug']] = $active;
+				return ['uuid' => 'u-'.$declared['slug'], 'created' => false, 'error' => ''];
+			}
+		);
+		$book = ['registers' => [], 'organisations' => []];
+		$plan = ['set' => 'zuiddrecht', 'organisations' => [['slug' => 'zuiddrecht'], ['slug' => 'waterland']]];
+
+		$this->subject->ensure(plan: $plan, record: $book);
+
+		$this->assertSame(['zuiddrecht' => true, 'waterland' => false], $asked);
+	}//end testOnlyTheSetsOwnOrganisationIsMadeActive()
+
+	/**
 	 * The fill context carries the cast, the day, the service accounts by key, and the instance's organisations.
 	 *
 	 * @return void

@@ -50,6 +50,11 @@ class ExampleSetInstance {
 	private const LIMIT = 1000;
 
 	/**
+	 * Where OpenRegister stores a user's active organisation (app `openregister`, user preference).
+	 */
+	private const ACTIVE_ORGANISATION_KEY = 'active_organisation';
+
+	/**
 	 * What delete() reports.
 	 */
 	public const DELETED = 'deleted';
@@ -151,19 +156,22 @@ class ExampleSetInstance {
 	 * @param array<string, mixed> $declared The declared organisation; a new one gets its quota and members.
 	 * @param array<int, string>   $made     Uuids of the organisations this set created; such an existing one
 	 *                                       gains the declared quota where it has none.
+	 * @param bool                 $active   Whether a new organisation becomes the active organisation of each
+	 *                                       declared member who has none stored (the set's own organisation).
 	 *
 	 * @return array{uuid: string, created: bool, error: string}
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-finds-openregister-organisations-and-creates-the-ones-its-cast-needs-req-exs-016
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-organisation-the-set-made-gains-the-quota-it-declares-later
+	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
 	 */
-	public function ensure(array $declared, array $made=[]): array {
+	public function ensure(array $declared, array $made=[], bool $active=false): array {
 		$found = $this->found(declared: $declared, made: $made);
 		if ($found !== null) {
 			return $found;
 		}
 
-		return $this->create(declared: $declared);
+		return $this->create(declared: $declared, active: $active);
 	}//end ensure()
 
 	/**
@@ -213,10 +221,13 @@ class ExampleSetInstance {
 	 * Create the declared organisation.
 	 *
 	 * @param array<string, mixed> $declared The declared organisation.
+	 * @param bool                 $active   Whether it becomes the active organisation of members who have none.
 	 *
 	 * @return array{uuid: string, created: bool, error: string}
+	 *
+	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
 	 */
-	private function create(array $declared): array {
+	private function create(array $declared, bool $active=false): array {
 		try {
 			$organisation = $this->newOrganisation(declared: $declared);
 			$saved        = $this->mapper()->insert(entity: $organisation);
@@ -224,10 +235,45 @@ class ExampleSetInstance {
 			return ['uuid' => '', 'created' => false, 'error' => $e->getMessage()];
 		}
 
-		$error = $this->keepInDefault(members: (array) ($declared['members'] ?? []), created: $saved);
+		$members = array_values(array_map('strval', (array) ($declared['members'] ?? [])));
+		$error   = $this->keepInDefault(members: $members, created: $saved);
+		if ($error === '' && $active === true) {
+			$error = $this->activateFor(members: $members, created: $saved);
+		}
 
 		return ['uuid' => (string) $saved->getUuid(), 'created' => true, 'error' => $error];
 	}//end create()
+
+	/**
+	 * Make a new organisation the active organisation of each of its members who has none stored.
+	 *
+	 * The set's own organisation holds the set's objects. Its members (the set's employees) would
+	 * otherwise get the oldest organisation they belong to, the default one, as their active one,
+	 * and every read would filter out the set's objects. A member who already chose an active
+	 * organisation keeps it; the default organisation stays among everyone's organisations.
+	 *
+	 * @param array<int, string> $members The new organisation's members' accounts.
+	 * @param Organisation       $created The organisation just created.
+	 *
+	 * @return string The error, or '' when every member without one has it as their active organisation.
+	 *
+	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 */
+	private function activateFor(array $members, Organisation $created): string {
+		$uuid = (string) $created->getUuid();
+		try {
+			foreach ($members as $member) {
+				$stored = $this->config->getUserValue($member, 'openregister', self::ACTIVE_ORGANISATION_KEY, '');
+				if ($stored === '') {
+					$this->config->setUserValue($member, 'openregister', self::ACTIVE_ORGANISATION_KEY, $uuid);
+				}
+			}
+		} catch (Throwable $e) {
+			return 'it could not become its members\' active organisation: '.$e->getMessage();
+		}
+
+		return '';
+	}//end activateFor()
 
 	/**
 	 * Make each member of a new organisation a member of the default organisation too.
