@@ -72,23 +72,12 @@ class PolicyAtDetectionTest extends TestCase {
 	 */
 	private array $entityTypes = [];
 
-	/**
-	 * @param array<string, mixed> $fields
-	 *
-	 * @return array<string, mixed>
-	 */
 	private static function rule(string $uuid, string $list, string $type, string $value, array $fields=[]): array {
 		return ['@self' => ['uuid' => $uuid], 'list' => $list, 'matchRules' => [['type' => $type, 'value' => $value]]] + $fields;
 	}
 
-	/**
-	 * @param array<int, array<string, mixed>> $rules
-	 */
 	private static function policy(array $rules): DetectionPolicy {
 		$source = new class ($rules) implements TermRuleSourceInterface {
-			/**
-			 * @param array<int, array<string, mixed>> $rules
-			 */
 			public function __construct(private readonly array $rules) {
 			}
 
@@ -166,9 +155,6 @@ class PolicyAtDetectionTest extends TestCase {
 		return $chunk;
 	}
 
-	/**
-	 * The inserted relation whose stored span reads the given text.
-	 */
 	private function relationFor(string $text, string $letter=self::LETTER): ?EntityRelation {
 		foreach ($this->inserted as $relation) {
 			if (substr($letter, $relation->getPositionStart(), ($relation->getPositionEnd() - $relation->getPositionStart())) === $text) {
@@ -265,14 +251,22 @@ class PolicyAtDetectionTest extends TestCase {
 	public function testARequestScopedRuleAppliesToItsRequestOnly(): void {
 		$letter = 'Bezwaar van P. de Boer tegen het besluit.';
 		$policy = self::policy([
-			self::rule('rule-requester', 'always', 'normalized', 'p. de boer', ['entityType' => 'PERSON', 'scope' => 'request', 'requestRef' => 'woo-2026-118']),
+			self::rule(
+				'rule-requester',
+				'always',
+				'normalized',
+				'p. de boer',
+				['entityType' => 'PERSON', 'scope' => 'request', 'requestRef' => 'woo-2026-118']
+			),
 		]);
 
-		$this->handler(policy: $policy)->extractFromChunk(self::chunk(text: $letter), ['method' => 'regex', 'policyContext' => ['requestRef' => 'woo-2026-118']]);
+		$forRequest = ['method' => 'regex', 'policyContext' => ['requestRef' => 'woo-2026-118']];
+		$this->handler(policy: $policy)->extractFromChunk(self::chunk(text: $letter), $forRequest);
 		$this->assertSame('rule-requester', $this->relationFor(text: 'P. de Boer', letter: $letter)?->getPolicyMatch());
 
 		$this->inserted = [];
-		$this->handler(policy: $policy)->extractFromChunk(self::chunk(text: $letter), ['method' => 'regex', 'policyContext' => ['requestRef' => 'woo-2026-119']]);
+		$forOther = ['method' => 'regex', 'policyContext' => ['requestRef' => 'woo-2026-119']];
+		$this->handler(policy: $policy)->extractFromChunk(self::chunk(text: $letter), $forOther);
 		$this->assertNull($this->relationFor(text: 'P. de Boer', letter: $letter), 'another request is not matched by the rule');
 
 		$this->handler(policy: $policy)->extractFromChunk(self::chunk(text: $letter), ['method' => 'regex']);

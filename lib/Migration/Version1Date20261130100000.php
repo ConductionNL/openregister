@@ -42,13 +42,9 @@ use OCP\Migration\IOutput;
 class Version1Date20261130100000 extends TargetedMigrationStep {
 
 	/**
-	 * The added columns and their type and length.
-	 *
-	 * @var array<string, array{0: string, 1: int|null}>
+	 * The added column: a term rule's uuid.
 	 */
-	public const COLUMNS = [
-		'policy_match' => [Types::STRING, 64],
-	];
+	public const COLUMN = 'policy_match';
 
 	/**
 	 * Change the database schema.
@@ -71,18 +67,9 @@ class Version1Date20261130100000 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_entity_relations');
-		foreach (self::COLUMNS as $column => [$type, $length]) {
-			if ($table->hasColumn($column) === true) {
-				continue;
-			}
-
-			$columnOptions = ['notnull' => false];
-			if ($length !== null) {
-				$columnOptions['length'] = $length;
-			}
-
-			$table->addColumn($column, $type, $columnOptions);
-			$output->info('Added ' . $column . ' to openregister_entity_relations');
+		if ($table->hasColumn(self::COLUMN) === false) {
+			$table->addColumn(self::COLUMN, Types::STRING, ['notnull' => false, 'length' => 64]);
+			$output->info('Added ' . self::COLUMN . ' to openregister_entity_relations');
 		}
 
 		return $schema;

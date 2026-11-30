@@ -187,7 +187,13 @@ class DetectionPolicy {
 
 		$match = $this->matcher->match(index: $index, text: $value, entityType: $type, identifiers: $identifiers, requestRef: $requestRef);
 		if ($match === null && isset(self::TYPE_ALIASES[$type]) === true) {
-			$match = $this->matcher->match(index: $index, text: $value, entityType: self::TYPE_ALIASES[$type], identifiers: $identifiers, requestRef: $requestRef);
+			$match = $this->matcher->match(
+				index: $index,
+				text: $value,
+				entityType: self::TYPE_ALIASES[$type],
+				identifiers: $identifiers,
+				requestRef: $requestRef
+			);
 		}
 
 		return $match;
