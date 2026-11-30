@@ -652,8 +652,10 @@ class AggregationController extends Controller {
 	 *
 	 * @return JSONResponse The results, or a 400 for a malformed batch.
 	 *
+	 * A POST, so it keeps Nextcloud's request-token check: a page sends its
+	 * `requesttoken` header, an API client authenticates with an app password.
+	 *
 	 * @NoAdminRequired
-	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
