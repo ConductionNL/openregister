@@ -8,6 +8,7 @@ import axios from '@nextcloud/axios'
  * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 import { flushPromises, mount } from '@vue/test-utils'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import ActionRights, {
 	areaOf,
 	chosenOptions,
@@ -15,7 +16,6 @@ import ActionRights, {
 	groupByArea,
 } from './ActionRights.vue'
 import { loadNextcloudGroupsInto } from '../../../services/groupSearch.js'
-import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,

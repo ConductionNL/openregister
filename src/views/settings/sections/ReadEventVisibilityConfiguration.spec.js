@@ -7,9 +7,9 @@
  * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
 import { flushPromises, mount } from '@vue/test-utils'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import ReadEventVisibilityConfiguration from './ReadEventVisibilityConfiguration.vue'
 import { useSettingsStore } from '../../../store/settings.js'
-import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
 jest.mock('../../../store/settings.js', () => {
 	const { reactive } = require('vue')

@@ -5,9 +5,9 @@
  * @copyright 2026 Conduction B.V.
  */
 import { flushPromises, mount } from '@vue/test-utils'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import FlowConfiguration from './FlowConfiguration.vue'
 import { useSettingsStore } from '../../../store/settings.js'
-import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
 jest.mock('../../../store/settings.js', () => {
 	const { reactive } = require('vue')
