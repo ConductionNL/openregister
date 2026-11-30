@@ -5753,7 +5753,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "src/views/settings/sections/PermissionMatrix.vue:543 saves schema authorization via schemaStore.saveSchema; RbacConfiguration.vue; mounted src/views/settings/Settings.vue:36-39",
     "spec": "openspec/specs/rbac-scopes",
-    "requirement": "openspec/changes/rights-screen-stated/specs/rbac-scopes/spec.md :: Rights are managed in a permission matrix screen (REQ-RSS-001)",
+    "requirement": "openspec/specs/rbac-scopes :: Rights are managed in a permission matrix screen (REQ-RSS-001)",
     "plan": [
      "rights-administration-hardening",
      "special-right-to-manage-grants"
