@@ -1,0 +1,32 @@
+# Lane KS: the KvK demo stack (ConductionNL/kvk-demo)
+Goal (Ruben, 30 Nov): a separate local docker demo for KVK, one `docker compose up`, with excellent KVK styling and the
+full KvK demo data. The repo ConductionNL/kvk-demo exists (public, only a README, default branch main).
+
+## Model: copy ConductionNL/zuiddrecht exactly, then make it KVK
+Read zuiddrecht's main first: README, docker-compose.yml, Dockerfile, image/ (apache.conf, entrypoint.sh,
+first-start.php, *.config.php), snapshot/ (build.sh, seed.sh, assign-cases.php), .github/workflows/image.yml.
+The image is built ENTIRELY in GitHub Actions (snapshot/build.sh -> docker build -> compose smoke test -> push to ghcr):
+never build locally. Keep that model; image name ghcr.io/conductionnl/kvk-demo.
+Differences from zuiddrecht:
+- No OpenProject. Keep Keycloak for SSO (standing rule: local demo stacks use Keycloak, never OpenConext; no OpenConext
+  gap line in the README). Realm `kvk`.
+- Apps: thematiq (token set `kvk`: `occ thematiq:theme:set kvk --sync-core`), launchpad (intranet start pages per role),
+  openregister, dossiq, pipelinq. Same app sources/versions as zuiddrecht's seed (development builds).
+- Seed, in this order: `occ dossiq:package:install bezwaar-beroep handelsregister-inschrijving handelsregister-mutaties
+  handelsregister-kwaliteit`, then `occ openregister:example-set:install kvk --check`, then without --check. The set
+  needs openregister #11528 (cast) and pipelinq #4435 merged; check both every run. Until they are merged, build and
+  smoke-test everything else, open the repo PR as draft and log "waits for #11528/#4435".
+- Users and groups come from the kvk cast (staff accounts like sanne.verhoeven, iris, the team lead; groups such as
+  dossiq-medewerkers). One demo password, like zuiddrecht's pattern: `KVK-demo-2026!`. Launchpad: a start page per role
+  (registratiemedewerker, teamleider) after boards kvk/LpStart and kvk/LpTeamLead (design-system main, screens-src/kvk/).
+- Language nl, locale nl_NL, default app launchpad.
+- README in Dutch, Conduction voice (sentence case, no em-dashes): what it is, `docker compose up`, the demo users and
+  roles, a walk through the five scenarios (procedures.md on this branch), and a clear notice: "Dit is een mock-up. De
+  huisstijl van KVK is gebruikt met toestemming voor een hackathon; gebruik in productie vraagt toestemming van KVK. Alle
+  namen, nummers en gegevens zijn verzonnen." LICENSE EUPL-1.2 like zuiddrecht.
+- Smoke test in image.yml: apps enabled, token_set kvk, a staff user logs in, the KvK case types exist, the example cases
+  exist (count), the login page shows KVK.
+## Rules
+BUILD-BRIEF.md (this branch) applies: work on a branch, PR to main of kvk-demo, admin merge once the Actions build and
+smoke test pass (that IS local green here: read the run result once at the end of a run, never poll). Conventional
+Commits, no Co-Authored-By. Log in log/KS.md; DONE when main builds green with the full KvK seed and the image is on ghcr.
