@@ -67,3 +67,14 @@ Notes for the builders:
 - PqTickets: the board draws Downloaden, Importeren (its own button, opens the import dialog), Acties (menu), buildiq, Nieuw verzoek. The simple layout puts Import INSIDE Acties (`actions-menu` items `["import"]`), and its `_headerActionsNote` keeps Log contact out of that menu, so moving Import to a button leaves Acties with nothing drawn to hold. The board draws no menu content: the design lane says what Acties holds, then it is a manifest change (`headerButtons` in src/menu-layout.simple.json).
 - Many "missing elements" are seed states the set lacks today (e.g. "Niet verschenen", "Geannuleerd", "Bezorgd"), not app gaps; check the board's data before building.
 - Reproduce: specs = board<TAB>route (the 42 routes above), `COMPDIFF_USER=daan.verbeek node scripts/screens/compdiff/compdiff.mjs --board <B> --url <route> --base http://localhost:8080 --storage <dir>/st`, `summarize.mjs <outdir>`.
+
+## Fixed in this run (boards are canon)
+- pipelinq#4476: PqContactMoments opens on Vandaag (no undrawn 30-day lens); Tickets 8 rows a page (PqTickets, PqContactMoments). compdiff flags 32 -> 17 and 64 -> 14.
+- pipelinq#4480: Contracts 8 and Connection audit 5 rows a page (PqContracts, PqConnectionCheck).
+- pipelinq#4482: Social posts 4 rows a page (PqSocial); its e2e finds the seeded posts through the list search.
+
+## Still open, needs a decision or a build
+- PqTickets: Importeren as its own header button (see the note above: what Acties holds is not drawn).
+- PqTickets: the board's order reads "langst wachtend eerst" but its rows and active filters (Soort: Verzoek, Status: open, yet meldingen and resolved rows) do not agree; settle the board before changing the sort.
+- PqContactMoments: Bulkregistratie button + panel = omnichannel-registratie REQ "Bulk Registration", not built.
+- Header buttons: the buildiq square on every page needs buildiq installed to be measured; the house style (fonts, primary colour) needs thematiq + the Zuiddrecht style on the measuring stack.
