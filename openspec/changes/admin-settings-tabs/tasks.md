@@ -8,7 +8,7 @@ Adoption of hydra `admin-settings-tabs` (hydra#797), row 8 (openregister): split
 - [x] 1.2 `Settings.vue` is one shell with `look="board"`, `tabsVariant="underline"`, `tabInFragment`, `lazyTabs` and the eight tabs; every section under one tab; the dialogs outside the shell (jest `Settings.spec.js`).
 - [x] 1.3 The five new tab labels (`Access`, `Flows and calendars`, `Retention and logs`, `Search and text`, `Cache and load`) in all 37 locales.
 - [x] 1.4 An older `#<section id>` address opens the tab that holds the section and scrolls to it (`src/views/settings/adminTabFragment.js`, wired in `src/settings.js`; jest `adminTabFragment.spec.js`, `settings.spec.js`).
-- [ ] 1.5 The four sections with a bare `<h3>` (Flows, Who sees who read a record, Action rights, Load shedding) wrapped in the section card.
+- [x] 1.5 The four sections with a bare `<h3>` (Flows, Who sees who read a record, Action rights, Load shedding) wrapped in the section card (jest: one card test in each section spec).
 - [ ] 1.6 The PHP-only Integrations panel folded into the Integrations tab; `appinfo/info.xml` registers one admin form.
 
 ## 2. Verify

@@ -15,6 +15,7 @@ import ActionRights, {
 	groupByArea,
 } from './ActionRights.vue'
 import { loadNextcloudGroupsInto } from '../../../services/groupSearch.js'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
@@ -241,5 +242,14 @@ describe('ActionRights helpers', () => {
 			{ id: 'gone', label: 'gone' },
 		])
 		expect(chosenOptions(undefined, options)).toEqual([])
+	})
+
+	// @spec openspec/changes/admin-settings-tabs/tasks.md#1-build (1.5)
+	it('is a settings section card titled Action rights, like every other section of its tab', async () => {
+		const wrapper = await mountIt()
+		const card = wrapper.findComponent(SettingsSection)
+		expect(card.exists()).toBe(true)
+		expect(card.props('name')).toBe('Action rights')
+		expect(wrapper.find('h3').exists()).toBe(false)
 	})
 })

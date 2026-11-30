@@ -14,8 +14,9 @@
   @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 -->
 <template>
-	<div class="action-rights">
-		<h3>{{ t('openregister', 'Action rights') }}</h3>
+	<SettingsSection
+		:name="t('openregister', 'Action rights')"
+		class="action-rights">
 		<p class="action-rights__intro">
 			{{
 				t(
@@ -71,7 +72,7 @@
 			@click="save">
 			{{ saving ? t('openregister', 'Saving…') : t('openregister', 'Save') }}
 		</NcButton>
-	</div>
+	</SettingsSection>
 </template>
 
 <script>
@@ -79,6 +80,7 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import { loadNextcloudGroupsInto } from '../../../services/groupSearch.js'
 
 /**
@@ -158,6 +160,7 @@ export default {
 	name: 'ActionRights',
 
 	components: {
+		SettingsSection,
 		NcButton,
 		NcNoteCard,
 		NcSelect,

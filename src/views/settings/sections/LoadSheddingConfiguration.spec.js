@@ -9,6 +9,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import LoadSheddingConfiguration from './LoadSheddingConfiguration.vue'
 import { useSettingsStore } from '../../../store/settings.js'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
 jest.mock('../../../store/settings.js', () => {
 	const { reactive } = require('vue')
@@ -140,5 +141,14 @@ describe('LoadSheddingConfiguration', () => {
 
 		expect(wrapper.find('[role="alert"]').text()).toBe('The load shedding settings could not be read.')
 		expect(wrapper.find('button').exists()).toBe(false)
+	})
+
+	// @spec openspec/changes/admin-settings-tabs/tasks.md#1-build (1.5)
+	it('is a settings section card titled Load shedding, like every other section of its tab', async () => {
+		const wrapper = await mounted()
+		const card = wrapper.findComponent(SettingsSection)
+		expect(card.exists()).toBe(true)
+		expect(card.props('name')).toBe('Load shedding')
+		expect(wrapper.find('h3').exists()).toBe(false)
 	})
 })

@@ -14,8 +14,9 @@
   SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<div class="flow-settings">
-		<h3>{{ t('openregister', 'Flows') }}</h3>
+	<SettingsSection
+		:name="t('openregister', 'Flows')"
+		class="flow-settings">
 		<p class="flow-settings__intro">
 			{{
 				t(
@@ -69,14 +70,14 @@
 			}}
 		</p>
 
-		<NcButton type="primary" :disabled="saving" @click="save">
+		<NcButton variant="primary" :disabled="saving" @click="save">
 			{{
 				saving
 					? t('openregister', 'Saving…')
 					: t('openregister', 'Save flow settings')
 			}}
 		</NcButton>
-	</div>
+	</SettingsSection>
 </template>
 
 <script>
@@ -86,12 +87,14 @@ import {
 	NcNoteCard,
 	NcTextField,
 } from '@nextcloud/vue'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import { useSettingsStore } from '../../../store/settings.js'
 
 export default {
 	name: 'FlowConfiguration',
 
 	components: {
+		SettingsSection,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcNoteCard,

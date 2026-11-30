@@ -9,8 +9,9 @@
   @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
 -->
 <template>
-	<div class="load-shedding-settings">
-		<h3>{{ t('openregister', 'Load shedding') }}</h3>
+	<SettingsSection
+		:name="t('openregister', 'Load shedding')"
+		class="load-shedding-settings">
 		<p class="load-shedding-settings__intro">
 			{{
 				t(
@@ -60,18 +61,20 @@
 				}}
 			</NcButton>
 		</template>
-	</div>
+	</SettingsSection>
 </template>
 
 <script>
 import { t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import { useSettingsStore } from '../../../store/settings.js'
 
 export default {
 	name: 'LoadSheddingConfiguration',
 
 	components: {
+		SettingsSection,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcTextField,

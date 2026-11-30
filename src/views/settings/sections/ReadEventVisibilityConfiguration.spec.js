@@ -9,6 +9,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import ReadEventVisibilityConfiguration from './ReadEventVisibilityConfiguration.vue'
 import { useSettingsStore } from '../../../store/settings.js'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
 jest.mock('../../../store/settings.js', () => {
 	const { reactive } = require('vue')
@@ -96,5 +97,14 @@ describe('ReadEventVisibilityConfiguration', () => {
 
 		expect(wrapper.vm.groups).toEqual([])
 		expect(wrapper.vm.selected).toEqual([])
+	})
+
+	// @spec openspec/changes/admin-settings-tabs/tasks.md#1-build (1.5)
+	it('is a settings section card titled Who sees who read a record, like every other section of its tab', async () => {
+		const wrapper = await mountIt()
+		const card = wrapper.findComponent(SettingsSection)
+		expect(card.exists()).toBe(true)
+		expect(card.props('name')).toBe('Who sees who read a record')
+		expect(wrapper.find('h3').exists()).toBe(false)
 	})
 })
