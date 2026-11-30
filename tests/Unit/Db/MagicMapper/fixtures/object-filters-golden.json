@@ -111,6 +111,15 @@
         "gte(t.count,:p2[2,2])",
         "eq(t.flag,:p3[\"1\",2])"
     ],
+    "pg translatable scalar": [
+        "(eq(t.naam,:p1[\"Basis\\/\\u00e9\\u00e9n\",2]) OR CAST(t.naam AS TEXT) LIKE :p2[\"{%:\\\"Basis\\\\\\\\\\/\\\\\\\\u00e9\\\\\\\\u00e9n\\\"%\",2] OR CAST(t.naam AS TEXT) LIKE :p3[\"{%: \\\"Basis\\\\\\\\\\/\\\\\\\\u00e9\\\\\\\\u00e9n\\\"%\",2] OR CAST(t.naam AS TEXT) LIKE :p4[\"{%:\\\"Basis\\/\\u00e9\\u00e9n\\\"%\",2] OR CAST(t.naam AS TEXT) LIKE :p5[\"{%: \\\"Basis\\/\\u00e9\\u00e9n\\\"%\",2])"
+    ],
+    "pg translatable list": [
+        "in(t.naam,:p1[[\"a\",\"b\"],102])"
+    ],
+    "pg translatable like": [
+        "(CAST(t.naam AS TEXT) ILIKE :p1[\"%Bas%\",2])"
+    ],
     "mysql scalar": [
         "eq(t.title,:p1[\"Hallo\",2])"
     ],
@@ -222,5 +231,14 @@
         "eq(t.title,:p1[\"a\",2])",
         "gte(t.count,:p2[2,2])",
         "eq(t.flag,:p3[\"1\",2])"
+    ],
+    "mysql translatable scalar": [
+        "(eq(t.naam,:p1[\"Basis\\/\\u00e9\\u00e9n\",2]) OR CAST(t.naam AS CHAR) LIKE :p2[\"{%:\\\"Basis\\\\\\\\\\/\\\\\\\\u00e9\\\\\\\\u00e9n\\\"%\",2] OR CAST(t.naam AS CHAR) LIKE :p3[\"{%: \\\"Basis\\\\\\\\\\/\\\\\\\\u00e9\\\\\\\\u00e9n\\\"%\",2] OR CAST(t.naam AS CHAR) LIKE :p4[\"{%:\\\"Basis\\/\\u00e9\\u00e9n\\\"%\",2] OR CAST(t.naam AS CHAR) LIKE :p5[\"{%: \\\"Basis\\/\\u00e9\\u00e9n\\\"%\",2])"
+    ],
+    "mysql translatable list": [
+        "in(t.naam,:p1[[\"a\",\"b\"],102])"
+    ],
+    "mysql translatable like": [
+        "(LOWER(CAST(t.naam AS CHAR)) LIKE LOWER(:p1[\"%Bas%\",2]))"
     ]
 }

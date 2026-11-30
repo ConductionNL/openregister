@@ -416,6 +416,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 
         // Batched object-count endpoint (one round-trip for many register/schema pairs).
         ['name' => 'objects#counts', 'url' => '/api/objects/counts', 'verb' => 'POST'],
+        // Several aggregation reads in one request; literal, so before the {register}/{schema} create route.
+        ['name' => 'aggregation#batch', 'url' => '/api/objects/aggregations/batch', 'verb' => 'POST'],
         // Several object list reads in one request; literal, so before the {register}/{schema} create route.
         ['name' => 'objects#reads', 'url' => '/api/objects/reads', 'verb' => 'POST'],
 
@@ -1109,6 +1111,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // TimeManager uuid (not numeric), so it matches `[^/]+`.
         ['name' => 'timeTrackerLinks#available',    'url' => '/api/integrations/time-tracker/available',                    'verb' => 'GET'],
         ['name' => 'timeTrackerLinks#index',        'url' => '/api/objects/{register}/{schema}/{id}/time-tracker',          'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
+        // @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+        ['name' => 'timeTrackerLinks#captureTime',  'url' => '/api/objects/{register}/{schema}/{id}/time-tracker/time',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'timeTrackerLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/time-tracker/new',      'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'timeTrackerLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/time-tracker',          'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'timeTrackerLinks#destroy',      'url' => '/api/objects/{register}/{schema}/{id}/time-tracker/{entryId}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+']],

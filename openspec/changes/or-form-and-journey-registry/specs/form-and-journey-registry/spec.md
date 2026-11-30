@@ -203,7 +203,6 @@ A journey MAY declare `mode: update` with a target schema. It SHALL then be star
 - **WHEN** the link is opened without an account and `telefoon` is changed to `0687654321` and submitted
 - **THEN** the object holds `0687654321`
 - **AND** the audit trail records the update with the link as the actor
-- @e2e exclude {specified only; task 6.3 adds tests/e2e/ci/form-update-link.spec.ts}
 
 #### Scenario: A field outside the journey is untouched
 

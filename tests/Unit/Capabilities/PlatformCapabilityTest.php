@@ -167,6 +167,19 @@ class PlatformCapabilityTest extends TestCase {
 	}//end testTheVersionedApiPrefixIsPublished()
 
 	/**
+	 * A client learns that the aggregation batch is served, so it never posts it to an OpenRegister without the route.
+	 *
+	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 *
+	 * @return void
+	 */
+	public function testTheAggregationBatchIsAdvertised(): void {
+		$platform = $this->platform(capability: $this->capability(registrations: []));
+
+		self::assertTrue($platform['aggregationBatch']);
+	}//end testTheAggregationBatchIsAdvertised()
+
+	/**
 	 * A client learns that the object list read batch is served, so it never posts it to an OpenRegister without the route.
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served

@@ -320,7 +320,7 @@ class FileSettingsController extends Controller {
 	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string,
 	 *     message?: string}, array<never, never>>
 	 *
-	 * @spec openspec/changes/anonymiser-backend-selection/tasks.md#task-4.4
+	 * @spec openspec/changes/archive/2026-11-29-anonymiser-backend-selection/tasks.md#task-4.4
 	 */
 	public function testOpenAnonymiserConnection(string $apiEndpoint = ''): JSONResponse {
 		try {

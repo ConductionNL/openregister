@@ -2872,7 +2872,8 @@ class MagicSearchHandler {
 			quotedCol: $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $key), isPostgres: $run->isPostgres),
 			propertyType: $properties[$key]['type'] ?? 'string',
 			connection: $run->connection,
-			isPostgres: $run->isPostgres
+			isPostgres: $run->isPostgres,
+			translatable: (($properties[$key]['translatable'] ?? false) === true)
 		);
 	}//end rawObjectFieldFilter()
 
@@ -2972,8 +2973,18 @@ class MagicSearchHandler {
 		// Simple equality filter. Cast numeric columns to text when filtered
 		// by a non-numeric (e.g. UUID) value so PostgreSQL does not abort the
 		// whole UNION query with SQLSTATE[22P02].
-		$colRef = $this->rawColumnRef(field: $field, value: $value);
-		return ["{$colRef} = ".$field->quote(value: $value)];
+		$colRef   = $this->rawColumnRef(field: $field, value: $value);
+		$equality = "{$colRef} = ".$field->quote(value: $value);
+		if ($field->translatable === true && is_string($value) === true) {
+			$match = new TranslatableValueMatch(databasePlatform: $this->db->getDatabasePlatform());
+			$equality = $match->conditionSql(
+				column: $field->quotedCol,
+				equalitySql: $equality,
+				patternSqls: array_map(static fn (string $pattern): string => $field->quote(value: $pattern), $match->patterns(value: $value))
+			);
+		}
+
+		return [$equality];
 	}//end typedFieldConditionsSql()
 
 	/**
@@ -4552,7 +4563,7 @@ class MagicSearchHandler {
 		// A PHP boolean compares in its string form (boolean-filter-values).
 		$value = FilterParams::comparableValue(value: $value, propertyType: $field->propertyType);
 		if (is_array($value) === false) {
-			return [$this->comparisonPredicate(field: $field, comparison: new FieldComparison(operator: 'eq', operand: $value))];
+			return [$this->equalityPredicate(field: $field, value: $value)];
 		}
 
 		if (empty(array_intersect(array_keys($value), self::COMPARISON_OPERATORS)) === true) {
@@ -4561,6 +4572,31 @@ class MagicSearchHandler {
 
 		return $this->objectOperatorPredicates(field: $field, value: $value);
 	}//end typedFieldPredicates()
+
+	/**
+	 * The equality of a field and one value; on a translatable property also a stored language map holding it.
+	 *
+	 * @param ObjectFieldFilter $field The field: query builder, column, type and platform.
+	 * @param mixed             $value The value compared with.
+	 *
+	 * @return string The predicate.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-search-must-support-cross-language-and-language-specific-queries
+	 */
+	private function equalityPredicate(ObjectFieldFilter $field, mixed $value): string {
+		$equality = $this->comparisonPredicate(field: $field, comparison: new FieldComparison(operator: 'eq', operand: $value));
+		if ($field->translatable === false || is_string($value) === false) {
+			return $equality;
+		}
+
+		$match       = new TranslatableValueMatch(databasePlatform: $this->db->getDatabasePlatform());
+		$patternSqls = [];
+		foreach ($match->patterns(value: $value) as $pattern) {
+			$patternSqls[] = $field->qb->createNamedParameter($pattern);
+		}
+
+		return $match->conditionSql(column: $field->columnRef(), equalitySql: $equality, patternSqls: $patternSqls);
+	}//end equalityPredicate()
 
 	/**
 	 * One comparison of a field against a bound value.
@@ -5182,22 +5218,33 @@ class MagicSearchHandler {
 	 * PostgreSQL uses jsonb_typeof + `@>`, MariaDB/MySQL use JSON_SEARCH which
 	 * walks both structures natively.
 	 *
+	 * A relation is matched by its bare uuid and by a reference that ends in
+	 * `/<uuid>`: a property of format `uri` (an object URL such as
+	 * `.../objects/<register>/<schema>/<uuid>`) is stored in `_relations` as that
+	 * URL, and an exact match alone never found its referencing record.
+	 *
 	 * Consumed by OpenCatalogi's public search (WOO-536 Stap 5a) — see WOO-548.
 	 *
 	 * @param IQueryBuilder $qb Query builder to modify
 	 * @param string $uuid UUID to search for in relations
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function applyRelationsContainsFilter(IQueryBuilder $qb, string $uuid): void {
-		$param = $qb->createNamedParameter($uuid);
+		$param  = $qb->createNamedParameter($uuid);
+		$suffix = $qb->createNamedParameter(self::uriSuffixPattern(uuid: $uuid));
 		if ($this->isPostgresPlatform() === true) {
 			$qb->andWhere(
 				"(
-                (jsonb_typeof(t._relations) = 'array' AND t._relations @> to_jsonb({$param}::text))
+                (jsonb_typeof(t._relations) = 'array' AND (
+                    t._relations @> to_jsonb({$param}::text)
+                    OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(t._relations) AS rel(v) WHERE rel.v LIKE {$suffix})
+                ))
                 OR
                 (jsonb_typeof(t._relations) = 'object' AND EXISTS (
-                    SELECT 1 FROM jsonb_each_text(t._relations) AS kv WHERE kv.value = {$param}
+                    SELECT 1 FROM jsonb_each_text(t._relations) AS kv WHERE kv.value = {$param} OR kv.value LIKE {$suffix}
                 ))
             )"
 			);
@@ -5208,8 +5255,23 @@ class MagicSearchHandler {
 		// returns the path (or NULL) for the first match of the value at any
 		// depth — semantic parallel to the PostgreSQL branch above. Available on
 		// MariaDB 10.2+ / MySQL 5.7+ (both mandated by the NC platform baseline).
-		$qb->andWhere("JSON_SEARCH(t._relations, 'one', {$param}) IS NOT NULL");
+		$qb->andWhere(
+			"(JSON_SEARCH(t._relations, 'one', {$param}) IS NOT NULL OR JSON_SEARCH(t._relations, 'one', {$suffix}) IS NOT NULL)"
+		);
 	}//end applyRelationsContainsFilter()
+
+	/**
+	 * The LIKE pattern for a reference that ends in `/<uuid>`, the uuid's own wildcards escaped.
+	 *
+	 * @param string $uuid The referenced uuid.
+	 *
+	 * @return string The pattern, `%/<uuid>`.
+	 *
+	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 */
+	private static function uriSuffixPattern(string $uuid): string {
+		return '%/'.addcslashes($uuid, '\\%_');
+	}//end uriSuffixPattern()
 
 	/**
 	 * Extract dotted relation-field filters (`_relations.<field>` => <id>) from a query.
@@ -5471,12 +5533,19 @@ class MagicSearchHandler {
 	/**
 	 * The substring predicates on the schema's text properties
 	 *
+	 * Each property compares with the pattern its declared match type asks for:
+	 * `exact` the whole value, `prefix` the start, anything else the `%term%`
+	 * substring this search has always used. The parsed-term path and the
+	 * UNION path already read the declaration; without it here an identifier
+	 * declaring `exact` answered to half an identifier on a plain term.
+	 *
 	 * @param SearchTermRun      $run     The search: filter pass and leaf scope.
 	 * @param IParameter|string $pattern The bound `%term%` parameter.
 	 *
 	 * @return list<string|\Stringable> The predicates, in property order
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
 	 */
 	private function propertySearchPredicates(SearchTermRun $run, IParameter|string $pattern): array {
 		$qb         = $run->qb();
@@ -5486,20 +5555,55 @@ class MagicSearchHandler {
 				continue;
 			}
 
+			$columnPattern = $this->substringColumnPattern(run: $run, propertyConfig: $propertyConfig, pattern: $pattern);
+
 			// Quote the column to handle reserved words (e.g., 'case', 'status').
 			// Without quoting, LOWER(t.case) raises a PostgreSQL syntax error.
 			$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: $run->scope->isPostgres);
 			if ($run->scope->folding !== null) {
-				$folded       = $run->scope->folding->match(quotedColumn: "t.{$quotedCol}", quotedPattern: (string)$pattern, nullSafe: false);
+				$folded       = $run->scope->folding->match(quotedColumn: "t.{$quotedCol}", quotedPattern: (string)$columnPattern, nullSafe: false);
 				$predicates[] = $qb->createFunction($folded);
 				continue;
 			}
 
-			$predicates[] = $qb->expr()->like($qb->createFunction("LOWER(t.{$quotedCol})"), $pattern);
+			$predicates[] = $qb->expr()->like($qb->createFunction("LOWER(t.{$quotedCol})"), $columnPattern);
 		}
 
 		return $predicates;
 	}//end propertySearchPredicates()
+
+	/**
+	 * The bound pattern one property compares with on the substring path: the
+	 * shared `%term%` for a full-text or fuzzy property, else a pattern shaped
+	 * by its `exact` or `prefix` match type, escaped as a parsed term is.
+	 *
+	 * A handler built without a search profile keeps the shared pattern, as
+	 * this path did before it read match types.
+	 *
+	 * @param SearchTermRun     $run            The search: filter pass and leaf scope.
+	 * @param array             $propertyConfig The property definition.
+	 * @param IParameter|string $pattern        The bound `%term%` parameter.
+	 *
+	 * @return IParameter|string The bound pattern for this column.
+	 *
+	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 */
+	private function substringColumnPattern(SearchTermRun $run, array $propertyConfig, IParameter|string $pattern): IParameter|string {
+		if ($this->searchProfile === null) {
+			return $pattern;
+		}
+
+		$matchType = $this->searchProfile->matchTypeFor(property: $propertyConfig);
+		if ($matchType !== PropertySearchProfileInterface::MATCH_EXACT
+			&& $matchType !== PropertySearchProfileInterface::MATCH_PREFIX
+		) {
+			return $pattern;
+		}
+
+		$leaf = $run->scope->term(pattern: (string)$pattern, literal: $run->term());
+
+		return $run->qb()->createNamedParameter($this->patternForMatchType(matchType: $matchType, leaf: $leaf));
+	}//end substringColumnPattern()
 
 	/**
 	 * Whether the substring search scans a property: a text property that is

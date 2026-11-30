@@ -2618,6 +2618,27 @@ On update, a changed value of a `readOnly: true` property SHALL be refused, exce
 - **WHEN** the same update runs inside `SystemOperationContext::run()`
 - **THEN** the update is not refused
 
+### Requirement: An engine may stamp the readOnly fields it owns
+
+An OpenRegister engine that is the only author of a `readOnly: true` field (the merge engine's merge status,
+golden record and provenance) SHALL be able to write that field on the object it is processing while the
+write runs as the acting user. Only the named fields of the named object SHALL skip the readOnly comparison;
+RBAC, multitenancy, `immutable` and every other readOnly field of the same write SHALL still be enforced.
+The exemption SHALL be entered from PHP code only, never from request data.
+
+#### Scenario: A merge stamps a readOnly merge status
+- **GIVEN** a case schema whose merge `statusField` `mergeState` is `readOnly: true`
+- **WHEN** a user who may update both cases merges one into the other
+- **THEN** the losing case is stored with the merged status and the survivor with the survivor status, and the merge is not refused
+
+#### Scenario: Another readOnly field in the same write is still refused
+- **WHEN** the same engine write also changes a different `readOnly: true` field
+- **THEN** the write is refused with a validation error naming that field
+
+#### Scenario: A client cannot stamp the field
+- **WHEN** a user updates the case with a new `mergeState` outside a merge
+- **THEN** the update is refused with a validation error naming `mergeState`
+
 ### Requirement: Every write path evaluates the declared rules (REQ-REO-004)
 
 Rule evaluation SHALL happen in the save pipeline, so that object create,
@@ -3411,6 +3432,40 @@ the stored object.
 - **WHEN** `mallory` saves to its uuid
 - **THEN** the save is checked with action `create` and with action `update` against owner `agent` and the stored object
 - @e2e exclude {covered by `ObjectServiceHiddenRowWriteTest::testASoftDeletedRowIsJudgedAgainstTheStoredObject`}
+
+### Requirement: A transition input MAY name a field inside an object property
+
+A transition's `inputs[].field` SHALL be read as a path: `parent.child` names
+the property `child` inside the object property `parent`.
+
+- The payload MAY carry `parent` holding an object; its keys MUST be declared
+  children, and an undeclared child MUST be refused naming its dotted path.
+  A value under `parent` that is not an object MUST be refused naming `parent`.
+- A literal dotted payload key SHALL be read as the nested shape.
+- A `required` dotted input SHALL be missing when its parent or the child is
+  absent, or the child is an empty string.
+- Accepted children SHALL be written into the stored parent one by one, so the
+  parent's other stored fields are kept in the same write.
+- A parent that is itself declared keeps accepting its whole value.
+
+#### Scenario: The dialog's nested payload is accepted
+- **GIVEN** a transition declaring `inputs: [{"field": "feedback.route", "required": true}, {"field": "feedback.note"}]`
+- **WHEN** it is applied with `{"feedback": {"route": "mas", "note": "n"}}`
+- **THEN** the write MUST carry `feedback.route` and `feedback.note` with the state change
+- **AND** fields already stored under `feedback` MUST be kept
+- @e2e exclude {covered by `TransitionEngineInputsTest::testDottedInputAcceptsTheNestedPayload`}
+
+#### Scenario: A required child is checked inside its parent
+- **GIVEN** the same transition
+- **WHEN** it is applied with `{"feedback": {}}`
+- **THEN** the call MUST be refused naming `feedback.route` as missing
+- @e2e exclude {covered by `TransitionEngineInputsTest::testDottedInputRefusesAMissingOrUndeclaredChild`}
+
+#### Scenario: An undeclared child is refused by its path
+- **GIVEN** the same transition
+- **WHEN** it is applied with `{"feedback": {"other": "x"}}`
+- **THEN** the call MUST be refused naming `feedback.other` as undeclared
+- @e2e exclude {covered by `TransitionEngineInputsTest::testDottedInputRefusesAMissingOrUndeclaredChild`}
 
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage

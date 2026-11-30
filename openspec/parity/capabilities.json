@@ -3979,23 +3979,19 @@
    "area": "records",
    "name": "Attach tasks with a due date and an assignee to a record.",
    "source": "own-code-derived",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Change archived 2026-10-05-flow-task-entity: openregister_tasks carries assignee, due_at and an object anchor (object_uuid, register_id, schema_id) lib/Migration/Version1Date20260831120000.php:196,211,224; lifecycle verbs /api/flow-tasks appinfo/routes.php:2139-2153 -> lib/Controller/TaskController.php:373; inbox page /flow-tasks src/manifest.json:229 and detail src/views/task/FlowTaskDetail.vue. The record's Integrations tab (src/views/object/ObjectDetails.vue:413 CnIntegrationWidget) still uses the VTODO TasksController (appinfo/routes.php:1507-1510) without a real assignee, and no page creates a flow task on a record (no POST to /api/flow-tasks in src).",
+    "evidence": "The record page's Tasks tab src/views/object/ObjectDetails.vue (AppTab data-testid record-tasks-tab, CnTasksTab source flow-tasks imported from the library's component file, since the library entry does not export CnTasksTab) lists GET /api/flow-tasks?objectUuid= and creates with the record as anchor; each row's can (lib/Service/Task/TaskInboxService.php) gates the verbs. Proven live by tests/e2e/ci/record-tasks-tab.spec.ts (2026-11-29, NC 34 + PostgreSQL 16): a requester puts a task with a deadline on the record for another user, it shows on the tab and in the assignee's /flow-tasks inbox, the requester's row has no Complete, the assignee completes it.",
     "change": "record-tasks-tab",
-    "readOn": "2026-10-07",
-    "requirement": "openspec/changes/record-tasks-tab/specs/flow-tasks :: A record's page lists and creates the flow tasks anchored on it",
-    "plan": [
-     "task-inbox-open-first",
-     "flow-task-inbox-projections"
-    ]
+    "readOn": "2026-11-29",
+    "requirement": "openspec/changes/record-tasks-tab/specs/flow-tasks :: A record's page lists and creates the flow tasks anchored on it"
    },
-   "reachedOn": "/objects/:register/:schema/:id (Integrations tab)",
+   "reachedOn": "/objects/:register/:schema/:id (Tasks tab)",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "Real assigned tasks exist and show in the inbox, but a user cannot attach one to a record from the record page. Missing: the record tab on the flow-task entity. Delivered by flow-task-entity; the missing part is specified in record-tasks-tab (spec round part 3, 2026-10-07).",
+   "note": "Tasks with a due date and an assignee are attached to a record from its Tasks tab (record-tasks-tab) and reach the assignee's inbox.",
    "objects-api": "no",
    "directus": "no",
    "strapi": "partial",

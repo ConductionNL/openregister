@@ -3,7 +3,7 @@
     "info": {
         "title": "Forms",
         "description": "System register for forms and journeys. A form is a manifest-v2 form-page config with where its answers land; a journey is an ordered sequence of form, review and confirmation steps that may branch, write objects at declared steps and be saved part-way as draft objects.",
-        "version": "1.0.0"
+        "version": "1.1.0"
     },
     "x-openregister": {
         "type": "core",
@@ -17,7 +17,7 @@
             "forms": {
                 "slug": "forms",
                 "title": "Forms",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "description": "Forms and the journeys that string them together.",
                 "published": "2026-01-01T00:00:00+00:00",
                 "schemas": [
@@ -115,7 +115,7 @@
             "journey": {
                 "slug": "journey",
                 "title": "Journey",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "published": "2026-01-01T00:00:00+00:00",
                 "summary": "An ordered sequence of form, review and confirmation steps, with branching, writes and access.",
                 "description": "A journey is UI-facing: it may trigger a flow, and it is not one. Each step is { id, type, form?, fields?, next?, writes? }; a next rule is { when, step } where `when` is the manifest `visibleWhen` condition. Objects are created or leave draft only at a step declaring writes, all or none. Access is required and never inferred.",
@@ -217,9 +217,41 @@
                                 "writes": {
                                     "type": "array",
                                     "title": "Writes",
-                                    "description": "The objects this step writes when answered: { register, schema, mapping, as }.",
+                                    "description": "The objects this step writes when answered: { register, schema, mapping, as }. A write with forEach repeats once per item of that list answer; targetBy and targets send each item to its own value's { register, schema, typeValue }; one non-repeating write may be the bundle the items hang under.",
                                     "items": {
-                                        "type": "object"
+                                        "type": "object",
+                                        "properties": {
+                                            "forEach": {
+                                                "type": "string",
+                                                "description": "The list answer, in scope at this step, the write repeats over; item.<key> in the mapping reads an item's field."
+                                            },
+                                            "targetBy": {
+                                                "type": "string",
+                                                "description": "The item field whose value picks the target, usually product."
+                                            },
+                                            "targets": {
+                                                "type": "object",
+                                                "description": "Each value of the targetBy field to its destination.",
+                                                "additionalProperties": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "register": {
+                                                            "type": "string"
+                                                        },
+                                                        "schema": {
+                                                            "type": "string"
+                                                        },
+                                                        "typeValue": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "bundle": {
+                                                "type": "boolean",
+                                                "description": "This write is committed first, once, and the items may reference it with { \"$write\": \"<as>\" }."
+                                            }
+                                        }
                                     }
                                 }
                             }
