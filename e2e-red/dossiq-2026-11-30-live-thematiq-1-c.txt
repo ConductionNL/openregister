@@ -1,0 +1,9 @@
+# dossiq live slice dashboard-*..dwell-* (19 files), live-thematiq-1, 2026-11-30T08:15:16Z
+# NC 34.0.6 + PostgreSQL 16 + APCu, php -S :8080 (8 workers, router, pcov off), OR main 8bd07da8, dossiq development 7f38f5d6, decidiq+integriq development, ci-seed, mail_smtpmode=null + email_from_address, CI=1, 1 worker, retries 0.
+# 17 files: 62 passed, 2 failed, 2 skipped, 4 did not run (14.6 min). demo-caseload + document-access-exception (project chromium-instance-state, need --no-deps or they pull the whole suite): 12/12.
+# NOTE for slice runs: naming demo-caseload or document-access-exception on the CLI without --no-deps runs all 1119 tests.
+#  - decision-outcomes 'the applicant is told through the declared moment': needs portaliq (case has no address; portal inbox) -> dossiq#7507 skips without portaliq; green with portaliq + berichtenbox_adapter=mock.
+#  - document-review 'seeded woo-verzoek ... Review tab' and decision-outcomes 'remedy term ... expired': RIG, the 120 s afterAll cleanupRunObjects teardown on slow php -S (assertions pass).
+# Earlier this run: field-rules 4/4 (dossiq#7494 MERGED), markers-and-assessments 10/10 (dossiq#7485). The 'OR property read rule hides the whole object' finding of 05:32Z/05:47Z is withdrawn (spec causes).
+tests/e2e/decision-outcomes-on-the-case.spec.ts:398:6 › decision outcomes on the case › the applicant is told through the declared moment
+tests/e2e/document-review.spec.ts:569:6 › Document review › the seeded woo-verzoek case type switches document review on, and the case shows the Review tab
