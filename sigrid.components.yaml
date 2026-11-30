@@ -868,6 +868,7 @@ components:
       - ".*/lib/Service/Object/ValidationRun[.]php"
       - ".*/lib/Service/Object/ValidationSchemaSource[.]php"
       - ".*/lib/Service/Object/VerbListing[.]php"
+      - ".*/lib/Service/Object/ViewBoundIds[.]php"
       - ".*/lib/Service/Object/ViewScopeApplier[.]php"
       - ".*/lib/Service/Object/ViewScopeRun[.]php"
       - ".*/lib/Service/Object/VirtualCalculations[.]php"
