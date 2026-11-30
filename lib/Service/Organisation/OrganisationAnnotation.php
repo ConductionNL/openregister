@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
  * while its author reads a 200 and believes the two are tied together.
  *
  * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) RelationAnnotationValidator is a stateless shape check.
  */
 final class OrganisationAnnotation {
 

@@ -45,6 +45,8 @@ use Throwable;
  * from the very first one.
  *
  * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) The refusals are built by named constructors on OrganisationFromPropertyException.
  */
 class OrganisationFromProperty {
 

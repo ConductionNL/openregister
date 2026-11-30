@@ -49,6 +49,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  * those objects: an administrator chooses to run it.
  *
  * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) OrganisationAnnotation and OrganisationFromProperty::disagreement are pure readers.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) An occ command wires the mappers, audit and cause frame it drives.
  */
 class ReconcileOrganisationCommand extends Command {
 
