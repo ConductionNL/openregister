@@ -81,13 +81,48 @@ class ConfigSetShareableConfigTypeTest extends TestCase {
 		$this->type->serialise(['app' => 'nope']);
 	}
 
-	public function testDeserialiseImportsTheSet(): void {
-		$bundle = ['info' => ['version' => '2.1.0'], 'components' => ['registers' => []]];
+	/**
+	 * An install creates the Configuration it is tracked on and imports into it.
+	 *
+	 * @return void
+	 */
+	public function testDeserialiseImportsTheSetIntoANewConfiguration(): void {
+		$bundle = [
+			'info' => ['title' => 'Fantasy basisregels', 'version' => '2.1.0', 'description' => 'Skills'],
+			'x-openregister' => ['app' => 'larpinq'],
+			'components' => ['registers' => []],
+		];
+		$config = new Configuration();
+		$this->mapper->expects($this->once())->method('createFromArray')
+			->with($this->callback(fn (array $data): bool => $data['title'] === 'Fantasy basisregels'
+				&& $data['version'] === '2.1.0'
+				&& $data['sourceType'] === 'store'
+				&& $data['app'] === 'larpinq'))
+			->willReturn($config);
 		$this->configService->expects($this->once())->method('importFromJson')
-			->with($bundle, null, null, null, '2.1.0', false)
+			->with($bundle, $config, null, null, '2.1.0', false)
 			->willReturn(['registers' => 1, 'schemas' => 3]);
 
 		$result = $this->type->deserialise($bundle);
 		$this->assertSame(3, $result['schemas']);
+	}
+
+	/**
+	 * A bundle without info or app still gets a configuration, with defaults.
+	 *
+	 * @return void
+	 */
+	public function testDeserialiseWithoutInfoUsesDefaults(): void {
+		$config = new Configuration();
+		$this->mapper->expects($this->once())->method('createFromArray')
+			->with($this->callback(fn (array $data): bool => $data['title'] === 'Installed configuration set'
+				&& $data['version'] === '1.0.0'
+				&& $data['app'] === 'openregister'))
+			->willReturn($config);
+		$this->configService->expects($this->once())->method('importFromJson')
+			->with([], $config, null, null, '1.0.0', false)
+			->willReturn([]);
+
+		$this->assertSame([], $this->type->deserialise([]));
 	}
 }
