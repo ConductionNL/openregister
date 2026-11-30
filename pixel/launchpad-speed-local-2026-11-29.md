@@ -172,3 +172,22 @@ What moved out of `launchpad-main.js` (3,636,308 -> 2,938,665 bytes; source-map 
 | Marketplace /store | pieter | +268 / +176 / +233 (+233) | +243 / +177 / +124 (+177) |
 
 Reading: the split takes ~100 ms off pages that render little (Marketplace), and leaves the Workspace within its round-to-round noise. The Workspace's extra is not parsing the bundle. Trace of one admin Workspace load on A (devtools.timeline + v8, mean of 3): EvaluateScript launchpad-main 313 ms on the main thread (the app mounts synchronously inside it), background parse of launchpad-main 101 ms, V8 compile 279 ms vs 164 ms on the floor, UpdateLayoutTree 151 ms vs 31 ms on the floor. CPU profile self time in launchpad-main (mean of 3): @vue/runtime-core 85 ms, webpack module bootstrap 50 ms, CnDashboardGrid 32 ms, @vue/reactivity 30 ms, runtime-dom 16 ms: rendering the board, not loading it. Next lever for lp-speed: what the first Workspace render builds (components, watchers, style recalcs), not bundle size. Still in the entry and library-side (nextcloud-vue), if bytes matter later: `utils/boardLookSheet.js` 315 KB of CSS text, `l10n/nl.json` 225 KB (all 37 locales imported statically by `registerTranslations`), `@nextcloud/vue` `_l10n` 268 KB.
+
+## Round 5, cloud lane cloud-lptq-lp-speed (30 Nov 2026, 16:37-16:50Z), after lp-bundle-split
+
+Same sandbox and tool as the lp-bundle-split section (NC 34.0.6 git, PostgreSQL 16, Redis, `php -S` 8 workers + opcache, 4 vCPU, load 2.4-4.5; notifications chunk blocked by route for floor and page alike, and the git build ships no notifications app). launchpad development bec1b2c4 (includes #2868 and #2866), production build, nextcloud-vue 2.273.0. measureLoad, 1920x1080, 2 warm-up pairs, 3 rounds x 5 interleaved floor/page pairs per page, delta = median page - median floor of the same round.
+
+| Page | floor | delta per round (ms) | median | rule (+150) |
+| --- | --- | --- | --- | --- |
+| Workspace (admin) | Dashboard | +526 / +573 / +493 | +526 | RED |
+| Workspace (pieter, Today) | Dashboard | +576 / +534 / +479 | +534 | RED |
+| Marketplace /store (admin) | Dashboard | +297 / +165 / +191 | +191 | RED (round 4: +336) |
+| Reports (admin) | Dashboard | +160 / +292 / +199 | +199 | RED (round 4: +252) |
+| Flows (admin) | Dashboard | +413 / +411 / +590 | +413 | RED (round 4: +494) |
+| Admin settings | Sharing | +65 / +265 / +184 (floor 1.8-2.2 s, noisy) | +184 | RED, noisy |
+
+Round 4 on this box type measured the Workspace +676 / +720; the round-4 and round-5 sandboxes are different boxes, so only the order of magnitude compares. The same-run A/B in the lp-bundle-split section is the controlled number: the split takes ~60-100 ms off the light pages and leaves the Workspace unchanged. First useful content: Workspace pieter 400-432 ms (floor-independent), admin 1344-1528 ms (after the hand-over, as before).
+
+Where the Workspace's ~500 ms goes (trace, admin, mean of 3, development before the split): main-thread EvaluateScript of launchpad-main 313 ms (the app mounts synchronously inside it), V8 compile 279 vs 164 ms on the floor, UpdateLayoutTree 151 vs 31 ms. CPU profile self time in launchpad-main: @vue/runtime-core 85 ms, module bootstrap 50 ms, CnDashboardGrid 32 ms, @vue/reactivity 30 ms, runtime-dom 16 ms. So: building and styling the first board render, not loading code.
+
+Per the lane rule the Workspace is over, so the numbers are written and the lane stops; the coordinator decides.
