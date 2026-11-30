@@ -121,7 +121,13 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	}//end replayed()
 
 	/**
-	 * {@inheritDoc}
+	 * The response the middlewares make of an action's exception, or null when none answers it.
+	 *
+	 * @param Controller $controller The action's controller.
+	 * @param string     $methodName The action.
+	 * @param Exception  $exception  What the action threw.
+	 *
+	 * @return Response|null The response, or null when the exception was not answered.
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
@@ -138,7 +144,13 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	}//end afterException()
 
 	/**
-	 * {@inheritDoc}
+	 * The response after every replayed middleware's afterController(), in reverse registration order.
+	 *
+	 * @param Controller $controller The action's controller.
+	 * @param string     $methodName The action.
+	 * @param Response   $response   The action's response.
+	 *
+	 * @return Response The shaped response.
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
@@ -151,7 +163,11 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	}//end afterController()
 
 	/**
-	 * {@inheritDoc}
+	 * The portal subject header when the request carries it, or null.
+	 *
+	 * @param IRequest $request The outer request.
+	 *
+	 * @return string|null What keeps the inner actions out, or null.
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
 	 */

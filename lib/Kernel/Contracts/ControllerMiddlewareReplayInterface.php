@@ -50,6 +50,8 @@ interface ControllerMiddlewareReplayInterface {
 	 * @param Exception  $exception  What the action threw.
 	 *
 	 * @return Response|null The response, or null when the exception was not answered.
+	 *
+	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function afterException(Controller $controller, string $methodName, Exception $exception): ?Response;
 
@@ -61,6 +63,8 @@ interface ControllerMiddlewareReplayInterface {
 	 * @param Response   $response   The action's response.
 	 *
 	 * @return Response The shaped response.
+	 *
+	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function afterController(Controller $controller, string $methodName, Response $response): Response;
 
@@ -74,6 +78,8 @@ interface ControllerMiddlewareReplayInterface {
 	 * @param IRequest $request The outer request.
 	 *
 	 * @return string|null What keeps the actions out, or null.
+	 *
+	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function refusesInnerActions(IRequest $request): ?string;
 }//end interface

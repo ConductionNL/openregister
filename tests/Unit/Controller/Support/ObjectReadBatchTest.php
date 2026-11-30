@@ -11,6 +11,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use Exception;
 use OCA\OpenRegister\Controller\Support\ObjectReadBatch;
+use OCA\OpenRegister\Controller\Support\ObjectReadControllers;
+use OCA\OpenRegister\Controller\Support\ObjectReadList;
+use OCA\OpenRegister\Controller\Support\ObjectReadRateLimit;
+use OCA\OpenRegister\Controller\Support\ObjectReadResult;
 use OCA\OpenRegister\Controller\Support\ObjectReadRequest;
 use OCA\OpenRegister\Middleware\Support\MiddlewareReplay;
 use OCA\OpenRegister\Middleware\PortalPropertyMiddleware;
@@ -89,24 +93,26 @@ final class ObjectReadBatchTest extends TestCase {
 
 		return new ObjectReadBatch(
 			request: $request,
-			container: $container,
-			limiter: $limiter ?? $this->createMock(ILimiter::class),
-			user: $user,
-			logger: $logger ?? $this->createMock(LoggerInterface::class),
+			controllers: new ObjectReadControllers(
+				container: $container,
+				controllerFor: fn (ObjectReadRequest $read): Controller => new class('openregister', $read) extends Controller {
+					public function readParams(): array {
+						return $this->request->getParams();
+					}
+				},
+				index: function (Controller $controller, string $register, string $schema): Response {
+					$this->answered[] = [$register, $schema, $controller->readParams()];
+					if ($this->throw !== null) {
+						throw $this->throw;
+					}
+					return $this->response ?? new JSONResponse(['results' => [$register . '/' . $schema], 'query' => $this->answered[array_key_last($this->answered)][2]]);
+				}
+			),
+			rateLimit: new ObjectReadRateLimit(limiter: $limiter ?? $this->createMock(ILimiter::class), user: $user),
 			replay: new MiddlewareReplay(container: $container),
-			controllerFor: fn (ObjectReadRequest $read): Controller => new class('openregister', $read) extends Controller {
-				public function readParams(): array {
-					return $this->request->getParams();
-				}
-			},
-			index: function (Controller $controller, string $register, string $schema): Response {
-				$this->answered[] = [$register, $schema, $controller->readParams()];
-				if ($this->throw !== null) {
-					throw $this->throw;
-				}
-				return $this->response ?? new JSONResponse(['results' => [$register . '/' . $schema], 'query' => $this->answered[array_key_last($this->answered)][2]]);
-			}
+			results: new ObjectReadResult(logger: $logger ?? $this->createMock(LoggerInterface::class))
 		);
+
 	}
 
 	private function results(JSONResponse $response): array {
@@ -152,7 +158,7 @@ final class ObjectReadBatchTest extends TestCase {
 			'empty register' => [[['register' => '', 'schema' => 's']]],
 			'array schema' => [[['register' => 'r', 'schema' => ['s']]]],
 			'query not a string' => [[['register' => 'r', 'schema' => 's', 'query' => ['_limit' => 1]]]],
-			'too many' => [array_fill(0, ObjectReadBatch::MAX_READS + 1, ['register' => 'r', 'schema' => 's'])],
+			'too many' => [array_fill(0, ObjectReadList::MAX_READS + 1, ['register' => 'r', 'schema' => 's'])],
 		];
 	}
 
@@ -168,7 +174,7 @@ final class ObjectReadBatchTest extends TestCase {
 	}
 
 	public function testIntegerIdsAreWellFormed(): void {
-		$this->assertTrue(ObjectReadBatch::isWellFormed(read: ['register' => 5, 'schema' => 7]));
+		$this->assertTrue((new ObjectReadList())->isWellFormed(read: ['register' => 5, 'schema' => 7]));
 	}
 
 	public function testAReadWithARequestReadParameterIsSentAsItsGet(): void {
@@ -183,11 +189,11 @@ final class ObjectReadBatchTest extends TestCase {
 	}
 
 	public function testEveryUnbatchableParameterIsRecognised(): void {
-		foreach (ObjectReadBatch::UNBATCHABLE_PARAMS as $name) {
-			$this->assertSame($name, ObjectReadBatch::unbatchableParam(query: '_limit=1&' . $name . '=x'), $name);
+		foreach (ObjectReadList::UNBATCHABLE_PARAMS as $name) {
+			$this->assertSame($name, (new ObjectReadList())->unbatchableParam(query: '_limit=1&' . $name . '=x'), $name);
 		}
 
-		$this->assertNull(ObjectReadBatch::unbatchableParam(query: '_limit=1&_extend[]=caseType&_order[deadline]=asc'));
+		$this->assertNull((new ObjectReadList())->unbatchableParam(query: '_limit=1&_extend[]=caseType&_order[deadline]=asc'));
 	}
 
 	public function testABatchWithThePortalHeaderIsSentAsGets(): void {
@@ -260,7 +266,7 @@ final class ObjectReadBatchTest extends TestCase {
 
 	public function testEachReadCountsAgainstTheGetsRateLimit(): void {
 		$user    = $this->createMock(IUser::class);
-		$limit   = ObjectReadBatch::indexUserRateLimit();
+		$limit   = ObjectReadRateLimit::indexUserRateLimit();
 		$limiter = $this->createMock(ILimiter::class);
 		$limiter->expects($this->exactly(2))->method('registerUserRequest')
 			->with('OCA\\OpenRegister\\Controller\\ObjectsController::index', $limit->getLimit(), $limit->getPeriod(), $user);

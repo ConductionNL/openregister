@@ -53,6 +53,9 @@ use OCA\OpenRegister\Controller\Support\GeoServices;
 use OCA\OpenRegister\Controller\Support\ValidationWindow;
 use OCA\OpenRegister\Controller\Support\ObjectsControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectReadBatch;
+use OCA\OpenRegister\Controller\Support\ObjectReadControllers;
+use OCA\OpenRegister\Controller\Support\ObjectReadRateLimit;
+use OCA\OpenRegister\Controller\Support\ObjectReadResult;
 use OCA\OpenRegister\Controller\Support\MagicMappedTable;
 use OCA\OpenRegister\Controller\Support\ObjectsRouteScope;
 use OCA\OpenRegister\Controller\Support\ObjectsTableRead;
@@ -2079,11 +2082,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	public function reads(): JSONResponse {
 		$batch = new ObjectReadBatch(
 			request: $this->request,
-			container: $this->container,
-			limiter: $this->container->get(ILimiter::class),
-			user: $this->userSession->getUser(),
-			logger: $this->logger,
-			replay: $this->container->get(ControllerMiddlewareReplayInterface::class)
+			controllers: new ObjectReadControllers(container: $this->container),
+			rateLimit: new ObjectReadRateLimit(limiter: $this->container->get(ILimiter::class), user: $this->userSession->getUser()),
+			replay: $this->container->get(ControllerMiddlewareReplayInterface::class),
+			results: new ObjectReadResult(logger: $this->logger)
 		);
 
 		return $batch->respond(reads: $this->request->getParam('reads'));
