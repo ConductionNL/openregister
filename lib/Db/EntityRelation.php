@@ -85,6 +85,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setPersonMatch(?string $personMatch)
  * @method bool|null getUncertain()
  * @method void setUncertain(?bool $uncertain)
+ * @method string|null getPolicyMatch()
+ * @method void setPolicyMatch(?string $policyMatch)
  * @method string|null getArchiveMember()
  * @method void setArchiveMember(?string $archiveMember)
  * @method string|null getDecisionUuid()
@@ -347,6 +349,13 @@ class EntityRelation extends Entity implements JsonSerializable, EntityRelationI
 	protected ?bool $uncertain = null;
 
 	/**
+	 * The uuid of the term rule that pre-set the decision (the lowest uuid of the winning list), null when none matched (REQ-RPD-001).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $policyMatch = null;
+
+	/**
 	 * The path of the archive member the entity was found in, null outside an archive.
 	 *
 	 * Copied from the chunk's `positionReference.member` when the relation is stored,
@@ -407,6 +416,7 @@ class EntityRelation extends Entity implements JsonSerializable, EntityRelationI
 	 *     anonymizedValue: null|string, bases: array|null,
 	 *     skipAnonymization: bool, decision: null|string,
 	 *     page: int|null, box: array|null, archiveMember: null|string,
+ *     policyMatch: null|string,
  *     createdAt: null|string, redactionDecision: string,
  *     decidedBy: null|string, decidedAt: null|string}
 	 */

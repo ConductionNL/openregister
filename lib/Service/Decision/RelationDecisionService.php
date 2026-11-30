@@ -35,6 +35,7 @@ use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
+use OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface;
 use OCP\IUser;
 use Throwable;
 
@@ -70,12 +71,14 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @param DecisionOwnership      $ownership The ownership rule.
 	 * @param ReviewPolicyResolver   $policies  The relation's policy.
 	 * @param CapacityPolicyReaderInterface|null $fileSettings The organisation's capacity policy (REQ-DKP-002); the shipped default without it.
+	 * @param AlwaysMatchOverrideInterface|null $alwaysMatches Who may release an always-rule match (REQ-RPD-001); unguarded without it.
 	 */
 	public function __construct(
 		private readonly RelationDecisionStores $stores,
 		private readonly DecisionOwnership $ownership,
 		private readonly ReviewPolicyResolver $policies,
 		private readonly ?CapacityPolicyReaderInterface $fileSettings=null,
+		private readonly ?AlwaysMatchOverrideInterface $alwaysMatches=null,
 	) {
 	}//end __construct()
 
@@ -105,6 +108,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 		$current    = $this->stores->decisions->find(uuid: $linkedUuid);
 		$run        = new DecisionRun(relation: $relation, actor: $actor, linkedUuid: $linkedUuid, current: $current);
 		$this->assertMayChange(run: $run);
+		$this->assertMayOverridePolicy(run: $run, given: $given);
 
 		return $this->record(run: $run, given: $given);
 	}//end decide()
@@ -261,6 +265,35 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 			throw new DecisionOwnedException(refusal: $refusal);
 		}
 	}//end assertMayChange()
+
+	/**
+	 * Refuse releasing an always-rule match unless a supervisor or administrator gives a reason.
+	 *
+	 * @param DecisionRun   $run   The decide pass, before any write.
+	 * @param GivenDecision $given What the body gives.
+	 *
+	 * @return void
+	 *
+	 * @throws DecisionOwnedException When the change releases an always match without the right or a reason.
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.3
+	 */
+	private function assertMayOverridePolicy(DecisionRun $run, GivenDecision $given): void {
+		if ($this->alwaysMatches === null || (string) $run->relation->getPolicyMatch() === '') {
+			return;
+		}
+
+		$refusal = $this->alwaysMatches->refusal(
+			policyMatch: $run->relation->getPolicyMatch(),
+			fields: $given->fields,
+			note: $given->note,
+			actorId: $run->actor->getUID(),
+			policy: $this->policies->forRelation(relation: $run->relation)['policy']
+		);
+		if ($refusal !== null) {
+			throw new DecisionOwnedException(refusal: $refusal);
+		}
+	}//end assertMayOverridePolicy()
 
 	/**
 	 * The decision whose ownership the change must respect: the current one, else

@@ -5338,3 +5338,7 @@ Service/ExampleSet/ExampleSetPlannedTargets.php,88,Service,Configuration,Configu
 Exception/SourcedObjectNotFoundException.php,,Exception,,,,,Kernel
 Db/MagicMapper/TranslatableValueMatch.php,,Db,,,,,Core
 Kernel/Contracts/Core/TranslationCompletenessBatchInterface.php,,Kernel,,,,,Core
+Service/RedactionPolicy/DetectionPolicy.php,,Service,,,,,Configuration
+Service/RedactionPolicy/AlwaysMatchOverride.php,,Service,,,,,Configuration
+Kernel/Contracts/DetectionPolicyInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/AlwaysMatchOverrideInterface.php,,Kernel,,,,,Kernel
