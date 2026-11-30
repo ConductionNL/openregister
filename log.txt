@@ -6759,3 +6759,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T13:40:45Z integrator-20261130T124952-92e2165f PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-30T13:41:33Z integrator-20261130T124952-92e2165f MERGED-TREE 6336fad016: 3 PRs, main now fcb532cc35 = tested tree
+2026-11-30T13:41:58Z b-dossiq-20261130T130816-b8901341 b-dossiq built+merged dossiq#7596 (woo-request-scoped-access 4.2, REQ-WSA-004: a document assessed only in a verdict the caller may not read shows 'Assessed by another reviewer' on the DqCaseDocuments verdict pill, no grounds, no Assess button; PHPUnit same 17 reds as development, vitest same 8, lint = development). Stray branch cloud/b-dossiq-mail-case-documents (same commit as the PR's first) could not be deleted: proxy 403 on branch delete
