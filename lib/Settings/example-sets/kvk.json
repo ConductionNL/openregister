@@ -544,7 +544,7 @@
 					"description": "Brood- en banketbakkerijen"
 				},
 				"employees": 3,
-				"registeredOn": "2025-03-03"
+				"$comment": "Not registered yet: the inschrijving is a live dossiq case (received five days ago, start of business tomorrow). kvk and vestigingsnummer are the numbers reserved for that case and issued at the appointment, so the KVK register holds no row for this company until then."
 			},
 			{
 				"key": "groenwerkvof",
@@ -1018,73 +1018,6 @@
 			}
 		},
 		{
-			"key": "kvk-goudenkorst",
-			"register": "kvk",
-			"schema": "maatschappelijke-activiteit",
-			"data": {
-				"kvkNummer": "{{cast:goudenkorst.kvk}}",
-				"naam": "{{cast:goudenkorst.name}}",
-				"handelsnamen": [
-					{
-						"naam": "{{cast:goudenkorst.name}}",
-						"volgorde": 0
-					}
-				],
-				"rechtsvorm": "{{cast:goudenkorst.legalForm}}",
-				"uitgebreideRechtsvorm": "{{cast:goudenkorst.legalForm}}",
-				"formeleRegistratiedatum": "{{cast:goudenkorst.registeredOn}}",
-				"materieleRegistratie": {
-					"datumAanvang": "{{cast:goudenkorst.registeredOn}}"
-				},
-				"totaalWerkzamePersonen": "{{cast:goudenkorst.employees}}",
-				"sbiActiviteiten": [
-					{
-						"sbiCode": "{{cast:goudenkorst.sbi.code}}",
-						"sbiOmschrijving": "{{cast:goudenkorst.sbi.description}}",
-						"indHoofdactiviteit": "Ja"
-					}
-				],
-				"indNonMailing": "Nee",
-				"actief": true
-			}
-		},
-		{
-			"key": "vestiging-goudenkorst",
-			"register": "kvk",
-			"schema": "vestiging",
-			"data": {
-				"vestigingsnummer": "{{cast:goudenkorst.vestigingsnummer}}",
-				"kvkNummer": "{{cast:goudenkorst.kvk}}",
-				"eersteHandelsnaam": "{{cast:goudenkorst.name}}",
-				"indHoofdvestiging": "Ja",
-				"indCommercieleVestiging": "Ja",
-				"totaalWerkzamePersonen": "{{cast:goudenkorst.employees}}",
-				"adressen": [
-					{
-						"type": "bezoekadres",
-						"straatnaam": "{{cast:goudenkorst.address.street}}",
-						"huisnummer": "{{cast:goudenkorst.address.number}}",
-						"postcode": "{{cast:goudenkorst.address.postcode}}",
-						"plaats": "{{cast:goudenkorst.address.city}}",
-						"land": "Nederland"
-					}
-				],
-				"handelsnamen": [
-					{
-						"naam": "{{cast:goudenkorst.name}}",
-						"volgorde": 0
-					}
-				],
-				"sbiActiviteiten": [
-					{
-						"sbiCode": "{{cast:goudenkorst.sbi.code}}",
-						"sbiOmschrijving": "{{cast:goudenkorst.sbi.description}}",
-						"indHoofdactiviteit": "Ja"
-					}
-				]
-			}
-		},
-		{
 			"key": "kvk-groenwerkvof",
 			"register": "kvk",
 			"schema": "maatschappelijke-activiteit",
@@ -1548,42 +1481,6 @@
 					{
 						"sbiCode": "{{cast:klusbedrijf.sbi.code}}",
 						"sbiOmschrijving": "{{cast:klusbedrijf.sbi.description}}",
-						"indHoofdactiviteit": "Ja"
-					}
-				]
-			}
-		},
-		{
-			"key": "vestiging-goudenkorst-zuid",
-			"register": "kvk",
-			"schema": "vestiging",
-			"data": {
-				"vestigingsnummer": "990000123456",
-				"kvkNummer": "{{cast:goudenkorst.kvk}}",
-				"eersteHandelsnaam": "Bakkerij De Gouden Korst Zuid",
-				"indHoofdvestiging": "Nee",
-				"indCommercieleVestiging": "Ja",
-				"totaalWerkzamePersonen": 2,
-				"adressen": [
-					{
-						"type": "bezoekadres",
-						"straatnaam": "Zuidersingel",
-						"huisnummer": 41,
-						"postcode": "3812KR",
-						"plaats": "Amersfoort",
-						"land": "Nederland"
-					}
-				],
-				"handelsnamen": [
-					{
-						"naam": "Bakkerij De Gouden Korst Zuid",
-						"volgorde": 0
-					}
-				],
-				"sbiActiviteiten": [
-					{
-						"sbiCode": "{{cast:goudenkorst.sbi.code}}",
-						"sbiOmschrijving": "{{cast:goudenkorst.sbi.description}}",
 						"indHoofdactiviteit": "Ja"
 					}
 				]
