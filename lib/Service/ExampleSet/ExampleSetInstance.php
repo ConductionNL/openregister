@@ -163,7 +163,7 @@ class ExampleSetInstance {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-finds-openregister-organisations-and-creates-the-ones-its-cast-needs-req-exs-016
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-organisation-the-set-made-gains-the-quota-it-declares-later
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
 	public function ensure(array $declared, array $made=[], bool $active=false): array {
 		$found = $this->found(declared: $declared, made: $made);
@@ -225,7 +225,7 @@ class ExampleSetInstance {
 	 *
 	 * @return array{uuid: string, created: bool, error: string}
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
 	private function create(array $declared, bool $active=false): array {
 		try {
@@ -257,7 +257,7 @@ class ExampleSetInstance {
 	 *
 	 * @return string The error, or '' when every member without one has it as their active organisation.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
 	private function activateFor(array $members, Organisation $created): string {
 		$uuid = (string) $created->getUuid();
@@ -289,7 +289,7 @@ class ExampleSetInstance {
 	 *
 	 * @return string The error, or '' when every member belongs to the default organisation.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
 	private function keepInDefault(array $members, Organisation $created): string {
 		if ($members === []) {

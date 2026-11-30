@@ -218,7 +218,7 @@ class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 	/**
 	 * An organisation created but not completed is still recorded, so remove deletes it, and its error is refused.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */
@@ -242,7 +242,7 @@ class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 	/**
 	 * Only the organisation named after the set becomes its members' active organisation.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */

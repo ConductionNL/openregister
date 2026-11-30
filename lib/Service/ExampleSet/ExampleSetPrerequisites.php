@@ -247,7 +247,7 @@ class ExampleSetPrerequisites {
 	 *
 	 * @return array<int, string> Refusals.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
 	private function ensureOrganisations(array $plan, array &$record): array {
 		$refusals = [];

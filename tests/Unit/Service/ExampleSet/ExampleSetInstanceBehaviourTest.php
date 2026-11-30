@@ -85,7 +85,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	/**
 	 * The members of a new organisation join the default organisation, so it stays their active one.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */
@@ -109,7 +109,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	/**
 	 * Members already in the default organisation write nothing more.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */
@@ -126,7 +126,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	/**
 	 * A new organisation without members leaves the default organisation alone.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */
@@ -143,7 +143,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	/**
 	 * A default organisation that cannot be read is reported, with the uuid of the organisation that was created.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */
@@ -163,7 +163,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	 * The set's own organisation becomes the active organisation of each member who has none stored; a member who
 	 * chose one keeps it.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */
@@ -186,7 +186,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	/**
 	 * Any other new organisation leaves its members' active organisation alone.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */
@@ -203,7 +203,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	/**
 	 * An organisation that is already there stores no active organisation, even when it is the set's own.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */
@@ -219,7 +219,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	/**
 	 * A failed write of the active organisation is reported with the created organisation.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */
@@ -239,7 +239,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	/**
 	 * When the members could not join the default organisation, no active organisation is stored.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 *
 	 * @return void
 	 */
