@@ -152,3 +152,20 @@ Merged (launchpad, --admin on local green):
 - #2821 reactions bar: padding 14 by 18, question 14px semibold, 34px chips with 12px sides and a 17px radius, core's 3 px button margin dropped. LpIntranet's bar now fails on position only.
 
 G10 is not a live fix: the three boards draw the page header from before the title widget (a 96 px content-sized section with the language switch and the hidden-widgets line; LpManagement with Downloaden and the period buttons in the title row), and none of their cards sit on the 52 + 16 pitch. Queued for the coordinator (COORDINATOR-QUEUE, this lane): redraw on LpTitelWidget's c12 r2 header and on the pitch, and decide the reader language switch, the hidden-widgets line and LpIntranet's compact Nieuws list against REQ-ANN-010. Card looks left that need data the sandbox lacks: video and image media, Talk (communities), people photos and birthdays, the management sources (dossiq, KCC, Power BI, financeq), and the filter card (needs a chosen filter).
+
+## Round r5 at 1920 (30 Nov ~10:30 CET, help-launchpad-local-showcase-rest, handed off to the cloud)
+
+Sandbox demo-showcases-rest on :8074, launchpad development after #2832 (nextcloud-vue 2.270.0), thematiq development after #2367, compdiff with design-system branch fix/compdiff-label-in-name (pushed, no PR yet). Pieter's calendar seeded per board with that board's own agenda rows.
+
+What changed: Deelnemen keeps its white text (thematiq#2367; the link sheet painted it blue on blue) and compdiff pairs a button by its visible text when its name goes on ("Deelnemen aan ..."); list-card links sit in a footer under a rule (nextcloud-vue#2573, launchpad#2832); the Kcc band is the gradient band with a 22px title (nextcloud-vue#2574, thematiq#2367 narrows the 32px override to the ground greeting); the Kcc clock draws its caption "Nu · Europe/Amsterdam" inside the card and HH:MM (launchpad#2826, REQ-CLOCK-004).
+
+| board | r17 failing | r5 failing | left |
+|---|---|---|---|
+| LpDemoDeLinden | 1 / 12 | MATCH | |
+| LpDemoVanDerBerg | 2 / 12 | 1 / 12 | mail card empty state (T5) |
+| LpDemoKcc | 9 / 14 | 8 / 14 | clock insetTop 24.9>16.7; live tiles still have a title row (caption look not built); Kennisbank title row (G13); kcc-api (T5) |
+| LpDemoDrilldown | 6 / 14 | 6 / 14 | the board's filter card is 58 px (live 52): board fix per decision 30 Nov (1); bar-list look in nextcloud-vue |
+| LpDemoZaakbehandelaar | T5 + header link | 7 / 14 | all T5 (dossiq, Tasks, Mail) and Mijn zaken firstRowInsetLeft 29>19; the header action is gone |
+| LpDemoDeBron, LpDemoHorizonLabs | MATCH | not rerun | |
+
+3 of 7 LpDemo boards MATCH at 1920 counting De Bron and Horizon Labs from r17. Next steps in the HANDOFF showcase-rest line of COORDINATOR-QUEUE.md.
