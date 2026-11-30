@@ -6740,3 +6740,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T13:11:46Z b-pipelinq-20261130T130953-9df6ca86 b-pipelinq takes over expired lease help-pipelinq-platform-accessibility-statement (holder session-20261130T090738-2dc757a9, draft pipelinq#4430 untouched since 09:43Z): finishing 3.1-3.3 + audit date on that branch
 2026-11-30T13:11:57Z b-pipelinq-20261130T130953-9df6ca86 b-pipelinq correction: lease help-pipelinq-platform-accessibility-statement was re-taken by session-20261130T130916-e0a64058 at 13:09:56Z; b-pipelinq did NOT take it and leaves #4430 to that holder
 2026-11-30T13:16:38Z integrator-20261130T124952-92e2165f GREEN tree e4a9317c10 on dev bf7f5b902c prs 4 front=ok: Tests: 69075, Assertions: 246484, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36.
+2026-11-30T13:16:51Z integrator-20261130T124952-92e2165f DEV-MOVED before push; rebuild
