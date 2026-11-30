@@ -4,3 +4,4 @@
 - 2026-11-30 15:23 UTC: PR ConductionNL/zuiddrecht#11 open (branch feat/demo-registers, 1629f55): set replaces dossiq/pipelinq demo:seed (measured doubles), +opencatalogi, +lhs-matrix, assign-cases removed, CI checks BSN/KVK lookups, README Demoregisters. Local seed run green. Next: wait for Actions 'Image' run on PR, merge when green, then check main run green -> DONE
 - 2026-11-30 15:38 UTC: zuiddrecht#11 Actions 'Image' green on 1629f55 (incl. new step 'The story set and the BRP and KVK demo registers are in place'); merged to main as c172186. Waiting for main run (build + push).
 - 2026-11-30 15:57 UTC: main run 'Image' 46452554668 on c172186 green (smoke incl. story set + BRP/KVK step, database and Nextcloud images pushed); 'Push on main' green. zuiddrecht#11 merged. DONE
+- 2026-11-30 16:25 UTC: main 'Image' run 46452554668 on c172186 green (smoke incl. BRP/KVK step, images ghcr.io/conductionnl/zuiddrecht(-db) pushed). Lane ZR complete. DONE
