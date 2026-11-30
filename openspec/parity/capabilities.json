@@ -4266,7 +4266,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "POST .../move appinfo/routes.php:1242 -> lib/Controller/ObjectsController.php:5176 keeps uuid and history. UI src/modals/object/MigrationObject.vue opens from the actions menu of the object list (src/views/search/SearchIndex.vue handleMassMigrate) and posts to /api/migrate.",
     "change": "identity-survives-a-move",
-    "requirement": "openspec/changes/identity-survives-a-move/specs/objects-crud :: An object can move between registers and schemas without changing identity"
+    "requirement": "openspec/specs/objects-crud :: An object can move between registers and schemas without changing identity"
    },
    "reachedOn": "API only: POST /api/objects/{register}/{schema}/{id}/move",
    "provider": "openregister",
@@ -5305,7 +5305,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Controller/ObjectsController.php:2129 geoSearch (GeoJSON within/intersects) route appinfo/routes.php:1166, plus geojson/wfs :1167-1168. The unused src/views/object/MapView.vue was removed in 6fe5ff563d, so no map screen",
     "change": "geometry-on-a-map",
-    "requirement": "openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart :: REQ-GEOMAP-002 Records with a geometry can be seen and searched on a map"
+    "requirement": "openspec/specs/geo-metadata-kaart :: REQ-GEOMAP-002 Records with a geometry can be seen and searched on a map"
    },
    "reachedOn": "API only: POST /api/objects/{register}/{schema}/geo-search",
    "provider": "openregister",
@@ -9897,14 +9897,14 @@
     "evidence": "no SQL console: the Operations page (src/views/operations/OperationsConsoleIndex.vue:580 -> appinfo/routes.php:1311 operationsConsole#index) shows jobs and failures; ad hoc queries go through GraphQL, appinfo/routes.php:1990 POST /api/graphql and :1991 GET /api/graphql/explorer, and reports can run a GraphQL data source, src/store/modules/reports.js:56 -> src/views/reports/ReportView.vue:482. Row reworded on 2026-11-12 from \"SQL query\" to \"read-only query\": the open change operate-admin-query-console runs GraphQL by design (its design D-1), with CSV and JSON download.",
     "change": "operate-admin-query-console",
     "requirement": [
-     "openspec/changes/operate-admin-query-console/specs/admin-query-console :: An administrator runs a bounded read-only query",
-     "openspec/changes/operate-admin-query-console/specs/admin-query-console :: The result downloads as CSV or JSON"
+     "openspec/specs/admin-query-console :: An administrator runs a bounded read-only query",
+     "openspec/specs/admin-query-console :: The result downloads as CSV or JSON"
     ]
    },
    "reachedOn": "GraphQL explorer page (/api/graphql/explorer) and report data sources",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "a query console exists in GraphQL rather than SQL; downloading the query result as a file was not traced built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something, so built, with the own rating left as it is. OpenSpec pass 2026-09-27: specified in openspec/changes/operate-admin-query-console. The built half stays as the evidence describes; the change covers the missing half. The change answers the row on the GraphQL surface and refuses raw SQL (its design D-1).",
+   "note": "a query console exists in GraphQL rather than SQL; downloading the query result as a file was not traced built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something, so built, with the own rating left as it is. OpenSpec pass 2026-09-27: specified in openspec/changes/archive/2026-11-30-operate-admin-query-console. The built half stays as the evidence describes; the change covers the missing half. The change answers the row on the GraphQL surface and refuses raw SQL (its design D-1).",
    "objects-api": "no",
    "directus": "no",
    "strapi": "no",
@@ -9974,8 +9974,8 @@
     "evidence": "grep diagram, mermaid, cytoscape, vis-network and erd in src: no diagram component (the two hits are wording in delete modals); the model is exported as OpenAPI per register (appinfo/routes.php:1667 oas#generate), not drawn",
     "change": "modelling-schema-diagram",
     "requirement": [
-     "openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md :: A register's model is available as nodes and edges",
-     "openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md :: The register page draws the model"
+     "openspec/specs/schema-diagram :: A register's model is available as nodes and edges",
+     "openspec/specs/schema-diagram :: The register page draws the model"
     ]
    },
    "reachedOn": "nothing",
@@ -9994,7 +9994,7 @@
     "nocodb": "source read at 2026.09.0, not driven: entity relationship diagram of a base nocodb:packages/nc-gui/components/erd/View.vue with table nodes and relation edges (TableNode.vue, RelationEdge.vue), mounted in the base ERD dialog nocodb:packages/nc-gui/components/dlg/Base/Erd.vue:60",
     "pocketbase": "source read at v0.40.4, not driven: dashboard collections overview has a 'Fields and relations' tab rendering an entity relation diagram (pocketbase:ui/src/collections/collectionsOverviewModal.js:23, :119-122 app.components.erd, component pocketbase:ui/src/base/erd.js)"
    },
-   "note": "OpenSpec pass 2026-09-27: specified in openspec/changes/modelling-schema-diagram.",
+   "note": "OpenSpec pass 2026-09-27: specified in openspec/changes/archive/2026-11-30-modelling-schema-diagram.",
    "screen": {
     "canvas": "design-system",
     "board": "OrRegister"
@@ -10417,12 +10417,12 @@
     "owner": "ConductionNL/openregister",
     "evidence": "requests are slowed or refused by rate: lib/Controller/ObjectsController.php:1400 #[UserRateLimit(limit: 600, period: 60)] (19 rate-limit attributes in that controller, enforced by Nextcloud core), per-caller ceilings lib/Middleware/ApiCallerMiddleware.php:136 -> lib/Service/ApiCaller/CallerRateLimiter.php:114 (registered lib/AppInfo/Application.php:752, fails open), tenant quotas lib/AppInfo/Application.php:670 TenantQuotaMiddleware; no circuit breaker on a failing dependency (the only 'circuit breaker' is a table-scan cap, lib/Service/LinkedEntityService.php:55)",
     "change": "operate-load-shedding",
-    "requirement": "openspec/changes/operate-load-shedding/specs/load-shedding :: A failing dependency is not called while its breaker is open"
+    "requirement": "openspec/specs/load-shedding :: A failing dependency is not called while its breaker is open"
    },
    "reachedOn": "API only: every /api/objects route",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "rate limits and quotas exist; shedding load because Solr, the database or an outside source is failing does not built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something, so built, with the own rating left as it is. OpenSpec pass 2026-09-27: specified in openspec/changes/operate-load-shedding. The built half stays as the evidence describes; the change covers the missing half.",
+   "note": "rate limits and quotas exist; shedding load because Solr, the database or an outside source is failing does not built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something, so built, with the own rating left as it is. OpenSpec pass 2026-09-27: specified in openspec/changes/archive/2026-11-30-operate-load-shedding. The built half stays as the evidence describes; the change covers the missing half.",
    "objects-api": "no",
    "directus": "yes",
    "strapi": "partial",
@@ -10968,7 +10968,7 @@
     "evidence": "Partly present: lib/Capabilities/IntegrationsCapability.php and UrnCapability.php publish two blocks; the register-wide capability block with one block per claiming app is open in platform-capability.",
     "change": "platform-capability",
     "readOn": "2026-11-12",
-    "requirement": "openspec/changes/platform-capability/specs/deep-link-registry :: The instance publishes a capability block, with one block per claiming app (REQ-PCA-001)"
+    "requirement": "openspec/specs/deep-link-registry :: The instance publishes a capability block, with one block per claiming app (REQ-PCA-001)"
    },
    "reachedOn": "API only: GET /ocs/v2.php/cloud/capabilities",
    "provider": "openregister",
