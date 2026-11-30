@@ -20,3 +20,6 @@ adds 15 BRP persons and 15 KVK companies for its cast. Installing the set import
 4. README: one short section "Demoregisters": BRP and KVK are mock registers with fictional people and companies.
 Rules: BUILD-BRIEF.md applies. Do not touch OpenProject/Keycloak beyond what the seed needs. Merge the PR yourself when
 the Actions run is green (Ruben authorised lanes to merge). Log in log/ZR.md; DONE when merged and green on main.
+
+## Coordination (30 Nov 14:40 UTC)
+The seed also runs `occ launchpad:demo:load --retire-showcases` (launchpad start pages, owned by the launchpad lanes): keep it exactly as is and run it after the example set, so launchpad pages see the set's users and groups. The hosted Argo tenant (other track) already installs the zuiddrecht set with mock brp/kvk (openregister #4658); match how its tenant-setup orders the steps if anything conflicts. No other session has work in flight on this repo (checked 14:40).
