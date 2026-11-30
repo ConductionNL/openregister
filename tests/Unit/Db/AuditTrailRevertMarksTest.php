@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
 
 declare(strict_types=1);

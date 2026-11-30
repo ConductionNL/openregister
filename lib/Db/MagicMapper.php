@@ -3311,7 +3311,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return MagicColumnSql
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function columnSql(): MagicColumnSql {
 		$platform = $this->db->getDatabasePlatform();
@@ -4067,7 +4067,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return TableStructureSync
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function tableSync(string $tableName, MagicColumnDrift $columns): TableStructureSync {
 		$platform = $this->db->getDatabasePlatform();

@@ -688,7 +688,7 @@ class WebhookService {
 	 * @return string|null The `webhook:{host}` key.
 	 *
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function receiverBreakerKey(Webhook $webhook): ?string {
 		if ($this->breakers === null) {
@@ -714,7 +714,7 @@ class WebhookService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function countReceiverOutcome(?string $key, int $statusCode): void {
 		$breaker = $this->breakers;
@@ -743,7 +743,7 @@ class WebhookService {
 	 *
 	 * @return bool Always false: the delivery has not happened.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function deferDelivery(WebhookDeliveryAttempt $delivery, DependencyRefusalInterface $refusal): bool {
 		$log = $delivery->log;

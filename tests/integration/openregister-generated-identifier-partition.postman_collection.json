@@ -13,7 +13,7 @@
 	"info": {
 		"_postman_id": "openregister-generated-identifier-partition-v1",
 		"name": "OpenRegister generated identifier per partition",
-		"description": "# Generated identifier per partition\n\nopenspec/changes/generated-identifier-partition task 2.2: `x-openregister-generated` with `partitionBy: unit` numbers each unit from one in each period (`{year}-{seq:5}`, `resetOn: year`); an object without a unit draws from the unpartitioned counter; a supplied number advances only its own unit's counter; a dotted `partitionBy` is refused at schema save.\n\nThe sequence name is per run, so its counters start fresh in the current year: the same state as the first object of a new year. Creates its own register and removes it at the end.",
+		"description": "# Generated identifier per partition\n\nopenspec/changes/archive/2026-11-30-generated-identifier-partition task 2.2: `x-openregister-generated` with `partitionBy: unit` numbers each unit from one in each period (`{year}-{seq:5}`, `resetOn: year`); an object without a unit draws from the unpartitioned counter; a supplied number advances only its own unit's counter; a dotted `partitionBy` is refused at schema save.\n\nThe sequence name is per run, so its counters start fresh in the current year: the same state as the first object of a new year. Creates its own register and removes it at the end.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"auth": {

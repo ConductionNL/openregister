@@ -284,7 +284,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return array<int, array{schema: string, count: int}>
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	private function referencePreview(string $from, string $into): array {
 		if ($this->relinker === null) {
@@ -344,7 +344,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return ReferenceRelinkPlan
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	private function referencePlan(string $from, string $into): ReferenceRelinkPlan {
 		if ($this->relinker === null) {
@@ -366,7 +366,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @throws RuntimeException When the references exceed the cap.
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	private function guardReferenceCap(MergeRun $run): void {
 		if ($this->relinker === null) {
@@ -396,7 +396,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	private function relinkReferences(MergeRun $run): void {
 		if ($this->relinker === null) {
@@ -834,7 +834,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @return bool True when restored or nothing was left to restore; false when the field was edited since, or the restore failed.
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	private function restoreReferenceMove(array $move): bool {
 		$objectUuid = (string)($move['object'] ?? '');

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\TaskMapper;
 /**
  * Reads an object's tasks from the task store and hands them out as records.
  *
- * @spec openspec/changes/object-task-reader/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
  */
 class ObjectTaskReader implements ObjectTaskReaderInterface {
 
@@ -51,7 +51,7 @@ class ObjectTaskReader implements ObjectTaskReaderInterface {
 	 *
 	 * @return array<int,ObjectTaskRecord> The tasks.
 	 *
-	 * @spec openspec/changes/object-task-reader/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
 	 */
 	public function tasksOnObject(string $objectUuid): array {
 		if (trim($objectUuid) === '') {

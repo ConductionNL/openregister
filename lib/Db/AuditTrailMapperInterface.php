@@ -223,7 +223,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return AuditTrail The created (or merged) audit trail
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function recordChange(AuditedChange $change): AuditTrail;
 

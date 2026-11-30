@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner
  * @uses \OCA\OpenRegister\Exception\ReadOnlyQueryException
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 class AdminQueryRunnerTest extends TestCase {
 

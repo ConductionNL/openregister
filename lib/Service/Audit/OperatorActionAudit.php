@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Writes one audit trail entry as the current user, through the audit entry port.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 final class OperatorActionAudit implements OperatorActionAuditInterface {
 

@@ -195,7 +195,7 @@ class RevertHandler implements RevertHandlerInterface {
 	 *
 	 * @throws ValidationException If the restored data fails the current schema; nothing is written.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function saveReverted(ObjectEntity $reverted, array $context, RevertPoint $point): ObjectEntity {
 		$this->validateAgainstCurrentSchema(object: $reverted, schema: $context['schema']);
@@ -226,7 +226,7 @@ class RevertHandler implements RevertHandlerInterface {
 	 *
 	 * @return array{revertedTo: string, revertedToVersion?: string} The markers.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private static function revertMarks(RevertPoint $point, ObjectEntity $reverted): array {
 		$until = $point->until;

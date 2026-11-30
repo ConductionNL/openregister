@@ -1081,7 +1081,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return JSONResponse JSON response with nodes and edges, or an error
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function model(int|string $id): JSONResponse {
 		try {

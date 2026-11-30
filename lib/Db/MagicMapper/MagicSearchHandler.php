@@ -6624,7 +6624,7 @@ class MagicSearchHandler {
 	 *
 	 * @return array<string, mixed> The marker.
 	 *
-	 * @spec openspec/changes/object-deleted-lens/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function deletedMarker(mixed $raw): array {
 		if (is_array($raw) === true) {

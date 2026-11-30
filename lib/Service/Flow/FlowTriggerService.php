@@ -306,7 +306,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function acceptedBy(string $flowId, FlowTrigger $trigger): bool {
 		if ($this->published === null || in_array($trigger->event, self::FILTERED_EVENTS, true) === false) {

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * above it ({@see ForcedChannelPolicy::decide()}). A user with an account is
  * inside the organisation, so the audience is internal (design D-3).
  *
- * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
  */
 class RecipientKindAnswer {
 
@@ -71,7 +71,7 @@ class RecipientKindAnswer {
 	 * @return array<string, mixed>|null The answer (user, schema, notification, enabled, channels, layer,
 	 *                                   forced, reason, internalOnly, refusal, layers), or null.
 	 *
-	 * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
 	 */
 	public function answer(string $userId, string $schemaSlug, string $notificationKey, array $scopes = []): ?array {
 		$declaration = $this->declaration(schemaSlug: $schemaSlug, notificationKey: $notificationKey);

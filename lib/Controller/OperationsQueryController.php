@@ -26,7 +26,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCP\IRequest;
 /**
  * OperationsQueryController.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 class OperationsQueryController extends Controller {
 
@@ -78,7 +78,7 @@ class OperationsQueryController extends Controller {
 	 *
 	 * @return JSONResponse The GraphQL result, or 400 `READ_ONLY` when the query writes.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function run(): JSONResponse {
 		$query = (string) $this->request->getParam('query', '');
@@ -115,7 +115,7 @@ class OperationsQueryController extends Controller {
 	 *
 	 * @return JSONResponse|DataDownloadResponse The file, 400 `READ_ONLY` when the query writes, or 422 when there is nothing to download.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function export(): JSONResponse|DataDownloadResponse {
 		$query = (string) $this->request->getParam('query', '');

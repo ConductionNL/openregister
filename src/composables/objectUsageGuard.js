@@ -41,7 +41,7 @@ export function objectUsageGuard(isOpen) {
 		 * Initialize when the dialog mounts open: the modal host mounts it
 		 * only while its navigation key is set, so no later update follows.
 		 *
-		 * @spec openspec/changes/modals-mount-on-open/specs/entity-management-modals/spec.md
+		 * @spec openspec/specs/entity-management-modals/spec.md
 		 */
 		mounted() {
 			if (!this.isUpdated && isOpen()) {

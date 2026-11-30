@@ -5278,7 +5278,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return AuditTrail The audit row.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function auditUpdate(ObjectUpdateRun $run, ObjectEntity $updatedEntity): AuditTrail {
 		return $this->auditTrailMapper->recordChange(

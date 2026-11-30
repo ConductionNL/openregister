@@ -2121,7 +2121,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return list<array{flow: string, step: string, field: string, renamedTo: string, message: string}>
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	private function flowRenameWarnings(Schema $schema, SchemaChangeSet $changeSet): array {
 		try {

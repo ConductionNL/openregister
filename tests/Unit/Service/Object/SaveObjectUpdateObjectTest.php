@@ -360,7 +360,7 @@ final class SaveObjectUpdateObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testARevertOriginIsAuditedAsARevertWithItsMarks(): void {
 		$outcome = $this->runUpdate(
@@ -384,7 +384,7 @@ final class SaveObjectUpdateObjectTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testARevertOriginHonoursAuditTrailsOff(): void {
 		$outcome = $this->runUpdate(case: ['data' => ['title' => 'then'], 'origin' => 'revert', 'audit' => false]);

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Symfony\Component\Uid\Uuid;
  * values. The query text is capped so one enormous document cannot bloat the
  * trail, and its sha256 lets two runs of the same query be recognised as one.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 class AdminQueryAudit {
 
@@ -98,7 +98,7 @@ class AdminQueryAudit {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `Uuid::v4()` is the standard Symfony UID pattern used across this codebase.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function record(string $action, string $query, array $variables, ?string $operation, array $outcome): void {
 		$user = $this->userSession->getUser();

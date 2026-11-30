@@ -3,7 +3,7 @@
  * loads that pair's candidates with no picking, and an unknown value loads
  * nothing and says which value it did not know.
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#scenario-an-app-sends-the-steward-to-the-duplicates-of-one-schema
+ * @spec openspec/specs/mdm-merge/spec.md#scenario-an-app-sends-the-steward-to-the-duplicates-of-one-schema
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

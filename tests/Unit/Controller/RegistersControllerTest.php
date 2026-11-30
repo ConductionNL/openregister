@@ -492,7 +492,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * The model of a readable register is the service's nodes and edges.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturnsTheRegistersNodesAndEdges(): void {
 		$register = $this->createRealRegister(1, 'Zaken');
@@ -510,7 +510,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A register the caller cannot read is a 404, and no model is built.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturns404WhenRegisterNotFound(): void {
 		$this->registerService->method('find')->willThrowException(new DoesNotExistException('Not found'));
@@ -526,7 +526,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A failure is a 500 that does not repeat the cause.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturns500WithoutTheCause(): void {
 		$this->registerService->method('find')->willReturn($this->createRealRegister(1, 'Zaken'));

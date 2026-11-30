@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use RuntimeException;
  * `outbound`, `webhook`), never the key's host or source id: the refusal can
  * reach an anonymous caller on a public route.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 class DependencyUnavailableException extends RuntimeException implements DependencyRefusalInterface {
 
@@ -58,7 +58,7 @@ class DependencyUnavailableException extends RuntimeException implements Depende
 	 *
 	 * @return string One of `database`, `llm`, `source`, `outbound`, `webhook`, or the bare key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function classOf(string $key): string {
 		return explode(':', $key, 2)[0];
@@ -69,7 +69,7 @@ class DependencyUnavailableException extends RuntimeException implements Depende
 	 *
 	 * @return string The class.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function dependency(): string {
 		return self::classOf(key: $this->key);
@@ -80,7 +80,7 @@ class DependencyUnavailableException extends RuntimeException implements Depende
 	 *
 	 * @return int The seconds.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function retryAfter(): int {
 		return max(1, $this->retryAfter);

@@ -328,7 +328,7 @@ export default {
 		 * The searched schema's geometry property, or null when it has none.
 		 * The map is offered only for a schema that has one.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 * @return {string|null}
 		 */
 		geoProperty() {
@@ -338,7 +338,7 @@ export default {
 		/**
 		 * The records the map shows: those inside the drawn area, else the list's.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 * @return {Array<object>}
 		 */
 		mapObjects() {
@@ -470,7 +470,7 @@ export default {
 		 * A schema without a geometry property has no map.
 		 *
 		 * @param {string|null} newVal The geometry property.
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		geoProperty(newVal) {
 			if (newVal === null) {
@@ -525,7 +525,7 @@ export default {
 		/**
 		 * Show the records on the map.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		openMap() {
 			this.mapOpen = true
@@ -534,7 +534,7 @@ export default {
 		/**
 		 * Back to the list; a drawn area is dropped with the map.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		closeMap() {
 			this.mapOpen = false
@@ -547,7 +547,7 @@ export default {
 		 *
 		 * @param {object} area The GeoJSON Polygon or MultiPolygon.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		async handleMapArea(area) {
 			this.mapArea = area
@@ -575,7 +575,7 @@ export default {
 		/**
 		 * The area was removed: the map shows the whole list again.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		handleMapAreaCleared() {
 			this.mapArea = null
