@@ -1,6 +1,6 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { dashboardStore, navigationStore } from '../../store/store.js'
+import { dashboardStore, navigationStore, registerStore } from '../../store/store.js'
 </script>
 
 <template>
@@ -234,6 +234,27 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The registers the counts are taken over: the dashboard's register
+		 * entries when they are loaded, else the register list this page shows
+		 * (the sidebar loads only the dashboard totals, not every register's
+		 * entry). The System Totals / Orphaned Items rows are left out either way.
+		 *
+		 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-2.2
+		 * @return {Array}
+		 */
+		filteredRegisters() {
+			const fromDashboard = dashboardScope.computed.filteredRegisters.call(this)
+			if (fromDashboard.length > 0) {
+				return fromDashboard
+			}
+			return registerStore.registerList.filter(
+				(register) =>
+					register.title !== 'System Totals'
+					&& register.title !== 'Orphaned Items',
+			)
+		},
+
 		/**
 		 * System totals stats from the dashboard store.
 		 *

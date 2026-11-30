@@ -21,6 +21,7 @@
   > 2026-11-25: `PdfImageBurner` (reached through `ImageBurner::burnPdfPages()`): a region's `page` is the 1-based PDF page and its box is relative to that page's one image XObject, which is replaced under the same object id by the burned raster, Flate-compressed in its own colour space (DeviceGray, DeviceRGB, ICCBased with N 1 or 3; JPEG or Flate or unfiltered, 8 bits). Its XMP stream is emptied and the PDF is rebuilt in one revision. A page with no image or several, a CMYK, JPX or mask image, a page the PDF lacks and a corrupt PDF are refused with no output. Tests: `PdfImageBurnerTest` (18), `ImageRedactionServiceTest::testAnImageOnlyPdfPageIsBurnedNotOverlaid`, `testAPdfRegionThatCannotBeBurnedLeavesNoOutput`.
 - [x] 3.3 DOCX and ODT media: replace the affected media part. Verify: `testAnImageInsideADocxIsBurned`.
 - [x] 3.4 Refuse to write an output when a decided region could not be burned (unsupported encoding, corrupt image): the call fails naming the file and region, and no `_anonymized` sibling is left behind. Verify: `testAnUnburnableRegionLeavesNoOutput`.
+- [x] 3.5 A full-page region on a PDF page blanks that page whatever it holds (openregister#11367): `PdfPageBlanker` keeps the page's geometry, gives it no resources and one opaque fill, and empties every object only the blanked pages reached, plus the object streams. Verify: `tests/Unit/Service/File/PdfPageBlankerTest.php`.
 
 ## 4. Wiring (REQ-AIS-004)
 

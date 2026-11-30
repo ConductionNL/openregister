@@ -17,8 +17,9 @@
   - Every schema with no authorization is LISTED BY NAME with an intent: public, authenticated, or restricted. 504 of them at the 2026-08-15 measurement across 15 apps — scholiq 118, shillinq 114, procest 85, openconnector 39, decidesk 34, hermiq 28, pipelinq 26, docudesk 20, openregister 16, larpingapp 9, portaliq 9, and four more
   - The survey is re-run at review time rather than quoted — the number moves as apps ship schemas, and a stale denominator makes the audit read as complete when it is not
   - Each app's own maintainers state the intent for their schemas; this task collects and records, it does not decide on their behalf
-- [ ] Implement
-- [ ] Test
+  - Done 29 Nov 2026: re-run on every development head, 319/997 unmarked counting register-level blocks, 19 public-endpoint hits classified at their call sites, none intended public; intent per the coordinator decision of 29 Nov (option a). `docs/scripts/rbac-public-endpoint-survey.py <workspace>` re-runs it.
+- [x] Implement
+- [x] Test
 
 ### Task 2: Give the intended-public schemas an explicit rule
 - **spec_ref**: `openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller`

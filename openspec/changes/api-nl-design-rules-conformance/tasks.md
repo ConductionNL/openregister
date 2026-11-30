@@ -31,7 +31,8 @@
 
 ## 6. CI lint
 
-- [ ] 6.1 Vendor the official ruleset as `tests/oas/adr-ruleset-2.2.1.yaml`, extend it from `.spectral.yml` with the D-4 deviations turned off by name, replace the broken `validate-oas` script in `package.json`, and add a lint step to `.github/workflows/api-test-coverage.yml` after the instance boots. Verify: the step fails on a branch that adds a trailing-slash path and passes on development.
+- [x] 6.1 Vendor the official ruleset as `tests/oas/adr-ruleset-2.2.1.yaml`, extend it from `.spectral.yml` with the D-4 deviations turned off by name, replace the broken `validate-oas` script in `package.json`, and add a lint step to `.github/workflows/api-test-coverage.yml` after the instance boots. Verify: the step fails on a branch that adds a trailing-slash path and passes on development.
+  - Built: `tests/oas/adr-ruleset-2.2.1.yaml` is the Logius 2.2.1 linter verbatim under a provenance header; `.spectral.yml` extends `spectral:oas` then it (that order keeps its errors), turns off only the two D-4 deviations, and lowers the six rules main fails today (kebab-case, problem-details x2, version header, date-time format, https on a plain-HTTP instance) to warnings, each still `fail` in the conformance report. `scripts/lint-oas.sh` (`npm run validate-oas`) fetches `/api/registers/oas` and lints it; the Newman job runs it before Newman. Measured on NC 34 + PostgreSQL 16 with main: 0 errors; with a trailing slash added to the `/contexts/{register}` path in `OasService`: `path-keys-no-trailing-slash` errors, exit 1. The ruleset's own `nlgov:paths-no-trailing-slash` pattern never matches (it needs a space before the slash). `SpectralRulesetAgreesWithCatalogueTest` keeps the off-list equal to the catalogue's deviations.
 
 ## 7. Docs and end-to-end test
 

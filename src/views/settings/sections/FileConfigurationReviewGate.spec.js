@@ -94,6 +94,19 @@ describe('FileConfiguration review gate setting', () => {
 		)
 	})
 
+	it('switches the gate through setRequireReview and saves it', async () => {
+		const store = storeWith({ anonymisation: { requireReview: false } })
+		const vm = section(store)
+		await vm.loadSettings()
+
+		await vm.setRequireReview(true)
+
+		expect(vm.fileSettings.requireReview).toBe(true)
+		expect(store.saveFileSettings).toHaveBeenCalledWith(
+			expect.objectContaining({ anonymisation: { requireReview: true } }),
+		)
+	})
+
 	it('leaves the gate out of a save made before the load', async () => {
 		const store = storeWith({})
 		const vm = section(store)

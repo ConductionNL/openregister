@@ -282,6 +282,31 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->assertSame([1, 2], array_map(static fn (ImageRegion $region): ?int => $region->relationId, $detection->regions));
 	}//end testTheSecondRelationOfAValueTakesItsSecondPlace()
 
+	public function testAFindingStoredAfterTheOcrIsLocatedOnItsWords(): void {
+		$this->ocrWords(self::janJansen());
+		$this->relations->method('findEntitiesForFile')->with(42)->willReturn(
+			[['relation_id' => 5, 'entity_id' => 3, 'confidence' => 1.0, 'entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen']]
+		);
+		$relation = new EntityRelation();
+		$relation->setId(5);
+		$this->relations->method('find')->with(5)->willReturn($relation);
+		$this->relations->expects($this->once())->method('update')->with($this->identicalTo($relation));
+		$this->anonymiq->expects($this->never())->method('detect');
+
+		$located = $this->service()->locateTextFindings($this->file('scan.pdf', 'application/pdf'));
+
+		$this->assertSame(1, $located);
+		$this->assertSame(1, $relation->getPage());
+		$this->assertEqualsWithDelta(['x' => 0.25, 'y' => 0.1, 'w' => 0.15, 'h' => 0.025], $relation->getBox(), 1e-9);
+	}//end testAFindingStoredAfterTheOcrIsLocatedOnItsWords()
+
+	public function testWithoutOcrWordsNoFindingIsLocated(): void {
+		$this->ocrWords(null);
+		$this->relations->expects($this->never())->method('update');
+
+		$this->assertSame(0, $this->service()->locateTextFindings($this->file('photo.png', 'image/png')));
+	}//end testWithoutOcrWordsNoFindingIsLocated()
+
 	public function testAnImageWithoutOcrIsNotDetectable(): void {
 		$this->ocrWords(null);
 		$this->relations->expects($this->never())->method('update');

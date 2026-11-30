@@ -1185,6 +1185,41 @@ export const useSettingsStore = defineStore('settings', {
 		},
 
 		/**
+		 * Get the object settings (vectorization and object text extraction mode)
+		 *
+		 * @return {Promise<object|null>} The stored settings, null when they cannot be read.
+		 * @spec exclude API passthrough to GET /api/settings/objects
+		 */
+		async getObjectSettings() {
+			return attempt(
+				async () => {
+					const body = await dataOf(axios.get(api('settings/objects')))
+					return body?.data ?? body ?? null
+				},
+				{ log: 'Failed to load object settings:', fallback: () => null },
+			)
+		},
+
+		/**
+		 * Save part of the object settings, keeping every key it does not name
+		 *
+		 * The endpoint stores the whole set (a key left out goes back to its
+		 * default), so the stored settings are read first and the change is
+		 * laid over them.
+		 *
+		 * @param {object} changes The keys to change, e.g. `{ objectExtractionMode: 'cron' }`.
+		 * @return {Promise<object>} The response body.
+		 * @spec exclude API passthrough to GET + PATCH /api/settings/objects/vectorize
+		 */
+		async saveObjectSettings(changes) {
+			const current = await this.getObjectSettings()
+			return attempt(
+				() => dataOf(axios.patch(api('settings/objects/vectorize'), { ...(current ?? {}), ...changes })),
+				{ log: 'Failed to save object settings:' },
+			)
+		},
+
+		/**
 		 * Get file extraction statistics
 		 *
 		 * @spec exclude API passthrough to GET /api/files/stats (stat loader)

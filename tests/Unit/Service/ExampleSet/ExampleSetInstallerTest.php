@@ -459,6 +459,41 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->app(app: 'catalogue', fragment: ['objects' => [$publication]]);
 	}//end publicationFragment()
 
+	/**
+	 * A change in one fragment on an object an earlier fragment of the same install creates passes the check on a
+	 * fresh instance, and the install makes it.
+	 *
+	 * @spec openspec/changes/example-set-changes-see-earlier-fragments/specs/example-sets/spec.md
+	 */
+	public function testAChangeOnAnObjectAnEarlierFragmentCreatesPassesTheCheckAndIsMade(): void {
+		$this->app(app: 'events', fragment: ['objects' => [['key' => 'event-1', 'register' => 'cases', 'schema' => 'case', 'data' => ['title' => 'Warmtenet Oost']]]]);
+		$this->app(app: 'portal', fragment: ['changes' => [
+			['key' => 'bind-form', 'register' => 'cases', 'schema' => 'case', 'where' => ['title' => 'Warmtenet Oost'], 'set' => ['formBinding' => 'form-7']],
+		]]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+		$this->assertSame(1, $check['checkedChanges']['cases case']);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], json_encode($report));
+		$rows = $this->store->rowsMatching(table: new RegisterSchemaRef(register: 'cases', schema: 'case'), where: ['title' => 'Warmtenet Oost']);
+		$this->assertCount(1, $rows);
+		$this->assertSame('form-7', $rows[0]['formBinding']);
+	}
+
+	public function testAChangeOnAnObjectNoFragmentDeclaresStillRefusesTheCheck(): void {
+		$this->app(app: 'portal', fragment: ['changes' => [
+			['key' => 'bind-form', 'register' => 'cases', 'schema' => 'case', 'where' => ['title' => 'Warmtenet Oost'], 'set' => ['formBinding' => 'form-7']],
+		]]);
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertCount(1, $check['refusals']);
+		$this->assertStringContainsString('no cases case with {"title":"Warmtenet Oost"} to change', $check['refusals'][0]);
+	}
+
 	public function testAnOptionalEntryWhoseAppIsAbsentIsSkippedAndTheSetInstalls(): void {
 		$this->publicationFragment(optional: true);
 		$plan = $this->catalogue->gather(set: 'demo');

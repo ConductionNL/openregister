@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
  *
  * Stateless: every method is a pure function over arrays.
  *
- * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class TransitionInputPaths {
 
@@ -54,7 +54,7 @@ final class TransitionInputPaths {
 	 *
 	 * @return array<string, mixed> The payload with every dotted key unfolded.
 	 *
-	 * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function unfold(array $data): array {
 		$unfolded = [];
@@ -79,7 +79,7 @@ final class TransitionInputPaths {
 	 *
 	 * @return array<int, string> The undeclared paths, dotted, in payload order.
 	 *
-	 * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function undeclared(array $declared, array $data): array {
 		return $this->undeclaredUnder(paths: array_keys($declared), data: $data, prefix: '');
@@ -93,7 +93,7 @@ final class TransitionInputPaths {
 	 *
 	 * @return array<int, string> The missing required paths, dotted.
 	 *
-	 * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function missing(array $declared, array $data): array {
 		$missing = [];
@@ -124,7 +124,7 @@ final class TransitionInputPaths {
 	 *
 	 * @return array<string, mixed> The object data with the accepted values in.
 	 *
-	 * @spec openspec/changes/transition-inputs-name-a-nested-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function merge(array $objectData, array $accepted, array $declared): array {
 		foreach ($accepted as $key => $value) {

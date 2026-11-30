@@ -139,9 +139,9 @@ class IntegrationsAdminSettings implements ISettings {
 		return array_merge(
 			$this->identityOf(provider: $provider),
 			[
-				'authStatus' => $health['authStatus'],
-				'status' => $health['status'],
-				'message' => $health['message'],
+				'authStatus' => $health['authStatus'] ?? null,
+				'status' => $health['status'] ?? null,
+				'message' => $health['message'] ?? null,
 			],
 			$links
 		);
