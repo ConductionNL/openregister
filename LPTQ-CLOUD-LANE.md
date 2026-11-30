@@ -21,7 +21,7 @@ TASKS
 - lp-l10n: DONE 2026-11-30 launchpad#2800.
 - tq-e2e: DONE 2026-11-30 (no app red).
 - lp-e2e: launchpad's full Playwright suite against current development in your own sandbox; fix every red. Skip anything another task below owns.
-- intranet-boards (design): HANDOFF intranet-boards. Redraw LpIntranet, LpDemoGemeenteDuin, LpManagement (+1440) on LpTitelWidget's header, every card on the 52+16 grid, no reader language switch, no hidden-widgets line, compact news list drawn as the announcements widget's compact option (FINISH-ORDER 30 Nov ~10:00).
+- intranet-boards (design): DONE 2026-11-30 design-system#1270. Redraw LpIntranet, LpDemoGemeenteDuin, LpManagement (+1440) on LpTitelWidget's header, every card on the 52+16 grid, no reader language switch, no hidden-widgets line, compact news list drawn as the announcements widget's compact option (FINISH-ORDER 30 Nov ~10:00).
 - showcase-rest: HANDOFF showcase-rest. REVIEW-LAUNCHPAD 67 at 1920 for LpDemoDeLinden, LpDemoVanDerBerg, LpDemoZaakbehandelaar, LpDemoDrilldown, LpDemoKcc (FINISH-ORDER 30 Nov ~08:00 decisions). Own sandbox from the demo-showcases setup (pixel/demo-showcases-2026-11-29.md says how).
 - showcase-intranet: after: intranet-boards. REVIEW-LAUNCHPAD 67 at 1920 and 1440 for LpIntranet, LpDemoGemeenteDuin, LpManagement against the redrawn boards; includes the announcements widget's compact display option (spec first). See the r-intra sections of the pixel file.
 - tq-instruments: HANDOFF tq-instruments. Rebuild thematiq's components, own-component and motion panels to the structure of TqComponenten, TqEigenComponent, TqBeweging (spec amended to the board).
