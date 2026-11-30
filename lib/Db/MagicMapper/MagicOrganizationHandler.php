@@ -258,6 +258,8 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * The configured Default Organisation's UUID, or null when none is configured or it cannot be read.
 	 *
 	 * @return string|null The UUID.
+	 *
+	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
 	 */
 	public function defaultOrganisation(): ?string {
 		if ($this->defaultOrganisationRead === true) {
@@ -269,7 +271,9 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 			$organisations = $this->container->get(OrganisationMapperInterface::class);
 			if (($organisations instanceof OrganisationMapperInterface) === true) {
 				$uuid = $organisations->getDefaultOrganisationFromConfig();
-				$this->defaultOrganisationUuid = (is_string($uuid) === true && $uuid !== '') ? $uuid : null;
+				if (is_string($uuid) === true && $uuid !== '') {
+					$this->defaultOrganisationUuid = $uuid;
+				}
 			}
 		} catch (\Throwable $e) {
 			$this->logger->warning(

@@ -73,7 +73,12 @@ class MagicOrganizationHandlerShippedConfigurationTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($admin);
 		$groups->method('isInGroup')->willReturn($admin);
-		$groups->method('getUserGroupIds')->willReturn($admin === true ? ['admin'] : ['users']);
+		$groupIds = ['users'];
+		if ($admin === true) {
+			$groupIds = ['admin'];
+		}
+
+		$groups->method('getUserGroupIds')->willReturn($groupIds);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
@@ -100,8 +105,9 @@ class MagicOrganizationHandlerShippedConfigurationTest extends TestCase {
 			}
 		);
 
-		$handler = $this->getMockBuilder(MagicOrganizationHandler::class)
-			->setConstructorArgs([new MagicMapperIdentity($session, $groups, $this->createMock(IUserManager::class)), $appConfig, $container, $this->createMock(LoggerInterface::class)])
+		$identity = new MagicMapperIdentity($session, $groups, $this->createMock(IUserManager::class));
+		$handler  = $this->getMockBuilder(MagicOrganizationHandler::class)
+			->setConstructorArgs([$identity, $appConfig, $container, $this->createMock(LoggerInterface::class)])
 			->onlyMethods(['getActiveOrganizationUuids', 'isCommandLine'])
 			->getMock();
 		$handler->method('getActiveOrganizationUuids')->willReturn($orgUuids);
@@ -138,12 +144,14 @@ class MagicOrganizationHandlerShippedConfigurationTest extends TestCase {
 	}
 
 	public function testWithoutADefaultOrganisationNothingExtraIsAdmitted(): void {
-		$this->assertSame(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']], $this->handler(['org-a'], null)->resolveOrganizationScope());
-		$this->assertSame(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']], $this->handler(['org-a'], '')->resolveOrganizationScope());
+		$expected = ['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']];
+		$this->assertSame($expected, $this->handler(['org-a'], null)->resolveOrganizationScope());
+		$this->assertSame($expected, $this->handler(['org-a'], '')->resolveOrganizationScope());
 	}
 
 	public function testAnUnreadableConfigurationAdmitsNothingExtra(): void {
-		$this->assertSame(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']], $this->handler(['org-a'], false)->resolveOrganizationScope());
+		$expected = ['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']];
+		$this->assertSame($expected, $this->handler(['org-a'], false)->resolveOrganizationScope());
 	}
 
 	public function testACallerWithoutAnOrganisationIsNotWidened(): void {
@@ -151,7 +159,8 @@ class MagicOrganizationHandlerShippedConfigurationTest extends TestCase {
 	}
 
 	public function testAnAdminsOrganisationLessScopeIsWidenedOnlyWhenItNamesOrganisations(): void {
-		$this->assertSame(['mode' => MagicOrganizationHandler::SCOPE_NULL_ONLY, 'uuids' => []], $this->handler([], 'org-default', admin: true)->resolveOrganizationScope());
+		$expected = ['mode' => MagicOrganizationHandler::SCOPE_NULL_ONLY, 'uuids' => []];
+		$this->assertSame($expected, $this->handler([], 'org-default', admin: true)->resolveOrganizationScope());
 		$this->assertSame(
 			['mode' => MagicOrganizationHandler::SCOPE_IN_OR_NULL, 'uuids' => ['org-a', 'org-default']],
 			$this->handler(['org-a'], 'org-default', admin: true)->resolveOrganizationScope()

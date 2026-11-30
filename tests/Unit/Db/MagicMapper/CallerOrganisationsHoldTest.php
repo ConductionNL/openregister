@@ -51,7 +51,9 @@ class CallerOrganisationsHoldTest extends TestCase {
 	/**
 	 * A mapper whose organisation handler decides the given scope.
 	 *
-	 * @param array{mode: string, uuids: array<int, string>}|null $scope The scope, null for no handler.
+	 * @param array{mode: string, uuids: array<int, string>}|null $scope         The scope, null for no handler.
+	 * @param bool                                                $adminOverride Whether the admin bypass is on.
+	 * @param string|null                                         $default       The configured Default Organisation.
 	 *
 	 * @return MagicMapper
 	 */
@@ -170,7 +172,8 @@ class CallerOrganisationsHoldTest extends TestCase {
 	}
 
 	public function testWithoutADefaultOrganisationNothingIsShippedConfiguration(): void {
-		$this->assertFalse($this->mapper(scope: ['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']])->readsOnlyAsShippedConfiguration(self::row(organisation: 'org-default')));
+		$mapper = $this->mapper(scope: ['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']]);
+		$this->assertFalse($mapper->readsOnlyAsShippedConfiguration(self::row(organisation: 'org-default')));
 		$this->assertFalse($this->mapper(scope: null)->readsOnlyAsShippedConfiguration(self::row(organisation: 'org-default')));
 	}
 }//end class
