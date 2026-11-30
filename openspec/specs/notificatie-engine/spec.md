@@ -1680,6 +1680,29 @@ preferences.
 - **THEN** the request is refused
 - @e2e exclude {authorization, covered by unit tests}
 
+### Requirement: A webhook rule may take its URL from the object (REQ-NRG-020)
+
+A non-persistent `webhook` channel MAY name `urlField` instead of a fixed `url`.
+When the rule fires, the system SHALL post to the URL held in that property of the
+object that fired, under the same checks as a fixed URL. When that property is
+absent, empty, not a string or not a valid http or https URL, the system SHALL send
+nothing, SHALL log the reason and SHALL record the delivery as failed. The
+validator SHALL accept `urlField` when it is a property name and SHALL refuse it on
+a persistent webhook.
+
+#### Scenario: The outcome goes to the subscriber's own callback
+
+- **GIVEN** a rule with `webhook.urlField: outcomeCallbackUrl`
+- **WHEN** it fires on an object whose `outcomeCallbackUrl` is `https://example.org/cb/1`
+- **THEN** the POST SHALL go to `https://example.org/cb/1`
+
+#### Scenario: An object without a callback gets no call
+
+- **GIVEN** the same rule
+- **WHEN** it fires on an object whose `outcomeCallbackUrl` is empty or malformed
+- **THEN** nothing SHALL be sent
+- **AND** the reason SHALL be logged
+
 ## Current Implementation Status
 - **Partially implemented -- in-app notifications**: `NotificationService` (`lib/Service/NotificationService.php`) exists and integrates with Nextcloud's `IManager` (INotificationManager). Currently limited to `configuration_update_available` notifications. `Notifier` (`lib/Notification/Notifier.php`) implements `INotifier` for formatting notifications with translations. Registered as a notifier service in `appinfo/info.xml`.
 - **Partially implemented -- webhook notifications**: `WebhookService` (`lib/Service/WebhookService.php`) handles outbound webhook delivery with HMAC signing, event filtering, and payload mapping. `WebhookEventListener` (`lib/Listener/WebhookEventListener.php`) listens for 55+ object/register/schema/configuration lifecycle events and triggers webhooks. Webhook entities stored via `WebhookMapper` with `organisation` field for multi-tenant scoping. Delivery logged in `WebhookLog`/`WebhookLogMapper`.
