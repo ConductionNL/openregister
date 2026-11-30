@@ -187,3 +187,14 @@ Every card now has the board's x, y, width and height (rect deltas 0) at both wi
 - The Woo announcement card (board: Aankondiging card with the read row) is a text widget live (G11).
 - People cards (photos, birthdays: data), community (Talk), Intranetmenu insets 15 vs 19, notice bar 62 vs 56 high (core button margin, #2704), board notice text "zaterdag 10 oktober" vs seed "zaterdag".
 - LpManagement: the period control (Deze maand / Kwartaal / Jaar) only shows when a top-level widget names a periodField on a register source; the showcase's register widgets are dossiq (absent here) and the date field is not known from this repo: needs a dossiq case date field in the zip. Filter card content needs a chosen filter (data). Container: dossiq counts show a dash and the container title repeats inside (T5 / data).
+
+## Round r6 at 1920: LpDemoKcc, LpDemoDrilldown (30 Nov ~12:00 CET, cloud-lptq-showcase-rest)
+
+Own cloud sandbox: NC 34.0.6 from git tag v34.0.6 + 3rdparty submodule (release tarballs 404/403 here), PostgreSQL 16, php -S :8080, OpenRegister main, thematiq development (zuiddrecht, --sync-core), launchpad development + #2838 + #2842 + #2848, nextcloud-vue #2580 built locally into launchpad's node_modules. `occ launchpad:demo:load`, cwf-perf 50,000, pieter (nl), the maintenance notice confirmed as pieter (boards draw none). design-system main + #1274 + #1275. Open a showcase by its slug: `/apps/launchpad/showcase-<id>`; `?dashboard=<uuid>` shows the reader's own dashboard. Drilldown measured with `--steps '[{"click":"text=Utrecht"},{"wait":3000},{"click":"text=Zeist"},{"wait":3000}]'`.
+
+| board | r5 failing | r6 flagged / paired | left |
+|---|---|---|---|
+| LpDemoKcc | 8 / 14 | 3 / 12 (0 missing, 0 extra) | two live tiles: kcc-api unreachable (T5; caption look #2838 unverified live); Kennisbank gapBelowTitle 102 vs 10.2 (G13 section label) |
+| LpDemoDrilldown | 6 / 14 | 5 / 9 (0 missing, 0 extra) | Provincies/Gemeenten/Status gapBelowTitle 8 vs 10.2 and Wijken 32 vs 10.2: the board's grey header meta line ('Grafiek · staaflijst · publiceert provincieCode') is not in any spec, so not built; Actieve filters title line height 16.8 vs 21; Provincies 12 rows overflow r7 (board QUESTION in COORDINATOR-QUEUE 10:27) |
+
+Fixed this round: Kcc clock card 0 flags (launchpad#2848: caption mode 16px lines + 12px top so the block centres; insetTop 24.6 vs 24.9). Drilldown chosen rows: ChartHost now passes the bus's values as `selected` (commit b9a8aba on launchpad#2842), Utrecht and Zeist bold with the darker bar as drawn.
