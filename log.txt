@@ -6578,3 +6578,4 @@ To https://github.com/ConductionNL/openregister
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-30T04:43:58Z precheck-20261130T043244-25a1df8e NORESULT tree 8960776242: deps failed
 2026-11-30T04:44:34Z integrator-20261130T032014-6950574a MERGED-TREE 4e17aa6911: 2 PRs, main now 672d88522c = tested tree
+2026-11-30T04:45:51Z session-20261130T040909-400565df help-dossiq-1 merged dossiq#7462 (e2e-citation-integrity 5.4+5.5, live 15/15 on own NC34+MariaDB: termijn exclusions off, share/search citations off with their provable halves asserted; contradictions 4 -> 0; 549 distinct scenarios). FOR dossiq/nc-vue: a refused related filter never names the field (OR _element refusals carry no definition id) and CnIndexPage draws 'An error occurred / Try again later' under the refusal notice.
