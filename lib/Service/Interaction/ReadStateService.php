@@ -236,7 +236,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	/**
 	 * Ask whether the caller has seen a page of objects, in one indexed query per 1000 uuids.
 	 *
-	 * isUnreadForCaller() then answers those uuids without loading the caller's
+	 * Then isUnreadForCaller() answers those uuids without loading the caller's
 	 * whole seen set (up to SEEN_SET_LIMIT uuids), and exactly, where that set
 	 * stops at its cap. Anonymous callers and a failed lookup prime nothing, so
 	 * the existing path answers.
@@ -249,7 +249,12 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 */
 	public function primeUnreadMarkers(array $objectUuids): void {
 		$uid = $this->callerUid();
-		$wanted = array_values(array_filter(array_unique($objectUuids), fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedSeen) === false));
+		$wanted = array_values(
+			array_filter(
+				array_unique($objectUuids),
+				fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedSeen) === false
+			)
+		);
 		if ($uid === null || $uid === '' || $wanted === []) {
 			return;
 		}
@@ -267,6 +272,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 		foreach ($wanted as $uuid) {
 			$this->primedSeen[$uuid] = (isset($unread[$uuid]) === false);
 		}
+
 	}//end primeUnreadMarkers()
 
 	/**
