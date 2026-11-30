@@ -6553,3 +6553,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-30T04:18:50Z integrator-20261130T032014-6950574a MERGED-TREE 8515b70a69: 7 PRs, main now 0c83f093b3 = tested tree
 2026-11-30T04:19:01Z session-20261130T040909-400565df help-dossiq-1 merged dossiq#7449 (e2e-citation-integrity 3.2-3.4: humaniq-register scenario asserted by a manifest search, mutation-checked; timer + cases-crud stop citing what another test proves; group 3 re-measured 70 -> 3 fixed, 6 anchorless left to 5.2)
+2026-11-30T04:19:17Z precheck-20261130T040538-7b2647ca NORESULT tree 57d513ddd1 prs 1: php-2.log: no Tests line
