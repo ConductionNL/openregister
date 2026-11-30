@@ -56,7 +56,7 @@ class KvkCastTest extends ExampleSetTestCase {
 
 		$this->assertSame(expected: 'KVK (hackathon demo)', actual: $plan['title']);
 		$this->assertCount(expectedCount: 8, haystack: $plan['cast']['organisations']);
-		$this->assertSame(expected: ['esmee', 'bas', 'ruud'], actual: array_keys(array_filter(
+		$this->assertSame(expected: ['ruud', 'esmee', 'bas'], actual: array_keys(array_filter(
 			$people,
 			static fn (array $p): bool => in_array('kcc', ($p['groups'] ?? []), true)
 		)));
