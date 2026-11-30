@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
+use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
 use OCP\IUser;
@@ -494,4 +495,75 @@ class JourneyRunServiceTest extends TestCase {
 		$this->assertSame(JourneyRunService::tokenOwner(token: $first['token']), $seen);
 		$this->assertSame(['id' => 'run-3', 'status' => 'draft'], $second);
 	}//end testAnAnonymousSaveIsOwnedByItsTokensHash()
+
+	/**
+	 * An owner an in-process caller asserts runs an authenticated journey as signed in;
+	 * its save is that owner's and mints no token.
+	 *
+	 * @return void
+	 */
+	public function testAnAssertedOwnerSavesAsSignedInWithoutAToken(): void {
+		$seen = null;
+		$this->submits->expects($this->once())->method('saveDraft')->willReturnCallback(
+			function (FormSubmission $submission) use (&$seen): array {
+				$seen = $submission->owner?->value();
+
+				return ['id' => 'run-4', 'status' => 'draft'];
+			}
+		);
+		$owner = DraftOwner::portalSubject(subjectRef: 'bsn:999993653');
+
+		$draft = $this->service(body: $this->registration(access: 'authenticated'))->save(
+			journeyId: 'journey-1',
+			stepId: 'about',
+			answers: ['kind' => 'company'],
+			submitter: new FormSubmitter(owner: $owner)
+		);
+
+		$this->assertSame(['id' => 'run-4', 'status' => 'draft'], $draft);
+		$this->assertSame($owner->value(), $seen);
+	}//end testAnAssertedOwnerSavesAsSignedInWithoutAToken()
+
+	/**
+	 * Without a token, an asserted owner resumes its own newest run.
+	 *
+	 * @return void
+	 */
+	public function testAnAssertedOwnerResumesItsOwnRun(): void {
+		$owner = DraftOwner::portalSubject(subjectRef: 'bsn:999993653');
+		$this->submits->expects($this->once())->method('findDraft')->willReturnCallback(
+			function (array $destination, FormSubmitter $submitter) use ($owner): array {
+				$this->assertSame($owner->value(), $submitter->owner?->value());
+				$this->assertSame('journey-1', $submitter->scope);
+
+				return ['id' => 'run-4', 'status' => 'draft', 'data' => ['name' => 'Acme'], 'updatedAt' => 'now'];
+			}
+		);
+
+		$run = $this->service(body: $this->registration(access: 'authenticated'))->resume(
+			journeyId: 'journey-1',
+			runId: null,
+			token: null,
+			submitter: new FormSubmitter(owner: $owner)
+		);
+
+		$this->assertSame('run-4', $run['run']);
+		$this->assertSame(['orgName' => 'Acme'], $run['answers']);
+	}//end testAnAssertedOwnerResumesItsOwnRun()
+
+	/**
+	 * A minTrust journey still refuses an asserted owner: no trust level reaches the run.
+	 *
+	 * @return void
+	 */
+	public function testAMinTrustJourneyStillRefusesAnAssertedOwner(): void {
+		$refusal = $this->refusal(
+			fn () => $this->service(body: $this->registration(access: 'minTrust'))->start(
+				journeyId: 'journey-1',
+				submitter: new FormSubmitter(owner: DraftOwner::portalSubject(subjectRef: 'bsn:999993653'))
+			)
+		);
+
+		$this->assertSame(403, $refusal->getStatus());
+	}//end testAMinTrustJourneyStillRefusesAnAssertedOwner()
 }//end class

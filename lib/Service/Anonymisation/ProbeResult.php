@@ -128,7 +128,7 @@ final class ProbeResult implements JsonSerializable {
 	 *
 	 * @return string One of the ERROR_* codes.
 	 *
-	 * @spec openspec/changes/anonymiser-backend-selection/specs/anonymiser-backend-selection/spec.md#requirement-a-per-backend-test-connection-probe-must-be-exposed-via-an-admin-ocs-endpoint
+	 * @spec openspec/specs/anonymiser-backend-selection/spec.md#requirement-a-per-backend-test-connection-probe-must-be-exposed-via-an-admin-ocs-endpoint
 	 */
 	public static function errorFromHttpMessage(string $message): string {
 		$lower = strtolower($message);

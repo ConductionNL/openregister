@@ -69,6 +69,7 @@ class TimeTrackerLinksControllerA24GoldenTest extends LinkedSourceGoldenTestCase
 			'link'          => ['link', ['r', 's', 'o']],
 			'createAndLink' => ['createAndLink', ['r', 's', 'o']],
 			'destroy'       => ['destroy', ['r', 's', 'o', 'e-7']],
+			'captureTime'   => ['captureTime', ['r', 's', 'o']],
 		];
 	}
 

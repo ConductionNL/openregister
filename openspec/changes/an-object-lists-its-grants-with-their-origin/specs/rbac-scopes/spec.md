@@ -10,7 +10,8 @@ verbs it holds on this record, the origin (`owner`, `shared`, `inherited` or `ru
 the level the grant is written at. A `shared` or `inherited` row MUST carry who created the
 share (`sharedBy`, with a display name). An `inherited` row MUST name the ancestor record.
 A `rule` row MUST carry the role it came through, if any, and the properties its condition
-matched on (`matchedOn`). Rules naming the same principal at more than one level MUST fold into one
+matched on (`matchedOn`). A rule naming an app identity (`app:<appId>`) MUST be a row of principal type `app`
+with the app id as its id and display name, never a `group`. Rules naming the same principal at more than one level MUST fold into one
 `rule` row that carries the widest level (`register`, then `schema`, then `object`), the
 role of the entry at that level, and the verbs and `matchedOn` of all of them.
 
@@ -34,6 +35,12 @@ A source that cannot be read MUST answer 500, never an empty list.
 - **AND** a record's own authorization block holds `woo-team` under `update`
 - **WHEN** a caller who may read its grants asks for the record's grants
 - **THEN** exactly one `rule` row names `woo-team`, with level `schema` and verbs `read` and `update`
+
+#### Scenario: An app a rule names is an app row
+- **GIVEN** the schema `case` holds `app:portaliq` under `read` and `create`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** one `rule` row has principal type `app`, id `portaliq` and display name `portaliq`
+- **AND** asking with `principalTypes=user,group` leaves it out
 
 #### Scenario: A conditional rule that does not fit the record is left out
 - **GIVEN** the same rule

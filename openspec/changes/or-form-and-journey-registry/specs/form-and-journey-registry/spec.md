@@ -122,6 +122,13 @@ SHALL produce indistinguishable responses.
 - **WHEN** they are presented together
 - **THEN** the response is identical to the response for a wholly unknown run
 
+#### Scenario: An app's own signed-in subject keeps its run without a token
+
+- **GIVEN** an app whose subjects are not Nextcloud users (a portal resident signed in with DigiD) that asserts the run's owner in-process, as it does for a draft outside a journey
+- **WHEN** it saves a run of a journey with access `authenticated`, and later resumes without a token
+- **THEN** the run is that owner's, no resume token is minted, and the resume finds that owner's newest run
+- **AND** the HTTP endpoint never asserts an owner, so a session-less request stays anonymous, and a `minTrust` journey still refuses the asserted owner
+
 ### Requirement: Anonymous submission MUST be throttled and MUST stamp no ownership
 
 A journey declaring `access: anonymous` SHALL be startable and submittable with
@@ -196,7 +203,6 @@ A journey MAY declare `mode: update` with a target schema. It SHALL then be star
 - **WHEN** the link is opened without an account and `telefoon` is changed to `0687654321` and submitted
 - **THEN** the object holds `0687654321`
 - **AND** the audit trail records the update with the link as the actor
-- @e2e exclude {specified only; task 6.3 adds tests/e2e/ci/form-update-link.spec.ts}
 
 #### Scenario: A field outside the journey is untouched
 

@@ -21,7 +21,7 @@ translatable, reading `KENTEKEN` on a Dutch instance.
 
 - **GIVEN** the same file with its plate detected, on an instance whose language is Dutch
 - **WHEN** the officer calls `POST /api/files/{fileId}/anonymize`
-- **THEN** the anonymised copy reads `[KENTEKEN-1]` where the plate was, and the plate text appears nowhere in it
+- **THEN** the anonymised copy reads `[KENTEKEN: 1]` where the plate was, and the plate text appears nowhere in it
 - @e2e exclude {API-only; covered by tests/integration/openregister-licence-plate-detection.postman_collection.json}
 
 ### Requirement: Jurisdiction identifiers come from a pattern set per country

@@ -15,6 +15,8 @@
 - [x] 2.7 Rule rows fold per principal and origin, keeping the widest level and its role (decision 29 Nov 2026, found live by dossiq case-access-card 4.3: the Toegang card listed a group once per level)
   - Test: GrantRowSetTest (fold to the widest level, role of the widest entry, equal-level role), ObjectGrantsReportTest::testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel (each red without the fix)
 
+- [x] 2.8 An `app:<appId>` rule principal is an `app` row, not a nameless `group` (found live by dossiq case-access-card 4.3: the Toegang card listed `app:portaliq` as a group)
+  - Test: GrantRuleFitTest::testAppPrefixedPrincipalIsAnApp, ObjectGrantsReportTest::testAnAppARuleNamesIsAnAppRow (each red without the fix)
 ## 3. The endpoint
 - [x] 3.1 `Controller/ObjectGrantsController::index()` and its route beside `objectPermissions#index`
 - [x] 3.2 A failed source answers 500 with a logged cause, never `[]` (D-8)

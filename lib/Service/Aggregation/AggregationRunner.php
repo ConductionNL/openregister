@@ -542,12 +542,17 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @param NamedAggregationRun $run The run; filter and appliedExtraFilter are set here.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	private function resolveRunFilter(NamedAggregationRun $run): void {
 		$declared = $this->placeholders->resolveArray($run->getDeclaredFilter());
-		$run->filter = $this->mergeNarrowingFilter(
-			declared: $declared,
-			narrowing: new RequestedNarrowing(constraints: $run->extraFilter, aggregation: $run->name)
+		$run->filter = BooleanFilterValues::read(
+			filter: $this->mergeNarrowingFilter(
+				declared: $declared,
+				narrowing: new RequestedNarrowing(constraints: $run->extraFilter, aggregation: $run->name)
+			),
+			schema: $run->schema
 		);
 		$run->appliedExtraFilter = array_diff_key($run->filter, $declared);
 	}//end resolveRunFilter()
@@ -859,7 +864,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 			register: $register,
 			schema: $schema,
 			query: $query,
-			resolvedQuery: $this->resolveAdhocQuery(query: $query),
+			resolvedQuery: $this->resolveAdhocQuery(query: $query, schema: $schema),
 			bypassRbac: $bypassRbac
 		);
 
@@ -954,18 +959,22 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * The query with placeholders inside its filter resolved.
 	 *
 	 * Resolves e.g. $now, $startOfMonth so the native SQL path can bind
-	 * concrete values. The resolved filter feeds both the cache key and the
-	 * SQL bindings.
+	 * concrete values, and reads the query-string spellings of a boolean
+	 * property's value as booleans (BooleanFilterValues). The resolved filter
+	 * feeds both the cache key and the SQL bindings.
 	 *
-	 * @param AggregationQuery $query The caller's query.
+	 * @param AggregationQuery $query  The caller's query.
+	 * @param Schema           $schema The schema the query runs over.
 	 *
 	 * @return AggregationQuery
+	 *
+	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
-	private function resolveAdhocQuery(AggregationQuery $query): AggregationQuery {
+	private function resolveAdhocQuery(AggregationQuery $query, Schema $schema): AggregationQuery {
 		return AggregationQuery::create(
 			metric: $query->metric,
 			field: $query->field,
-			filter: $this->placeholders->resolveArray($query->filter),
+			filter: BooleanFilterValues::read(filter: $this->placeholders->resolveArray($query->filter), schema: $schema),
 			layout: $query->layout()
 		);
 	}//end resolveAdhocQuery()
@@ -2598,20 +2607,43 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * Loose scalar equality: string-cast comparison when both sides are
 	 * scalar (BUG-SVC-9 — magic-table columns come back as strings while
 	 * the criterion may be int/bool/float), strict identity otherwise
-	 * (null / array / object members are never coerced).
+	 * (null / array / object members are never coerced). When one side is a
+	 * boolean the other is read as one (`'0'`/`'1'` from a TINYINT column,
+	 * `'true'`/`'false'` text), because a cast `false` is `''`.
 	 *
 	 * @param mixed $a First value.
 	 * @param mixed $b Second value.
 	 *
 	 * @return bool True when the two values are considered equal.
+	 *
+	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	private function scalarLooseEquals(mixed $a, mixed $b): bool {
+		if ((is_bool($a) === true || is_bool($b) === true) && is_scalar($a) === true && is_scalar($b) === true) {
+			return self::asBoolean(value: $a) === self::asBoolean(value: $b);
+		}
+
 		if (is_scalar($a) === true && is_scalar($b) === true) {
 			return ((string)$a === (string)$b);
 		}
 
 		return ($a === $b);
 	}//end scalarLooseEquals()
+
+	/**
+	 * A scalar read as a boolean, or null when it spells none.
+	 *
+	 * @param bool|int|float|string $value The value.
+	 *
+	 * @return bool|null
+	 */
+	private static function asBoolean(bool|int|float|string $value): ?bool {
+		if (is_bool($value) === true) {
+			return $value;
+		}
+
+		return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+	}//end asBoolean()
 
 	/**
 	 * Coerce date-like scalars to integer timestamps for ordered comparisons.
@@ -2749,7 +2781,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 */
 	private function nativeRequestSupported(NativeAggregationRequest $request, string $platform): bool {
 		$spec = $request->spec;
-		return $this->nativeShapeSupported(platform: $platform, spec: $spec) === true
+		return self::nativeShapeSupported(platform: $platform) === true
 			&& self::nativeMetricSupported(metric: $spec['metric'], field: $spec['field']) === true
 			&& self::nativeFilterSupported(filter: $spec['filter'], schema: $request->schema) === true;
 	}//end nativeRequestSupported()
@@ -2798,23 +2830,21 @@ class AggregationRunner implements AggregationRunnerInterface {
 	/**
 	 * Whether the platform runs this query shape natively.
 	 *
-	 * Postgres runs every shape. MySQL and SQLite run the time-bucket and the
-	 * grouped shapes; the ungrouped scalar shape depends on the Postgres numeric
-	 * cast and falls through to the PHP path.
+	 * Postgres, MySQL and SQLite run every shape: the time bucket, the groups
+	 * and the ungrouped scalar. The scalar used to fall through to the PHP
+	 * path outside Postgres, which read up to PHP_FALLBACK_ROW_CAP whole
+	 * objects per figure (a stat tile over 4,900 cases: ~900 ms) and
+	 * truncated beyond it, though nativeAggregateSql() has had a MySQL and
+	 * SQLite expression for every metric all along.
 	 *
-	 * @param string               $platform The platform short name
-	 * @param array<string, mixed> $spec     The native request's spec (its `dateBucket` and `groupBy`)
+	 * @param string $platform The platform short name
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
+	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-an-ungrouped-figure-runs-as-sql-on-every-supported-database
 	 */
-	private function nativeShapeSupported(string $platform, array $spec): bool {
-		if ($platform === 'unknown') {
-			return false;
-		}
-
-		return $platform === 'postgres' || $spec['dateBucket'] !== null || count($this->resolveGroupFields(groupBy: $spec['groupBy'])) > 0;
+	private static function nativeShapeSupported(string $platform): bool {
+		return $platform !== 'unknown';
 	}//end nativeShapeSupported()
 
 	/**
@@ -3194,7 +3224,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 			}
 
 			if (is_array($value) === false) {
-				$query->where(predicate: $column.' = ?', bindings: [$this->bindValue(value: $value)]);
+				$query->where(predicate: $column.' = ?', bindings: [$this->bindValue(value: $value, query: $query)]);
 				continue;
 			}
 
@@ -3226,7 +3256,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		$target->query->where(
 			predicate: $target->column.' IN ('.self::placeholders(count: count($list)).')',
-			bindings: $this->listBindings(list: $list)
+			bindings: $this->listBindings(list: $list, query: $target->query)
 		);
 	}//end addInPredicate()
 
@@ -3248,21 +3278,22 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		$target->query->where(
 			predicate: $target->column.' NOT IN ('.self::placeholders(count: count($list)).')',
-			bindings: $this->listBindings(list: $list)
+			bindings: $this->listBindings(list: $list, query: $target->query)
 		);
 	}//end addNotInPredicate()
 
 	/**
 	 * The bindings of a list predicate, in list order.
 	 *
-	 * @param array $list The values
+	 * @param array                  $list  The values
+	 * @param NativeAggregationQuery $query The query they bind into
 	 *
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
-	private function listBindings(array $list): array {
-		return array_map(fn (mixed $item): string => $this->bindValue(value: $item), array_values($list));
+	private function listBindings(array $list, NativeAggregationQuery $query): array {
+		return array_map(fn (mixed $item): string => $this->bindValue(value: $item, query: $query), array_values($list));
 	}//end listBindings()
 
 	/**
@@ -3339,7 +3370,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		if (isset(self::NATIVE_COMPARISONS[$term->operator]) === true) {
 			$target->query->where(
 				predicate: $target->column.' '.self::NATIVE_COMPARISONS[$term->operator].' ?',
-				bindings: [$this->bindValue(value: $term->operand)]
+				bindings: [$this->bindValue(value: $term->operand, query: $target->query)]
 			);
 		}
 	}//end addComparisonPredicate()
@@ -3656,8 +3687,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * query builder; acceptable for ad-hoc dashboard widgets, which are not
 	 * a hot loop.
 	 *
-	 * Any single metric bailing to null (e.g. an ungrouped ask on a
-	 * non-Postgres engine) bails the WHOLE multi-metric attempt to the PHP
+	 * Any single metric bailing to null (e.g. a filter the native SQL cannot
+	 * express) bails the WHOLE multi-metric attempt to the PHP
 	 * fallback, so the response is never a partial native/partial-PHP mix.
 	 * Not used for the time-bucket (`dateBucket`) path — mutually exclusive
 	 * with multi-metric, rejected upstream by AggregationQuery::create().
@@ -4048,28 +4079,51 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * DateTimeImmutable values come from the PlaceholderResolver
 	 * (e.g. `$startOfMonth`) — coerce them to ISO-8601 so they bind
-	 * cleanly against text/date columns. Other values pass through
-	 * as strings.
+	 * cleanly against text/date columns. A boolean binds as `true`/`false`
+	 * on Postgres and as `1`/`0` elsewhere: MySQL and SQLite store a boolean
+	 * column as an integer and read the text `'true'` as 0. Other values
+	 * pass through as strings.
 	 *
-	 * @param mixed $value Raw value to bind.
+	 * @param mixed                       $value Raw value to bind.
+	 * @param NativeAggregationQuery|null $query The query it binds into; null binds booleans as on Postgres.
 	 *
 	 * @return string SQL-ready string representation.
+	 *
+	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
-	private function bindValue(mixed $value): string {
+	private function bindValue(mixed $value, ?NativeAggregationQuery $query=null): string {
 		if ($value instanceof DateTimeInterface) {
 			return $value->format(DateTimeInterface::ATOM);
 		}
 
 		if (is_bool($value) === true) {
-			if ($value === true) {
-				return 'true';
-			}
-
-			return 'false';
+			return self::boolBinding(value: $value, query: $query);
 		}
 
 		return (string)$value;
 	}//end bindValue()
+
+	/**
+	 * The bind text of a boolean on the query's platform.
+	 *
+	 * @param bool                        $value The boolean.
+	 * @param NativeAggregationQuery|null $query The query it binds into.
+	 *
+	 * @return string
+	 */
+	private static function boolBinding(bool $value, ?NativeAggregationQuery $query): string {
+		$postgres = ($query === null || $query->isPostgres() === true);
+		$spellings = ['1', '0'];
+		if ($postgres === true) {
+			$spellings = ['true', 'false'];
+		}
+
+		if ($value === true) {
+			return $spellings[0];
+		}
+
+		return $spellings[1];
+	}//end boolBinding()
 
 	/**
 	 * Attach aggregates from a SECOND schema to each group of an already

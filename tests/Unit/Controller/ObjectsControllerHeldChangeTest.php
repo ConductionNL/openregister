@@ -105,6 +105,40 @@ class ObjectsControllerHeldChangeTest extends TestCase {
 	}//end testAnyOtherHookRefusalStillAnswers422()
 
 	/**
+	 * A hook that names a client-error status gets it; the body is unchanged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-write-hook-names-its-refusal-status/specs/objects-crud/spec.md
+	 */
+	public function testAHookThatNamesAClientErrorStatusGetsIt(): void {
+		$errors = ['code' => 'identifier-taken', 'message' => 'BSN 123 is already registered.', 'status' => 409];
+
+		$response = $this->refusal(new HookStoppedException(message: 'BSN 123 is already registered.', errors: $errors));
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame(['error' => 'BSN 123 is already registered.', 'errors' => $errors], $response->getData());
+	}//end testAHookThatNamesAClientErrorStatusGetsIt()
+
+	/**
+	 * A status outside 400-499, or not a whole number, keeps the 422.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-write-hook-names-its-refusal-status/specs/objects-crud/spec.md
+	 */
+	public function testAStatusThatIsNotAClientErrorKeeps422(): void {
+		foreach ([200, 204, 302, 399, 500, 503, '409', 409.0, null, 'conflict'] as $status) {
+			$response = $this->refusal(new HookStoppedException(message: 'No.', errors: ['status' => $status]));
+
+			$this->assertSame(422, $response->getStatus(), 'status '.var_export($status, true));
+		}
+
+		$this->assertSame(400, $this->refusal(new HookStoppedException(message: 'No.', errors: ['status' => 400]))->getStatus());
+		$this->assertSame(499, $this->refusal(new HookStoppedException(message: 'No.', errors: ['status' => 499]))->getStatus());
+	}//end testAStatusThatIsNotAClientErrorKeeps422()
+
+	/**
 	 * The controller's answer to a write refusal.
 	 *
 	 * @param HookStoppedException $exception The refusal.
