@@ -148,7 +148,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @return int How many clauses were applied.
 	 *
-	 * @throws InvalidArgumentException When a block names a schema that cannot be resolved.
+	 * @throws RelatedRowFilterNotSupportedException When a block is malformed or names an unresolvable schema.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
@@ -156,7 +156,7 @@ class RelatedRowQueryApplier {
 	 */
 	public function apply(RelatedRowFilterTarget $target, array $query, ?Schema $schema = null): int {
 		$filters = array_merge(
-			$this->filtersIn(query: $query),
+			$this->refusedAsCallerMistake(read: fn (): array => $this->filtersIn(query: $query)),
 			$this->referenceFiltersIn(query: $query, schema: $schema, register: $target->register)
 		);
 		if ($filters === []) {
@@ -165,12 +165,45 @@ class RelatedRowQueryApplier {
 
 		$engine = (new RelatedRowExistsClause())->engineFor(db: $this->db, logger: $this->logger);
 		$run    = new RelatedRowApplyRun(qb: $target->qb, register: $target->register, organisationScopeFor: $target->organisationScopeFor, engine: $engine);
-		foreach ($filters as $filter) {
-			$this->applyOne(run: $run, filter: $filter);
-		}
+		$this->refusedAsCallerMistake(
+			read: function () use ($run, $filters): array {
+				foreach ($filters as $filter) {
+					$this->applyOne(run: $run, filter: $filter);
+				}
+
+				return $filters;
+			}
+		);
 
 		return $run->applied;
 	}//end apply()
+
+	/**
+	 * Run one step of reading or applying `_related` / `_referenced` blocks, refusing a block the caller wrote wrongly.
+	 *
+	 * A malformed block, or one naming a schema that cannot be resolved (or two
+	 * schemas answering the name), is the caller's mistake, the same as a bad
+	 * `_ref` block: it is refused as a {@see RelatedRowFilterNotSupportedException},
+	 * which the API answers with HTTP 400 naming the part, rather than escaping
+	 * as a 500. A refusal that already has its own 400 keeps its class.
+	 *
+	 * @param callable(): array<mixed> $read The step.
+	 *
+	 * @return array<mixed> What the step returned.
+	 *
+	 * @throws RelatedRowFilterNotSupportedException When a block is unusable.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function refusedAsCallerMistake(callable $read): array {
+		try {
+			return $read();
+		} catch (RelatedRowFilterNotSupportedException | ExplicitRevealQueryException $e) {
+			throw $e;
+		} catch (InvalidArgumentException $e) {
+			throw new RelatedRowFilterNotSupportedException(message: $e->getMessage(), code: 0, previous: $e);
+		}
+	}//end refusedAsCallerMistake()
 
 	/**
 	 * Join the object a reference property points to, for a facet over one of its fields.

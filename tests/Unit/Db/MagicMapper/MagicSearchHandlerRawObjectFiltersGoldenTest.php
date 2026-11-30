@@ -78,6 +78,8 @@ class MagicSearchHandlerRawObjectFiltersGoldenTest extends TestCase {
 		'owner' => ['type' => 'object'],
 		'secret' => ['type' => 'object'],
 		'sealed' => ['type' => 'object', 'x-openregister-encrypted' => true],
+
+		'naam' => ['type' => 'string', 'translatable' => true],
 	];
 
 	/**
@@ -129,6 +131,9 @@ class MagicSearchHandlerRawObjectFiltersGoldenTest extends TestCase {
 			'object list' => ['owner' => ['abc', 'def']],
 			'missing' => ['nope' => 1, 'title' => 'x'],
 			'several' => ['title' => 'a', 'count' => ['gte' => 2], 'flag' => true],
+			'translatable scalar' => ['naam' => 'Basis/één'],
+			'translatable list' => ['naam' => ['a', 'b']],
+			'translatable like' => ['naam' => ['like' => 'Bas']],
 			'reserved and meta' => ['_limit' => 5, '@self' => ['owner' => 'x'], 'title' => 'y'],
 			'nested' => ['owner.name' => 'Jan'],
 			'nested deep' => ['owner.address.city' => ['in' => ['a', 'b']]],

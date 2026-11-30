@@ -27,11 +27,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rules\Support;
 
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
+use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilderInterface;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCA\OpenRegister\Service\Rules\ConditionTracer;
 
 /**
- * The calculation evaluator, the condition dialect and the tracer, bundled for RuleTrialService.
+ * The calculation evaluator, the payload builder, the condition dialect and the tracer, bundled for RuleTrialService.
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
@@ -43,6 +44,7 @@ final class RuleTrialEngine {
 	 * @param CalculationEvaluatorInterface $evaluator The JSON-AST evaluator.
 	 * @param ConditionTracer $tracer Names the operand that decided.
 	 * @param ConditionDialect $dialect Decides and evaluates a condition in whichever dialect it is written.
+	 * @param CalculationPayloadBuilderInterface $payloads The `@self`/`@ref`/`@aggregate` payload the save path evaluates a calculation against.
 	 *
 	 * @return void
 	 *
@@ -52,6 +54,7 @@ final class RuleTrialEngine {
 		public readonly CalculationEvaluatorInterface $evaluator,
 		public readonly ConditionTracer $tracer,
 		public readonly ConditionDialect $dialect,
+		public readonly CalculationPayloadBuilderInterface $payloads,
 	) {
 	}//end __construct()
 }//end class

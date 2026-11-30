@@ -2872,7 +2872,8 @@ class MagicSearchHandler {
 			quotedCol: $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $key), isPostgres: $run->isPostgres),
 			propertyType: $properties[$key]['type'] ?? 'string',
 			connection: $run->connection,
-			isPostgres: $run->isPostgres
+			isPostgres: $run->isPostgres,
+			translatable: (($properties[$key]['translatable'] ?? false) === true)
 		);
 	}//end rawObjectFieldFilter()
 
@@ -2972,8 +2973,18 @@ class MagicSearchHandler {
 		// Simple equality filter. Cast numeric columns to text when filtered
 		// by a non-numeric (e.g. UUID) value so PostgreSQL does not abort the
 		// whole UNION query with SQLSTATE[22P02].
-		$colRef = $this->rawColumnRef(field: $field, value: $value);
-		return ["{$colRef} = ".$field->quote(value: $value)];
+		$colRef   = $this->rawColumnRef(field: $field, value: $value);
+		$equality = "{$colRef} = ".$field->quote(value: $value);
+		if ($field->translatable === true && is_string($value) === true) {
+			$match = new TranslatableValueMatch(databasePlatform: $this->db->getDatabasePlatform());
+			$equality = $match->conditionSql(
+				column: $field->quotedCol,
+				equalitySql: $equality,
+				patternSqls: array_map(static fn (string $pattern): string => $field->quote(value: $pattern), $match->patterns(value: $value))
+			);
+		}
+
+		return [$equality];
 	}//end typedFieldConditionsSql()
 
 	/**
@@ -4552,7 +4563,7 @@ class MagicSearchHandler {
 		// A PHP boolean compares in its string form (boolean-filter-values).
 		$value = FilterParams::comparableValue(value: $value, propertyType: $field->propertyType);
 		if (is_array($value) === false) {
-			return [$this->comparisonPredicate(field: $field, comparison: new FieldComparison(operator: 'eq', operand: $value))];
+			return [$this->equalityPredicate(field: $field, value: $value)];
 		}
 
 		if (empty(array_intersect(array_keys($value), self::COMPARISON_OPERATORS)) === true) {
@@ -4561,6 +4572,31 @@ class MagicSearchHandler {
 
 		return $this->objectOperatorPredicates(field: $field, value: $value);
 	}//end typedFieldPredicates()
+
+	/**
+	 * The equality of a field and one value; on a translatable property also a stored language map holding it.
+	 *
+	 * @param ObjectFieldFilter $field The field: query builder, column, type and platform.
+	 * @param mixed             $value The value compared with.
+	 *
+	 * @return string The predicate.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-search-must-support-cross-language-and-language-specific-queries
+	 */
+	private function equalityPredicate(ObjectFieldFilter $field, mixed $value): string {
+		$equality = $this->comparisonPredicate(field: $field, comparison: new FieldComparison(operator: 'eq', operand: $value));
+		if ($field->translatable === false || is_string($value) === false) {
+			return $equality;
+		}
+
+		$match       = new TranslatableValueMatch(databasePlatform: $this->db->getDatabasePlatform());
+		$patternSqls = [];
+		foreach ($match->patterns(value: $value) as $pattern) {
+			$patternSqls[] = $field->qb->createNamedParameter($pattern);
+		}
+
+		return $match->conditionSql(column: $field->columnRef(), equalitySql: $equality, patternSqls: $patternSqls);
+	}//end equalityPredicate()
 
 	/**
 	 * One comparison of a field against a bound value.

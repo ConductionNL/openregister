@@ -1782,6 +1782,8 @@ Search/BackgroundJob/ReportRenderJob.php,251,Search,Search,Search/BackgroundJob/
 Search/BackgroundJob/SearchIndexRebuildJob.php,32,Search,Search,Search/BackgroundJob/SearchIndexRebuildJob.php,0,436,Search
 Search/Command/SearchIndexCommand.php,149,Search,Search,Search/Command/SearchIndexCommand.php,0,,Search
 Search/Controller/AggregationController.php,268,Search,Search,Search/Controller/AggregationController.php,0,,Search
+Search/Controller/Support/AggregationBatch.php,110,Search,Search,Search/Controller/Support/AggregationBatch.php,0,,Search
+Search/Controller/Support/AggregationReadRequest.php,95,Search,Search,Search/Controller/Support/AggregationReadRequest.php,0,,Search
 Search/Controller/CrossRegisterReportController.php,79,Search,Search,Search/Controller/CrossRegisterReportController.php,0,,Search
 Search/Controller/ContactSearchController.php,40,Search,Search,Search/Controller/ContactSearchController.php,0,,Search
 Search/Controller/DashboardController.php,217,Search,Search,Search/Controller/DashboardController.php,0,,Search
@@ -5316,3 +5318,4 @@ Service/TimeManagerRows.php,224,Service,Integrations,Integrations/Service/TimeMa
 Service/TimeEntryCaptureService.php,236,Service,Integrations,Integrations/Service/TimeEntryCaptureService.php,0,,Integrations
 Controller/Support/TimeCaptureEndpoint.php,137,Controller,Integrations,Integrations/Controller/Support/TimeCaptureEndpoint.php,0,,Integrations
 Service/ExampleSet/ExampleSetPlannedTargets.php,88,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetPlannedTargets.php,0,,Configuration
+Db/MagicMapper/TranslatableValueMatch.php,,Db,,,,,Core
