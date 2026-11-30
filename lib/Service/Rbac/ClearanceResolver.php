@@ -96,7 +96,7 @@ final class ClearanceResolver {
 	 * @return string
 	 *
 	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function forAdministrator(ClassificationScale $scale, array $groups=[], ?string $principal=null): string {
 		if ($scale->bindsAdministrators() === true) {

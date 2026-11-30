@@ -98,7 +98,7 @@ final class ClassificationListTerm {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function bindsAdministrators(Schema $schema): bool {
 		$block = (new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION))->value();
@@ -116,7 +116,7 @@ final class ClassificationListTerm {
 	 * @return array<int, string>|null
 	 *
 	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-ceiling-refuses-a-scope-outright
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function admittedLabels(ClassificationScale $scale, ClassificationLimits $limits, ClassificationCaller $caller): ?array {
 		$levels = $scale->levels();
