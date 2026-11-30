@@ -55,6 +55,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
+use OCA\OpenRegister\Search\Controller\Support\AggregationBatch;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Controller\Support\AggregationRun;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
@@ -638,6 +639,31 @@ class AggregationController extends Controller {
 
 		return $this->runAndRespond(run: $run, query: $query);
 	}//end timeseries()
+
+	/**
+	 * Several aggregation reads in one request: `POST /api/objects/aggregations/batch`.
+	 *
+	 * Body `{reads: [{kind: value|grouped|timeseries, register, schema, query}]}`,
+	 * where `query` is the query string the read's GET would send. Each read
+	 * runs through the action its GET reaches, as the same caller, so its
+	 * answer, refusal and cache verdict are its GET's; the reply is
+	 * `{results: [{status, data, cache}]}` in the order asked. Sheddable like
+	 * the reads it carries.
+	 *
+	 * @return JSONResponse The results, or a 400 for a malformed batch.
+	 *
+	 * A POST, so it keeps Nextcloud's request-token check: a page sends its
+	 * `requesttoken` header, an API client authenticates with an app password.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 */
+	#[Sheddable]
+	public function batch(): JSONResponse {
+		return (new AggregationBatch(request: $this->request, services: $this->services))
+			->respond(reads: $this->request->getParam('reads'));
+	}//end batch()
 
 	/**
 	 * The time-bucket request as the validator reads it, from the active request.
