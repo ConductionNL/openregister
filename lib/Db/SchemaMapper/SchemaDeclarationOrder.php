@@ -239,6 +239,11 @@ final class SchemaDeclarationOrder {
 	public const CONFIDENTIALITY = 360;
 
 	/**
+	 * The organisation an object's rights follow (object-organisation-from-a-property).
+	 */
+	public const ORGANISATION = 365;
+
+	/**
 	 * The reversible bulk actions (Processes).
 	 */
 	public const REVERSIBILITY = 370;
