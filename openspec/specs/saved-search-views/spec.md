@@ -349,6 +349,28 @@ remain.
 - **THEN** the response is 204 and the view is gone
 - @e2e exclude {covered by ViewServiceTest::testDeleteRemovesView}
 
+### Requirement: A view read can be written back unchanged
+
+`PUT` and `PATCH /api/views/{id}` SHALL accept a body that carries the view's
+own `id`, as a client sends when it writes back the view it just read, whether
+that `id` is the stored integer or a string. The view written SHALL always be
+the one the URL names: an `id` in the body SHALL neither refuse the request
+before the access checks run nor move the write onto another view.
+
+#### Scenario: the owner writes back the read unchanged
+
+- **GIVEN** a view owned by A
+- **WHEN** A sends `GET /api/views/{id}` and then `PUT /api/views/{id}` with that response's view as the body, integer `id` included
+- **THEN** the response is 200 and the view is saved
+- @e2e exclude {route merge, covered by ViewsControllerRouteIdTest::testABodyIdOfTheStoredIntegerStillWritesTheRoutedView}
+
+#### Scenario: a body naming another view does not move the write
+
+- **GIVEN** views 7 and 9, and a caller who reaches both
+- **WHEN** the caller sends `PUT /api/views/7` with `id` 9 in the body
+- **THEN** view 7 is the one checked and saved, and view 9 is untouched
+- @e2e exclude {route merge, covered by ViewsControllerRouteIdTest::testABodyNamingAnotherViewStillWritesTheRoutedView}
+
 ### Requirement: A view can be shared with users in read or write mode
 
 `sharedWith` SHALL accept entries `{user, mode}` beside `{group, mode}`. A user
