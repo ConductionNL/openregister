@@ -25,3 +25,11 @@ tests/e2e/pages.spec.ts:164:6 › Cases page › sidebar has search and filter c
 tests/e2e/pause-reason-with-chasing.spec.ts:184:6 › A pause names a reason, and the reason chases › a pause carries the declared reason and the party it waits on 
 tests/e2e/pause-reason-with-chasing.spec.ts:209:6 › A pause names a reason, and the reason chases › recording the aanvulling clears the reason and the reminders 
 tests/e2e/routing-by-weight-position-and-area.spec.ts:141:6 › work is divided in proportion to what each member is there for › a part-time colleague receives a smaller share over a full cycle 
+# 2026-11-30T06:28:09Z update (live-thematiq-1):
+#  - pages x3 -> dossiq#7483 (New case label since #7460), 13/13 live.
+#  - lists Tasks columns -> dossiq#7490 (nc-vue ^2.269.3: #2543 + #2551), 2/2 live; task-search-fields assignee + Due window green on it.
+#  - markers x4 -> dossiq#7485 (draft): attention read fixed (OCS header); handler probe now a correct red = OR property read rule hides the WHOLE case (404) instead of riskAssessment; UI [data-risk-level] and Work tab not rendered (not taken).
+#  - field-rules x4: APP/OR red, handler session 404 on a fieldRoleRules case (basic auth 200); same class as markers. Not fixed.
+#  - pause-reason x2 + handler-asks x1: RIG, green 10/10 once dossiq email_from_address is set (as #7403 notes).
+#  - routing-by-weight: afterAll cleanup timeouts / one case left by teardown on this slow rig; app path passes (rig timing).
+#  - task-search-fields 'Narrow to one case': rig residue (earlier runs' cancelled tasks push this run's rows off page 1 of All); the Tasks list search does not narrow (flow-tasks has no text predicate).
