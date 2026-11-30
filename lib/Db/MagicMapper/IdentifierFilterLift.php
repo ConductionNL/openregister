@@ -57,9 +57,10 @@ final class IdentifierFilterLift {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public static function lift(array $query, ?array $properties): array {
+	public function lift(array $query, ?array $properties): array {
+		$declared = ($properties ?? []);
 		foreach (self::IDENTIFIER_KEYS as $key) {
-			if (array_key_exists($key, $query) === false || isset(($properties ?? [])[$key]) === true) {
+			if (array_key_exists($key, $query) === false || isset($declared[$key]) === true) {
 				continue;
 			}
 

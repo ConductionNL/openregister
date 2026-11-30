@@ -20,6 +20,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift;
@@ -43,7 +45,7 @@ class IdentifierFilterLiftTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIdFilterSelectsByIdentifier(): void {
-		$query = IdentifierFilterLift::lift(query: ['id' => self::UUID, 'givenName' => 'Joep'], properties: ['givenName' => ['type' => 'string']]);
+		$query = (new IdentifierFilterLift())->lift(query: ['id' => self::UUID, 'givenName' => 'Joep'], properties: ['givenName' => ['type' => 'string']]);
 
 		self::assertSame(['givenName' => 'Joep', '@self' => ['uuid' => self::UUID]], $query);
 	}
@@ -54,7 +56,7 @@ class IdentifierFilterLiftTest extends TestCase {
 	 * @return void
 	 */
 	public function testAListOfIdsSelectsEachOfThem(): void {
-		$query = IdentifierFilterLift::lift(query: ['id' => [self::UUID, self::OTHER]], properties: []);
+		$query = (new IdentifierFilterLift())->lift(query: ['id' => [self::UUID, self::OTHER]], properties: []);
 
 		self::assertSame(['@self' => ['uuid' => [self::UUID, self::OTHER]]], $query);
 	}
@@ -65,7 +67,7 @@ class IdentifierFilterLiftTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUuidFilterJoinsTheOtherMetadataFilters(): void {
-		$query = IdentifierFilterLift::lift(query: ['@self' => ['register' => 5], 'uuid' => self::UUID], properties: null);
+		$query = (new IdentifierFilterLift())->lift(query: ['@self' => ['register' => 5], 'uuid' => self::UUID], properties: null);
 
 		self::assertSame(['@self' => ['register' => 5, 'uuid' => self::UUID]], $query);
 	}
@@ -78,7 +80,7 @@ class IdentifierFilterLiftTest extends TestCase {
 	public function testADeclaredIdPropertyIsLeftAlone(): void {
 		$query = ['id' => 'K-12'];
 
-		self::assertSame($query, IdentifierFilterLift::lift(query: $query, properties: ['id' => ['type' => 'string']]));
+		self::assertSame($query, (new IdentifierFilterLift())->lift(query: $query, properties: ['id' => ['type' => 'string']]));
 	}
 
 	/**
@@ -87,7 +89,7 @@ class IdentifierFilterLiftTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExplicitSelfUuidWins(): void {
-		$query = IdentifierFilterLift::lift(query: ['@self' => ['uuid' => self::OTHER], 'id' => self::UUID], properties: []);
+		$query = (new IdentifierFilterLift())->lift(query: ['@self' => ['uuid' => self::OTHER], 'id' => self::UUID], properties: []);
 
 		self::assertSame(['@self' => ['uuid' => self::OTHER]], $query);
 	}
@@ -99,9 +101,9 @@ class IdentifierFilterLiftTest extends TestCase {
 	 * @return void
 	 */
 	public function testAValueThatNamesNoIdentifierAddsNoCondition(): void {
-		self::assertSame([], IdentifierFilterLift::lift(query: ['id' => ''], properties: []));
-		self::assertSame([], IdentifierFilterLift::lift(query: ['id' => ['in' => [self::UUID]]], properties: []));
-		self::assertSame([], IdentifierFilterLift::lift(query: ['uuid' => [self::UUID, 7]], properties: []));
+		self::assertSame([], (new IdentifierFilterLift())->lift(query: ['id' => ''], properties: []));
+		self::assertSame([], (new IdentifierFilterLift())->lift(query: ['id' => ['in' => [self::UUID]]], properties: []));
+		self::assertSame([], (new IdentifierFilterLift())->lift(query: ['uuid' => [self::UUID, 7]], properties: []));
 	}
 
 	/**
@@ -112,6 +114,6 @@ class IdentifierFilterLiftTest extends TestCase {
 	public function testAQueryWithoutIdentifierIsUnchanged(): void {
 		$query = ['givenName' => 'Joep', '_limit' => 5];
 
-		self::assertSame($query, IdentifierFilterLift::lift(query: $query, properties: []));
+		self::assertSame($query, (new IdentifierFilterLift())->lift(query: $query, properties: []));
 	}
 }
