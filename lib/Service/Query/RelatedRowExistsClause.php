@@ -152,7 +152,6 @@ final class RelatedRowExistsClause {
 	 * @throws InvalidArgumentException When the engine is unknown or no access predicate was given.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
 	 */
 	public function render(RelatedRowFilter $filter, RelatedRowSubquery $subquery): array {
 		$inner = $subquery->inner;
@@ -192,7 +191,7 @@ final class RelatedRowExistsClause {
 	 *
 	 * @throws InvalidArgumentException When the access predicate is missing.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function joinOn(RelatedRowFilter $filter, RelatedRowSubquery $subquery): array {
 		if (trim($subquery->inner->accessPredicate) === '') {
@@ -217,7 +216,7 @@ final class RelatedRowExistsClause {
 	 *
 	 * @throws InvalidArgumentException When the field is not a column name.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function innerFieldExpression(RelatedRowSubquery $subquery, string $field): string {
 		return $this->fieldExpression(target: $subquery->target, field: $subquery->innerField(name: $field));
@@ -578,7 +577,7 @@ final class RelatedRowExistsClause {
 	 *
 	 * @return string The join condition.
 	 *
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function joinCondition(RelatedRowFilter $filter, RelatedRowSubquery $subquery): string {
 		$target = $subquery->target;
@@ -626,7 +625,7 @@ final class RelatedRowExistsClause {
 	 *
 	 * @throws InvalidArgumentException When the engine or storage is unknown.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function listContains(RelatedRowSqlTarget $target, RelatedRowField $outerField, string $innerUuid): string {
 		$list = $this->listExpression(target: $target, field: $outerField);
@@ -690,7 +689,7 @@ final class RelatedRowExistsClause {
 	 *
 	 * @throws InvalidArgumentException When the name is not a plain identifier, or the engine is unknown.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function quoteIdentifier(string $name, string $engine): string {
 		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*\z/', $name) !== 1) {

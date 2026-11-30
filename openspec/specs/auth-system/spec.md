@@ -34,6 +34,14 @@ OpenRegister MUST accept authentication via Nextcloud session cookies, HTTP Basi
 - **WHEN** the consumer sends `Authorization: Bearer {jwt-token}`
 - **THEN** `AuthorizationService::authorizeJwt()` MUST parse the token, extract the `iss` claim, look up the matching Consumer via `ConsumerMapper::findAll(['name' => issuer])`, verify the HMAC signature (HS256/HS384/HS512) using the Consumer's `authorizationConfiguration.publicKey`, validate `iat` and `exp` claims, and call `$this->userSession->setUser()` with the Consumer's mapped Nextcloud user (`Consumer::getUserId()`)
 
+#### Scenario: A ZGW consumer's iat may lie up to 300 seconds ahead
+- **GIVEN** a token presented to a ZGW API (dossiq's ZGW endpoints), whose `iat` lies between 60 and 300 seconds after the moment it is checked (VNG's ZGW API test collections sign with `iat = now + 257 s`)
+- **WHEN** the serving app validates its claims with `AuthorizationService::validateZgwPayload()`
+- **THEN** the token MUST be accepted on its `iat` (`JwtValidator::ZGW_ISSUE_TIME_SKEW_SECONDS` = 300)
+- **AND** an `iat` more than 300 seconds ahead MUST be refused with 'The token has an invalid issue time'
+- **AND** `nbf`, `exp` and the `jti` replay check MUST be the same as for any other consumer
+- **AND** every other consumer (`authorizeJwt()`, `validatePayload()`) MUST keep the 60 second skew
+
 #### Scenario: API key authentication for MCP and service-to-service calls
 - **GIVEN** an API consumer configured with `authorizationType: apiKey` and a map of valid keys to user IDs in `authorizationConfiguration`
 - **WHEN** a request includes the API key in the designated header
