@@ -9,3 +9,5 @@ ALREADY HANDLED ELSEWHERE (not touched):
 SANDBOX (not an app red):
 - woo-blind-review beforeAll 30 s hook timeout while seeding ten documents on php -S (an earlier lane saw it green in the same kind of sandbox).
 GREEN: status-capacity-limit, task-as-a-first-class-record, task-completed-with-a-form, task-completion-resumes-the-run, task-cutover-resume, task-defaults-to-case-handler, task-dependencies-and-the-next-planned-action, task-vtodo-projection, team-queue..widget-roles-declared (all but tenant-follows), woo-case-screens..woo-term-rolls (all but woo-blind-review).
+SECOND SLICE performance..splitting/starter (20 files, the e*..s* sweep's unreached tail), on dossiq development cf9102bd: 82 passed, 1 failed, 4 skipped.
+- routing-by-weight 'a part-time colleague receives a smaller share over a full cycle': 30 s test timeout, green in 37.7 s -> dossiq#7498 (spec only, 120 s budget), whole spec 6/6 live. Merge queued.
