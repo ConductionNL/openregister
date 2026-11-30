@@ -102,7 +102,7 @@ class ExampleSetAppConfig {
 	 *                                                                 written), or why the write failed.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-set-its-own-apps-config-and-undo-exactly-that-req-exs-015
-	 * @spec openspec/changes/example-set-app-config-at-least/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
 	 */
 	public function apply(ExampleSetConfigValue $target): array {
 		$had    = $this->store->has(app: $target->app, key: $target->key);
@@ -233,7 +233,7 @@ class ExampleSetAppConfig {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
-	 * @spec openspec/changes/example-set-app-config-at-least/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
 	 */
 	public function lost(array $entry): bool {
 		if (($entry['generated'] ?? false) === true) {
