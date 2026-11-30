@@ -421,14 +421,27 @@ final class MagicSchemaColumns {
 	/**
 	 * The column of a string property.
 	 *
+	 * A translatable string is stored as its language map, `{"nl": "…", "en": "…"}`,
+	 * which is longer than any one of its texts, so its `maxLength` bounds each
+	 * text and never the column: the column is TEXT. As a VARCHAR of the
+	 * maxLength, a 30-character case type short name refused its own Dutch text
+	 * of 23 characters on MySQL and MariaDB ("Data too long for column").
+	 *
 	 * @param string $columnName     The column name.
 	 * @param array  $propertyConfig The property configuration.
 	 *
 	 * @return (bool|int|string)[]
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	private function stringColumn(string $columnName, array $propertyConfig): array {
+		$maxLength = $propertyConfig['maxLength'] ?? null;
+		if (($propertyConfig['translatable'] ?? false) === true) {
+			$maxLength = null;
+		}
+
 		$shape = self::STRING_FORMATS[$this->stringFormat(propertyConfig: $propertyConfig)]
-			?? $this->plainStringShape(maxLength: $propertyConfig['maxLength'] ?? null);
+			?? $this->plainStringShape(maxLength: $maxLength);
 		$shape['nullable'] = $this->isRequiredIn(name: $columnName, propertyConfig: $propertyConfig) === false;
 
 		return ['name' => $columnName] + $shape;
