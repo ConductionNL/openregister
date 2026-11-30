@@ -343,6 +343,10 @@ class TaskController extends Controller {
 	/**
 	 * What an inbox listing selects: its filter, due window, anchor and order.
 	 *
+	 * `_search` narrows the listing to the tasks whose title or description
+	 * holds every word of it, in the datastore (the same term the unified
+	 * search provider already passes).
+	 *
 	 * @param ListQuery          $query The listing.
 	 * @param TaskInboxDueWindow $due   The due window and overdue instant.
 	 *
@@ -356,7 +360,8 @@ class TaskController extends Controller {
 			states: $this->stateList(state: $filters['state']),
 			isTerminal: $this->flagOrNull(value: $filters['isTerminal']),
 			priority: $filters['priority'],
-			kind: $this->trimmedOrNull(value: $filters['kind'])
+			kind: $this->trimmedOrNull(value: $filters['kind']),
+			term: $this->trimmedOrNull(value: $filters['_search'])
 		);
 		$anchor = new TaskInboxAnchor(
 			objectUuid: $filters['objectUuid'],

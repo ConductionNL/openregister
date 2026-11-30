@@ -274,6 +274,31 @@ class TaskControllerTest extends TestCase {
 	}//end testIndexPassesOpenFirstIntoTheCriteria()
 
 	/**
+	 * `_search` narrows the inbox to the tasks whose title or description holds it;
+	 * an empty or absent term filters nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	public function testIndexPassesTheSearchTermIntoTheCriteria(): void {
+		$seen = [];
+		$this->inbox->expects($this->exactly(3))->method('inbox')->willReturnCallback(
+			function (TaskInboxCriteria $criteria, TaskInboxPage $page) use (&$seen): array {
+				$seen[] = $criteria->term;
+
+				return ['results' => [], 'total' => 0, 'limit' => $page->limit, 'offset' => $page->offset];
+			}
+		);
+
+		$this->listInbox(params: ['_search' => '  bouwtekeningen ']);
+		$this->listInbox(params: ['_search' => '']);
+		$this->listInbox(params: []);
+
+		$this->assertSame(['bouwtekeningen', null, null], $seen);
+	}//end testIndexPassesTheSearchTermIntoTheCriteria()
+
+	/**
 	 * GET /api/flow-tasks/{uuid}: 404 for the invisible, 200 for the visible.
 	 *
 	 * @return void
