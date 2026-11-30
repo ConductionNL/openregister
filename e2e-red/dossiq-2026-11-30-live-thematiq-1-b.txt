@@ -1,0 +1,27 @@
+# dossiq live sweep e*..s*, live-thematiq-1, 2026-11-30T05:24:37Z
+# NC 34.0.6 + PostgreSQL 16 + APCu, php -S :8080 (8 workers, router, pcov off), OR main 12774b4c, dossiq development 41280cd3 (nc-vue 2.269.0), decidiq+integriq development, ci-seed, mail_smtpmode=null, CI=1, 1 worker, retries 0.
+# 57 files (leased one-personal-queue, renamed-api-aliases, support-note-switch, citizen-lookup left out): 187 passed, 21 failed, 18 skipped, 50 did not run (config globalTimeout 2280s hit at status-capacity-limit; performance..status-* not reached).
+# Known before: fees-and-payments (shillinq), integrations-page mailbox test (route gone), knowledge-base x2 (collectives leaf / board), ontvangstbevestiging (mail sender), lists Tasks columns (check on 2.269).
+# Being taken by live-thematiq-1: field-rules x4 (handler/officer read the case 404: not in dossiq-medewerkers), pages x3 (Cases add button is 'New case' since #7460, spec expects Add Case).
+# Open: markers-and-assessments x4 (attention GET as an unauthenticated context -> raisings undefined; 'anonymous' context reads riskAssessment.level), handler-asks-for-missing-information x1, pause-reason-with-chasing x2 (ask/aanvulling refused), routing-by-weight x1.
+tests/e2e/fees-and-payments-on-the-case.spec.ts:263:6 › a case type declares its fee, per intake channel › the balie and the portal raise their own amounts 
+tests/e2e/field-rules.spec.ts:269:6 › field rules per role › the officer keeps the field and the handler does not receive it 
+tests/e2e/field-rules.spec.ts:283:6 › field rules per role › the handler is refused the change the rule freezes 
+tests/e2e/field-rules.spec.ts:299:6 › field rules per role › the officer may still make that change 
+tests/e2e/field-rules.spec.ts:318:6 › field rules per role › the access tab names the rule behind the field that is not there 
+tests/e2e/handler-asks-for-missing-information.spec.ts:164:6 › The handler asks for missing information from the case page › a request opened meanwhile is refused with the server sentence, and the case keeps one 
+tests/e2e/integrations-page.spec.ts:319:6 › Integrations › shows the failed mailbox test as an error, with a fresh timestamp 
+tests/e2e/knowledge-base-on-the-case.spec.ts:120:6 › the case type carries its work instruction › the case type page offers the field to the person who authors the type 
+tests/e2e/knowledge-base-on-the-case.spec.ts:176:6 › the pages render through the leaf, or the tab is absent › the Knowledge tab is present exactly when Collectives is 
+tests/e2e/lists-let-the-reader-choose-columns.spec.ts:266:6 › a reader chooses which columns a list shows › the Tasks list offers a switch for every column it shows 
+tests/e2e/markers-and-assessments-on-the-case.spec.ts:265:6 › A case says what needs looking at, and who said so › both acts are attributed and kept, and clearing deletes no raising 
+tests/e2e/markers-and-assessments-on-the-case.spec.ts:361:6 › A case says what needs looking at, and who said so › a reader with the permission sees the level, the ground and the dates 
+tests/e2e/markers-and-assessments-on-the-case.spec.ts:386:6 › A case says what needs looking at, and who said so › a handler without the extra permission reads the case and not its level 
+tests/e2e/markers-and-assessments-on-the-case.spec.ts:479:6 › A case says what needs looking at, and who said so › opening the Work panel leaves the marker exactly where it was 
+tests/e2e/ontvangstbevestiging.spec.ts:141:6 › Ontvangstbevestiging (Awb 4:3a) › a confirmed case carries the record a handler can read 
+tests/e2e/pages.spec.ts:103:6 › Cases page › renders list view with correct controls 
+tests/e2e/pages.spec.ts:136:6 › Cases page › new case modal has correct fields ──
+tests/e2e/pages.spec.ts:164:6 › Cases page › sidebar has search and filter controls 
+tests/e2e/pause-reason-with-chasing.spec.ts:184:6 › A pause names a reason, and the reason chases › a pause carries the declared reason and the party it waits on 
+tests/e2e/pause-reason-with-chasing.spec.ts:209:6 › A pause names a reason, and the reason chases › recording the aanvulling clears the reason and the reminders 
+tests/e2e/routing-by-weight-position-and-area.spec.ts:141:6 › work is divided in proportion to what each member is there for › a part-time colleague receives a smaller share over a full cycle 
