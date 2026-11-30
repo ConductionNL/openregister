@@ -6542,3 +6542,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T04:03:07Z session-20261130T025535-f7de175d live-pipelinq-1 (session f7de175d) holds e2e-pipelinq-dashboard-analytics and e2e-pipelinq-align-claims-first-hour; other pipelinq live sessions please lease e2e-pipelinq-<spec> before taking a red spec (two visual-coverage PRs, #4363 and #4365, fixed the same file).
 2026-11-30T04:04:50Z integrator-20261130T032014-6950574a MERGED-TREE 949f4d63f1: 7 PRs, main now 333b35d192 = tested tree
 2026-11-30T04:04:59Z session-20261130T030315-82a01fab help-dossiq-5 admin-settings-tabs 2.3 lever boot-reads: nextcloud-vue#2544 merged (2.269.0 seedSettingsReads), dossiq#7446 merged (squash f59d1e5c); #system +373->+290 ms, 17->10 requests; still RED, 2.3 open
+2026-11-30T04:09:12Z session-20261130T035755-f9444d0b b-filinq merged filinq #2594 #2588 #2606 (jest base red after #2601); #2596 bump = coordinator; #2204/#1793 main, #1079 beta left
