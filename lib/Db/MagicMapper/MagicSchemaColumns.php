@@ -419,7 +419,7 @@ final class MagicSchemaColumns {
 	}//end firstRelatingItem()
 
 	/**
-	 * The column of a string property.
+	 * The column of a string property; a translatable one is TEXT.
 	 *
 	 * @param string $columnName     The column name.
 	 * @param array  $propertyConfig The property configuration.
@@ -427,6 +427,14 @@ final class MagicSchemaColumns {
 	 * @return (bool|int|string)[]
 	 */
 	private function stringColumn(string $columnName, array $propertyConfig): array {
+		// A translatable string is stored as a language map, `{"nl":"..."}`, so
+		// its maxLength bounds each text, never the stored JSON (REQ-MTC-004).
+		if (($propertyConfig['translatable'] ?? false) === true) {
+			$nullable = $this->isRequiredIn(name: $columnName, propertyConfig: $propertyConfig) === false;
+
+			return ['name' => $columnName, 'type' => 'text', 'nullable' => $nullable];
+		}
+
 		$shape = self::STRING_FORMATS[$this->stringFormat(propertyConfig: $propertyConfig)]
 			?? $this->plainStringShape(maxLength: $propertyConfig['maxLength'] ?? null);
 		$shape['nullable'] = $this->isRequiredIn(name: $columnName, propertyConfig: $propertyConfig) === false;
