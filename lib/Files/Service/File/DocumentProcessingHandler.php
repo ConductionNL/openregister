@@ -376,13 +376,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$node = $request->node;
 		$this->resetRunState();
 
-		if (($node instanceof File) === true
-			&& in_array((string)$node->getMimeType(), ImageRedactionService::STANDALONE_TYPES, true) === true
-		) {
-			return $this->anonymizeImage(file: $node);
-		}
-
-		if (($node instanceof File) === true && $this->isScannedPdfWithRegions(file: $node) === true) {
+		if (($node instanceof File) === true && $this->takesTheImagePath(file: $node) === true) {
 			return $this->anonymizeImage(file: $node);
 		}
 
@@ -550,14 +544,81 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$this->markStepRan(step: PipelineSteps::IMAGE_BURNER);
 
 		$fileId = $this->sourceFileId(node: $file);
+		$burned = $this->burnedRows(fileId: $fileId, regions: $regions);
 		if ($fileId > 0 && $regions !== []) {
+			// The burned findings are anonymised like replaced ones, so the redaction log lists them.
+			foreach ($burned as $row) {
+				$this->lastPlaceholderMap[(string)$row['entity_id']] = '[' . $this->localizeEntityType(entityType: (string)$row['entity_type']) . ']';
+			}
+
 			$this->markAnonymized(fileId: $fileId);
 		}
 
+		// The burned copy is verified like a text-path copy, so the caller reads a verdict.
+		$values = [];
+		foreach ($burned as $row) {
+			$values[(string)$row['entity_value']] = '';
+		}
+
+		$this->verifyWrittenCopy(output: $anonymized, replacements: $values);
 		$this->persistAnonymisationLog(node: $file, replacements: count($regions));
 
 		return $anonymized;
 	}//end anonymizeImage()
+
+	/**
+	 * The text findings behind the burned regions: their entity, type and value.
+	 *
+	 * A region a detector drew (a face, a signature) has no text value and adds none.
+	 *
+	 * @param int                                                    $fileId  The source file.
+	 * @param list<\OCA\OpenRegister\Service\File\ImageRegion> $regions The burned regions.
+	 *
+	 * @return list<array{entity_id: int, entity_type: string, entity_value: string}> The findings.
+	 *
+	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 */
+	private function burnedRows(int $fileId, array $regions): array {
+		$burned = [];
+		foreach ($regions as $region) {
+			$burned[(int)$region->relationId] = true;
+		}
+
+		$rows = [];
+		if ($fileId <= 0 || $burned === []) {
+			return $rows;
+		}
+
+		foreach ($this->redaction->entityRelationMapper->findEntitiesForFile($fileId) as $row) {
+			$value = (string)($row['entity_value'] ?? '');
+			if ($value !== '' && isset($burned[(int)($row['relation_id'] ?? 0)]) === true) {
+				$rows[] = ['entity_id' => (int)($row['entity_id'] ?? 0), 'entity_type' => (string)($row['entity_type'] ?? ''), 'entity_value' => $value];
+			}
+		}
+
+		return $rows;
+	}//end burnedRows()
+
+	/**
+	 * Whether a file is redacted by burning its regions: a standalone image always,
+	 * a PDF only when it is a scan with decided regions. An image's findings are
+	 * located on its OCR words first, as a scan's are in isScannedPdfWithRegions().
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return bool True when the image seam redacts it.
+	 *
+	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 */
+	private function takesTheImagePath(File $file): bool {
+		if (in_array((string)$file->getMimeType(), ImageRedactionService::STANDALONE_TYPES, true) === false) {
+			return $this->isScannedPdfWithRegions(file: $file);
+		}
+
+		$this->redaction->images?->locateTextFindings(file: $file);
+
+		return true;
+	}//end takesTheImagePath()
 
 	/**
 	 * Whether a file is a PDF without a text layer whose decided image regions are its redaction.
@@ -575,18 +636,33 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function isScannedPdfWithRegions(File $file): bool {
 		$images = $this->redaction->images;
-		if ($images === null || (string)$file->getMimeType() !== 'application/pdf'
-			|| $images->decidedRegions(file: $file) === []
-		) {
+		if ($images === null || (string)$file->getMimeType() !== 'application/pdf' || $this->hasTextLayer(file: $file) === true) {
 			return false;
 		}
 
-		try {
-			return trim($this->extractPdfText(content: (string)$file->getContent())) === '';
-		} catch (Exception) {
-			return false;
-		}
+		// Findings stored after the OCR words have no box yet; locate them first.
+		$images->locateTextFindings(file: $file);
+
+		return $images->decidedRegions(file: $file) !== [];
 	}//end isScannedPdfWithRegions()
+
+	/**
+	 * Whether a PDF has a text layer. One that cannot be read counts as having
+	 * one, so the text path reports why it cannot be redacted.
+	 *
+	 * @param File $file The PDF.
+	 *
+	 * @return bool True when the PDF carries text or cannot be read.
+	 *
+	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 */
+	private function hasTextLayer(File $file): bool {
+		try {
+			return trim($this->extractPdfText(content: (string)$file->getContent())) !== '';
+		} catch (Exception) {
+			return true;
+		}
+	}//end hasTextLayer()
 
 	/**
 	 * Burn the decided image regions of a DOCX, ODT or PDF into its `_anonymized` output.

@@ -6617,12 +6617,14 @@ exports[`dashboard store golden preloadRegisters([]): no scope, answer 1`] = `
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
-        "params": {},
+        "params": {
+          "_totals": 1,
+        },
       },
     ],
   ],
   "state": {
-    "registers": [
+    "totals": [
       {
         "title": "System Totals",
       },
@@ -6638,19 +6640,21 @@ exports[`dashboard store golden preloadRegisters([]): no scope, no data 1`] = `
 {
   "logged": [
     [
-      "Error fetching registers:",
+      "Error fetching dashboard totals:",
       "Cannot read properties of null (reading 'registers')",
     ],
   ],
   "outcome": {
-    "threw": "Cannot read properties of null (reading 'registers')",
+    "returned": [],
   },
   "requests": [
     [
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
-        "params": {},
+        "params": {
+          "_totals": 1,
+        },
       },
     ],
   ],
@@ -6667,19 +6671,21 @@ exports[`dashboard store golden preloadRegisters([]): no scope, rejected 1`] = `
 {
   "logged": [
     [
-      "Error fetching registers:",
+      "Error fetching dashboard totals:",
       "Network",
     ],
   ],
   "outcome": {
-    "threw": "Network",
+    "returned": [],
   },
   "requests": [
     [
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
-        "params": {},
+        "params": {
+          "_totals": 1,
+        },
       },
     ],
   ],
@@ -6696,24 +6702,26 @@ exports[`dashboard store golden preloadRegisters([]): no scope, rejected without
 {
   "logged": [
     [
-      "Error fetching registers:",
+      "Error fetching dashboard totals:",
       "",
     ],
   ],
   "outcome": {
-    "threw": "",
+    "returned": [],
   },
   "requests": [
     [
       "get",
       "url:/apps/openregister/api/v1/dashboard",
       {
-        "params": {},
+        "params": {
+          "_totals": 1,
+        },
       },
     ],
   ],
   "state": {
-    "error": "Failed to fetch registers",
+    "error": "Failed to fetch dashboard totals",
   },
   "whileRunning": {
     "loading": true,
@@ -6737,6 +6745,7 @@ exports[`dashboard store golden preloadRegisters([]): register and schema, answe
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_totals": 1,
           "registerId": 7,
           "schemaId": 9,
         },
@@ -6744,7 +6753,7 @@ exports[`dashboard store golden preloadRegisters([]): register and schema, answe
     ],
   ],
   "state": {
-    "registers": [
+    "totals": [
       {
         "title": "System Totals",
       },
@@ -6760,12 +6769,12 @@ exports[`dashboard store golden preloadRegisters([]): register and schema, no da
 {
   "logged": [
     [
-      "Error fetching registers:",
+      "Error fetching dashboard totals:",
       "Cannot read properties of null (reading 'registers')",
     ],
   ],
   "outcome": {
-    "threw": "Cannot read properties of null (reading 'registers')",
+    "returned": [],
   },
   "requests": [
     [
@@ -6773,6 +6782,7 @@ exports[`dashboard store golden preloadRegisters([]): register and schema, no da
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_totals": 1,
           "registerId": 7,
           "schemaId": 9,
         },
@@ -6792,12 +6802,12 @@ exports[`dashboard store golden preloadRegisters([]): register and schema, rejec
 {
   "logged": [
     [
-      "Error fetching registers:",
+      "Error fetching dashboard totals:",
       "Network",
     ],
   ],
   "outcome": {
-    "threw": "Network",
+    "returned": [],
   },
   "requests": [
     [
@@ -6805,6 +6815,7 @@ exports[`dashboard store golden preloadRegisters([]): register and schema, rejec
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_totals": 1,
           "registerId": 7,
           "schemaId": 9,
         },
@@ -6824,12 +6835,12 @@ exports[`dashboard store golden preloadRegisters([]): register and schema, rejec
 {
   "logged": [
     [
-      "Error fetching registers:",
+      "Error fetching dashboard totals:",
       "",
     ],
   ],
   "outcome": {
-    "threw": "",
+    "returned": [],
   },
   "requests": [
     [
@@ -6837,6 +6848,7 @@ exports[`dashboard store golden preloadRegisters([]): register and schema, rejec
       "url:/apps/openregister/api/v1/dashboard",
       {
         "params": {
+          "_totals": 1,
           "registerId": 7,
           "schemaId": 9,
         },
@@ -6844,7 +6856,7 @@ exports[`dashboard store golden preloadRegisters([]): register and schema, rejec
     ],
   ],
   "state": {
-    "error": "Failed to fetch registers",
+    "error": "Failed to fetch dashboard totals",
   },
   "whileRunning": {
     "loading": true,
@@ -7236,6 +7248,7 @@ exports[`dashboard store golden skips a fetch that is already loading 1`] = `
       "auditTrailStats": true,
       "mostActiveObjects": true,
     },
+    "totals": [],
   },
 }
 `;
@@ -7273,6 +7286,7 @@ exports[`dashboard store golden starts from the initial state and resets to it 1
       "auditTrailStats": false,
       "mostActiveObjects": false,
     },
+    "totals": [],
   },
   "reset": {
     "chartData": {
@@ -7305,6 +7319,7 @@ exports[`dashboard store golden starts from the initial state and resets to it 1
       "auditTrailStats": false,
       "mostActiveObjects": false,
     },
+    "totals": [],
   },
 }
 `;

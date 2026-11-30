@@ -92,6 +92,27 @@ class JourneyAuthoringValidator {
 	public const WRITE_SCHEMA = 'write-schema-unknown';
 
 	/**
+	 * Finding code: a `{ "$write": "<as>" }` value naming no earlier write of the step.
+	 *
+	 * @var string
+	 */
+	public const WRITE_REFERENCE = 'write-reference-unknown';
+
+	/**
+	 * What an earlier write's id is judged as: a reference is filled with a uuid at submit.
+	 *
+	 * @var string
+	 */
+	public const PENDING_ID = '00000000-0000-4000-8000-000000000000';
+
+	/**
+	 * The checks of a write that repeats per list item (task 7.1).
+	 *
+	 * @var JourneyRepeatingWriteCheck
+	 */
+	private readonly JourneyRepeatingWriteCheck $repeats;
+
+	/**
 	 * Wire the validator.
 	 *
 	 * @param SchemaMapperInterface             $schemas      Finds a write's schema, under the author's RBAC and tenancy.
@@ -105,6 +126,7 @@ class JourneyAuthoringValidator {
 		private readonly LocalConditionEvaluator $conditions,
 		private readonly IL10N $l10n,
 	) {
+		$this->repeats = new JourneyRepeatingWriteCheck(l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -187,12 +209,30 @@ class JourneyAuthoringValidator {
 			$findings = array_merge($findings, $this->ruleFindings(rule: $rule, stepId: $id, journey: $journey));
 		}
 
-		foreach ($journey->writesOf(stepId: $id) as $write) {
-			$findings = array_merge($findings, $this->writeFindings(write: $write, stepId: $id));
+		return array_merge($findings, $this->stepWriteFindings(stepId: $id, journey: $journey));
+	}//end stepFindings()
+
+	/**
+	 * The findings of one step's writes: each write's destinations, and the repeating keys of them all.
+	 *
+	 * @param string            $stepId  The step id.
+	 * @param JourneyDefinition $journey The journey.
+	 *
+	 * @return list<array<string, mixed>> The findings, each carrying the step.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 */
+	private function stepWriteFindings(string $stepId, JourneyDefinition $journey): array {
+		$writes   = $journey->writesOf(stepId: $stepId);
+		$findings = [];
+		$made     = [];
+		foreach ($writes as $index => $write) {
+			$findings = array_merge($findings, $this->writeFindings(write: $write, stepId: $stepId, made: $made));
+			$made[$this->repeats->nameOf(write: $write, index: $index)] = true;
 		}
 
-		return $findings;
-	}//end stepFindings()
+		return array_merge($findings, $this->repeats->findings(writes: $writes, stepId: $stepId, journey: $journey));
+	}//end stepWriteFindings()
 
 	/**
 	 * The findings of one next rule.
@@ -241,12 +281,96 @@ class JourneyAuthoringValidator {
 	/**
 	 * The findings of one write: its schema must exist for the author, its mapping must fit it.
 	 *
+	 * A write that sends each item to its own target is judged against every
+	 * target's schema, each finding naming the value it is about (task 7.1).
+	 *
+	 * A fixed `{ "$write": "<as>" }` value is the id of an earlier write of the
+	 * same step, filled in at submit (FormWriteReferences): it is judged as an
+	 * id, and refused when no earlier write of the step carries that name.
+	 *
+	 * @param array<string, mixed> $write  The write `{ register, schema, mapping?, as? }`, or with `targets`.
+	 * @param string               $stepId The step declaring it.
+	 * @param array<string, true>  $made   The names of the step's earlier writes.
+	 *
+	 * @return list<array<string, mixed>> The findings, each carrying the step.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 */
+	private function writeFindings(array $write, string $stepId, array $made=[]): array {
+		[$write, $findings] = $this->withReferencesJudgedAsIds(write: $write, stepId: $stepId, made: $made);
+
+		$targets = $this->repeats->targetsOf(write: $write);
+		if ($targets === []) {
+			return array_merge($findings, $this->destinationFindings(write: $write, stepId: $stepId));
+		}
+
+		foreach ($targets as $value => $target) {
+			if (trim((string)($target['schema'] ?? '')) === '') {
+				// Refused by the repeating-write check as an invalid target.
+				continue;
+			}
+
+			$targetWrite = array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
+			foreach ($this->destinationFindings(write: $targetWrite, stepId: $stepId) as $finding) {
+				$finding['product'] = $value;
+				$finding['message'] = $value . ': ' . (string)($finding['message'] ?? '');
+				$findings[] = $finding;
+			}
+		}
+
+		return $findings;
+	}//end writeFindings()
+
+	/**
+	 * The write with each fixed `{ "$write": "<as>" }` value replaced by a placeholder id, and a finding per unknown name.
+	 *
+	 * @param array<string, mixed> $write  The write.
+	 * @param string               $stepId The step declaring it.
+	 * @param array<string, true>  $made   The names of the step's earlier writes.
+	 *
+	 * @return array{0: array<string, mixed>, 1: list<array<string, mixed>>} The write to judge, and the findings.
+	 */
+	private function withReferencesJudgedAsIds(array $write, string $stepId, array $made): array {
+		$fixed = (($write['mapping'] ?? [])['fixed'] ?? null);
+		if (is_array($fixed) === false) {
+			return [$write, []];
+		}
+
+		$findings = [];
+		foreach ($fixed as $property => $value) {
+			if (is_array($value) === false || count($value) !== 1 || is_string($value['$write'] ?? null) === false) {
+				continue;
+			}
+
+			if (isset($made[$value['$write']]) === false) {
+				$findings[] = [
+					'step' => $stepId,
+					'property' => (string)$property,
+					'code' => self::WRITE_REFERENCE,
+					'message' => $this->l10n->t(
+						'Step %1$s fills %2$s with the id of write %3$s, which the step does not make before it.',
+						[$stepId, (string)$property, $value['$write']]
+					),
+				];
+			}
+
+			$fixed[$property] = self::PENDING_ID;
+		}
+
+		$write['mapping']['fixed'] = $fixed;
+
+		return [$write, $findings];
+	}//end withReferencesJudgedAsIds()
+
+	/**
+	 * The findings of one destination of a write: its schema must exist for the author, its mapping must fit it.
+	 *
 	 * @param array<string, mixed> $write  The write `{ register, schema, mapping?, as? }`.
 	 * @param string               $stepId The step declaring it.
 	 *
 	 * @return list<array<string, mixed>> The findings, each carrying the step.
 	 */
-	private function writeFindings(array $write, string $stepId): array {
+	private function destinationFindings(array $write, string $stepId): array {
 		$schemaRef = trim((string)($write['schema'] ?? ''));
 		try {
 			$schema = $this->schemas->find($schemaRef, _rbac: true, _multitenancy: true);
@@ -271,5 +395,5 @@ class JourneyAuthoringValidator {
 		}
 
 		return $findings;
-	}//end writeFindings()
+	}//end destinationFindings()
 }//end class

@@ -73,16 +73,14 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 	 */
 	private function dataset(): array {
 		return [
-			['status' => 'open',        'amount' => 10],
-			['status' => 'open',        'amount' => 20],
-			['status' => 'in-progress', 'amount' => 5],
+			['status' => 'open',        'amount' => 10, 'isDraft' => false],
+			['status' => 'open',        'amount' => 20, 'isDraft' => true],
+			['status' => 'in-progress', 'amount' => 5,  'isDraft' => false],
 		];
 	}
 
 	// -----------------------------------------------------------------------
-	// Native path (SQLite, grouped — the ungrouped scalar native path is
-	// Postgres-only; grouped runs natively on SQLite, see AggregationRunner's
-	// tryNativeAggregation() docblock).
+	// Native path (SQLite: grouped and ungrouped both run as SQL).
 	// -----------------------------------------------------------------------
 
 	public function testNativeGroupedMultiMetricCarriesValuesMap(): void {
@@ -124,11 +122,13 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 
 	}//end testNativeGroupedMultiMetricCarriesValuesMap()
 
-	public function testNativeUngroupedMultiMetricBailsToPhpFallback(): void {
-		// Ungrouped scalar native path is Postgres-only; on SQLite the
-		// FIRST per-metric native call already returns null, so the whole
-		// multi-metric attempt bails to bucketInPhp() rather than mixing
-		// native+PHP results.
+	/**
+	 * An ungrouped multi-metric ask runs as SQL on SQLite too, one statement
+	 * per metric, with the same figures the PHP path computes.
+	 *
+	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-an-ungrouped-figure-runs-as-sql-on-every-supported-database
+	 */
+	public function testNativeUngroupedMultiMetricRunsAsSqlOnSqlite(): void {
 		$runner = $this->makeNativeRunner();
 
 		$result = $runner->runAdhoc(
@@ -145,11 +145,56 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 			)
 		);
 
-		$this->assertSame('php-fallback', $result['backend']);
-		$this->assertSame(['count' => 3, 'sum_amount' => 35.0], $result['values']);
+		$this->assertSame('sqlite', $result['backend']);
+		$this->assertSame(3, $result['values']['count']);
+		$this->assertEquals(35.0, $result['values']['sum_amount']);
 		$this->assertArrayNotHasKey('value', $result);
 
-	}//end testNativeUngroupedMultiMetricBailsToPhpFallback()
+	}//end testNativeUngroupedMultiMetricRunsAsSqlOnSqlite()
+
+	/**
+	 * A boolean filter from the query string counts the rows the list
+	 * endpoint counts, on the native path and on the PHP path alike.
+	 *
+	 * The SQLite table stores the flag as an integer, as MySQL's TINYINT
+	 * does, so the text 'true' compared as text would match the false rows.
+	 *
+	 * @param string $runner  The runner factory.
+	 * @param string $backend The backend the figure comes from.
+	 * @param string $value   The filter value as the query string carries it.
+	 * @param int    $count   The rows the list endpoint counts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('booleanFilterCases')]
+	public function testABooleanFilterCountsWhatTheListCounts(string $runner, string $backend, string $value, int $count): void {
+		$result = $this->{$runner}()->runAdhoc(
+			register: $this->makeRegister(),
+			schema: $this->makeSchema(),
+			query: AggregationQuery::create(metric: 'count', filter: ['isDraft' => $value])
+		);
+
+		$this->assertSame($backend, $result['backend']);
+		$this->assertSame($count, $result['value']);
+	}//end testABooleanFilterCountsWhatTheListCounts()
+
+	/**
+	 * Both paths, both spellings.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: int}>
+	 */
+	public static function booleanFilterCases(): array {
+		return [
+			'native true'  => ['makeNativeRunner', 'sqlite', 'true', 1],
+			'native false' => ['makeNativeRunner', 'sqlite', 'false', 2],
+			'native 1'     => ['makeNativeRunner', 'sqlite', '1', 1],
+			'php true'     => ['makePhpFallbackRunner', 'php-fallback', 'true', 1],
+			'php false'    => ['makePhpFallbackRunner', 'php-fallback', 'false', 2],
+			'php 0'        => ['makePhpFallbackRunner', 'php-fallback', '0', 2],
+		];
+	}//end booleanFilterCases()
 
 	// -----------------------------------------------------------------------
 	// PHP-fallback path (forced via an unrecognised platform).
@@ -344,10 +389,10 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 	private function makeNativeRunner(): AggregationRunner {
 		$pdo = new PDO('sqlite::memory:');
 		$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-		$pdo->exec('CREATE TABLE "oc_register_1_schema_x" ("_deleted" TEXT, "_archived" TEXT, "_status" TEXT, "_organisation" TEXT, "status" TEXT, "amount" INTEGER)');
-		$insert = $pdo->prepare('INSERT INTO "oc_register_1_schema_x" ("_deleted", "_organisation", "status", "amount") VALUES (NULL, ?, ?, ?)');
+		$pdo->exec('CREATE TABLE "oc_register_1_schema_x" ("_deleted" TEXT, "_archived" TEXT, "_status" TEXT, "_organisation" TEXT, "status" TEXT, "amount" INTEGER, "is_draft" INTEGER)');
+		$insert = $pdo->prepare('INSERT INTO "oc_register_1_schema_x" ("_deleted", "_organisation", "status", "amount", "is_draft") VALUES (NULL, ?, ?, ?, ?)');
 		foreach ($this->dataset() as $row) {
-			$insert->execute(['__no_active_org__', $row['status'], $row['amount']]);
+			$insert->execute(['__no_active_org__', $row['status'], $row['amount'], (int) $row['isDraft']]);
 		}
 
 		$db = $this->createMock(IDBConnection::class);
@@ -460,8 +505,9 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 		$schema->setId(1);
 		$schema->setProperties(
 			[
-				'status' => ['type' => 'string'],
-				'amount' => ['type' => 'number'],
+				'status'  => ['type' => 'string'],
+				'amount'  => ['type' => 'number'],
+				'isDraft' => ['type' => 'boolean'],
 			]
 		);
 		return $schema;

@@ -144,16 +144,24 @@ class RenderObject implements RenderObjectInterface {
 	private array $pageOwnFileIds = [];
 
 	/**
-	 * Whether a full page render is in progress (PERF-8).
+	 * The extended objects of the page render in progress; null when no page render is (PERF-8).
 	 *
-	 * Set by renderEntities() around its per-entity loop. When true, extendObject()
-	 * skips its per-entity preloadObjects() call and relies on the warm page-level
-	 * batch preload already populated into $objectsCache — avoiding duplicate
-	 * UUID collection + preload work for every row.
+	 * Set by renderPage() around its per-entity loop. While it is set,
+	 * extendObject() skips its per-entity preloadObjects() call and relies on
+	 * the warm page-level batch preload already populated into $objectsCache,
+	 * avoiding duplicate UUID collection + preload work for every row
+	 * (pageRenderActive()).
 	 *
-	 * @var boolean
+	 * It also holds each extended object rendered so far, by uuid, depth and
+	 * cycle state: a list extends the same few objects on every row (100
+	 * cases, one case type), and an extended object with nothing further to
+	 * extend renders the same for every row of the page, so the first
+	 * rendering is kept for the rest of the page. A single read renders as
+	 * before.
+	 *
+	 * @var array<string, array>|null
 	 */
-	private bool $pageRenderActive = false;
+	private ?array $pageExtendedRenders = null;
 
 	/**
 	 * The relation vocabulary reader, created on first use.
@@ -1798,7 +1806,7 @@ class RenderObject implements RenderObjectInterface {
 	 * @return bool
 	 */
 	private function embedsBase64(array $fileConfig): bool {
-		return ($fileConfig['format'] ?? '') === 'base64' && $this->pageRenderActive === false;
+		return ($fileConfig['format'] ?? '') === 'base64' && $this->pageRenderActive() === false;
 	}//end embedsBase64()
 
 	/**
@@ -4255,13 +4263,57 @@ class RenderObject implements RenderObjectInterface {
 			$subExtend = array_merge(['all'], $run->keyExtends);
 		}
 
+		$memoKey = $this->pageExtendedRenderKey(run: $run, object: $object, subExtend: $subExtend);
+		if ($memoKey !== null && array_key_exists($memoKey, $this->pageExtendedRenders) === true) {
+			return $this->applyLinkExposure(rendered: $this->pageExtendedRenders[$memoKey], descriptor: $run->descriptor);
+		}
+
 		$rendered = $this->render(
 			entity: $object,
 			request: RenderRequest::nested(extend: $subExtend, path: new RenderPath(depth: $run->depth + 1, visitedIds: $run->visitedIds))
 		)->jsonSerialize();
+		if ($memoKey !== null) {
+			$this->pageExtendedRenders[$memoKey] = $rendered;
+		}
 
 		return $this->applyLinkExposure(rendered: $rendered, descriptor: $run->descriptor);
 	}//end renderExtendedObject()
+
+	/**
+	 * Whether a full page render is in progress (PERF-8).
+	 *
+	 * @return bool
+	 */
+	private function pageRenderActive(): bool {
+		return $this->pageExtendedRenders !== null;
+	}//end pageRenderActive()
+
+	/**
+	 * The page-render memo key of an extended object, or null when its rendering may differ per row.
+	 *
+	 * Only an object with nothing further to extend is kept: its rendering
+	 * then depends on the object, the depth and whether it closes a cycle on
+	 * this row's path, never on the rest of the path. An extend that reaches
+	 * further (`caseType.status`, `all`) walks the row's own path, so it is
+	 * rendered per row as before.
+	 *
+	 * @param ExtendDotRun $run       The extend pass, on one key.
+	 * @param ObjectEntity $object    The extended object.
+	 * @param array        $subExtend What the extended object would extend in turn.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/extend-renders-once-per-page/specs/object-interactions/spec.md#requirement-a-list-renders-each-extended-object-once
+	 */
+	private function pageExtendedRenderKey(ExtendDotRun $run, ObjectEntity $object, array $subExtend): ?string {
+		$uuid = $object->getUuid();
+		if ($this->pageExtendedRenders === null || $subExtend !== [] || $uuid === null || $uuid === '') {
+			return null;
+		}
+
+		$closesCycle = in_array($uuid, $run->visitedIds, true);
+		return $uuid.'|'.($run->depth + 1).'|'.(int) $closesCycle;
+	}//end pageExtendedRenderKey()
 
 	/**
 	 * Extend a single reference, by UUID or by URL ending in it.
@@ -4529,7 +4581,7 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function preloadOwnExtendTargets(SourceRefRun $run): void {
-		if ($this->pageRenderActive === true && $run->depth === 0) {
+		if ($this->pageRenderActive() === true && $run->depth === 0) {
 			return;
 		}
 
@@ -5430,7 +5482,7 @@ class RenderObject implements RenderObjectInterface {
 		$request          = RenderRequest::page(selection: $selection);
 
 		// PERF-8: mark a page render so extendObject() skips per-row re-preloading.
-		$this->pageRenderActive = true;
+		$this->pageExtendedRenders = [];
 
 		try {
 			foreach ($entities as $entity) {
@@ -5449,8 +5501,8 @@ class RenderObject implements RenderObjectInterface {
 			// PERF-1: drop request-scoped file caches after the page render.
 			$this->fileObjectCache = [];
 			$this->fileTagsCache = [];
-			// PERF-8: clear the page-render flag.
-			$this->pageRenderActive = false;
+			// PERF-8: clear the page-render flag, and the page's extended renderings with it.
+			$this->pageExtendedRenders = null;
 		}//end try
 
 		return $renderedEntities;

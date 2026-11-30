@@ -179,7 +179,7 @@ class GrantRuleFit {
 	}//end anyOperandReadsTheCaller()
 
 	/**
-	 * The type and id of the principal a rule names.
+	 * The type and id of the principal a rule names: `user`, `app`, a pseudo principal, else `group`.
 	 *
 	 * @param string $principal The principal as the rule reader reports it.
 	 * @param mixed  $entry     The entry as written, or a role's holder list.
@@ -191,6 +191,13 @@ class GrantRuleFit {
 	public function principalOf(string $principal, mixed $entry): array {
 		if (str_starts_with($principal, 'user:') === true) {
 			return ['user', substr($principal, strlen('user:'))];
+		}
+
+		// An app identity (`app:<appId>`, the actor ObjectService::runForOrganisationAsApp()
+		// acts as) is not a Nextcloud group: reported as one, an access card listed
+		// it as a group without a name.
+		if (str_starts_with($principal, 'app:') === true && strlen($principal) > strlen('app:')) {
+			return ['app', substr($principal, strlen('app:'))];
 		}
 
 		$entries = [$entry];

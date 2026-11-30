@@ -34,6 +34,13 @@ namespace OCA\OpenRegister\Dto;
  */
 class DeepLinkRegistration {
 	/**
+	 * The route for the files attached to an object of this schema; set through withFileUrlTemplate().
+	 *
+	 * @var string|null
+	 */
+	private ?string $fileUrlTemplate = null;
+
+	/**
 	 * Constructor for DeepLinkRegistration.
 	 *
 	 * @param string $appId The consuming app ID (e.g., "procest")
@@ -66,6 +73,69 @@ class DeepLinkRegistration {
 		public readonly ?string $taskUrlTemplate = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same registration with a route for the files attached to an object of this schema.
+	 *
+	 * The route takes {fileId}, {objectUuid}, {register} and {schema}; null or blank is no route.
+	 *
+	 * @param string|null $fileUrlTemplate The app's own view of an attached file, e.g. "/apps/filinq/my-documents?file={fileId}".
+	 *
+	 * @return static A copy carrying the route.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function withFileUrlTemplate(?string $fileUrlTemplate): static {
+		$copy = clone $this;
+		$copy->fileUrlTemplate = $fileUrlTemplate;
+
+		return $copy;
+	}//end withFileUrlTemplate()
+
+	/**
+	 * The route for the files attached to an object of this schema, or null when there is none.
+	 *
+	 * @return string|null The route template.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function fileUrlTemplate(): ?string {
+		return $this->fileUrlTemplate;
+	}//end fileUrlTemplate()
+
+	/**
+	 * The app's own route for a file attached to an object of this schema, or null when it registered none.
+	 *
+	 * Placeholders: {fileId} is the file, {objectUuid} the object it is attached
+	 * to, {register} and {schema} that object's register and schema ids. Each
+	 * value is URL-encoded. A file without a positive id has no route.
+	 *
+	 * @param array<string, mixed> $fileData The file hit: fileId, objectUuid, register, schema.
+	 *
+	 * @return string|null The URL, or null.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function resolveFileUrl(array $fileData): ?string {
+		if ($this->fileUrlTemplate === null || trim($this->fileUrlTemplate) === '') {
+			return null;
+		}
+
+		$fileId = (int) ($fileData['fileId'] ?? 0);
+		if ($fileId <= 0) {
+			return null;
+		}
+
+		return strtr(
+			$this->fileUrlTemplate,
+			[
+				'{fileId}' => (string) $fileId,
+				'{objectUuid}' => rawurlencode((string)($fileData['objectUuid'] ?? '')),
+				'{register}' => rawurlencode((string)($fileData['register'] ?? '')),
+				'{schema}' => rawurlencode((string)($fileData['schema'] ?? '')),
+			]
+		);
+	}//end resolveFileUrl()
 
 	/**
 	 * The app's own route for a task about an object of this schema, or null when it registered none.
