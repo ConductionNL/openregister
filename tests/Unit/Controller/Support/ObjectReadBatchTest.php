@@ -57,6 +57,8 @@ final class ObjectReadBatchTest extends TestCase {
 
 	private string $portalHeader = '';
 
+	private array $batchRequestParams = [];
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->calls       = [];
@@ -90,6 +92,7 @@ final class ObjectReadBatchTest extends TestCase {
 		$request->method('getPathInfo')->willReturn('/apps/openregister/api/v1/objects/reads');
 		$request->method('getRequestUri')->willReturn('/index.php/apps/openregister/api/v1/objects/reads');
 		$request->method('getHeader')->willReturnCallback(fn (string $name): string => $name === PortalPropertyMiddleware::HEADER ? $this->portalHeader : '');
+		$request->method('getParams')->willReturnCallback(fn (): array => $this->batchRequestParams);
 
 		return new ObjectReadBatch(
 			request: $request,
@@ -194,6 +197,37 @@ final class ObjectReadBatchTest extends TestCase {
 		}
 
 		$this->assertNull((new ObjectReadList())->unbatchableParam(query: '_limit=1&_extend[]=caseType&_order[deadline]=asc'));
+	}
+
+	public function testARequestReadParameterTheBatchCarriesWithTheSameValueIsBatched(): void {
+		$this->batchRequestParams = ['reads' => [], '_lang' => 'nl'];
+		$results = $this->results($this->batch()->respond(reads: [
+			['register' => 'crm', 'schema' => 'lead', 'query' => '_limit=2&_lang=nl'],
+			['register' => 'crm', 'schema' => 'lead', 'query' => '_limit=3&_lang=en'],
+			['register' => 'crm', 'schema' => 'lead', 'query' => '_limit=4'],
+		]));
+
+		$this->assertSame([200, 422, 422], array_column($results, 'status'));
+		$this->assertCount(1, $this->answered);
+		$this->assertSame('nl', $this->answered[0][2]['_lang']);
+	}
+
+	public function testEqualValueRuleOfTheRequestReadParameters(): void {
+		$list = new ObjectReadList();
+		$this->assertNull($list->unbatchableParam(query: '_lang=nl&_limit=1', batchParams: ['_lang' => 'nl']));
+		$this->assertSame('_lang', $list->unbatchableParam(query: '_lang=de', batchParams: ['_lang' => 'nl']));
+		$this->assertSame('_lang', $list->unbatchableParam(query: '_limit=1', batchParams: ['_lang' => 'nl']));
+		$this->assertSame('_lang', $list->unbatchableParam(query: '_lang=nl', batchParams: []));
+		$this->assertSame('_lang', $list->unbatchableParam(query: '_lang[]=nl', batchParams: ['_lang' => 'nl']));
+		$this->assertSame('_lang', $list->unbatchableParam(query: '_lang=nl', batchParams: ['_lang' => null]));
+		$this->assertSame('schema', $list->unbatchableParam(query: 'schema=x', batchParams: ['schema' => 'x']));
+	}
+
+	public function testBatchParamsKeepsTheRequestReadParametersOnly(): void {
+		$this->assertSame(
+			['_lang' => 'nl', '_purpose' => null],
+			(new ObjectReadList())->batchParams(requestParams: ['reads' => [], '_lang' => 'nl', '_purpose' => ['x'], 'register' => 'r', '_limit' => '5'])
+		);
 	}
 
 	public function testABatchWithThePortalHeaderIsSentAsGets(): void {

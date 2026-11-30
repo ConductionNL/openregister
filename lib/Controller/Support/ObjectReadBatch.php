@@ -132,7 +132,8 @@ final class ObjectReadBatch {
 		$query       = (string)($read['query'] ?? '');
 		$readRequest = $this->controllers->readRequest(request: $this->request, query: $query, register: $register, schema: $schema);
 
-		$unbatchable = ($this->list->unbatchableParam(query: $query) ?? $this->replay->refusesInnerActions(request: $this->request));
+		$carried     = $this->list->batchParams(requestParams: $this->request->getParams());
+		$unbatchable = ($this->list->unbatchableParam(query: $query, batchParams: $carried) ?? $this->replay->refusesInnerActions(request: $this->request));
 		if ($unbatchable !== null) {
 			return $this->results->fromResponse(response: $this->results->notBatchable(reason: $unbatchable), uri: $readRequest->getRequestUri());
 		}
