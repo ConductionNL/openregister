@@ -66,3 +66,4 @@ publication-detail-for-the-portal:167 moderator notification: raced cron (OR lis
 value-lists:75 public page: SANDBOX, php-fpm APCu held the routes from before #3399 (same app version string), so /value-lists hit the non-public catch-all (401); green after a php-fpm reload.
 officer-accessibility:139 Dashboard axe: officer-flow-accessibility, leased by b-opencatalogi.
 Others as in LIVE PASS 2 STILL RED / NOT APP REDS (integrations-page x3, woo-national-output-assurance, woo-annual-report: sandbox; publication-create, publication-schema-added-field: design/build; organisations-page, shared-organisation: OR).
+# 30 Nov 00:55Z live-opencatalogi-1: integrations-page.spec.ts 3/3 GREEN with integriq development 359f0c1 installed (NC34+MariaDB php -S, OR main 12774b4c, opencatalogi 99536cd5): the three 'sandbox: integriq not installed' reds above were sandbox-only. officer-accessibility/keyboard/screen-reader 30/30 on nextcloud-vue 2.266.0 (opencatalogi#3420).
