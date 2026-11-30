@@ -177,7 +177,7 @@ class ExportRightService implements ExportRightInterface {
 	 *
 	 * @return bool True when every run is in scope.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
 	public function seesEveryExportRun(string $userId): bool {
 		// The same bypass refusalForUid() grants: an administrator may export

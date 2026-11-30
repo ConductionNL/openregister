@@ -30,7 +30,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * The mint-time authorization check.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
  */
 class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 
@@ -83,7 +83,7 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 *
 	 * @return bool True when the caller may mint a link over it.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	public function mayMint(string $subjectType, string $subjectId): bool {
 		if (trim($subjectId) === '') {
@@ -115,7 +115,7 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 *
 	 * @return bool True when the object answers this caller and is not in the trash.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	private function mayReadObject(string $uuid): bool {
 		try {
@@ -143,7 +143,7 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 *
 	 * @return bool True when the view answers this caller.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	private function mayPublishView(string $viewId): bool {
 		// ASK THE VIEW, NOT A SEARCH THAT MENTIONS IT.
@@ -194,7 +194,7 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/access-links-managed-per-subject/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
 	 */
 	private function viewReaches(ViewInterface $view): bool {
 		$reach = $this->viewReaders->reach;
@@ -234,7 +234,7 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 *
 	 * @return bool True when every register and schema it names answers this caller.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	private function mayReadEverythingTheViewNames(?array $viewQuery): bool {
 		if ($viewQuery === null) {

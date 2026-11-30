@@ -368,7 +368,7 @@ interface SchemaMapperInterface {
 	 *
 	 * @return list<array{family: string, schema: string, messages: list<string>}> The ignored annotations.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function discardedAnnotations(): array;
 

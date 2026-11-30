@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use UnexpectedValueException;
  * be asked for. Refusing here, not when the first approval is requested,
  * keeps the failure in front of the schema author instead of the requester.
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  */
 class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 
@@ -71,7 +71,7 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 	 *
 	 * @return bool True when at least one `approvers` entry carries `form`.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public static function declaresForms(array $data): bool {
 		return ApprovalChainDeclarations::declaresForms(data: $data);
@@ -84,7 +84,7 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 	 *
 	 * @return array<int, string> The refusals, empty when every form can be filled in.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public function violations(array $data): array {
 		$schema     = $this->bodySchema(data: $data);

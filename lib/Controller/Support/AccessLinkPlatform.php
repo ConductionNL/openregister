@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The platform services of the access link API.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 final class AccessLinkPlatform {
 	/**
@@ -39,7 +39,7 @@ final class AccessLinkPlatform {
 	 * @param IThrottler      $throttler   Brute-force throttler for rejected anchors.
 	 * @param LoggerInterface $logger      PSR logger.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function __construct(
 		public readonly IUserSession $userSession,

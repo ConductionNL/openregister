@@ -6,7 +6,7 @@
  * over GET /api/exports. Losing a key here renders an empty or misleading
  * list without any error, so the declaration is pinned.
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
  */
 
 import * as fs from 'fs'

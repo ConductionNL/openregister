@@ -27,7 +27,7 @@ use OCP\IURLGenerator;
 /**
  * The service bundles of the access link API.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 final class AccessLinkControllerServices {
 	/**
@@ -37,7 +37,7 @@ final class AccessLinkControllerServices {
 	 * @param AccessLinkPlatform $platform The platform bundle.
 	 * @param IURLGenerator|null $urls     Builds the holder's download address of a file link.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function __construct(
 		public readonly AccessLinkDomain $domain,

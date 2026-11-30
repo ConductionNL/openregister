@@ -687,7 +687,7 @@ export default {
 		 * Open the Dutch API design rules report of a register.
 		 *
 		 * @param {object} register - register row
-		 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+		 * @spec openspec/specs/oas-validation/spec.md
 		 */
 		openConformance(register) {
 			this.conformanceRegister = register

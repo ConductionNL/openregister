@@ -135,7 +135,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @return array{results: array<int, array<string, mixed>>, total: int, limit: int, offset: int} The page.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function inbox(TaskInboxCriteria $criteria, ?TaskInboxPage $page = null): array {
 		return $this->page(criteria: $criteria, page: $page, forms: null);
@@ -233,7 +233,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @return array<string, mixed> The row.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function row(TaskInterface $task, InboxListing $listing): array {
 		$row = $task->jsonSerialize();
@@ -432,7 +432,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<int, string> The open blocker uuids.
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	private function openBlockers(array $tasks): array {
 		$uuids = self::blockerUuids(tasks: $tasks);

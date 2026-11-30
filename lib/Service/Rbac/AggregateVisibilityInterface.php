@@ -49,7 +49,7 @@ interface AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether the summary may be shown.
 	 *
-	 * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function maySummarise(?Schema $schema, string $property): bool;
 

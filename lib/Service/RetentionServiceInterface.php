@@ -64,7 +64,7 @@ interface RetentionServiceInterface extends RecordRetentionStampsInterface {
 	 *
 	 * @return bool True when the archiefactiedatum changed
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function followSourceDate(ObjectEntity $object, Schema $schema): bool;
 
@@ -210,7 +210,7 @@ interface RetentionServiceInterface extends RecordRetentionStampsInterface {
 	 *
 	 * @return ObjectEntity[] Array of eligible objects
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	public function findEligibleForAnonymisation(array $excludeUuids = []): array;
 

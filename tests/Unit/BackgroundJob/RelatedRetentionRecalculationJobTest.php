@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 
 declare(strict_types=1);
@@ -204,7 +204,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	}//end slim()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testAClientsEndDateRecalculatesItsTwoContactPersons(): void {
 		$client = new ObjectEntity();
@@ -256,7 +256,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testTheDependantsAreReadAndStoredAsTheSystem(): void {
 		$client = new ObjectEntity();
@@ -300,7 +300,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testADependantThatFailsToStoreIsSkippedAndTheRestFollow(): void {
 		$client = new ObjectEntity();
@@ -346,7 +346,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testTheTableMemosAreDroppedBeforeTheSourceIsLookedUp(): void {
 		$order = [];
@@ -369,7 +369,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	}//end testTheTableMemosAreDroppedBeforeTheSourceIsLookedUp()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testTheListenerQueuesOnceWhenTheWatchedDateChanges(): void {
 		$jobList = $this->createMock(IJobList::class);
@@ -397,7 +397,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	}//end testTheListenerQueuesOnceWhenTheWatchedDateChanges()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testTheListenerIgnoresAnEditThatLeavesTheDateAlone(): void {
 		$jobList = $this->createMock(IJobList::class);

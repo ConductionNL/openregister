@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Only properties the schema types as boolean are read, only the four
  * spellings are turned into booleans, and the null checks stay as they are.
  *
- * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+ * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
  */
 #[CoversClass(BooleanFilterValues::class)]
 #[UsesClass(Schema::class)]

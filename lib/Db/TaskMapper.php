@@ -682,7 +682,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	private function applyBlockedExclusion(IQueryBuilder $qb, TaskInboxCriteria|null $criteria = null): void {
 		if ($criteria !== null && $this->keepsBlockedTasks(criteria: $criteria) === true) {
@@ -711,7 +711,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return bool True when the blocker exclusion stands aside.
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	private function keepsBlockedTasks(TaskInboxCriteria $criteria): bool {
 		return $criteria->includeBlocked === true || $criteria->objectUuid !== null || $criteria->runUuid !== null;

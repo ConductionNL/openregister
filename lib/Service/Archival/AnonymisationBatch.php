@@ -30,7 +30,7 @@ use Closure;
  * array, 'marker' => array, 'hasLegalHold' => bool, 'holdReason' => string,
  * 'profileName' => string]`.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class AnonymisationBatch {
 	/**

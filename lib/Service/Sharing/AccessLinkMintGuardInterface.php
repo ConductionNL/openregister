@@ -42,7 +42,7 @@ interface AccessLinkMintGuardInterface {
 	 *
 	 * @return bool True when the caller may mint a link over it.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	public function mayMint(string $subjectType, string $subjectId): bool;
 }//end interface

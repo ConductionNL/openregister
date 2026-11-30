@@ -35,7 +35,7 @@ use Throwable;
  * @category Service
  * @package  OCA\OpenRegister\Service\Bag
  *
- * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+ * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
  */
 class BagExtractSource {
 
@@ -50,7 +50,7 @@ class BagExtractSource {
 	 * @param IClientService $http Downloads a URL.
 	 * @param ITempManager   $temp Holds the downloaded file.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function __construct(
 		private readonly IClientService $http,
@@ -65,7 +65,7 @@ class BagExtractSource {
 	 *
 	 * @return bool True for an http or https URL.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function isUrl(string $source): bool {
 		return preg_match('#^https?://#i', trim($source)) === 1;
@@ -80,7 +80,7 @@ class BagExtractSource {
 	 *
 	 * @throws InvalidArgumentException When there is no source, the file is missing or the download fails.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function localPath(string $source): string {
 		$source = trim($source);
@@ -119,7 +119,7 @@ class BagExtractSource {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function release(string $path, string $source): void {
 		if (self::isUrl(source: $source) === true && is_file($path) === true) {

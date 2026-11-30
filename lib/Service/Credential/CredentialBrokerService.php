@@ -391,7 +391,7 @@ class CredentialBrokerService {
 	 * @throws CredentialAccessDeniedException When the user is empty or any guard fails closed.
 	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function requestForBackgroundUser(
 		string $credentialId,
@@ -1272,7 +1272,7 @@ class CredentialBrokerService {
 	 *                                         an enabled member of it.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function assertOrganisationMember(
 		array $data,
@@ -1328,7 +1328,7 @@ class CredentialBrokerService {
 	 *
 	 * @return bool True when the asserted user exists, is enabled and is a member of the organisation.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function actingUserIsMember(string $organisation, ?string $actingUserId): bool {
 		if ($actingUserId === null || $actingUserId === '' || $this->principals->userManager === null) {

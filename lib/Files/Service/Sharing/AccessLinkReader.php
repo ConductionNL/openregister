@@ -37,7 +37,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ use Throwable;
  * scatter the rules a link must obey across several classes, which is how one
  * of them gets forgotten.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
  */
 class AccessLinkReader implements AccessLinkReaderInterface {
 
@@ -127,7 +127,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return ObjectEntity|null The object, or null.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	public function subjectObject(AccessLinkInterface $link): ?ObjectEntity {
 		if ($link->getSubjectType() === AccessLinkInterface::SUBJECT_VIEW) {
@@ -194,7 +194,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The body, or null when there is nothing to serve.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	public function read(AccessLinkInterface $link, ?ObjectEntityInterface $object = null): ?array {
 		if ($link->getSubjectType() === AccessLinkInterface::SUBJECT_VIEW) {
@@ -301,7 +301,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The body, or null when the view is gone.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	private function readView(AccessLinkInterface $link): ?array {
 		$viewId = trim((string)$link->getSubjectId());
@@ -401,7 +401,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return array<string, mixed> The published projection.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	private function project(ObjectEntity $object): array {
 		$data = $this->filteredProperties(object: $object);
@@ -435,7 +435,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return array<string, mixed> The readable properties.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
@@ -485,7 +485,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The published timeline entries.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	private function publicTimeline(ObjectEntity $object): array {
 		return $this->filters->timeline->forObject(object: $object);
@@ -502,7 +502,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The file, or null when the object does not carry it.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	private function fileDescriptor(ObjectEntity $object, string $fileId): ?array {
 		$wanted = trim($fileId);
@@ -545,7 +545,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return File|null The file, or null for another subject type, a file the object does not carry or a restricted file.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	public function file(AccessLinkInterface $link, ?ObjectEntityInterface $object = null): ?File {
 		if ($link->getSubjectType() !== AccessLinkInterface::SUBJECT_FILE) {

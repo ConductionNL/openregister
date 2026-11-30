@@ -184,7 +184,7 @@ final class ArchivalDeclarationRefusals {
 	 *
 	 * @throws \Exception When the profile names an undeclared property or is declared twice.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function checkAnonymisationProfile(Schema $schema): void {
 		$archival = (array) (($schema->getConfiguration() ?? [])['x-openregister-archival'] ?? []);

@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A create by a caller without a session is admitted for `app:<id>` only while that app acts.
  *
- * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class PermissionHandlerAppPrincipalTest extends TestCase {
 	private PermissionHandler $handler;

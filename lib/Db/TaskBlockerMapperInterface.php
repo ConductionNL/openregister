@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Db;
  * Callers type against this interface and resolve it from the container; the
  * Db registrar binds it to TaskBlockerMapper. Guarded by M18InterfaceBindingsTest.
  *
- * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
  */
 interface TaskBlockerMapperInterface {
 
@@ -40,7 +40,7 @@ interface TaskBlockerMapperInterface {
 	 *
 	 * @return array<int, string> The uuids among them whose task is not terminal.
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function openBlockerUuids(array $uuids): array;
 
@@ -51,7 +51,7 @@ interface TaskBlockerMapperInterface {
 	 *
 	 * @return array<int, Task> The open dependants.
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function findOpenBlockedBy(string $blockerUuid): array;
 }//end interface

@@ -37,7 +37,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ use Throwable;
  * recorder is where every use is written. Splitting them would move the refusals
  * away from the row they refuse.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 class AccessLinkService implements AccessLinkServiceInterface {
 
@@ -108,7 +108,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the subject, the capabilities or the expiry are unusable.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public function mint(LinkMintRequest $request): array {
 		// Every refusal is answered before anything is drawn, hashed or written.
@@ -146,7 +146,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @return AccessLink|null The live link, or null.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	public function resolve(string $anchor): ?AccessLink {
 		$anchor = trim($anchor);
@@ -173,7 +173,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @return bool True when the holder may proceed.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public function passwordAccepted(AccessLink $link, ?string $password): bool {
 		if ($link->hasPassword() === false) {
@@ -199,7 +199,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @return bool True when a link was revoked, false when there was none to revoke.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	public function revoke(int $id, string $userId): bool {
 		$link = $this->ownedLink(id: $id, userId: $userId);
@@ -230,7 +230,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The updated link, or null when there is none.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	public function disable(int $id, string $userId): ?array {
 		$link = $this->ownedLink(id: $id, userId: $userId);
@@ -247,7 +247,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The updated link, or null when there is none.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	public function enable(int $id, string $userId): ?array {
 		$link = $this->ownedLink(id: $id, userId: $userId);
@@ -267,7 +267,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The updated link, or null when there is none.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	public function setDisabled(int $id, string $userId, bool $disabled): ?array {
 		if ($disabled === true) {
@@ -299,7 +299,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The serialised links.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function listForUser(string $userId): array {
 		$userId = trim($userId);
@@ -331,7 +331,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	public function recordUse(AccessLink $link, AccessLinkUse $use): void {
 		if ($use->object !== null) {
@@ -357,7 +357,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @return string The absolute link URL.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function linkUrl(string $anchor): string {
 		return $this->urlGenerator->getAbsoluteURL(
@@ -375,7 +375,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @return string The absolute page URL.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function pageUrl(string $anchor): string {
 		return $this->urlGenerator->getAbsoluteURL(
@@ -561,7 +561,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When a capability is not one this app knows.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	private function normaliseCapabilities(array $capabilities): array {
 		$declared = [AccessLink::CAP_READ];
@@ -669,7 +669,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When it is absent, unreadable or already past.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	private function requireExpiry(?string $expiresAt): DateTime {
 		$raw = trim((string)$expiresAt);

@@ -999,7 +999,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is the static scope helper.
      *
-     * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+     * @spec openspec/specs/rbac-scopes/spec.md
      */
     public function runForOrganisationAsApp(string $appId, string $organisationUuid, callable $operation)
     {

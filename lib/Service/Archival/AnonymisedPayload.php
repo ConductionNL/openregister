@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Archival;
 /**
  * The payload as it is, as it will be, and which properties that touches or keeps.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class AnonymisedPayload {
 	/**
@@ -34,7 +34,7 @@ final class AnonymisedPayload {
 	 * @param string[]             $changedProperties The properties this touches.
 	 * @param string[]             $keptProperties    The properties deliberately kept.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		public readonly array $before,

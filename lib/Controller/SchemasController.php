@@ -1339,7 +1339,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 422 naming each refusal, or null when there is nothing to refuse.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	private function validateApprovalPositionForms(array $data): ?JSONResponse {
 		if (ApprovalChainDeclarations::declaresForms(data: $data) === false) {

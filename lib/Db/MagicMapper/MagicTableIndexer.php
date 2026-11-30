@@ -233,7 +233,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	private function createCompositeIndexes(MagicTableIndexRun $run, Schema $schema): void {
 		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
@@ -265,7 +265,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return list<list<string>> The property names of each index, in order.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function compositeIndexColumns(Schema $schema): array {
 		$declared   = (($schema->getConfiguration() ?? [])[Schema::INDEXES_ANNOTATION] ?? []);

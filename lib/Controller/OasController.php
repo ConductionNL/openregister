@@ -123,7 +123,7 @@ class OasController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array<never, never>>
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function conformanceAll(): JSONResponse {
@@ -145,7 +145,7 @@ class OasController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array<never, never>>
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function conformance(string $id): JSONResponse {
@@ -164,7 +164,7 @@ class OasController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array<never, never>>
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function probe(string $id): JSONResponse {
 		return $this->conformanceResponse(registerId: $id, probe: true);

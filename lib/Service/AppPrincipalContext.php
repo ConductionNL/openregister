@@ -33,7 +33,7 @@ use InvalidArgumentException;
  * close or change it. Nested contexts apply the innermost app, and the previous
  * one is in force again when the callable returns or throws.
  *
- * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class AppPrincipalContext {
 
@@ -72,7 +72,7 @@ final class AppPrincipalContext {
 	 *
 	 * @throws InvalidArgumentException When the app id is not a valid app id.
 	 *
-	 * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public static function run(string $appId, callable $operation) {
 		if (self::isValidAppId(appId: $appId) === false) {
@@ -96,7 +96,7 @@ final class AppPrincipalContext {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public static function isValidAppId(string $appId): bool {
 		return preg_match(self::APP_ID_PATTERN, $appId) === 1;
@@ -108,7 +108,7 @@ final class AppPrincipalContext {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public static function current(): ?string {
 		if (self::$stack === []) {
@@ -124,7 +124,7 @@ final class AppPrincipalContext {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public static function principal(): ?string {
 		$appId = self::current();

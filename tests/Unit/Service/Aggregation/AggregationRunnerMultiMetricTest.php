@@ -126,7 +126,7 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 	 * An ungrouped multi-metric ask runs as SQL on SQLite too, one statement
 	 * per metric, with the same figures the PHP path computes.
 	 *
-	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-an-ungrouped-figure-runs-as-sql-on-every-supported-database
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-an-ungrouped-figure-runs-as-sql-on-every-supported-database
 	 */
 	public function testNativeUngroupedMultiMetricRunsAsSqlOnSqlite(): void {
 		$runner = $this->makeNativeRunner();
@@ -166,7 +166,7 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('booleanFilterCases')]
 	public function testABooleanFilterCountsWhatTheListCounts(string $runner, string $backend, string $value, int $count): void {

@@ -627,7 +627,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function recordExportRun(ObjectExport $export, ServedExport $served): void {
 		try {

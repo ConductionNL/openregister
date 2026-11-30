@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+ * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
  */
 
 declare(strict_types=1);
@@ -84,7 +84,7 @@ class FrozenObjectDeleteGuardListenerTest extends TestCase {
 	}//end frozenObject()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
 	public function testAFrozenObjectRefusesItsDeleteNamingWhoAndWhen(): void {
 		$manager = $this->createMock(IUser::class);
@@ -107,7 +107,7 @@ class FrozenObjectDeleteGuardListenerTest extends TestCase {
 	}//end testAFrozenObjectRefusesItsDeleteNamingWhoAndWhen()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
 	public function testAnUnfrozenObjectIsDeletable(): void {
 		$object = $this->frozenObject(userId: 'anna');
@@ -124,7 +124,7 @@ class FrozenObjectDeleteGuardListenerTest extends TestCase {
 	 * A cascade dispatches the deleting event per child, so a frozen child
 	 * stops the cascade while its unfrozen siblings pass.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
 	public function testACascadeMeetingAFrozenChildIsStoppedAtThatChild(): void {
 		$this->users->method('get')->willReturn(null);

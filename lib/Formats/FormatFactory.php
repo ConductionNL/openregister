@@ -82,7 +82,7 @@ final class FormatFactory {
 	 *
 	 * @return boolean True for a semantic version.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function isSemanticVersion(mixed $value): bool {
 		return (new SemVerFormat())->validate(data: $value);

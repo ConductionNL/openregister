@@ -460,7 +460,7 @@ class OrganisationServiceGapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function testUserHasAccessToOrganisationChecksTheNamedUserWithoutASession(): void {
 		$org = $this->createMock(Organisation::class);
@@ -479,7 +479,7 @@ class OrganisationServiceGapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function testUserHasAccessToOrganisationDeniesEmptyUserAndUnknownOrganisation(): void {
 		$this->organisationMapper->method('findByUuid')
@@ -495,7 +495,7 @@ class OrganisationServiceGapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function testIsMemberOfOrganisationIgnoresAdminStatus(): void {
 		$org = $this->createMock(Organisation::class);
@@ -517,7 +517,7 @@ class OrganisationServiceGapTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	public function testGetManageableOrganisationsByRole(): void {
 		$this->groupManager->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');

@@ -34,7 +34,7 @@ use Symfony\Component\Yaml\Yaml;
  *
  * @covers \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/tasks.md#task-6.1
+ * @spec openspec/changes/archive/2026-11-30-api-nl-design-rules-conformance/tasks.md#task-6.1
  */
 class SpectralRulesetAgreesWithCatalogueTest extends TestCase {
 

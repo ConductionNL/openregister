@@ -19,7 +19,7 @@ import SubjectAccessLinks from '../../components/access-links/SubjectAccessLinks
  * Share a file by link: the access links over one file an object carries,
  * so someone without an account can download it.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 export default {
 	name: 'FileAccessLinksModal',
@@ -37,7 +37,7 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {string} The subject a file link names: `<object uuid>/<file id>`.
 		 */
 		fileSubject() {
