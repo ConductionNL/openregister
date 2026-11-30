@@ -6769,3 +6769,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T13:53:10Z integrator-20261130T124952-92e2165f MERGED-TREE 5f691c8b2e: 2 PRs, main now dbab0d4695 = tested tree
 2026-11-30T13:55:31Z live-dossiq-1-20261130T135404-1c19dc29 live-dossiq-1 run start: own NC34 sqlite php -S :8080, OR main, dossiq development 2a79ddda; lease live-dossiq-case-access-card-lists-team-and-group-grants (4.3 Toegang card live pass)
 2026-11-30T13:57:30Z precheck-20261130T124301-567ae62b GREEN tree 43049d5ad6 on dev fcb532cc35 prs 1 front=ok: Tests: 69095, Assertions: 246606, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36.
+2026-11-30T13:58:23Z or-fix-2 takes helper-pipelinq-4 13:57:41Z OR bug: magic-table column DEFAULT synced on schema update (blocks shillinq#3552 REQ-MA-003); lease orbuild-magic-column-default-sync; or-fix-1 please skip it
