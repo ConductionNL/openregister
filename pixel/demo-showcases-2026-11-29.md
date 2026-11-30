@@ -169,3 +169,21 @@ What changed: Deelnemen keeps its white text (thematiq#2367; the link sheet pain
 | LpDemoDeBron, LpDemoHorizonLabs | MATCH | not rerun | |
 
 3 of 7 LpDemo boards MATCH at 1920 counting De Bron and Horizon Labs from r17. Next steps in the HANDOFF showcase-rest line of COORDINATOR-QUEUE.md.
+
+## Round r-intra-5 at 1920 and 1440: LpIntranet, LpDemoGemeenteDuin, LpManagement on the redrawn boards (30 Nov ~11:00 CET, cloud-lptq-showcase-intranet)
+
+Own cloud sandbox: NC 34.0.6 from github nextcloud/server + 3rdparty (download.nextcloud.com is 403 here), PostgreSQL 16, php -S, OpenRegister main, thematiq development (token set zuiddrecht), launchpad branch cloud/lptq-showcase-intranet-compact-news (launchpad#2840). `occ launchpad:demo:load`, showcases via `demo-showcases:install <id> --force`, pieter (nl). design-system main 3e3e5f2 (boards from #1270). LpIntranet / Gemeente Duin with the maintenance notice open (their boards draw it), LpManagement with it confirmed (its board draws none). `--ignore .launchpad-ack-indicator`.
+
+launchpad#2840: the announcements widget's compact display (openspec announcements-compact-display, REQ-ANN-010, archived), the three zips and the seed's LpIntranet / LpManagement on #1270's grid (explicit title 0,0,12,2 in description mode, every card at the board's row and span, LpManagement's filter card = the active-filters widget), descriptions without the parts launchpad appends itself, Zuiddrecht banner kicker.
+
+| board | r-intra-4 failing / components | r-intra-5 1920: flagged + unpaired / board components | 1440 |
+|---|---|---|---|
+| LpIntranet | 37/40 | 9 flagged, 2 missing, 2 extra / 26 | 9 flagged, 2+2 / 19 |
+| LpDemoGemeenteDuin | 40/45 | 10 flagged, 2 missing, 2 extra / 27 | 10 flagged, 2+2 / 20 |
+| LpManagement | 24/35 | 6 flagged, 4 missing / 21 | 6 flagged, 4 missing / 21 |
+
+Every card now has the board's x, y, width and height (rect deltas 0) at both widths. Nieuws pairs with 0 flags. What is left, none of it geometry:
+- Welcome banner: compdiff names the board's banner "Welkom" (aria-label) and live by its title, so it reads missing + extra; look otherwise as drawn (skyline art not drawn live).
+- The Woo announcement card (board: Aankondiging card with the read row) is a text widget live (G11).
+- People cards (photos, birthdays: data), community (Talk), Intranetmenu insets 15 vs 19, notice bar 62 vs 56 high (core button margin, #2704), board notice text "zaterdag 10 oktober" vs seed "zaterdag".
+- LpManagement: the period control (Deze maand / Kwartaal / Jaar) only shows when a top-level widget names a periodField on a register source; the showcase's register widgets are dossiq (absent here) and the date field is not known from this repo: needs a dossiq case date field in the zip. Filter card content needs a chosen filter (data). Container: dossiq counts show a dash and the container title repeats inside (T5 / data).
