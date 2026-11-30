@@ -40,7 +40,7 @@ final class FlowTriggerValidationRun {
 	public function __construct(
 		public readonly object $registry,
 		public readonly ?string $savedBy,
-		public readonly bool $enabled = true,
+		public readonly bool $enabled,
 	) {
 	}//end __construct()
 }//end class
