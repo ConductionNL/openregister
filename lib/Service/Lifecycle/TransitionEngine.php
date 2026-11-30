@@ -56,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
+use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 
 /**
  * Apply named lifecycle transitions and report which actions are
@@ -671,6 +672,37 @@ class TransitionEngine implements LifecycleTransitionInterface {
 	}//end applyTransition()
 
 	/**
+	 * The object data with the string-typed values the read decoded put back as text.
+	 *
+	 * The magic-table read decodes a `type: string` value that holds a JSON array or
+	 * object (SchemaTypeConverter::convertString()), so a transition that saved the
+	 * object as read fed that array to validation, which refused the whole transition
+	 * ("should be type 'string or null' but is 'object'"). This is the rule the PATCH
+	 * path applies (ObjectService::patchedBody()): only keys the transition did not
+	 * write are restored, so an input the caller sent keeps its own validation.
+	 * Without a schema the data is left as it is, and the refusal stays loud.
+	 *
+	 * @param ObjectEntity         $object     The object as it was read.
+	 * @param array<string, mixed> $objectData The data about to be saved.
+	 * @param array<string, mixed> $touched    The keys this transition writes.
+	 *
+	 * @return array<string, mixed> The data to save.
+	 *
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
+	 */
+	private function withStringTypesRestored(ObjectEntity $object, array $objectData, array $touched): array {
+		$schema = $this->loadSchema(object: $object);
+		if ($schema === null) {
+			return $objectData;
+		}
+
+		return (new SchemaTypeConverter())->restoreStringTypedValues(
+			data: $objectData,
+			properties: array_diff_key(($schema->getProperties() ?? []), $touched)
+		);
+	}//end withStringTypesRestored()
+
+	/**
 	 * Apply a named transition to a subject already resolved and cleared.
 	 *
 	 * @param TransitionRun $run The object, the action, its payload and path, and the lifecycle
@@ -735,6 +767,10 @@ class TransitionEngine implements LifecycleTransitionInterface {
 		// Mutate the lifecycle field. The validator listener will re-check
 		// the transition on save; the guard (if any) will run there too.
 		$objectData[$field] = $targetState;
+
+		// The read decoded every string-typed value that holds JSON text; put the
+		// ones this transition did not touch back as text before the save validates.
+		$objectData = $this->withStringTypesRestored(object: $object, objectData: $objectData, touched: array_merge((array)$request->data, [$field => $targetState]));
 
 		// Snapshot the session user at the transition boundary and forward it
 		// explicitly to the save path, so the @self.folder check uses the SAME
