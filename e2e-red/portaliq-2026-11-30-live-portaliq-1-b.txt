@@ -1,0 +1,17 @@
+# portaliq live e2e, live-portaliq-1 second run, 2026-11-30 05:00-06:40Z: NC 34.0.6 + PostgreSQL 16 + Redis/APCu, php -S (+ nginx/php-fpm reference stack for speed); OpenRegister main 0afdea71; portaliq development 4aa3519; dossiq, pipelinq, buildiq, opencatalogi, thematiq development; ci-seed.sh + zuiddrecht set/site + open-publicaties site + seed-woo-scale.sh (1000 rows).
+# Rerun of the 30 spec files red in portaliq-2026-11-30-live-portaliq-1.txt (69 reds). With 2 workers: 82 pass / 25 fail; the reds rerun single-worker: idle-warning, location-map, citizen-write, signin, RIF-004 green (load flakiness).
+# FIXED this run (PRs queued, merge refused by the permission check):
+#  #3156 site-mijn-description-list (row opens through its first-cell button; removes its seeded page) 1/1 x2; site-mijn-action-rows 2/2 once leftover pages gone
+#  #3159 ci-seed: opencatalogi forced re-import 400 (registers owned by Default Organisation after 5b) no longer aborts the seed; site-without-javascript 5/8 -> 7/8
+#  #3160 APP RED: portal page traffic KPI cards never fetched ('@page.period' not resolved by nc-vue resolveFilterTokens); '@workspace.period'; traffic-kpi-cards 4/4 with real traffic
+# GREEN now on development without a change: woo-parity 5/5, woo-search-at-scale 5/5 (with seed-woo-scale env), operate-portals theme scenario (needs thematiq enabled), site-design-system 8/9, traffic-kpi 203 (once thematiq's first-run wizard is skipped and traffic exists).
+# STILL RED, with why:
+[chromium] › tests/e2e/site-without-javascript.spec.ts:218:2 › a publication and its documents open without JavaScript -- category: wooCategory + publicationDate needs full DiWoo metadata (TOOI publisher, value lists) in opencatalogi; not seedable here
+[chromium] › tests/e2e/site-design-system.spec.ts:294:2 › the footer renders both bands, not one -- both bands rgb(0,56,101): legal band falls back to blue-500 = content band when the set names no --nldesign-color-footer-background (theme-integration area, help lease)
+[chromium] › tests/e2e/operate-availability-report.spec.ts:82:2 -- draft #3126: table widgets with endpointSource do not refetch on the page filter (nc-vue); '@workspace.portal' in the URL does not help
+[chromium] › tests/e2e/woo-journey.spec.ts:513:2 › J1 (J2-J6 did not run) -- dossiq case create 422 lifecycle-invalid-initial: the shipped Woo case type lives in Default Organisation, ci-seed moves admin into dev-org, OR's reference resolver looks only in the case's organisation, so initialStatus resolves to null
+[chromium] › tests/e2e/portal-visibility-follows-the-party-tree.spec.ts (3) -- #3115, needs dossiq#7409 (not on dossiq development)
+[chromium] › tests/e2e/change-proposals-reach-the-case-page.spec.ts:230:2 -- dossiq Proposals tab gating (decision 30 Nov option (a)) not on dossiq development yet
+[chromium] › tests/e2e/site-mandates-the-represented-manage.spec.ts (4) -- sandbox: no mail transport (invite 502); E2E_MAILPIT_URL needed. Installing Mailpit was refused by the permission check
+[chromium] › tests/e2e/resident-identity-in-forms.spec.ts:339:2 › REQ-RIF-002 -- sandbox: code mail 503, no mail transport
+[chromium] › performance budget (6 pages) -- see PERF-HANDOFF.md live-portaliq-1 06:3xZ entry (reference stack numbers)
