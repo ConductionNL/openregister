@@ -6687,3 +6687,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T07:59:23Z integrator-20261130T072031-aee2d311 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-30T07:59:28Z session-20261130T060406-6b81801c b-learniq follow-up: learniq#3033 + nextcloud-vue#2569 merged by the coordinator; the focus-outline commit missed #2569 -> nextcloud-vue#2572 (queued); learniq#3035 conflict resolved (register 0.91.0), queued again; learniq#3032 CI reds all inherited from development 005a6d22, commented
+2026-11-30T08:00:52Z integrator-20261130T072031-aee2d311 MERGED-TREE 8e05b627f0: 2 PRs, main now 7cfe729a20 = tested tree
