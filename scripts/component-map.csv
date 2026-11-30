@@ -5317,3 +5317,4 @@ Service/TimeManagerRows.php,224,Service,Integrations,Integrations/Service/TimeMa
 Service/TimeEntryCaptureService.php,236,Service,Integrations,Integrations/Service/TimeEntryCaptureService.php,0,,Integrations
 Controller/Support/TimeCaptureEndpoint.php,137,Controller,Integrations,Integrations/Controller/Support/TimeCaptureEndpoint.php,0,,Integrations
 Service/ExampleSet/ExampleSetPlannedTargets.php,88,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetPlannedTargets.php,0,,Configuration
+Db/MagicMapper/TranslatableValueMatch.php,,Db,,,,,Core
