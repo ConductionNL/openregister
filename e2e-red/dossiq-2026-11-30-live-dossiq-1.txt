@@ -9,10 +9,10 @@ FIXED, live green (PR, result):
 - one-personal-queue 7/10 #7381 (3 end-of-day reds = APP RED below)
 - scan-verdict 2/2 #7383
 - simple-structure-menu 1/2 #7386 (menu-entries test = spec/app label conflict, needs a board check)
-- page-shells 6/6 #7387
+- page-shells 6/6 #7387 CLOSED: same fix landed as #7377
 - status-capacity-limit 6/6 #7389
 - splitting-a-case-and-its-incidents 5/5 #7390
-- saved-view-link-by-uuid 2/2 #7392 (uuid fixme dropped, nc-vue 2.266.0 carries the fix)
+- saved-view-link-by-uuid 2/2 #7392 CLOSED: same fix landed as #7382
 - pages 13/13 #7395 (tabbed admin page)
 - inbound-mail-filters 5+2skip #7398 (APP FIX: house style offers the thematiq theme/logo only where thematiq is installed)
 - decision-outcomes-on-the-case 2 more green #7401 (zgw-besluit; 'granted' still red, see below)
