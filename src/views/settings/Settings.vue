@@ -91,6 +91,8 @@
 				<FederatedTrustConfiguration />
 				<!-- Export keys of the encrypted instance set: create, rotate, delete -->
 				<ExportKeysConfiguration />
+				<!-- Every registered integration provider with its status (was a second PHP admin form) -->
+				<IntegrationRegistry />
 			</template>
 		</CnAdminSettingsShell>
 
@@ -115,6 +117,7 @@ import ExportKeysConfiguration from './sections/ExportKeysConfiguration.vue'
 import FederatedTrustConfiguration from './sections/FederatedTrustConfiguration.vue'
 import FileConfiguration from './sections/FileConfiguration.vue'
 import FlowConfiguration from './sections/FlowConfiguration.vue'
+import IntegrationRegistry from './sections/IntegrationRegistry.vue'
 import LlmConfiguration from './sections/LlmConfiguration.vue'
 import LoadSheddingConfiguration from './sections/LoadSheddingConfiguration.vue'
 import LogIntegrity from './sections/LogIntegrity.vue'
@@ -173,6 +176,7 @@ export default {
 		ExportKeysConfiguration,
 		FederatedTrustConfiguration,
 		DeclaredCredentialProviders,
+		IntegrationRegistry,
 		Dialogs,
 	},
 

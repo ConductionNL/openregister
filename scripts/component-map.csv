@@ -305,6 +305,7 @@ Controller/HardeningController.php,125,Controller,Compliance,Compliance/Controll
 Controller/HardeningStatementController.php,86,Controller,Compliance,Compliance/Controller/HardeningStatementController.php,0,,Compliance
 Controller/IconController.php,32,Controller,Configuration,Configuration/Controller/IconController.php,0,,Configuration
 Controller/ImportPreviewController.php,305,Controller,Configuration,Configuration/Controller/ImportPreviewController.php,0,,Configuration
+Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrations/Controller/IntegrationRegistryController.php,0,,Integrations
 Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Controller/IntegrationsController.php,0,,Integrations
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
@@ -3550,7 +3551,7 @@ Service/WellKnown/SecurityTxtBuilder.php,88,Service,Integrations,Integrations/Se
 Service/WriteCause.php,64,Service,Service,Service/WriteCause.php,0,361,Core
 Service/WritePhaseProbe.php,123,Service,Service,Service/WritePhaseProbe.php,0,231,Core
 Service/XwikiLinkService.php,309,Service,Integrations,Integrations/Service/XwikiLinkService.php,0,,Integrations
-Settings/IntegrationsAdminSettings.php,106,Settings,Platform,Platform/Settings/IntegrationsAdminSettings.php,0,,Platform
+Settings/IntegrationRegistryRows.php,90,Settings,Platform,Platform/Settings/IntegrationRegistryRows.php,0,,Platform
 Settings/OpenRegisterAdmin.php,66,Settings,Platform,Platform/Settings/OpenRegisterAdmin.php,0,345,Platform
 Support/FilterParams.php,167,Support,Support,Support/FilterParams.php,0,,Kernel
 Support/FleetAppId.php,108,Support,Support,Support/FleetAppId.php,0,,Kernel

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test for the rows IntegrationsAdminSettings renders.
+ * Golden test for the rows IntegrationRegistryRows renders.
  *
  * Pins the whole row, key order included, for an external provider (the
  * registry refuses one without an OpenConnector source), an external provider
@@ -32,17 +32,16 @@ use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Settings\IntegrationLinks;
-use OCA\OpenRegister\Settings\IntegrationsAdminSettings;
+use OCA\OpenRegister\Settings\IntegrationRegistryRows;
 use OCP\App\IAppManager;
-use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * Golden rows of IntegrationsAdminSettings::getForm().
+ * Golden rows of IntegrationRegistryRows::rows().
  */
-class IntegrationsAdminSettingsRowGoldenTest extends TestCase {
+class IntegrationRegistryRowsGoldenTest extends TestCase {
 
 	/**
 	 * A provider stub with the given storage, required app and source.
@@ -115,8 +114,6 @@ class IntegrationsAdminSettingsRowGoldenTest extends TestCase {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider($provider);
 
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
 
 		$url = $this->createMock(IURLGenerator::class);
 		$url->method('linkToRouteAbsolute')->willReturn('http://nc/configure');
@@ -130,14 +127,13 @@ class IntegrationsAdminSettingsRowGoldenTest extends TestCase {
 		$router = $this->createMock(ExternalIntegrationRouter::class);
 		$router->method('probe')->willReturn(['status' => 'degraded', 'authStatus' => 'configured', 'message' => 'slow']);
 
-		$settings = new IntegrationsAdminSettings(
+		$settings = new IntegrationRegistryRows(
 			registry: $registry,
 			router: $router,
 			links: new IntegrationLinks(appManager: $appManager, urlGenerator: $url),
-			l10n: $l10n,
 		);
 
-		return $settings->getForm()->getParams()['rows'][0];
+		return $settings->rows()[0];
 	}//end rowFor()
 
 	public function testExternalProviderWithASource(): void {

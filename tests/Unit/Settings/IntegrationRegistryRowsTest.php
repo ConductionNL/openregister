@@ -1,11 +1,10 @@
 <?php
 
 /**
- * Unit tests for IntegrationsAdminSettings.
+ * Unit tests for IntegrationRegistryRows.
  *
  * Covers:
- *  - getSection / getPriority return the documented values
- *  - getForm() renders the integrations-admin template with the
+ *  - rows() holds one row per provider with the
  *    correct row shape (id, label, group, storage, status, ...)
  *  - external providers get a Configure link; native providers don't
  *  - probeHealth() routes external providers through the router and
@@ -21,6 +20,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-23
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
  */
 
 declare(strict_types=1);
@@ -32,9 +32,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Settings\IntegrationLinks;
-use OCA\OpenRegister\Settings\IntegrationsAdminSettings;
+use OCA\OpenRegister\Settings\IntegrationRegistryRows;
 use OCP\App\IAppManager;
-use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -134,13 +133,11 @@ class _AdminExternalProvider extends AbstractIntegrationProvider {
 }//end class
 
 /**
- * Unit tests for IntegrationsAdminSettings.
+ * Unit tests for IntegrationRegistryRows.
  */
-class IntegrationsAdminSettingsTest extends TestCase {
+class IntegrationRegistryRowsTest extends TestCase {
 
-	private function buildSettings(IntegrationRegistry $registry, ?ExternalIntegrationRouter $router = null): IntegrationsAdminSettings {
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
+	private function buildSettings(IntegrationRegistry $registry, ?ExternalIntegrationRouter $router = null): IntegrationRegistryRows {
 
 		$url = $this->createMock(IURLGenerator::class);
 		$url->method('linkToRouteAbsolute')->willReturn('http://nc/apps/openconnector/sources/xwiki');
@@ -158,43 +155,33 @@ class IntegrationsAdminSettingsTest extends TestCase {
 			]);
 		}
 
-		return new IntegrationsAdminSettings(
+		return new IntegrationRegistryRows(
 			registry: $registry,
 			router: $router,
 			links: new IntegrationLinks(appManager: $appManager, urlGenerator: $url),
-			l10n: $l10n,
 		);
 	}//end buildSettings()
 
-	public function testSectionAndPriorityAreStable(): void {
-		$settings = $this->buildSettings(new IntegrationRegistry(new NullLogger()));
-		$this->assertSame('openregister', $settings->getSection());
-		$this->assertSame(50, $settings->getPriority());
-	}//end testSectionAndPriorityAreStable()
-
-	public function testGetFormRendersTemplateWithRows(): void {
+	public function testRowsHoldOneRowPerProvider(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider(new _AdminNativeProvider());
 		$registry->addProvider(new _AdminExternalProvider());
 
-		$settings = $this->buildSettings($registry);
-		$response = $settings->getForm();
+		$rows = $this->buildSettings($registry)->rows();
 
-		$params = $response->getParams();
-		$this->assertArrayHasKey('rows', $params);
-		$this->assertCount(2, $params['rows']);
+		$this->assertCount(2, $rows);
 
-		$ids = array_column($params['rows'], 'id');
+		$ids = array_column($rows, 'id');
 		$this->assertContains('files', $ids);
 		$this->assertContains('xwiki', $ids);
-	}//end testGetFormRendersTemplateWithRows()
+	}//end testRowsHoldOneRowPerProvider()
 
 	public function testExternalProviderRowHasConfigureUrl(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider(new _AdminExternalProvider());
 
 		$settings = $this->buildSettings($registry);
-		$rows = $settings->getForm()->getParams()['rows'];
+		$rows = $settings->rows();
 
 		$this->assertNotNull($rows[0]['configureUrl']);
 		$this->assertSame('xwiki', $rows[0]['openConnectorSource']);
@@ -206,7 +193,7 @@ class IntegrationsAdminSettingsTest extends TestCase {
 		$registry->addProvider(new _AdminNativeProvider());
 
 		$settings = $this->buildSettings($registry);
-		$rows = $settings->getForm()->getParams()['rows'];
+		$rows = $settings->rows();
 
 		$this->assertNull($rows[0]['configureUrl']);
 		$this->assertNull($rows[0]['openConnectorSource']);
@@ -227,7 +214,7 @@ class IntegrationsAdminSettingsTest extends TestCase {
 		$registry->addProvider(new _AdminExternalProvider());
 
 		$settings = $this->buildSettings($registry, $router);
-		$rows = $settings->getForm()->getParams()['rows'];
+		$rows = $settings->rows();
 
 		$this->assertSame('unavailable', $rows[0]['status']);
 		$this->assertSame('expired', $rows[0]['authStatus']);
@@ -242,7 +229,7 @@ class IntegrationsAdminSettingsTest extends TestCase {
 		$registry->addProvider(new _AdminExternalProvider());
 
 		$settings = $this->buildSettings($registry, $router);
-		$rows = $settings->getForm()->getParams()['rows'];
+		$rows = $settings->rows();
 
 		$this->assertSame('ok', $rows[0]['status']);
 		$this->assertNull($rows[0]['authStatus']);

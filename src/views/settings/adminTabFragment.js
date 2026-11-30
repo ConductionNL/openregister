@@ -32,6 +32,7 @@ export const SECTION_TABS = Object.freeze({
 	'declared-credential-providers': 'integrations',
 	'federated-config-trust': 'integrations',
 	'export-keys': 'integrations',
+	'integration-registry': 'integrations',
 })
 
 /**

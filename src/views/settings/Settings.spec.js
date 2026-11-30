@@ -32,6 +32,7 @@ jest.mock('./sections/EdepotHostKeyConfiguration.vue', () => ({ __esModule: true
 jest.mock('./sections/ExportKeysConfiguration.vue', () => ({ __esModule: true, default: { name: 'ExportKeysConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/FederatedTrustConfiguration.vue', () => ({ __esModule: true, default: { name: 'FederatedTrustConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/FileConfiguration.vue', () => ({ __esModule: true, default: { name: 'FileConfiguration', props: ['pushStatus'], render: () => null } }))
+jest.mock('./sections/IntegrationRegistry.vue', () => ({ __esModule: true, default: { name: 'IntegrationRegistry', render: () => null } }))
 jest.mock('./sections/FlowConfiguration.vue', () => ({ __esModule: true, default: { name: 'FlowConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/LlmConfiguration.vue', () => ({ __esModule: true, default: { name: 'LlmConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/LoadSheddingConfiguration.vue', () => ({ __esModule: true, default: { name: 'LoadSheddingConfiguration', props: ['pushStatus'], render: () => null } }))
@@ -189,7 +190,7 @@ describe('Settings', () => {
 			expect(sectionsIn(wrapper, 'tab-search')).toEqual(['SearchConfiguration', 'FileConfiguration', 'LlmConfiguration', 'TranslationConfiguration'])
 			expect(sectionsIn(wrapper, 'tab-notifications')).toEqual(['PushNotificationsConfiguration', 'NotificationRuleReach'])
 			expect(sectionsIn(wrapper, 'tab-cache')).toEqual(['CacheManagement', 'LoadSheddingConfiguration'])
-			expect(sectionsIn(wrapper, 'tab-integrations')).toEqual(['DeclaredCredentialProviders', 'FederatedTrustConfiguration', 'ExportKeysConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-integrations')).toEqual(['DeclaredCredentialProviders', 'FederatedTrustConfiguration', 'ExportKeysConfiguration', 'IntegrationRegistry'])
 		})
 
 		it('has a panel for every tab but the first, and keeps the dialogs outside the tabs', async () => {
