@@ -93,3 +93,26 @@ Ruben's decisions of 29 Nov ~23:20 CET, drawn in design-system #1253 (eight LpDe
 - LpDemoGemeenteDuin keeps LpIntranet's header (title row, language switch, hidden-widgets line); only its tiles moved to the pitch. LpAfdeling followed in #1256 (coordinator, 30 Nov: every board follows the pitch), its nested tile grid at 120 px high.
 
 Next: launchpad aligns the zips and the header, then rounds r12/r13 at 1920 and 1440 against these boards.
+
+## Rounds r14 to r17 at 1920 (30 Nov morning, help-launchpad-local-showcase-build, takeover)
+
+The 1440 variants and the narrow frame moved to help-launchpad-local-showcase-1440 (coordinator, 30 Nov); T4 (Deelnemen) moved to the cloud lane (LPTQ-CLOUD-LANE.md task join-button). These rounds run at 1920 only, on the :8078 sandbox with launchpad development (bundle rebuilt) and design-system main.
+
+Already done before this pass: showcase zips carry tiles of gridHeight 2 (build_showcases.py TILE_H = 2, launchpad#2793), and the list-card hairline header stands 8 + rule + 10 as the boards draw it (launchpad#2784).
+
+What changed in this pass:
+- design-system#1259: the Lp boards drew a section heading as a 65 px content-sized block, so every card under "Snel naar" sat 13 px lower than on the grid. The heading now fills one 52 px row (accepted by the coordinator under "boards follow the grid").
+- design-system#1260: a tile's count badge on the boards is aria-hidden and the tile's name carries the count, as launchpad renders it (accepted as an accessibility rule).
+- design-system#1261: compdiff measures the page header of a GridStack title widget as its cell, and a short h1 at the page's left edge is the page's (from the previous holder's working tree, 186/186 extractor tests).
+- design-system#1262: compdiff treats a link that fills its card as the card, so the tile badge ("3" on De Linden's Onderzoek) pairs; the badge sat at the same box on both sides and was only unpaired because live nests the link inside the card box.
+- nextcloud-vue#2566 (2.269.4) and launchpad#2803 (raise): a header on its own band keeps its text colour; thematiq's `h2 { color: ... !important }` turned the zuiddrecht-kcc band title dark on blue.
+
+Result r17 (all of the above in): 2 of 10 MATCH at 1920 (De Bron, Horizon Labs; r13 had 0). De Linden fails only on Deelnemen (T4), Van der Berg on Deelnemen and its mail card (T5 plus the footer-link call below), Zaakbehandelaar on T5 cards and the header-link call. Drilldown 6 of 14, Kcc 9 of 14, LpIntranet 38 of 40, LpDemoGemeenteDuin 41 of 45, LpManagement 24 of 35 failing.
+
+Left per board, by owner:
+- De Linden, Van der Berg: Deelnemen on the online meeting (T4, cloud lane). On the sandbox the event carries its URL and the calendar card shows a Deelnemen link to it, but compdiff does not extract the live link as a button, so the cloud lane should check the rendered element against the board's 87 x 30 button.
+- Van der Berg "Cliëntencommunicatie", Zaakbehandelaar "Mail", "Mijn zaken", "My tasks" and both dossiq counters: Mail, dossiq and Tasks are not on the sandbox (T5). The boards also put the card's link in a footer under a rule ("Mail openen", "Alle zaken in dossiq") and a meta line in the header ("Mail · 6 ongelezen"); launchpad puts the headerLink in the header. Same on LpVandaag-style list cards: a design call for the widget host, queued for the coordinator.
+- Zaakbehandelaar: the case-handler showcase is English on purpose (DemoShowcasesService: the fleet widgets carry English labels), against a Dutch board. Queued for the coordinator.
+- Kcc: the band title is 32 px from thematiq's zuiddrecht override (`.cn-header-widget:not(.cn-header-widget--greeting-line) .cn-header-widget__title { font-size: 32px !important }`) against the board's 22 px, and the band has no border; the live tiles and the clock show a card title row where the board draws a caption line inside ("Wachttijd · live", "Nu · Europe/Amsterdam", HH:MM without seconds): a clock and live-tile board look for launchpad. The live tiles' values need kcc-api (T5).
+- Drilldown: the bar lists need the board look in nextcloud-vue (a "Totaal N meldingen" line, 32 px rows, the chosen row in bold with a dark bar, a caption under the list, the meta in the header, Gemeenten limited to 10); the Actieve filters card draws 58 px against the 52 px row, so the cards under it sit 6 px off; the counts differ by data.
+- LpIntranet, LpDemoGemeenteDuin, LpManagement: 24 to 41 failing components each, led by the page header (title row with language switch and hidden-widgets line, G10: titleY 148 against 119.9) that shifts every card below, then announcement, news, people and community card looks. Each is its own build item.
