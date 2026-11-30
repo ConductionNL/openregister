@@ -1,0 +1,24 @@
+# pipelinq e2e full run, b-pipelinq, 2026-11-30T13:00Z: development 4caaed7f, OR main bf7f5b90, NC 34.0.6 (git v34.0.6) + MariaDB, php -S, ci-seed.sh, 2 workers. integriq/planninq/Mail/TimeManager NOT installed. 541 passed, 20 failed, 12 skipped.
+# sandbox (not app reds): performance.js x6 (php -S), integrations-page x6 (integriq), messaging-saved-replies (Mail), mobile-timer (TimeManager), projects-leaf (planninq)
+# FIXED after this run: my-work-quick-actions contact (#4468), phone-history REQ-CHP-002 (#4469), marketing A/B p-value (#4470, + the blasts status-filter test)
+# LEFT: backoffice-axe KccWerkplek (+ClientDetail/ContactDetail when run alone): a11y-known-issues.json empty, see builders-idle FOR help-pipelinq-platform-accessibility-statement; walk-in-queue (lease e2e-pipelinq-walk-in-queue): passes alone 2/2, red under 2 workers waiting for the third row's actions button (table wider than 1280 px, button beyond the right edge)
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › All tickets is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Clients is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Contacts is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › My Work is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Operational is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Sales is usable within its budget 
+tests/e2e/backoffice-axe.spec.ts:101:3 › back office WCAG 2.1 AA sweep › KccWerkplek has no WCAG 2.1 A or AA violation that is not on the known-issues list 
+tests/e2e/integrations-page.spec.ts:122:2 › Integrations › lists the ten declared connections in declared order 
+tests/e2e/integrations-page.spec.ts:153:2 › Integrations › the settings entry opens the page preset to pipelinq 
+tests/e2e/integrations-page.spec.ts:170:2 › Integrations › Berichtenbox reads not configured and names the keys it waits for 
+tests/e2e/integrations-page.spec.ts:198:2 › Integrations › sends Add integration to integriq instead of offering a form 
+tests/e2e/integrations-page.spec.ts:215:2 › Integrations › a CTI Test connection reaches the cti row 
+tests/e2e/integrations-page.spec.ts:234:2 › Integrations › opening Social accounts reports every network 
+tests/e2e/messaging-saved-replies.spec.ts:301:2 › saved replies and send again › an agent writes an email in Mail from a saved reply 
+tests/e2e/mobile-timer.spec.ts:85:2 › mobile timer at 375 px, offline and back › fits a phone: no horizontal scroll, Start and Stop at least 48 px, a home screen manifest 
+tests/e2e/phone-history.spec.ts:173:2 › history by phone number › the Tickets list searches a typed number as a phone number (REQ-CHP-002) 
+tests/e2e/projects-leaf.spec.ts:102:2 › client projects come from planninq › a planninq project for this client renders on the pipelinq client page 
+tests/e2e/spec-coverage/marketing.spec.ts:361:2 › Blast performance dashboard › the A/B tab computes a p-value once both arms clear 500 delivered and 24h 
+tests/e2e/spec-coverage/my-work-quick-actions.spec.ts:153:2 › My work quick actions › a new contact opens the contact and leaves My work as it was 
+tests/e2e/walk-in-queue.spec.ts:133:2 › the walk-in queue › the operator calls the next walk-in, helps them, and marks one as left 
