@@ -1,0 +1,1 @@
+# cloud-lptq-4 (lp-e2e) run 30 Nov 06:20Z-, own rig NC 34.0.6 (github nextcloud-releases tarball) + MariaDB + Redis locking + APCu, php -S :8097, OR main, launchpad development 2ddcdb3, demo --lang nl + tests/e2e/seed.sh. Full suite, 8 shards, 2 workers; reds re-run alone with 1 worker. Skipping showcase and Workspace speed files (local leases).
