@@ -55,7 +55,7 @@ class ClassificationReadGateTest extends TestCase {
 	 *
 	 * @return Schema
 	 */
-	private static function schema(bool $classified = true): Schema {
+	private static function schema(bool $classified = true, array $extra = []): Schema {
 		$schema = new Schema();
 		$schema->setSlug('document');
 		$schema->setProperties(['vertrouwelijkheidaanduiding' => ['type' => 'string']]);
@@ -68,7 +68,7 @@ class ClassificationReadGateTest extends TestCase {
 						'clearances' => [['group' => 'juristen', 'level' => 'geheim'], ['group' => 'medewerkers', 'level' => 'intern']],
 						'default' => 'openbaar',
 						'ceilings' => [['scope' => 'public', 'atOrAbove' => 'vertrouwelijk']],
-					],
+					] + $extra,
 				]
 			);
 		}
@@ -177,5 +177,26 @@ class ClassificationReadGateTest extends TestCase {
 	 */
 	public function testASchemaWithoutTheBlockRefusesNothing(): void {
 		$this->assertNull($this->gate()->refusal(self::schema(classified: false), self::object('geheim'), new ClassificationCaller(null, [], 'read')));
+	}
+
+	public function testABindingScaleClearsAnAdministratorFromTheirGroups(): void {
+		$gate    = $this->gate();
+		$binding = self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);
+
+		$this->assertSame(
+			'The object is classified "geheim", above the caller\'s clearance "openbaar"',
+			$gate->refusal($binding, self::object('geheim'), new ClassificationCaller('beheer', ['admin'], 'read', true))
+		);
+		$this->assertSame(
+			'The object is classified "geheim", above the caller\'s clearance "intern"',
+			$gate->refusal($binding, self::object('geheim'), new ClassificationCaller('beheer', ['admin', 'medewerkers'], 'read', true))
+		);
+		$this->assertNull($gate->refusal($binding, self::object('geheim'), new ClassificationCaller('beheer', ['admin', 'juristen'], 'read', true)));
+	}
+
+	public function testAnExplicitTopScaleKeepsTheAdministratorAtTheTop(): void {
+		$top = self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'top']);
+
+		$this->assertNull($this->gate()->refusal($top, self::object('geheim'), new ClassificationCaller('beheer', ['admin'], 'read', true)));
 	}
 }
