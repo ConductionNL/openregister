@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Save, run, trend and export of quality audits.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditService {
 
@@ -107,7 +107,7 @@ class QualityAuditService {
 	 *
 	 * @throws QualityAuditRefusedException When the declaration has faults.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function save(array $input, ?QualityAudit $existing, ?string $actor): QualityAudit {
 		$faults = $this->faultsOf(definition: $input);
@@ -143,7 +143,7 @@ class QualityAuditService {
 	 *
 	 * @return QualityAuditRun The kept run.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function run(QualityAudit $audit, string $startedBy, DateTimeImmutable $now): QualityAuditRun {
 		$run = new QualityAuditRun();
@@ -215,7 +215,7 @@ class QualityAuditService {
 	 *
 	 * @return int The number of audits run.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function runDue(DateTimeImmutable $now): int {
 		$ran = 0;
@@ -246,7 +246,7 @@ class QualityAuditService {
 	 *
 	 * @return QualityAuditRun[] The runs.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function trend(QualityAudit $audit, ListQuery $query): array {
 		return $this->stores->runs->findByAudit(auditId: (int)$audit->getId(), query: $query);
@@ -259,7 +259,7 @@ class QualityAuditService {
 	 *
 	 * @return string The CSV: `record,rules`, one row per failing record.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function failuresCsv(QualityAuditRun $run): string {
 		$handle = fopen('php://temp', 'r+');
@@ -292,7 +292,7 @@ class QualityAuditService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function delete(QualityAudit $audit): void {
 		$this->stores->runs->deleteByAudit(auditId: (int)$audit->getId());

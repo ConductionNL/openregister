@@ -31,7 +31,7 @@ use OCP\IUser;
  * The values the steps of one view's alert check share: the view and the pass
  * clock, then the due alert, the owner the count is taken as, and the count.
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
  */
 final class ViewAlertCheck {
 
@@ -62,7 +62,7 @@ final class ViewAlertCheck {
 	 * @param View     $view The view whose alert is checked.
 	 * @param DateTime $now  The pass clock.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */
 	public function __construct(
 		public readonly View $view,

@@ -169,7 +169,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the uuid names no run.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
 	 */
 	private function checkedCauseRun(mixed $causeRun): ?string {
 		if ($causeRun === null || $causeRun === '') {

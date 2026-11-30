@@ -155,7 +155,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
-	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function configForm(): array {
 		// `scope` ({ property, value }) is a keyed structure the field vocabulary

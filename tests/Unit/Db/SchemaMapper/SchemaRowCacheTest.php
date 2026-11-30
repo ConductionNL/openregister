@@ -93,7 +93,7 @@ class SchemaRowCacheTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/schema-bulk-read-caches-the-entity/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-schema-bulk-read-caches-the-entity/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -115,7 +115,7 @@ class SchemaRowCacheTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/schema-bulk-read-caches-the-entity/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-schema-bulk-read-caches-the-entity/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -129,7 +129,7 @@ class SchemaRowCacheTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/schema-bulk-read-caches-the-entity/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-schema-bulk-read-caches-the-entity/tasks.md#task-1
 	 *
 	 * @return void
 	 */

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Listener\CodedValueValidationListener;
  *
  * A later guard joins by implementing ObjectSaveCheck and being added here.
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 class ObjectSaveChecks {
 
@@ -54,7 +54,7 @@ class ObjectSaveChecks {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function __construct(
 		CodedValueValidationListener $codedValues,
@@ -68,7 +68,7 @@ class ObjectSaveChecks {
 	 *
 	 * @return array<int, ObjectSaveCheck>
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function all(): array {
 		return $this->checks;
@@ -83,7 +83,7 @@ class ObjectSaveChecks {
 	 *
 	 * @return array<int, array{property: string, message: string, rule: string}>
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function violations(array $object, Schema $schema, ?ObjectEntity $existing): array {
 		$violations = [];

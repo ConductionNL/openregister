@@ -389,7 +389,7 @@ export default {
 		/**
 		 * The active view's gallery config (`coverField`/`titleField`/`cardFields`/`cardSize`).
 		 *
-		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
 		 * @return {object}
 		 */
 		galleryConfig() {
@@ -399,7 +399,7 @@ export default {
 		/**
 		 * The page's records as gallery cards, each with its cover thumbnail.
 		 *
-		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
 		 * @return {Array<object>}
 		 */
 		galleryObjects() {
@@ -409,7 +409,7 @@ export default {
 		/**
 		 * The schema the cards are drawn with: the view's title field as the title, the cover as the image.
 		 *
-		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
 		 * @return {object}
 		 */
 		galleryCardSchema() {
@@ -600,7 +600,7 @@ export default {
 		 * (records-gallery-view D-2). The schema's image field is already
 		 * rendered as `@self.image`.
 		 *
-		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
 		 * @return {void}
 		 */
 		requestGalleryCover() {
@@ -727,7 +727,7 @@ export default {
 		 * The record behind a gallery card, without the cover it was given for display.
 		 *
 		 * @param {object} card The card.
-		 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
 		 * @return {object}
 		 */
 		recordOfCard(card) {

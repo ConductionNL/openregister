@@ -1747,7 +1747,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return JSONResponse The refusal
 	 *
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
 	 */
 	private function missingImportRegisterResponse(string $registerSlugOrId): JSONResponse {
 		$refusal = RegisterNotFoundException::forImport(registerSlugOrId: $registerSlugOrId);
@@ -2279,7 +2279,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, array{total: int, size: int}> The statistics by register id.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md#requirement-the-instance-wide-audit-reads-are-admin-only
-	 * @spec openspec/changes/registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
 	 */
 	private function auditTotalsOfPage(array $registers): array {
 		if ($registers === [] || $this->isCurrentUserAdmin() === false) {

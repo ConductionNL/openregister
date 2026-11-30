@@ -289,7 +289,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/union-catalogue-one-read/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
 	 */
 	public function preloadUnfiltered(array $ids): void {
 		$missing = $this->findCache->idsNotHeldUnfiltered(ids: $ids);

@@ -1194,7 +1194,7 @@ class OasService implements OasServiceInterface {
 	 * @return array The parameters.
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md#requirement-a-propertys-existence-is-described-only-to-a-caller-who-may-read-it-req-rbac-141
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-propertys-existence-is-described-only-to-a-caller-who-may-read-it-req-rbac-141
 	 */
 	private function propertyFilterParameters(object $schema): array {
 		$parameters = [];

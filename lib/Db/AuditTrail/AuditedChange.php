@@ -44,7 +44,7 @@ final class AuditedChange {
 	 * @param string|null       $ruleVersion    The schema version that rule belonged to, or null.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function __construct(
 		public readonly ?ObjectEntity $old = null,
