@@ -793,6 +793,7 @@ Db/MagicMapper/MagicBulkUpsertSql.php,34,Db,Service,Service/Db/MagicMapper/Magic
 Db/MagicMapper/MagicColumnNameClaims.php,30,Db,Service,Service/Db/MagicMapper/MagicColumnNameClaims.php,0,,Core
 Db/MagicMapper/MagicColumnNameTrait.php,10,Db,Service,Service/Db/MagicMapper/MagicColumnNameTrait.php,0,,Core
 Db/MagicMapper/MagicCrossTableHit.php,21,Db,Service,Service/Db/MagicMapper/MagicCrossTableHit.php,0,,Core
+Db/MagicMapper/MagicColumnDriftRetry.php,40,Db,Service,Service/Db/MagicMapper/MagicColumnDriftRetry.php,0,,Core
 Db/MagicMapper/MagicCrossTableScan.php,34,Db,Service,Service/Db/MagicMapper/MagicCrossTableScan.php,0,,Core
 Db/MagicMapper/MagicFacetHandler.php,1377,Db,Service,Service/Db/MagicMapper/MagicFacetHandler.php,0,,Core
 Db/MagicMapper/MagicIdentifierProbe.php,16,Db,Service,Service/Db/MagicMapper/MagicIdentifierProbe.php,0,,Core
