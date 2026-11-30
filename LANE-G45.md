@@ -73,3 +73,10 @@ git clone -b development https://github.com/ConductionNL/dossiq && cd dossiq && 
 vendor/bin/phpunit -c phpunit-unit.xml --no-coverage tests/Unit/Settings/
 npx vitest run tests/vitest/caseTypePicksItsTabs.spec.js tests/vitest/caseTypeHeaderActions.spec.js tests/vitest/caseTypeHeaderActionsSeed.spec.js
 ```
+
+## CORRECTION (coordinator, 30 Nov 12:20 UTC): nextcloud-vue PRs go to MAIN
+nextcloud-vue develops and releases on `main`; its `development` is 255 commits behind and never released. Any
+nextcloud-vue branch of this lane that was cut from development: make a NEW branch from origin/main, cherry-pick your
+feature commits onto it (not the development merges), resolve, re-run the touched tests and lint there, PR with
+`--base main`. Close the old development-based PR with a comment pointing at the new one. Apps (dossiq etc.) stay on development.
+- Specifically: nextcloud-vue #2581 (syncManifestRoutes/holdUnmatchedNavigation) was merged into development and therefore never released. Re-land its commit(s) on main in a new PR first (dossiq #7578 depends on it), then do the transition-header-action branch from main.

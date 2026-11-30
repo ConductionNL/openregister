@@ -58,3 +58,9 @@ Other options: `label` is `position|name|both|none` and `dots: false` hides the 
 - Each manifest schema change in nextcloud-vue needs a version bump, a hash refresh and an edit to the hardcoded version test.
 - Older nextcloud-vue releases ignore all of the dossiq config at runtime (unknown chip format dropped, unknown key ignored). Only the manifest validator fails.
 - Do not commit with hooks disabled: the auto-mode classifier denied `core.hooksPath=/dev/null`.
+
+## CORRECTION (coordinator, 30 Nov 12:20 UTC): nextcloud-vue PRs go to MAIN
+nextcloud-vue develops and releases on `main`; its `development` is 255 commits behind and never released. Any
+nextcloud-vue branch of this lane that was cut from development: make a NEW branch from origin/main, cherry-pick your
+feature commits onto it (not the development merges), resolve, re-run the touched tests and lint there, PR with
+`--base main`. Close the old development-based PR with a comment pointing at the new one. Apps (dossiq etc.) stay on development.

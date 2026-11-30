@@ -79,3 +79,9 @@ No PR opened and nothing merged. No STATE.md ledger line written yet, because no
 - The first jest run rebuilds `src/utils/validateManifestV2.compiled.js` (untracked or ignored, about 35 s).
 - The dossiq clone defaults to `main`. Check out `development`.
 - Dossiq `/api/packages` is admin-only (see above).
+
+## CORRECTION (coordinator, 30 Nov 12:20 UTC): nextcloud-vue PRs go to MAIN
+nextcloud-vue develops and releases on `main`; its `development` is 255 commits behind and never released. Any
+nextcloud-vue branch of this lane that was cut from development: make a NEW branch from origin/main, cherry-pick your
+feature commits onto it (not the development merges), resolve, re-run the touched tests and lint there, PR with
+`--base main`. Close the old development-based PR with a comment pointing at the new one. Apps (dossiq etc.) stay on development.

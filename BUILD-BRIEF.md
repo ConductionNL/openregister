@@ -27,8 +27,11 @@ straight (radius 0), no rounded coloured left-border accents; nothing in the KvK
 ## Git and checkouts
 - Own fresh clones ONLY, under ~/w/ (`git clone --depth 50 https://github.com/ConductionNL/<repo>`). Never use the
   workspace checkouts under apps-extra/ (stale, shared with other sessions). One clone belongs to one agent.
-- Base branch: `development` for apps and nextcloud-vue; `main` for openregister (develops on main since 9 Nov) and
-  design-system. Check with `git ls-remote --symref origin HEAD` if unsure.
+- Base branch (verified 30 Nov 12:20 UTC): APPS (dossiq, pipelinq, launchpad, thematiq, buildiq) take PRs on
+  `development`; their default branch `main` is stale, so ALWAYS `git clone -b development` (a plain clone lands on main).
+  LIBRARIES openregister and nextcloud-vue take PRs on `main` (nextcloud-vue's `development` is 255 commits behind main
+  and is NOT released: a PR merged there never reaches an app). design-system: `main`.
+  An app sees a nextcloud-vue change only after a release from main (semantic-release, roughly hourly) and a lock bump.
 - Before building, search for parallel work: `git log origin/<base> -10 -- <files>` and `gh pr list -R <repo> --search <topic>`.
 - Commit new files too: `git add -u && git ls-files --others --exclude-standard -z | xargs -0 -r git add`.
 - Conventional Commits, NO Co-Authored-By trailer, NO Signed-off-by. Merge development into your branch, never rebase a pushed branch.
