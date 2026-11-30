@@ -544,6 +544,60 @@
 					"description": "Brood- en banketbakkerijen"
 				},
 				"employees": 3,
+				"legalStatus": "Actief",
+				"statutorySeat": "Amersfoort",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "10711",
+						"description": "Brood- en banketbakkerijen",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000412701",
+						"name": "Bakkerij De Gouden Korst",
+						"address": {
+							"street": "Broodmarkt",
+							"houseNumber": "12",
+							"postcode": "3811KX",
+							"place": "Amersfoort",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 3,
+						"startedOn": "{{date:+1}}"
+					},
+					{
+						"identifier": "990000123456",
+						"name": "Bakkerij De Gouden Korst",
+						"address": {
+							"street": "Zuidersingel",
+							"houseNumber": "41",
+							"postcode": "3812KR",
+							"place": "Amersfoort",
+							"country": "Nederland"
+						},
+						"main": false,
+						"commercial": true,
+						"employees": 0,
+						"startedOn": "{{date:+1}}"
+					}
+				],
+				"officers": [
+					{
+						"name": "Fenna Roelofs",
+						"role": "Eigenaar",
+						"authority": "Volledig bevoegd",
+						"since": "{{date:+1}}",
+						"birthDate": "1990-07-22",
+						"residence": "Amersfoort"
+					}
+				],
+				"beneficialOwners": [],
+				"relatedOrganisations": [],
 				"$comment": "Not registered yet: the inschrijving is a live dossiq case (received five days ago, start of business tomorrow). kvk and vestigingsnummer are the numbers reserved for that case and issued at the appointment, so the KVK register holds no row for this company until then."
 			},
 			{
@@ -565,7 +619,78 @@
 					"description": "Hoveniers"
 				},
 				"employees": 6,
-				"registeredOn": "2011-05-16"
+				"registeredOn": "2011-05-16",
+				"legalStatus": "Actief",
+				"statutorySeat": "Zwolle",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "81301",
+						"description": "Hoveniers",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000587201",
+						"name": "Groenwerk Van Dijk & Zn. VOF",
+						"address": {
+							"street": "Polderweg",
+							"houseNumber": "5",
+							"postcode": "8021PD",
+							"place": "Zwolle",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 6,
+						"startedOn": "2011-05-16"
+					}
+				],
+				"officers": [
+					{
+						"name": "Gerrit van Dijk",
+						"role": "Vennoot",
+						"authority": "Zelfstandig bevoegd",
+						"since": "2011-05-16",
+						"birthDate": "1968-02-11",
+						"residence": "Zwolle"
+					},
+					{
+						"name": "Mila van Dijk",
+						"role": "Vennoot",
+						"authority": "Zelfstandig bevoegd",
+						"since": "2019-01-01",
+						"birthDate": "1996-10-04",
+						"residence": "Zwolle"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Gerrit van Dijk",
+						"natureOfInterest": "Recht op deel van het vermogen",
+						"interestBand": "Meer dan 50 tot 75%",
+						"since": "2011-05-16",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					},
+					{
+						"name": "Mila van Dijk",
+						"natureOfInterest": "Recht op deel van het vermogen",
+						"interestBand": "Meer dan 25 tot 50%",
+						"since": "2019-01-01",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					}
+				],
+				"relatedOrganisations": [
+					{
+						"name": "Groenwerk Van Dijk B.V.",
+						"identifier": "90733105",
+						"relation": "opvolger",
+						"note": "Inbreng van de onderneming bij de oprichting van de B.V."
+					}
+				]
 			},
 			{
 				"key": "groenwerkbv",
@@ -586,6 +711,85 @@
 					"description": "Hoveniers"
 				},
 				"employees": 6,
+				"legalStatus": "Actief",
+				"statutoryName": "Groenwerk Van Dijk B.V.",
+				"statutorySeat": "Zwolle",
+				"incorporatedOn": "{{date:-21}}",
+				"registeredOn": "{{date:-21}}",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "81301",
+						"description": "Hoveniers",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000733101",
+						"name": "Groenwerk Van Dijk B.V.",
+						"address": {
+							"street": "Polderweg",
+							"houseNumber": "5",
+							"postcode": "8021PD",
+							"place": "Zwolle",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 6,
+						"startedOn": "{{date:-21}}"
+					}
+				],
+				"officers": [
+					{
+						"name": "Gerrit van Dijk",
+						"role": "Bestuurder",
+						"authority": "Alleen/zelfstandig bevoegd",
+						"since": "{{date:-21}}",
+						"birthDate": "1968-02-11",
+						"residence": "Zwolle"
+					},
+					{
+						"name": "Mila van Dijk",
+						"role": "Bestuurder",
+						"authority": "Alleen/zelfstandig bevoegd",
+						"since": "{{date:-21}}",
+						"birthDate": "1996-10-04",
+						"residence": "Zwolle"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Gerrit van Dijk",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 25 tot 50%",
+						"since": "{{date:-21}}",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					},
+					{
+						"name": "Mila van Dijk",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 25 tot 50%",
+						"since": "{{date:-21}}",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					}
+				],
+				"relatedOrganisations": [
+					{
+						"name": "Groenwerk Van Dijk & Zn. VOF",
+						"identifier": "90587214",
+						"relation": "voorganger",
+						"note": "De onderneming van de VOF is ingebracht in de B.V."
+					},
+					{
+						"name": "Notariskantoor Brinkman & Oosterveld",
+						"identifier": "90148253",
+						"relation": "notaris bij de oprichting"
+					}
+				],
 				"$comment": "Incorporated during the demo: no founding date in the cast, the KVK row writes {{date:-21}}."
 			},
 			{
@@ -607,7 +811,73 @@
 					"description": "Notariaat"
 				},
 				"employees": 14,
-				"registeredOn": "1998-09-01"
+				"registeredOn": "1998-09-01",
+				"legalStatus": "Actief",
+				"statutoryName": "Notariskantoor Brinkman & Oosterveld B.V.",
+				"statutorySeat": "Utrecht",
+				"incorporatedOn": "1998-08-24",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "69102",
+						"description": "Notariaat",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000148201",
+						"name": "Notariskantoor Brinkman & Oosterveld",
+						"address": {
+							"street": "Nieuwe Havenkade",
+							"houseNumber": "14",
+							"postcode": "3511NH",
+							"place": "Utrecht",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 14,
+						"startedOn": "1998-09-01"
+					}
+				],
+				"officers": [
+					{
+						"name": "Hanneke Oosterveld",
+						"role": "Bestuurder",
+						"authority": "Gezamenlijk bevoegd",
+						"since": "2009-01-01",
+						"birthDate": "1974-05-30",
+						"residence": "Utrecht"
+					},
+					{
+						"name": "Willem Brinkman",
+						"role": "Bestuurder",
+						"authority": "Gezamenlijk bevoegd",
+						"since": "1998-08-24",
+						"birthDate": "1961-03-14",
+						"residence": "Utrecht"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Hanneke Oosterveld",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 25 tot 50%",
+						"since": "2009-01-01",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					},
+					{
+						"name": "Willem Brinkman",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 25 tot 50%",
+						"since": "1998-08-24",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					}
+				],
+				"relatedOrganisations": []
 			},
 			{
 				"key": "buurtkracht",
@@ -628,7 +898,58 @@
 					"description": "Ideële organisaties"
 				},
 				"employees": 0,
-				"registeredOn": "2014-02-10"
+				"registeredOn": "2014-02-10",
+				"legalStatus": "In onderzoek",
+				"statutoryName": "Stichting Buurtkracht Oost",
+				"statutorySeat": "Arnhem",
+				"incorporatedOn": "2014-02-03",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "94991",
+						"description": "Ideële organisaties",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000266401",
+						"name": "Stichting Buurtkracht Oost",
+						"address": {
+							"street": "Oostplein",
+							"houseNumber": "2",
+							"postcode": "6826OP",
+							"place": "Arnhem",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 0,
+						"startedOn": "2014-02-10"
+					}
+				],
+				"officers": [
+					{
+						"name": "Joris Meulenbelt",
+						"role": "Voorzitter",
+						"authority": "Gezamenlijk bevoegd",
+						"since": "2014-02-03",
+						"birthDate": "1957-03-19",
+						"residence": "Arnhem",
+						"until": "2023-12-31"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Joris Meulenbelt",
+						"natureOfInterest": "Pseudo-UBO (hoger leidinggevend personeel)",
+						"interestBand": "Geen eigendomsbelang",
+						"since": "2014-02-03",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					}
+				],
+				"relatedOrganisations": []
 			},
 			{
 				"key": "kwakkel",
@@ -649,7 +970,57 @@
 					"description": "Organisatieadviesbureaus"
 				},
 				"employees": 1,
-				"registeredOn": "2017-06-19"
+				"registeredOn": "2017-06-19",
+				"legalStatus": "Actief",
+				"statutoryName": "Kwakkel Advies B.V.",
+				"statutorySeat": "'s-Hertogenbosch",
+				"incorporatedOn": "2017-06-15",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "70221",
+						"description": "Organisatieadviesbureaus",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000918301",
+						"name": "Kwakkel Advies B.V.",
+						"address": {
+							"street": "Esdoornstraat",
+							"houseNumber": "18",
+							"postcode": "5223ES",
+							"place": "'s-Hertogenbosch",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 1,
+						"startedOn": "2017-06-19"
+					}
+				],
+				"officers": [
+					{
+						"name": "Bram Kwakkel",
+						"role": "Bestuurder",
+						"authority": "Alleen/zelfstandig bevoegd",
+						"since": "2017-06-15",
+						"birthDate": "1981-08-27",
+						"residence": "'s-Hertogenbosch"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Bram Kwakkel",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 75 tot 100%",
+						"since": "2017-06-15",
+						"nationality": "Nederlandse",
+						"countryOfResidence": "Nederland"
+					}
+				],
+				"relatedOrganisations": []
 			},
 			{
 				"key": "nordlicht",
@@ -670,7 +1041,65 @@
 					"description": "Niet-gespecialiseerde groothandel"
 				},
 				"employees": 5,
-				"registeredOn": "2026-06-01"
+				"registeredOn": "2026-06-01",
+				"legalStatus": "Actief",
+				"statutoryName": "Nordlicht Handels GmbH",
+				"statutorySeat": "Hamburg, Duitsland",
+				"incorporatedOn": "2012-03-01",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "46900",
+						"description": "Niet-gespecialiseerde groothandel",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000655001",
+						"name": "Nordlicht Handels GmbH, vestiging Nederland",
+						"address": {
+							"street": "Industrieweg",
+							"houseNumber": "88",
+							"postcode": "9723IW",
+							"place": "Groningen",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 5,
+						"startedOn": "2026-06-01"
+					}
+				],
+				"officers": [
+					{
+						"name": "Henrik Albers",
+						"role": "Geschäftsführer",
+						"authority": "Alleen/zelfstandig bevoegd",
+						"since": "2012-03-01",
+						"birthDate": "1966-09-09",
+						"residence": "Hamburg, Duitsland"
+					},
+					{
+						"name": "Lars Bergmann",
+						"role": "Gevolmachtigde",
+						"authority": "Beperkt bevoegd",
+						"since": "2026-06-01",
+						"birthDate": "1985-01-15",
+						"residence": "Groningen"
+					}
+				],
+				"beneficialOwners": [
+					{
+						"name": "Henrik Albers",
+						"natureOfInterest": "Eigendom van aandelen",
+						"interestBand": "Meer dan 75 tot 100%",
+						"since": "2012-03-01",
+						"nationality": "Duitse",
+						"countryOfResidence": "Duitsland"
+					}
+				],
+				"relatedOrganisations": []
 			},
 			{
 				"key": "klusbedrijf",
@@ -691,7 +1120,46 @@
 					"description": "Gespecialiseerde bouw"
 				},
 				"employees": 1,
-				"registeredOn": "2021-04-12"
+				"registeredOn": "2021-04-12",
+				"legalStatus": "Actief",
+				"statutorySeat": "Utrecht",
+				"financialYearEnd": "12-31",
+				"activityCodes": [
+					{
+						"code": "43999",
+						"description": "Gespecialiseerde bouw",
+						"main": true
+					}
+				],
+				"establishments": [
+					{
+						"identifier": "990000390801",
+						"name": "Klusbedrijf Tim Bos",
+						"address": {
+							"street": "Lijsterbeslaan",
+							"houseNumber": "11",
+							"postcode": "3523LB",
+							"place": "Utrecht",
+							"country": "Nederland"
+						},
+						"main": true,
+						"commercial": true,
+						"employees": 1,
+						"startedOn": "2021-04-12"
+					}
+				],
+				"officers": [
+					{
+						"name": "Tim Bos",
+						"role": "Eigenaar",
+						"authority": "Volledig bevoegd",
+						"since": "2021-04-12",
+						"birthDate": "1992-04-01",
+						"residence": "Utrecht"
+					}
+				],
+				"beneficialOwners": [],
+				"relatedOrganisations": []
 			}
 		],
 		"openregisterOrganisations": [
