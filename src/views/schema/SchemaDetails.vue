@@ -425,7 +425,7 @@ export default {
 		 * holding that schema is left as it is. A schema that cannot be read
 		 * leaves the page as it was and says why where the statistics would be.
 		 *
-		 * @spec openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
 		 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-admin-edits-the-matrix-as-a-grid-with-a-per-user-preview
 		 * @return {Promise<void>}
 		 */
@@ -490,7 +490,7 @@ export default {
 		 * Set the active property for editing
 		 *
 		 * @param {string|null} key - The key to process
-		 * @spec openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
 		 * @return {void}
 		 */
 		setActiveProperty(key) {

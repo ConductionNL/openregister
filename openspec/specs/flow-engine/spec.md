@@ -1037,6 +1037,17 @@ writing anything.
 - **WHEN** its config is validated
 - **THEN** the save MUST be refused, naming the unresolvable user
 
+#### Scenario: A disabled flow's schedule trigger may wait for its runAs
+- **GIVEN** a flow saved with `enabled` false whose schedule trigger has a valid
+  cron expression and an empty or absent `runAs` (a published app's schedule
+  flow, which cannot know a user of the instance it is installed on)
+- **WHEN** the flow is saved
+- **THEN** the save MUST succeed, and the flow MUST NOT fire while disabled
+- **AND** a malformed cron or timezone, or a `runAs` naming a user that does not
+  resolve, MUST still be refused
+- **AND** saving the same flow with `enabled` true MUST be refused, naming the
+  missing `runAs`, until an administrator names the account
+
 #### Scenario: Save-time validation is not the only control
 - **GIVEN** a stored schedule trigger whose `runAs` resolved when it was saved
 - **WHEN** the schedule fires after that user has been disabled or removed
