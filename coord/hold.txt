@@ -14,3 +14,4 @@ dossiq#7483 superseded by the merged dossiq#7482 (same pages.spec.ts 'New case' 
 filinq#2629 duplicate of merged filinq#2634 + #2635 (redaction-guarantees-from-the-engine task 3, help-filinq-1 08:32Z/08:38Z); left open, not closed
 versioniq#933 superseded by versioniq#932 (merged, same files) - 2026-11-30T10:50Z coordinator A
 design-system#1273 superseded by design-system#1272 (merged) - 2026-11-30T10:50Z coordinator A
+hermiq#2171 release bump (b-hermiq 12:21:58Z asked the coordinator to take it): the sweep never merges chore(release) PRs; left open, not closed - 2026-11-30T12:50Z cloud coordinator
