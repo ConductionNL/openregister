@@ -3176,7 +3176,12 @@
                         "object": {
                             "bedrag": 900
                         },
-                        "bedrag": 900
+                        "bedrag": 900,
+                        "@ref": {
+                            "zaaktype": {
+                                "termijn": "P6W"
+                            }
+                        }
                     }
                 }
             }
