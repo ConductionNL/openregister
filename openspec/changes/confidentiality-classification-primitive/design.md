@@ -152,7 +152,7 @@ authored RLS rules today.
 The existing `x-openregister-quality`/`-dedup`/`-survivorship`/`-aggregations`/`-calculations`
 pattern degrades a malformed annotation to a `logger->warning()` call and imports the schema anyway
 (`lib/Db/SchemaMapper.php:1044-1249`). `aggregation-dialect-repair` (same wave, `openregister/
-openspec/changes/aggregation-dialect-repair/`) diagnosed that this pattern is not loud enough in
+openspec/changes/archive/2026-11-30-aggregation-dialect-repair/`) diagnosed that this pattern is not loud enough in
 practice: a `nextcloud.log` line with no surfacing in the save response reads, from the schema
 author's side, as success. Because a malformed confidentiality annotation is a **security-relevant**
 failure mode (a broken tier/clearance mapping silently means "enforcement rule not applied" — the
