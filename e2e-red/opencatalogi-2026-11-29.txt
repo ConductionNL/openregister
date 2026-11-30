@@ -76,3 +76,4 @@ catalog-other-schema-objects description per language :: green on rerun (flaky o
 organisations-page, shared-organisation :: OR (as before)
 publication-create, publication-schema-added-field :: app (as before: New Publication opens the generic property table)
 performance.js x5 :: php -S is not the budget stack; on nginx/php-fpm all five pages still over budget (numbers in PERF-HANDOFF 01:40Z), federation peer fan-out QUESTION queued
+# 30 Nov 02:20Z live-opencatalogi-1: the 'stale Redis state' reds (data-file-import-failure-alert x2, woo-national-output PLOOI notification) are OR's NotificationRateLimiter shared per-recipient budget (10/min, Redis only) dropping admin's notifications; fixed for the rig in opencatalogi#3422 (seed raises the default bucket).
