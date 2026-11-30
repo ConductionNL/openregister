@@ -48,7 +48,6 @@ use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchCountsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -626,10 +625,10 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	 * @param bool               $maySee Whether the reader may see counts.
 	 * @param array<string, int> $counts The counts by uuid.
 	 *
-	 * @return ObjectWatchCountsInterface&\PHPUnit\Framework\MockObject\MockObject
+	 * @return ObjectWatchMarkersInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
-	private function watchers(bool $maySee, array $counts = []): ObjectWatchCountsInterface {
-		$watchers = $this->createMock(ObjectWatchCountsInterface::class);
+	private function watchers(bool $maySee, array $counts = []): ObjectWatchMarkersInterface {
+		$watchers = $this->createMock(ObjectWatchMarkersInterface::class);
 		$watchers->method('callerUid')->willReturn('alice');
 		$watchers->method('maySeeWatchers')->willReturn($maySee);
 		$watchers->method('watcherCount')->willReturnCallback(fn (string $uuid): int => ($counts[$uuid] ?? 0));

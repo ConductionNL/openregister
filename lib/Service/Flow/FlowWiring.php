@@ -40,7 +40,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchCountsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
 use OCA\OpenRegister\Service\Interaction\ReadStateService;
@@ -215,7 +214,6 @@ final class FlowWiring {
 		LifecycleTransitionInterface::class => TransitionEngine::class,
 		ExpressionDefaultsInterface::class => ExpressionDefaults::class,
 		ObjectWatchMarkersInterface::class => WatcherService::class,
-		ObjectWatchCountsInterface::class => WatcherService::class,
 		ObjectUnreadMarkerInterface::class => ReadStateService::class,
 		RunnableActionsInterface::class => ObjectActionList::class,
 		BulkRowRefusalsInterface::class => DecisionTableBulkGuard::class,

@@ -43,7 +43,6 @@ use OCA\OpenRegister\Service\Calculation\CalculationPayload;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchCountsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -3655,11 +3654,11 @@ class RenderObject implements RenderObjectInterface {
 	}//end setWatcherMarkers()
 
 	/**
-	 * Ask the watcher counts of the page being rendered in one go, once, when the watcher service can.
+	 * Ask the watcher counts of the page being rendered in one go, once.
 	 *
 	 * Called by the first row whose reader may see a count, so a reader who may
-	 * see none costs no query. Outside a page render, or with a watcher service
-	 * without the batch contract, every row asks on its own as before.
+	 * see none costs no query. Outside a page render every row asks on its own
+	 * as before.
 	 *
 	 * @param ObjectWatchMarkersInterface $watchers The watcher service.
 	 *
@@ -3674,9 +3673,7 @@ class RenderObject implements RenderObjectInterface {
 
 		$uuids = $this->pageWatchCountUuids;
 		$this->pageWatchCountUuids = [];
-		if ($watchers instanceof ObjectWatchCountsInterface === true) {
-			$watchers->primeWatcherCounts(objectUuids: $uuids);
-		}
+		$watchers->primeWatcherCounts(objectUuids: $uuids);
 	}//end primePageWatcherCounts()
 
 	/**
