@@ -659,7 +659,8 @@ class TaskControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexPassesEveryFilterIntoTheCriteria(): void {
-		$this->inbox->expects($this->once())->method('inbox')->willReturnCallback(
+		// Anchored on objectUuid: a record's task list, so its rows carry each task's form.
+		$this->inbox->expects($this->once())->method('inboxWithForms')->willReturnCallback(
 			function (TaskInboxCriteria $criteria): array {
 				$this->assertSame(TaskInboxCriteria::SCOPE_POOLED, $criteria->scope);
 				$this->assertSame(['active', 'enabled'], $criteria->states);
