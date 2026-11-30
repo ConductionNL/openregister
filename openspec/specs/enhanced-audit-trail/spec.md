@@ -285,7 +285,6 @@ the acting context that deferred listeners already forward to their jobs.
 - **THEN** the cause is `scheduled job` and names the job
 - @e2e exclude {background job, covered by unit tests}
 
-
 ### Requirement: The audit trail page browses, filters and exports entries (REQ-ADS-001)
 
 OpenRegister SHALL offer an audit trail page listing entries newest first with the action, the object, the register and schema, the user and the time, paginated server-side. A sidebar SHALL filter the list by register, schema, action, user and a date range, and SHALL offer to show only entries with changes. An export action SHALL download the entries that match the current filters, in CSV, JSON, XML or TXT, through `GET /api/audit-trails/export`. Opening an entry SHALL show its full record including the changed values before and after. The page and the export SHALL return only entries the caller may read.

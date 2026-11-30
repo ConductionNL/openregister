@@ -654,7 +654,6 @@ exactly when a save of it would be refused for a rule.
 - **THEN** the save is refused with 422 naming `gemeente`, the property validate named
 - @e2e exclude {specified only; task 3.1 adds the Newman case}
 
-
 ### Requirement: A refused save names the field that broke the rule (REQ-MSR-001)
 
 When an object create or update fails validation against its schema, the system SHALL refuse the write with HTTP 400 and SHALL NOT store any part of it. The response SHALL carry one message per failure, and each message SHALL name the property path that failed (for a nested property the full path, such as `adres.postcode`) and the rule it broke (required, type, format, enum, length, item count or pattern).
