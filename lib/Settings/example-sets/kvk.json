@@ -1,7 +1,7 @@
 {
 	"set": "kvk",
 	"title": "KVK (hackathon demo)",
-	"$comment": "The cast of the KVK example set, built for a hackathon with KVK's permission to use its house style, and OpenRegister's own fragment: a BRP row per cast person with a BSN, and a KVK row and branch per company. Every company, person, address and number is fictional: KVK numbers are 9-prefixed, vestigingsnummers start 990000, BSNs are 11-proof numbers from the BRP test block 999997xxx (Zuiddrecht uses 999994 and 999996), e-mail addresses end in .example, municipality code 9999 belongs to no municipality. Account ids are unique against the Zuiddrecht cast, so both sets can share an instance. The human-readable cast and the scenario map live with the demo programme; the scenarios are the five registration stories of the KVK procedures research (a sole proprietorship that opens a second shop, a vof that becomes a bv through a notary, a foundation facing ex officio dissolution, a bv with late annual accounts that wants to wind up, a German GmbH's Dutch branch whose manager is threatened) plus a deregistration that is reversed. Installed with `occ openregister:example-set:install kvk`; dossiq and pipelinq add their parts in their own lib/Settings/example-sets/kvk.json.",
+	"$comment": "The cast of the KVK example set, built for a hackathon with KVK's permission to use its house style, and OpenRegister's own fragment: a BRP row per cast person with a BSN, and a KVK row and branch per company. Every company, person, address and number is fictional: KVK numbers are 9-prefixed, vestigingsnummers start 990000, BSNs are 11-proof numbers from the BRP test block 999997xxx, a block no other shipped set uses, e-mail addresses end in .example, addresses are fictional streets in real Dutch cities, with the real municipality codes. Account ids are unique against the other shipped set, so both can share an instance. The human-readable cast and the scenario map live with the demo programme; the scenarios are the five registration stories of the KVK procedures research (a sole proprietorship that opens a second shop, a vof that becomes a bv through a notary, a foundation facing ex officio dissolution, a bv with late annual accounts that wants to wind up, a German GmbH's Dutch branch whose manager is threatened) plus a deregistration that is reversed. Installed with `occ openregister:example-set:install kvk`; dossiq and pipelinq add their parts in their own lib/Settings/example-sets/kvk.json.",
 	"timezone": "Europe/Amsterdam",
 	"requires": [
 		{
@@ -284,10 +284,10 @@
 				"gender": "V",
 				"birthDate": "1990-07-22",
 				"address": {
-					"street": "Kerkstraat",
+					"street": "Kerkpad",
 					"number": 7,
-					"postcode": "2999CB",
-					"city": "Zuiddrecht"
+					"postcode": "3814BC",
+					"city": "Amersfoort"
 				},
 				"bsn": "999997002",
 				"organisation": "goudenkorst"
@@ -307,8 +307,8 @@
 				"address": {
 					"street": "Polderweg",
 					"number": 3,
-					"postcode": "2999CD",
-					"city": "Zuiddrecht"
+					"postcode": "8021PD",
+					"city": "Zwolle"
 				},
 				"bsn": "999997014",
 				"organisation": "groenwerkvof"
@@ -328,8 +328,8 @@
 				"address": {
 					"street": "Polderweg",
 					"number": 3,
-					"postcode": "2999CD",
-					"city": "Zuiddrecht"
+					"postcode": "8021PD",
+					"city": "Zwolle"
 				},
 				"bsn": "999997026",
 				"organisation": "groenwerkvof"
@@ -347,10 +347,10 @@
 				"gender": "V",
 				"birthDate": "1974-05-30",
 				"address": {
-					"street": "Nieuwe Haven",
+					"street": "Nieuwe Havenkade",
 					"number": 14,
-					"postcode": "2999CE",
-					"city": "Zuiddrecht"
+					"postcode": "3511NH",
+					"city": "Utrecht"
 				},
 				"bsn": "999997038",
 				"organisation": "notariskantoor"
@@ -370,8 +370,8 @@
 				"address": {
 					"street": "Molenkade",
 					"number": 22,
-					"postcode": "2999CF",
-					"city": "Zuiddrecht"
+					"postcode": "3532MK",
+					"city": "Utrecht"
 				},
 				"bsn": "999997051",
 				"organisation": "notariskantoor"
@@ -391,8 +391,8 @@
 				"address": {
 					"street": "Wilgenlaan",
 					"number": 9,
-					"postcode": "2999CG",
-					"city": "Zuiddrecht"
+					"postcode": "6824WL",
+					"city": "Arnhem"
 				},
 				"bsn": "999997063",
 				"organisation": "buurtkracht"
@@ -412,8 +412,8 @@
 				"address": {
 					"street": "Esdoornstraat",
 					"number": 18,
-					"postcode": "2999CH",
-					"city": "Zuiddrecht"
+					"postcode": "5223ES",
+					"city": "'s-Hertogenbosch"
 				},
 				"bsn": "999997075",
 				"organisation": "kwakkel"
@@ -433,8 +433,8 @@
 				"address": {
 					"street": "Havenstraat",
 					"number": 40,
-					"postcode": "2999CJ",
-					"city": "Zuiddrecht"
+					"postcode": "9711HS",
+					"city": "Groningen"
 				},
 				"bsn": "999997087",
 				"organisation": "nordlicht"
@@ -454,8 +454,8 @@
 				"address": {
 					"street": "Rozengracht",
 					"number": 5,
-					"postcode": "2999CK",
-					"city": "Zuiddrecht"
+					"postcode": "9712RG",
+					"city": "Groningen"
 				},
 				"bsn": "999997099",
 				"organisation": "nordlicht"
@@ -497,8 +497,8 @@
 				"address": {
 					"street": "Lijsterbeslaan",
 					"number": 11,
-					"postcode": "2999CL",
-					"city": "Zuiddrecht"
+					"postcode": "3523LB",
+					"city": "Utrecht"
 				},
 				"bsn": "999997105",
 				"organisation": "klusbedrijf"
@@ -518,8 +518,8 @@
 				"address": {
 					"street": "Beatrixstraat",
 					"number": 30,
-					"postcode": "2999CM",
-					"city": "Zuiddrecht"
+					"postcode": "3581BS",
+					"city": "Utrecht"
 				},
 				"bsn": "999997117"
 			}
@@ -534,10 +534,10 @@
 				"contact": "fenna",
 				"email": "info@degoudenkorst.example",
 				"address": {
-					"street": "Marktstraat",
+					"street": "Broodmarkt",
 					"number": 12,
-					"postcode": "2999CA",
-					"city": "Zuiddrecht"
+					"postcode": "3811KX",
+					"city": "Amersfoort"
 				},
 				"sbi": {
 					"code": "10711",
@@ -557,8 +557,8 @@
 				"address": {
 					"street": "Polderweg",
 					"number": 5,
-					"postcode": "2999CD",
-					"city": "Zuiddrecht"
+					"postcode": "8021PD",
+					"city": "Zwolle"
 				},
 				"sbi": {
 					"code": "81301",
@@ -569,7 +569,7 @@
 			},
 			{
 				"key": "groenwerkbv",
-				"name": "Groenwerk Zuiddrecht B.V.",
+				"name": "Groenwerk Van Dijk B.V.",
 				"kvk": "90733105",
 				"vestigingsnummer": "990000733101",
 				"legalForm": "Besloten Vennootschap",
@@ -578,8 +578,8 @@
 				"address": {
 					"street": "Polderweg",
 					"number": 5,
-					"postcode": "2999CD",
-					"city": "Zuiddrecht"
+					"postcode": "8021PD",
+					"city": "Zwolle"
 				},
 				"sbi": {
 					"code": "81301",
@@ -597,10 +597,10 @@
 				"contact": "hanneke",
 				"email": "info@brinkmanoosterveld.example",
 				"address": {
-					"street": "Nieuwe Haven",
+					"street": "Nieuwe Havenkade",
 					"number": 14,
-					"postcode": "2999CE",
-					"city": "Zuiddrecht"
+					"postcode": "3511NH",
+					"city": "Utrecht"
 				},
 				"sbi": {
 					"code": "69102",
@@ -611,17 +611,17 @@
 			},
 			{
 				"key": "buurtkracht",
-				"name": "Stichting Buurtkracht Zuiddrecht",
+				"name": "Stichting Buurtkracht Oost",
 				"kvk": "90266480",
 				"vestigingsnummer": "990000266401",
 				"legalForm": "Stichting",
 				"contact": "joris",
 				"email": "bestuur@buurtkracht.example",
 				"address": {
-					"street": "Dorpsplein",
+					"street": "Oostplein",
 					"number": 2,
-					"postcode": "2999CN",
-					"city": "Zuiddrecht"
+					"postcode": "6826OP",
+					"city": "Arnhem"
 				},
 				"sbi": {
 					"code": "94991",
@@ -641,8 +641,8 @@
 				"address": {
 					"street": "Esdoornstraat",
 					"number": 18,
-					"postcode": "2999CH",
-					"city": "Zuiddrecht"
+					"postcode": "5223ES",
+					"city": "'s-Hertogenbosch"
 				},
 				"sbi": {
 					"code": "70221",
@@ -662,8 +662,8 @@
 				"address": {
 					"street": "Industrieweg",
 					"number": 88,
-					"postcode": "2999CP",
-					"city": "Zuiddrecht"
+					"postcode": "9723IW",
+					"city": "Groningen"
 				},
 				"sbi": {
 					"code": "46900",
@@ -683,8 +683,8 @@
 				"address": {
 					"street": "Lijsterbeslaan",
 					"number": 11,
-					"postcode": "2999CL",
-					"city": "Zuiddrecht"
+					"postcode": "3523LB",
+					"city": "Utrecht"
 				},
 				"sbi": {
 					"code": "43999",
@@ -740,8 +740,8 @@
 					"woonplaats": "{{cast:fenna.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999"
+				"gemeenteVanInschrijving": "Amersfoort",
+				"gemeenteVanInschrijvingCode": "0307"
 			}
 		},
 		{
@@ -767,8 +767,8 @@
 					"woonplaats": "{{cast:gerrit.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999",
+				"gemeenteVanInschrijving": "Zwolle",
+				"gemeenteVanInschrijvingCode": "0193",
 				"voorvoegsel": "van"
 			}
 		},
@@ -795,8 +795,8 @@
 					"woonplaats": "{{cast:mila.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999",
+				"gemeenteVanInschrijving": "Zwolle",
+				"gemeenteVanInschrijvingCode": "0193",
 				"voorvoegsel": "van"
 			}
 		},
@@ -823,8 +823,8 @@
 					"woonplaats": "{{cast:hanneke.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999"
+				"gemeenteVanInschrijving": "Utrecht",
+				"gemeenteVanInschrijvingCode": "0344"
 			}
 		},
 		{
@@ -850,8 +850,8 @@
 					"woonplaats": "{{cast:daphne.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999"
+				"gemeenteVanInschrijving": "Utrecht",
+				"gemeenteVanInschrijvingCode": "0344"
 			}
 		},
 		{
@@ -877,8 +877,8 @@
 					"woonplaats": "{{cast:joris.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999"
+				"gemeenteVanInschrijving": "Arnhem",
+				"gemeenteVanInschrijvingCode": "0202"
 			}
 		},
 		{
@@ -904,8 +904,8 @@
 					"woonplaats": "{{cast:bram.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999"
+				"gemeenteVanInschrijving": "'s-Hertogenbosch",
+				"gemeenteVanInschrijvingCode": "0796"
 			}
 		},
 		{
@@ -931,8 +931,8 @@
 					"woonplaats": "{{cast:lars.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999"
+				"gemeenteVanInschrijving": "Groningen",
+				"gemeenteVanInschrijvingCode": "0014"
 			}
 		},
 		{
@@ -958,8 +958,8 @@
 					"woonplaats": "{{cast:katja.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999"
+				"gemeenteVanInschrijving": "Groningen",
+				"gemeenteVanInschrijvingCode": "0014"
 			}
 		},
 		{
@@ -985,8 +985,8 @@
 					"woonplaats": "{{cast:tim.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999"
+				"gemeenteVanInschrijving": "Utrecht",
+				"gemeenteVanInschrijvingCode": "0344"
 			}
 		},
 		{
@@ -1012,8 +1012,8 @@
 					"woonplaats": "{{cast:sem.address.city}}",
 					"functieAdres": "W"
 				},
-				"gemeenteVanInschrijving": "Zuiddrecht",
-				"gemeenteVanInschrijvingCode": "9999",
+				"gemeenteVanInschrijving": "Utrecht",
+				"gemeenteVanInschrijvingCode": "0344",
 				"voorvoegsel": "de"
 			}
 		},
@@ -1567,10 +1567,10 @@
 				"adressen": [
 					{
 						"type": "bezoekadres",
-						"straatnaam": "Zuidsingel",
+						"straatnaam": "Zuidersingel",
 						"huisnummer": 41,
-						"postcode": "2999CR",
-						"plaats": "Zuiddrecht",
+						"postcode": "3812KR",
+						"plaats": "Amersfoort",
 						"land": "Nederland"
 					}
 				],
