@@ -3486,7 +3486,7 @@ class ImportHandler {
 	 * @return string The identity, '' when it has none.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
-	 * @spec openspec/changes/config-import-seed-objects
+	 * @spec openspec/specs/import-resilient-per-entity-and-no-user-context/spec.md#requirement-top-level-objects-array-is-an-accepted-seed-object-source
 	 */
 	private function seedIdentity(array $seedSelf): string {
 		$seedKey = (string)($seedSelf['uuid'] ?? $seedSelf['id'] ?? '');
