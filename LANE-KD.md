@@ -14,3 +14,12 @@ B. KvK dashboards available at container start, matching the KvK boards (design-
    from the kvk set (Dossiq cases, Pipelinq tickets). No KVK names in code: config only.
 Verify with the launchpad tests and a validator for the config; the KvK stack lane (KS) installs and smoke-tests it.
 Rules: BUILD-BRIEF.md; merge on local green (authorised). Log in log/KD.md; DONE when A and B are merged.
+
+## Conditions from the launchpad/thematiq coordinator (30 Nov 17:05 UTC), binding for part A
+1. Boards are the UI canon: change the start page's board in design-system main in the same go (`LpToday`, formerly
+   LpVandaag, and its 1440 variant), so board and template keep matching (their done check compares them tonight).
+   design-system PR to main; merge it yourself (authorised); rebuild the boards the repo's way.
+2. The top row was set by Ruben's REVIEW-LAUNCHPAD item 74: welcome banner, then the Conduction/Sendent/Nextcloud tiles
+   and the weather in ONE row, 3 grid rows high. Change that row as a whole: tiles wider, greeting narrower, everything on
+   the 52 + 16 px grid, and adjust launchpad's `ArrangeStartPageTop` repair step so existing start pages follow too.
+3. Launchpad merges pause between :45 and :59 UTC every hour (release window): do not merge launchpad PRs then.

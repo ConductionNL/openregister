@@ -18,3 +18,9 @@ Ruben (30 Nov 17:00 UTC) on the local KvK demo (thematiq development incl. #2384
    (kvk: 8px like the boards, currently 16px).
 Rules: BUILD-BRIEF.md. Small PRs (1 = scoping, 2 = bar logo, 3 = login logo/radius), each with tests, merge on local green
 (you are authorised). Log in log/TQ.md; DONE when all three are merged.
+
+## From the launchpad/thematiq coordinator (30 Nov 17:05 UTC)
+Thematiq's final done check is coming up tonight: item 1 (amp scoping) first, merge development in, keep that PR small and
+merge it soon. When merged, add ONE line to COORDINATOR-QUEUE.md on the `sig-pipeline/state` branch of ConductionNL/openregister
+(`git clone -q --depth 1 -b sig-pipeline/state ...`, append, `git pull --rebase`, push): "FOR apps-extra-aa: thematiq #<n>
+(amphp scoped, Mail can run next to thematiq) merged <sha>; #<n2> bar logo, #<n3> login logo/radius" (fill in what exists).
