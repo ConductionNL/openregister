@@ -39,7 +39,7 @@ import { generateUrl } from '@nextcloud/router'
 import { NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
-const ENDPOINT = '/apps/openregister/api/settings/search-backend'
+const ENDPOINT = '/apps/openregister/api/v1/settings/search-backend'
 
 export default {
 	name: 'SearchConfiguration',

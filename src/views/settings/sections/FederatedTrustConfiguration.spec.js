@@ -25,8 +25,8 @@ jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({}))
 jest.mock('vue-material-design-icons/ContentSave.vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
 
-const TRUST_URL = '/gen/apps/openregister/api/federated-config/trust'
-const KEY_URL = '/gen/apps/openregister/api/federated-config/public-key'
+const TRUST_URL = '/gen/apps/openregister/api/v1/federated-config/trust'
+const KEY_URL = '/gen/apps/openregister/api/v1/federated-config/public-key'
 
 /**
  * A section instance over plain state.

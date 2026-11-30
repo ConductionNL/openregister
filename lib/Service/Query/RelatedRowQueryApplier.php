@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
+use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -147,15 +148,13 @@ class RelatedRowQueryApplier {
 	 *
 	 * @return int How many clauses were applied.
 	 *
-	 * @throws InvalidArgumentException When a block names a schema that cannot be resolved.
+	 * @throws RelatedRowFilterNotSupportedException When a block is malformed or names an unresolvable schema.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
 	 */
 	public function apply(RelatedRowFilterTarget $target, array $query, ?Schema $schema = null): int {
 		$filters = array_merge(
-			$this->filtersIn(query: $query),
+			$this->refusedAsCallerMistake(read: fn (): array => $this->filtersIn(query: $query)),
 			$this->referenceFiltersIn(query: $query, schema: $schema, register: $target->register)
 		);
 		if ($filters === []) {
@@ -164,12 +163,45 @@ class RelatedRowQueryApplier {
 
 		$engine = (new RelatedRowExistsClause())->engineFor(db: $this->db, logger: $this->logger);
 		$run    = new RelatedRowApplyRun(qb: $target->qb, register: $target->register, organisationScopeFor: $target->organisationScopeFor, engine: $engine);
-		foreach ($filters as $filter) {
-			$this->applyOne(run: $run, filter: $filter);
-		}
+		$this->refusedAsCallerMistake(
+			read: function () use ($run, $filters): array {
+				foreach ($filters as $filter) {
+					$this->applyOne(run: $run, filter: $filter);
+				}
+
+				return $filters;
+			}
+		);
 
 		return $run->applied;
 	}//end apply()
+
+	/**
+	 * Run one step of reading or applying `_related` / `_referenced` blocks, refusing a block the caller wrote wrongly.
+	 *
+	 * A malformed block, or one naming a schema that cannot be resolved (or two
+	 * schemas answering the name), is the caller's mistake, the same as a bad
+	 * `_ref` block: it is refused as a {@see RelatedRowFilterNotSupportedException},
+	 * which the API answers with HTTP 400 naming the part, rather than escaping
+	 * as a 500. A refusal that already has its own 400 keeps its class.
+	 *
+	 * @param callable(): array<mixed> $read The step.
+	 *
+	 * @return array<mixed> What the step returned.
+	 *
+	 * @throws RelatedRowFilterNotSupportedException When a block is unusable.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function refusedAsCallerMistake(callable $read): array {
+		try {
+			return $read();
+		} catch (RelatedRowFilterNotSupportedException | ExplicitRevealQueryException $e) {
+			throw $e;
+		} catch (InvalidArgumentException $e) {
+			throw new RelatedRowFilterNotSupportedException(message: $e->getMessage(), code: 0, previous: $e);
+		}
+	}//end refusedAsCallerMistake()
 
 	/**
 	 * Join the object a reference property points to, for a facet over one of its fields.
@@ -193,7 +225,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @throws InvalidArgumentException When the property or field is unusable.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function joinReferenceForFacet(RelatedRowFilterTarget $target, Schema $schema, string $property, string $field): ?string {
 		$parser     = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->findSchema(name: $name));
@@ -378,9 +410,14 @@ class RelatedRowQueryApplier {
 	 *
 	 * @return array<int, RelatedRowFilter> The filters.
 	 *
-	 * @throws InvalidArgumentException When a block is unusable, or there is no schema to read it against.
+	 * A block the caller wrote wrongly (an unknown property or field, an unknown
+	 * operator, a register that cannot be found) is the caller's mistake, so it is
+	 * refused as a {@see RelatedRowFilterNotSupportedException}, which the API
+	 * answers with HTTP 400 naming the part; any other failure stays what it is.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @throws RelatedRowFilterNotSupportedException When a block is unusable, or there is no schema to read it against.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function referenceFiltersIn(array $query, ?Schema $schema, ?Register $register = null): array {
 		if (array_key_exists(ReferenceFilterParser::KEY, $query) === false) {
@@ -390,17 +427,22 @@ class RelatedRowQueryApplier {
 		// Refuse rather than drop: without the queried schema the block cannot
 		// be read, and answering without it would return the unfiltered set.
 		if ($schema === null) {
-			throw new InvalidArgumentException(
+			throw new RelatedRowFilterNotSupportedException(
 				ReferenceFilterParser::KEY . ' filters need the schema being queried; narrow the query to one schema.'
 			);
 		}
 
-		$parser  = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->findSchema(name: $name, register: $register));
-		$filters = $parser->parse(query: $query, schema: $schema);
-		return array_map(
-			fn (RelatedRowFilter $filter): RelatedRowFilter => $this->shapedForProperty(schema: $schema, filter: $filter),
-			$filters
-		);
+		$parser = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->findSchema(name: $name, register: $register));
+		try {
+			return array_map(
+				fn (RelatedRowFilter $filter): RelatedRowFilter => $this->shapedForProperty(schema: $schema, filter: $filter),
+				$parser->parse(query: $query, schema: $schema)
+			);
+		} catch (RelatedRowFilterNotSupportedException $e) {
+			throw $e;
+		} catch (InvalidArgumentException $e) {
+			throw new RelatedRowFilterNotSupportedException($e->getMessage(), 0, $e);
+		}
 	}//end referenceFiltersIn()
 
 	/**
@@ -417,7 +459,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @return RelatedRowFilter
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function shapedForProperty(Schema $schema, RelatedRowFilter $filter): RelatedRowFilter {
 		$config = (($schema->getProperties() ?? [])[$filter->foreignKey] ?? []);
@@ -450,7 +492,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @throws InvalidArgumentException When the named register cannot be found.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function registerFor(RelatedRowApplyRun $run, RelatedRowFilter $filter): Register {
 		$named = $filter->register;

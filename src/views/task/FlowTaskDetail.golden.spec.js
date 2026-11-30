@@ -91,7 +91,7 @@ describe('FlowTaskDetail.load', () => {
 		const page = pageWith({ $route: { params: {} }, loading: false, notFound: false, task: null })
 		axios.get.mockResolvedValue({ data: null })
 		await page.load()
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/flow-tasks/')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/flow-tasks/')
 	})
 })
 

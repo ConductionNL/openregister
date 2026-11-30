@@ -26,7 +26,7 @@ export const PREVIEW_ROW_LIMIT = 20
  * @return {string} The URL.
  */
 function packUrl(suffix = '') {
-	return generateUrl('/apps/openregister/api/migration-packs' + suffix)
+	return generateUrl('/apps/openregister/api/v1/migration-packs' + suffix)
 }
 
 /**

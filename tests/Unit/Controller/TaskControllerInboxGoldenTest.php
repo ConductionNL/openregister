@@ -87,7 +87,9 @@ final class TaskControllerInboxGoldenTest extends TestCase {
 			'openFirst' => 'on',
 		]);
 		$seen       = [];
-		$this->inbox->expects($this->once())->method('inbox')->willReturnCallback(
+		// Anchored on objectUuid and runUuid, so the listing is a record's
+		// task list and asks for each row's form too (inboxWithForms).
+		$this->inbox->expects($this->once())->method('inboxWithForms')->willReturnCallback(
 			function (TaskInboxCriteria $criteria, TaskInboxPage $page) use (&$seen): array {
 				$seen = [
 					'uid' => $criteria->uid, 'groupIds' => $criteria->groupIds, 'isAdmin' => $criteria->isAdmin, 'scope' => $criteria->scope,

@@ -210,7 +210,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @return bool True when the caller may.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function mayUse(string $right, string $userId, ?string $organisationUuid): bool {
 		if ($userId === '' || in_array(needle: $right, haystack: self::OPEN_BY_DEFAULT, strict: true) === false) {
@@ -305,7 +305,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @throws InvalidArgumentException When the right may not be given to everybody.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function openToEveryoneInEveryOrganisation(string $right): array {
 		if (in_array(needle: $right, haystack: self::OPEN_BY_DEFAULT, strict: true) === false) {

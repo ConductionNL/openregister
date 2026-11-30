@@ -234,4 +234,19 @@ class IntegrationsAdminSettingsTest extends TestCase {
 		$this->assertSame('token refresh failed', $rows[0]['message']);
 	}//end testProbeUsesRouterForExternalProvider()
 
+	public function testRowToleratesAHealthAnswerWithoutAuthStatusOrMessage(): void {
+		$router = $this->createMock(ExternalIntegrationRouter::class);
+		$router->method('probe')->willReturn(['status' => 'ok']);
+
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(new _AdminExternalProvider());
+
+		$settings = $this->buildSettings($registry, $router);
+		$rows = $settings->getForm()->getParams()['rows'];
+
+		$this->assertSame('ok', $rows[0]['status']);
+		$this->assertNull($rows[0]['authStatus']);
+		$this->assertNull($rows[0]['message']);
+	}//end testRowToleratesAHealthAnswerWithoutAuthStatusOrMessage()
+
 }//end class

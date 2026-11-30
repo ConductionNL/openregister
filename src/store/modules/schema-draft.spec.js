@@ -52,7 +52,7 @@ describe('Schema drafts in the store', () => {
 
 		expect(axios.put).toHaveBeenCalledTimes(1)
 		const [url, body] = axios.put.mock.calls[0]
-		expect(url).toBe('/index.php/apps/openregister/api/schemas/7?draft=true')
+		expect(url).toBe('/index.php/apps/openregister/api/v1/schemas/7?draft=true')
 		// The normal save payload shape: the required list travels as per-property flags.
 		expect(body.properties.email.required).toBe(true)
 		expect(body).not.toHaveProperty('draft')
@@ -75,7 +75,7 @@ describe('Schema drafts in the store', () => {
 		await store.publishSchemaDraft(7, { acknowledgeBreaking: true })
 
 		expect(axios.post).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/schemas/7/draft/publish',
+			'/index.php/apps/openregister/api/v1/schemas/7/draft/publish',
 			{ acknowledgeBreaking: true },
 		)
 		expect(refresh).toHaveBeenCalled()
@@ -90,7 +90,7 @@ describe('Schema drafts in the store', () => {
 		await store.discardSchemaDraft(7)
 
 		expect(axios.delete).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/schemas/7/draft',
+			'/index.php/apps/openregister/api/v1/schemas/7/draft',
 		)
 		expect(store.schemaItem.draft).toBeNull()
 	})

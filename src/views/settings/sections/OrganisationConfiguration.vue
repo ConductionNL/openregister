@@ -328,7 +328,7 @@ export default {
 			this.loadingOrganisations = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/organisations'),
+					generateUrl('/apps/openregister/api/v1/organisations'),
 				)
 
 				if (response.data?.results) {
@@ -365,7 +365,7 @@ export default {
 		async loadSettings() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/settings/organisation'),
+					generateUrl('/apps/openregister/api/v1/settings/organisation'),
 				)
 
 				const settings = response.data?.organisation || {}
@@ -414,7 +414,7 @@ export default {
 		async loadStatistics() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/organisations/statistics'),
+					generateUrl('/apps/openregister/api/v1/organisations/statistics'),
 				)
 
 				if (response.data) {
@@ -509,7 +509,7 @@ export default {
 		 */
 		sendSettings() {
 			return axios.put(
-				generateUrl('/apps/openregister/api/settings/organisation'),
+				generateUrl('/apps/openregister/api/v1/settings/organisation'),
 				this.settingsPayload(),
 			)
 		},

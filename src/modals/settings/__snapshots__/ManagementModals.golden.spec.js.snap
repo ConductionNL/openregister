@@ -58,7 +58,7 @@ exports[`vectorization settings modals golden file: fails to save, answered 1`] 
   "patch": [],
   "post": [
     [
-      "/apps/openregister/api/settings/file-vectorization",
+      "/apps/openregister/api/v1/settings/file-vectorization",
       {
         "autoRetry": true,
         "batchSize": 25,
@@ -90,7 +90,7 @@ exports[`vectorization settings modals golden file: fails to save, unanswered 1`
   "patch": [],
   "post": [
     [
-      "/apps/openregister/api/settings/file-vectorization",
+      "/apps/openregister/api/v1/settings/file-vectorization",
       {
         "autoRetry": true,
         "batchSize": 25,
@@ -269,7 +269,7 @@ exports[`vectorization settings modals golden file: saves 1`] = `
   "patch": [],
   "post": [
     [
-      "/apps/openregister/api/settings/file-vectorization",
+      "/apps/openregister/api/v1/settings/file-vectorization",
       {
         "autoRetry": true,
         "batchSize": 25,
@@ -522,7 +522,7 @@ exports[`vectorization settings modals golden object: fails to save, answered 1`
   "get": [],
   "patch": [
     [
-      "/apps/openregister/api/settings/objects/vectorize",
+      "/apps/openregister/api/v1/settings/objects/vectorize",
       {
         "autoRetry": true,
         "batchSize": 50,
@@ -586,7 +586,7 @@ exports[`vectorization settings modals golden object: fails to save, unanswered 
   "get": [],
   "patch": [
     [
-      "/apps/openregister/api/settings/objects/vectorize",
+      "/apps/openregister/api/v1/settings/objects/vectorize",
       {
         "autoRetry": true,
         "batchSize": 50,
@@ -645,13 +645,13 @@ exports[`vectorization settings modals golden object: loads 1`] = `
   "error": [],
   "get": [
     [
-      "/apps/openregister/api/settings/objects/vectorize",
+      "/apps/openregister/api/v1/settings/objects/vectorize",
     ],
     [
-      "/apps/openregister/api/views",
+      "/apps/openregister/api/v1/views",
     ],
     [
-      "/apps/openregister/api/settings/llm",
+      "/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "patch": [],
@@ -685,13 +685,13 @@ exports[`vectorization settings modals golden object: loads an unsuccessful answ
   "error": [],
   "get": [
     [
-      "/apps/openregister/api/settings/objects/vectorize",
+      "/apps/openregister/api/v1/settings/objects/vectorize",
     ],
     [
-      "/apps/openregister/api/views",
+      "/apps/openregister/api/v1/views",
     ],
     [
-      "/apps/openregister/api/settings/llm",
+      "/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "patch": [],
@@ -725,13 +725,13 @@ exports[`vectorization settings modals golden object: loads nothing 1`] = `
   "error": [],
   "get": [
     [
-      "/apps/openregister/api/settings/objects/vectorize",
+      "/apps/openregister/api/v1/settings/objects/vectorize",
     ],
     [
-      "/apps/openregister/api/views",
+      "/apps/openregister/api/v1/views",
     ],
     [
-      "/apps/openregister/api/settings/llm",
+      "/apps/openregister/api/v1/settings/llm",
     ],
   ],
   "patch": [],
@@ -1113,7 +1113,7 @@ exports[`vectorization settings modals golden object: saves 1`] = `
   "get": [],
   "patch": [
     [
-      "/apps/openregister/api/settings/objects/vectorize",
+      "/apps/openregister/api/v1/settings/objects/vectorize",
       {
         "autoRetry": true,
         "batchSize": 50,

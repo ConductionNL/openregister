@@ -40,7 +40,7 @@ use Symfony\Component\Uid\Uuid;
  * @category Service
  * @package  OCA\OpenRegister\Service\Bag
  *
- * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+ * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
  */
 class BagBulkLoader {
 
@@ -48,6 +48,12 @@ class BagBulkLoader {
 	 * Rows read, compared and saved together.
 	 */
 	public const CHUNK = 5000;
+
+	/**
+	 * The most ids one lookup of stored addresses names: Nextcloud's query
+	 * builder refuses an IN() list longer than 1,000.
+	 */
+	private const LOOKUP_SLICE = 1000;
 
 	/**
 	 * The audit action of a load.
@@ -91,7 +97,7 @@ class BagBulkLoader {
 	 * @param SystemAuditLineInterface  $audit   Records the load.
 	 * @param LoggerInterface           $logger  Records rows that could not be saved.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
@@ -111,7 +117,7 @@ class BagBulkLoader {
 	 *
 	 * @throws InvalidArgumentException When the source cannot be read.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function loadFrom(string $source): array {
 		$path = $this->source->localPath(source: $source);
@@ -130,7 +136,7 @@ class BagBulkLoader {
 	 *
 	 * @return array{created: int, updated: int, withdrawn: int, unchanged: int, invalid: int, failed: int} The counts.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function load(iterable $rows, string $label): array {
 		$counts = ['created' => 0, 'updated' => 0, 'withdrawn' => 0, 'unchanged' => 0, 'invalid' => 0, 'failed' => 0];
@@ -165,7 +171,7 @@ class BagBulkLoader {
 	 *
 	 * @return array<string, mixed>|null The normalised address.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function normalise(array $row): ?array {
 		$identificatie = trim((string) ($row['identificatie'] ?? ''));
@@ -202,7 +208,7 @@ class BagBulkLoader {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v5/fromString are the standard symfony/uid factories.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function uuidFor(string $identificatie): string {
 		return Uuid::v5(Uuid::fromString(self::UUID_NAMESPACE), 'openregister:bag:nummeraanduiding:' . $identificatie)->toRfc4122();
@@ -274,6 +280,27 @@ class BagBulkLoader {
 	 * @return array<string, array{uuid: string, data: array<string, mixed>}> By identificatie.
 	 */
 	private function existing(array $identificaties): array {
+		$found = [];
+		// One lookup per slice: Nextcloud's query builder refuses an IN() of
+		// more than 1,000 values, so a chunk of 5,000 ids looked up at once
+		// failed and nothing of the chunk was saved.
+		foreach (array_chunk($identificaties, self::LOOKUP_SLICE) as $slice) {
+			$found += $this->existingAmong(identificaties: $slice);
+		}
+
+		return $found;
+	}//end existing()
+
+	/**
+	 * The stored addresses among at most LOOKUP_SLICE ids, with their uuid.
+	 *
+	 * @param list<string> $identificaties The nummeraanduiding ids.
+	 *
+	 * @return array<string, array{uuid: string, data: array<string, mixed>}> By identificatie.
+	 *
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 */
+	private function existingAmong(array $identificaties): array {
 		$rows = $this->objects->searchObjectsBySlug(
 			target: new RegisterSchemaSlugs(register: BagAddressLookup::REGISTER, schema: BagAddressLookup::SCHEMA),
 			filters: ['identificatie' => $identificaties, '_limit' => count($identificaties)],
@@ -294,7 +321,7 @@ class BagBulkLoader {
 		}
 
 		return $found;
-	}//end existing()
+	}//end existingAmong()
 
 	/**
 	 * The uuid and data of a found row.

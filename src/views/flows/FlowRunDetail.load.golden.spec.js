@@ -27,12 +27,12 @@ jest.mock('vue-material-design-icons/PlayCircleOutline.vue', () => ({ __esModule
 const UUID = 'run-1'
 
 const ANSWERS = {
-	'/gen/apps/openregister/api/flow-runs/run-1': { uuid: UUID, flowId: 'flow-9', status: 'done' },
-	'/gen/apps/openregister/api/flows/flow-9': { id: 'flow-9', name: 'Enquiry' },
-	'/gen/apps/openregister/api/flows/flow-9/versions': { results: [{ version: 1 }] },
-	'/gen/apps/openregister/api/flow/node-catalog': { results: [{ id: 'n.a', displayName: 'Node A' }] },
-	'/gen/apps/openregister/api/flow-runs/run-1/objects': { nodes: [{ uuid: 'o1' }] },
-	'/gen/apps/openregister/api/flow-tasks': {
+	'/gen/apps/openregister/api/v1/flow-runs/run-1': { uuid: UUID, flowId: 'flow-9', status: 'done' },
+	'/gen/apps/openregister/api/v1/flows/flow-9': { id: 'flow-9', name: 'Enquiry' },
+	'/gen/apps/openregister/api/v1/flows/flow-9/versions': { results: [{ version: 1 }] },
+	'/gen/apps/openregister/api/v1/flow/node-catalog': { results: [{ id: 'n.a', displayName: 'Node A' }] },
+	'/gen/apps/openregister/api/v1/flow-runs/run-1/objects': { nodes: [{ uuid: 'o1' }] },
+	'/gen/apps/openregister/api/v1/flow-tasks': {
 		results: [{ id: 1, runUuid: UUID }, { id: 2, runUuid: 'other' }, { id: 3 }],
 	},
 }
@@ -94,18 +94,18 @@ describe('FlowRunDetail.load', () => {
 	})
 
 	it('skips the flow and versions for a run without a flow', async () => {
-		answerWith({ ...ANSWERS, '/gen/apps/openregister/api/flow-runs/run-1': { uuid: UUID } })
+		answerWith({ ...ANSWERS, '/gen/apps/openregister/api/v1/flow-runs/run-1': { uuid: UUID } })
 		expect(await load()).toMatchSnapshot()
 		expect(axios.get.mock.calls.map(([url]) => url)).toMatchSnapshot()
 	})
 
 	it('leaves the panels empty when only the run can be read', async () => {
-		answerWith({ '/gen/apps/openregister/api/flow-runs/run-1': ANSWERS['/gen/apps/openregister/api/flow-runs/run-1'] })
+		answerWith({ '/gen/apps/openregister/api/v1/flow-runs/run-1': ANSWERS['/gen/apps/openregister/api/v1/flow-runs/run-1'] })
 		expect(await load()).toMatchSnapshot()
 	})
 
 	it('goes on with an empty run answer', async () => {
-		answerWith({ ...ANSWERS, '/gen/apps/openregister/api/flow-runs/run-1': '' })
+		answerWith({ ...ANSWERS, '/gen/apps/openregister/api/v1/flow-runs/run-1': '' })
 		expect(await load()).toMatchSnapshot()
 	})
 

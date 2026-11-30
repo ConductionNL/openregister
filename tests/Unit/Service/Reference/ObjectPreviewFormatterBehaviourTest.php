@@ -225,7 +225,7 @@ final class ObjectPreviewFormatterBehaviourTest extends TestCase {
 	public function testEveryCanonicalUrlParsesBackToItsParts(): void {
 		$urls = $this->formatter->buildCanonicalUrls(new ObjectRef(7, 8, self::UUID));
 
-		$this->assertCount(3, $urls);
+		$this->assertCount(4, $urls);
 		foreach ($urls as $url) {
 			$this->assertSame(['registerId' => 7, 'schemaId' => 8, 'uuid' => self::UUID], $this->formatter->parseReference($url));
 		}

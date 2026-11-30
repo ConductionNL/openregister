@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
 use OCA\OpenRegister\Service\Authorization\GroupReconciler;
 use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
+use OCA\OpenRegister\Service\Authorization\RuntimeGroupRights;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -54,6 +55,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Authorization\GroupRightsReconciler
  * @covers \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights
  * @covers \OCA\OpenRegister\Service\Authorization\GroupReconciler
+ * @covers \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights
  * @uses   \OCA\OpenRegister\Service\Authorization\GroupDeclarationSources
  * @uses   \OCA\OpenRegister\Service\Authorization\GroupProvisioner
  * @uses   \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
@@ -150,12 +152,17 @@ class GroupReconcilerRightsTest extends TestCase {
 		$this->groups->method('groupExists')->willReturn(true);
 	}
 
-	private function reconciler(): GroupReconciler {
+	/**
+	 * @param array<string, string> $extra More stored app-config values, e.g. a runtime declaration.
+	 *
+	 * @return GroupReconciler The reconciler over the fixture.
+	 */
+	private function reconciler(array $extra = []): GroupReconciler {
 		$rights = new DeclaredGroupRights(new RbacGroupCollector());
 		$stored = [
 			'declared_groups_opencatalogi'       => json_encode((new RbacGroupCollector())->fromDocument(self::DOCUMENT)),
 			'declared_group_rights_opencatalogi' => json_encode($rights->fromDocument(self::DOCUMENT)),
-		];
+		] + $extra;
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getKeys')->willReturn(array_keys($stored));
 		$config->method('getValueString')->willReturnCallback(
@@ -176,8 +183,19 @@ class GroupReconcilerRightsTest extends TestCase {
 			new RbacGroupCollector(),
 			new GroupProvisioner($this->groups, new NullLogger()),
 			new NullLogger(),
-			new GroupRightsReconciler($sources, $rights, $dispatcher, new NullLogger())
+			new GroupRightsReconciler($sources, $rights, $dispatcher, new NullLogger(), new RuntimeGroupRights($config, $rights))
 		);
+	}
+
+	/**
+	 * A runtime declaration as RuntimeGroupRights stores it.
+	 *
+	 * @param array<string, mixed> $block The authorization block the app projects onto publicatie.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function runtime(array $block): array {
+		return ['runtime_group_rights_opencatalogi' => (string)json_encode(['schemas' => ['publicatie' => $block], 'registers' => []])];
 	}
 
 	private function sources(IAppConfig $config): GroupDeclarationSources {
@@ -263,11 +281,15 @@ class GroupReconcilerRightsTest extends TestCase {
 	}
 
 	private function rightsReconciler(): GroupRightsReconciler {
+		$config = $this->createMock(IAppConfig::class);
+		$rights = new DeclaredGroupRights(new RbacGroupCollector());
+
 		return new GroupRightsReconciler(
-			$this->sources($this->createMock(IAppConfig::class)),
-			new DeclaredGroupRights(new RbacGroupCollector()),
+			$this->sources($config),
+			$rights,
 			$this->createMock(IEventDispatcher::class),
-			new NullLogger()
+			new NullLogger(),
+			new RuntimeGroupRights($config, $rights)
 		);
 	}
 
@@ -329,8 +351,77 @@ class GroupReconcilerRightsTest extends TestCase {
 		$this->schemas->expects($this->never())->method('update');
 		$sources = $this->sources($config);
 		$rights = new DeclaredGroupRights(new RbacGroupCollector());
-		$reconciler = new GroupRightsReconciler($sources, $rights, $this->createMock(IEventDispatcher::class), new NullLogger());
+		$runtime = new RuntimeGroupRights($config, $rights);
+		$reconciler = new GroupRightsReconciler($sources, $rights, $this->createMock(IEventDispatcher::class), new NullLogger(), $runtime);
 
 		$this->assertSame([], $reconciler->reconcile());
+	}
+
+	public function testARuleTheAppDeclaredAtRuntimeIsKept(): void {
+		// A handling-team style rule the app wrote after import, and declared.
+		$team = ['group' => 'woo-redactie', 'match' => ['zaaktype' => ['$in' => ['zt-1', 'zt-2']]]];
+		$beheer = ['group' => 'woo-beheer', 'match' => ['status' => 'concept']];
+		$live = ['read' => ['public', $team], 'update' => ['woo-redactie', $beheer, $team]];
+		$this->schema->setAuthorization($live);
+		$this->schemas->expects($this->never())->method('update');
+
+		$result = $this->reconciler(self::runtime(['read' => [$team], 'update' => [$team]]))->reconcile();
+
+		$this->assertSame($live, $this->schema->getAuthorization());
+		$this->assertSame([], $result['rights']);
+	}
+
+	public function testWithoutTheRuntimeDeclarationTheSameRuleIsRemoved(): void {
+		$team = ['group' => 'woo-redactie', 'match' => ['zaaktype' => ['$in' => ['zt-1']]]];
+		$beheer = ['group' => 'woo-beheer', 'match' => ['status' => 'concept']];
+		$this->schema->setAuthorization(['read' => ['public', $team], 'update' => ['woo-redactie', $beheer]]);
+
+		$result = $this->reconciler()->reconcile();
+
+		$this->assertSame(['read' => ['public']], array_intersect_key($this->schema->getAuthorization(), ['read' => true]));
+		$this->assertSame([['woo-redactie', 'read', 'removed']], array_map(self::directions(...), $result['rights']));
+	}
+
+	public function testARuntimeRuleThatWentMissingIsRestored(): void {
+		$team = ['match' => ['zaaktype' => ['$in' => ['zt-1']]], 'group' => 'woo-redactie'];
+		$beheer = ['group' => 'woo-beheer', 'match' => ['status' => 'concept']];
+		$this->schema->setAuthorization(['read' => ['public'], 'update' => ['woo-redactie', $beheer]]);
+
+		$result = $this->reconciler(self::runtime(['read' => [$team]]))->reconcile();
+
+		$this->assertSame(['public', $team], $this->schema->getAuthorization()['read']);
+		$this->assertSame([['woo-redactie', 'read', 'restored']], array_map(self::directions(...), $result['rights']));
+	}
+
+	public function testARuntimeRuleForAGroupTheAppDoesNotDeclareIsIgnored(): void {
+		// The group team-noord is the organisation's: a runtime declaration cannot make the reconciler grant it anything.
+		$live = ['read' => ['public'], 'update' => ['woo-redactie', ['group' => 'woo-beheer', 'match' => ['status' => 'concept']]]];
+		$this->schema->setAuthorization($live);
+		$this->schemas->expects($this->never())->method('update');
+
+		$result = $this->reconciler(self::runtime(['delete' => ['team-noord']]))->reconcile();
+
+		$this->assertSame($live, $this->schema->getAuthorization());
+		$this->assertSame([], $result['rights']);
+	}
+
+	public function testARuntimeDeclarationForASameSlugSchemaOfAnotherAppIsNotApplied(): void {
+		$this->schema->setApplication('dossiq');
+		$this->schema->setAuthorization(['read' => ['public']]);
+		$this->schemas->expects($this->never())->method('update');
+
+		$this->assertSame([], $this->reconciler(self::runtime(['read' => ['woo-redactie']]))->reconcile()['rights']);
+		$this->assertSame(['read' => ['public']], $this->schema->getAuthorization());
+	}
+
+	/**
+	 * A change as group, action and direction.
+	 *
+	 * @param array<string, string> $change The change.
+	 *
+	 * @return list<string>
+	 */
+	private static function directions(array $change): array {
+		return [$change['group'], $change['action'], $change['direction']];
 	}
 }

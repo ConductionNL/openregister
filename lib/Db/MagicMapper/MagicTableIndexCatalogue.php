@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+ * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCP\IDBConnection;
 /**
  * Read the index names of one table from the database catalogue.
  *
- * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+ * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
  */
 final class MagicTableIndexCatalogue {
 
@@ -49,7 +49,7 @@ final class MagicTableIndexCatalogue {
 	 *
 	 * @return array<int, string> The index names, each once.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	public function names(string $fullTableName, bool $isPostgres): array {
 		$sql = 'SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :tbl';

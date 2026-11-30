@@ -170,6 +170,22 @@ class TaskInboxServiceTest extends TestCase {
 	}//end testAnEmptyUidReturnsNothing()
 
 	/**
+	 * count() is the inbox total for the same criteria, without reading a page; no identity counts nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	public function testCountIsTheTotalWithoutAPage(): void {
+		$criteria = new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'alice'));
+		$this->tasks->expects($this->never())->method('findInbox');
+		$this->tasks->expects($this->once())->method('countInbox')->with($criteria)->willReturn(42);
+
+		$this->assertSame(42, $this->inbox->count(criteria: $criteria));
+		$this->assertSame(0, $this->inbox->count(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: ' '))));
+	}//end testCountIsTheTotalWithoutAPage()
+
+	/**
 	 * The page size is clamped so a badge query cannot become a table scan.
 	 *
 	 * @return void

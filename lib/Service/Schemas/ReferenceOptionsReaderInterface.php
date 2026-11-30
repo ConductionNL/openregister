@@ -42,7 +42,7 @@ interface ReferenceOptionsReaderInterface {
 	 *
 	 * @throws ReferenceFilterException When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function plan(Schema $schema, ReferencePick $pick): array;
 
@@ -68,7 +68,7 @@ interface ReferenceOptionsReaderInterface {
 	 *
 	 * @return int The page size.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function limitFor(mixed $requested): int;
 
@@ -84,7 +84,7 @@ interface ReferenceOptionsReaderInterface {
 	 *
 	 * @return array<string, mixed> The query.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function queryFor(array $plan, ListQuery $page): array;
 }//end interface

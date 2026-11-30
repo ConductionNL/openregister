@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Answers the "Add to object" and "Save chat to object" pickers.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class AttachTargetsController extends Controller {
 
@@ -45,7 +45,7 @@ class AttachTargetsController extends Controller {
 	 * @param AttachTargetSearch $search  The picker's search.
 	 * @param LoggerInterface    $logger  The logger.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -65,7 +65,7 @@ class AttachTargetsController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -89,7 +89,7 @@ class AttachTargetsController extends Controller {
 	 *
 	 * @return array<int,string>|null
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public static function declared(mixed $raw): ?array {
 		if (is_string($raw) === true) {

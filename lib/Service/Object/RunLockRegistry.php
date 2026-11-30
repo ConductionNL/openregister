@@ -36,7 +36,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
  */
 
 declare(strict_types=1);
@@ -82,7 +82,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function record(ObjectEntity $object, LockRunStep $step): void {
 		$runUuid = trim((string)$step->runUuid);
@@ -108,7 +108,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @return RunObjectLock The row
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	private function lockRowFor(ObjectEntity $object, LockRunStep $step): RunObjectLock {
 		$payload = ($object->getLocked() ?? []);
@@ -137,7 +137,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function forget(string $runUuid, string $objectUuid): void {
 		try {
@@ -168,7 +168,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @return int How many locks were released.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function releaseRunLocks(string $runUuid): int {
 		if (trim($runUuid) === '') {
@@ -200,7 +200,7 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 *
 	 * @return int How many locks were released.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	public function sweepOrphaned(DateTime $now, int $limit = 100): int {
 		$released = 0;

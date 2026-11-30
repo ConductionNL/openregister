@@ -191,14 +191,14 @@ class UrnServiceBehaviourTest extends TestCase {
 
 	public function testResolveUrlPointsAtTheReadByUuidEndpoint(): void {
 		$this->assertSame(
-			self::BASE . '/apps/openregister/api/objects/decidesk/meeting/' . self::UUID,
+			self::BASE . '/apps/openregister/api/v1/objects/decidesk/meeting/' . self::UUID,
 			$this->service()->resolveUrl('urn:nl-or:cloud-example-com:1:2:' . self::UUID)
 		);
 	}
 
 	public function testResolveUrlEncodesTheUuidSegment(): void {
 		$this->assertSame(
-			self::BASE . '/apps/openregister/api/objects/decidesk/meeting/a%20b%2Fc',
+			self::BASE . '/apps/openregister/api/v1/objects/decidesk/meeting/a%20b%2Fc',
 			$this->service()->resolveUrl('urn:nl-or:cloud-example-com:decidesk:meeting:a b/c')
 		);
 	}
@@ -221,6 +221,19 @@ class UrnServiceBehaviourTest extends TestCase {
 		$this->assertSame($urn, $service->urnFromUrl(self::BASE . '/apps/openregister/objects/1/meeting/' . self::UUID));
 	}
 
+	/**
+	 * The versioned API path OpenRegister now hands out resolves like the unversioned one.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 */
+	public function testUrnFromUrlAcceptsTheVersionedApiShape(): void {
+		$service = $this->service();
+		$urn = 'urn:nl-or:cloud-example-com:decidesk:meeting:' . self::UUID;
+
+		$this->assertSame($urn, $service->urnFromUrl(self::BASE . '/apps/openregister/api/v1/objects/decidesk/meeting/' . self::UUID));
+		$this->assertSame($urn, $service->urnFromUrl($service->resolveUrl($urn)));
+	}
+
 	public function testUrnFromUrlRefusesOtherHostsBadUuidsTrailingPathsAndUnknownRefs(): void {
 		$service = $this->service();
 
@@ -234,7 +247,7 @@ class UrnServiceBehaviourTest extends TestCase {
 		$good = 'urn:nl-or:cloud-example-com:1:2:' . self::UUID;
 
 		$this->assertSame(
-			[$good => self::BASE . '/apps/openregister/api/objects/decidesk/meeting/' . self::UUID, 'garbage' => null],
+			[$good => self::BASE . '/apps/openregister/api/v1/objects/decidesk/meeting/' . self::UUID, 'garbage' => null],
 			$this->service()->resolveBulk([$good, '', 5, 'garbage', $good])
 		);
 	}

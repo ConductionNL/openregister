@@ -663,7 +663,7 @@ export default {
 		/**
 		 * Open the preview of restoring an item together with its related records.
 		 *
-		 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+		 * @spec openspec/specs/deletion-audit-trail/spec.md
 		 * @param {object} item - The deleted item
 		 * @return {void}
 		 */
@@ -674,7 +674,7 @@ export default {
 		/**
 		 * Close the related-records restore and reload the list, which the restore shortened by more than one row.
 		 *
-		 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+		 * @spec openspec/specs/deletion-audit-trail/spec.md
 		 * @return {Promise<void>}
 		 */
 		async onRestoredWithRelated() {

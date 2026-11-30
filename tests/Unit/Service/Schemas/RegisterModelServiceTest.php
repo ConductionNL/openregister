@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Schemas\RegisterModelService
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+ * @spec openspec/specs/schema-diagram/spec.md
  */
 class RegisterModelServiceTest extends TestCase {
 

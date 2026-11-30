@@ -221,7 +221,7 @@ describe('RegistersIndex form, navigation and API documentation', () => {
 
 		page().openAllApisDoc()
 
-		const apiUrl = `${window.location.origin}/apps/openregister/api/registers/oas`
+		const apiUrl = `${window.location.origin}/apps/openregister/api/v1/registers/oas`
 		expect(open).toHaveBeenCalledWith(
 			`https://redocly.github.io/redoc/?url=${encodeURIComponent(apiUrl)}`,
 			'_blank',

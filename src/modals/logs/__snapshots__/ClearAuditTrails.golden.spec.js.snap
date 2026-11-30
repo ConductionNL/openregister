@@ -5,7 +5,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -39,7 +39,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -73,7 +73,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -107,7 +107,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -141,7 +141,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -175,7 +175,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -209,7 +209,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -243,7 +243,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -277,7 +277,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -314,7 +314,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -352,7 +352,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -389,7 +389,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters empty, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -427,7 +427,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -461,7 +461,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -495,7 +495,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -529,7 +529,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -563,7 +563,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -597,7 +597,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -631,7 +631,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -665,7 +665,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -699,7 +699,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -736,7 +736,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -774,7 +774,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -811,7 +811,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters mixed, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
+      "/index.php/apps/openregister/api/v1/audit-trails?action=delete&register=0&date=2026-01-01%2C2026-02-01&flag=false&odd+key=a%26b%3Dc",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -849,7 +849,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering b
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -883,7 +883,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering b
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -917,7 +917,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering r
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -951,7 +951,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering r
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -985,7 +985,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering r
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1019,7 +1019,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering r
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1053,7 +1053,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering s
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1087,7 +1087,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering s
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1121,7 +1121,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering s
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1158,7 +1158,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering s
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1196,7 +1196,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering s
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",
@@ -1233,7 +1233,7 @@ exports[`ClearAuditTrails.clearAuditTrails clears with filters none, answering s
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/audit-trails?",
+      "/index.php/apps/openregister/api/v1/audit-trails?",
       {
         "headers": {
           "Content-Type": "application/json",

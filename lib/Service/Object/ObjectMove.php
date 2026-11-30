@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * One requested move: the object, where it is, where it is going and who asked.
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 final class ObjectMove {
 
@@ -46,7 +46,7 @@ final class ObjectMove {
 	 * @param MoveAddress  $target Where it is going.
 	 * @param string       $actor  Who asked.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectEntity $object,
@@ -63,7 +63,7 @@ final class ObjectMove {
 	 *
 	 * @return self This move.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function storedAs(ObjectEntity $stored): self {
 		$this->stored = $stored;
@@ -76,7 +76,7 @@ final class ObjectMove {
 	 *
 	 * @return ObjectEntity The old object of the target write.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function before(): ObjectEntity {
 		return clone ($this->stored ?? $this->object);
@@ -90,7 +90,7 @@ final class ObjectMove {
 	 *
 	 * @return array{moved: bool, uuid: string, from: array<string, mixed>, to: array<string, mixed>, errors: array<int, string>}
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function answer(bool $moved, array $errors): array {
 		return [

@@ -721,7 +721,7 @@ class RetentionServiceTest extends TestCase {
 	}//end client()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testADateSetAfterCreationSetsTheDestructionDate(): void {
 		$object = $this->client(data: ['name' => 'Bakkerij Jansen', 'relationshipEndedAt' => '2026-10-01']);
@@ -732,7 +732,7 @@ class RetentionServiceTest extends TestCase {
 	}//end testADateSetAfterCreationSetsTheDestructionDate()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testACorrectedDateMovesTheDestructionDate(): void {
 		$object = $this->client(data: ['relationshipEndedAt' => '2026-11-15'], date: '2028-10-01');
@@ -744,7 +744,7 @@ class RetentionServiceTest extends TestCase {
 	}//end testACorrectedDateMovesTheDestructionDate()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testAClearedDateClearsTheDestructionDateWithAnAuditEntry(): void {
 		$object = $this->client(data: ['relationshipEndedAt' => null], date: '2028-10-01');
@@ -762,7 +762,7 @@ class RetentionServiceTest extends TestCase {
 	}//end testAClearedDateClearsTheDestructionDateWithAnAuditEntry()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testAnUnrelatedEditLeavesTheDestructionDateAlone(): void {
 		$object = $this->client(data: ['name' => 'Bakker Jansen', 'relationshipEndedAt' => '2026-10-01'], date: '1999-01-01');
@@ -776,7 +776,7 @@ class RetentionServiceTest extends TestCase {
 	 * A record without a nomination gets nomination and date together once
 	 * its first source date appears, from the schema's defaultNominatie.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testTheFirstDateFillsTheNominationFromTheDefault(): void {
 		$object = new ObjectEntity();
@@ -791,7 +791,7 @@ class RetentionServiceTest extends TestCase {
 	}//end testTheFirstDateFillsTheNominationFromTheDefault()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testAChangedSourceRelationRecalculatesFromTheNewRelatedRecord(): void {
 		$schema = $this->createMock(Schema::class);

@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Contract;
 /**
  * Reads the tasks on one object.
  *
- * @spec openspec/changes/object-task-reader/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
  */
 interface ObjectTaskReaderInterface {
 
@@ -45,7 +45,7 @@ interface ObjectTaskReaderInterface {
 	 *
 	 * @return array<int,ObjectTaskRecord> The tasks.
 	 *
-	 * @spec openspec/changes/object-task-reader/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
 	 */
 	public function tasksOnObject(string $objectUuid): array;
 }//end interface

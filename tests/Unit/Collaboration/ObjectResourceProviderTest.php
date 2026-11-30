@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+ * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -196,7 +196,7 @@ class ObjectResourceProviderTest extends TestCase {
 			['title' => 'Zaak 2026-118', 'url' => 'https://cloud.example/apps/dossiq/zaken/x', 'icon_url' => 'https://cloud.example/icon.svg', 'description' => 'ignored']
 		);
 		$this->formatter->expects($this->once())->method('buildReference')
-			->with('https://cloud.example/apps/openregister/api/objects/3/7/' . self::UUID)
+			->with('https://cloud.example/apps/openregister/api/v1/objects/3/7/' . self::UUID)
 			->willReturn($reference);
 
 		$this->assertSame(

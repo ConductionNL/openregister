@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ class ActionDateFollower {
 	 *
 	 * @return bool True when the archiefactiedatum changed
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function follow(ObjectEntity $object, Schema $schema): bool {
 		$retentionPeriod = self::followablePeriod(retention: ($object->getRetention() ?? []));

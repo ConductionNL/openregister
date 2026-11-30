@@ -116,7 +116,7 @@ final class LifecycleGraphValidator {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private static function fieldName(array $annotation): string {
 		$field = ($annotation['field'] ?? '');

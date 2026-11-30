@@ -113,9 +113,9 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 		$nodes = 'OCA\\OpenRegister\\Service\\Flow\\Nodes\\';
 		return [
 			'object trigger names one subject' => [$nodes . 'TriggerObjectNode', [
-				'event' => ['select', true, '/apps/openregister/api/flow/event-catalog'],
-				'register' => ['select', true, '/apps/openregister/api/registers'],
-				'schema' => ['select', true, '/apps/openregister/api/schemas'],
+				'event' => ['select', true, '/apps/openregister/api/v1/flow/event-catalog'],
+				'register' => ['select', true, '/apps/openregister/api/v1/registers'],
+				'schema' => ['select', true, '/apps/openregister/api/v1/schemas'],
 			]],
 			'schedule needs a cron and an account, and may name a timezone' => [$nodes . 'TriggerScheduleNode', [
 				'cron' => ['text', true, null],
@@ -151,7 +151,7 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'onLimit' => ['text', false, null],
 			]],
 			'sub-flow picks a flow' => [$nodes . 'SubFlowNode', [
-				'flowId' => ['select', true, '/apps/openregister/api/flows'],
+				'flowId' => ['select', true, '/apps/openregister/api/v1/flows'],
 				'wait' => ['boolean', false, null],
 				'fanOut' => ['boolean', false, null],
 			]],
@@ -181,15 +181,15 @@ class FlowNodeConfigFormKeysTest extends TestCase {
 				'slot' => ['text', false, null],
 			]],
 			'object read picks a register and schema' => [$nodes . 'ObjectReadNode', [
-				'register' => ['select', true, '/apps/openregister/api/registers'],
-				'schema' => ['select', true, '/apps/openregister/api/schemas'],
+				'register' => ['select', true, '/apps/openregister/api/v1/registers'],
+				'schema' => ['select', true, '/apps/openregister/api/v1/schemas'],
 				'fanOut' => ['boolean', false, null],
 				'limit' => ['number', false, null],
 				'output' => ['text', false, null],
 			]],
 			'link object names a target or a handoff, neither required alone' => [$nodes . 'LinkObjectNode', [
-				'register' => ['select', false, '/apps/openregister/api/registers'],
-				'schema' => ['select', false, '/apps/openregister/api/schemas'],
+				'register' => ['select', false, '/apps/openregister/api/v1/registers'],
+				'schema' => ['select', false, '/apps/openregister/api/v1/schemas'],
 				'relation' => ['text', false, null],
 				'handoff' => ['text', false, null],
 			]],

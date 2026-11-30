@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * failing rule into a passing one. Moving to a later ruleset is a code change
  * with a test.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 final class NlGovRuleCatalogue {
 
@@ -156,7 +156,7 @@ final class NlGovRuleCatalogue {
 	 *
 	 * @return list<array{id: string, title: string, kind: string, deviation: string|null}> The rules.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public static function rules(): array {
 		$rules = [];
@@ -174,7 +174,7 @@ final class NlGovRuleCatalogue {
 	 *
 	 * @return array{id: string, title: string, kind: string, deviation: string|null}|null The rule, or null when the ruleset has no such rule.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public static function rule(string $ruleId): ?array {
 		if (isset(self::RULES[$ruleId]) === false) {
@@ -193,7 +193,7 @@ final class NlGovRuleCatalogue {
 	 *
 	 * @return string|null The reason.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public static function deviation(string $ruleId): ?string {
 		return (self::rule(ruleId: $ruleId)['deviation'] ?? null);
@@ -207,7 +207,7 @@ final class NlGovRuleCatalogue {
 	 *
 	 * @return list<array{id: string, title: string, kind: string, deviation: string|null}> The rules.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function all(): array {
 		return self::rules();
@@ -222,7 +222,7 @@ final class NlGovRuleCatalogue {
 	 *
 	 * @return string|null The reason, or null when the rule declares none or is unknown.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function deviationOf(string $ruleId): ?string {
 		return self::deviation(ruleId: $ruleId);

@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
  *
  * @package OCA\OpenRegister\Middleware
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 class LoadSheddingMiddleware extends Middleware {
 
@@ -91,7 +91,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 *
 	 * @throws DependencyUnavailableException A sheddable method while the database is under pressure.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function beforeController(Controller $controller, string $methodName): void {
 		$this->startedAt = null;
@@ -115,7 +115,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 *
 	 * @return Response The response, unchanged.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		$this->recordRequest(error: null);
@@ -151,7 +151,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 *
 	 * @throws Exception Rethrows every exception that is not a DependencyUnavailableException.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		$this->recordRequest(error: $exception);
@@ -174,7 +174,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 *
 	 * @return JSONResponse The 503, as application/problem+json.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function refusal(DependencyUnavailableException $exception): JSONResponse {
 		$dependency = $exception->dependency();

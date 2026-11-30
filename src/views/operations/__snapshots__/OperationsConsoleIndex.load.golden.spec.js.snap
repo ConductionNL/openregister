@@ -24,19 +24,19 @@ exports[`OperationsConsoleIndex.load falls back to empty panes and a 24-hour win
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/operations/console",
+      "/gen/apps/openregister/api/v1/operations/console",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/jobs",
+      "/gen/apps/openregister/api/v1/operations/jobs",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/rule-runs",
+      "/gen/apps/openregister/api/v1/operations/rule-runs",
       true,
       "",
     ],
@@ -99,19 +99,19 @@ exports[`OperationsConsoleIndex.load fills the panes, then loads the runs, maint
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/operations/console",
+      "/gen/apps/openregister/api/v1/operations/console",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/jobs",
+      "/gen/apps/openregister/api/v1/operations/jobs",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/rule-runs",
+      "/gen/apps/openregister/api/v1/operations/rule-runs",
       true,
       "",
     ],
@@ -158,19 +158,19 @@ exports[`OperationsConsoleIndex.load shows the error and loads no further pane w
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/operations/console",
+      "/gen/apps/openregister/api/v1/operations/console",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/jobs",
+      "/gen/apps/openregister/api/v1/operations/jobs",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/rule-runs",
+      "/gen/apps/openregister/api/v1/operations/rule-runs",
       true,
       "",
     ],
@@ -218,19 +218,19 @@ exports[`OperationsConsoleIndex.load shows the error when a further pane fails 1
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/operations/console",
+      "/gen/apps/openregister/api/v1/operations/console",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/jobs",
+      "/gen/apps/openregister/api/v1/operations/jobs",
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/operations/rule-runs",
+      "/gen/apps/openregister/api/v1/operations/rule-runs",
       true,
       "",
     ],

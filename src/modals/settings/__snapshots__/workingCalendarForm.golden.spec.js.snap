@@ -243,7 +243,7 @@ exports[`WorkingCalendars.load reads a bare failure 1`] = `
   "seen": [
     [
       [
-        "/gen/apps/openregister/api/objects/flow-timers/working-calendar",
+        "/gen/apps/openregister/api/v1/objects/flow-timers/working-calendar",
         {
           "params": {
             "_limit": 100,
@@ -271,7 +271,7 @@ exports[`WorkingCalendars.load reads a list 1`] = `
   "seen": [
     [
       [
-        "/gen/apps/openregister/api/objects/flow-timers/working-calendar",
+        "/gen/apps/openregister/api/v1/objects/flow-timers/working-calendar",
         {
           "params": {
             "_limit": 100,
@@ -297,7 +297,7 @@ exports[`WorkingCalendars.load reads a refusal with an error 1`] = `
   "seen": [
     [
       [
-        "/gen/apps/openregister/api/objects/flow-timers/working-calendar",
+        "/gen/apps/openregister/api/v1/objects/flow-timers/working-calendar",
         {
           "params": {
             "_limit": 100,
@@ -321,7 +321,7 @@ exports[`WorkingCalendars.load reads an empty answer 1`] = `
   "seen": [
     [
       [
-        "/gen/apps/openregister/api/objects/flow-timers/working-calendar",
+        "/gen/apps/openregister/api/v1/objects/flow-timers/working-calendar",
         {
           "params": {
             "_limit": 100,

@@ -2205,7 +2205,7 @@ class RenderObjectTest extends TestCase {
 	}
 
 	public function testAPageRenderUsesTheFileReferenceInsteadOfBase64(): void {
-		(new \ReflectionProperty($this->handler, 'pageRenderActive'))->setValue($this->handler, true);
+		(new \ReflectionProperty($this->handler, 'pageExtendedRenders'))->setValue($this->handler, []);
 		$this->fileMapper->method('getFile')->willReturn($this->fileRecord());
 		$this->systemTagMapper->method('getTagIdsForObjects')->willReturn([]);
 		$this->fileService->expects($this->never())->method('getFileById');
@@ -7077,7 +7077,7 @@ class RenderObjectTest extends TestCase {
 
 		$spy->method('render')->willReturnCallback(
 			function (ObjectEntity $entity, \OCA\OpenRegister\Service\Object\RenderRequest $request, bool $rbac, bool $multitenancy) use (&$calls, $spy): ObjectEntity {
-				$state = \Closure::bind(fn (): array => [$this->batchFileIdsCache, $this->pageRenderActive], $spy, RenderObject::class)();
+				$state = \Closure::bind(fn (): array => [$this->batchFileIdsCache, $this->pageRenderActive()], $spy, RenderObject::class)();
 				$args = [
 					$request->selection->extend, $request->path->depth, $request->selection->filter, $request->selection->fields, $request->selection->unset,
 					$request->preloads->registers, $request->preloads->schemas, $request->preloads->objects, $request->path->visitedIds, $rbac, $multitenancy,
@@ -7119,7 +7119,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->assertSame([$one, $two], $rendered);
 		$this->assertNull($one->getSource());
-		$state = \Closure::bind(fn (): array => [$this->batchFileIdsCache, $this->pageRenderActive], $spy, RenderObject::class)();
+		$state = \Closure::bind(fn (): array => [$this->batchFileIdsCache, $this->pageRenderActive()], $spy, RenderObject::class)();
 		$this->assertSame([null, false], $state);
 	}
 

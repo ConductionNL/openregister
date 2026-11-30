@@ -101,7 +101,7 @@ describe('TermDiagnosticPanel', () => {
 		await flushPromises()
 
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/flow-timers/diagnostic',
+			'/apps/openregister/api/v1/flow-timers/diagnostic',
 			{
 				calendar: CALENDAR,
 				anchorAt: '2026-04-02T09:00',

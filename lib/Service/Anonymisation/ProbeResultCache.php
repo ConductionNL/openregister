@@ -31,7 +31,7 @@ use OCP\ICache;
  * @category Service
  * @package  OCA\OpenRegister\Service\Anonymisation
  *
- * @spec openspec/changes/anonymiser-backend-selection/specs/anonymiser-backend-selection/spec.md#requirement-probe-results-must-be-cached-with-a-60-second-default-ttl
+ * @spec openspec/specs/anonymiser-backend-selection/spec.md#requirement-probe-results-must-be-cached-with-a-60-second-default-ttl
  */
 final class ProbeResultCache {
 
@@ -61,7 +61,7 @@ final class ProbeResultCache {
 	 * @param ICache|null $cache     The distributed cache, or null when none is available.
 	 * @param IAppConfig  $appConfig Holds the TTL.
 	 *
-	 * @spec openspec/changes/anonymiser-backend-selection/specs/anonymiser-backend-selection/spec.md#requirement-probe-results-must-be-cached-with-a-60-second-default-ttl
+	 * @spec openspec/specs/anonymiser-backend-selection/spec.md#requirement-probe-results-must-be-cached-with-a-60-second-default-ttl
 	 */
 	public function __construct(
 		private readonly ?ICache $cache,
@@ -74,7 +74,7 @@ final class ProbeResultCache {
 	 *
 	 * @return int The TTL.
 	 *
-	 * @spec openspec/changes/anonymiser-backend-selection/specs/anonymiser-backend-selection/spec.md#requirement-probe-results-must-be-cached-with-a-60-second-default-ttl
+	 * @spec openspec/specs/anonymiser-backend-selection/spec.md#requirement-probe-results-must-be-cached-with-a-60-second-default-ttl
 	 */
 	public function ttl(): int {
 		$ttl = $this->appConfig->getValueInt('openregister', self::TTL_CONFIG_KEY, self::TTL_DEFAULT);
@@ -89,7 +89,7 @@ final class ProbeResultCache {
 	 *
 	 * @return ProbeResult|null The cached result.
 	 *
-	 * @spec openspec/changes/anonymiser-backend-selection/specs/anonymiser-backend-selection/spec.md#requirement-probe-results-must-be-cached-with-a-60-second-default-ttl
+	 * @spec openspec/specs/anonymiser-backend-selection/spec.md#requirement-probe-results-must-be-cached-with-a-60-second-default-ttl
 	 */
 	public function read(string $method): ?ProbeResult {
 		$data = $this->entry(method: $method);
@@ -113,7 +113,7 @@ final class ProbeResultCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymiser-backend-selection/specs/anonymiser-backend-selection/spec.md#requirement-probe-results-must-be-cached-with-a-60-second-default-ttl
+	 * @spec openspec/specs/anonymiser-backend-selection/spec.md#requirement-probe-results-must-be-cached-with-a-60-second-default-ttl
 	 */
 	public function write(string $method, ProbeResult $result): void {
 		if ($this->cache === null) {

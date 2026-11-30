@@ -8,7 +8,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { Register } from '../../entities/index.js'
 import { useRegisterStore } from './register.js'
 
-const HEARTBEAT = '/index.php/apps/openregister/api/heartbeat'
+const HEARTBEAT = '/index.php/apps/openregister/api/v1/heartbeat'
 
 /**
  * Build a fetch Response stand-in.

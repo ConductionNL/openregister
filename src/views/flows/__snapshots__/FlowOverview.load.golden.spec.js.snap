@@ -5,21 +5,21 @@ exports[`FlowOverview.load goes on with an empty flow answer 1`] = `
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/flows/f-1",
+      "/gen/apps/openregister/api/v1/flows/f-1",
       undefined,
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/flows/f-1/versions",
+      "/gen/apps/openregister/api/v1/flows/f-1/versions",
       undefined,
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/flow/node-catalog",
+      "/gen/apps/openregister/api/v1/flow/node-catalog",
       undefined,
       true,
       "",
@@ -51,21 +51,21 @@ exports[`FlowOverview.load leaves the panels empty when only the flow can be rea
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/flows/f-1",
+      "/gen/apps/openregister/api/v1/flows/f-1",
       undefined,
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/flows/f-1/versions",
+      "/gen/apps/openregister/api/v1/flows/f-1/versions",
       undefined,
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/flow/node-catalog",
+      "/gen/apps/openregister/api/v1/flow/node-catalog",
       undefined,
       true,
       "",
@@ -94,21 +94,21 @@ exports[`FlowOverview.load reads the flow, then its versions, catalog and runs 1
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/flows/f-1",
+      "/gen/apps/openregister/api/v1/flows/f-1",
       undefined,
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/flows/f-1/versions",
+      "/gen/apps/openregister/api/v1/flows/f-1/versions",
       undefined,
       true,
       "",
     ],
     [
       "get",
-      "/gen/apps/openregister/api/flow/node-catalog",
+      "/gen/apps/openregister/api/v1/flow/node-catalog",
       undefined,
       true,
       "",
@@ -143,7 +143,7 @@ exports[`FlowOverview.load stops with no flow when the flow cannot be read 1`] =
   "log": [
     [
       "get",
-      "/gen/apps/openregister/api/flows/f-1",
+      "/gen/apps/openregister/api/v1/flows/f-1",
       undefined,
       true,
       "",

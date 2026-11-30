@@ -6,7 +6,7 @@ exports[`ImportConfiguration form (golden) checks the tokens with a failed check
   "gitlab": false,
   "request": [
     [
-      "/apps/openregister/api/settings/api-tokens",
+      "/apps/openregister/api/v1/settings/api-tokens",
     ],
   ],
 }
@@ -18,7 +18,7 @@ exports[`ImportConfiguration form (golden) checks the tokens with both tokens 1`
   "gitlab": true,
   "request": [
     [
-      "/apps/openregister/api/settings/api-tokens",
+      "/apps/openregister/api/v1/settings/api-tokens",
     ],
   ],
 }
@@ -30,7 +30,7 @@ exports[`ImportConfiguration form (golden) checks the tokens with empty tokens 1
   "gitlab": false,
   "request": [
     [
-      "/apps/openregister/api/settings/api-tokens",
+      "/apps/openregister/api/v1/settings/api-tokens",
     ],
   ],
 }
@@ -42,7 +42,7 @@ exports[`ImportConfiguration form (golden) checks the tokens with no tokens 1`] 
   "gitlab": false,
   "request": [
     [
-      "/apps/openregister/api/settings/api-tokens",
+      "/apps/openregister/api/v1/settings/api-tokens",
     ],
   ],
 }
@@ -140,7 +140,7 @@ exports[`ImportConfiguration form (golden) uploads a file and imports the file 1
       "ok": true,
     },
   },
-  "url": "/apps/openregister/api/configurations/import",
+  "url": "/apps/openregister/api/v1/configurations/import",
 }
 `;
 
@@ -168,6 +168,6 @@ exports[`ImportConfiguration form (golden) uploads a file and refuses an error a
   "outcome": {
     "threw": "Invalid file",
   },
-  "url": "/apps/openregister/api/configurations/import",
+  "url": "/apps/openregister/api/v1/configurations/import",
 }
 `;

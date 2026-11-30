@@ -42,6 +42,7 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\Calculation\CalculationPayload;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
@@ -144,16 +145,36 @@ class RenderObject implements RenderObjectInterface {
 	private array $pageOwnFileIds = [];
 
 	/**
-	 * Whether a full page render is in progress (PERF-8).
+	 * The extended objects of the page render in progress; null when no page render is (PERF-8).
 	 *
-	 * Set by renderEntities() around its per-entity loop. When true, extendObject()
-	 * skips its per-entity preloadObjects() call and relies on the warm page-level
-	 * batch preload already populated into $objectsCache — avoiding duplicate
-	 * UUID collection + preload work for every row.
+	 * Set by renderPage() around its per-entity loop. While it is set,
+	 * extendObject() skips its per-entity preloadObjects() call and relies on
+	 * the warm page-level batch preload already populated into $objectsCache,
+	 * avoiding duplicate UUID collection + preload work for every row
+	 * (pageRenderActive()).
 	 *
-	 * @var boolean
+	 * It also holds each extended object rendered so far, by uuid, depth and
+	 * cycle state: a list extends the same few objects on every row (100
+	 * cases, one case type), and an extended object with nothing further to
+	 * extend renders the same for every row of the page, so the first
+	 * rendering is kept for the rest of the page. A single read renders as
+	 * before.
+	 *
+	 * @var array<string, array>|null
 	 */
-	private bool $pageRenderActive = false;
+	private ?array $pageExtendedRenders = null;
+
+	/**
+	 * The translation completeness of a page's rows, asked once per schema before the first row renders.
+	 *
+	 * Keyed by object uuid; each entry holds the schema id it was counted
+	 * against and the completeness. Null outside a page render, and a row
+	 * that is not in it (an extended object, a schema the prime could not
+	 * resolve) asks per row as a single read does.
+	 *
+	 * @var array<string, array{schema: int|null, completeness: array}>|null
+	 */
+	private ?array $pageTranslationCompleteness = null;
 
 	/**
 	 * The relation vocabulary reader, created on first use.
@@ -823,7 +844,8 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @param array $rows Result rows by reference, mutated in place.
 	 * @param bool $_rbac Whether this is a user-facing read (true) or system context (false).
-	 *                    Gates ONLY the authorization.read strip and decryption — never writeOnly.
+	 *                    Gates ONLY the authorization.read strip — never writeOnly. Decryption
+	 *                    follows the single-object read: skipped only in a system operation.
 	 *
 	 * @return void
 	 *
@@ -835,11 +857,16 @@ class RenderObject implements RenderObjectInterface {
 			return;
 		}
 
-		// The trusted-internal-read bypass applies to property `authorization.read` and to
-		// decryption ONLY. The writeOnly strip deliberately does not consult it.
+		// The trusted-internal-read bypass applies to property `authorization.read` ONLY.
+		// The writeOnly strip deliberately does not consult it.
 		$pass = new RowRedaction();
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		$pass->applyGatedStrips = ($_rbac !== false) && (SystemOperationContext::isActive() === false);
+		// Decryption follows the single-object read (decryptRenderedProperties): every
+		// rendered read outside a system operation. `_rbac: false` here is an admin's
+		// list (ObjectsController), which reads the same object decrypted on its own.
+		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
+		$pass->decrypt = (SystemOperationContext::isActive() === false);
 
 		foreach ($rows as &$row) {
 			$row = $this->redactedRow(pass: $pass, row: $row);
@@ -886,7 +913,7 @@ class RenderObject implements RenderObjectInterface {
 	}//end planRowRedaction()
 
 	/**
-	 * Decrypt a row's fields when the gated strips apply and the schema encrypts properties.
+	 * Decrypt a row's fields when the pass decrypts and the schema encrypts properties.
 	 *
 	 * Runs AFTER redaction: a field the strip removed is no longer a key, so
 	 * decryptInScope() (which only acts on keys still present) skips it,
@@ -900,8 +927,9 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function decryptRedactedRow(RowRedaction $pass, array $data): array {
-		if ($pass->doGated === true
+		if ($pass->decrypt === true
 			&& $this->runtime->extensions->fieldEncryptionHandler !== null
+			&& $pass->schema !== null
 			&& $pass->schema->hasEncryptedProperties() === true
 		) {
 			return $this->runtime->extensions->fieldEncryptionHandler->decryptInScope(
@@ -936,6 +964,8 @@ class RenderObject implements RenderObjectInterface {
 		$this->planRowRedaction(pass: $pass, schemaId: $row->getSchema());
 		if ($pass->doWriteOnly === true || $pass->doGated === true) {
 			$this->redactEntityObject(pass: $pass, row: $row);
+		} else if (is_array($row->getObject()) === true) {
+			$row->setObject($this->decryptRedactedRow(pass: $pass, data: $row->getObject()));
 		}
 
 		$this->maskEntityReveals(entity: $row, schema: $pass->schema);
@@ -990,7 +1020,7 @@ class RenderObject implements RenderObjectInterface {
 
 		$this->planRowRedaction(pass: $pass, schemaId: $schemaId);
 		if ($pass->doWriteOnly === false && $pass->doGated === false) {
-			return $this->maskRowReveals(row: $row, schema: $pass->schema);
+			return $this->maskRowReveals(row: $this->decryptRedactedRow(pass: $pass, data: $row), schema: $pass->schema);
 		}
 
 		$row = $this->decryptRedactedRow(pass: $pass, data: $this->filteredArrayRow(pass: $pass, row: $row));
@@ -1789,7 +1819,7 @@ class RenderObject implements RenderObjectInterface {
 	 * @return bool
 	 */
 	private function embedsBase64(array $fileConfig): bool {
-		return ($fileConfig['format'] ?? '') === 'base64' && $this->pageRenderActive === false;
+		return ($fileConfig['format'] ?? '') === 'base64' && $this->pageRenderActive() === false;
 	}//end embedsBase64()
 
 	/**
@@ -3343,7 +3373,13 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function setTranslationCompleteness(ObjectEntity $entity, Schema $schema): void {
-		$completeness = $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema);
+		$primed = ($this->pageTranslationCompleteness[(string) $entity->getUuid()] ?? null);
+		if ($primed !== null && $primed['schema'] === $schema->getId()) {
+			$completeness = $primed['completeness'];
+		} else {
+			$completeness = $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema);
+		}
+
 		if (count($completeness) > 0) {
 			$entity->setTranslationCompleteness($completeness);
 		}
@@ -3755,8 +3791,32 @@ class RenderObject implements RenderObjectInterface {
 				->about(object: $entity, register: null)
 		);
 		$can['manage'] = $this->mayManage(entity: $entity, owner: $owner);
-		$entity->setCan($can);
+		$entity->setCan(self::keepSourceDenials(can: $can, source: $entity->getCan()));
 	}//end setRightsMarker()
+
+	/**
+	 * The rights, less any an object's external source already denied.
+	 *
+	 * A source-backed record (an organisation, say) arrives with its provider's
+	 * verdict; the schema's rules cannot widen it, since the provider refuses
+	 * the write anyway.
+	 *
+	 * @param array<string, bool>      $can    The rights the schema's rules give.
+	 * @param array<string, bool>|null $source The rights the provider set, if any.
+	 *
+	 * @return array<string, bool>
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 */
+	private static function keepSourceDenials(array $can, ?array $source): array {
+		foreach (($source ?? []) as $right => $allowed) {
+			if ($allowed === false) {
+				$can[$right] = false;
+			}
+		}
+
+		return $can;
+	}//end keepSourceDenials()
 
 	/**
 	 * Whether the reader may manage the object: its owner, a member of its owning group, or an administrator.
@@ -4246,13 +4306,57 @@ class RenderObject implements RenderObjectInterface {
 			$subExtend = array_merge(['all'], $run->keyExtends);
 		}
 
+		$memoKey = $this->pageExtendedRenderKey(run: $run, object: $object, subExtend: $subExtend);
+		if ($memoKey !== null && array_key_exists($memoKey, $this->pageExtendedRenders) === true) {
+			return $this->applyLinkExposure(rendered: $this->pageExtendedRenders[$memoKey], descriptor: $run->descriptor);
+		}
+
 		$rendered = $this->render(
 			entity: $object,
 			request: RenderRequest::nested(extend: $subExtend, path: new RenderPath(depth: $run->depth + 1, visitedIds: $run->visitedIds))
 		)->jsonSerialize();
+		if ($memoKey !== null) {
+			$this->pageExtendedRenders[$memoKey] = $rendered;
+		}
 
 		return $this->applyLinkExposure(rendered: $rendered, descriptor: $run->descriptor);
 	}//end renderExtendedObject()
+
+	/**
+	 * Whether a full page render is in progress (PERF-8).
+	 *
+	 * @return bool
+	 */
+	private function pageRenderActive(): bool {
+		return $this->pageExtendedRenders !== null;
+	}//end pageRenderActive()
+
+	/**
+	 * The page-render memo key of an extended object, or null when its rendering may differ per row.
+	 *
+	 * Only an object with nothing further to extend is kept: its rendering
+	 * then depends on the object, the depth and whether it closes a cycle on
+	 * this row's path, never on the rest of the path. An extend that reaches
+	 * further (`caseType.status`, `all`) walks the row's own path, so it is
+	 * rendered per row as before.
+	 *
+	 * @param ExtendDotRun $run       The extend pass, on one key.
+	 * @param ObjectEntity $object    The extended object.
+	 * @param array        $subExtend What the extended object would extend in turn.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-list-renders-each-extended-object-once
+	 */
+	private function pageExtendedRenderKey(ExtendDotRun $run, ObjectEntity $object, array $subExtend): ?string {
+		$uuid = $object->getUuid();
+		if ($this->pageExtendedRenders === null || $subExtend !== [] || $uuid === null || $uuid === '') {
+			return null;
+		}
+
+		$closesCycle = in_array($uuid, $run->visitedIds, true);
+		return $uuid.'|'.($run->depth + 1).'|'.(int) $closesCycle;
+	}//end pageExtendedRenderKey()
 
 	/**
 	 * Extend a single reference, by UUID or by URL ending in it.
@@ -4520,7 +4624,7 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function preloadOwnExtendTargets(SourceRefRun $run): void {
-		if ($this->pageRenderActive === true && $run->depth === 0) {
+		if ($this->pageRenderActive() === true && $run->depth === 0) {
 			return;
 		}
 
@@ -5165,7 +5269,56 @@ class RenderObject implements RenderObjectInterface {
 		// issue 1+ queries per file per row. Caches are request-scoped and cleared in
 		// the finally of renderPage().
 		$this->batchPreloadFileObjects(entities: $entities);
+
+		$this->prefetchPageTranslationCompleteness(entities: $entities);
 	}//end preloadPage()
+
+	/**
+	 * Ask the translation completeness of a page's rows once per schema, when the completeness service can.
+	 *
+	 * One grouped query per schema on the page instead of one per row (a 100-row
+	 * list of a schema with translatable properties: 100 queries -> 1). A schema
+	 * without translatable properties asks nothing, as per row. A failure leaves the
+	 * rows to ask per row.
+	 *
+	 * @param array $entities The page of entities.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	private function prefetchPageTranslationCompleteness(array $entities): void {
+		$service = $this->enrichers->translations->translationStatusService;
+		if ($service instanceof TranslationCompletenessBatchInterface === false) {
+			return;
+		}
+
+		$bySchema = [];
+		foreach ($entities as $entity) {
+			if ($entity instanceof ObjectEntity === true && $entity->getUuid() !== null && $entity->getSchema() !== null) {
+				$bySchema[(string) $entity->getSchema()][] = (string) $entity->getUuid();
+			}
+		}
+
+		$primed = [];
+		try {
+			foreach ($bySchema as $schemaId => $uuids) {
+				$schema = $this->getSchema(id: $schemaId);
+				if ($schema === null) {
+					continue;
+				}
+
+				foreach ($service->completenessForObjects($uuids, $schema) as $uuid => $completeness) {
+					$primed[$uuid] = ['schema' => $schema->getId(), 'completeness' => $completeness];
+				}
+			}
+		} catch (\Throwable $e) {
+			$this->logRenderFailure(failure: 'page translation completeness lookup failed; rows ask one by one', error: $e);
+			return;
+		}
+
+		$this->pageTranslationCompleteness = $primed;
+	}//end prefetchPageTranslationCompleteness()
 
 	/**
 	 * Load the own-folder file ids of every page object that has a file property value, in one query.
@@ -5421,7 +5574,7 @@ class RenderObject implements RenderObjectInterface {
 		$request          = RenderRequest::page(selection: $selection);
 
 		// PERF-8: mark a page render so extendObject() skips per-row re-preloading.
-		$this->pageRenderActive = true;
+		$this->pageExtendedRenders = [];
 
 		try {
 			foreach ($entities as $entity) {
@@ -5440,8 +5593,9 @@ class RenderObject implements RenderObjectInterface {
 			// PERF-1: drop request-scoped file caches after the page render.
 			$this->fileObjectCache = [];
 			$this->fileTagsCache = [];
-			// PERF-8: clear the page-render flag.
-			$this->pageRenderActive = false;
+			// PERF-8: clear the page-render flag, and the page's extended renderings with it.
+			$this->pageExtendedRenders = null;
+			$this->pageTranslationCompleteness = null;
 		}//end try
 
 		return $renderedEntities;

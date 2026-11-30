@@ -82,7 +82,8 @@
             "param [\"NOW\",2]",
             "param [\"NOW\",2]",
             "param [\"\",2]",
-            "values [{\"name\":\":p1\",\"user_id\":\":p2\",\"uuid\":\":p3\",\"created\":\":p4\",\"changed\":\":p5\",\"commit\":\":p6\"}]",
+            "param [\"\",2]",
+            "values [{\"name\":\":p1\",\"user_id\":\":p2\",\"uuid\":\":p3\",\"created\":\":p4\",\"changed\":\":p5\",\"commit\":\":p6\",\"status\":\":p7\"}]",
             "executeStatement tm_client"
         ],
         "logs": [],
@@ -113,7 +114,8 @@
             "param [\"NOW\",2]",
             "param [\"NOW\",2]",
             "param [\"\",2]",
-            "values [{\"name\":\":p1\",\"user_id\":\":p2\",\"uuid\":\":p3\",\"created\":\":p4\",\"changed\":\":p5\",\"commit\":\":p6\"}]",
+            "param [\"\",2]",
+            "values [{\"name\":\":p1\",\"user_id\":\":p2\",\"uuid\":\":p3\",\"created\":\":p4\",\"changed\":\":p5\",\"commit\":\":p6\",\"status\":\":p7\"}]",
             "executeStatement tm_client"
         ],
         "logs": [

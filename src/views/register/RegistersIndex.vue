@@ -244,7 +244,7 @@ function postNamesWarmup() {
 	// the server rebuild the entire name cache. That route is gone
 	// (SEC-CTRL-2); this is the admin-only equivalent, which is what a
 	// maintenance action on an admin screen should have been calling.
-	const apiUrl = `${baseUrl}/index.php/apps/openregister/api/settings/cache/warmup-names`
+	const apiUrl = `${baseUrl}/index.php/apps/openregister/api/v1/settings/cache/warmup-names`
 	return axios.post(
 		apiUrl,
 		{},
@@ -687,7 +687,7 @@ export default {
 		 * Open the Dutch API design rules report of a register.
 		 *
 		 * @param {object} register - register row
-		 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+		 * @spec openspec/specs/oas-validation/spec.md
 		 */
 		openConformance(register) {
 			this.conformanceRegister = register
@@ -706,7 +706,7 @@ export default {
 		 */
 		openAllApisDoc() {
 			const baseUrl = window.location.origin
-			const apiUrl = `${baseUrl}/apps/openregister/api/registers/oas`
+			const apiUrl = `${baseUrl}/apps/openregister/api/v1/registers/oas`
 			window.open(
 				`https://redocly.github.io/redoc/?url=${encodeURIComponent(apiUrl)}`,
 				'_blank',

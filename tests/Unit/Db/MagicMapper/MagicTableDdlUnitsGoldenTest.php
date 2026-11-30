@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCP\IConfig;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use Exception;
@@ -243,7 +245,10 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 			]
 		);
 		$db = $this->createMock(IDBConnection::class);
-		$db->method('prepare')->willReturn($statement);
+		$db->method('getDatabasePlatform')->willReturn(new MariaDBPlatform());
+		$db->expects($this->once())->method('prepare')
+			->with("SELECT table_name AS tablename FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = DATABASE()")
+			->willReturn($statement);
 
 		$handler = $this->handler(appConfig: $this->createMock(IAppConfig::class), db: $db);
 		$this->assertSame(
@@ -255,6 +260,46 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 		);
 		$this->assertNotNull(MagicMapper::getTableExistsCache(key: '5_12'));
 	}//end testExistingRegisterSchemaTablesAreParsedAndCached()
+
+	/**
+	 * PostgreSQL reads the same catalogue, scoped to the connection's own schema.
+	 *
+	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 */
+	public function testExistingRegisterSchemaTablesOnPostgresReadTheCurrentSchema(): void {
+		$statement = $this->createMock(IPreparedStatement::class);
+		$statement->method('fetchAll')->willReturn([['tablename' => 'oc_openregister_table_2_9']]);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+		$db->expects($this->once())->method('prepare')
+			->with("SELECT table_name AS tablename FROM information_schema.tables WHERE table_name LIKE ? AND table_schema = current_schema()")
+			->willReturn($statement);
+
+		$handler = $this->handler(appConfig: $this->createMock(IAppConfig::class), db: $db);
+		$this->assertSame(
+			[['registerId' => 2, 'schemaId' => 9, 'tableName' => 'oc_openregister_table_2_9']],
+			$handler->getExistingRegisterSchemaTables()
+		);
+	}//end testExistingRegisterSchemaTablesOnPostgresReadTheCurrentSchema()
+
+	/**
+	 * A driver that answers the alias upper-cased still yields the tables.
+	 *
+	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 */
+	public function testExistingRegisterSchemaTablesAcceptAnUpperCasedColumn(): void {
+		$statement = $this->createMock(IPreparedStatement::class);
+		$statement->method('fetchAll')->willReturn([['TABLENAME' => 'oc_openregister_table_4_1']]);
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn(new MariaDBPlatform());
+		$db->method('prepare')->willReturn($statement);
+
+		$handler = $this->handler(appConfig: $this->createMock(IAppConfig::class), db: $db);
+		$this->assertSame(
+			[['registerId' => 4, 'schemaId' => 1, 'tableName' => 'oc_openregister_table_4_1']],
+			$handler->getExistingRegisterSchemaTables()
+		);
+	}//end testExistingRegisterSchemaTablesAcceptAnUpperCasedColumn()
 
 	public function testExistingRegisterSchemaTablesFailureIsEmpty(): void {
 		$db = $this->createMock(IDBConnection::class);

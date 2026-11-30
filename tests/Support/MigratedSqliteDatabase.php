@@ -153,8 +153,10 @@ class MigratedSqliteDatabase {
 	 * @return IDBConnection
 	 */
 	public function idbConnection(): IDBConnection {
-		$db = self::mock(test: $this->test, class: IDBConnection::class, bridged: ['getQueryBuilder', 'escapeLikeParameter']);
+		$db = self::mock(test: $this->test, class: IDBConnection::class, bridged: ['getQueryBuilder', 'escapeLikeParameter', 'getDatabasePlatform']);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
+		// The SQLite platform, so platform-aware SQL (LikeOperator) is built as on a server.
+		$db->method('getDatabasePlatform')->willReturnCallback(fn (): object => $this->connection->getDatabasePlatform());
 		// As Nextcloud's Connection::escapeLikeParameter().
 		$db->method('escapeLikeParameter')->willReturnCallback(fn (string $param): string => addcslashes($param, '\\_%'));
 

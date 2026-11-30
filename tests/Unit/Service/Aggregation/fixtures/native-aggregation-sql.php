@@ -95,13 +95,6 @@ return array (
       'value' => 4.0,
     ),
   ),
-  'mysql scalar refused' => 
-  array (
-    'statements' => 
-    array (
-    ),
-    'result' => NULL,
-  ),
   'unknown platform refused' => 
   array (
     'statements' => 
@@ -627,5 +620,94 @@ return array (
     array (
     ),
     'result' => NULL,
+  ),
+  'mysql count scalar' => 
+  array (
+    'statements' => 
+    array (
+      0 => 
+      array (
+        'sql' => 'SELECT COUNT(*) AS agg FROM `*PREFIX*register_1_schema_case` WHERE (_deleted IS NULL OR _deleted = \'null\' OR _deleted = \'\') AND (_archived IS NULL OR _archived = \'null\' OR _archived = \'\') AND (_status IS NULL OR _status <> \'draft\')',
+        'bindings' => 
+        array (
+        ),
+      ),
+    ),
+    'result' => 
+    array (
+      'value' => 7,
+    ),
+  ),
+  'mysql sum scalar string' => 
+  array (
+    'statements' => 
+    array (
+      0 => 
+      array (
+        'sql' => 'SELECT SUM(NULLIF(`amount`, \'\') + 0) AS agg FROM `*PREFIX*register_1_schema_case` WHERE (_deleted IS NULL OR _deleted = \'null\' OR _deleted = \'\') AND (_archived IS NULL OR _archived = \'null\' OR _archived = \'\') AND (_status IS NULL OR _status <> \'draft\')',
+        'bindings' => 
+        array (
+        ),
+      ),
+    ),
+    'result' => 
+    array (
+      'value' => 12.5,
+    ),
+  ),
+  'sqlite count scalar' => 
+  array (
+    'statements' => 
+    array (
+      0 => 
+      array (
+        'sql' => 'SELECT COUNT(*) AS agg FROM "*PREFIX*register_1_schema_case" WHERE (_deleted IS NULL OR _deleted = \'null\' OR _deleted = \'\') AND (_archived IS NULL OR _archived = \'null\' OR _archived = \'\') AND (_status IS NULL OR _status <> \'draft\')',
+        'bindings' => 
+        array (
+        ),
+      ),
+    ),
+    'result' => 
+    array (
+      'value' => 3,
+    ),
+  ),
+  'mysql boolean binds as integer' => 
+  array (
+    'statements' => 
+    array (
+      0 => 
+      array (
+        'sql' => 'SELECT COUNT(*) AS agg FROM `*PREFIX*register_1_schema_case` WHERE (_deleted IS NULL OR _deleted = \'null\' OR _deleted = \'\') AND (_archived IS NULL OR _archived = \'null\' OR _archived = \'\') AND (_status IS NULL OR _status <> \'draft\') AND `is_draft` = ? AND `flag` <> ?',
+        'bindings' => 
+        array (
+          0 => '1',
+          1 => '0',
+        ),
+      ),
+    ),
+    'result' => 
+    array (
+      'value' => 2,
+    ),
+  ),
+  'pg boolean binds as text' => 
+  array (
+    'statements' => 
+    array (
+      0 => 
+      array (
+        'sql' => 'SELECT COUNT(*) AS agg FROM "*PREFIX*register_1_schema_case" WHERE (_deleted IS NULL OR _deleted = \'null\'::jsonb) AND (_archived IS NULL OR _archived = \'null\'::jsonb) AND (_status IS NULL OR _status <> \'draft\') AND "is_draft" = ? AND "flag" <> ?',
+        'bindings' => 
+        array (
+          0 => 'true',
+          1 => 'false',
+        ),
+      ),
+    ),
+    'result' => 
+    array (
+      'value' => 2,
+    ),
   ),
 );

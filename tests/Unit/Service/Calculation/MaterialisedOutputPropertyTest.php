@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://OpenRegister.app
  *
- * @spec openspec/changes/aggregation-dialect-repair/specs/computed-fields/spec.md#requirement-a-materialised-calculations-declared-name-must-also-be-a-declared-schema-property
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-materialised-calculations-declared-name-must-also-be-a-declared-schema-property
  */
 
 declare(strict_types=1);

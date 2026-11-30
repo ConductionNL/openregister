@@ -118,17 +118,17 @@ describe('FlowRunDetail panels', () => {
 		const state = page()
 		expect(state.fetchFlowPanels(null)).toEqual([null, null])
 		const [flow, versions] = await Promise.all(state.fetchFlowPanels(9))
-		expect(flow.path).toBe('/apps/openregister/api/flows/9')
-		expect(versions.path).toBe('/apps/openregister/api/flows/9/versions')
+		expect(flow.path).toBe('/apps/openregister/api/v1/flows/9')
+		expect(versions.path).toBe('/apps/openregister/api/v1/flows/9/versions')
 	})
 
 	it('asks for the catalog, the changed objects and the run\'s tasks', async () => {
 		const answers = await page().fetchRunPanels(null)
 		expect(answers.slice(0, 2)).toEqual([null, null])
 		expect(answers.slice(2)).toEqual([
-			{ path: '/apps/openregister/api/flow/node-catalog', params: undefined },
-			{ path: '/apps/openregister/api/flow-runs/run-1/objects', params: undefined },
-			{ path: '/apps/openregister/api/flow-tasks', params: { runUuid: 'run-1', scope: 'all' } },
+			{ path: '/apps/openregister/api/v1/flow/node-catalog', params: undefined },
+			{ path: '/apps/openregister/api/v1/flow-runs/run-1/objects', params: undefined },
+			{ path: '/apps/openregister/api/v1/flow-tasks', params: { runUuid: 'run-1', scope: 'all' } },
 		])
 	})
 

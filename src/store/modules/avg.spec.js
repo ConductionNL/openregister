@@ -119,7 +119,7 @@ describe('AVG store — DSAR case management', () => {
 			const cases = await store.fetchCases({ status: 'received' })
 			expect(axios.get).toHaveBeenCalledWith(
 				expect.stringContaining(
-					'/api/objects/data-subject-requests/dataSubjectRequest',
+					'/api/v1/objects/data-subject-requests/dataSubjectRequest',
 				),
 				{ params: { _limit: 200, status: 'received' } },
 			)
@@ -136,7 +136,7 @@ describe('AVG store — DSAR case management', () => {
 			const store = useAvgStore()
 			const result = await store.transitionCase('c1', 'assign')
 			expect(axios.post).toHaveBeenCalledWith(
-				expect.stringContaining('/api/gdpr/cases/c1/transition'),
+				expect.stringContaining('/api/v1/gdpr/cases/c1/transition'),
 				{ action: 'assign' },
 			)
 			expect(result.status).toBe('verifying')
@@ -167,12 +167,12 @@ describe('AVG store — DSAR case management', () => {
 			await store.draftDenial('c1', 'third-party-rights')
 			expect(axios.put).toHaveBeenCalledWith(
 				expect.stringContaining(
-					'/api/objects/data-subject-requests/dataSubjectRequest/c1',
+					'/api/v1/objects/data-subject-requests/dataSubjectRequest/c1',
 				),
 				{ denialGround: 'third-party-rights' },
 			)
 			expect(axios.post).toHaveBeenCalledWith(
-				expect.stringContaining('/api/gdpr/cases/c1/transition'),
+				expect.stringContaining('/api/v1/gdpr/cases/c1/transition'),
 				{ action: 'draftDenial' },
 			)
 		})
@@ -186,7 +186,7 @@ describe('AVG store — DSAR case management', () => {
 			const store = useAvgStore()
 			const meta = await store.generateBundle('c1')
 			expect(axios.post).toHaveBeenCalledWith(
-				expect.stringContaining('/api/gdpr/cases/c1/bundle'),
+				expect.stringContaining('/api/v1/gdpr/cases/c1/bundle'),
 			)
 			expect(meta.downloadToken).toBe('YOUR_TOKEN_HERE')
 		})
@@ -203,7 +203,7 @@ describe('AVG store — DSAR case management', () => {
 			const store = useAvgStore()
 			const result = await store.verifyIdentity('c1')
 			expect(axios.post).toHaveBeenCalledWith(
-				expect.stringContaining('/api/gdpr/cases/c1/verify-identity'),
+				expect.stringContaining('/api/v1/gdpr/cases/c1/verify-identity'),
 			)
 			expect(result.status).toBe('needs-more')
 		})

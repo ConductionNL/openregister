@@ -29,7 +29,7 @@ use DateTimeImmutable;
  * now; after a delegation `onBehalfOf` names the original performer and
  * `mandate` the authority the hand-over relied on.
  *
- * @spec openspec/changes/object-task-reader/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
  */
 class ObjectTaskRecord {
 
@@ -52,7 +52,7 @@ class ObjectTaskRecord {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A record field, not a mode switch.
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) One field per published column.
 	 *
-	 * @spec openspec/changes/object-task-reader/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
 	 */
 	public function __construct(
 		public readonly string $uuid,

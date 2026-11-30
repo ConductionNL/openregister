@@ -4,7 +4,7 @@
  *
  * The Files action "Add to object": when it is offered and what it reports.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 const mockRegisterFileAction = jest.fn()

@@ -36,7 +36,7 @@ use InvalidArgumentException;
  * @category Service
  * @package  OCA\OpenRegister\Service\Bag
  *
- * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+ * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
  */
 final class BagExtractReader {
 
@@ -79,7 +79,7 @@ final class BagExtractReader {
 	 *
 	 * @throws InvalidArgumentException When the file cannot be read or is no extract.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function rows(string $path): Generator {
 		$handle = false;
@@ -112,7 +112,7 @@ final class BagExtractReader {
 	 *
 	 * @return array<string, mixed>|null The data.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function mapRecord(array $record): ?array {
 		$data = [];

@@ -39,7 +39,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -73,7 +73,7 @@ class AnonymisationSweep {
 	 *
 	 * @return array<string, mixed> The report: what was done, and what was refused and why.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function sweep(AnonymisationBatch $batch): array {
 		$outcome = ['anonymised' => [], 'refused' => []];

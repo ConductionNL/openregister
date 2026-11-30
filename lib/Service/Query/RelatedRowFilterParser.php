@@ -108,7 +108,6 @@ class RelatedRowFilterParser {
 	 * @throws InvalidArgumentException When a block is unusable.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
 	 */
 	public function parse(array $query): array {
 		$raw = ($query[$this->key] ?? null);
@@ -181,7 +180,7 @@ class RelatedRowFilterParser {
 	 *
 	 * @return string RelatedRowFilter::DIRECTION_FORWARD for `_referenced`, else inverse.
 	 *
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function direction(): string {
 		if ($this->key === self::FORWARD_KEY) {

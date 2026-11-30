@@ -68,7 +68,7 @@ describe('RegisterObjectsTab', () => {
 		axios.get.mockResolvedValue({ data: { success: true, data: [OBJ] } })
 		const wrapper = await mountTab()
 		expect(axios.get).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/files/9/objects',
+			'/index.php/apps/openregister/api/v1/files/9/objects',
 		)
 		const link = wrapper.find('.register-objects-tab__link')
 		expect(link.attributes('href')).toBe(

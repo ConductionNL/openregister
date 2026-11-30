@@ -17,7 +17,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 
-const API_BASE = generateUrl('/apps/openregister/api/translations')
+const API_BASE = generateUrl('/apps/openregister/api/v1/translations')
 
 /**
  * BCP 47 RTL languages the editor SHOULD render right-to-left.

@@ -6,7 +6,7 @@ exports[`FileVectorizationModal.startVectorization answers empty, all types fals
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [
@@ -51,7 +51,7 @@ exports[`FileVectorizationModal.startVectorization answers empty, all types true
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [],
@@ -94,7 +94,7 @@ exports[`FileVectorizationModal.startVectorization answers full, all types false
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [
@@ -139,7 +139,7 @@ exports[`FileVectorizationModal.startVectorization answers full, all types true 
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [],
@@ -186,7 +186,7 @@ exports[`FileVectorizationModal.startVectorization answers notImplementedStatus,
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [
@@ -228,7 +228,7 @@ exports[`FileVectorizationModal.startVectorization answers notImplementedStatus,
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [],
@@ -268,7 +268,7 @@ exports[`FileVectorizationModal.startVectorization answers notImplementedText, a
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [
@@ -310,7 +310,7 @@ exports[`FileVectorizationModal.startVectorization answers notImplementedText, a
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [],
@@ -350,7 +350,7 @@ exports[`FileVectorizationModal.startVectorization answers plainError, all types
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [
@@ -392,7 +392,7 @@ exports[`FileVectorizationModal.startVectorization answers plainError, all types
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [],
@@ -432,7 +432,7 @@ exports[`FileVectorizationModal.startVectorization answers refusedBare, all type
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [
@@ -474,7 +474,7 @@ exports[`FileVectorizationModal.startVectorization answers refusedBare, all type
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [],
@@ -514,7 +514,7 @@ exports[`FileVectorizationModal.startVectorization answers refusedWithError, all
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [
@@ -556,7 +556,7 @@ exports[`FileVectorizationModal.startVectorization answers refusedWithError, all
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [],
@@ -596,7 +596,7 @@ exports[`FileVectorizationModal.startVectorization answers serverError, all type
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [
@@ -638,7 +638,7 @@ exports[`FileVectorizationModal.startVectorization answers serverError, all type
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [],
@@ -678,7 +678,7 @@ exports[`FileVectorizationModal.startVectorization answers serverMessage, all ty
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [
@@ -720,7 +720,7 @@ exports[`FileVectorizationModal.startVectorization answers serverMessage, all ty
   ],
   "post": [
     [
-      "/apps/openregister/api/files/vectorize/batch",
+      "/apps/openregister/api/v1/files/vectorize/batch",
       {
         "batch_size": 4,
         "file_types": [],
@@ -789,21 +789,21 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with allView
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 1,
         "views": null,
@@ -846,14 +846,14 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with maxObje
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 1,
         "views": null,
@@ -929,7 +929,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with someVie
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": [
@@ -938,7 +938,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with someVie
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": [
@@ -947,7 +947,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with someVie
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 1,
         "views": [
@@ -995,7 +995,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsPlain with allVie
   ],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
@@ -1034,7 +1034,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsPlain with maxObj
   ],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
@@ -1105,7 +1105,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsPlain with someVi
   ],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": [
@@ -1147,14 +1147,14 @@ exports[`ObjectVectorizationModal.startVectorization runs failsWithError with al
   ],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
@@ -1194,14 +1194,14 @@ exports[`ObjectVectorizationModal.startVectorization runs failsWithError with ma
   ],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 1,
         "views": null,
@@ -1273,7 +1273,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsWithError with so
   ],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": [
@@ -1282,7 +1282,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsWithError with so
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": [
@@ -1319,7 +1319,7 @@ exports[`ObjectVectorizationModal.startVectorization runs noData with allViews 1
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
@@ -1361,7 +1361,7 @@ exports[`ObjectVectorizationModal.startVectorization runs noData with maxObjects
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
@@ -1435,7 +1435,7 @@ exports[`ObjectVectorizationModal.startVectorization runs noData with someViews 
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": [
@@ -1479,7 +1479,7 @@ exports[`ObjectVectorizationModal.startVectorization runs overshoot with allView
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
@@ -1521,7 +1521,7 @@ exports[`ObjectVectorizationModal.startVectorization runs overshoot with maxObje
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
@@ -1595,7 +1595,7 @@ exports[`ObjectVectorizationModal.startVectorization runs overshoot with someVie
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": [
@@ -1640,14 +1640,14 @@ exports[`ObjectVectorizationModal.startVectorization runs stopsOnEmpty with allV
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
@@ -1690,14 +1690,14 @@ exports[`ObjectVectorizationModal.startVectorization runs stopsOnEmpty with maxO
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 2,
         "views": null,
@@ -1772,7 +1772,7 @@ exports[`ObjectVectorizationModal.startVectorization runs stopsOnEmpty with some
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": [
@@ -1781,7 +1781,7 @@ exports[`ObjectVectorizationModal.startVectorization runs stopsOnEmpty with some
       },
     ],
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": [
@@ -1822,7 +1822,7 @@ exports[`ObjectVectorizationModal.startVectorization stops when processing is sw
   "error": [],
   "post": [
     [
-      "/apps/openregister/api/objects/vectorize/batch",
+      "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
         "views": null,

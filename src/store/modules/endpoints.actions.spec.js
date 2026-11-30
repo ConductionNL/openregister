@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { useEndpointStore } from './endpoints.ts'
 
-const API = '/index.php/apps/openregister/api/endpoints'
+const API = '/index.php/apps/openregister/api/v1/endpoints'
 
 /**
  * A fetch Response stand-in.

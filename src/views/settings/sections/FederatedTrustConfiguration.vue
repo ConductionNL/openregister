@@ -188,11 +188,11 @@ export default {
 			try {
 				const [trust, key] = await Promise.all([
 					axios.get(
-						generateUrl('/apps/openregister/api/federated-config/trust'),
+						generateUrl('/apps/openregister/api/v1/federated-config/trust'),
 					),
 					axios.get(
 						generateUrl(
-							'/apps/openregister/api/federated-config/public-key',
+							'/apps/openregister/api/v1/federated-config/public-key',
 						),
 					),
 				])
@@ -266,7 +266,7 @@ export default {
 				let last = null
 				for (const update of this.changes()) {
 					last = await axios.put(
-						generateUrl('/apps/openregister/api/federated-config/trust'),
+						generateUrl('/apps/openregister/api/v1/federated-config/trust'),
 						update,
 					)
 				}

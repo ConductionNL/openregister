@@ -35,10 +35,12 @@ final class FlowTriggerValidationRun {
 	 *
 	 * @param object      $registry The node registry.
 	 * @param string|null $savedBy  The uid performing the save, or null when code-initiated.
+	 * @param boolean     $enabled  Whether the flow is saved switched on.
 	 */
 	public function __construct(
 		public readonly object $registry,
 		public readonly ?string $savedBy,
+		public readonly bool $enabled,
 	) {
 	}//end __construct()
 }//end class

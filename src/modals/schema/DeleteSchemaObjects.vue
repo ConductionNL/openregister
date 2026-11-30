@@ -240,7 +240,7 @@ export default {
 		 */
 		async deleteObjectsIn(register) {
 			const response = await postJson(
-				`/index.php/apps/openregister/api/bulk/${register.id}/${schemaStore.schemaItem.id}/delete-schema`,
+				`/index.php/apps/openregister/api/v1/bulk/${register.id}/${schemaStore.schemaItem.id}/delete-schema`,
 				{ hardDelete: this.hardDelete.includes('hardDelete') },
 			)
 			return bulkResultOf(response, 'Deletion')

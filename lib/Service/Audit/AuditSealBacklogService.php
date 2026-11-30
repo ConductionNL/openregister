@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Drains unsealed audit rows window by window, within a row cap and a time cap.
  *
- * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
+ * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
  */
 class AuditSealBacklogService implements AuditSealBacklogInterface {
 
@@ -92,7 +92,7 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	 *
 	 * @return array{rowsSealed: int, windowsProcessed: int, windowsAbandoned: int, stoppedBy: string, unsealedBehindChain: int}
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
 	public function drain(int $maxRows, int $maxSeconds = 0, ?callable $onWindow = null): array {
 		$lastLink = $this->cursor->lastLinkId();
@@ -136,7 +136,7 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	 *
 	 * @return array{rowsSealed: int, windowsProcessed: int, windowsAbandoned: int, stoppedBy: string}
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-the-scheduled-seal-job-shall-be-hard-bounded-per-invocation
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-the-scheduled-seal-job-shall-be-hard-bounded-per-invocation
 	 */
 	private function sealWindowsAfter(int $afterId, int $maxRows, ?int $deadline, ?callable $onWindow): array {
 		$counters = ['rowsSealed' => 0, 'windowsProcessed' => 0, 'windowsAbandoned' => 0, 'stoppedBy' => 'drained'];
@@ -205,7 +205,7 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	 *
 	 * @return list<int> The window, empty when the list is.
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
 	public static function cutWindow(array $ids): array {
 		if ($ids === []) {

@@ -174,7 +174,7 @@ interface GitLabHandlerInterface {
 	 *
 	 * @throws \Exception If a request fails.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-b/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function publishFile(GitLabProjectRef $project, string $path, string $content, string $commitMessage): array;
 }//end interface

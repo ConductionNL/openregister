@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
+use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use DateTime;
 use Exception;
@@ -577,7 +578,12 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$this->setRelationSource(relation: $relation, chunk: $chunk);
 		$relation->setArchiveMember(self::memberOf(chunk: $chunk));
 
-		$this->stores->entityRelationMapper->insert($relation);
+		// A re-extract carries the existing relations onto the new chunks
+		// (ChunkRelationCarryOver): the same finding at the same place is not
+		// stored a second time.
+		if ($this->alreadyStored(relation: $relation) === false) {
+			$this->stores->entityRelationMapper->insert($relation);
+		}
 
 		return [
 			'type' => $detected['type'],
@@ -585,6 +591,32 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			'confidence' => $detected['confidence'],
 		];
 	}//end storeDetectedEntity()
+
+	/**
+	 * Whether this finding is already stored on the file at this chunk and position.
+	 *
+	 * @param EntityRelation $relation The relation about to be stored.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
+	 */
+	private function alreadyStored(EntityRelation $relation): bool {
+		$fileId = $relation->getFileId();
+		if ($fileId === null) {
+			return false;
+		}
+
+		return $this->stores->entityRelationMapper->existsForFileAtPosition(
+			fileId: (int) $fileId,
+			mention: new EntityMention(
+				entityId: (int) $relation->getEntityId(),
+				chunkId: (int) $relation->getChunkId(),
+				positionStart: (int) $relation->getPositionStart(),
+				positionEnd: (int) $relation->getPositionEnd()
+			)
+		);
+	}//end alreadyStored()
 
 	/**
 	 * The capacity policy and the officials for one batch of detections, read once; null when no person was detected.
@@ -890,7 +922,17 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			],
 			[
 				'type' => self::ENTITY_TYPE_PHONE,
-				'pattern' => '/\+?[1-9]\d{1,14}|\+?31\s?[0-9]{9}|\d{3}[-.\s]?\d{3}[-.\s]?\d{4}/',
+				// A phone number, not any run of digits: an international number
+				// (+ or 00, a country code, 7-13 digits, an optional (0)), a Dutch
+				// national one (0 and nine more digits) or a 3-3-4 number with
+				// separators, each standing alone. The old `\+?[1-9]\d{1,14}` read
+				// every year and amount as a phone (a PDF's CreationDate then
+				// failed redaction) and cut '06-12345678' to '12345678'.
+				'pattern' => '/(?<![\w+])(?:'
+					.'(?:\+|00)[1-9]\d{0,2}(?:[\s.-]?\(0\))?(?:[\s.-]?\d){6,12}'
+					.'|0(?:[\s.-]?\d){9}'
+					.'|\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}'
+					.')(?!\w)/',
 				'category' => self::CATEGORY_PERSONAL_DATA,
 				'confidence' => 0.7,
 			],

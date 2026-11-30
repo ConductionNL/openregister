@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/access-owner-and-condition-scopes/specs/authorization-rbac/spec.md
+ * @spec openspec/specs/authorization-rbac/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Service\Authorization;
  * condition on a field the schema does not declare is kept: the match emitter
  * already refuses an undeclared field.
  *
- * @spec openspec/changes/access-owner-and-condition-scopes/specs/authorization-rbac/spec.md
+ * @spec openspec/specs/authorization-rbac/spec.md
  */
 final class AuthorizationBlock {
 
@@ -92,8 +92,8 @@ final class AuthorizationBlock {
 	 *
 	 * @return array<string, mixed>|null The normalised block; null or an empty block unchanged.
 	 *
-	 * @spec openspec/changes/access-owner-and-condition-scopes/specs/authorization-rbac/spec.md#requirement-the-owner-sentinel-limits-an-action-to-the-records-owner
-	 * @spec openspec/changes/access-owner-and-condition-scopes/specs/authorization-rbac/spec.md#requirement-a-condition-scope-admits-rows-whose-field-matches
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-the-owner-sentinel-limits-an-action-to-the-records-owner
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-a-condition-scope-admits-rows-whose-field-matches
 	 */
 	public function normalise(?array $authorization): ?array {
 		if ($authorization === null || $authorization === []) {

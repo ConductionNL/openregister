@@ -3,7 +3,7 @@
  * group, every widget reading the one overview endpoint, and every string it
  * shows translated.
  *
- * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -15,8 +15,8 @@ const ROOT = path.resolve(__dirname, '..', '..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
 const readJson = (...parts) => JSON.parse(read(...parts))
 
-const OVERVIEW = '/apps/openregister/api/archival/overview'
-const HELD_BACK = '/apps/openregister/api/archival/held-back'
+const OVERVIEW = '/apps/openregister/api/v1/archival/overview'
+const HELD_BACK = '/apps/openregister/api/v1/archival/held-back'
 
 const fragment = readJson('src', 'manifest.d', 'archival-overview-page.json')
 const menuLayout = readJson('src', 'menu-layout.json')
@@ -30,7 +30,7 @@ describe('the Archival page', () => {
 		expect(page.type).toBe('dashboard')
 		expect(page.route).toBe('/archival')
 		const action = page.config.headerActions.find((a) => a.id === 'draw-up-destruction-list')
-		expect(action).toMatchObject({ type: 'api-call', method: 'POST', variant: 'primary', url: '/apps/openregister/api/archival/destruction-lists/draw-up' })
+		expect(action).toMatchObject({ type: 'api-call', method: 'POST', variant: 'primary', url: '/apps/openregister/api/v1/archival/destruction-lists/draw-up' })
 	})
 
 	it('sits in the Administration group with a registered icon', () => {
@@ -63,8 +63,8 @@ describe('the Archival page', () => {
 	it('approves and rejects a list in review through the existing endpoints', () => {
 		const actions = widgets['destruction-lists'].content.rowActions
 		expect(actions.map((a) => a.endpoint)).toEqual([
-			'/apps/openregister/api/archival/destruction-lists/{uuid}/approve',
-			'/apps/openregister/api/archival/destruction-lists/{uuid}/reject',
+			'/apps/openregister/api/v1/archival/destruction-lists/{uuid}/approve',
+			'/apps/openregister/api/v1/archival/destruction-lists/{uuid}/reject',
 		])
 	})
 

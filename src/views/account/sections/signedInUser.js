@@ -7,5 +7,5 @@ import { generateUrl } from '@nextcloud/router'
  * @return {Promise<object>} The response; its data holds the user
  */
 export function fetchSignedInUser() {
-	return axios.get(generateUrl('/apps/openregister/api/user/me'))
+	return axios.get(generateUrl('/apps/openregister/api/v1/user/me'))
 }

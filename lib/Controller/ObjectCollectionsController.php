@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+ * @spec openspec/specs/platform-collaboration-resources/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Lists an object's collections for the signed-in reader, and changes them for one who may update it.
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+ * @spec openspec/specs/platform-collaboration-resources/spec.md
  */
 class ObjectCollectionsController extends Controller {
 	/**
@@ -57,7 +57,7 @@ class ObjectCollectionsController extends Controller {
 	 * @param IUserSession              $userSession The reader.
 	 * @param ObjectMembership          $membership  Adds and removes the object, update right and audit included.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -82,7 +82,7 @@ class ObjectCollectionsController extends Controller {
 	 *
 	 * @return JSONResponse `{results: [{id, name, members}]}`, 401 or 404.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(string $register, string $schema, string $id): JSONResponse {
@@ -112,7 +112,7 @@ class ObjectCollectionsController extends Controller {
 	 *
 	 * @return JSONResponse The object's collections after the change, or 400, 401, 403 or 404.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	#[NoAdminRequired]
 	public function create(string $register, string $schema, string $id, int $collectionId = 0): JSONResponse {
@@ -129,7 +129,7 @@ class ObjectCollectionsController extends Controller {
 	 *
 	 * @return JSONResponse The object's collections after the change, or 400, 401, 403 or 404.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $register, string $schema, string $id, int $collectionId): JSONResponse {

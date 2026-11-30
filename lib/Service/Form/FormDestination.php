@@ -26,7 +26,8 @@ use OCA\OpenRegister\Db\Schema;
 
 /**
  * The destination a form's mapping is judged against: the schema, and the
- * form's audience (`public` or `authenticated`; null for an internal form).
+ * form's audience (`public`, `authenticated` or `portal-system`; null for an
+ * internal form).
  *
  * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
  */
@@ -36,7 +37,7 @@ final class FormDestination {
 	 * Constructor.
 	 *
 	 * @param Schema      $schema   The destination schema.
-	 * @param string|null $audience `public` or `authenticated` when the form is not internal.
+	 * @param string|null $audience `public`, `authenticated` or `portal-system` when the form is not internal.
 	 */
 	public function __construct(
 		public readonly Schema $schema,

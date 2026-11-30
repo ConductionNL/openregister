@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+ * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  * replaces each slug with the uuid the lookup finds. A uuid is kept as it is; a slug the
  * lookup cannot find is kept as written, with a warning naming the property and the slug.
  *
- * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+ * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
  */
 final class SeedReferenceResolver {
 
@@ -47,7 +47,7 @@ final class SeedReferenceResolver {
 	 * @param Closure         $lookup Finds a uuid: fn (string $targetSchema, string $slug): ?string.
 	 * @param LoggerInterface $logger Receives the unresolved references.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	public function __construct(
 		private readonly Closure $lookup,
@@ -64,7 +64,7 @@ final class SeedReferenceResolver {
 	 *
 	 * @return array<string, mixed> The object.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	public function resolve(array $data, array $properties, string $schemaSlug): array {
 		foreach ($properties as $name => $property) {
@@ -97,7 +97,7 @@ final class SeedReferenceResolver {
 	 *
 	 * @return string|null The target schema reference.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function scalarTarget(array $property): ?string {
 		if ($this->referenceOf(value: $property['$ref'] ?? null) === null || ($property['type'] ?? null) === 'array') {
@@ -114,7 +114,7 @@ final class SeedReferenceResolver {
 	 *
 	 * @return string|null The target schema reference.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function itemsTarget(array $property): ?string {
 		if (($property['type'] ?? null) !== 'array' || is_array($property['items'] ?? null) === false) {
@@ -132,7 +132,7 @@ final class SeedReferenceResolver {
 	 *
 	 * @return string|null The slug or id.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function referenceOf(mixed $value): ?string {
 		if (is_int($value) === true && $value > 0) {
@@ -162,7 +162,7 @@ final class SeedReferenceResolver {
 	 *
 	 * @return mixed The value.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function resolveValue(mixed $value, string $target, array $where): mixed {
 		if (is_string($value) === false || trim($value) === '' || preg_match(self::UUID, $value) === 1) {

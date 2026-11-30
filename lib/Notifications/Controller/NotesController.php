@@ -38,6 +38,7 @@ use OCA\OpenRegister\Notifications\Controller\Support\ObjectNote;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\InvalidNoteParentException;
 use OCA\OpenRegister\Files\Service\NoteJournalExporter;
+use OCA\OpenRegister\Exception\EntriesClosedException;
 use OCA\OpenRegister\Exception\NoteWriteRefusedException;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
@@ -714,6 +715,8 @@ class NotesController extends Controller {
 			);
 		} catch (InvalidNoteParentException $e) {
 			return new JSONResponse(data: ['error' => InvalidNoteParentException::MESSAGE], statusCode: 422);
+		} catch (EntriesClosedException $e) {
+			return new JSONResponse(data: $e->toResponseBody(), statusCode: $e->getHttpStatus());
 		}
 
 		return $this->projected(target: $target, note: $note);
@@ -729,7 +732,7 @@ class NotesController extends Controller {
 	 *
 	 * @return int|null The parent id; 0 for an unusable id, which no note has.
 	 *
-	 * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
 	 */
 	private function parentIdOf(array $data): ?int {
 		$raw = ($data['parentId'] ?? null);

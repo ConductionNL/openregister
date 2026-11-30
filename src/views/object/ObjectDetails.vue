@@ -18,7 +18,7 @@
 						:menuName="t('openregister', 'Actions')">
 						<template #icon>
 							<LockOutline
-								v-if="objectStore.objectItem.locked"
+								v-if="lockInfo"
 								:size="20" />
 							<DotsHorizontal v-else :size="20" />
 						</template>
@@ -31,7 +31,7 @@
 							Edit
 						</NcActionButton>
 						<NcActionButton
-							v-if="!objectStore.objectItem.locked"
+							v-if="!lockInfo"
 							closeAfterClick
 							@click="navigationStore.setModal('lockObject')">
 							<template #icon>
@@ -40,10 +40,10 @@
 							Lock
 						</NcActionButton>
 						<NcActionButton
-							v-if="objectStore.objectItem.locked"
+							v-if="lockInfo"
 							closeAfterClick
 							@click="
-								objectStore.unlockObject(objectStore.objectItem.id)
+								unlockRecord()
 							">
 							<template #icon>
 								<LockOpenOutline :size="20" />
@@ -98,22 +98,22 @@
 				</div>
 
 				<NcNoteCard
-					v-if="objectStore.objectItem.locked"
+					v-if="lockInfo"
 					type="warning"
 					:showClose="false">
 					<template #icon>
 						<LockOutline :size="20" />
 					</template>
-					This object is locked by {{ objectStore.objectItem.locked.user }}
+					This object is locked by {{ lockInfo.user }}
 					{{
-						objectStore.objectItem.locked.process
-							? `for process "${objectStore.objectItem.locked.process}"`
+						lockInfo.process
+							? `for process "${lockInfo.process}"`
 							: ''
 					}}
 					until
 					{{
 						new Date(
-							objectStore.objectItem.locked.expiration,
+							lockInfo.expiration,
 						).toLocaleString()
 					}}
 				</NcNoteCard>
@@ -630,6 +630,20 @@
 								No audit trails found
 							</div>
 						</AppTab>
+						<!--
+							Drafts (records-draft-versions 5.1, 5.2): named drafts of
+							this object beside the published version. Edit, compare,
+							preview, promote and discard; a promotion replaces the
+							published object shown here.
+						-->
+						<AppTab v-if="relationContext" :title="t('openregister', 'Drafts')">
+							<DraftsTab
+								:register="relationContext.register"
+								:schema="relationContext.schema"
+								:objectId="relationContext.id"
+								:published="objectStore.objectItem"
+								@promoted="objectStore.setObjectItem($event)" />
+						</AppTab>
 					</AppTabs>
 				</div>
 			</div>
@@ -644,9 +658,14 @@ import {
 	CnObjectAccessTab,
 	CnObjectMetadataWidget,
 	CnPagination,
-	CnTasksTab,
 	useIntegrationRegistry,
 } from '@conduction/nextcloud-vue'
+// The library's root entry does not export CnTasksTab (only CnObjectSidebar
+// from its folder), so a named import from '@conduction/nextcloud-vue' is
+// undefined and the Tasks tab rendered an empty <cntaskstab> element. Import
+// the component file directly, as App.vue does for CnObjectSidebar.
+// @spec openspec/changes/record-tasks-tab/tasks.md#task-2.2
+import CnTasksTab from '@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
@@ -677,6 +696,7 @@ import TimelineQuestionOutline from 'vue-material-design-icons/TimelineQuestionO
 import Translate from 'vue-material-design-icons/Translate.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import ObjectAccessLinks from '../../components/access-links/ObjectAccessLinks.vue'
+import DraftsTab from '../../components/object-drafts/DraftsTab.vue'
 import ContactsTab from '../../components/object-relations/ContactsTab.vue'
 import DeckTab from '../../components/object-relations/DeckTab.vue'
 import EmailsTab from '../../components/object-relations/EmailsTab.vue'
@@ -807,6 +827,7 @@ export default {
 		DeckTab,
 		RelationsTab,
 		ReferencedByTab,
+		DraftsTab,
 		CnIntegrationWidget,
 		CnObjectAccessTab,
 		CnObjectMetadataWidget,
@@ -902,7 +923,7 @@ export default {
 		 *
 		 * @return {Array<object>} The runs, newest first.
 		 *
-		 * @spec openspec/changes/flow-object-attribution/tasks.md#7-frontend
+		 * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
 		 */
 		flowRuns() {
 			return flowRunsOf(objectStore.auditTrails?.results)
@@ -930,6 +951,21 @@ export default {
 		 */
 		unreadBadges() {
 			return unreadBadges(objectStore?.objectItem)
+		},
+
+		/**
+		 * The lock on the open record, or null when it is not locked.
+		 *
+		 * The object API answers the lock in the record's `@self` block; the
+		 * bare `locked` key is read too for an item handed in flattened.
+		 *
+		 * @return {object|null} `{ user, process, expiration, ... }`, or null
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
+		 */
+		lockInfo() {
+			const item = objectStore?.objectItem
+			const lock = item?.['@self']?.locked ?? item?.locked ?? null
+			return lock !== null && typeof lock === 'object' && !Array.isArray(lock) ? lock : null
 		},
 
 		/**
@@ -1107,6 +1143,23 @@ export default {
 
 	methods: {
 		/**
+		 * Release the lock on the open record, and show it released.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
+		 */
+		async unlockRecord() {
+			const ctx = this.relationContext
+			if (ctx === null) {
+				return
+			}
+
+			await axios.post(generateUrl(`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/unlock`))
+			const item = objectStore.objectItem
+			objectStore.setObjectItem({ ...item, locked: null, '@self': { ...(item['@self'] || {}), locked: null } })
+		},
+
+		/**
 		 * Read what the Translate action needs, for administrators only: the
 		 * register's languages and the schema's translatable properties. A
 		 * failed read leaves the action hidden.
@@ -1123,8 +1176,8 @@ export default {
 			}
 			try {
 				const [register, schema] = await Promise.all([
-					axios.get(generateUrl(`/apps/openregister/api/registers/${encodeURIComponent(ctx.register)}`)),
-					axios.get(generateUrl(`/apps/openregister/api/schemas/${encodeURIComponent(ctx.schema)}`)),
+					axios.get(generateUrl(`/apps/openregister/api/v1/registers/${encodeURIComponent(ctx.register)}`)),
+					axios.get(generateUrl(`/apps/openregister/api/v1/schemas/${encodeURIComponent(ctx.schema)}`)),
 				])
 				if (this.translationKey === key) {
 					this.translation = {
@@ -1331,7 +1384,7 @@ export default {
 			}
 
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/flow-tasks'), {
+				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/flow-tasks'), {
 					params: { objectUuid: String(context.id), scope: 'all', isTerminal: 'false', limit: 1 },
 				})
 				this.openTaskCount = Number(data?.total) || 0

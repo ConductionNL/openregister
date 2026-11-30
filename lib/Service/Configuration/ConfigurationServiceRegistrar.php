@@ -132,6 +132,11 @@ final class ConfigurationServiceRegistrar {
 			\OCA\OpenRegister\Service\Archival\SelectionListSeeder::class,
 			'SelectionListSeeder',
 		],
+		// Writes the processing activities a configuration declares as drafts (REQ-PCS-001).
+		'setProcessingCatalogueSeeder' => [
+			\OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface::class,
+			'ProcessingCatalogueSeeder',
+		],
 		// Decides the slug of a seed object, so a seed cannot take a slug another
 		// live object holds (#4037); without it a seed slug is set as before.
 		'setSlugHandler' => [

@@ -53,6 +53,14 @@ final class RoutePostureTest extends TestCase {
 	private const SIGNATURE = 'a signed assertion of the acting subject, verified before the action';
 
 	/**
+	 * A webhook address: the token in the URL names the trigger and the body carries an HMAC made
+	 * with that trigger's secret; both are checked before a run is queued.
+	 *
+	 * @var string
+	 */
+	private const SIGNED_HOOK = 'a token in the URL naming the trigger and an HMAC of the body with its secret, both checked before the run is queued';
+
+	/**
 	 * The object rule: the schema's authorization decides what an anonymous caller may do.
 	 *
 	 * @var string
@@ -72,6 +80,15 @@ final class RoutePostureTest extends TestCase {
 	 * @var string
 	 */
 	private const PUBLISHED_FORM = "the form's published state";
+
+	/**
+	 * A journey that answers only while it is published, refuses an anonymous
+	 * caller when its access asks for a sign-in or a trust level, and resumes
+	 * a saved anonymous run only with that run's resume token.
+	 *
+	 * @var string
+	 */
+	private const PUBLISHED_JOURNEY = "the journey's published state and access level, and a saved run's resume token";
 
 	/**
 	 * A public document carrying no per-user data.
@@ -118,8 +135,11 @@ final class RoutePostureTest extends TestCase {
 		'AppHost\\Controller\\GenericMetricsController::index' => self::METRICS_ACCESS,
 		'AppHost\\Controller\\GenericReadinessController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\AccessLinkController::comment' => self::TOKEN,
+		'Controller\\AccessLinkController::download' => self::TOKEN,
 		'Controller\\AccessLinkController::open' => self::TOKEN,
 		'Controller\\AccessLinkController::upload' => self::TOKEN,
+		'Controller\\AccessLinkJourneyController::show' => self::TOKEN,
+		'Controller\\AccessLinkJourneyController::submit' => self::TOKEN,
 		'Controller\\AccessLinkPageController::show' => self::TOKEN,
 		'Controller\\ApiSurfaceController::capabilities' => self::PUBLIC_DOCUMENT,
 		'Controller\\ApiSurfaceController::versions' => self::PUBLIC_DOCUMENT,
@@ -137,9 +157,14 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\FederationController::object' => self::TOKEN,
 		'Controller\\FederationController::objects' => self::TOKEN,
 		'Controller\\FederationController::updateObject' => self::TOKEN,
+		'Controller\\FlowWebhookController::receive' => self::SIGNED_HOOK,
 		'Controller\\FormsController::submit' => self::PUBLISHED_FORM,
 		'Controller\\FormsController::upload' => self::PUBLISHED_FORM,
 		'Controller\\IconController::mdi' => self::PUBLIC_DOCUMENT,
+		'Controller\\JourneyRunController::answer' => self::PUBLISHED_JOURNEY,
+		'Controller\\JourneyRunController::resume' => self::PUBLISHED_JOURNEY,
+		'Controller\\JourneyRunController::save' => self::PUBLISHED_JOURNEY,
+		'Controller\\JourneyRunController::start' => self::PUBLISHED_JOURNEY,
 		'Controller\\ManifestController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\McpController::discover' => self::PUBLIC_DOCUMENT,
 		'Controller\\OasController::conformance' => self::PUBLIC_DOCUMENT,
@@ -171,6 +196,8 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\SchemasController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\SchemasController::resolveByImplements' => self::PUBLIC_DOCUMENT,
 		'Controller\\SchemasController::show' => self::PUBLIC_DOCUMENT,
+		'Controller\\SurveyAnswerController::show' => self::TOKEN,
+		'Controller\\SurveyAnswerController::submit' => self::TOKEN,
 		'Controller\\TagsController::getAllTags' => self::SESSION,
 		'Controller\\UserController::login' => self::CREDENTIALS,
 		'Controller\\UserController::logout' => self::SESSION,

@@ -289,13 +289,13 @@ describe('the run page', () => {
 	 */
 	function serve(run) {
 		axios.get.mockImplementation((url) => {
-			if (url === `/apps/openregister/api/flow-runs/${run.uuid}`) {
+			if (url === `/apps/openregister/api/v1/flow-runs/${run.uuid}`) {
 				return Promise.resolve({ data: run })
 			}
-			if (url === '/apps/openregister/api/flows/flow-1') {
+			if (url === '/apps/openregister/api/v1/flows/flow-1') {
 				return Promise.resolve({ data: FLOW })
 			}
-			if (url === '/apps/openregister/api/flows/flow-1/versions') {
+			if (url === '/apps/openregister/api/v1/flows/flow-1/versions') {
 				return Promise.resolve({
 					data: {
 						results: [
@@ -304,7 +304,7 @@ describe('the run page', () => {
 					},
 				})
 			}
-			if (url === '/apps/openregister/api/flow/node-catalog') {
+			if (url === '/apps/openregister/api/v1/flow/node-catalog') {
 				return Promise.resolve({ data: CATALOG })
 			}
 			if (url.endsWith('/objects')) {
@@ -373,7 +373,7 @@ describe('the run page', () => {
 		expect(vm.canResume).toBe(false)
 		await vm.retry()
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/flow-runs/run-1/retry',
+			'/apps/openregister/api/v1/flow-runs/run-1/retry',
 			{},
 		)
 		expect(vm.$router.push).toHaveBeenCalledWith({
@@ -416,13 +416,13 @@ describe('the flow overview', () => {
 
 	it('loads the flow, its versions, step names and runs', async () => {
 		axios.get.mockImplementation((url, options) => {
-			if (url === '/apps/openregister/api/flows/flow-1') {
+			if (url === '/apps/openregister/api/v1/flows/flow-1') {
 				return Promise.resolve({ data: FLOW })
 			}
-			if (url === '/apps/openregister/api/flow/node-catalog') {
+			if (url === '/apps/openregister/api/v1/flow/node-catalog') {
 				return Promise.resolve({ data: CATALOG })
 			}
-			if (url === '/apps/openregister/api/flow-runs') {
+			if (url === '/apps/openregister/api/v1/flow-runs') {
 				expect(options.params.flowId).toBe('flow-1')
 				return Promise.resolve({
 					data: {
@@ -477,7 +477,7 @@ describe('the flow overview', () => {
 		vm.flow = { ...FLOW }
 		await vm.toggleEnabled()
 		expect(axios.put).toHaveBeenCalledWith(
-			'/apps/openregister/api/flows/flow-1',
+			'/apps/openregister/api/v1/flows/flow-1',
 			{ enabled: false },
 		)
 		expect(vm.flow.enabled).toBe(false)
@@ -518,7 +518,7 @@ describe('the flow overview', () => {
 		vm.flow = { ...FLOW, owner: null }
 		await vm.adopt()
 		expect(axios.post).toHaveBeenCalledWith(
-			'/apps/openregister/api/flows/flow-1/adopt',
+			'/apps/openregister/api/v1/flows/flow-1/adopt',
 			{},
 		)
 		expect(vm.flow.owner).toBe('admin')

@@ -360,7 +360,7 @@ const NEXT_FORM = {
  * @return {Promise<Response>} The response
  */
 function postLeave(uuid, userId) {
-	return fetch(`/index.php/apps/openregister/api/organisations/${uuid}/leave`, withRequestToken({
+	return fetch(`/index.php/apps/openregister/api/v1/organisations/${uuid}/leave`, withRequestToken({
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ userId }),

@@ -507,7 +507,7 @@ class DestructionService implements DestructionServiceInterface {
 	 *
 	 * @return bool True when it is withheld.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	public static function isWithheldFromDestruction(mixed $objectEntry): bool {
 		if (is_array($objectEntry) === false) {

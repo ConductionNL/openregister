@@ -188,7 +188,7 @@ export default {
 		 */
 		async unlinkNow(uuid) {
 			try {
-				const base = generateUrl('/apps/openregister/api/objects/{uuid}/_linked/mail', { uuid })
+				const base = generateUrl('/apps/openregister/api/v1/objects/{uuid}/_linked/mail', { uuid })
 				await axios.delete(`${base}/${this.accountId}/${this.messageId}`)
 				this.loadObjects()
 				return true
@@ -249,7 +249,7 @@ export default {
 		 * @return {string} The URL
 		 */
 		linkedObjectsUrl() {
-			const base = generateUrl('/apps/openregister/api/linked/mail')
+			const base = generateUrl('/apps/openregister/api/v1/linked/mail')
 			return `${base}/${this.accountId}/${this.messageId}`
 		},
 
@@ -273,7 +273,7 @@ export default {
 		 */
 		unlinkUrl(obj) {
 			const base = generateUrl(
-				'/apps/openregister/api/objects/{uuid}/_linked/mail',
+				'/apps/openregister/api/v1/objects/{uuid}/_linked/mail',
 				{
 					uuid: obj.uuid,
 				},
@@ -352,7 +352,7 @@ export default {
 				const target = uploadTargetOf(obj)
 				if (!target) return
 				try {
-					const response = await axios.get(generateUrl('/apps/openregister/api/objects/{register}/{schema}/{uuid}', {
+					const response = await axios.get(generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}/{uuid}', {
 						register: target.register,
 						schema: target.schema,
 						uuid: target.objectId,
@@ -557,7 +557,7 @@ function attachmentFile(attachment, blob) {
  */
 function objectFilesUrl(target) {
 	return generateUrl(
-		'/apps/openregister/api/objects/{register}/{schema}/{id}/files-multipart',
+		'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files-multipart',
 		{
 			register: target.register,
 			schema: target.schema,

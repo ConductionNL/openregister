@@ -115,7 +115,7 @@ export default {
 		 */
 		sendPasswordChange() {
 			return axios.put(
-				generateUrl('/apps/openregister/api/user/me/password'),
+				generateUrl('/apps/openregister/api/v1/user/me/password'),
 				{
 					currentPassword: this.currentPassword,
 					newPassword: this.newPassword,

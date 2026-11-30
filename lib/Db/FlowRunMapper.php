@@ -561,7 +561,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	private function scopeToVisible(IQueryBuilder $qb, FlowRunViewer $viewer): void {
 		if ($viewer->requesterUid === null) {
@@ -604,7 +604,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return FlowRun[] The suspended runs for that subject, oldest first.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function findSuspendedBySubject(string $subjectUuid, int $limit = 25): array {
 		if (trim($subjectUuid) === '') {
@@ -635,7 +635,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 *
 	 * @return FlowRun|null The run, or null when it does not exist or is not visible.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function findByUuidVisibleTo(string $uuid, FlowRunViewer $viewer): ?FlowRun {
 		$qb = $this->db->getQueryBuilder();

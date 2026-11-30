@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Files\Controller\Settings;
 use OCA\OpenRegister\Service\File\MalwareScanGate;
 use OCA\OpenRegister\Service\File\MalwareScanState;
 use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
+use OCA\OpenRegister\Exception\UploadPartSizeOutOfRangeException;
 use OCA\OpenRegister\Exception\PersonRegisterPurposeMissingException;
 use OCA\OpenRegister\Exception\UnknownMaskFormException;
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
@@ -222,6 +223,8 @@ class FileSettingsController extends Controller {
 			return $this->error(message: $e->getMessage(), status: 400);
 		} catch (UnknownMaskFormException $e) {
 			return $this->error(message: $e->getMessage(), status: 400);
+		} catch (UploadPartSizeOutOfRangeException $e) {
+			return $this->error(message: $e->getMessage(), status: 400);
 		} catch (PersonRegisterPurposeMissingException $e) {
 			return $this->error(message: $e->getMessage(), status: 400);
 		} catch (Exception $e) {
@@ -317,7 +320,7 @@ class FileSettingsController extends Controller {
 	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string,
 	 *     message?: string}, array<never, never>>
 	 *
-	 * @spec openspec/changes/anonymiser-backend-selection/tasks.md#task-4.4
+	 * @spec openspec/changes/archive/2026-11-29-anonymiser-backend-selection/tasks.md#task-4.4
 	 */
 	public function testOpenAnonymiserConnection(string $apiEndpoint = ''): JSONResponse {
 		try {

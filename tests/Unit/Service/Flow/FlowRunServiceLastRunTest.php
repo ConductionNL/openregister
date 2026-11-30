@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/or-flow-connectivity-and-last-run/specs/flow-connectivity/spec.md
+ * @spec openspec/changes/archive/2026-11-30-or-flow-connectivity-and-last-run/specs/flow-connectivity/spec.md
  */
 
 declare(strict_types=1);

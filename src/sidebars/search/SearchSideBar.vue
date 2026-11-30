@@ -758,7 +758,7 @@ export default {
 		 * Whether the signed-in user owns the active view; only the owner may
 		 * share it by link.
 		 *
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {boolean}
 		 */
 		ownsActiveView() {
@@ -2094,7 +2094,7 @@ export default {
 				// Use PATCH to update only the favoredBy property
 				const response = await fetch(
 					generateUrl(
-						`/apps/openregister/api/views/${view.id || view.uuid}`,
+						`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
 					),
 					{
 						method: 'PATCH',

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Archival;
  *
  * Never leaves AnonymisationRun.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class TargetWriteRun {
 	/**

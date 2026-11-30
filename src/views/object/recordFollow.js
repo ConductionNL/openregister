@@ -122,7 +122,7 @@ export function schemaMatches(schema, reference) {
 export async function fetchRecordCan(address, fetchFn = globalThis.fetch) {
 	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
 	try {
-		const response = await fetchFn(`/index.php/apps/openregister/api/objects/${parts.join('/')}?_extend=@self.can`, {
+		const response = await fetchFn(`/index.php/apps/openregister/api/v1/objects/${parts.join('/')}?_extend=@self.can`, {
 			headers: {
 				Accept: 'application/json',
 				'OCS-APIRequest': 'true',
@@ -149,7 +149,7 @@ export async function fetchRecordCan(address, fetchFn = globalThis.fetch) {
  */
 export function readStateUrl(address) {
 	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
-	return `/index.php/apps/openregister/api/objects/${parts.join('/')}/read-state`
+	return `/index.php/apps/openregister/api/v1/objects/${parts.join('/')}/read-state`
 }
 
 /**

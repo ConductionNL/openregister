@@ -73,7 +73,8 @@ final class ObjectFilterRun
 			qb: $this->table->qb,
 			columnName: $this->sanitizeColumnName(name: $field),
 			propertyType: ($this->properties[$field]['type'] ?? 'string'),
-			isPostgres: $this->isPostgres
+			isPostgres: $this->isPostgres,
+			translatable: (($this->properties[$field]['translatable'] ?? false) === true)
 		);
 	}//end fieldFilter()
 

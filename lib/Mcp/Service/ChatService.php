@@ -214,7 +214,7 @@ class ChatService implements ChatServiceInterface {
 	 *
 	 * @return string|null The right's key, or null when the caller holds every right the conversation needs.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function missingRightIn(int $conversationId, string $userId): ?string {
 		$conversation = $this->stores->conversationMapper->find($conversationId);
@@ -241,7 +241,7 @@ class ChatService implements ChatServiceInterface {
 	 *
 	 * @return string|null The right's key, or null when the caller holds both.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	private function missingRight(Conversation $conversation, ?Agent $agent, string $userId): ?string {
 		if ($this->specialRights->mayUse(

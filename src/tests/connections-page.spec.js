@@ -143,8 +143,12 @@ describe('the Connections page', () => {
 	})
 
 	it('reaches CnAppRoot with its handler', () => {
-		expect(appVue).toMatch(/:customComponents="customComponents"/)
-		expect(mainJs).toMatch(/customComponents: customComponentsProp/)
+		// The handlers join the v2 registry as `kind: 'handler'` entries
+		// (ADR-036); the deprecated customComponents prop is no longer passed.
+		expect(mainJs).toMatch(/\.\.\.handlerEntries\(customComponents\)/)
+		expect(mainJs).toMatch(/registry: registryProp/)
+		expect(appVue).toMatch(/:registry="registry"/)
+		expect(appVue).not.toMatch(/:customComponents=/)
 	})
 })
 

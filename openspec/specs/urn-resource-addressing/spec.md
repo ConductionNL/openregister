@@ -12,7 +12,9 @@ Implement bidirectional URN-URL mapping for system-independent resource identifi
 **Source**: Gap identified in cross-platform analysis; part of Dutch government standards ecosystem (VNG Common Ground, NL GOV API Design Rules).
 
 **Cross-references**: deep-link-registry (URL template resolution for consuming apps), referential-integrity (URN-based cross-references in `$ref` properties), data-sync-harvesting (URN stability across federated sync sources).
+
 ## Requirements
+
 ### Requirement: Objects MUST have auto-generated URN identifiers following RFC 8141 syntax
 
 Every register object MUST have an auto-generated URN following the pattern `urn:{organisation}:{system}:{component}:{resource}:{uuid}` where each segment maps to register and schema metadata. The URN MUST conform to RFC 8141 (Uniform Resource Names) syntax rules: the NID (Namespace Identifier) is the organisation slug, and the NSS (Namespace Specific String) encodes the system, component (register slug), resource (schema slug), and object UUID. Characters in each segment MUST be limited to RFC 8141 allowed characters: unreserved characters (A-Z, a-z, 0-9, `-`, `.`, `_`, `~`) and percent-encoded characters. The URN MUST be generated at object creation time and stored persistently on the `ObjectEntity`.
@@ -620,6 +622,18 @@ grammar is `urn:<DEFAULT_NID>:<instance>:<register>:<schema>:<uuid>` where `<DEF
 - **WHEN** `resolveBulk()` is called
 - **THEN** the result MUST be a `{urn => url|null}` map where resolvable URNs map to their URL and unresolvable ones map to `null`
 - **AND** the non-string / empty entry MUST be skipped (absent from the map)
+
+### Requirement: A record keeps its URN when it moves to another register or schema
+
+A record's URN SHALL be assigned once and MUST keep resolving to the record after it
+moves to another register or schema. Resolving the URN the record had before the move
+SHALL return the record at its new address.
+
+#### Scenario: a moved record is still found by its URN
+
+- **WHEN** a record is moved to another schema and a client resolves the URN it had before the move
+- **THEN** the resolver returns the record's new URL, and the record keeps its uuid
+- @e2e exclude {backend resolver, covered by a unit test in task 2.1}
 
 ## Current Implementation Status
 

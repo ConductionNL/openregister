@@ -2452,7 +2452,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function readClientCauseAttempt(ObjectSaveCall $call): void {
 		$call->flags->clientCauseAttempt = (($call->selfData[WriteCause::CLIENT_ATTEMPT_KEY] ?? false) === true);
@@ -2469,7 +2469,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function noteClientCauseAttempt(ObjectSaveCall $call, ObjectEntity $object): void {
 		if ($call->flags->clientCauseAttempt === true) {
@@ -2551,9 +2551,39 @@ class SaveObject implements SaveObjectInterface {
 	private function normalizeCallTranslations(ObjectSaveCall $call): void {
 		$call->data = $this->translationHandler->normalizeTranslationsForSave(
 			objectData: $call->data,
-			scope: new TranslationScope(schema: $call->schema, register: $call->register)
+			scope: new TranslationScope(schema: $call->schema, register: $call->register),
+			stored: $this->storedDataForTranslationTarget(call: $call)
 		);
 	}//end normalizeCallTranslations()
+
+	/**
+	 * The stored object's data, when this save writes one language
+	 * (`X-Translation-Target-Language`) of an existing object; otherwise none.
+	 *
+	 * Writing one language must keep the others: without the stored languages a
+	 * translation save replaced the source language, and a PATCH was refused
+	 * because it carries the stored language maps of the properties it leaves alone.
+	 *
+	 * @param ObjectSaveCall $call The save call.
+	 *
+	 * @return array The stored data, or an empty array.
+	 *
+	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 */
+	private function storedDataForTranslationTarget(ObjectSaveCall $call): array {
+		$target = $this->translationHandler->targetLanguage();
+		if ($target === null || $target === '' || $call->uuid === null) {
+			return [];
+		}
+
+		try {
+			$existing = $this->findAndValidateExistingObject(call: $call);
+		} catch (\Throwable $e) {
+			return [];
+		}
+
+		return ($existing?->getObject() ?? []);
+	}//end storedDataForTranslationTarget()
 
 	/**
 	 * Refuse properties the caller may not write, when RBAC applies and the schema guards properties.
@@ -3527,7 +3557,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return string `unchanged` or `updated`.
 	 *
-	 * @spec openspec/changes/widget-record-import/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
 	 */
 	private static function previewUpdateOutcome(?array $prepared, ?array $stored): string {
 		if ($prepared === $stored) {
@@ -4736,7 +4766,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return ObjectEntity The saved object, or in a dry run the prepared one.
 	 *
-	 * @spec openspec/changes/widget-record-import/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
 	 */
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->previewing = $run->dryRun;
@@ -5248,7 +5278,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return AuditTrail The audit row.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function auditUpdate(ObjectUpdateRun $run, ObjectEntity $updatedEntity): AuditTrail {
 		return $this->auditTrailMapper->recordChange(

@@ -252,7 +252,7 @@ export default {
 			this.working = true
 			try {
 				const response = await axios.post(
-					generateUrl('/apps/openregister/api/flow-timers/diagnostic'),
+					generateUrl('/apps/openregister/api/v1/flow-timers/diagnostic'),
 					body,
 				)
 				this.result = response.data

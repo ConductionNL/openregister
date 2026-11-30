@@ -4,7 +4,7 @@
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
@@ -43,7 +43,7 @@ describe('settings store: read entry visibility', () => {
 
 		const loaded = await store.loadAuditSettings()
 
-		expect(axios.get).toHaveBeenCalledWith('url:/apps/openregister/api/settings')
+		expect(axios.get).toHaveBeenCalledWith('url:/apps/openregister/api/v1/settings')
 		expect(loaded).toEqual({
 			readEventsVisibleTo: ['jeugd'],
 			groups: [{ id: 'jeugd', label: 'Jeugdteam' }, { id: 'public', label: 'Public' }],
@@ -61,7 +61,7 @@ describe('settings store: read entry visibility', () => {
 
 		const answer = await store.updateAuditSettings({ readEventsVisibleTo: ['jeugd'] })
 
-		expect(axios.put).toHaveBeenCalledWith('url:/apps/openregister/api/settings', { audit: { readEventsVisibleTo: ['jeugd'] } })
+		expect(axios.put).toHaveBeenCalledWith('url:/apps/openregister/api/v1/settings', { audit: { readEventsVisibleTo: ['jeugd'] } })
 		expect(answer).toEqual({ audit: { readEventsVisibleTo: ['jeugd'] } })
 		expect(showSuccess).toHaveBeenCalledWith('[Read entry visibility updated]')
 	})

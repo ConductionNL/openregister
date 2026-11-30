@@ -274,6 +274,31 @@ class TaskControllerTest extends TestCase {
 	}//end testIndexPassesOpenFirstIntoTheCriteria()
 
 	/**
+	 * `_search` narrows the inbox to the tasks whose title or description holds it;
+	 * an empty or absent term filters nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	public function testIndexPassesTheSearchTermIntoTheCriteria(): void {
+		$seen = [];
+		$this->inbox->expects($this->exactly(3))->method('inbox')->willReturnCallback(
+			function (TaskInboxCriteria $criteria, TaskInboxPage $page) use (&$seen): array {
+				$seen[] = $criteria->term;
+
+				return ['results' => [], 'total' => 0, 'limit' => $page->limit, 'offset' => $page->offset];
+			}
+		);
+
+		$this->listInbox(params: ['_search' => '  bouwtekeningen ']);
+		$this->listInbox(params: ['_search' => '']);
+		$this->listInbox(params: []);
+
+		$this->assertSame(['bouwtekeningen', null, null], $seen);
+	}//end testIndexPassesTheSearchTermIntoTheCriteria()
+
+	/**
 	 * GET /api/flow-tasks/{uuid}: 404 for the invisible, 200 for the visible.
 	 *
 	 * @return void
@@ -659,7 +684,8 @@ class TaskControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIndexPassesEveryFilterIntoTheCriteria(): void {
-		$this->inbox->expects($this->once())->method('inbox')->willReturnCallback(
+		// Anchored on objectUuid: a record's task list, so its rows carry each task's form.
+		$this->inbox->expects($this->once())->method('inboxWithForms')->willReturnCallback(
 			function (TaskInboxCriteria $criteria): array {
 				$this->assertSame(TaskInboxCriteria::SCOPE_POOLED, $criteria->scope);
 				$this->assertSame(['active', 'enabled'], $criteria->states);
@@ -748,7 +774,7 @@ class TaskControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function testIndexPassesIncludeBlockedIntoTheCriteria(): void {
 		$seen = [];

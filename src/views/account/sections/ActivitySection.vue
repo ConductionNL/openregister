@@ -93,7 +93,7 @@ export default {
 			this.loading = true
 			try {
 				const { data } = await axios.get(
-					generateUrl('/apps/openregister/api/user/me/activity'),
+					generateUrl('/apps/openregister/api/v1/user/me/activity'),
 					{ params: this.activityParams() },
 				)
 				this.activities = [...this.activities, ...(data.results || [])]

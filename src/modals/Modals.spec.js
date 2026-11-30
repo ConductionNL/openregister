@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import Modals from './Modals.vue'
 import { navigationStore } from '../store/store.js'
 
@@ -56,36 +56,32 @@ jest.mock('./source/ViewSource.vue', () => ({ __esModule: true, default: { name:
 jest.mock('./webhook/EditWebhook.vue', () => ({ __esModule: true, default: { name: 'EditWebhook', template: '<i class="EditWebhook" />' } }))
 jest.mock('./webhook/ViewWebhookLog.vue', () => ({ __esModule: true, default: { name: 'ViewWebhookLog', template: '<i class="ViewWebhookLog" />' } }))
 
-// Mounted regardless of the navigation state (they gate themselves).
-const ALWAYS = [
-	'ImportRegister',
-	'ExportRegister',
-	'PublishRegister',
-	'DeleteRegister',
-	'DeleteConfiguration',
-	'ImportConfiguration',
-	'ExportConfiguration',
-	'PublishConfiguration',
-	'PublishToGitlab',
-	'DeleteSchema',
-	'UploadSchema',
-	'DeleteSchemaProperty',
-	'EditSource',
-	'DeleteSource',
-	'DeleteObject',
-	'LockObject',
-	'ViewObject',
-	'UploadFiles',
-	'ViewSource',
-	'ViewConfiguration',
-]
-
 // Mounted only while navigationStore[key] === value.
 const GATED = [
+	['ExportRegister', 'modal', 'exportRegister'],
+	['PublishRegister', 'modal', 'publishRegister'],
+	['DeleteRegister', 'dialog', 'deleteRegister'],
+	['DeleteConfiguration', 'dialog', 'deleteConfiguration'],
+	['ExportConfiguration', 'modal', 'exportConfiguration'],
+	['PublishConfiguration', 'modal', 'publishConfiguration'],
+	['PublishToGitlab', 'modal', 'publishConfigurationGitLab'],
+	['DeleteSchema', 'dialog', 'deleteSchema'],
+	['DeleteSchemaProperty', 'modal', 'deleteSchemaProperty'],
+	['EditSource', 'modal', 'editSource'],
+	['DeleteSource', 'dialog', 'deleteSource'],
+	['DeleteObject', 'dialog', 'deleteObject'],
+	['LockObject', 'modal', 'lockObject'],
+	['UploadFiles', 'modal', 'uploadFiles'],
+	['ViewConfiguration', 'modal', 'viewConfiguration'],
+	['ImportRegister', 'modal', 'importRegister'],
+	['ViewObject', 'modal', 'viewObject'],
+	['ViewSource', 'modal', 'viewSource'],
 	['EditConfiguration', 'modal', 'editConfiguration'],
+	['ImportConfiguration', 'modal', 'importConfiguration'],
 	['ExploreSchema', 'dialog', 'exploreSchema'],
 	['EditSchema', 'modal', 'editSchema'],
 	['ValidateSchema', 'dialog', 'validateSchema'],
+	['UploadSchema', 'modal', 'uploadSchema'],
 	['DeleteSchemaObjects', 'dialog', 'deleteSchemaObjects'],
 	['EditSchemaProperty', 'modal', 'editSchemaProperty'],
 	['MergeObject', 'modal', 'mergeObject'],
@@ -127,18 +123,44 @@ describe('Modals host', () => {
 		navigationStore.dialog = false
 	})
 
-	it('mounts only the self-gating modals when nothing is open', () => {
-		expect(rendered(mount(Modals)).sort()).toEqual([...ALWAYS].sort())
+	it('mounts no modal when nothing is open', async () => {
+		const wrapper = mount(Modals)
+		await flushPromises()
+		expect(rendered(wrapper)).toEqual([])
 	})
 
-	it.each(GATED)('mounts %s only while navigation %s is %s', (name, key, value) => {
+	it.each(GATED)('mounts %s only while navigation %s is %s', async (name, key, value) => {
 		navigationStore[key] = value
-		const extra = rendered(mount(Modals)).filter((n) => !ALWAYS.includes(n))
-		expect(extra).toEqual([name])
+		const wrapper = mount(Modals)
+		await flushPromises()
+		expect(rendered(wrapper)).toEqual([name])
 	})
 
-	it('does not mount a gated modal for the other navigation key', () => {
+	it('does not mount a gated modal for the other navigation key', async () => {
 		navigationStore.dialog = 'editSchema'
-		expect(rendered(mount(Modals))).not.toContain('EditSchema')
+		const wrapper = mount(Modals)
+		await flushPromises()
+		expect(rendered(wrapper)).not.toContain('EditSchema')
+	})
+
+	it('loads a gated modal only once it is opened', async () => {
+		const wrapper = mount(Modals)
+		await flushPromises()
+		expect(rendered(wrapper)).not.toContain('ViewObject')
+
+		navigationStore.modal = 'viewObject'
+		await flushPromises()
+		expect(rendered(wrapper)).toContain('ViewObject')
+	})
+
+	it('unmounts a modal again when it closes', async () => {
+		navigationStore.modal = 'uploadFiles'
+		const wrapper = mount(Modals)
+		await flushPromises()
+		expect(rendered(wrapper)).toEqual(['UploadFiles'])
+
+		navigationStore.modal = false
+		await flushPromises()
+		expect(rendered(wrapper)).toEqual([])
 	})
 })

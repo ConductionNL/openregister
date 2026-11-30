@@ -72,4 +72,10 @@ class StatisticsPairFilterTest extends TestCase {
 		$this->assertTrue($filter->matches([1, 3]));
 		$this->assertTrue($filter->matches([5, 2]));
 	}
+
+	public function testRegisterIdsNameTheRegistersAFilterCanCover(): void {
+		$this->assertNull((new StatisticsPairFilter(wanted: ['register' => null, 'schema' => 5], exclude: []))->registerIds());
+		$this->assertSame([3], (new StatisticsPairFilter(wanted: ['register' => 3, 'schema' => null], exclude: []))->registerIds());
+		$this->assertSame([1, 2], (new StatisticsPairFilter(wanted: ['register' => [1, '7', 2], 'schema' => null], exclude: []))->registerIds());
+	}
 }

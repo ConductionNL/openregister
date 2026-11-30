@@ -93,4 +93,11 @@ final class ClassificationScaleTest extends TestCase {
 		$this->assertSame([['group' => 'a', 'level' => 'intern']], $scale->clearances());
 		$this->assertSame([], self::zgw()->clearances());
 	}
+
+	public function testOnlyGroupsBindsAdministrators(): void {
+		$this->assertFalse(self::zgw()->bindsAdministrators());
+		$this->assertFalse(self::zgw([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'top'])->bindsAdministrators());
+		$this->assertFalse(self::zgw([ClassificationScale::ADMINISTRATOR_CLEARANCE => true])->bindsAdministrators());
+		$this->assertTrue(self::zgw([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups'])->bindsAdministrators());
+	}
 }

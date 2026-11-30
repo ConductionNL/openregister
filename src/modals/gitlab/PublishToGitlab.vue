@@ -74,7 +74,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 /**
  * Publishes the selected local configuration as a file in a GitLab project.
  *
- * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
  */
 export default {
 	name: 'PublishToGitlab',
@@ -116,7 +116,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
 		 */
 		canPublish() {
 			return Boolean(this.configuration?.id) && gitlabProject(this.repository) !== null
@@ -130,7 +130,7 @@ export default {
 		 * Publish the configuration to the GitLab project, then refresh the list.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
 		 */
 		async publish() {
 			if (!this.canPublish) {
@@ -141,7 +141,7 @@ export default {
 			this.successMessage = ''
 			try {
 				const response = await fetch(
-					`/index.php/apps/openregister/api/configurations/${this.configuration.id}/publish/gitlab`,
+					`/index.php/apps/openregister/api/v1/configurations/${this.configuration.id}/publish/gitlab`,
 					withRequestToken({
 						method: 'POST',
 						headers: { 'Content-Type': 'application/json' },

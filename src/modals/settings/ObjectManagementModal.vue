@@ -397,7 +397,7 @@ export default {
 			try {
 				// Load current LLM configuration to show embedding provider info
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/settings/llm'),
+					generateUrl('/apps/openregister/api/v1/settings/llm'),
 				)
 				const data = response.data
 

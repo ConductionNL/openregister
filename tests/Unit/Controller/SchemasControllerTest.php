@@ -333,7 +333,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A create answers with the schema and the advisory annotations its save ignored.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function testCreateListsTheDiscardedAnnotations(): void {
 		$schema = $this->createRealSchema(1, 'Meeting');
@@ -825,7 +825,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A rename that leaves a published trigger watching the old name saves, and the response carries the warning.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function testARenameWarnsAboutTheFlowTriggersThatWatchTheOldName(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -849,7 +849,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Without a warning the response is the schema alone, as before.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function testAnUpdateWithoutFlowWarningsReturnsTheSchemaAsBefore(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -871,7 +871,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An update lists the advisory annotations its save ignored, read right after the save.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function testAnUpdateListsTheDiscardedAnnotations(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -898,7 +898,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A rename check that throws is logged and never fails the save.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function testAFailingRenameCheckIsLoggedAndTheSaveStands(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');

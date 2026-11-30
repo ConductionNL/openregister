@@ -54,7 +54,7 @@ interface PropertyRbacHandlerInterface {
 	 *
 	 * @return bool True unless no row could ever show this property to the user
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function couldReadProperty(Schema $schema, string $property): bool;
 

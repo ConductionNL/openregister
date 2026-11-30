@@ -315,7 +315,8 @@ final class LeafRegistration {
 			return new $class(
 				appId: $appId,
 				appManager: $c->get('OCP\\App\\IAppManager'),
-				logger: $c->get('Psr\\Log\\LoggerInterface')
+				logger: $c->get('Psr\\Log\\LoggerInterface'),
+				cacheFactory: $c->get('OCP\\ICacheFactory')
 			);
 		};
 		$this->context->registerService(self::GENERIC_DEEPLINK_LISTENER, $factory);

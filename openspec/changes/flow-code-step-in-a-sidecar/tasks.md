@@ -12,6 +12,8 @@
 - [x] 2.3 Preflight refusal without the runner, and the step report with source, hash, items and logs. Verify: unit tests on `FlowNodePreflight` and on the report. (`IFlowNodeRuntime`, implemented by `CodeNode::unavailableReason()`; `FlowNodePreflight` blocks with `node-runtime-unavailable` naming `flow-code-runner`; `CodeNode::execute()` puts `code` (source, hash, mode) and `runner` (duration, counts) on the step report with the runner's log lines, also on failure. `CodeNodeRunnerAndRightTest`.)
 - [x] 2.4 `flow.code` right seeded for administrators, checked on flow save. Verify: `FlowControllerTest` saves a code node without the right and reads 403. (`CodeNode` implements `IFlowNodeRequiresRight` with `flow.code`; `lib/actions.seed.json` seeds it to `admin`; `FlowControllerCodeStepRightTest` through the real `FlowNodeRightsGuard`.)
 
+- [x] 2.5 `POST /api/flow-code/test` (`FlowCodeTestController`): try a code step on sample items outside any flow, for composers such as buildiq's script step; needs `flow.code`, 503 without the runner, 422 with the logs when the code fails, no egress, nothing stored. Verify: `tests/Unit/Controller/FlowCodeTestControllerTest.php`.
+
 ## 3. Proof and docs
 
 - [ ] 3.1 Add `tests/e2e/ci/flow-code-step.spec.ts` on a stack with the runner: a flow with a code step that upper-cases a field, run it, and read the trace. (live pass, decision 139)

@@ -38,7 +38,7 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-const URL = '/index.php/apps/openregister/api/migration-packs/preview'
+const URL = '/index.php/apps/openregister/api/v1/migration-packs/preview'
 const DEFINITION = { name: 'pack' }
 
 /**

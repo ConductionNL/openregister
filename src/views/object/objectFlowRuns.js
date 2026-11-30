@@ -4,7 +4,7 @@
  * the node and the step. A run that has since been pruned still has these
  * identifiers on the rows, so it is listed from them rather than looked up.
  *
- * @spec openspec/changes/flow-object-attribution/tasks.md#7-frontend
+ * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

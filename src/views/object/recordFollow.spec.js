@@ -126,7 +126,7 @@ describe('fetchRecordCan', () => {
 		const fetchFn = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ '@self': { can: { update: true, manage: true } } }) })
 
 		expect(await fetchRecordCan(address, fetchFn)).toEqual({ update: true, manage: true })
-		expect(fetchFn.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/objects/r%201/s/o1?_extend=@self.can')
+		expect(fetchFn.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/v1/objects/r%201/s/o1?_extend=@self.can')
 	})
 
 	it('is null when the read fails, throws or carries no can', async () => {
@@ -140,7 +140,7 @@ describe('read state', () => {
 	const address = { register: 'r 1', schema: 's/2', id: 'o?3' }
 
 	it('builds the encoded read-state URL', () => {
-		expect(readStateUrl(address)).toBe('/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3/read-state')
+		expect(readStateUrl(address)).toBe('/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3/read-state')
 	})
 
 	it('sends the verb to that URL and reports whether it was accepted', async () => {

@@ -48,14 +48,16 @@ final class RegisterStatistics {
 	/**
 	 * Per register, the object counts of each of its schemas.
 	 *
-	 * @param array<int, Register> $registers The registers.
+	 * @param array<int, Register>   $registers   The registers.
+	 * @param array<int, mixed>|null $schemasById Their schemas by id when the caller read them (schemasOf()), else read here.
 	 *
 	 * @return array<int, array> Schema counts by register id.
 	 *
 	 * @spec openspec/specs/register-service-extensions/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
 	 */
-	public function schemaCounts(array $registers): array {
-		$schemasById = $this->schemasOf(registers: $registers);
+	public function schemaCounts(array $registers, ?array $schemasById = null): array {
+		$schemasById = ($schemasById ?? $this->schemasOf(registers: $registers));
 		$counts      = [];
 		foreach ($registers as $register) {
 			$registerId          = (int) $register->getId();
@@ -97,8 +99,10 @@ final class RegisterStatistics {
 	 * @param array<int, Register> $registers The registers.
 	 *
 	 * @return array<int, mixed> The schemas by id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
 	 */
-	private function schemasOf(array $registers): array {
+	public function schemasOf(array $registers): array {
 		$schemaIds = [];
 		foreach ($registers as $register) {
 			foreach (($register->getSchemas() ?? []) as $schemaId) {

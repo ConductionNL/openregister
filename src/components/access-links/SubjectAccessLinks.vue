@@ -195,7 +195,7 @@ export function subjectTexts(subjectType) {
  * who has no account: create a link, see the links already made to it, switch
  * one off or revoke it.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 export default {
 	name: 'SubjectAccessLinks',
@@ -241,7 +241,7 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {Array<object>} The caller's links to this subject.
 		 */
 		links() {
@@ -265,7 +265,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {boolean} Whether the form holds enough to mint a link.
 		 */
 		canCreate() {
@@ -287,7 +287,7 @@ export default {
 		t,
 		n,
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -302,7 +302,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {Promise<void>}
 		 */
 		async create() {
@@ -324,7 +324,7 @@ export default {
 		/**
 		 * Mint a link to this subject from what the form holds.
 		 *
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {Promise<object>} The minted link, with `url` and `pageUrl`
 		 */
 		mintLink() {
@@ -349,7 +349,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @param {object} link The link.
 		 * @param {boolean} disabled True to switch it off.
 		 * @return {Promise<void>}
@@ -359,7 +359,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @param {object} link The link.
 		 * @return {Promise<void>}
 		 */
@@ -375,7 +375,7 @@ export default {
 		/**
 		 * Change a link while busy, then reload the links; say so when it fails.
 		 *
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @param {function(): Promise} change The change to make
 		 * @return {Promise<void>}
 		 */

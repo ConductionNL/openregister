@@ -389,6 +389,81 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 	}//end testAnExactPropertyComparesTheWholeValue()
 
 	/**
+	 * The live report: an operator-free term on the single-schema path read
+	 * the declaration nowhere, so `_search=ZZQ-SRCH-77` found ZZQ-SRCH-7781.
+	 * The exact column now compares the whole value; the metadata columns and
+	 * an undeclared text column keep the substring.
+	 *
+	 * @return void
+	 */
+	public function testAnExactPropertyComparesTheWholeValueOnAPlainTerm(): void {
+		$properties = [
+			'identifier' => ['type' => 'string', 'matchType' => 'exact'],
+			'omschrijving' => ['type' => 'string'],
+		];
+
+		$sql = $this->queryBuilderSql('ZZQ-SRCH-77', $properties);
+
+		$this->assertStringContainsString('like(LOWER(t."identifier"),zzq-srch-77)', $sql);
+		$this->assertStringNotContainsString('like(LOWER(t."identifier"),%', $sql);
+		$this->assertStringContainsString('like(LOWER(t."omschrijving"),%zzq-srch-77%)', $sql);
+		$this->assertStringContainsString('like(LOWER(t._name),%zzq-srch-77%)', $sql);
+	}//end testAnExactPropertyComparesTheWholeValueOnAPlainTerm()
+
+	/**
+	 * A prefix column anchors the start on a plain term, and a `_` or `%` the
+	 * user typed is escaped so it matches itself, as on the parsed path.
+	 *
+	 * @return void
+	 */
+	public function testAPrefixPropertyAnchorsTheStartOnAPlainTerm(): void {
+		$properties = ['kenmerk' => ['type' => 'string', 'matchType' => 'prefix']];
+
+		$sql = $this->queryBuilderSql('Zaak_1', $properties);
+
+		$this->assertStringContainsString('like(LOWER(t."kenmerk"),zaak\\_1%)', $sql);
+		$this->assertStringNotContainsString('like(LOWER(t."kenmerk"),%', $sql);
+	}//end testAPrefixPropertyAnchorsTheStartOnAPlainTerm()
+
+	/**
+	 * A fuzzy or full-text declaration keeps the substring on a plain term.
+	 *
+	 * @return void
+	 */
+	public function testAFulltextOrFuzzyPropertyKeepsTheSubstringOnAPlainTerm(): void {
+		$properties = [
+			'naam' => ['type' => 'string', 'matchType' => 'fuzzy'],
+			'tekst' => ['type' => 'string', 'matchType' => 'fulltext'],
+		];
+
+		$sql = $this->queryBuilderSql('jansen', $properties);
+
+		$this->assertStringContainsString('like(LOWER(t."naam"),%jansen%)', $sql);
+		$this->assertStringContainsString('like(LOWER(t."tekst"),%jansen%)', $sql);
+	}//end testAFulltextOrFuzzyPropertyKeepsTheSubstringOnAPlainTerm()
+
+	/**
+	 * A handler built without a search profile keeps the shared substring.
+	 *
+	 * @return void
+	 */
+	public function testAHandlerWithoutAProfileKeepsTheSubstringOnAPlainTerm(): void {
+		$this->handler = new MagicSearchHandler(
+			db: $this->db,
+			logger: $this->logger,
+			rbacHandler: $this->createMock(MagicRbacHandler::class),
+			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+			schemaTypeConverter: new SchemaTypeConverter(),
+			dateTimeNormalizer: new DateTimeNormalizer($this->logger),
+			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+		);
+
+		$sql = $this->queryBuilderSql('ZZQ-SRCH-77', ['identifier' => ['type' => 'string', 'matchType' => 'exact']]);
+
+		$this->assertStringContainsString('like(LOWER(t."identifier"),%zzq-srch-77%)', $sql);
+	}//end testAHandlerWithoutAProfileKeepsTheSubstringOnAPlainTerm()
+
+	/**
 	 * A property declaring `prefix` anchors the start of the value, whatever
 	 * the caller typed around the term.
 	 *

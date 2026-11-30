@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
  * Reads `_deleted` (and the older `_includeDeleted`) off a query and spells
  * the predicate, once for every path that builds a list, a count or facets.
  *
- * @spec openspec/changes/object-deleted-lens/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class DeletedLens {
 

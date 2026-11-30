@@ -1368,7 +1368,7 @@
             "metric": "sum",
             "field": "amount",
             "from": "lines",
-            "backend": "php-fallback",
+            "backend": "postgres",
             "truncated": false,
             "value": 35
         },
@@ -1409,10 +1409,18 @@
                 ]
             },
             {
-                "table": [
+                "tableName": [
                     "treg",
-                    "lines",
-                    10000
+                    "lines"
+                ]
+            },
+            {
+                "rowPredicate": true
+            },
+            {
+                "sql": "SELECT SUM(NULLIF(\"amount\", '') + 0) AS agg FROM \"*PREFIX*oc_or_4_7\" WHERE (_deleted IS NULL OR _deleted = 'null' OR _deleted = '') AND (_archived IS NULL OR _archived = 'null' OR _archived = '') AND (_status IS NULL OR _status <> 'draft') AND \"_organisation\" IN (?) AND rbac_pred = 1",
+                "bindings": [
+                    "__none__"
                 ]
             },
             {
@@ -1436,7 +1444,7 @@
                         "metric": "sum",
                         "field": "amount",
                         "from": "lines",
-                        "backend": "php-fallback",
+                        "backend": "postgres",
                         "truncated": false,
                         "value": 35
                     }

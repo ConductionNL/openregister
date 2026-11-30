@@ -157,7 +157,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function testTheAuditResealPortIsAnsweredByTheAuditHashService(): void {
 		$this->assertSame(expected: AuditHashService::class, actual: (ComplianceServiceRegistrar::BINDINGS[AuditResealInterface::class] ?? null));

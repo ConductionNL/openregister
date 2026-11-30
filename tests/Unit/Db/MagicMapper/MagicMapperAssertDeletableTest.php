@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+ * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
  */
 
 declare(strict_types=1);

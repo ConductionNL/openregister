@@ -72,7 +72,7 @@ describe('RegistersIndex.downloadOas', () => {
 		axios.get.mockResolvedValue({ data: { openapi: '3.0.0' } })
 		await RegistersIndex.methods.downloadOas({ id: 7, title: 'Pets' })
 		expect(axios.get.mock.calls).toEqual([
-			['http://localhost/index.php/apps/openregister/api/registers/7/oas'],
+			['http://localhost/index.php/apps/openregister/api/v1/registers/7/oas'],
 		])
 		expect(global.Blob.mock.calls).toEqual([
 			[['{\n  "openapi": "3.0.0"\n}'], { type: 'application/json' }],

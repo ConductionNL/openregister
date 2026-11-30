@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-app-config-at-least/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
  */
 
 declare(strict_types=1);

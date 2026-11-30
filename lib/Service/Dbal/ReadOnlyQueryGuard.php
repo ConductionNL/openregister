@@ -33,7 +33,7 @@ use InvalidArgumentException;
 /**
  * Refuses any query-backed SQL that is not a single read (design D-1).
  *
- * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 class ReadOnlyQueryGuard {
 
@@ -66,7 +66,7 @@ class ReadOnlyQueryGuard {
 	 *
 	 * @throws InvalidArgumentException When the query is not a single read.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function assert(string $sql, string $platform): void {
 		$bare = $this->withoutLiteralsAndComments(sql: $sql, platform: $platform);

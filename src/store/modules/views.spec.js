@@ -28,7 +28,7 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 			const result = await store.fetchKanbanBoard('view-1')
 
 			expect(fetch).toHaveBeenCalledWith(
-				'/index.php/apps/openregister/api/views/view-1/kanban',
+				'/index.php/apps/openregister/api/v1/views/view-1/kanban',
 				expect.objectContaining({ method: 'GET' }),
 			)
 			expect(result).toEqual(board)

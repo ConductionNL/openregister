@@ -23,7 +23,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -88,7 +88,7 @@ class ExportRunMapper extends QBMapper {
 	 *
 	 * @throws DoesNotExistException When no such run exists.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function findByUuid(string $uuid): ExportRun {
 		$qb = $this->db->getQueryBuilder();
@@ -109,7 +109,7 @@ class ExportRunMapper extends QBMapper {
 	 *
 	 * @psalm-return list<ExportRun>
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function listForActor(?string $actor, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
@@ -201,7 +201,7 @@ class ExportRunMapper extends QBMapper {
 	 *
 	 * @psalm-return list<ExportRun>
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function findDueForSweep(DateTime $now, int $limit = 100): array {
 		$qb = $this->db->getQueryBuilder();
@@ -234,7 +234,7 @@ class ExportRunMapper extends QBMapper {
 	 *
 	 * @return ExportRun|null The newest available run on that file, or null.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
 	public function findOpenForFile(int $fileId): ?ExportRun {
 		$qb = $this->db->getQueryBuilder();

@@ -38,7 +38,7 @@ interface SchemaWriteRightsInterface {
 	 *
 	 * @return bool True when the caller may update objects of the schema.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function mayUpdate(SchemaInterface $schema, string $register): bool;
 }//end interface

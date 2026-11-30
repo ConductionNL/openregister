@@ -142,7 +142,7 @@ export default {
 			this.loading = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/credentials/providers/declared'),
+					generateUrl('/apps/openregister/api/v1/credentials/providers/declared'),
 				)
 				const results = response.data?.results
 				this.providers = Array.isArray(results) ? results : []
@@ -180,7 +180,7 @@ export default {
 			try {
 				await axios.post(
 					generateUrl(
-						'/apps/openregister/api/credentials/providers/{identifier}/{action}',
+						'/apps/openregister/api/v1/credentials/providers/{identifier}/{action}',
 						{ identifier: provider.identifier, action },
 					),
 				)

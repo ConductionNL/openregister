@@ -24,7 +24,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 
-const API_BASE = generateUrl('/apps/openregister/api/avg')
+const API_BASE = generateUrl('/apps/openregister/api/v1/avg')
 
 /**
  * Base path for the Phase-1 DSAR case-management API
@@ -32,14 +32,14 @@ const API_BASE = generateUrl('/apps/openregister/api/avg')
  * change is a single-line edit (design decision: the engine marks the
  * case routes "provisional").
  */
-const CASE_API_BASE = generateUrl('/apps/openregister/api/gdpr/cases')
+const CASE_API_BASE = generateUrl('/apps/openregister/api/v1/gdpr/cases')
 
 /**
  * Base path for the generic OpenRegister objects API. Used to LIST cases
  * and to read policy packs (there is no bespoke list endpoint — cases and
  * packs are plain OR objects).
  */
-const OBJECTS_API_BASE = generateUrl('/apps/openregister/api/objects')
+const OBJECTS_API_BASE = generateUrl('/apps/openregister/api/v1/objects')
 
 /**
  * Register + schema slugs for the Phase-1 case register and the Phase-2

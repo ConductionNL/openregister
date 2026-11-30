@@ -27,9 +27,11 @@ use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Event\ObjectUnlockedEvent;
 use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
+use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Event\ViewAlertCrossedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
 use OCA\OpenRegister\Listener\ApprovalChainAdvanceListener;
+use OCA\OpenRegister\Listener\ChangeGateListener;
 use OCA\OpenRegister\Listener\BulkActionRegistrationListener;
 use OCA\OpenRegister\Listener\CommentsEntityListener;
 use OCA\OpenRegister\Listener\FileChangeListener;
@@ -48,6 +50,7 @@ use OCA\OpenRegister\Listener\PartyMergeListener;
 use OCA\OpenRegister\Listener\PrincipalResolverRegistrationListener;
 use OCA\OpenRegister\Listener\PushClientScriptListener;
 use OCA\OpenRegister\Listener\TablesTableDeletedListener;
+use OCA\OpenRegister\Listener\TalkAppScriptListener;
 use OCA\OpenRegister\Listener\ViewAlertCrossedListener;
 use OCA\OpenRegister\Listener\WebhookEventListener;
 use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
@@ -230,6 +233,11 @@ final class FlowsListenerRegistrar {
 		// A completed task sequence advances the approval chain it belongs to.
 		$context->registerEventListener(TaskSequenceCompletedEvent::class, ApprovalChainAdvanceListener::class);
 
+		// A decided approval of a held change applies it (`onApprove: applyChange`)
+		// or, on rejection, discards it (records-change-held-for-approval 3.2).
+		$context->registerEventListener(TaskSequenceCompletedEvent::class, ChangeGateListener::class);
+		$context->registerEventListener(TaskSequenceRejectedEvent::class, ChangeGateListener::class);
+
 		// A saved view's count alert: the sweep decides when it fires, this
 		// listener tells the people it names, on the channels it declares.
 		$context->registerEventListener(ViewAlertCrossedEvent::class, ViewAlertCrossedListener::class);
@@ -278,6 +286,10 @@ final class FlowsListenerRegistrar {
 		// MailAppScriptListener injects the mail sidebar script into the Mail app
 		// (gated to the Mail app via TemplateResponse->getApp() === 'mail').
 		$context->registerEventListener(\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class, MailAppScriptListener::class);
+
+		// TalkAppScriptListener adds the "Save chat to object" message action to
+		// Talk's page (gated to Talk via TemplateResponse->getApp() === 'spreed').
+		$context->registerEventListener(\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class, TalkAppScriptListener::class);
 
 		// IntegrationGlobalScriptListener loads the shared integration-registry
 		// bootstrap on EVERY full-page render so the registry is installed +

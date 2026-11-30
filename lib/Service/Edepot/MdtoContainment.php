@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ class MdtoContainment {
 	 *
 	 * @return list<array{name: string, id: string}> The parts, in the order the row lists them.
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	public function partsOf(ObjectEntity $object): array {
 		$parts = [];
@@ -85,7 +85,7 @@ class MdtoContainment {
 	 *
 	 * @return list<array{name: string, id: string}> The wholes.
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	public function wholesOf(ObjectEntity $object): array {
 		$uuid = (string) $object->getUuid();

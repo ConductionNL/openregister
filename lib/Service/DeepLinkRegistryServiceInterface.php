@@ -79,7 +79,7 @@ interface DeepLinkRegistryServiceInterface extends DeepLinkResolverInterface, De
 	 *
 	 * @return string|null The URL, or null when no app registered a task route for the pair.
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function resolveTaskUrl(int $registerId, int $schemaId, array $taskData): ?string;
 

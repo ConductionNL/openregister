@@ -21,7 +21,7 @@ exports[`MergeObject merge choices (golden) searches merge targets fails 1`] = `
   "availableObjects": [],
   "fetched": [
     [
-      "/index.php/apps/openregister/api/objects/1/2?_search=a b",
+      "/index.php/apps/openregister/api/v1/objects/1/2?_search=a b",
     ],
   ],
   "loading": false,
@@ -39,7 +39,7 @@ exports[`MergeObject merge choices (golden) searches merge targets finds candida
   ],
   "fetched": [
     [
-      "/index.php/apps/openregister/api/objects/1/2?_search=a b",
+      "/index.php/apps/openregister/api/v1/objects/1/2?_search=a b",
     ],
   ],
   "loading": false,
@@ -285,7 +285,7 @@ exports[`MergeObject.loadSourceData loads emptySelfRelations, scoped, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
     [
       "console.error",
@@ -304,7 +304,7 @@ exports[`MergeObject.loadSourceData loads emptySelfRelations, scoped, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
     [
       "console.error",
@@ -323,7 +323,7 @@ exports[`MergeObject.loadSourceData loads emptySelfRelations, scoped, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
   ],
   "relations": [],
@@ -380,7 +380,7 @@ exports[`MergeObject.loadSourceData loads emptySelfRelations, scoped, answering 
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
   ],
   "relations": [],
@@ -530,7 +530,7 @@ exports[`MergeObject.loadSourceData loads legacyRelations, scoped, answering bro
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
     [
       "console.error",
@@ -555,7 +555,7 @@ exports[`MergeObject.loadSourceData loads legacyRelations, scoped, answering net
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
     [
       "console.error",
@@ -580,7 +580,7 @@ exports[`MergeObject.loadSourceData loads legacyRelations, scoped, answering noR
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
   ],
   "relations": [
@@ -643,7 +643,7 @@ exports[`MergeObject.loadSourceData loads legacyRelations, scoped, answering ref
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
   ],
   "relations": [
@@ -1135,7 +1135,7 @@ exports[`MergeObject.loadSourceData loads relationsNotList, scoped, answering br
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
     [
       "console.error",
@@ -1154,7 +1154,7 @@ exports[`MergeObject.loadSourceData loads relationsNotList, scoped, answering ne
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
     [
       "console.error",
@@ -1173,7 +1173,7 @@ exports[`MergeObject.loadSourceData loads relationsNotList, scoped, answering no
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
   ],
   "relations": [],
@@ -1230,7 +1230,7 @@ exports[`MergeObject.loadSourceData loads relationsNotList, scoped, answering re
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
   ],
   "relations": [],
@@ -1456,7 +1456,7 @@ exports[`MergeObject.loadSourceData loads selfRelations, scoped, answering broke
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
     [
       "console.error",
@@ -1490,7 +1490,7 @@ exports[`MergeObject.loadSourceData loads selfRelations, scoped, answering netwo
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
     [
       "console.error",
@@ -1524,7 +1524,7 @@ exports[`MergeObject.loadSourceData loads selfRelations, scoped, answering noRes
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
   ],
   "relations": [
@@ -1596,7 +1596,7 @@ exports[`MergeObject.loadSourceData loads selfRelations, scoped, answering refer
   "log": [
     [
       "fetch",
-      "/index.php/apps/openregister/api/objects/1/2/src/used",
+      "/index.php/apps/openregister/api/v1/objects/1/2/src/used",
     ],
   ],
   "relations": [

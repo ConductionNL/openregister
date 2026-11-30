@@ -310,7 +310,7 @@ class NestedPathFilter {
 	 *
 	 * @return bool True for an object or calendar-range property.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md#requirement-a-calendar-range-property-holds-a-start-and-an-end-as-one-value
+	 * @spec openspec/specs/extended-field-types/spec.md#requirement-a-calendar-range-property-holds-a-start-and-an-end-as-one-value
 	 */
 	private static function isObjectProperty(array $properties, string $name): bool {
 		return is_array($properties[$name] ?? null) === true && in_array(($properties[$name]['type'] ?? null), self::STRUCTURED_TYPES, true) === true;

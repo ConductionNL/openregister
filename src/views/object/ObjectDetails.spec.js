@@ -17,6 +17,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
+jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => mockModule('CnTasksTab'))
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )
@@ -139,8 +140,8 @@ describe('the Translate action', () => {
 		const ctx = page()
 		await methods.loadTranslationFacts.call(ctx)
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/registers/3')
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/schemas/7')
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/registers/3')
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/schemas/7')
 		expect(ctx.translation).toEqual({ key: '3-7', languages: ['nl', 'en'], translatable: ['title'] })
 		expect(computed.canTranslateObject.call(ctx)).toBe(true)
 	})

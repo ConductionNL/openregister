@@ -188,8 +188,8 @@ describe('EditConfiguration opening', () => {
 		const vm = modal()
 		await vm.loadLinkedSelection({ registers: [1, 2] }, { key: 'registers', target: 'selectedRegisters', loading: 'loadingRegisters' })
 		expect(vm.selectedRegisters).toEqual([
-			{ url: '/index.php/apps/openregister/api/registers/1' },
-			{ url: '/index.php/apps/openregister/api/registers/2' },
+			{ url: '/index.php/apps/openregister/api/v1/registers/1' },
+			{ url: '/index.php/apps/openregister/api/v1/registers/2' },
 		])
 		expect(vm.loadingRegisters).toBe(false)
 	})

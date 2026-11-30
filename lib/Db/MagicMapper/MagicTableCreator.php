@@ -127,7 +127,7 @@ final class MagicTableCreator {
 	 *
 	 * @return string The definition.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function definition(MagicTableDdl $ddl, array $column): string {
 		$sql = new MagicColumnSql(isPostgres: $ddl->isPostgres, jsonAsText: $ddl->isMariaDb, orderedJsonAsText: $ddl->reordersJsonKeys);

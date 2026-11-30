@@ -492,7 +492,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * The model of a readable register is the service's nodes and edges.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturnsTheRegistersNodesAndEdges(): void {
 		$register = $this->createRealRegister(1, 'Zaken');
@@ -510,7 +510,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A register the caller cannot read is a 404, and no model is built.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturns404WhenRegisterNotFound(): void {
 		$this->registerService->method('find')->willThrowException(new DoesNotExistException('Not found'));
@@ -526,7 +526,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A failure is a 500 that does not repeat the cause.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturns500WithoutTheCause(): void {
 		$this->registerService->method('find')->willReturn($this->createRealRegister(1, 'Zaken'));
@@ -1692,7 +1692,7 @@ class RegistersControllerTest extends TestCase {
 	 * exist cannot create it, so the import answers 404 naming the register and
 	 * both remedies, before any schema lookup or import runs.
 	 *
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
 	 */
 	public function testImportMissingRegisterPlainJsonListAdminAnswers404NamingTheRegister(): void {
 		$listPath = tempnam(sys_get_temp_dir(), 'list_test_') . '.json';
@@ -1734,7 +1734,7 @@ class RegistersControllerTest extends TestCase {
 	 * REQ-IMP-AC-02: the same plain list without a schema parameter is refused
 	 * for its missing register, not with the less helpful missing-schema 400.
 	 *
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
 	 */
 	public function testImportMissingRegisterPlainJsonListWithoutSchemaNamesTheRegister(): void {
 		$listPath = tempnam(sys_get_temp_dir(), 'list_test_') . '.json';
@@ -2423,7 +2423,33 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(['total' => 5], $data['results'][0]['stats']['objects']);
 	}
 
-	public function testAnAdminListingRegistersIsGivenTheTrailCount(): void {
+	/**
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 *
+	 * @return void
+	 */
+	public function testAnAdminListingRegistersIsGivenTheTrailCountFromOneGroupedRead(): void {
+		$this->auditTrailMapper->expects($this->once())->method('statisticsTotalsPerPair')->with([1, 2])->willReturn([
+			'1' => ['9' => ['total' => 2, 'size' => 20], '' => ['total' => 1, 'size' => 10]],
+		]);
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotals');
+		$this->request->method('getParams')->willReturn(['_extend' => ['@self.stats']]);
+		$this->registerService->method('findAll')->willReturn([$this->createRealRegister(1, 'Test'), $this->createRealRegister(2, 'Other')]);
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 5]);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(['total' => 3, 'size' => 30], $data['results'][0]['stats']['logs'], 'the sum over the stored schema values');
+		$this->assertSame(['total' => 0, 'size' => 0], $data['results'][1]['stats']['logs'], 'a register without rows');
+	}
+
+	/**
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 *
+	 * @return void
+	 */
+	public function testAFailedGroupedTrailReadCountsEachRegisterOnItsOwn(): void {
+		$this->auditTrailMapper->method('statisticsTotalsPerPair')->willThrowException(new \RuntimeException('no grouped read'));
 		$this->auditTrailMapper->expects($this->once())->method('statisticsTotals')
 			->with(AuditStatisticsCalls::scope(1, null))->willReturn(['total' => 3, 'size' => 30]);
 		$this->request->method('getParams')->willReturn(['_extend' => ['@self.stats']]);
@@ -2433,6 +2459,24 @@ class RegistersControllerTest extends TestCase {
 		$data = $this->controller->index()->getData();
 
 		$this->assertSame(['total' => 3, 'size' => 30], $data['results'][0]['stats']['logs']);
+	}
+
+	/**
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 *
+	 * @return void
+	 */
+	public function testANonAdminListingRegistersMakesNoTrailRead(): void {
+		$this->currentUserIsAdmin = false;
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotalsPerPair');
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotals');
+		$this->request->method('getParams')->willReturn(['_extend' => ['@self.stats']]);
+		$this->registerService->method('findAll')->willReturn([$this->createRealRegister(1, 'Test')]);
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 5]);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(['total' => 0, 'size' => 0], $data['results'][0]['stats']['logs']);
 	}
 
 	public function testANonAdminReadingARegisterIsNotGivenTheTrailCount(): void {

@@ -69,6 +69,15 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	public const DESTINATION_IS_STAGING = 'destination-is-staging';
 
 	/**
+	 * The audience of a portal binding whose portal writes for the organisation
+	 * (system-for-organisation scope), not as the visitor. Its destination need
+	 * not let the public create: the portal's mapping and challenge are the only
+	 * way in, and the schema's create rule stays closed to a direct API call
+	 * (coordinator decision (b), dossiq#7098, 28 November 2026).
+	 */
+	public const AUDIENCE_PORTAL_SYSTEM = 'portal-system';
+
+	/**
 	 * The property dialect block the two form markers live in.
 	 *
 	 * @var string
@@ -261,8 +270,11 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	/**
 	 * Findings about the destination itself: staging, or closed to the form's audience.
 	 *
+	 * A `portal-system` audience skips the create check: the portal writes for
+	 * the organisation, so the schema's create rule is not what admits it.
+	 *
 	 * @param Schema $schema   The destination schema.
-	 * @param string $audience `public`, `authenticated`, or empty for an internal form.
+	 * @param string $audience `public`, `authenticated`, `portal-system`, or empty for an internal form.
 	 *
 	 * @return array<int, array{property: string, code: string, message: string}>
 	 */
@@ -272,7 +284,11 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 			$findings[] = $this->stagingFinding(slug: (string)$schema->getSlug());
 		}
 
-		if ($audience !== '' && $this->grantsCreateTo(schema: $schema, audience: $audience) === false) {
+		if ($audience === '' || $audience === self::AUDIENCE_PORTAL_SYSTEM) {
+			return $findings;
+		}
+
+		if ($this->grantsCreateTo(schema: $schema, audience: $audience) === false) {
 			$findings[] = $this->closedFinding(slug: (string)$schema->getSlug(), audience: $audience);
 		}
 

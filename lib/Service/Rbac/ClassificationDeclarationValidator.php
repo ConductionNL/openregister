@@ -41,6 +41,7 @@ final class ClassificationDeclarationValidator {
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function validate(mixed $block, array $properties): array {
 		if (is_array($block) === false) {
@@ -59,9 +60,30 @@ final class ClassificationDeclarationValidator {
 			$this->defaultErrors(block: $block, levels: $levels),
 			$this->clearanceErrors(clearances: ($block['clearances'] ?? []), levels: $levels),
 			$this->ceilingErrors(ceilings: ($block['ceilings'] ?? []), levels: $levels),
-			$this->floorErrors(floor: ($block['floor'] ?? null), properties: $properties)
+			$this->floorErrors(floor: ($block['floor'] ?? null), properties: $properties),
+			$this->administratorErrors(block: $block)
 		);
 	}//end validate()
+
+	/**
+	 * A declared `administratorClearance`, when one is written: `top` or `groups`.
+	 *
+	 * @param array<string,mixed> $block The block.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	private function administratorErrors(array $block): array {
+		$key = ClassificationScale::ADMINISTRATOR_CLEARANCE;
+		if (array_key_exists($key, $block) === false
+			|| in_array($block[$key], [ClassificationScale::ADMINISTRATORS_TOP, ClassificationScale::ADMINISTRATORS_FROM_GROUPS], true) === true
+		) {
+			return [];
+		}
+
+		return [$key . ' must be "' . ClassificationScale::ADMINISTRATORS_TOP . '" or "' . ClassificationScale::ADMINISTRATORS_FROM_GROUPS . '"'];
+	}//end administratorErrors()
 
 	/**
 	 * At least two distinct, non-empty string levels.

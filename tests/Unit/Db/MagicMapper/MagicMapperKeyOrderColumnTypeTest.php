@@ -248,7 +248,7 @@ class MagicMapperKeyOrderColumnTypeTest extends TestCase {
 		);
 
 		// MySQL's JSON type sorts object keys, so ordered JSON is checked text there
-		// (openspec/changes/put-preserve-key-order).
+		// (openspec/changes/archive/2026-11-30-put-preserve-key-order).
 		$this->assertSame('MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin', $sql);
 	}//end testJsonOrderedMapsToMysqlCheckedText()
 

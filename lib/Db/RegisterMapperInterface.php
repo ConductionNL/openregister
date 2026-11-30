@@ -30,6 +30,21 @@ use OCP\AppFramework\Db\Entity;
 interface RegisterMapperInterface {
 
 	/**
+	 * Load the registers with the given ids in one query, for find() without the organisation filter.
+	 *
+	 * A caller about to call find($id, _multitenancy: false) for many ids asks
+	 * this first; each of those finds is then answered from the request's find
+	 * cache. Ids already cached, unknown ids and fewer than two ids read nothing.
+	 *
+	 * @param array<int, int|string> $ids The ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
+	 */
+	public function preloadUnfiltered(array $ids): void;
+
+	/**
 	 * Find a register by its ID, with optional extension for statistics
 	 *
 	 * Includes RBAC and organisation filtering for multi-tenancy.
@@ -190,6 +205,20 @@ interface RegisterMapperInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 */
 	public function getSchemasByRegisterId(int $registerId, bool $_rbac = true, bool $_multitenancy = true): array;
+
+	/**
+	 * The schemas linked to a register the caller already holds, without reading the register again.
+	 *
+	 * @param Register $register The register.
+	 * @param bool $_rbac Whether to apply RBAC permission checks to the schemas (default: true)
+	 *
+	 * @return Schema[]
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flag controls security filtering behavior
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function getSchemasOfRegister(Register $register, bool $_rbac = true): array;
 
 	/**
 	 * Retrieves the ID of the first register that includes the given schema ID.

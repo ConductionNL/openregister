@@ -17,8 +17,8 @@ describe('access links helpers', () => {
 	})
 
 	it('publicLinkUrl builds the holder URL for the anchor with an optional suffix', () => {
-		expect(publicLinkUrl('abc')).toBe('/index.php/apps/openregister/api/public/links/abc')
-		expect(publicLinkUrl('abc', '/files')).toBe('/index.php/apps/openregister/api/public/links/abc/files')
+		expect(publicLinkUrl('abc')).toBe('/index.php/apps/openregister/api/v1/public/links/abc')
+		expect(publicLinkUrl('abc', '/files')).toBe('/index.php/apps/openregister/api/v1/public/links/abc/files')
 	})
 
 	describe('fileAsBase64', () => {

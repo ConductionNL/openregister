@@ -44,7 +44,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use DateTimeInterface;
 /**
  * Compiles an `authorization.matrix` block into conditional scopes.
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class DepartmentMatrixCompiler {
 
@@ -128,7 +128,7 @@ class DepartmentMatrixCompiler {
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> Rules per action.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function compile(array $matrix, array $ownValues): array {
@@ -143,7 +143,7 @@ class DepartmentMatrixCompiler {
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> Rules per action.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function compileAt(array $matrix, MatrixCaller $caller): array {
 		$run = new MatrixCompileRun(caller: $caller, field: trim((string)($matrix['field'] ?? '')));
@@ -211,7 +211,7 @@ class DepartmentMatrixCompiler {
 	 * @return void
 	 *         Scopes by action, keyed by group and `where`.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function gatherByActionGroup(array $rows, MatrixCompileRun $run): void {
 		foreach ($rows as $row) {
@@ -327,7 +327,7 @@ class DepartmentMatrixCompiler {
 	 *
 	 * @return array<string, mixed>|null The block with the matrix's rules in it.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function merge(?array $authorization, array $compiled): ?array {
 		if (empty($compiled) === true) {
@@ -379,7 +379,7 @@ class DepartmentMatrixCompiler {
 	 *
 	 * @return string[] The caller's own values, prefix stripped.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function valuesFromGroups(?array $source, array $userGroups): array {
 		$values = [];
@@ -433,7 +433,7 @@ class DepartmentMatrixCompiler {
 	 *
 	 * @return string The verb the engine enforces.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function resolveAction(string $action, array $claimedVerbs = []): string {
 		if ($action !== 'handle') {

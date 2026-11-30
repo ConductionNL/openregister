@@ -55,7 +55,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Controller\Support\OrganisationMappers
  * @uses   \OCA\OpenRegister\Service\Rbac\SpecialRightChange
  *
- * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+ * @spec openspec/specs/organisation-special-rights/spec.md
  */
 class OrganisationSpecialRightsEditTest extends TestCase {
 

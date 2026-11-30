@@ -285,15 +285,6 @@
                         3
                     ]
                 ]
-            },
-            {
-                "schemaMapper.findMultipleOptimized": [
-                    [
-                        1,
-                        2,
-                        3
-                    ]
-                ]
             }
         ],
         "status": 200,
@@ -2544,9 +2535,6 @@
             {
                 "schemaMapper.findMultipleOptimized": [
                     [
-                        1,
-                        2,
-                        3,
                         500
                     ]
                 ]
@@ -3253,9 +3241,6 @@
             {
                 "schemaMapper.findMultipleOptimized": [
                     [
-                        1,
-                        2,
-                        3,
                         500
                     ]
                 ]
@@ -3264,38 +3249,12 @@
                 "schemaMapper.find": 500
             },
             {
-                "auditTrailMapper.getStatistics": [
+                "auditTrailMapper.statisticsTotalsPerPair": [
                     1,
-                    null,
-                    []
-                ]
-            },
-            {
-                "auditTrailMapper.getStatistics": [
                     2,
-                    null,
-                    []
-                ]
-            },
-            {
-                "auditTrailMapper.getStatistics": [
                     3,
-                    null,
-                    []
-                ]
-            },
-            {
-                "auditTrailMapper.getStatistics": [
                     4,
-                    null,
-                    []
-                ]
-            },
-            {
-                "auditTrailMapper.getStatistics": [
-                    5,
-                    null,
-                    []
+                    5
                 ]
             }
         ],
@@ -3460,7 +3419,8 @@
                             "locked": 0
                         },
                         "logs": {
-                            "total": 3
+                            "total": 3,
+                            "size": 0
                         },
                         "files": {
                             "total": 0,
@@ -3676,7 +3636,8 @@
                             "locked": 0
                         },
                         "logs": {
-                            "total": 3
+                            "total": 3,
+                            "size": 0
                         },
                         "files": {
                             "total": 0,
@@ -3739,7 +3700,8 @@
                             "locked": 0
                         },
                         "logs": {
-                            "total": 3
+                            "total": 3,
+                            "size": 0
                         },
                         "files": {
                             "total": 0,
@@ -3800,7 +3762,8 @@
                             "locked": 0
                         },
                         "logs": {
-                            "total": 3
+                            "total": 3,
+                            "size": 0
                         },
                         "files": {
                             "total": 0,
@@ -3917,7 +3880,8 @@
                             "locked": 0
                         },
                         "logs": {
-                            "total": 3
+                            "total": 3,
+                            "size": 0
                         },
                         "files": {
                             "total": 0,
@@ -3942,14 +3906,16 @@
                 ]
             },
             {
-                "objectMapper.getStatistics": [
+                "auditTrailMapper.statisticsTotalsPerPair": [
                     1,
-                    null,
-                    []
+                    2,
+                    3,
+                    4,
+                    5
                 ]
             },
             {
-                "auditTrailMapper.getStatistics": [
+                "objectMapper.getStatistics": [
                     1,
                     null,
                     []
@@ -3963,21 +3929,7 @@
                 ]
             },
             {
-                "auditTrailMapper.getStatistics": [
-                    2,
-                    null,
-                    []
-                ]
-            },
-            {
                 "objectMapper.getStatistics": [
-                    3,
-                    null,
-                    []
-                ]
-            },
-            {
-                "auditTrailMapper.getStatistics": [
                     3,
                     null,
                     []
@@ -3991,21 +3943,7 @@
                 ]
             },
             {
-                "auditTrailMapper.getStatistics": [
-                    4,
-                    null,
-                    []
-                ]
-            },
-            {
                 "objectMapper.getStatistics": [
-                    5,
-                    null,
-                    []
-                ]
-            },
-            {
-                "auditTrailMapper.getStatistics": [
                     5,
                     null,
                     []
@@ -4072,7 +4010,8 @@
                             "size": 2
                         },
                         "logs": {
-                            "total": 3
+                            "total": 3,
+                            "size": 0
                         },
                         "files": {
                             "total": 0,
@@ -4138,7 +4077,8 @@
                             "size": 2
                         },
                         "logs": {
-                            "total": 3
+                            "total": 3,
+                            "size": 0
                         },
                         "files": {
                             "total": 0,
@@ -4198,7 +4138,8 @@
                             "size": 2
                         },
                         "logs": {
-                            "total": 3
+                            "total": 3,
+                            "size": 0
                         },
                         "files": {
                             "total": 0,
@@ -4256,7 +4197,8 @@
                             "size": 2
                         },
                         "logs": {
-                            "total": 3
+                            "total": 3,
+                            "size": 0
                         },
                         "files": {
                             "total": 0,
@@ -4321,7 +4263,8 @@
                             "size": 2
                         },
                         "logs": {
-                            "total": 3
+                            "total": 3,
+                            "size": 0
                         },
                         "files": {
                             "total": 0,

@@ -143,8 +143,8 @@ import {
  */
 function fetchCredentialsAndProviders() {
 	return Promise.all([
-		axios.get(generateUrl('/apps/openregister/api/credentials')),
-		axios.get(generateUrl('/apps/openregister/api/credentials/providers')),
+		axios.get(generateUrl('/apps/openregister/api/v1/credentials')),
+		axios.get(generateUrl('/apps/openregister/api/v1/credentials/providers')),
 	])
 }
 
@@ -272,7 +272,7 @@ export default {
 			this.error = ''
 			try {
 				await axios.delete(
-					generateUrl('/apps/openregister/api/credentials/oauth2/{id}', {
+					generateUrl('/apps/openregister/api/v1/credentials/oauth2/{id}', {
 						id: connection.id,
 					}),
 				)
@@ -297,7 +297,7 @@ export default {
 			this.error = ''
 			try {
 				const response = await axios.post(
-					generateUrl('/apps/openregister/api/credentials/oauth2/start'),
+					generateUrl('/apps/openregister/api/v1/credentials/oauth2/start'),
 					{ ...payload, returnUrl: window.location.pathname },
 				)
 				this.navigateTo(response.data.authorizationUrl)

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/access-follows-membership/specs/rbac-scopes/spec.md#requirement-a-match-can-admit-by-the-callers-membership-records
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-match-can-admit-by-the-callers-membership-records
  */
 
 declare(strict_types=1);

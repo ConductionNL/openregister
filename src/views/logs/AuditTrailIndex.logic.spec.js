@@ -333,7 +333,7 @@ describe('handleMassDelete', () => {
 		ctx.loadAuditTrails = jest.fn()
 
 		await methods.handleMassDelete.call(ctx, [1, 3])
-		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/audit-trails/bulk-delete', {
+		expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/audit-trails/bulk-delete', {
 			method: 'DELETE',
 			headers: { 'Content-Type': 'application/json', requesttoken: 'tok' },
 			body: JSON.stringify({ ids: [1, 3] }),

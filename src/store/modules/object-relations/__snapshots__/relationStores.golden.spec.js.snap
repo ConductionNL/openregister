@@ -61,7 +61,7 @@ exports[`contacts relations store golden fetch: 501 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
     ],
   ],
   "result": {
@@ -86,7 +86,7 @@ exports[`contacts relations store golden fetch: empty 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
     ],
   ],
   "result": {
@@ -111,7 +111,7 @@ exports[`contacts relations store golden fetch: flat list 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
     ],
   ],
   "result": {
@@ -144,7 +144,7 @@ exports[`contacts relations store golden fetch: message only 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
     ],
   ],
   "result": {
@@ -169,7 +169,7 @@ exports[`contacts relations store golden fetch: nothing 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
     ],
   ],
   "result": {
@@ -192,7 +192,7 @@ exports[`contacts relations store golden fetch: object without results 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
     ],
   ],
   "result": {
@@ -217,7 +217,7 @@ exports[`contacts relations store golden fetch: results 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
     ],
   ],
   "result": {
@@ -250,7 +250,7 @@ exports[`contacts relations store golden fetch: server error text 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
     ],
   ],
   "result": {
@@ -285,8 +285,8 @@ exports[`contacts relations store golden get and _url 1`] = `
     },
   ],
   "miss": [],
-  "suffixed": "/apps/openregister/api/objects/<r>/<s>/<7>/contacts/x",
-  "url": "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+  "suffixed": "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts/x",
+  "url": "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
 }
 `;
 
@@ -294,10 +294,10 @@ exports[`contacts relations store golden unlink deletes and prunes the cached li
 {
   "delete": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts/a",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts/a",
     ],
     [
-      "/apps/openregister/api/objects/<r>/<s>/<8>/contacts/a%20b%2Fc",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<8>/contacts/a%20b%2Fc",
     ],
   ],
   "missing": [],
@@ -340,12 +340,12 @@ exports[`contacts relations store golden writers post, refetch and return the an
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
     ],
   ],
   "post": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/contacts",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/contacts",
       {
         "title": "createOrLink",
       },
@@ -436,7 +436,7 @@ exports[`deck relations store golden fetch: 501 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
     ],
   ],
   "result": {
@@ -461,7 +461,7 @@ exports[`deck relations store golden fetch: empty 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
     ],
   ],
   "result": {
@@ -486,7 +486,7 @@ exports[`deck relations store golden fetch: flat list 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
     ],
   ],
   "result": {
@@ -519,7 +519,7 @@ exports[`deck relations store golden fetch: message only 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
     ],
   ],
   "result": {
@@ -544,7 +544,7 @@ exports[`deck relations store golden fetch: nothing 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
     ],
   ],
   "result": {
@@ -567,7 +567,7 @@ exports[`deck relations store golden fetch: object without results 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
     ],
   ],
   "result": {
@@ -592,7 +592,7 @@ exports[`deck relations store golden fetch: results 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
     ],
   ],
   "result": {
@@ -625,7 +625,7 @@ exports[`deck relations store golden fetch: server error text 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
     ],
   ],
   "result": {
@@ -660,8 +660,8 @@ exports[`deck relations store golden get and _url 1`] = `
     },
   ],
   "miss": [],
-  "suffixed": "/apps/openregister/api/objects/<r>/<s>/<7>/deck/x",
-  "url": "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+  "suffixed": "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck/x",
+  "url": "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
 }
 `;
 
@@ -669,10 +669,10 @@ exports[`deck relations store golden unlink deletes and prunes the cached list 1
 {
   "delete": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck/a",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck/a",
     ],
     [
-      "/apps/openregister/api/objects/<r>/<s>/<8>/deck/a%20b%2Fc",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<8>/deck/a%20b%2Fc",
     ],
   ],
   "missing": [],
@@ -715,12 +715,12 @@ exports[`deck relations store golden writers post, refetch and return the answer
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
     ],
   ],
   "post": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/deck",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/deck",
       {
         "title": "createOrLink",
       },
@@ -811,7 +811,7 @@ exports[`emails relations store golden fetch: 501 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/emails",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails",
     ],
   ],
   "result": {
@@ -836,7 +836,7 @@ exports[`emails relations store golden fetch: empty 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/emails",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails",
     ],
   ],
   "result": {
@@ -861,7 +861,7 @@ exports[`emails relations store golden fetch: flat list 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/emails",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails",
     ],
   ],
   "result": {
@@ -894,7 +894,7 @@ exports[`emails relations store golden fetch: message only 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/emails",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails",
     ],
   ],
   "result": {
@@ -919,7 +919,7 @@ exports[`emails relations store golden fetch: nothing 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/emails",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails",
     ],
   ],
   "result": {
@@ -942,7 +942,7 @@ exports[`emails relations store golden fetch: object without results 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/emails",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails",
     ],
   ],
   "result": {
@@ -971,7 +971,7 @@ exports[`emails relations store golden fetch: results 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/emails",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails",
     ],
   ],
   "result": {
@@ -1004,7 +1004,7 @@ exports[`emails relations store golden fetch: server error text 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/emails",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails",
     ],
   ],
   "result": {
@@ -1039,8 +1039,8 @@ exports[`emails relations store golden get and _url 1`] = `
     },
   ],
   "miss": [],
-  "suffixed": "/apps/openregister/api/objects/<r>/<s>/<7>/emails/x",
-  "url": "/apps/openregister/api/objects/<r>/<s>/<7>/emails",
+  "suffixed": "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails/x",
+  "url": "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails",
 }
 `;
 
@@ -1048,10 +1048,10 @@ exports[`emails relations store golden unlink deletes and prunes the cached list
 {
   "delete": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/emails/a",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/emails/a",
     ],
     [
-      "/apps/openregister/api/objects/<r>/<s>/<8>/emails/a%20b%2Fc",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<8>/emails/a%20b%2Fc",
     ],
   ],
   "missing": [],
@@ -1168,7 +1168,7 @@ exports[`events relations store golden fetch: 501 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
     ],
   ],
   "result": {
@@ -1193,7 +1193,7 @@ exports[`events relations store golden fetch: empty 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
     ],
   ],
   "result": {
@@ -1218,7 +1218,7 @@ exports[`events relations store golden fetch: flat list 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
     ],
   ],
   "result": {
@@ -1251,7 +1251,7 @@ exports[`events relations store golden fetch: message only 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
     ],
   ],
   "result": {
@@ -1276,7 +1276,7 @@ exports[`events relations store golden fetch: nothing 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
     ],
   ],
   "result": {
@@ -1299,7 +1299,7 @@ exports[`events relations store golden fetch: object without results 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
     ],
   ],
   "result": {
@@ -1328,7 +1328,7 @@ exports[`events relations store golden fetch: results 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
     ],
   ],
   "result": {
@@ -1361,7 +1361,7 @@ exports[`events relations store golden fetch: server error text 1`] = `
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
     ],
   ],
   "result": {
@@ -1396,8 +1396,8 @@ exports[`events relations store golden get and _url 1`] = `
     },
   ],
   "miss": [],
-  "suffixed": "/apps/openregister/api/objects/<r>/<s>/<7>/events/x",
-  "url": "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+  "suffixed": "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events/x",
+  "url": "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
 }
 `;
 
@@ -1405,10 +1405,10 @@ exports[`events relations store golden unlink deletes and prunes the cached list
 {
   "delete": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events/a",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events/a",
     ],
     [
-      "/apps/openregister/api/objects/<r>/<s>/<8>/events/a%20b%2Fc",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<8>/events/a%20b%2Fc",
     ],
   ],
   "missing": [],
@@ -1453,21 +1453,21 @@ exports[`events relations store golden writers post, refetch and return the answ
 {
   "get": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
     ],
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
     ],
   ],
   "post": [
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events",
       {
         "title": "create",
       },
     ],
     [
-      "/apps/openregister/api/objects/<r>/<s>/<7>/events/link",
+      "/apps/openregister/api/v1/objects/<r>/<s>/<7>/events/link",
       {
         "title": "link",
       },

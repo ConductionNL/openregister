@@ -130,7 +130,7 @@ describe('ObjectsIndex — opening a deep link', () => {
 		expect(schemaStore.getSchema).toHaveBeenCalledWith('sch', { setItem: true })
 		expect(objectStore.refreshObjectList).toHaveBeenCalled()
 		const [url, init] = globalThis.fetch.mock.calls[0]
-		expect(url).toBe('/index.php/apps/openregister/api/objects/reg%20one/sch/o%2F1?_extend=@self.can')
+		expect(url).toBe('/index.php/apps/openregister/api/v1/objects/reg%20one/sch/o%2F1?_extend=@self.can')
 		expect(init.headers).toEqual({ Accept: 'application/json', 'OCS-APIRequest': 'true', requesttoken: 'test-request-token' })
 		expect(objectStore.setObjectItem).toHaveBeenCalledWith({ id: 'o/1', title: 'Deep' })
 	})

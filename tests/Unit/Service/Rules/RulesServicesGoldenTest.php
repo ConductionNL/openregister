@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
+use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilderInterface;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Calculation\PropertyCalculations;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
@@ -271,9 +272,23 @@ class RulesServicesGoldenTest extends TestCase {
 		);
 		return new RuleTrialService(
 			targets: $this->targets(registers: $registers, tables: $objects),
-			engine: new RuleTrialEngine(evaluator: $evaluator, tracer: new ConditionTracer(dialect: $dialect), dialect: $dialect)
+			engine: new RuleTrialEngine(evaluator: $evaluator, tracer: new ConditionTracer(dialect: $dialect), dialect: $dialect, payloads: $this->payloads())
 		);
 	}//end trialService()
+
+	/**
+	 * A payload builder that adds a resolved reference block, as the save path does.
+	 *
+	 * @return CalculationPayloadBuilderInterface
+	 */
+	private function payloads(): CalculationPayloadBuilderInterface {
+		$payloads = $this->createMock(CalculationPayloadBuilderInterface::class);
+		$payloads->method('build')->willReturnCallback(
+			static fn (ObjectEntity $object): array => array_replace(($object->getObject() ?? []), ['@ref' => ['zaaktype' => ['termijn' => 'P6W']]])
+		);
+		$payloads->method('unresolvedReferencesUsedBy')->willReturn([]);
+		return $payloads;
+	}//end payloads()
 
 	public function testTrial(): void {
 		$trials = $this->trialService();

@@ -44,7 +44,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @template-implements IEventListener<SchemaUpdatedEvent>
  *
- * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+ * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
  */
 class SchemaAuthorizationAuditListener implements IEventListener {
 
@@ -76,7 +76,7 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof SchemaUpdatedEvent === false) {

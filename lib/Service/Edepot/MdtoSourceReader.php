@@ -298,7 +298,7 @@ class MdtoSourceReader {
 	 *
 	 * @return list<array{role: string, name: string, id: string|null}> The parties; empty when none is named.
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
 	 */
 	public function parties(ObjectEntity $object): array {
 		$declared = ($this->sourceOf(object: $object)->annotation['parties'] ?? null);
@@ -334,7 +334,7 @@ class MdtoSourceReader {
 	 *
 	 * @return list<array{id: string, name: string|null}> The parts.
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	public function parts(ObjectEntity $object): array {
 		$declared = ($this->sourceOf(object: $object)->annotation['containment']['parts'] ?? null);

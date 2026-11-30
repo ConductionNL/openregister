@@ -67,7 +67,7 @@ jest.mock('@nextcloud/vue', () => ({
 	},
 }))
 
-const API = '/index.php/apps/openregister/api/scheduled-reports'
+const API = '/index.php/apps/openregister/api/v1/scheduled-reports'
 
 const stored = {
 	id: 12,

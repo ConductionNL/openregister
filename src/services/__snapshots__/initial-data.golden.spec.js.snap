@@ -123,6 +123,8 @@ exports[`initial component data golden EditSource starts from the recorded state
   "sourceItem": {
     "databaseUrl": "",
     "description": "",
+    "runAs": "",
+    "schedule": "",
     "title": "",
   },
   "success": false,
@@ -265,6 +267,7 @@ exports[`initial component data golden FileConfiguration starts from the recorde
     "openAnonymiserSource": "internal",
     "openAnonymiserUsername": "",
     "presidioApiEndpoint": "",
+    "requireReview": null,
     "textExtractor": {
       "id": "llphant",
       "label": "LLPhant",

@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The conformance report: one result per rule, and pass only where a check ran and found nothing.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 #[CoversClass(NlGovConformanceReport::class)]
 #[UsesClass(NlGovRuleCatalogue::class)]

@@ -49,6 +49,8 @@ final class ClassificationDeclarationValidatorTest extends TestCase {
 		$this->assertSame([], $validator->validate(['property' => 'label', 'levels' => ['a', 'b']], self::PROPERTIES));
 		$this->assertSame([], $validator->validate(self::block(['floor' => ['sourceRelation' => 'type', 'property' => 'elsewhere']]), self::PROPERTIES));
 		$this->assertSame([], $validator->validate(self::block(['default' => null, 'floor' => null]), self::PROPERTIES));
+		$this->assertSame([], $validator->validate(self::block(['administratorClearance' => 'top']), self::PROPERTIES));
+		$this->assertSame([], $validator->validate(self::block(['administratorClearance' => 'groups']), self::PROPERTIES));
 	}
 
 	/**
@@ -76,6 +78,8 @@ final class ClassificationDeclarationValidatorTest extends TestCase {
 			'ceilings not a list' => [self::block(['ceilings' => 'public']), ['ceilings must be a list of {scope, atOrAbove}']],
 			'ceiling without scope' => [self::block(['ceilings' => [['atOrAbove' => 'intern']]]), ['ceilings[0] must name a scope']],
 			'ceiling unknown level' => [self::block(['ceilings' => [['scope' => 'public', 'atOrAbove' => 'top']]]), ['ceilings[0].atOrAbove must name a declared level']],
+			'unknown administrator clearance' => [self::block(['administratorClearance' => 'everyone']), ['administratorClearance must be "top" or "groups"']],
+			'administrator clearance not a string' => [self::block(['administratorClearance' => true]), ['administratorClearance must be "top" or "groups"']],
 			'floor not an object' => [self::block(['floor' => 'standaard']), ['floor must name a property']],
 			'floor undeclared property' => [self::block(['floor' => ['property' => 'nope']]), ['floor.property "nope" is not a property of this schema']],
 			'floor undeclared relation' => [

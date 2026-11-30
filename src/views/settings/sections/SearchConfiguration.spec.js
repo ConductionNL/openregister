@@ -75,7 +75,7 @@ describe('SearchConfiguration', () => {
 
 	it('reads the state from the search backend settings', async () => {
 		const wrapper = await mountIt(ON)
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/settings/search-backend')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/settings/search-backend')
 		const toggle = wrapper.find('.stub-NcCheckboxRadioSwitch')
 		expect(toggle.attributes('modelvalue')).toBe('true')
 		expect(toggle.attributes('disabled')).toBe('false')
@@ -92,7 +92,7 @@ describe('SearchConfiguration', () => {
 		const wrapper = await mountIt(ON)
 		axios.patch.mockResolvedValue({ data: { accentInsensitive: { enabled: false, available: true, reason: '' } } })
 		await wrapper.vm.save(false)
-		expect(axios.patch).toHaveBeenCalledWith('/apps/openregister/api/settings/search-backend', { accentInsensitive: false })
+		expect(axios.patch).toHaveBeenCalledWith('/apps/openregister/api/v1/settings/search-backend', { accentInsensitive: false })
 		expect(wrapper.vm.state).toEqual({ enabled: false, available: true, reason: '' })
 		expect(showSuccess).toHaveBeenCalledWith('Configuration saved')
 	})

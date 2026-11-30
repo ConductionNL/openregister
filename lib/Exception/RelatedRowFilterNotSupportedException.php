@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -28,12 +28,15 @@ namespace OCA\OpenRegister\Exception;
 use InvalidArgumentException;
 
 /**
- * A related-row filter on a route that would drop it.
+ * A related-row filter on a route that would drop it, or a row filter block
+ * (`_related`, `_referenced`, `_ref`, `_element`) the caller wrote wrongly.
  *
  * Dropping it answers the unfiltered set to a deliberately narrow question, so
- * the route refuses; the middleware turns the refusal into an HTTP 400.
+ * the route refuses; the middleware turns the refusal into an HTTP 400. A
+ * malformed block is the caller's mistake and is refused the same way, never
+ * as a 500.
  *
- * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class RelatedRowFilterNotSupportedException extends InvalidArgumentException {
 }//end class

@@ -169,7 +169,7 @@ describe('ObjectsTab golden', () => {
 		})
 		await flushPromises()
 		expect(axios.get).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/linked/mail/1/7',
+			'/index.php/apps/openregister/api/v1/linked/mail/1/7',
 			{ timeout: 10000 },
 		)
 		expect(wrapper.html()).toMatchSnapshot()
@@ -206,16 +206,16 @@ describe('ObjectsTab golden', () => {
 
 		await wrapper.setProps({ messageId: 8 })
 		await flushPromises()
-		const lookups = axios.get.mock.calls.filter(([url]) => url.includes('/api/linked/mail/'))
+		const lookups = axios.get.mock.calls.filter(([url]) => url.includes('/api/v1/linked/mail/'))
 		expect(lookups.map(([url]) => url)).toEqual([
-			'/index.php/apps/openregister/api/linked/mail/1/7',
-			'/index.php/apps/openregister/api/linked/mail/1/8',
+			'/index.php/apps/openregister/api/v1/linked/mail/1/7',
+			'/index.php/apps/openregister/api/v1/linked/mail/1/8',
 		])
 		// Each item with a register and schema is also read as an object, once per load.
-		const reads = axios.get.mock.calls.filter(([url]) => url.includes('/api/objects/'))
+		const reads = axios.get.mock.calls.filter(([url]) => url.includes('/api/v1/objects/'))
 		expect(reads.map(([url]) => url)).toEqual([
-			'/index.php/apps/openregister/api/objects/2/5/u-1',
-			'/index.php/apps/openregister/api/objects/2/5/u-1',
+			'/index.php/apps/openregister/api/v1/objects/2/5/u-1',
+			'/index.php/apps/openregister/api/v1/objects/2/5/u-1',
 		])
 		expect(wrapper.emitted('count')).toEqual([[2], [2]])
 	})

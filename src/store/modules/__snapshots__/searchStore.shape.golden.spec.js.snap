@@ -49,7 +49,7 @@ exports[`the search store runs a legacy search for a failure 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/search?_search=a b",
+      "/index.php/apps/openregister/api/v1/search?_search=a b",
       {
         "method": "GET",
       },
@@ -69,7 +69,7 @@ exports[`the search store runs a legacy search for a failure without a message 1
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/search?_search=a b",
+      "/index.php/apps/openregister/api/v1/search?_search=a b",
       {
         "method": "GET",
       },
@@ -89,7 +89,7 @@ exports[`the search store runs a legacy search for a refusal with a message 1`] 
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/search?_search=a b",
+      "/index.php/apps/openregister/api/v1/search?_search=a b",
       {
         "method": "GET",
       },
@@ -108,7 +108,7 @@ exports[`the search store runs a legacy search for a refusal without a message 1
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/search?_search=a b",
+      "/index.php/apps/openregister/api/v1/search?_search=a b",
       {
         "method": "GET",
       },
@@ -126,7 +126,7 @@ exports[`the search store runs a legacy search for an answer 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/search?_search=a b",
+      "/index.php/apps/openregister/api/v1/search?_search=a b",
       {
         "method": "GET",
       },
