@@ -10,6 +10,7 @@ FIXED (PRs, spec/helper only; merges queued in COORDINATOR-QUEUE, merge refused 
 - workflows/deelzaak-case-email Email tab -> 5/5  #7360 (folded tab via openCasePanel)
 - spec-coverage/task-management -> 1/1  #7361 (Tasks opens on this month's deadlines; clear the chip)
 - spec-coverage/brp-kvk-initiator: beforeAll fixed (BSN is shown only on request: OR 400s a citizenServiceNumber filter and lists it masked) -> DRAFT #7366, 1/6; the 5 UI tests stay red, see below.
+- spec-coverage/store-surface 2 red -> 3/3  #7371 (Marketplace footer per decision 280; Reports under Advanced; store-packages test ids)
 STILL RED, diagnosed:
 - APP/LIB RED (a11y): the initiator dialog's search input has no accessible name: InitiatorPickerModal passes inputLabel + labelOutside=true to CnPartyPicker -> CnSearchSelect -> NcSelect, whose labelOutside means 'label rendered elsewhere', and nobody renders it (nc-vue documents it as 'draw above'). Same prop in MessageTemplateSelect, BerichtenboxComposeDialog, AssessmentDecisionDialog. Board check for a visible label, then fix app or nc-vue. Blocks brp-kvk-initiator x5.
 - spec-coverage/document-zaakdossier 'a dropped file is stored and listed': setInputFiles on the Files tab's input[type=file] sends no upload request at all (server log shows no PUT/POST after it); the Files tab's upload is no longer driven by that input. Not fixed.
@@ -20,6 +21,5 @@ STILL RED, diagnosed:
 - SPEC DRIFT, larger: spec-coverage/queue x3: /queue now redirects to /cases?savedView=default:team-queue (dropping ?title=), rows come from /api/work-queue?rows=ids, not an OpenRegister list, so the spec's request recorder and title filter no longer apply. Needs a rewrite next to the queue lanes' branches (cloud/e2e-dossiq-case-list-lenses-queue, team-queue-chips).
 - APP/LIB RED: Cases index map view draws .leaflet-container 612x0 px ('Showing 0 of 56 located cases', no map): workflow-operations 'case map', gis-integration 'cases map'. CnIndexPage map card gives CnMapWidget no height (nc-vue 2.265.1).
 - BOARD/SPEC: work-navigation 'holds all five surfaces': My work holds 8 entries (Your queue, Queue, Assigned to me, All cases, Objects, Tasks, Close the day, Workflow board).
-- BOARD/SPEC: store-surface x2: the footer entry is 'Marketplace' (menu-layout), spec says Store (same question as app-chrome, live-dossiq-1).
 - SPEC TEXT: case-email-integration spec.md still names IMAP host/port/password + Test connection; app reads an NC Mail account. Mail tab text says the mailbox is under General, it is under System.
 - SANDBOX: packages/dso-intake needs integriq installed.
