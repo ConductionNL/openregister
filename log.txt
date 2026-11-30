@@ -6495,3 +6495,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T01:03:20Z precheck-20261130T003714-2f37d03c GREEN tree 9dfe1adea6 on dev 12774b4cc4 prs 1 front=skip: Tests: 68813, Assertions: 245405, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 31.
 2026-11-30T01:03:43Z session-20261130T002502-0f72c8a3 or-fix-1+6: nothing red in share (7721 obsolete already noted; 9781,11466,11471,11476,11481 clean with main); 11481 unit+phpstan green merged with main; precheck GREEN 11481, 11476
 2026-11-30T01:16:17Z precheck-20261130T011542-00bbb52f CONFLICT-DEV #11035 bf9e6900
+2026-11-30T01:26:46Z or-fix-1+6: nothing to fix at main 12774b4c. K=1: 9781 (APPROVE+GREEN f216d48e), 11471 (GREEN), 11481 (APPROVE+GREEN) merge clean; 7721 obsolete; 10281 never land. K=6: 11466, 11476 APPROVE+GREEN clean; 11486 new, unreviewed, merges clean (not red, not mine); 10466 never land. Precheck share empty. No pushes.
