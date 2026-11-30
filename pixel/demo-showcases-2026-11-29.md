@@ -198,3 +198,23 @@ Own cloud sandbox: NC 34.0.6 from git tag v34.0.6 + 3rdparty submodule (release 
 | LpDemoDrilldown | 6 / 14 | 5 / 9 (0 missing, 0 extra) | Provincies/Gemeenten/Status gapBelowTitle 8 vs 10.2 and Wijken 32 vs 10.2: the board's grey header meta line ('Grafiek · staaflijst · publiceert provincieCode') is not in any spec, so not built; Actieve filters title line height 16.8 vs 21; Provincies 12 rows overflow r7 (board QUESTION in COORDINATOR-QUEUE 10:27) |
 
 Fixed this round: Kcc clock card 0 flags (launchpad#2848: caption mode 16px lines + 12px top so the block centres; insetTop 24.6 vs 24.9). Drilldown chosen rows: ChartHost now passes the bus's values as `selected` (commit b9a8aba on launchpad#2842), Utrecht and Zeist bold with the darker bar as drawn.
+
+## Round r7 at 1920 and 1440: LpDemoDrilldown (30 Nov ~13:45 CET, cloud-lptq-showcase-drilldown)
+
+Own cloud sandbox: NC 34.0.6 from git tag v34.0.6 + 3rdparty, PostgreSQL 16, Redis, php -S :8080, OpenRegister main, thematiq development (zuiddrecht, --sync-core), launchpad development 918c255 + launchpad#2850, nextcloud-vue main d4322f52 (#2580) + nextcloud-vue#2594 built into launchpad's node_modules (npm still at 2.272.0). `occ launchpad:demo:load`, cwf-perf 50,000, pieter (nl) with the seed notice confirmed and the acknowledgement done, `demo-showcases:install drilldown --force`, design-system main 8b90978 (English board names). Same steps as r6 (click Utrecht, then Zeist), `--ignore .launchpad-ack-indicator`.
+
+| board | r6 flagged / paired | r7 before the fixes | r7 after |
+|---|---|---|---|
+| LpDemoDrilldown | 5 / 9 | 5 / 9 | 1 / 9 |
+| LpDemoDrilldown1440 | not run | 6 / 9 | 2 / 9 |
+
+Fixed this round:
+- nextcloud-vue#2594: a `barListFilter` chart takes its card's height, the list scrolls, and the footnote sits at the card's foot as drawn. Before, Status had its footnote halfway up the card, and the footnotes of Provincies (12 rows) and Wijken (30 rows) were clipped out of the card. The total line has a 1.2 line height, so Provincies, Gemeenten and Status gapBelowTitle is 8.2 vs 8.
+- launchpad#2850: the Actieve filters heading has a 1.2 line height (16.8 vs 21).
+
+What is left (none of it a live defect):
+- Wijken gapBelowTitle 32 vs 8.2 is a compdiff reading artefact. On the board, extract.js reads Wijken's 'Totaal 612 meldingen' as the card's description, because it is a plain line right after the header row. Live reads it as content. Visually the gap is the same as in the other three cards.
+- 1440 OpenRegister counter (titleInsetTop, firstRowInsetLeft 73 vs 28): the board draws '50.000 meldingen' running out of the card. Live wraps the caption inside the card, but breaks it mid-word ('meldi / ngen'). Board question, see COORDINATOR-QUEUE.
+- The three bar-list cards are 483 px on the board and 460 (r7) live, so Wijken sits 23 px higher live (not flagged). This is the 10:27 board question. Live now scrolls Provincies' 12 rows inside r7, with the footnote at the foot.
+- The grey header meta line ('Grafiek · staaflijst · publiceert provincieCode') is drawn on the board, but no spec has it. It is not flagged after the fixes. Board question, see COORDINATOR-QUEUE.
+- The data differs from the board (live sums: Utrecht 3.134 and Zeist 738, against 4.231 and 612 drawn): cwf-perf is random. Not compared.
