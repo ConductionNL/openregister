@@ -186,7 +186,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		] + $run->base;
 		$run->refusals = array_merge(
 			$run->refusals,
-			$this->checkChanges(run: $run, context: $context),
+			$this->checkChanges(run: $run, context: ($context + ['planned' => $run->planned])),
 			$this->checkAppConfig(fragment: $fragment, context: $context),
 			$this->checkUserPreferences(run: $run, context: ($context + ['views' => $this->objects->values->viewsOf(fragment: $fragment, record: null)])),
 			$engineRows->check(write: new ExampleSetFragmentWrite(fragment: $fragment, context: $context, values: $this->objects->values), users: $run->users)
@@ -389,10 +389,13 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @param ExampleSetCheckRun   $run     The check: the fragment, the account ids the set creates (valid for a
 	 *                                      `user` format), and the counts of changes per register and schema.
-	 * @param array<string, mixed> $context `cast`, `objects` and `today`.
+	 * @param array<string, mixed> $context `cast`, `objects`, `today`, and `planned`: the objects the set
+	 *                                      declares up to here, so a change may name an object an earlier
+	 *                                      fragment of the same install writes.
 	 *
 	 * @return array<int, string> Refusals.
 	 *
+	 * @spec openspec/changes/example-set-changes-see-earlier-fragments/specs/example-sets/spec.md
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-field-a-schema-keeps-as-json-text-is-sent-as-text-req-exs-012
 	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
 	 */

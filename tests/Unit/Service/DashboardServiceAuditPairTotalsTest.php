@@ -125,6 +125,26 @@ class DashboardServiceAuditPairTotalsTest extends TestCase {
 		$this->assertSame(['null/null', 'null/null'], $this->counted, 'without the every-pair read the instance totals and orphans are counted again');
 	}
 
+	/**
+	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.1
+	 *
+	 * @return void
+	 */
+	public function testATotalsOnlyAnswerHoldsTheTotalsAndOrphansAndNoRegisterEntry(): void {
+		$this->audit->method('statisticsTotalsOfEveryPair')->willReturn([
+			'5' => ['9' => ['total' => 3, 'size' => 30], '11' => ['total' => 7, 'size' => 70]],
+			'' => ['' => ['total' => 8, 'size' => 80]],
+		]);
+
+		$service = $this->service();
+		$totalsOnly = $service->getDashboardTotals();
+		$full = array_column($service->getRegistersWithSchemas(), null, 'id');
+
+		$this->assertSame(['totals', 'orphaned'], array_column($totalsOnly, 'id'));
+		$this->assertSame($full['totals']['stats'], $totalsOnly[0]['stats'], 'the same totals as the full answer');
+		$this->assertSame($full['orphaned']['stats'], $totalsOnly[1]['stats'], 'the same orphans as the full answer');
+	}
+
 	public function testRegisterAndPairTotalsComeFromOneGroupedRead(): void {
 		$this->audit->expects($this->once())->method('statisticsTotalsPerPair')->with([5, 6])->willReturn([
 			'5' => ['9' => ['total' => 3, 'size' => 30], '' => ['total' => 1, 'size' => 2]],
