@@ -91,7 +91,7 @@ function exportSlugs(register, schema) {
  * server file name gets (export-open-formats-and-public-download, task 3.1).
  * Format names are product and file-type names, the same in every language.
  *
- * @spec openspec/changes/export-open-formats-and-public-download/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-11-30-export-open-formats-and-public-download/tasks.md#3.1
  */
 const EXPORT_FORMATS = [
 	{ label: 'Excel', value: 'excel', extension: 'xlsx' },
@@ -107,7 +107,7 @@ const EXPORT_FORMATS = [
  *
  * @param {string} format The export format
  * @return {string} The extension
- * @spec openspec/changes/export-open-formats-and-public-download/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-11-30-export-open-formats-and-public-download/tasks.md#3.1
  */
 export function exportExtension(format) {
 	return (EXPORT_FORMATS.find((entry) => entry.value === format) || EXPORT_FORMATS[0]).extension

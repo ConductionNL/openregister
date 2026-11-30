@@ -68,7 +68,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Mcp\Db\Agent
  * @uses   \OCA\OpenRegister\Notifications\Db\Message
  *
- * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+ * @spec openspec/specs/organisation-special-rights/spec.md
  */
 class ChatSpecialRightsTest extends TestCase {
 

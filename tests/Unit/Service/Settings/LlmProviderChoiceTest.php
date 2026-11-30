@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers
  *
- * @spec openspec/changes/capability-rows-verified-b/specs/chat-ai/spec.md
+ * @spec openspec/specs/chat-ai/spec.md
  */
 class LlmProviderChoiceTest extends TestCase {
 

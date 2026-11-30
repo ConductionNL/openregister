@@ -223,7 +223,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public function checkConfidentiality(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ConfidentialityAnnotationValidator::ANNOTATION);

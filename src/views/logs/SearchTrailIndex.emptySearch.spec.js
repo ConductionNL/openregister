@@ -3,7 +3,7 @@
  * whose search returned no results is marked `failed`, a row with results is
  * marked `success` and never `failed`.
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/search-trail-recording/spec.md
+ * @spec openspec/specs/search-trail-recording/spec.md
  */
 import { mount } from '@vue/test-utils'
 import SearchTrailIndex from './SearchTrailIndex.vue'

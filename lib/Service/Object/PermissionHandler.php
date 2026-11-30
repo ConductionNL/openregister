@@ -1033,7 +1033,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	private function confidentialityRefuses(PermissionAsk $ask): bool {
 		if ($ask->object === null

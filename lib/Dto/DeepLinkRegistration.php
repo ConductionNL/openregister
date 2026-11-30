@@ -59,9 +59,9 @@ class DeepLinkRegistration {
 	 * @return void
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */
 	public function __construct(
 		public readonly string $appId,
@@ -148,7 +148,7 @@ class DeepLinkRegistration {
 	 *
 	 * @return string|null The URL, or null.
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function resolveTaskUrl(array $taskData): ?string {
 		if ($this->taskUrlTemplate === null || trim($this->taskUrlTemplate) === '') {

@@ -15,7 +15,7 @@
  * @version   GIT: <git-id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Formats;
  * Checks and normalises an `image-url` value: a URL string, or an object
  * `{ url, width?, height?, altText?, format? }`. A bare URL is stored as `{ url }`.
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 final class ImageUrlValue {
 
@@ -44,7 +44,7 @@ final class ImageUrlValue {
 	 *
 	 * @return mixed The object form.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public static function normalised(mixed $value): mixed {
 		if (is_string($value) === true) {
@@ -62,7 +62,7 @@ final class ImageUrlValue {
 	 *
 	 * @return string|null Null on success, or the 422 message naming the property.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function validate(mixed $value, string $propertyName): ?string {
 		$image = self::normalised(value: $value);

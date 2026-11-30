@@ -128,7 +128,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @return DeepLinkRegistration The registration to store.
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */
 	private function withEffectiveIcon(DeepLinkRegistration $registration): DeepLinkRegistration {
 		if ($registration->icon !== '') {
@@ -302,7 +302,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @return string|null The URL, or null.
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function resolveTaskUrl(int $registerId, int $schemaId, array $taskData): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);

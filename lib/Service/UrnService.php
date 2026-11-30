@@ -271,7 +271,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @return array{register: string, schema: string}|null The ids of its current address.
 	 *
-	 * @spec openspec/changes/capability-rows-stated-requirements/specs/urn-resource-addressing/spec.md#requirement-a-record-keeps-its-urn-when-it-moves-to-another-register-or-schema
+	 * @spec openspec/specs/urn-resource-addressing/spec.md#requirement-a-record-keeps-its-urn-when-it-moves-to-another-register-or-schema
 	 */
 	private function movedTo(string $uuid, array $from): ?array {
 		try {

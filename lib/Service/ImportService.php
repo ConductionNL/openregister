@@ -563,7 +563,7 @@ class ImportService implements ObjectImporterInterface {
 	 * @throws InvalidArgumentException  When no schema is given and none is resolvable from a bundle
 	 * @throws RegisterNotFoundException When no register is given and the payload is not a creatable register-bundle
 	 *
-	 * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
 	 */
 	private function withJsonImportTarget(array $decoded, array $job): array {
 		$job['bundleSchemas'] = [];
@@ -593,7 +593,7 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @return array<string, mixed> A summary per schema slug, plus importJobId
 	 *
-	 * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
 	 */
 	private function runBundleImportJob(array $objects, array $job): array {
 		$slugs   = array_keys($job['bundleSchemas']);
@@ -918,7 +918,7 @@ class ImportService implements ObjectImporterInterface {
 	 * @throws InvalidArgumentException When the bundle has no schema.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
-	 * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
 	 */
 	private static function soleBundleSchema(array $createdSchemas): ?Schema {
 		if (count($createdSchemas) === 1) {

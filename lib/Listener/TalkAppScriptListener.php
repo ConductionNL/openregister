@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\Util;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
  */
 class TalkAppScriptListener implements IEventListener {
 
@@ -67,7 +67,7 @@ class TalkAppScriptListener implements IEventListener {
 	 * @param IAppManager  $appManager  The app manager.
 	 * @param IUserSession $userSession The user session.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
@@ -85,7 +85,7 @@ class TalkAppScriptListener implements IEventListener {
 	 * @SuppressWarnings(PHPMD.StaticAccess) \OCP\Util::addScript is Nextcloud's
 	 *     static script helper; it has no injectable equivalent.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
 	 */
 	public function handle(Event $event): void {
 		if ($this->shouldLoad(event: $event) === false) {
@@ -102,7 +102,7 @@ class TalkAppScriptListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
 	 */
 	public function shouldLoad(Event $event): bool {
 		if (($event instanceof BeforeTemplateRenderedEvent) === false) {

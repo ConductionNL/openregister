@@ -370,7 +370,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface {
 	 *
 	 * @return mixed The object form, or the value as it is.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	private function convertImageUrl(mixed $value): mixed {
 		$value = $this->convertArrayOrObject(value: $value);

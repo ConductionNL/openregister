@@ -4303,7 +4303,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/extend-renders-once-per-page/specs/object-interactions/spec.md#requirement-a-list-renders-each-extended-object-once
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-list-renders-each-extended-object-once
 	 */
 	private function pageExtendedRenderKey(ExtendDotRun $run, ObjectEntity $object, array $subExtend): ?string {
 		$uuid = $object->getUuid();

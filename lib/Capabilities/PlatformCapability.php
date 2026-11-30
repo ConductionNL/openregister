@@ -84,7 +84,7 @@ class PlatformCapability implements IPublicCapability {
 	 *
 	 * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
 	 * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-capability-block-names-no-register-and-no-secret-and-agrees-with-the-api-answer-req-pca-002
-	 * @spec openspec/changes/callers-use-the-versioned-api/specs/openapi-generation/spec.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 */
 	public function getCapabilities(): array {

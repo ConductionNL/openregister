@@ -1568,7 +1568,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @throws ScopedPropertyException When a scope is not the caller's, or is full.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function assertScopedPropertiesAreGoverned(Entity $entity): void {
 		if (($entity instanceof Schema) === false) {

@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Import;
  * which schema each record is saved into. A record that names no schema of the
  * bundle is not guessed into one: it is reported.
  *
- * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
  */
 final class BundleObjectRouting {
 
@@ -49,7 +49,7 @@ final class BundleObjectRouting {
 	 *         The objects per schema slug (in the order the slugs are given, file order within each),
 	 *         and the position and named schema of each object that could not be placed.
 	 *
-	 * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
 	 */
 	public static function group(array $objects, array $slugs): array {
 		$known    = array_fill_keys(array_map('strval', $slugs), true);
@@ -89,7 +89,7 @@ final class BundleObjectRouting {
 	 *
 	 * @return list<int> The ids, in listed order, each once.
 	 *
-	 * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
 	 */
 	public static function registerSchemaIds(mixed $listed, array $idsBySlug): array {
 		if (is_array($listed) === false || $listed === []) {
@@ -114,7 +114,7 @@ final class BundleObjectRouting {
 	 *
 	 * @return array<string, mixed> A summary shaped like a per-schema one, every object an error.
 	 *
-	 * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
 	 */
 	public static function unassignedSummary(array $unassigned, array $slugs): array {
 		$expected = implode(', ', array_map('strval', $slugs));

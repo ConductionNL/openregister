@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 
 declare(strict_types=1);

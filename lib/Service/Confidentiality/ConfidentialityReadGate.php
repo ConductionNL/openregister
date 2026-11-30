@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * Owner and administrator pass, as they do for every authored rule.
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
  */
 final class ConfidentialityReadGate {
 
@@ -74,7 +74,7 @@ final class ConfidentialityReadGate {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-schema-with-no-confidentiality-annotation-is-unaffected
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-schema-with-no-confidentiality-annotation-is-unaffected
 	 */
 	public static function declares(Schema $schema): bool {
 		return (($schema->getConfiguration() ?? [])[ConfidentialityAnnotationValidator::ANNOTATION] ?? null) !== null;
@@ -89,7 +89,7 @@ final class ConfidentialityReadGate {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ConfidentialityRule is built by its named constructor.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-schema-with-no-confidentiality-annotation-is-unaffected
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-schema-with-no-confidentiality-annotation-is-unaffected
 	 */
 	public static function ruleFor(Schema $schema): ?ConfidentialityRule {
 		if (self::declares(schema: $schema) === false) {
@@ -110,7 +110,7 @@ final class ConfidentialityReadGate {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public static function logFailClosed(LoggerInterface $logger, Schema $schema, ConfidentialityRule $rule): void {
 		if ($rule->failsClosed() === false) {
@@ -142,7 +142,7 @@ final class ConfidentialityReadGate {
 	 *
 	 * @return bool True when the read is refused.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function refuses(

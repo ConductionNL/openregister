@@ -54,7 +54,7 @@ class AuditTrailStatisticsPerPairTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -81,7 +81,7 @@ class AuditTrailStatisticsPerPairTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-1
 	 *
 	 * @return void
 	 */

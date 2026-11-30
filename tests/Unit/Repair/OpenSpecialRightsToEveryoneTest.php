@@ -47,7 +47,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights
  * @uses   \OCA\OpenRegister\Db\Organisation
  *
- * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+ * @spec openspec/specs/organisation-special-rights/spec.md
  */
 class OpenSpecialRightsToEveryoneTest extends TestCase {
 

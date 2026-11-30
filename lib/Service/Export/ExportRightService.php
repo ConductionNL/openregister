@@ -116,7 +116,7 @@ class ExportRightService implements ExportRightInterface {
 	 *
 	 * @return ExportRefusedException|null The refusal, or null when the public may export.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function refusalForAnonymous(Schema $schema): ?ExportRefusedException {
 		$authorization = null;

@@ -493,7 +493,7 @@ class MagicSearchHandler {
 	 *
 	 * @psalm-param array<string, mixed> $query
 	 *
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-1
 	 */
 	public function countQueryBuilder(array $query, TableSearch $tableSearch): IQueryBuilder {
 		$this->ignoredFilters = [];

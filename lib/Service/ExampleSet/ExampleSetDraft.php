@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) -- DraftOwner::scoped() is the one rule for a scoped draft owner.
  *
- * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
  */
 final class ExampleSetDraft {
 	/**
@@ -49,7 +49,7 @@ final class ExampleSetDraft {
 	 *
 	 * @return array{data: array<string, mixed>, owner: DraftOwner|null, refusal: string}
 	 *
-	 * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
 	 */
 	public function split(array $data): array {
 		if (array_key_exists('@self', $data) === false) {

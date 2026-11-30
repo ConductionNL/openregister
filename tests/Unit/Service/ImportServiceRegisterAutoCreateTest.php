@@ -277,7 +277,7 @@ class ImportServiceRegisterAutoCreateTest extends TestCase {
 	 * saved into the schema its `@self.schema` names, and a record naming no
 	 * schema of the bundle is reported, not saved.
 	 *
-	 * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
 	 */
 	public function testATwoSchemaBundleSavesEachRecordIntoItsOwnSchema(): void {
 		$this->registerMapper->method('find')

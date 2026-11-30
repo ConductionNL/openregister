@@ -138,7 +138,7 @@ final class FileUploadGuardTest extends TestCase {
 	 *
 	 * @dataProvider pdfOnlyProperties
 	 *
-	 * @spec openspec/changes/capability-rows-verified-c/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-c/tasks.md
 	 */
 	public function testAPngOnAPdfOnlyPropertyIsRefusedByType(array $fileConfig): void {
 		$this->expectException(Exception::class);
@@ -158,7 +158,7 @@ final class FileUploadGuardTest extends TestCase {
 	 *
 	 * @dataProvider pdfOnlyProperties
 	 *
-	 * @spec openspec/changes/capability-rows-verified-c/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-c/tasks.md
 	 */
 	public function testAPdfAboveTheLimitIsRefusedBySize(array $fileConfig): void {
 		$this->expectException(Exception::class);

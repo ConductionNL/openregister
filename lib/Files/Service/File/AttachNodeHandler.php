@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\Files\Node;
 /**
  * Copies a Files node into an object's files through the upload pipeline.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
  */
 class AttachNodeHandler {
 
@@ -71,7 +71,7 @@ class AttachNodeHandler {
 	 *
 	 * @throws \Exception When the pipeline refuses a file.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
 	 */
 	public function attach(ObjectEntity $object, Node $node): array {
 		$files = [];

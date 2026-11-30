@@ -40,7 +40,7 @@ interface AuditProcessContextInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function stampFlowFrame(AuditTrail $auditTrail): void;
 

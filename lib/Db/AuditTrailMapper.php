@@ -746,7 +746,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 * @spec openspec/changes/flow-object-attribution
+	 * @spec openspec/changes/archive/2026-11-30-flow-object-attribution
 	 */
 	private function applyFindFilters(IQueryBuilder $qb, array $filters): void {
 		$filters = array_filter(
@@ -3022,7 +3022,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return array<int|string, array<int|string, array{total: int, size: int}>>|null Null when the read fails.
 	 *
-	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-1
 	 */
 	public function statisticsTotalsOfEveryPair(): ?array {
 		return $this->statistics()->totalsOfEveryPair();

@@ -81,7 +81,7 @@ class FlowScheduleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-schedule-next-run-read/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
 	 */
 	public function testTheNextRunIsReadWithoutFiringOrRecording(): void {
 		$this->store['flow_sched_last_fired'] = '2026-07-25T09:58:00+00:00';
@@ -111,7 +111,7 @@ class FlowScheduleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-schedule-next-run-read/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
 	 */
 	public function testTheNextRunHonoursTheTriggerTimezone(): void {
 		$flow = $this->schedule(id: 'zoned', cron: '0 7 * * *', owner: 'pieter', since: '2026-07-25T09:00:00+00:00');
@@ -128,7 +128,7 @@ class FlowScheduleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-schedule-next-run-read/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
 	 */
 	public function testNoFlowStoreReadsNoNextRuns(): void {
 		$this->registry->method('scheduledFlows')->willThrowException(new \RuntimeException('no such register'));

@@ -129,7 +129,7 @@ final class ArchivalDeclarationRefusals {
 	 *
 	 * @throws \Exception When the expiry block is invalid; the message names the allowed actions.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function checkExpiry(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ExpiryDeclaration::ANNOTATION);

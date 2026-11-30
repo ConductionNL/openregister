@@ -635,7 +635,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 *
 	 * @return string|null The local date, or null when there is no instant.
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function localDate(?DateTimeInterface $moment, string $zone): ?string {
 		if ($moment === null) {
@@ -1113,7 +1113,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 *
 	 * @return string|null The IANA zone.
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function ledgerZone(FlowTimer $timer): ?string {
 		try {

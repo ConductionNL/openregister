@@ -446,7 +446,7 @@ class SearchDictionaryProvider {
 	 *
 	 * @return array{results: array<int, mixed>} The rows, in the shape of a paginated result.
 	 *
-	 * @spec openspec/changes/dictionary-reads-without-count/specs/upgrade-performance/spec.md
+	 * @spec openspec/specs/upgrade-performance/spec.md
 	 */
 	private function pageOf(RegisterSchemaRef $table, array $filters): array {
 		$rows = $this->objectSearch()->searchObjects(

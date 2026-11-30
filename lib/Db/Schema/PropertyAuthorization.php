@@ -141,7 +141,7 @@ final class PropertyAuthorization {
 	 *
 	 * @return bool Whether the property is governed by an authorization block or a scope.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function carries(mixed $propertyConfig): bool {
 		if (is_array($propertyConfig) === false) {
