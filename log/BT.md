@@ -8,3 +8,4 @@
 - 2026-11-30T13:45Z #2395 still open, mergeable (no conflict, head 95933d8). Admin merge refused again by session permission classifier. Needs Ruben to merge; next run re-checks.
 - 2026-11-30T13:58Z #2395 conflicted again after development gained conduction-new (#2394); merged, resolved, regenerated, pushed. 5 vitest reds are inherited from #2394 (red on development too). Merge still needs Ruben.
 - 2026-11-30T14:35Z thematiq PR #2395 merged into development (534841e10) at verified head 522c125d8. Design-system PR #1278 merged earlier by coordinator. DONE
+- 2026-11-30T14:35Z thematiq #2395 merged into development; design-system #1278 merged by coordinator. DONE
