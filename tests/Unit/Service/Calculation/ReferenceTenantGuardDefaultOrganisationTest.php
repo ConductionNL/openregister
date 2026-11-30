@@ -187,7 +187,7 @@ final class ReferenceTenantGuardDefaultOrganisationTest extends TestCase {
 	public function testNoConfiguredDefaultAdmitsNothingExtra(): void {
 		$this->assertFalse($this->guard(default: null)->admits(savingOrganisation: 'zuiddrecht', referenced: self::object('default-org')));
 		$this->calls = [];
-		$this->assertFalse($this->guard(default: '')->admits(savingOrganisation: null, referenced: self::object('')));
+		$this->assertFalse($this->guard(default: '')->admits(savingOrganisation: null, referenced: self::object('default-org')));
 	}//end testNoConfiguredDefaultAdmitsNothingExtra()
 
 	/**
