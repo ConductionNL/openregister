@@ -221,7 +221,7 @@ class ViewScopeApplier {
 
 		foreach (FilterParams::withoutResolvedReaderKeys(query: $filters) as $property => $value) {
 			$property = (string) $property;
-			if ($property === '' || $property[0] === '_' || $property[0] === '@' || $value === null || $value === '' || $value === []) {
+			if ($this->isPlainFilter(property: $property, value: $value) === false) {
 				continue;
 			}
 
@@ -235,6 +235,22 @@ class ViewScopeApplier {
 
 		return $collected;
 	}//end collectFilters()
+
+	/**
+	 * Whether a stored filter is a plain property filter with a value.
+	 *
+	 * @param string $property The filter key.
+	 * @param mixed  $value    The filter value.
+	 *
+	 * @return bool False for a control key (`_x`, `@self`) or an empty value.
+	 */
+	private function isPlainFilter(string $property, mixed $value): bool {
+		if ($property === '' || $property[0] === '_' || $property[0] === '@') {
+			return false;
+		}
+
+		return $value !== null && $value !== '' && $value !== [];
+	}//end isPlainFilter()
 
 	/**
 	 * The stored query of one view.

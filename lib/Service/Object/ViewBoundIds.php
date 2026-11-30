@@ -38,6 +38,8 @@ use Throwable;
  * so the search stays bounded and matches nothing (fail closed), exactly as
  * before. A schema slug is not unique across apps, so when the view names
  * registers, a schema slug is looked up among those registers' schemas only.
+ *
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class ViewBoundIds {
 	/**
@@ -90,7 +92,7 @@ class ViewBoundIds {
 	 * One register entry as an id, collecting that register's schema ids.
 	 *
 	 * @param mixed             $register  The stored entry: an id or a slug.
-	 * @param array<int,string> $schemaIds Collects the schema ids of every register read here.
+	 * @param array<int,int>    $schemaIds Collects the schema ids of every register read here.
 	 *
 	 * @return mixed The id, or the entry unchanged when it is an id already or does not resolve.
 	 */
@@ -106,7 +108,7 @@ class ViewBoundIds {
 		}
 
 		foreach (($found->getSchemas() ?? []) as $schemaId) {
-			$schemaIds[] = (string) $schemaId;
+			$schemaIds[] = (int) $schemaId;
 		}
 
 		return $found->getId();
@@ -116,7 +118,7 @@ class ViewBoundIds {
 	 * One schema entry as an id.
 	 *
 	 * @param mixed             $schema            The stored entry: an id or a slug.
-	 * @param array<int,string> $registerSchemaIds The schema ids of the view's slug-named registers.
+	 * @param array<int,int>    $registerSchemaIds The schema ids of the view's slug-named registers.
 	 *
 	 * @return mixed The id, or the entry unchanged when it is an id already or does not resolve to one schema.
 	 */
