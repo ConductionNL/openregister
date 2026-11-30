@@ -3699,3 +3699,4 @@
 2026-11-30T06:34:08Z b-learniq ended at start (overlap): lane lease b-learniq-lane held by session-20261130T060406-6b81801c (06:04Z, expires 10:04Z; logged 06:29Z, building own-conformance-record-passes-wcag-aa on draft learniq#3032); nothing taken.
 2026-11-30T06:34:08Z perf-K2 merged openregister#11491: dossiq Dashboard 1439/1380/1452 -> 1289/1233/1253 ms last API (with nextcloud-vue#2558), 28 -> 21-22 requests
 2026-11-30T06:40:51Z b-versioniq (in progress): merged versioniq#904 (took over the abandoned helper draft, local green), closed duplicate #905, merged #907 (Patchbeleid to Automatic updates aside), #909 (Sources two columns), #911 (Linked sources table + Connect source card), #912 (Beleid als code card); admin-settings-tabs 2.2 continues
+2026-11-30T06:41:06Z live-learniq-1 ended at start: lease live-learniq-1 held by session-20261130T054015-7ae0ca88 (renewed 06:17Z, until 07:47Z; active, logged 06:22Z); no leases taken, no Nextcloud brought up.
