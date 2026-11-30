@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCA\OpenRegister\Service\UrnService;
 use OCP\IRequest;
@@ -103,13 +104,15 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	 * @param IRequest|null           $request   The current request.
 	 * @param ContainerInterface|null $container The DI container.
 	 * @param LensResolver|null       $lens      The lens resolver.
+	 * @param TranslationCompletenessInterface|null $completeness The completeness service (default: the status service mock).
 	 *
 	 * @return RenderObject
 	 */
 	private function render(
 		?IRequest $request = null,
 		?ContainerInterface $container = null,
-		?LensResolver $lens = null
+		?LensResolver $lens = null,
+		?TranslationCompletenessInterface $completeness = null
 	): RenderObject {
 		return new RenderObject(
 			stores: new \OCA\OpenRegister\Service\Object\RenderStores(
@@ -127,7 +130,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translationHandler,
-					translationStatusService: $this->translationStatus,
+					translationStatusService: ($completeness ?? $this->translationStatus),
 					translationMapper: $this->createMock(TranslationMapper::class),
 					languageService: $this->createMock(LanguageService::class)
 				),
@@ -595,6 +598,89 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 			$messages->getArrayCopy()
 		);
 	}//end testTranslationCompletenessIsAttachedAndAFailureIsOnlyLogged()
+
+	/**
+	 * Entities of schema 7 with the given uuids.
+	 *
+	 * @param list<string> $uuids The uuids.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private function pageOf(array $uuids): array {
+		return array_map(
+			function (string $uuid): ObjectEntity {
+				$entity = $this->entity();
+				$entity->setUuid($uuid);
+				return $entity;
+			},
+			$uuids
+		);
+	}//end pageOf()
+
+	/**
+	 * A page render asks the completeness of all its rows once, and no row asks on its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function testAPageAsksTheCompletenessOfItsRowsOnce(): void {
+		$schema = $this->givenSchema();
+		$nl     = ['nl' => ['translated' => 1, 'total' => 1, 'ratio' => 1.0]];
+		$this->translationStatus->expects($this->once())->method('completenessForObjects')
+			->with(['u-1', 'u-2', 'u-3'], $schema)
+			->willReturn(['u-1' => $nl, 'u-2' => [], 'u-3' => $nl]);
+		$this->translationStatus->expects($this->never())->method('completenessForObject');
+
+		$rows = $this->render()->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame([$nl, null, $nl], array_map(fn (ObjectEntity $row) => $row->getTranslationCompleteness(), $rows));
+	}//end testAPageAsksTheCompletenessOfItsRowsOnce()
+
+	/**
+	 * A failed page ask leaves every row to ask on its own, and the page prime does not outlive the page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function testAFailedPageAskFallsBackPerRowAndThePrimeEndsWithThePage(): void {
+		$this->givenSchema();
+		$nl = ['nl' => ['translated' => 1, 'total' => 1, 'ratio' => 1.0]];
+		$this->translationStatus->method('completenessForObjects')
+			->willReturnOnConsecutiveCalls($this->throwException(new RuntimeException('boom')), ['u-1' => []]);
+		$this->translationStatus->expects($this->exactly(3))->method('completenessForObject')->willReturn($nl);
+		$messages = $this->collectDebugMessages();
+
+		$render = $this->render();
+		$rows   = $render->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->assertSame([$nl, $nl], array_map(fn (ObjectEntity $row) => $row->getTranslationCompleteness(), $rows));
+		$this->assertContains('[RenderObject] page translation completeness lookup failed; rows ask one by one: boom', $messages->getArrayCopy());
+
+		// The second page primes u-1 as untranslated; a later single read of u-1 asks again.
+		$this->assertNull($render->renderEntities(entities: $this->pageOf(['u-1']))[0]->getTranslationCompleteness());
+		$single = $this->entity();
+		$single->setUuid('u-1');
+		$this->assertSame($nl, $render->renderEntity(entity: $single)->getTranslationCompleteness());
+	}//end testAFailedPageAskFallsBackPerRowAndThePrimeEndsWithThePage()
+
+	/**
+	 * A completeness service without the batch contract is asked per row, as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function testACompletenessServiceWithoutTheBatchContractIsAskedPerRow(): void {
+		$this->givenSchema();
+		$nl           = ['nl' => ['translated' => 1, 'total' => 1, 'ratio' => 1.0]];
+		$completeness = $this->createMock(TranslationCompletenessInterface::class);
+		$completeness->expects($this->exactly(2))->method('completenessForObject')->willReturn($nl);
+
+		$rows = $this->render(completeness: $completeness)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+
+		$this->assertSame([$nl, $nl], array_map(fn (ObjectEntity $row) => $row->getTranslationCompleteness(), $rows));
+	}//end testACompletenessServiceWithoutTheBatchContractIsAskedPerRow()
 
 	/**
 	 * Registry state is read only for an annotated schema; a failure is only logged.
