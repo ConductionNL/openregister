@@ -240,6 +240,37 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	}//end getCompletenessByObject()
 
 	/**
+	 * Per-language completeness counts for many objects, in one grouped query per 1000 uuids.
+	 *
+	 * Returns `[objectUuid => [language => count]]`, counted as getCompletenessByObject()
+	 * counts one object; an object without a translated slot is absent.
+	 *
+	 * @param list<string> $objectUuids UUIDs of the objects to count rows for.
+	 *
+	 * @return array<string, array<string, int>>
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function getCompletenessByObjects(array $objectUuids): array {
+		$out = [];
+		foreach (array_chunk(array_values(array_unique($objectUuids)), 1000) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('object_uuid', 'language')
+				->selectAlias($qb->createFunction('COUNT(*)'), 'count')
+				->from('openregister_translations')
+				->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
+			$this->whereValuePresent(qb: $qb);
+			$qb->groupBy('object_uuid', 'language');
+
+			foreach ($this->fetchRows(qb: $qb) as $row) {
+				$out[(string)$row['object_uuid']][(string)$row['language']] = (int)$row['count'];
+			}
+		}
+
+		return $out;
+	}//end getCompletenessByObjects()
+
+	/**
 	 * Search translations by content + optional filters.
 	 *
 	 * - `query`           — case-insensitive substring against `value`

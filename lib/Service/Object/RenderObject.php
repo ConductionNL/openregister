@@ -42,6 +42,7 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\Calculation\CalculationPayload;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
@@ -162,6 +163,18 @@ class RenderObject implements RenderObjectInterface {
 	 * @var array<string, array>|null
 	 */
 	private ?array $pageExtendedRenders = null;
+
+	/**
+	 * The translation completeness of a page's rows, asked once per schema before the first row renders.
+	 *
+	 * Keyed by object uuid; each entry holds the schema id it was counted
+	 * against and the completeness. Null outside a page render, and a row
+	 * that is not in it (an extended object, a schema the prime could not
+	 * resolve) asks per row as a single read does.
+	 *
+	 * @var array<string, array{schema: int|null, completeness: array}>|null
+	 */
+	private ?array $pageTranslationCompleteness = null;
 
 	/**
 	 * The relation vocabulary reader, created on first use.
@@ -3360,7 +3373,13 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function setTranslationCompleteness(ObjectEntity $entity, Schema $schema): void {
-		$completeness = $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema);
+		$primed = ($this->pageTranslationCompleteness[(string) $entity->getUuid()] ?? null);
+		if ($primed !== null && $primed['schema'] === $schema->getId()) {
+			$completeness = $primed['completeness'];
+		} else {
+			$completeness = $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema);
+		}
+
 		if (count($completeness) > 0) {
 			$entity->setTranslationCompleteness($completeness);
 		}
@@ -5250,7 +5269,56 @@ class RenderObject implements RenderObjectInterface {
 		// issue 1+ queries per file per row. Caches are request-scoped and cleared in
 		// the finally of renderPage().
 		$this->batchPreloadFileObjects(entities: $entities);
+
+		$this->prefetchPageTranslationCompleteness(entities: $entities);
 	}//end preloadPage()
+
+	/**
+	 * Ask the translation completeness of a page's rows once per schema, when the completeness service can.
+	 *
+	 * One grouped query per schema on the page instead of one per row (a 100-row
+	 * list of a schema with translatable properties: 100 queries -> 1). A schema
+	 * without translatable properties asks nothing, as per row. A failure leaves the
+	 * rows to ask per row.
+	 *
+	 * @param array $entities The page of entities.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	private function prefetchPageTranslationCompleteness(array $entities): void {
+		$service = $this->enrichers->translations->translationStatusService;
+		if ($service instanceof TranslationCompletenessBatchInterface === false) {
+			return;
+		}
+
+		$bySchema = [];
+		foreach ($entities as $entity) {
+			if ($entity instanceof ObjectEntity === true && $entity->getUuid() !== null && $entity->getSchema() !== null) {
+				$bySchema[(string) $entity->getSchema()][] = (string) $entity->getUuid();
+			}
+		}
+
+		$primed = [];
+		try {
+			foreach ($bySchema as $schemaId => $uuids) {
+				$schema = $this->getSchema(id: $schemaId);
+				if ($schema === null) {
+					continue;
+				}
+
+				foreach ($service->completenessForObjects($uuids, $schema) as $uuid => $completeness) {
+					$primed[$uuid] = ['schema' => $schema->getId(), 'completeness' => $completeness];
+				}
+			}
+		} catch (\Throwable $e) {
+			$this->logRenderFailure(failure: 'page translation completeness lookup failed; rows ask one by one', error: $e);
+			return;
+		}
+
+		$this->pageTranslationCompleteness = $primed;
+	}//end prefetchPageTranslationCompleteness()
 
 	/**
 	 * Load the own-folder file ids of every page object that has a file property value, in one query.
@@ -5527,6 +5595,7 @@ class RenderObject implements RenderObjectInterface {
 			$this->fileTagsCache = [];
 			// PERF-8: clear the page-render flag, and the page's extended renderings with it.
 			$this->pageExtendedRenders = null;
+			$this->pageTranslationCompleteness = null;
 		}//end try
 
 		return $renderedEntities;
