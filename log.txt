@@ -6697,3 +6697,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T08:22:58Z integrator-20261130T072031-aee2d311 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-30T08:24:04Z integrator-20261130T072031-aee2d311 MERGED-TREE d27ef20a5f: 3 PRs, main now bf7f5b902c = tested tree
+2026-11-30T08:25:31Z session-20261130T075437-06ac8174 live-dossiq-2: MERGED dossiq#7511 (APP FIX PortalMessageDialog Send waits for the case read; reply-logs-a-contact-moment runs on simple structure, release fixme dropped: 2/2 x3 live with LIVE_SEND) and dossiq#7514 (related-case-linking seeds its own case + opens Related via overflow: skip -> 1/1 x3)
