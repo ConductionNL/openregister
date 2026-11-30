@@ -33,3 +33,11 @@ Commits, no Co-Authored-By. Log in log/KS.md; DONE when main builds green with t
 
 ## Update (coordinator, 30 Nov 13:00 UTC)
 UNBLOCKED: openregister #11528 (33a58eda8e) and pipelinq #4435 (b9e768c7) are merged. Build the full KvK seed now. cast.md on this branch is refreshed (Gouden Korst is not registered yet: its inschrijving is a live case).
+
+## Logo (Ruben, 30 Nov 13:08 UTC)
+The login page shows no KVK logo: thematiq does not vendor organisation logos (the kvk set is on the logo allowlist), so the
+instance must upload it. KVK gave permission for this demo: in the seed, upload the KVK wordmark from design-system
+main `screens-src/kvk/logos/logo.svg` (white variant `logo-wit.svg` where the header is dark) with Nextcloud's theming
+(`occ theming:config logo <file>`, and `logoheader`/`favicon` from `emblem.svg`), after `thematiq:theme:set kvk`. Smoke test:
+/login HTML references a theming logo URL that returns 200 with an SVG. Mention in the README that the logo is KVK's, used
+with permission for a hackathon.

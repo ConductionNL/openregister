@@ -20,3 +20,13 @@ not duplicate it.
    element, magenta primary buttons), goldens re-recorded the repo's way, docs page reasoning.
 2. Verify per BUILD-BRIEF (no live render possible in the cloud: say so; Ruben checks it on the KvK demo stack).
 3. PR `--base development`, admin merge on local green. Then log DONE.
+
+## Ruben's findings on the login page (30 Nov 13:08 UTC, instance with only thematiq kvk)
+Measured at /login with set kvk: the username field (autofocused) draws TWO lines: its 1px grey border (#949494) plus a
+2px petrol outline (`outline: 2px solid #00526e`). Ruben: on hover/focus the two lines around the inputs get "weird
+rounded cloud-like things at the ends". Fix generically in thematiq's form-control focus/hover mapping: one clean ring,
+not border + outline doubling (e.g. the border itself turns petrol and thickens, or a single outline with the radius of
+the control and outline-offset 0), radius 4px like the boards, no rounded blobs where the ring meets the label or the
+input's inner edges (check NcInputField's label/border pieces: inspect the ::before/::after and the label-notch, they
+are often what draws the "ends"). Check hover, focus and focus-visible on login, settings and a dialog. Write a vitest or
+golden that pins the focus ring per set so it cannot regress.
