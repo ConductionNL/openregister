@@ -136,3 +136,24 @@ The query counts are load-independent; the TTFB moved with the load (18 -> 35 du
 - Admin: the admin templates and the default template are read twice (`resolveTemplateRung` in both resolution chains).
 - The carried reactions read loads the dashboard again by uuid and then by id (`ReactionService::loadAndAuthorise` -> `PermissionService`).
 - `ProfileFieldsListener` reads the admin settings, the account and the profile values on every request (login hook), before the controller runs.
+
+## Round 4, cloud lane cloud-lptq-lp-speed (30 Nov 2026, 14:20-15:00Z)
+
+Own cloud sandbox: NC 34.0.6 from git tag v34.0.6 + 3rdparty, PostgreSQL 16, Redis (local, distributed, locking), `php -S` with 8 workers and opcache (validate_timestamps off), 4 vCPU shared by Chromium and PHP, load 1-3.6 during the run. launchpad development 7ee5c7b2 (nextcloud-vue 2.273.0), production build, `occ launchpad:demo:load`; no OpenRegister, no thematiq. Notifications: the git build of the server ships no notifications app (and no firstrunwizard), so its chunk CSS is absent for floor and page alike. Tool: nextcloud-vue `testing/performance.js` `measureLoad` (the gate's timing), 1920x1080, first-visit overlays seeded, form login; per page 2 warm-up pairs, then 3 rounds of 5 interleaved floor/page pairs; delta = median page - median floor of the same round. Script: one Playwright context per user (admin, pieter).
+
+| Page | floor | delta per round (ms) | median | rule (+150) |
+| --- | --- | --- | --- | --- |
+| Workspace (admin) | Dashboard | +676 / +654 / +702 (total 1395-1534, floor 741-835) | +676 | RED |
+| Workspace (pieter, Today) | Dashboard | +713 / +720 / +820 (total 1465-1660, floor 752-840) | +720 | RED |
+| Marketplace /store (admin) | Dashboard | +336 / +168 / +379 | +336 | RED |
+| Reports (admin) | Dashboard | +280 / +252 / +172 | +252 | RED |
+| Flows (admin) | Dashboard | +494 / +530 / +445 | +494 | RED |
+| Admin settings | Sharing | +8 / +251 / +150 (floor rounds had 3.3 s and 5.6 s outliers) | +150 | at the limit |
+
+First useful content: Workspace pieter 304-336 ms (floor 588-640), admin 268 ms in one round and 1384-1572 ms in two (after the hand-over, as in rounds 2-3).
+
+Where it is: not the server and not the network. HTML TTFB (curl, basic auth, median of 9) Workspace 623-634 ms vs Dashboard 574-584 ms (+40-60; basic auth adds the password hash to both), static assets serve in 2-3 ms (launchpad-main.js 3,635,929 bytes in 2.8 ms). So ~600 of the ~700 ms is in the browser on this 4-vCPU box: launchpad-main.js is 3.6 MB of script to parse and run, against 131 KB for dashboard-main.js, before the grid work rounds 2-3 described. Store/Reports/Flows load the same main bundle, which is why they are over here while round 2 measured them under the floor on a faster box.
+
+Not comparable to round 3's +224/+299: different box (4 shared vCPU vs a workstation), php -S instead of Apache. The relative order is the same; the absolute deltas scale with CPU speed, since the gap is script work.
+
+Per the lane rule: the Workspace is over, so the numbers are written and the lane stops here; the coordinator decides.
