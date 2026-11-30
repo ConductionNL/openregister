@@ -1,16 +1,18 @@
-live-launchpad-1 (on dossiq) run 2, 29 Nov 2026 22:15Z-, NC 34 MariaDB + APCu + Redis, php -S :8080, OR main abdb1d7d, dossiq development, ci-seed.sh (full baseline), mail_smtpmode null.
-Sandbox tips: PHPUnit runs with the phpunit 10.5 phar after `composer dump-autoload --dev` (dev zipballs 403, but the stubs only need the dev autoload map); dump back with --no-dev afterwards so tests/Stubs cannot shadow OpenRegister in the served app.
+live-launchpad-1 (on dossiq) run 2, 29 Nov 2026 22:15Z - 30 Nov 01:25Z, NC 34 MariaDB + APCu + Redis, php -S :8080, OR main abdb1d7d, dossiq development, ci-seed.sh (full baseline), mail_smtpmode null.
+Sandbox tips: PHPUnit runs with the phpunit 10.5 phar after `composer dump-autoload --dev` (dev zipballs 403, but the tests only need the dev autoload map); dump back with --no-dev afterwards so tests/Stubs cannot shadow OpenRegister in the served app. Cases are archival: overdue leftovers from earlier runs crowd 10-row dashboard tiles; purge E2EZAAK-* with occ openregister:objects:purge --force --apply.
 FIXED (PRs, live green, merges queued in COORDINATOR-QUEUE; this session's own merge call was refused by its permission check):
-- case-lifecycle-on-the-page #7303: 5/11 -> 11/11 (full draws the vertical CnTimelineStages, not the simple structure's bars).
-- case-objects-hinge #7305: 0/5 -> 4/5; 5th (reverse view) blocked by OpenRegister (queued for the integrator): /referenced-by empty on MySQL (pg_tables), exact-match _relations_contains vs uri relations, caseObject _name not resolved through $ref.
-- case-timeline #7309: 0/3 -> 3/3 (sidebar opened through More).
-- case-priority #7321: APP FIX (case.impact/urgency schema default shadowed the case type's declared defaults) + e2e 7/12 -> 10/12; PHPUnit CasePriority 47/47.
-- case-sharing-mints-access-links #7328: APP FIX (pausing a link now writes the share record's status; stateOf reads it) 3/4 -> 4/4; PHPUnit 34/34.
-- case-reminder #7329: 4/5 -> 5/5 (assigned reminder completed without a claim).
-- case-requester #7343: whole file red -> 6/6 (BSN filter refused as show-on-request; labels; edit lock released before teardown).
-STILL RED, diagnosed:
-- case-search-declares-its-fields 'identifier answers to the whole case number': OpenRegister ignores matchType on operator-free _search (propertySearchPredicates LIKEs every string column). Queued for the OR integrator; spec is right.
-- case-people-on-the-case 'People tab lists the party by name' and case-parties x2: the Parties widget reads OpenRegister /parties, the spec links people through /contacts (a dossiq role row): the party-model gap live-dossiq-1 named.
-- case-priority 'sorts the case list by priority' (priority-badge rendered nowhere) and 'case page shows a priority nobody can type' (data-cn-field only in form dialogs): need a board check.
-- case-edit-lock (not run here): Cancel on the case edit form did not release OpenRegister's edit lock on this rig.
-IN PROGRESS: batch changed-surfaces..dependent-term (17 files, minus leased ones).
+- case-lifecycle-on-the-page #7303 5/11 -> 11/11; checklist-per-status #7372 6/7 -> 7/7 (full draws the vertical CnTimelineStages, not bars).
+- case-objects-hinge #7305 0/5 -> 4/5 (5th blocked by OpenRegister, queued for the integrator).
+- case-timeline #7309 0/3 -> 3/3; case-reminder #7329 4/5 -> 5/5; case-requester #7343 0/6 -> 6/6; custody-and-handover-of-a-case #7353 3/6 -> 6/6; changed-surfaces #7373 4/5 -> 5/5.
+- APP FIXES: case-priority #7321 (impact/urgency schema default shadowed the case type defaults; e2e 7/12 -> 10/12); case-sharing-mints-access-links #7328 (paused link reads paused; 3/4 -> 4/4); dashboard-tiles #7357 (termSignalFrom had no column, Deadline signals always empty; 2/7 -> 7/7; run occ openregister:rematerialise-calculations dossiq case after deploy); dependent-term #7363 (term-follow offer written with actor null, refused by the engine; 0/3 -> 3/3); data-subject-requests-drive-the-platform #7368 (readOnly erasure/export stamps as a system write; 0/4 -> 4/4; security review of the elevation).
+PATTERN worth a sweep: app code that saves its own readOnly stamps through an ordinary saveObject is refused by OpenRegister's enforceReadOnlyOnUpdate ('Cannot modify readOnly properties'); #7368 fixed the DSR one; the case-merge one (MergeService mergeState) is queued for the integrator. grep other services that write readOnly fields.
+OPENREGISTER (queued for the integrator): /referenced-by empty on MySQL (pg_tables); _relations_contains exact-match vs uri relations; _search ignores matchType on operator-free terms.
+STILL RED, diagnosed, free to take:
+- case-search-declares-its-fields x1: OpenRegister matchType gap above; spec is right.
+- case-people-on-the-case x1, case-parties x2: Parties widget reads OpenRegister /parties, spec links people via /contacts (party-model gap).
+- case-priority x2: priority-badge and data-cn-field=priority are rendered nowhere; board check needed.
+- citizen-lookup x5: spec calls /api/kcc/contactmomenten, route is now /api/kcc/contact-moments (overlaps lease renamed-api-aliases).
+- code-lists-from-concepts x1: fillChoices leaves the Choices textarea empty (form autosave? shared helper tests/e2e/helpers/field-form.ts, which casetype-field-vocabulary also uses).
+- cmmn-retirement x2: cn-plan (case plan widget) not visible on the case page within 45 s; not diagnosed.
+- decision-outcomes-on-the-case x1: an update of caseType refused 400 (likely the same readOnly pattern); demo-caseload x1: seeded engine task not on its detail page. Not diagnosed.
+- case-edit-lock (not run): Cancel on the case edit form did not release OpenRegister's edit lock on this rig.
