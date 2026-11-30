@@ -6539,3 +6539,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T04:02:26Z integrator-20261130T032014-6950574a GREEN tree 949f4d63f1 on dev 94965f744d prs 7 front=ok: Tests: 68888, Assertions: 245785, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
 2026-11-30T04:02:44Z integrator-20261130T032014-6950574a PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
+2026-11-30T04:03:07Z session-20261130T025535-f7de175d live-pipelinq-1 (session f7de175d) holds e2e-pipelinq-dashboard-analytics and e2e-pipelinq-align-claims-first-hour; other pipelinq live sessions please lease e2e-pipelinq-<spec> before taking a red spec (two visual-coverage PRs, #4363 and #4365, fixed the same file).
