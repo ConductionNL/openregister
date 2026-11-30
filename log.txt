@@ -6774,3 +6774,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T14:06:07Z integrator-20261130T124952-92e2165f GREEN tree b71db942bc on dev dbab0d4695 prs 4 front=ok: Tests: 69163, Assertions: 246788, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36.
 2026-11-30T14:06:25Z integrator-20261130T124952-92e2165f PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
+2026-11-30T14:07:17Z b-decidiq-20261130T140717-36e9a12f b-decidiq overlap guard: lane lease held by b-decidiq-20261130T134647-fa77c931 (to 17:46Z), its shillinq branch cloud/b-decidiq-help-shillinq-dead-aggregations pushed 13:54Z; this 14:06Z run ends without building
