@@ -1,0 +1,49 @@
+From 583d0a14c2d71424488115a83defc67eed65d0af Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <ruben@conduction.nl>
+Date: Mon, 30 Nov 2026 04:57:56 +0000
+Subject: [PATCH] fix(quality): the Newman job configures the APCu cache
+ backend like Playwright
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ .github/workflows/quality.yml | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/.github/workflows/quality.yml b/.github/workflows/quality.yml
+index d014c86..753e7c3 100644
+--- a/.github/workflows/quality.yml
++++ b/.github/workflows/quality.yml
+@@ -4854,7 +4854,8 @@ jobs:
+         uses: shivammathur/setup-php@v2
+         with:
+           php-version: ${{ inputs.php-version }}
+-          extensions: mbstring, intl, sqlite3, pgsql, pdo_pgsql, zip, gd, curl, xml, json
++          extensions: mbstring, intl, sqlite3, pgsql, pdo_pgsql, zip, gd, curl, xml, json, apcu
++          ini-values: apc.enable_cli=1
+           tools: composer:v2
+ 
+       - name: Checkout additional apps
+@@ -4970,6 +4971,20 @@ jobs:
+           cd ../../
+           php occ app:enable ${{ inputs.app-name }}
+ 
++      # Same cache backend as the Playwright job (see "Configure the Nextcloud
++      # cache backend" there). Without one, everything an app keeps through
++      # ICacheFactory is gone by the next request: response-cache HITs, rate
++      # and tier budgets, MCP sessions and one-time-token replay checks all
++      # read as broken in Newman while the app is fine.
++      - name: Configure the Nextcloud cache backend
++        run: |
++          cd server
++          php -r 'exit(extension_loaded("apcu") && ini_get("apc.enabled") ? 0 : 1);' \
++            || { echo "::error::apcu is not loaded/enabled for the CLI SAPI; php -S would run without a cache and cache-backed requests would silently degrade."; exit 1; }
++          php occ config:system:set memcache.local --value '\OC\Memcache\APCu'
++          php occ config:system:set memcache.distributed --value '\OC\Memcache\APCu'
++          php occ config:system:get memcache.distributed
++
+       - name: Start PHP built-in server
+         # Same front-controller router as the Playwright job — see the long
+         # comment on that step. Without it, `php -S` returns 404 for any path
+-- 
+2.43.0
+
