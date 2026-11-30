@@ -8,3 +8,7 @@ organisations-page.spec.ts:101:6 :: OR: member PATCH 500 not 403 (as before)
 shared-organisation.spec.ts:169:6 :: waits OR object-organisation-from-a-property (openregister#10281)
 publication-create.spec.ts:64:6 + publication-schema-added-field.spec.ts:109:6 :: app: New Publication opens the generic property table, needs design/build (as before)
 performance.js Dashboard/Search/Catalogs/Directory :: speed RED, numbers in PERF-HANDOFF 04:52Z (Search first content 512 ms after #3423, was ~1150)
+
+# RUN 2, live-opencatalogi-1 30 Nov 07:30-07:58Z: development 3f4f1a1-era (after #3436 #3438), own sandbox NC 34.0.6 MariaDB behind nginx + php-fpm 8.3 (static 12, opcache), APCu + Redis, cron loop, OR main 8bd07da8, CI seed + refill 1/s (opencatalogi#3439), :8081, no integriq: 324 passed / 12 failed / 14 skipped / 4 did not run (28.1m; was 319/15).
+GONE: data-file-import-failure-alert :94/:152 (cause found: OR notification bucket drained in Redis, refill 1/60 s; fixed by #3439), instance-staging-mode :49, woo-national-output-assurance :74, organisations-page :101.
+STILL RED, same reasons as above: integrations-page :88/:115/:166 + woo-national-output-assurance :82 (sandbox: integriq not installed), shared-organisation :169 (openregister#10281), publication-create :64 + publication-schema-added-field :109 (app: needs design/build), performance.js Dashboard/Search/Catalogs/Directory/Flows (speed).
