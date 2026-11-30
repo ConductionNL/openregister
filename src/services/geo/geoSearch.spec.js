@@ -7,7 +7,7 @@
  * geoSearch: the records list's search parameters and a drawn area go to
  * objects#geoSearch as one body, `geometry.within` beside the filters.
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 
 import { geoSearchBody, searchWithinArea } from './geoSearch.js'

@@ -36,7 +36,7 @@ interface ObjectFileCopierInterface {
 	 *
 	 * @return list<array{id: string, title: string, outcome: string, reason: string|null}> One outcome per file, in the source's order.
 	 *
-	 * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	public function copy(ObjectEntityInterface $source, ObjectEntityInterface $copy): array;
 }//end interface

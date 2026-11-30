@@ -245,7 +245,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return ObjectEntity|null The merged copy.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	private function draftSubject(AccessLinkInterface $link): ?ObjectEntity {
 		$draftUuid = (string)$link->getSubjectId();

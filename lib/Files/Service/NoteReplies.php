@@ -35,7 +35,7 @@ use OCP\Comments\NotFoundException as CommentsNotFoundException;
  * Replies between notes: a reply hangs on a note of the same object that its
  * writer may read, never shows more widely than that note, and outlives it.
  *
- * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+ * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
  */
 final class NoteReplies {
 
@@ -68,7 +68,7 @@ final class NoteReplies {
 	 *
 	 * @throws InvalidNoteParentException When the parent is missing, on another object or hidden from the writer.
 	 *
-	 * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
 	 */
 	public function attach(IComment $reply, NoteDraft $draft): ?string {
 		$parent = $this->parentOf(draft: $draft);
@@ -91,7 +91,7 @@ final class NoteReplies {
 	 *
 	 * @return array{parentId: int|null, replyCount: int, parentDeleted: bool}
 	 *
-	 * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
 	 */
 	public function fields(IComment $comment, array $knownIds=[]): array {
 		$parentId = (int) $comment->getParentId();

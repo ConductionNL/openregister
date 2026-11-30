@@ -77,7 +77,7 @@ interface FlowTimerControlInterface {
 	 *
 	 * @return int How many timers changed calendar.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function recalendarForSubject(TimerSubjectRef $subject, string $recordType, TimerChange $change): int;
 }//end interface

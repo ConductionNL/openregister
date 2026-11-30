@@ -309,7 +309,7 @@ class UrnService implements UrnServiceInterface {
 	 * @param string $uuid The object uuid.
 	 *
 	 * @return string
-	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function objectApiUrl(array $slugs, string $uuid): string {
 		return $this->urlGenerator->getAbsoluteURL(
@@ -372,7 +372,7 @@ class UrnService implements UrnServiceInterface {
 	 * Each captures 1=register ref, 2=schema ref, 3=uuid.
 	 *
 	 * @return array<int, string> The regex patterns, in match order.
-	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function objectUrlPatterns(): array {
 		$escapedBase = preg_quote(rtrim($this->urlGenerator->getAbsoluteURL('/'), '/'), '/');

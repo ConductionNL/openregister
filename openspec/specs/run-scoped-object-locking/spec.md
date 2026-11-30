@@ -1,4 +1,4 @@
-# Spec: run-scoped object locking
+# run-scoped-object-locking Specification
 
 ## Purpose
 
@@ -7,7 +7,7 @@ always released. Locks were writable and readable before this change and
 blocked nothing on the service write path; ownership was keyed on the user
 alone, so two runs under one identity could not conflict with each other.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: A lock records whether a run or a person holds it
 
@@ -319,8 +319,6 @@ and SHALL NOT be treated as an error: nothing was refused and nothing threw.
 - **WHEN** `DELETE` is sent to the object's `/lock` path
 - **THEN** the route MUST resolve to the same controller method as `POST /unlock`
 - @e2e exclude covered by LockRoutesTest
-
-## MODIFIED Requirements
 
 ### Requirement: A lock records what it was taken for
 

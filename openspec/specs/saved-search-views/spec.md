@@ -386,3 +386,106 @@ Listing views SHALL return only the caller's own views, views shared with the ca
 - **WHEN** user B, who is in the admin group, lists views
 - **THEN** A's view is absent from the list
 - @e2e exclude {list query, covered by tests/Unit/Db/ViewMapperListsOnlyReachableViewsTest.php}
+
+### Requirement: A saved view can present records as a gallery
+
+A saved view SHALL accept `presentation.viewType` `gallery` with `coverField`,
+`titleField`, `cardFields` and `cardSize`. The save MUST refuse a `coverField` that is
+not a file or image property of the view's schema, and any field that is not a
+property of that schema. `coverField` SHALL default to the schema's
+`objectImageField`.
+
+#### Scenario: A caseworker saves a gallery of buildings
+
+- **GIVEN** the schema `panden` with an image property `foto` set as its `objectImageField`
+- **WHEN** a caseworker saves a view with `viewType` `gallery`, `titleField` `adres` and card fields `bouwjaar` and `gebruiksdoel`
+- **THEN** the view reads back with that presentation and `coverField` `foto`
+- @e2e exclude {specified only; task 2.3 adds the editor path to tests/e2e/gallery-view.spec.ts}
+
+#### Scenario: A text field cannot be the cover
+
+- **GIVEN** the same schema
+- **WHEN** a client saves a gallery view with `coverField` `adres`
+- **THEN** the save is refused with a validation error naming `coverField`
+- @e2e exclude {specified only; task 1.1 adds the validation test}
+
+### Requirement: The search page renders a gallery view as cards
+
+The search page SHALL render a gallery view as a paged grid of cards with the cover,
+the title and up to four card fields, SHALL show the schema icon when a record has no
+cover or the viewer may not read it, and SHALL open the record when a card is chosen.
+
+#### Scenario: A caseworker browses buildings by photo
+
+- **GIVEN** the gallery view of `panden` and 120 buildings, 100 with a photo
+- **WHEN** a caseworker opens the view
+- **THEN** the page shows cards with photos for the buildings that have one and the schema icon for the rest
+- **AND** choosing a card opens that building's detail page
+- @e2e exclude {specified only; task 2.1 adds tests/e2e/gallery-view.spec.ts}
+
+### Requirement: A view may declare a count alert
+
+A View SHALL accept an optional `alert` block with `operator` (`gte` or
+`lte`), `threshold`, `recipients`, `channels` and `every`, validated with the
+notification engine's recipient and channel grammar. A recipient is
+`user:<uid>` for a person or a bare Nextcloud group id, the same strings the
+app's RBAC rules use. The channels delivered are `nc-notification` (the
+default) and `email`. Only the view's owner,
+or a user with write on a shared view, SHALL set or clear it.
+
+#### Scenario: a malformed alert is refused
+
+- **GIVEN** a view update with `alert: {operator: "above", threshold: 10}`
+- **WHEN** it is saved
+- **THEN** the response is 422 naming `operator`
+
+### Requirement: A view alert fires once per crossing and re-arms
+
+A timed sweep SHALL count each due view's query under the owner's RBAC,
+SHALL dispatch the alert through the notification engine when the count
+crosses the threshold in the declared direction, SHALL then hold state
+`fired` until a later count is back across the line, and SHALL expose
+`alertState` (state, last count, last evaluated) on the view.
+
+#### Scenario: a standing backlog pages once
+
+- **GIVEN** a view with `gte 20` evaluated every 15 minutes and a count of 23 for two hours
+- **WHEN** eight sweeps run
+- **THEN** the recipients receive one notification and the view reads `fired` with last count 23
+- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/view-alert.spec.ts when the field ships in nextcloud-vue}
+
+#### Scenario: the crossing reaches each named person once
+
+- **GIVEN** an alert with recipients `user:alice` and `teamleads`, a group holding alice and bob
+- **WHEN** the count crosses the threshold
+- **THEN** alice and bob each receive one notification naming the view, the count and the threshold
+- **AND** a recipient this server does not have, or a channel nothing delivers, is named in the log rather than skipped in silence
+- @e2e exclude {delivery, covered by ViewAlertCrossedListenerTest; task 3.1 adds the e2e when the field ships in nextcloud-vue}
+
+#### Scenario: the alert re-arms when the backlog clears
+
+- **GIVEN** the same view in state `fired`
+- **WHEN** a sweep counts 12
+- **THEN** the view reads `armed` and the next count of 21 fires again
+- @e2e exclude {state machine, covered by sweep unit tests}
+
+#### Scenario: the count is the view's own rows
+
+- **GIVEN** a view over register 102 and schema 1683 holding three live records, with facet filters and search terms, alert `gte 4`
+- **WHEN** a sweep runs
+- **THEN** it counts the rows the view's registers, schemas, filters and search terms name, as the owner, and nothing fires
+- **AND** a view that names no register and no schema is not counted, and its state is left as it was
+- @e2e exclude {count path, covered by ViewAlertCountsTheViewQueryTest over the real ObjectService}
+
+### Requirement: The alert sweep is bounded
+
+The sweep SHALL evaluate only views whose `every` has elapsed, SHALL cap the
+number evaluated per pass, SHALL keep a watermark so no view starves, and
+SHALL count rather than list.
+
+#### Scenario: a thousand views do not stall the pass
+
+- **GIVEN** 1,000 views with alerts due at once and a cap of 200
+- **WHEN** five passes run
+- **THEN** every view is evaluated exactly once and no pass exceeds the cap
+- @e2e exclude {bounded sweep, covered by unit tests}

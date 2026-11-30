@@ -40,7 +40,7 @@ final class DashboardControllerServices {
 	 * @param ShellBootReadsInterface|null $bootReads        The shell reads the dashboard page carries
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-5
-	 * @spec openspec/changes/shell-reads-from-initial-state/specs/apphost-boilerplate/spec.md
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function __construct(
 		public readonly DashboardService $dashboardService,

@@ -260,7 +260,7 @@ class PropertyVocabularyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testTheRequiredWhenKeyIsPublished(): void {
 		$this->assertContains(needle: 'x-openregister-required-when', haystack: $this->vocabulary->keys());

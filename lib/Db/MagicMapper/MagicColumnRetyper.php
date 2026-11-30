@@ -75,7 +75,7 @@ final class MagicColumnRetyper {
 	 * @return array<string> The column names retyped.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function orderedJson(TableStructureSync $sync): array {
 		if ($sync->orderedJsonAsText === true && $sync->isPostgres === false) {
@@ -104,7 +104,7 @@ final class MagicColumnRetyper {
 	 *
 	 * @return array<string> The column names retyped.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function orderedJsonToText(TableStructureSync $sync): array {
 		$retyped = [];
@@ -210,7 +210,7 @@ final class MagicColumnRetyper {
 	 *
 	 * @return bool Whether the statement succeeded.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function retypeToCheckedText(TableStructureSync $sync, string $columnName): bool {
 		$sql = $sync->columnSql();

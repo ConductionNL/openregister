@@ -210,7 +210,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function runUnderCause(DeferredListenerContext $context): void {
 		$cause = $context->getCause();

@@ -2452,7 +2452,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function readClientCauseAttempt(ObjectSaveCall $call): void {
 		$call->flags->clientCauseAttempt = (($call->selfData[WriteCause::CLIENT_ATTEMPT_KEY] ?? false) === true);
@@ -2469,7 +2469,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function noteClientCauseAttempt(ObjectSaveCall $call, ObjectEntity $object): void {
 		if ($call->flags->clientCauseAttempt === true) {
@@ -3557,7 +3557,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return string `unchanged` or `updated`.
 	 *
-	 * @spec openspec/changes/widget-record-import/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
 	 */
 	private static function previewUpdateOutcome(?array $prepared, ?array $stored): string {
 		if ($prepared === $stored) {
@@ -4766,7 +4766,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return ObjectEntity The saved object, or in a dry run the prepared one.
 	 *
-	 * @spec openspec/changes/widget-record-import/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
 	 */
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->previewing = $run->dryRun;
@@ -5278,7 +5278,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return AuditTrail The audit row.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function auditUpdate(ObjectUpdateRun $run, ObjectEntity $updatedEntity): AuditTrail {
 		return $this->auditTrailMapper->recordChange(

@@ -345,7 +345,7 @@ class OasService implements OasServiceInterface {
 	 *
 	 * @var array<string, mixed>
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private const WHERE_QUERY_PARAMETER = [
 		'name' => '_where',
@@ -1194,7 +1194,7 @@ class OasService implements OasServiceInterface {
 	 * @return array The parameters.
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md#requirement-a-propertys-existence-is-described-only-to-a-caller-who-may-read-it-req-rbac-141
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-propertys-existence-is-described-only-to-a-caller-who-may-read-it-req-rbac-141
 	 */
 	private function propertyFilterParameters(object $schema): array {
 		$parameters = [];

@@ -14,7 +14,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/processing-catalogue-seeded-on-import/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
+ * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ interface ProcessingCatalogueSeederInterface {
 	 *
 	 * @return array{created: list<string>, kept: list<string>, failed: array<string, string>}
 	 *
-	 * @spec openspec/changes/processing-catalogue-seeded-on-import/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
 	 */
 	public function seed(array $data): array;
 }//end interface

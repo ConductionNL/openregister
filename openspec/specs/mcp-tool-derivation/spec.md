@@ -1,4 +1,12 @@
-## MODIFIED Requirements
+# mcp-tool-derivation Specification
+
+## Purpose
+
+How OpenRegister derives MCP tools from schemas, and what a derived tool's
+schemas carry: the `outputSchema` describes the response envelope, not the
+item, and the derived tool payload is measured rather than assumed.
+
+## Requirements
 
 ### Requirement: A derived tool's `outputSchema` MUST describe the envelope, not the item
 

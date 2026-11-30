@@ -165,7 +165,7 @@ final class SchemaRowCache {
 	 *
 	 * @return Schema|null The entity, or null on a miss.
 	 *
-	 * @spec openspec/changes/schema-bulk-read-caches-the-entity/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-schema-bulk-read-caches-the-entity/tasks.md#task-1
 	 */
 	public function entity(array $probe): ?Schema {
 		$key = self::entityKey(probe: $probe);
@@ -201,7 +201,7 @@ final class SchemaRowCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-bulk-read-caches-the-entity/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-schema-bulk-read-caches-the-entity/tasks.md#task-1
 	 */
 	public function keepEntity(array $row, Schema $entity): void {
 		$key = self::entityKey(probe: $row);

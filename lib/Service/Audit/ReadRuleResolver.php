@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * granted on. No rule mediated the read, and none is named, for an administrator, the
  * object's owner, or a schema without read rules (or one opting in with `public: true`).
  *
- * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
  */
 final class ReadRuleResolver implements ReadRuleResolverInterface {
 
@@ -64,7 +64,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 * @param ConditionMatcher      $conditionMatcher The shared `match` evaluator.
 	 * @param LoggerInterface       $logger           Logs a schema that could not be read.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
@@ -84,7 +84,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 *
 	 * @return ReadRuleMatch|null The rule, or null.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function resolve(ObjectEntityInterface $object): ?ReadRuleMatch {
 		$schemaId = $object->getSchema();
@@ -131,7 +131,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 *
 	 * @return ReadRuleMatch|null The rule, or null when none mediated the read.
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function matchFor(?array $authorization, ?string $version, ObjectEntityInterface $object, ReadRuleCaller $caller): ?ReadRuleMatch {
 		if ($this->bypassesRules(object: $object, caller: $caller) === true) {

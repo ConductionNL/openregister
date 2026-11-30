@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The users, event dispatcher and logger an alert sweep runs as, reports through and logs with.
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
  */
 final readonly class ViewAlertSweepPlatform {
 	/**
@@ -39,7 +39,7 @@ final readonly class ViewAlertSweepPlatform {
 	 * @param IEventDispatcher $dispatcher Dispatches the crossed-alert event.
 	 * @param LoggerInterface  $logger     Logger.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */
 	public function __construct(
 		public IUserManager $users,

@@ -80,7 +80,7 @@ class CloudEventFormatterTest extends TestCase {
 	/**
 	 * A write through the versioned path carries the same subject as the unversioned one.
 	 *
-	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function testTheSubjectIsReadFromTheVersionedObjectPath(): void {
 		/** @var IRequest&MockObject $request */

@@ -3542,7 +3542,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return array<string, mixed>|null The block, with the matrix's rules in it.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function compileDepartmentMatrix(?array $authorization, Schema $schema): ?array {
@@ -3612,7 +3612,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return array{values: list<string>, scopes: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function previewDepartmentMatrix(Schema $schema, IUser $user): array {
 		$matrix = ($schema->getAuthorization()[DepartmentMatrixCompiler::KEY] ?? null);
@@ -3683,7 +3683,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return DepartmentMatrixPersonValues The reader.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
 	 */
 	private function personValues(): DepartmentMatrixPersonValues {
 		$this->personValues ??= new DepartmentMatrixPersonValues(

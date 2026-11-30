@@ -288,7 +288,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return array<int, Task> The tasks, oldest first.
 	 *
-	 * @spec openspec/changes/object-task-reader/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
 	 */
 	public function findByObjectUuid(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();

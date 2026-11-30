@@ -97,7 +97,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the matrix cannot be compiled.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function checkDepartmentMatrix(Schema $schema): void {
 		$authorization = $schema->getAuthorization();

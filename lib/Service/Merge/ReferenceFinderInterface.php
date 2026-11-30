@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Merge;
  * index with no organisation or owner filter, so a reference in another
  * organisation is relinked too (design D-1).
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 interface ReferenceFinderInterface {
 
@@ -36,7 +36,7 @@ interface ReferenceFinderInterface {
 	 *
 	 * @return iterable<ReferencingObject>
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	public function referencingObjects(string $uuid): iterable;
 }//end interface

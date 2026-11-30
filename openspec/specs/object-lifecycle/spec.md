@@ -3483,6 +3483,142 @@ locked it.
 - **WHEN** `piet` opens `melding-1`
 - **THEN** the record page shows no lock notice
 
+### Requirement: The metadata-column healer answers known-healthy tables from one cache entry
+
+The healer SHALL keep the tables it found complete in one distributed-cache
+entry per metadata column version, each with the expiry of its healthy answer,
+and SHALL read that entry at most once per process. A table with an unexpired
+entry SHALL be treated as complete without reading its own key. A table that
+cannot be healed, or that is forgotten, SHALL be taken out of the entry. A
+table without an unexpired entry SHALL be answered from its own keys as before.
+
+#### Scenario: a request that touches every magic table
+- **GIVEN** 573 magic tables found complete within the healthy lifetime
+- **WHEN** one request uses all of them
+- **THEN** the healer SHALL read the distributed cache once
+- @e2e exclude {cache reads have no screen; covered by MagicMetadataColumnHealerMapTest and the live timing}
+
+#### Scenario: a dropped table
+- **GIVEN** a table in the healthy entry
+- **WHEN** the table is forgotten
+- **THEN** it SHALL be taken out of the entry as stored at that moment, and the next request SHALL inspect it again
+- @e2e exclude {covered by MagicMetadataColumnHealerMapTest}
+
+### Requirement: A transition carries a form whose values save with the move
+
+A static transition, a graph block, a side move or a reopen MAY declare a
+`form` naming schema properties and which are required. The transition
+endpoint SHALL accept those values beside the action id, SHALL validate
+them against the schema, SHALL write them in the same save as the lifecycle
+field, and the transition's audit entry SHALL list them.
+`availableActions()` SHALL return each action's form definition.
+
+#### Scenario: closing with a result is one save and one audit entry
+
+- **GIVEN** a `case` whose graph declares a form with required `result` on the move to the terminal status
+- **WHEN** the handler applies that move with `result: 'granted'`
+- **THEN** the case's status and result change in one save and one audit entry lists both
+- @e2e exclude {API-only; covered by tests/integration/openregister-lifecycle-side-moves.postman_collection.json}
+
+#### Scenario: a required form value missing is refused
+
+- **GIVEN** the same case
+- **WHEN** the handler applies the move without `result`
+- **THEN** the transition is refused with 422 naming `result` and the status is unchanged
+- @e2e exclude {form validation is covered by unit tests on TransitionEngine}
+
+### Requirement: Side moves set a second field and freeze the graph while set
+
+A graph block MAY declare `sideMoves`, each naming a boolean field, the
+value it sets and a label. The engine SHALL offer a side move whose field
+is not yet at its value, SHALL refuse every graph move while any side
+move's field is set, and SHALL offer the reversing side move instead.
+
+#### Scenario: a suspended case offers resume only
+
+- **GIVEN** a case at status `In behandeling` with side moves `suspend` (sets `suspended` true) and `resume` (sets it false)
+- **WHEN** the handler applies `suspend` and lists available actions
+- **THEN** the list holds `resume` and no `move-to` action
+- @e2e exclude {API-only; covered by tests/integration/openregister-lifecycle-side-moves.postman_collection.json}
+
+### Requirement: A declared reopen is the only move out of a terminal state
+
+A graph block MAY declare `reopen` with a target sibling and a required
+action, `manage` by default. The engine SHALL offer `reopen` on an object
+in a terminal state to a user who holds that action, SHALL apply it as a
+named transition through the guard registry, and SHALL audit it as a
+reopen. Without a declared reopen, terminal states SHALL stay locked out as
+before.
+
+#### Scenario: a manager reopens a closed case
+
+- **GIVEN** a closed case whose graph declares `reopen` to the first status and a user with `manage`
+- **WHEN** the user applies `reopen`
+- **THEN** the status becomes the first status and the audit entry is of kind reopen
+- @e2e exclude {API-only; covered by tests/integration/openregister-lifecycle-side-moves.postman_collection.json}
+
+#### Scenario: a handler without manage is not offered reopen
+
+- **GIVEN** the same closed case and a user with `update` only
+- **WHEN** they list available actions
+- **THEN** the list is empty
+- @e2e exclude {the guard is covered by unit tests on TransitionEngine}
+
+### Requirement: A conditionally required field is enforced on every save
+
+A property MAY carry `x-openregister-required-when` with one condition
+`{ field, op, value }` or a list of them, where `op` is one of `eq`, `neq`,
+`gt`, `gte`, `lt`, `lte`, `empty` and `notEmpty`. When all its conditions hold
+on the object as it will be saved and the property is empty, OpenRegister
+SHALL refuse the create or update with 422 naming the property and the
+condition, on every write path that dispatches the object create and update
+events. The schema validator SHALL refuse an unknown operator or a `field` the
+schema does not declare.
+
+#### Scenario: a complaint without a category is refused
+
+- **GIVEN** schema `verzoek` where `complaintCategory` carries `x-openregister-required-when: { "field": "requestType", "op": "eq", "value": "Klacht" }`
+- **WHEN** a client that skips the form calls `POST /api/objects/{register}/verzoek` with `requestType: "Klacht"` and no `complaintCategory`
+- **THEN** the answer is 422 naming `complaintCategory` and the condition on `requestType`
+- **AND** the same payload with a `complaintCategory` is created
+- @e2e exclude {specified only; task 2.2 adds the Newman case}
+
+#### Scenario: the rule does not apply when its condition does not hold
+
+- **GIVEN** the same schema
+- **WHEN** the client creates a `verzoek` with `requestType: "Vraag"` and no `complaintCategory`
+- **THEN** the object is created
+- @e2e exclude {specified only; covered by RequiredWhenListenerTest in task 2.1}
+
+#### Scenario: a condition on an undeclared field is refused at schema save
+
+- **GIVEN** an administrator editing schema `verzoek`
+- **WHEN** the administrator saves a property with `x-openregister-required-when: { "field": "soort", "op": "eq", "value": "x" }` while the schema has no `soort`
+- **THEN** the schema save is refused with 422 naming the property and `soort`
+- @e2e exclude {API contract; covered by PropertyValidatorHandlerTest in task 1.2}
+
+### Requirement: The object list MUST offer a deleted lens shaped like the archive lens
+
+The object list, its count and its facets SHALL read `_deleted`: absent or false lists the working set (soft-deleted rows left out), `true` lists the soft-deleted rows alone, and `any` lists both. `_includeDeleted=true` SHALL keep meaning both. A value that is neither a spelling of true nor `any` SHALL list the working set. The lens SHALL NOT change who may read a row.
+
+#### Scenario: A consumer lists the deleted rows of one schema
+
+- **GIVEN** a schema with 300 live objects and 10 soft-deleted ones
+- **WHEN** `GET /api/objects/{register}/{schema}?_deleted=true` is called by a user who could read them
+- **THEN** the 10 soft-deleted objects are returned, each with its `@self.deleted` marker
+- **AND** the total is 10
+
+#### Scenario: Nobody asks
+
+- **GIVEN** the same schema
+- **WHEN** the list is called without `_deleted`
+- **THEN** the 300 live objects are listed and no soft-deleted one
+
+#### Scenario: A typo
+
+- **WHEN** the list is called with `_deleted=yes please`
+- **THEN** the working set is listed
+
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage
 - **schema-hooks** — schema hooks fire via event dispatcher after each successful save

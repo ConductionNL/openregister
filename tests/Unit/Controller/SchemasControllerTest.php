@@ -825,7 +825,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A rename that leaves a published trigger watching the old name saves, and the response carries the warning.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function testARenameWarnsAboutTheFlowTriggersThatWatchTheOldName(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -849,7 +849,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Without a warning the response is the schema alone, as before.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function testAnUpdateWithoutFlowWarningsReturnsTheSchemaAsBefore(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -898,7 +898,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A rename check that throws is logged and never fails the save.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function testAFailingRenameCheckIsLoggedAndTheSaveStands(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');

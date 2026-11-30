@@ -7,7 +7,7 @@
  * geometryValue — what the geometry editor offers to draw and how it reads
  * its JSON text, kept apart from the Leaflet wiring so it is testable.
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 
 /**
@@ -17,7 +17,7 @@
  *
  * @param {string|null} geoType The property's geo type, lower-cased.
  * @return {{marker: boolean, polyline: boolean, polygon: boolean}} The shapes.
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 export function drawShapes(geoType) {
 	const type = String(geoType || '').toLowerCase()
@@ -40,7 +40,7 @@ export function drawShapes(geoType) {
  * @param {object} layer A drawn Leaflet layer (with `toGeoJSON()`).
  * @param {string|null} geoType The property's geo type, lower-cased.
  * @return {object|null} The GeoJSON geometry, or null.
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 export function drawnGeometry(layer, geoType) {
 	const feature = layer && typeof layer.toGeoJSON === 'function' ? layer.toGeoJSON() : null
@@ -61,7 +61,7 @@ export function drawnGeometry(layer, geoType) {
  *
  * @param {string} text The text.
  * @return {{value: (object|null), error: string}} The value, or the reason it is not one.
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 export function parseGeometryText(text) {
 	if (String(text || '').trim() === '') {

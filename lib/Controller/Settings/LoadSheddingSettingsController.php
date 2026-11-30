@@ -17,7 +17,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * Nextcloud refuses anyone else with 403 before this controller is built.
  * The write keeps CSRF required.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  *
  * @psalm-suppress UnusedClass
  */
@@ -70,7 +70,7 @@ class LoadSheddingSettingsController extends Controller {
 	 * @auth admin-only declares no NoAdminRequired attribute, so the middleware
 	 *       refuses a non-administrator before this controller is built.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
@@ -88,7 +88,7 @@ class LoadSheddingSettingsController extends Controller {
 	 *       refuses a non-administrator before this controller is built, and
 	 *       CSRF stays required on the write.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function update(): JSONResponse {
 		$input = $this->request->getParams();

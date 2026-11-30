@@ -151,7 +151,7 @@ final class MagicDecimalWidener {
 	 *
 	 * @return bool True when the property now maps to bigint and the column is narrower.
 	 *
-	 * @spec openspec/changes/widen-integer-columns-to-bigint/specs/magic-table-columns/spec.md#requirement-an-integer-column-holds-every-value-its-property-accepts-req-mtc-003
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-integer-column-holds-every-value-its-property-accepts-req-mtc-003
 	 */
 	private function needsBigint(array $live, array $required): bool {
 		if (($required['type'] ?? null) !== 'bigint') {

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Opis\JsonSchema\Errors\ErrorFormatter;
  * Turns the exception a save's pre-write checks throw into one entry per
  * refused property, naming the rule.
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 final class SampleValidationErrors {
 
@@ -54,7 +54,7 @@ final class SampleValidationErrors {
 	 *
 	 * @return array<int, array{property: string|null, message: string, rule: string}>
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public static function fromValidation(ValidationException $exception): array {
 		$tree = $exception->getErrors();
@@ -83,7 +83,7 @@ final class SampleValidationErrors {
 	 *
 	 * @return array<int, array{property: string|null, message: string, rule: string}>
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public static function fromCustom(CustomValidationException $exception): array {
 		$rule = 'field-type';

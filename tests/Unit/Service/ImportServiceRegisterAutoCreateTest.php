@@ -25,7 +25,7 @@ declare(strict_types=1);
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service;

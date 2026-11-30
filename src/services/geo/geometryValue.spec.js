@@ -7,7 +7,7 @@
  * geometryValue: the shapes the geometry editor offers per geo format, the
  * GeoJSON a drawn shape becomes, and how its JSON text is read.
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 
 import { drawnGeometry, drawShapes, parseGeometryText } from './geometryValue.js'

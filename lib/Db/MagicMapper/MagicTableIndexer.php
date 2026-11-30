@@ -654,7 +654,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	private function wantsSortIndex(array $propertyConfig): bool {
 		return ($propertyConfig['indexed'] ?? false) === true && ($propertyConfig['facetable'] ?? false) !== true;
@@ -694,7 +694,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return array<int, string> The names dropped.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	public function dropUnasked(MagicTableIndexRun $run, Schema $schema, array $existing): array {
 		$run->isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
@@ -754,7 +754,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return array<int, array{name: string, property: string|null, column: string|null, kind: string, flag: string|null}> By name.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 	 */
 	public function describe(MagicTableIndexRun $run, Schema $schema, array $existing): array {
 		$known = [];

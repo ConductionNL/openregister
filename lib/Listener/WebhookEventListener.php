@@ -328,7 +328,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 *
 	 * @return array<string, mixed> The payload with both states.
 	 *
-	 * @spec openspec/changes/publication-tells-its-source/specs/webhooks/spec.md#requirement-an-update-payload-carries-the-object-before-and-after
+	 * @spec openspec/specs/webhooks/spec.md#requirement-an-update-payload-carries-the-object-before-and-after
 	 */
 	private function withUpdateStates(array $payload, ObjectUpdatedEvent $event): array {
 		$payload['newObject'] = $payload['object'];

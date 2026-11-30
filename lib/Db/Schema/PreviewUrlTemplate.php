@@ -32,7 +32,7 @@ use InvalidArgumentException;
  * Any other `{name}` and any unbalanced brace is refused, so a typo is
  * caught when the schema is saved rather than when a preview is opened.
  *
- * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+ * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
  */
 final class PreviewUrlTemplate {
 
@@ -66,7 +66,7 @@ final class PreviewUrlTemplate {
 	 *
 	 * @throws InvalidArgumentException When the value is not a usable template.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public static function validated(mixed $value): ?string {
 		if ($value === null) {
@@ -118,7 +118,7 @@ final class PreviewUrlTemplate {
 	 *
 	 * @return string The URL.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public static function fill(string $template, string $uuid, string $version, string $token): string {
 		return strtr(

@@ -24,3 +24,12 @@ Dossiq's household card (change `example-set-pieter-reads-the-household`) answer
   so `remove` deletes it; the failure is reported as a refusal, as before.
 
 Nothing else changes: no new cast field, no change to how an active organisation is chosen.
+
+## Amended 30 Nov 2026 (decision 03:50Z, option a)
+
+Since `example-set-objects-in-the-set-organisation` the set's objects sit in the organisation named
+after the set (Gemeente Zuiddrecht), not in the default organisation, so keeping the default as the
+active organisation left every cast employee reading nothing. The set's own organisation now declares
+the set's employees as members, and the install makes it the active organisation of each declared
+member who has none stored. The default organisation stays among their organisations; residents are
+not made members. Reversible by remove and install.

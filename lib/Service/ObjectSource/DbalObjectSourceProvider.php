@@ -719,7 +719,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws DependencyRefusalInterface While the source's breaker is open.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function connect(SourceInterface $source): Connection {
 		$breaker = $this->breakers;
@@ -749,7 +749,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function countOutcome(Connection $connection, bool $failed): void {
 		$breaker = $this->breakers;

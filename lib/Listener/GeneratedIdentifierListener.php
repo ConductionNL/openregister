@@ -452,7 +452,7 @@ class GeneratedIdentifierListener implements IEventListener {
 	 * @return string The scope key.
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
-	 * @spec openspec/changes/generated-identifier-partition/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
 	private function scopeKey(GeneratedIdentifierDeclarationInterface $declaration, string $period, string $partition=''): string {
 		if ($partition === '') {
@@ -484,7 +484,7 @@ class GeneratedIdentifierListener implements IEventListener {
 	 *
 	 * @return string The partition value.
 	 *
-	 * @spec openspec/changes/generated-identifier-partition/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
 	private function partitionOf(GeneratedIdentifierDeclarationInterface $declaration, array $data): string {
 		$property = $declaration->getPartitionBy();

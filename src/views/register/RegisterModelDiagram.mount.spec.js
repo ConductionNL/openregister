@@ -4,7 +4,7 @@ import axios from '@nextcloud/axios'
  * canvas, the table beside it, opening a schema from a box, a line or a row,
  * keeping a moved box per user, and the SVG download.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

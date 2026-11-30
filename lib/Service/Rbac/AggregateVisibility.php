@@ -166,7 +166,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether some row could show it.
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function mayReadOnSomeRow(Schema $schema, string $property): bool {
 		if ($schema->getPropertyAuthorization($property) === null) {

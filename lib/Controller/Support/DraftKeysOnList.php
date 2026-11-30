@@ -37,7 +37,7 @@ use Throwable;
  * a row's live object is only loaded when one of its drafts is not the
  * caller's own, because only then does write access decide.
  *
- * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+ * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
  */
 final class DraftKeysOnList {
 
@@ -55,7 +55,7 @@ final class DraftKeysOnList {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
 	 */
 	public static function asked(array $params): bool {
 		return filter_var(($params[self::PARAM] ?? false), FILTER_VALIDATE_BOOLEAN) === true;
@@ -72,7 +72,7 @@ final class DraftKeysOnList {
 	 *
 	 * @return array<int|string, mixed> The same rows in the same order.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
 	 */
 	public static function annotate(array $results, DraftService $drafts, Schema $schema, ?string $caller, callable $load): array {
 		$uuids = [];

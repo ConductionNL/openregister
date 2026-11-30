@@ -3,7 +3,7 @@
   Runs POST /api/operations/query and downloads through POST /api/operations/query/export
   (both administrator only; the middleware refuses anyone else before the controller).
 
-  @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+  @spec openspec/specs/admin-query-console/spec.md
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
@@ -109,7 +109,7 @@ export const EXPORT_ROUTE = '/apps/openregister/api/v1/operations/query/export'
 /**
  * The query console: a query, its variables, a run, the first list as a table and two downloads.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 export default {
 	name: 'QueryConsoleSection',

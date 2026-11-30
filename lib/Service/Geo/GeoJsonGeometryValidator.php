@@ -86,7 +86,7 @@ class GeoJsonGeometryValidator {
 	 *
 	 * @return string|null The geo type, lower-cased.
 	 *
-	 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	public function declaredGeoType(mixed $property): ?string {
 		if (is_array($property) === false) {
@@ -131,7 +131,7 @@ class GeoJsonGeometryValidator {
 	 *
 	 * @return array<string, string[]> Errors per invalid property; empty when every geometry is valid.
 	 *
-	 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	public function validateObject(array $object, \OCA\OpenRegister\Db\Schema $schema): array {
 		$errors = [];

@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * user's rights, validation and audit apply; a move the user may not make is
  * left and reported.
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 class ReferenceRelinker {
 
@@ -70,7 +70,7 @@ class ReferenceRelinker {
 	 *
 	 * @return ReferenceRelinkPlan
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	public function plan(string $loserUuid, string $survivorUuid): ReferenceRelinkPlan {
 		$moves = [];
@@ -98,7 +98,7 @@ class ReferenceRelinker {
 	 *
 	 * @return array{applied: array<int, array{object: string, path: string, before: mixed, after: mixed}>, skipped: array<int, array{object: string, path: string}>}
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	public function apply(ReferenceRelinkPlan $plan, string $actor): array {
 		$applied = [];
