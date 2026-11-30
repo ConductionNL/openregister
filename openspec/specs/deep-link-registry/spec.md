@@ -12,7 +12,9 @@ reviewed_date: 2026-02-28
 The Deep Link Registry enables consuming Nextcloud apps (Procest, Pipelinq, OpenCatalogi, etc.) to claim ownership of specific OpenRegister (register, schema) combinations by registering URL templates at boot time. When Nextcloud's unified search returns objects belonging to a claimed combination, results link directly to the consuming app's detail view instead of OpenRegister's generic object view. This decouples object storage (OpenRegister) from object presentation (consuming apps), allowing each app to own its user experience while sharing a common data layer.
 
 The registry is event-driven and in-memory only: OpenRegister dispatches a `DeepLinkRegistrationEvent` during `Application::boot()`, consuming apps listen and call `register()`, and the resulting mappings are used by `ObjectsProvider` (the unified search provider) to resolve URLs and icons for the current request cycle.
+
 ## Requirements
+
 ### Requirement: Apps SHALL register deep link patterns via boot-time events
 
 Consuming Nextcloud apps SHALL be able to register URL patterns for OpenRegister schema/register combinations via the `DeepLinkRegistryService`. A registration maps a (register, schema) pair to a URL template and optional icon, so that OpenRegister can generate URLs pointing to the consuming app's detail view instead of its own. Registration is event-driven: OpenRegister dispatches a `DeepLinkRegistrationEvent` during its `Application::boot()` phase. Consuming apps listen for this event and call `register()` on the provided `DeepLinkRegistryService` (or use the convenience `register()` method on the event itself). The event MUST expose the wrapped registry service via `getRegistry()` so listeners can interact with the registry directly.
@@ -374,6 +376,47 @@ returning the registration's `displayName`, falling back to its
 - GIVEN a consuming app's listener calls the event's `register()` with the pre-extension argument list
 - WHEN OpenRegister dispatches `DeepLinkRegistrationEvent` during boot
 - THEN the registration succeeds with `displayName = null` and no deprecation or error
+
+### Requirement: The instance publishes a capability block, with one block per claiming app (REQ-PCA-001)
+
+The system SHALL publish a capability block carrying the app version, the
+API versions served with their status, the registered deep link patterns,
+the limits an integrator needs, and which platform integrations are
+enabled. Each app that claims a (register, schema) pair SHALL appear as
+its own nested block carrying its id, display name and enabled
+integrations.
+
+#### Scenario: a client learns the limits before it tries
+
+- **GIVEN** an instance with an upload limit and two API versions
+- **WHEN** a client reads the platform capabilities
+- **THEN** both versions with their status and the upload limit are present
+
+#### Scenario: a leaf app is discoverable by its own name
+
+- **GIVEN** an app claiming a register and schema
+- **WHEN** the capabilities are read
+- **THEN** a block named for that app is present
+- @e2e exclude {needs a leaf app that registers deep links; the hermetic CI instance runs OpenRegister alone, so PlatformCapabilityTest covers it}
+
+### Requirement: The capability block names no register and no secret, and agrees with the API answer (REQ-PCA-002)
+
+The capability block SHALL carry no register name, no schema name and no
+secret value. The versions and limits it publishes SHALL be read from the
+same source as the API capabilities endpoint, so the two answers cannot
+differ.
+
+#### Scenario: capabilities are not an enumeration of the data model
+
+- **GIVEN** an instance holding many registers
+- **WHEN** the capability block is read
+- **THEN** no register or schema name appears in it
+
+#### Scenario: one source, one answer
+
+- **GIVEN** an upload limit
+- **WHEN** the capability block and the API capabilities endpoint are both read
+- **THEN** they report the same value
 
 ## Current Implementation Status
 
