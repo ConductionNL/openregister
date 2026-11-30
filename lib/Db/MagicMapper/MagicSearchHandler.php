@@ -1792,6 +1792,7 @@ class MagicSearchHandler {
 	 * @return string[] The conditions, without leading AND.
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function boundaryConditionsSql(ConditionSqlRun $run): array {
 		$rbac       = ($run->query['_rbac'] ?? true);
@@ -1801,6 +1802,16 @@ class MagicSearchHandler {
 			if ($rbacCondition !== null) {
 				$conditions[] = $rbacCondition;
 			}
+
+			return $conditions;
+		}
+
+		// A read that skips RBAC (an administrator's) still honours a scale that binds administrators.
+		$classification = $this->rbacHandler->administratorClassificationSql(
+			call: (new RbacAccessCall(schema: $run->schema()))->onTable(tableName: $run->table->tableName)
+		);
+		if ($classification !== null) {
+			$conditions[] = $classification;
 		}
 
 		return $conditions;
@@ -3950,6 +3961,7 @@ class MagicSearchHandler {
 	 * @return void
 	 *
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function applyAccessControlFilters(TableFilterRun $run, ReadPosture $posture): void {
 		$qb     = $run->qb;
@@ -3989,10 +4001,15 @@ class MagicSearchHandler {
 			);
 		}
 
-		// Apply RBAC filtering if enabled.
+		// Apply RBAC filtering if enabled; a read that skips it (an administrator's) still
+		// honours a classification scale that binds administrators.
+		$filter = (new RbacFilterCall(qb: $qb, schema: $schema))->onTable(tableName: $table->tableName);
 		if ($posture->rbac === true) {
-			$this->rbacHandler->applyRbacFilters(call: (new RbacFilterCall(qb: $qb, schema: $schema))->onTable(tableName: $table->tableName));
+			$this->rbacHandler->applyRbacFilters(call: $filter);
+			return;
 		}
+
+		$this->rbacHandler->applyAdministratorClassification(call: $filter);
 	}//end applyAccessControlFilters()
 
 	/**

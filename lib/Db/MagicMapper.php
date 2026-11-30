@@ -46,6 +46,7 @@ use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -4531,6 +4532,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 * @spec openspec/specs/magic-table-reads/spec.md
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function findInTable(RegisterSchema $table, MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
 		$register       = $table->register;
@@ -4582,7 +4584,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 				registerId: $register->getId(),
 				tableName: $lookup->tableName
 			);
-		}
+		} else if ($this->rbacHandler !== null) {
+			// An administrator's read skips both filters, yet a scale that binds administrators still narrows it.
+			$this->rbacHandler->applyAdministratorClassification(
+				call: (new RbacFilterCall(qb: $qb, schema: $schema))->onTable(tableName: $lookup->tableName)
+			);
+		}//end if
 
 		return $this->fetchSingleObject(qb: $qb, lookup: $lookup);
 	}//end findInTable()
@@ -5637,9 +5644,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext::multitenancy() is a pure request-state read
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function crossTableHitIsReadable(MagicCrossTableHit $hit): bool {
-		if ($hit->rbac === false && OrganisationContext::multitenancy(requested: $hit->multitenancy) === false) {
+		if ($hit->rbac === false && OrganisationContext::multitenancy(requested: $hit->multitenancy) === false
+			&& $this->administratorClassificationNarrows(hit: $hit) === false
+		) {
 			return true;
 		}
 
@@ -5698,6 +5708,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return true;
 	}//end crossTableHitIsReadable()
+
+	/**
+	 * Whether a scale that binds administrators narrows this unscoped hit, so it is checked like a scoped one.
+	 *
+	 * @param MagicCrossTableHit $hit The hit.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	private function administratorClassificationNarrows(MagicCrossTableHit $hit): bool {
+		if ($hit->schema === null || $this->rbacHandler === null) {
+			return false;
+		}
+
+		return $this->rbacHandler->administratorClassificationSql(
+			call: (new RbacAccessCall(schema: $hit->schema))->onTable(tableName: $hit->tableName)
+		) !== null;
+	}//end administratorClassificationNarrows()
 
 	/**
 	 * List the live (non-orphaned) magic tables on this instance.

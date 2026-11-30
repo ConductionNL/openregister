@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -61,6 +62,13 @@ class MagicSearchHandlerAccessConditionsGoldenTest extends TestCase {
 	 * @var string[]
 	 */
 	private array $captured = [];
+
+	/**
+	 * The RBAC handler's filter calls, in order.
+	 *
+	 * @var string[]
+	 */
+	private array $filterCalls = [];
 
 	/**
 	 * Build a handler whose collaborators answer as `$state` says.
@@ -93,6 +101,17 @@ class MagicSearchHandlerAccessConditionsGoldenTest extends TestCase {
 			]
 		);
 		$rbac->method('admitsOrganisationlessRowsThroughCascade')->willReturn($state['orgless'] ?? false);
+		$rbac->method('administratorClassificationSql')->willReturn($state['adminSql'] ?? null);
+		$rbac->method('applyAdministratorClassification')->willReturnCallback(
+			function (RbacFilterCall $call): void {
+				$this->filterCalls[] = 'administrator classification '.$call->tableName;
+			}
+		);
+		$rbac->method('applyRbacFilters')->willReturnCallback(
+			function (RbacFilterCall $call): void {
+				$this->filterCalls[] = 'rbac filters '.$call->tableName;
+			}
+		);
 
 		$organisations = $this->createMock(MagicOrganizationHandler::class);
 		$organisations->method('isAdminOverrideEnabled')->willReturn(true);
@@ -318,4 +337,27 @@ class MagicSearchHandlerAccessConditionsGoldenTest extends TestCase {
 
 		$this->assertSame(array_keys($expected), array_keys($actual));
 	}//end testAccessConditionsMatchGolden()
+
+	/**
+	 * A read that skips RBAC still carries a binding scale's classification term, on both SQL paths; a scoped read
+	 * goes through the RBAC filters as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testAnUnscopedReadCarriesTheAdministratorClassification(): void {
+		$handler = $this->handler(['adminSql' => "\"level\" IN ('open')", 'scope' => ['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []]]);
+
+		$unscoped = $this->call($handler, 'boundaryConditionsSql', $this->conditionRun(query: ['_rbac' => false, '_multitenancy' => false]));
+		$this->assertContains("\"level\" IN ('open')", $unscoped);
+
+		$scoped = $this->call($handler, 'boundaryConditionsSql', $this->conditionRun(query: ['_rbac' => true, '_multitenancy' => false]));
+		$this->assertNotContains("\"level\" IN ('open')", $scoped);
+
+		$this->filterCalls = [];
+		$handler->applyAccessControlToQuery(qb: $this->queryBuilder(), schema: $this->schema(), _rbac: false, _multitenancy: false, tableName: 'oc_t');
+		$handler->applyAccessControlToQuery(qb: $this->queryBuilder(), schema: $this->schema(), _rbac: true, _multitenancy: false, tableName: 'oc_t');
+		$this->assertSame(['administrator classification oc_t', 'rbac filters oc_t'], $this->filterCalls);
+	}//end testAnUnscopedReadCarriesTheAdministratorClassification()
 }//end class

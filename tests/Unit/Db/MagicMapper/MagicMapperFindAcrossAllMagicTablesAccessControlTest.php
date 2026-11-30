@@ -741,4 +741,37 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 
 		$this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-unhydratable'));
 	}//end testAnUnhydratableRowIsSkipped()
+	/**
+	 * An administrator's bypass on a scale that binds administrators is checked like a scoped read: the hit the
+	 * access query denies is not returned.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testABypassThatABindingScaleNarrowsIsStillChecked(): void {
+		$table = $this->givenLiveTable(
+			registerId: 9,
+			schemaId: 10,
+			rows: [$this->row(id: 3, uuid: 'uuid-team-only')]
+		);
+		$this->deniedTables = [$table];
+
+		$mapper = $this->makeMapper();
+		$rbac   = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class);
+		$rbac->method('administratorClassificationSql')->willReturn("`level` IN ('open')");
+		$property = new \ReflectionProperty(MagicMapper::class, 'rbacHandler');
+		$property->setAccessible(true);
+		$property->setValue($mapper, $rbac);
+
+		try {
+			$mapper->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-team-only'), _rbac: false, _multitenancy: false);
+			$this->fail('a hit the access query denies must not be returned');
+		} catch (DoesNotExistException) {
+			// Expected.
+		}
+
+		$this->assertSame(1, $this->accessControlQueries);
+		$this->assertSame([['schemaId' => 10, '_rbac' => false, '_multitenancy' => false]], $this->accessControlCalls);
+	}//end testABypassThatABindingScaleNarrowsIsStillChecked()
 }//end class

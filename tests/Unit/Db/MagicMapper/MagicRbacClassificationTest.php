@@ -298,4 +298,51 @@ class MagicRbacClassificationTest extends TestCase {
 
 		$this->assertSame([], $this->queryLog);
 	}//end testADefaultScaleLeavesTheAdministratorQueryUntouched()
+	/**
+	 * A read that skips RBAC is narrowed for an administrator on a binding scale, by their groups and nothing else.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testAnUnscopedReadOfABoundAdministratorIsNarrowed(): void {
+		$binding = self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);
+
+		$this->queryLog = [];
+		$this->handlerFor('root', ['admin'])->applyAdministratorClassification(new RbacFilterCall(qb: $this->recordingBuilder(), schema: $binding));
+		$this->assertCount(1, $this->queryLog);
+		$this->assertStringContainsString("andWhere(t.`vertrouwelijkheidaanduiding` IN ('openbaar'))", $this->queryLog[0]);
+
+		$this->assertSame(
+			"`vertrouwelijkheidaanduiding` IN ('openbaar', 'intern')",
+			$this->handlerFor('root', ['admin', 'medewerkers'])->administratorClassificationSql(new RbacAccessCall(schema: $binding))
+		);
+		$this->assertNull(
+			$this->handlerFor('root', ['admin', 'juristen'])->administratorClassificationSql(new RbacAccessCall(schema: $binding)),
+			'cleared to the top: nothing narrows'
+		);
+	}//end testAnUnscopedReadOfABoundAdministratorIsNarrowed()
+
+	/**
+	 * An unscoped read stays unfiltered on a default scale, for a caller who is no administrator, and for the userless system.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testAnUnscopedReadIsOtherwiseLeftAlone(): void {
+		$binding = self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);
+		$cases   = [
+			'default scale, administrator' => [$this->handlerFor('root', ['admin']), self::schema()],
+			'binding scale, no administrator' => [$this->handlerFor('alice', ['medewerkers']), $binding],
+			'binding scale, userless system' => [$this->handlerFor(null), $binding],
+		];
+
+		foreach ($cases as $label => [$handler, $schema]) {
+			$this->queryLog = [];
+			$handler->applyAdministratorClassification(new RbacFilterCall(qb: $this->recordingBuilder(), schema: $schema));
+			$this->assertSame([], $this->queryLog, $label);
+			$this->assertNull($handler->administratorClassificationSql(new RbacAccessCall(schema: $schema)), $label);
+		}
+	}//end testAnUnscopedReadIsOtherwiseLeftAlone()
 }//end class
