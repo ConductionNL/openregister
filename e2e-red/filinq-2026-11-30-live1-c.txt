@@ -1,0 +1,17 @@
+# filinq e2e live pass c, live-filinq-1, 30 Nov 2026 04:20-06:15Z (own sandbox: NC 34.0.6 + PostgreSQL 16, php -S 8 workers upload 256M, OpenRegister main a163b864, filinq development eb84bbb0, ONLYOFFICE 10.0.0-169 + Euro-Office 9.3.8 containers via dockerd)
+# Full chromium run (3 workers) on eb84bbb0: 417 passed / 34 failed / 96 skipped / 13 did not run (21.7 min). Every red triaged below.
+# TIPS for the next live run:
+#  - dockerd is installed but not running: `dockerd &` works; onlyoffice/documentserver and ghcr.io/euro-office/documentserver pull fine. Serve fixtures with python http.server on 0.0.0.0 and reach the host as host.docker.internal (docker run --add-host host.docker.internal:host-gateway).
+#  - occ filinq:office:probe needs `allow_local_remote_servers` true for a localhost suite; remove it again (and the onlyoffice/eurooffice DocumentServerInternalUrl app config) before an e2e run, or no-office-suite skips.
+#  - installing the ONLYOFFICE Nextcloud connector tarball was refused by this session's permission check; the probe only needs the app-config key.
+#  - an admin 'Save All' before the page loaded wiped publicationConsent_register/_schema (fixed by #2619); until it lands, re-run ci-seed.sh when consent writes answer 400 'register/schema not configured'.
+#  - MCP specs (document-rich-editing, no-office-suite) need memcache.distributed (redis-server + php8.3-redis are installed); turn it off for the flow-operations notify tests.
+MERGED this run: #2607 integrity-scan Check now race | #2610 content-search colleague walkthrough | #2611 APP page-layout edit wrote over v1 + translatable texts
+OPEN (each live green, merge refused here -> COORDINATOR-QUEUE): #2613 image-redaction openLetter by name + Show original | #2614 office-suite-portability ONLYOFFICE arm measured | #2615 document-chart-embedding 4.x ChartRenderSuiteTest (archive the change after) | #2617 document-editing-tools 3.3 Euro-Office partly measured | #2618 routeSettings helper (contracts) | #2619 APP admin Save All keeps bindings | #2620 settings stub globs miss ?include=registers (libresign, detector-honesty) | #2621 entity-review effectiveMethod + checked gate
+RED in the full run, cause and fix:
+ - consent-workflow x9, entity-relation-decision x3, publication-policy-toggle x2, multi-tenant-isolation consent, woo default publisher: ONE cause, the admin Save All wiping publicationConsent bindings -> #2619. 14/14 green again after re-seed.
+ - contracts suggestions off -> #2618 | libresign provider, anonymisation-detector-honesty -> #2620 (NOT sandbox) | entity-review x2 -> #2621 (NOT sandbox) | image-redaction pages 3-5 -> #2613
+SANDBOX ONLY (verified green with the precondition met): anonymiser-backend-warning (4/4 with app_api disabled), document-rich-editing x3 + no-office-suite (4/4 with Redis as memcache.distributed).
+FLAKY in the 3-worker batch, green alone: redaction-at-scale cancel, ocr-trigger manual OCR.
+STILL RED: share-document-links 'labelled document' (needs files_confidential) | performance budget x6 on php -S (Dashboard first content ~930 ms; pages +190..+400 ms over the floor; measure on the reference stack).
+LIVE TASKS still open in filinq: office-suite-portability 5.2 (check:strict: 72 inherited phpmd in lib/, psalm needs PHP>=8.3.16) | document-editing-tools 3.3 (IConversionManager via the eurooffice connector) | edit-through-the-open-editor (needs a connector + editor UI) | companion/hermiq/mcp chat walkthroughs (Hermiq + LLM).
