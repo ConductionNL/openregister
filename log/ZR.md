@@ -1,3 +1,4 @@
 # ZR log
 - 2026-11-30 14:58 UTC: run 1 started; reading zuiddrecht main 9126b6c and openregister main
 - 2026-11-30 15:09 UTC: local test stack (dockerd in cloud box): example-set check on pinned apps refuses 2 (dossiq lhsMatrix change: dossiq auto package lhs-matrix not installed on enable; dossiq Woo decision looks up an opencatalogi publication). Green after `dossiq:package:install lhs-matrix` + enabling opencatalogi v2.1.97-unstable.20261130084331. Next: real install, counts, launchpad order, demo:seed overlap
+- 2026-11-30 15:23 UTC: PR ConductionNL/zuiddrecht#11 open (branch feat/demo-registers, 1629f55): set replaces dossiq/pipelinq demo:seed (measured doubles), +opencatalogi, +lhs-matrix, assign-cases removed, CI checks BSN/KVK lookups, README Demoregisters. Local seed run green. Next: wait for Actions 'Image' run on PR, merge when green, then check main run green -> DONE
