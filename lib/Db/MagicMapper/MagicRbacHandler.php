@@ -2503,7 +2503,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function applyAdministratorClassification(RbacFilterCall $call): void {
 		$user = $this->identifyCaller(call: $call);
@@ -2519,7 +2519,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|null The classification term, `1=0` when no level is admitted, null when nothing narrows.
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function administratorClassificationSql(RbacAccessCall $call): ?string {
 		$user = $this->identifyCaller(call: $call);
@@ -2545,7 +2545,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return array{bypass: bool, conditions: array<int, string>} The bypass flag and conditions.
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function bypassedConditions(RbacAccessCall $call): array {
 		if ($this->classificationBindsAdministrator(call: $call, user: $this->userSession->getUser()) === false) {
@@ -2576,7 +2576,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function classificationBindsAdministrator(RbacAccessCall $call, ?IUser $user): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.

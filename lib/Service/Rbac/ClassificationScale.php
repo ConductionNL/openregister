@@ -86,7 +86,7 @@ final class ClassificationScale {
 	 * @return self
 	 *
 	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public static function fromBlock(array $block): self {
 		$default = null;
@@ -108,7 +108,7 @@ final class ClassificationScale {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function bindsAdministrators(): bool {
 		return $this->bindsAdmin;

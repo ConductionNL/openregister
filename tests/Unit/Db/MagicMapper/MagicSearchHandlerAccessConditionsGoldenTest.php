@@ -344,7 +344,7 @@ class MagicSearchHandlerAccessConditionsGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function testAnUnscopedReadCarriesTheAdministratorClassification(): void {
 		$handler = $this->handler(['adminSql' => "\"level\" IN ('open')", 'scope' => ['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []]]);

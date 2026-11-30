@@ -4532,7 +4532,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 * @spec openspec/specs/magic-table-reads/spec.md
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function findInTable(RegisterSchema $table, MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
 		$register       = $table->register;
@@ -5644,7 +5644,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext::multitenancy() is a pure request-state read
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function crossTableHitIsReadable(MagicCrossTableHit $hit): bool {
 		if ($hit->rbac === false && OrganisationContext::multitenancy(requested: $hit->multitenancy) === false
@@ -5716,7 +5716,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function administratorClassificationNarrows(MagicCrossTableHit $hit): bool {
 		if ($hit->schema === null || $this->rbacHandler === null) {

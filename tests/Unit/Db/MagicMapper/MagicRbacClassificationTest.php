@@ -264,7 +264,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function testABindingScaleNarrowsAnAdministrator(): void {
 		$binding = self::schema(authorization: ['read' => ['medewerkers']], extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);
@@ -290,7 +290,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function testADefaultScaleLeavesTheAdministratorQueryUntouched(): void {
 		$this->queryLog = [];
@@ -303,7 +303,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function testAnUnscopedReadOfABoundAdministratorIsNarrowed(): void {
 		$binding = self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);
@@ -328,7 +328,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function testAnUnscopedReadIsOtherwiseLeftAlone(): void {
 		$binding = self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);

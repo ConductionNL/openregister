@@ -171,7 +171,7 @@ class ClassificationListTermTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function testABindingScaleNarrowsAnAdministratorToTheirGroups(): void {
 		$term    = new ClassificationListTerm(clearances: new ClearanceResolver(logger: new NullLogger()));
@@ -193,7 +193,7 @@ class ClassificationListTermTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function testBindsAdministratorsReadsTheBlock(): void {
 		$term = new ClassificationListTerm(clearances: new ClearanceResolver(logger: new NullLogger()));

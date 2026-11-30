@@ -41,7 +41,7 @@ final class ClassificationDeclarationValidator {
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function validate(mixed $block, array $properties): array {
 		if (is_array($block) === false) {
@@ -72,7 +72,7 @@ final class ClassificationDeclarationValidator {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function administratorErrors(array $block): array {
 		$key = ClassificationScale::ADMINISTRATOR_CLEARANCE;
