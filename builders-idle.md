@@ -3716,3 +3716,4 @@
 2026-11-30T07:05:21Z b-decidiq ended at start (overlap guard): decidiq#2591 got a cloud-merge-decidiq commit at 07:04Z, another decidiq session is active; nothing taken.
 2026-11-30T07:06:06Z live-integriq-1 (another session) not started: lane lease live-integriq-1 held by session-20261130T050534-b6ba308e, renewed 06:48:26Z, expires 2026-11-30T08:18:26Z. Ending without a Nextcloud setup to avoid a duplicate lane.
 2026-11-30T07:06:06Z live-thematiq-1 (on dossiq per CLOUD ON OTHER APPS) field-rules x4 NOT an OR red: the spec's fresh case type had no handling team (case rule = per-team $in) and the accounts were not dossiq-medewerkers (register read; caseType schema has no block). dossiq#7494 4/4 live, merge queued. Next: markers-and-assessments (#7485 draft), same suspicion.
+2026-11-30T07:06:38Z b-versioniq (in progress): also merged versioniq#916 (Dry run button + GET /api/auto-update/dry-run); admin-settings-tabs 2.2 continues
