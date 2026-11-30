@@ -6,7 +6,14 @@ FIXED (PRs, spec/helper only; merges queued in COORDINATOR-QUEUE, merge refused 
 - spec-coverage/workflow-editor-canvas 3 red -> 3/3  #7355 (Workflow card; openCaseTypeTab finds custom-widget cards and walks grid slots into view)
 - spec-coverage/case-email-integration 2 + kcc-werkplek 2 red -> 4/4  #7356 (admin tabs: System / Advanced via openAdminTab; Test connection gone with testImap; numeric threshold)
 - spec-coverage doorlooptijd 1, workflow-operations 2, work-navigation 1 -> green  #7358 (index h1 visually hidden in board look; Lead time; roadmap Planned chip + Actions menu)
+- spec-coverage/settings-pages Map layers -> 2/2  #7359 (Add Map Layer)
+- workflows/deelzaak-case-email Email tab -> 5/5  #7360 (folded tab via openCasePanel)
+- spec-coverage/task-management -> 1/1  #7361 (Tasks opens on this month's deadlines; clear the chip)
 STILL RED, diagnosed:
+- APP RED: packages/lhs-matrix: package lhs-matrix (install: auto) is NOT installed after app:enable + ci-seed.sh (GET /api/packages: installed ''); the 3 mock 'Voorbeeld' lhsMatrix rows are inactive, so 0 active matrices. POST /api/packages/lhs-matrix/install writes 17 rows and the spec goes green (1/1). The auto path skips it on a fresh install; CI hits the same. Not reproduced to root cause.
+- APP RED: semantic-case-intake 'case detail shows the handoff provenance': no handoff-provenance UI anywhere in src (handoffSource / 'Received via handoff' gone); spec REQ still requires origin + source link on the case.
+- OR/ACCESS: handler-vervanging 'a handler registering their own substitution': e2euser (no groups) gets 500 "does not have permission to 'create' objects in schema 'Substitution'"; the substitution schema has authorization null, SubstitutionService saves with RBAC on. Either the schema grants create to authenticated (self as absentee) or the service saves under a system identity after its own guard. Access decision -> not touched.
+- SPEC DRIFT, larger: spec-coverage/queue x3: /queue now redirects to /cases?savedView=default:team-queue (dropping ?title=), rows come from /api/work-queue?rows=ids, not an OpenRegister list, so the spec's request recorder and title filter no longer apply. Needs a rewrite next to the queue lanes' branches (cloud/e2e-dossiq-case-list-lenses-queue, team-queue-chips).
 - APP/LIB RED: Cases index map view draws .leaflet-container 612x0 px ('Showing 0 of 56 located cases', no map): workflow-operations 'case map', gis-integration 'cases map'. CnIndexPage map card gives CnMapWidget no height (nc-vue 2.265.1).
 - BOARD/SPEC: work-navigation 'holds all five surfaces': My work holds 8 entries (Your queue, Queue, Assigned to me, All cases, Objects, Tasks, Close the day, Workflow board).
 - BOARD/SPEC: store-surface x2: the footer entry is 'Marketplace' (menu-layout), spec says Store (same question as app-chrome, live-dossiq-1).
