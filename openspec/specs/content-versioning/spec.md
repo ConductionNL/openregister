@@ -10,7 +10,9 @@ retrofit_extensions:
 
 @e2e exclude backend version tracking — covered by PHPUnit
 Content versioning provides a complete lifecycle for register objects, enabling users to track every change as a numbered version, create named draft versions for work-in-progress edits, compare any two versions with field-level diffs, and roll back to any previous state. This capability is essential for government compliance (WOO, Archiefwet), editorial workflows where changes require review before publication, and multi-user collaboration where concurrent edits must be managed safely.
+
 ## Requirements
+
 ### Requirement: Every save operation MUST produce a new version
 Each create or update operation on an object MUST increment the object's semantic version number and record the full change set in the audit trail. The version number MUST follow semantic versioning (MAJOR.MINOR.PATCH) where PATCH increments on every save, MINOR increments on draft promotion, and MAJOR increments on schema-breaking changes or explicit user action.
 
@@ -473,6 +475,41 @@ This requirement (tracked as REQ-018) documents the observed event-dispatch cont
 - `FileVersionRestoredEvent` extends `OCP\EventDispatcher\Event`. Its constructor declares the three carried fields as `private readonly` promoted properties, exposed via `getObjectUuid()`, `getFileId()`, and `getData()`. Listeners MUST NOT mutate the event payload — there is no setter API.
 - The `data` array is intentionally untyped: REQ-017 currently only writes `versionId` into it, but the open-ended shape lets future restore-related metadata (e.g. `restoredBy`, `previousVersionId`) be added without breaking the event signature.
 - This requirement is paired with the audit-trail `file.version_restored` entry and REQ-017 (the `FileVersioningHandler::restoreVersion()` operation itself). All three fire on the same successful restore; only this requirement governs the typed-event side effect.
+
+### Requirement: A revert is saved like an edit and audited as a revert
+
+`POST /api/objects/{register}/{schema}/{id}/revert` SHALL write the restored
+state through the object save path as an update: validated against the
+schema as it is now, passing the object update listeners and the lock check,
+and recorded in the audit trail with action `revert` and the version restored
+to. A restored state that the current schema refuses SHALL NOT be written, and
+the answer SHALL be 422 with the validation errors.
+
+#### Scenario: a record editor restores an earlier version
+
+- **GIVEN** a record editor with `update` on record `contract-7`, which has versions 1.0.1, 1.0.2 and 1.0.3
+- **WHEN** the editor calls `POST /api/objects/contracten/contract/{id}/revert` with `{"version": "1.0.1"}`
+- **THEN** the record holds the values of 1.0.1 as a new version
+- **AND** the audit trail has an entry with action `revert` and `revertedToVersion` 1.0.1
+
+#### Scenario: a version the schema no longer accepts is not restored
+
+- **GIVEN** schema `contract` made `einddatum` required after version 1.0.1, which has no `einddatum`
+- **WHEN** the editor reverts to 1.0.1
+- **THEN** the answer is 422 naming `einddatum`, and the record is unchanged
+
+### Requirement: A refused revert answers a fixed sentence
+
+The revert route SHALL answer 403, 404, 423 and 500 with fixed sentences and
+SHALL NOT include exception text in any response body. A 500 SHALL carry a
+request id that is also in the log entry holding the exception.
+
+#### Scenario: a locked record
+
+- **GIVEN** record `contract-7` locked by another user
+- **WHEN** the editor calls the revert route
+- **THEN** the answer is 423 with "This record is locked by someone else." and nothing about who or why beyond that sentence
+- @e2e exclude {API contract; covered by RevertControllerTest in task 2.1}
 
 ## Current Implementation Status
 - **Implemented:**
