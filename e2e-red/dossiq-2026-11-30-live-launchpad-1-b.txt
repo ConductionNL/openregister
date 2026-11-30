@@ -1,0 +1,11 @@
+# dossiq live pass, live-launchpad-1 (cloud, on dossiq per CLOUD ON OTHER APPS; launchpad is local-only), 2026-11-30 06:15Z -
+# NC 34.0.6 + PostgreSQL 16 + Redis (distributed + locking) + APCu, php -S :8080 (8 workers, router, pcov off), OpenRegister main 43db8a43, dossiq development 4fcd3dca (nc-vue 2.269.0), decidiq/integriq/portaliq development, tests/e2e/ci-seed.sh green, mail_smtpmode null, CI=1, 1 worker, retries 0.
+# Slice status-*..woo-* (41 files; support-note-switch and woo-recall left out: leased). 3 batches: 126 passed, 4 failed, 12 skipped, 3 did not run.
+FIXED:
+- task-form-draft 'Save draft stores the case as a draft with required fields empty' 1/2 -> 2/2  nextcloud-vue#2571 (LIB RED: index/detail pages never handled draft-saved, and the draft lacked @self.status draft so OR refused the empty required fields). Merge queued (permission check). Needs an nc-vue release + dossiq raise.
+ALREADY HANDLED ELSEWHERE (not touched):
+- task-search-fields 'Due window inside a lens': nextcloud-vue#2551 merged, dossiq#7490 (raise to ^2.269.3) queued by live-thematiq-1; red here because this tree is on 2.269.0.
+- tenant-follows-the-active-organisation 'a dossiq write is checked against the matrix' (tenantMandate effectiveFrom '2020-01-01' vs format date-time): open dossiq#7269 (cloud/e2e-dossiq-tenant-follows-the-active-organisation).
+SANDBOX (not an app red):
+- woo-blind-review beforeAll 30 s hook timeout while seeding ten documents on php -S (an earlier lane saw it green in the same kind of sandbox).
+GREEN: status-capacity-limit, task-as-a-first-class-record, task-completed-with-a-form, task-completion-resumes-the-run, task-cutover-resume, task-defaults-to-case-handler, task-dependencies-and-the-next-planned-action, task-vtodo-projection, team-queue..widget-roles-declared (all but tenant-follows), woo-case-screens..woo-term-rolls (all but woo-blind-review).

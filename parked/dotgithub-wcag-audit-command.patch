@@ -1,0 +1,272 @@
+From f5557864e00c256e36c110126bfa11461edbfda6 Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <ruben@conduction.nl>
+Date: Mon, 30 Nov 2026 07:09:11 +0000
+Subject: [PATCH] feat(quality): wcag-audit-command runs an app's own WCAG
+ audit on release builds [skip ci]
+
+New input wcag-audit-command (default empty, nothing changes for callers without it). In the Playwright job, shard 1, on a tag, a push to main or a manual dispatch, the command runs in the app directory against the job's Nextcloud; tests/axe/report.json and docs/compliance/wcag-2.1-aa-audit.md are then uploaded as the artefact wcag-audit-report, also when the command fails. For decidiq platform-accessibility-audit-report task 5. scripts/test-wcag-audit-step.py evaluates the shipped guards per case, with a positive control, wired into quality-resolve-probe.
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ .github/workflows/quality-resolve-probe.yml |  10 ++
+ .github/workflows/quality.yml               |  44 ++++++
+ scripts/test-wcag-audit-step.py             | 164 ++++++++++++++++++++
+ 3 files changed, 218 insertions(+)
+ create mode 100644 scripts/test-wcag-audit-step.py
+
+diff --git a/.github/workflows/quality-resolve-probe.yml b/.github/workflows/quality-resolve-probe.yml
+index f00f57a..0d8bcdf 100644
+--- a/.github/workflows/quality-resolve-probe.yml
++++ b/.github/workflows/quality-resolve-probe.yml
+@@ -229,6 +229,16 @@ jobs:
+       - name: "Assert the partition step refuses a lost test"
+         run: python3 scripts/test-e2e-shard-partition.py .github/workflows/quality.yml
+ 
++      # `wcag-audit-command` runs an app's own WCAG audit on release builds and
++      # uploads its report even when the audit fails. The guards are read from
++      # quality.yml and evaluated per case. Positive control first: without
++      # `!cancelled()` on the upload, the red-audit case must fail.
++      - name: "Positive control, the WCAG report upload must survive a red audit"
++        run: python3 scripts/test-wcag-audit-step.py --positive-control .github/workflows/quality.yml
++
++      - name: "Assert the WCAG audit runs on release builds only"
++        run: python3 scripts/test-wcag-audit-step.py .github/workflows/quality.yml
++
+   quality-test-counts:
+     name: "The report's test counts read real tool output"
+     runs-on: ubuntu-latest
+diff --git a/.github/workflows/quality.yml b/.github/workflows/quality.yml
+index d014c86..48928b7 100644
+--- a/.github/workflows/quality.yml
++++ b/.github/workflows/quality.yml
+@@ -361,6 +361,16 @@ on:
+         required: false
+         type: boolean
+         default: false
++      wcag-audit-command:
++        # decidiq platform-accessibility-audit-report task 5 (Ruben, 30 Sep:
++        # the release-time scan belongs in this shared workflow, because only
++        # its Playwright job has a running Nextcloud). Not `enable-axe`: that
++        # scans routes for gate-33, this runs the app's own structured sample
++        # and writes its readable WCAG 2.1 AA report.
++        description: "An app's own WCAG 2.1 AA audit command (e.g. `npm run a11y:audit`), run in the app directory inside the Playwright job against its Nextcloud instance, on release builds only: a tag, a push to main, or a manual dispatch. Afterwards tests/axe/report.json and docs/compliance/wcag-2.1-aa-audit.md are uploaded as the artefact `wcag-audit-report`, also when the command fails (the step then reports the failure). Empty (the default) runs nothing."
++        required: false
++        type: string
++        default: ""
+       axe-routes:
+         description: "Newline- or comma-separated paths to run axe against, relative to the instance root (e.g. '/index.php/apps/openregister/,/index.php/apps/openregister/#/schemas'). Empty means the app's own root route. A path that answers HTTP >= 400 is a hard failure, not an empty result: axe would otherwise analyse Nextcloud's error page and report it as clean. Settings-only apps have no root route and MUST set this."
+         required: false
+@@ -6981,6 +6991,40 @@ jobs:
+           retention-days: 14
+           if-no-files-found: error
+ 
++      # ── The app's own WCAG 2.1 AA audit (input wcag-audit-command) ─────────
++      #
++      # Release builds only (a tag, a push to main, a manual dispatch): the
++      # report is evidence for a release, not a per-PR gate. Shard 1 only, for
++      # the same reason as axe: it scans a sample, not the suite, and two legs
++      # would upload the one artefact twice. A failing command fails this step;
++      # the upload below still runs, so the report of a red run is readable.
++      - name: Run the app's WCAG audit
++        id: wcag-audit
++        if: ${{ inputs.wcag-audit-command != '' && matrix.shard == 1 && !cancelled() && (startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') }}
++        env:
++          WCAG_AUDIT_COMMAND: ${{ inputs.wcag-audit-command }}
++          BASE_URL: http://localhost:8080
++          NEXTCLOUD_URL: http://localhost:8080
++          NC_BASE_URL: http://localhost:8080
++          ADMIN_USER: admin
++          ADMIN_PASSWORD: admin
++          NC_ADMIN_USER: admin
++          NC_ADMIN_PASS: admin
++        run: |
++          cd "server/apps/${{ inputs.app-name }}"
++          bash -c "${WCAG_AUDIT_COMMAND}"
++
++      - name: Upload the WCAG audit report
++        if: ${{ inputs.wcag-audit-command != '' && matrix.shard == 1 && !cancelled() && (startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') }}
++        uses: actions/upload-artifact@v4
++        with:
++          name: wcag-audit-report
++          path: |
++            server/apps/${{ inputs.app-name }}/tests/axe/report.json
++            server/apps/${{ inputs.app-name }}/docs/compliance/wcag-2.1-aa-audit.md
++          retention-days: 90
++          if-no-files-found: warn
++
+       # ══ Spec-to-test coverage (#189) ═══════════════════════════════════════
+       #
+       # This step used to compute, warn about, and ignore a number that was not
+diff --git a/scripts/test-wcag-audit-step.py b/scripts/test-wcag-audit-step.py
+new file mode 100644
+index 0000000..8628eef
+--- /dev/null
++++ b/scripts/test-wcag-audit-step.py
+@@ -0,0 +1,164 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: EUPL-1.2
++# SPDX-FileCopyrightText: 2026 Conduction B.V.
++"""Prove the `wcag-audit-command` steps of quality.yml run when they should.
++
++The input runs an app's own WCAG 2.1 AA audit inside the Playwright job and
++uploads its report as the artefact `wcag-audit-report` (decidiq change
++platform-accessibility-audit-report, task 5). Its acceptance criteria:
++
++  * a caller without the input: nothing changes (both steps skipped);
++  * a caller with the input on a release build (tag, push to main, manual
++    dispatch): the artefact holds tests/axe/report.json and
++    docs/compliance/wcag-2.1-aa-audit.md;
++  * the command exits non-zero: the artefact is still uploaded and the step
++    reports the failure.
++
++The `if:` expressions are read from the SHIPPED workflow and evaluated for each
++case with a small evaluator for the operators they use, so a change to a guard
++is tested, not a copy of it.
++
++--positive-control drops the `!cancelled()` from the upload guard (the default
++`success()` applies then) and requires the failing-command case to fail.
++
++Usage:  test-wcag-audit-step.py [--positive-control] [workflow.yml]
++"""
++
++import re
++import sys
++
++import yaml
++
++RUN = "Run the app's WCAG audit"
++UPLOAD = "Upload the WCAG audit report"
++FILES = (
++    "tests/axe/report.json",
++    "docs/compliance/wcag-2.1-aa-audit.md",
++)
++
++
++def evaluate(expr, ctx, prior_failed):
++    """Evaluate a GitHub Actions `if:` expression for one case.
++
++    Supports what the two guards use: `inputs.x`, `matrix.x`, `github.x`,
++    string literals, `==`, `!=`, `&&`, `||`, `!`, parentheses, `startsWith()`
++    and `cancelled()`. A guard with no status function gets GitHub's implicit
++    `success() &&`.
++    """
++    body = expr.strip()
++    if body.startswith("${{") and body.endswith("}}"):
++        body = body[3:-2].strip()
++    has_status = re.search(r"\b(cancelled|always|success|failure)\(\)", body)
++    py = body
++    py = re.sub(r"'([^']*)'", lambda m: repr(m.group(1)), py)
++    py = py.replace("&&", " and ").replace("||", " or ")
++    py = re.sub(r"!(?!=)", " not ", py)
++    py = re.sub(r"\b(inputs|matrix|github)\.([A-Za-z0-9_-]+)",
++                lambda m: "ctx[%r][%r]" % (m.group(1), m.group(2)), py)
++    py = py.replace("startsWith(", "starts_with(")
++    scope = {
++        "ctx": ctx,
++        "starts_with": lambda s, p: str(s).startswith(p),
++        "cancelled": lambda: False,
++        "always": lambda: True,
++        "success": lambda: not prior_failed,
++        "failure": lambda: prior_failed,
++    }
++    result = bool(eval(py, {"__builtins__": {}}, scope))  # noqa: S307 - input is the shipped workflow
++    if not has_status:
++        result = result and not prior_failed
++    return result
++
++
++def case(command, ref, event, shard=1):
++    return {
++        "inputs": {"wcag-audit-command": command, "app-name": "decidiq"},
++        "matrix": {"shard": shard},
++        "github": {"ref": ref, "event_name": event},
++    }
++
++
++def main(argv):
++    positive = "--positive-control" in argv
++    paths = [a for a in argv if not a.startswith("--")]
++    path = paths[0] if paths else ".github/workflows/quality.yml"
++    doc = yaml.safe_load(open(path))
++    on = doc.get("on", doc.get(True))
++    inputs = on["workflow_call"]["inputs"]
++    errors = []
++
++    spec = inputs.get("wcag-audit-command")
++    if spec is None:
++        print("FAIL: input wcag-audit-command is not declared")
++        return 1
++    if spec.get("type") != "string" or spec.get("default") != "" or spec.get("required"):
++        errors.append("wcag-audit-command must be an optional string defaulting to empty")
++
++    steps = {s.get("name"): s for s in doc["jobs"]["playwright"]["steps"]}
++    run, upload = steps.get(RUN), steps.get(UPLOAD)
++    if run is None or upload is None:
++        print("FAIL: the playwright job lacks the steps %r and %r" % (RUN, UPLOAD))
++        return 1
++    names = list(steps)
++    if names.index(UPLOAD) != names.index(RUN) + 1:
++        errors.append("the upload must directly follow the audit step")
++    if "${WCAG_AUDIT_COMMAND}" not in run.get("run", "") or \
++            run.get("env", {}).get("WCAG_AUDIT_COMMAND") != "${{ inputs.wcag-audit-command }}":
++        errors.append("the command must reach the shell through the env, not be inlined into run:")
++    w = upload.get("with", {})
++    if w.get("name") != "wcag-audit-report":
++        errors.append("the artefact must be named wcag-audit-report")
++    for f in FILES:
++        if f not in w.get("path", ""):
++            errors.append("the artefact must hold %s" % f)
++    if w.get("if-no-files-found") == "error":
++        errors.append("a failed scan may leave no file; the upload must not error on that")
++
++    upload_if = upload["if"]
++    if positive:
++        upload_if = upload_if.replace("!cancelled() && ", "")
++
++    cases = [
++        ("no input, tag", case("", "refs/tags/v1.0.0", "push"), False, False, False),
++        ("no input, main", case("", "refs/heads/main", "push"), False, False, False),
++        ("input, pull request", case("npm run a11y:audit", "refs/pull/1/merge", "pull_request"), False, False, False),
++        ("input, development push", case("npm run a11y:audit", "refs/heads/development", "push"), False, False, False),
++        ("input, tag", case("npm run a11y:audit", "refs/tags/v1.0.0", "push"), False, True, True),
++        ("input, main push", case("npm run a11y:audit", "refs/heads/main", "push"), False, True, True),
++        ("input, dispatch", case("npm run a11y:audit", "refs/heads/development", "workflow_dispatch"), False, True, True),
++        ("input, tag, shard 2", case("npm run a11y:audit", "refs/tags/v1.0.0", "push", 2), False, False, False),
++        # An earlier step (the e2e suite) failed: the audit still runs.
++        ("input, tag, suite red", case("npm run a11y:audit", "refs/tags/v1.0.0", "push"), True, True, True),
++    ]
++    for label, ctx, earlier_failed, want_run, want_upload in cases:
++        got_run = evaluate(run["if"], ctx, earlier_failed)
++        # The upload sees the audit step's own outcome as well.
++        got_upload = evaluate(upload_if, ctx, earlier_failed)
++        if got_run != want_run:
++            errors.append("%s: audit step runs=%s, want %s" % (label, got_run, want_run))
++        if got_upload != want_upload:
++            errors.append("%s: upload runs=%s, want %s" % (label, got_upload, want_upload))
++
++    # The command exits non-zero: the upload must still run.
++    failed = evaluate(upload_if, case("npm run a11y:audit", "refs/tags/v1.0.0", "push"), True)
++    if not failed:
++        errors.append("command failed: the upload is skipped, so the report of a red run is lost")
++
++    if positive:
++        if errors:
++            print("positive control OK: without !cancelled() the suite fails:")
++            for e in errors:
++                print("  " + e)
++            return 0
++        print("FAIL: the positive control did not make the suite fail")
++        return 1
++    if errors:
++        for e in errors:
++            print("FAIL: " + e)
++        return 1
++    print("OK: wcag-audit-command steps run on release builds only and upload on a red audit")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+-- 
+2.43.0
+

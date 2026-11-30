@@ -76,3 +76,39 @@ The Workspace is still ~+250-430 ms over the floor (rule +150). What is left:
 - Per-element matching cost from core and @nextcloud/vue `X *` rules (`.button-vue *`, `.modal-mask *`, `.file-picker__row *`, popover `*`): these also sit on the floor but cost more on a page with 2x the elements and 40x the restyles. launchpad bundles all of @nextcloud/vue's component CSS into launchpad-main (100 style elements, 579 KB injected at boot); loading component CSS with the component would cut the rule count.
 - Server: `getVisibleToUser` still runs twice (`resolveActiveDashboard`, then `index()` after a possible template copy), `AcknowledgementService::getPending` checks each placement one by one, announcement `liked` is one query per announcement (5 on the demo), and the `layout` initial-state key (33 KB) is injected but read by no client code (removing it touches the initial-state contract spec). Each 5-25 ms.
 - The 60 s manifest cache (round 1) is unchanged.
+
+## Round 3, local lanes help-launchpad-local-speed-3 and -speed-3-server (29-30 Nov 2026, 23:20-08:10Z; the laptop crashed at ~03:00Z and the lane was taken over at 05:40Z)
+
+Same sandbox (`speed2-lp` on :8079, NC 34.0.6, PostgreSQL 16, Redis, APCu), mounting the lane's own clone. Tools as in round 2, plus: an upper-bound experiment for each client cause before building it (an init script strips or rewrites what the fix would change, in the browser), restyled-element counts per load from the trace (`UpdateLayoutTree.elementCount`, load-independent, so usable while the box ran at load 20-36), and the SQL statement log of one Workspace render. From 08:00Z the server items (3) moved to the separate lane help-launchpad-local-speed-3-server; this section covers the browser items and the measuring.
+
+### Built and merged
+- launchpad#2787: the Workspace render reads the visible dashboards first and hands them to `resolveActiveDashboard`; it reads them again only after a first-visit template copy (one `getVisibleToUser` less, 6-23 ms each on the sandbox).
+- launchpad#2792: the unused `layout` initial-state key (33 KB on the demo) is gone; initial-state-contract spec amended, schema version 4.
+- launchpad#2798 (item 4): the mounting page stays out of keyboard focus without `inert`. A capturing `focusin` listener on the held mount point takes focus off and hands it back on the swap. `inert` would have restyled 672 elements (19 ms) when lifted, the listener restyles nothing. REQ-FPS-003 amended.
+
+### Measured and not built (upper bound at or under the noise)
+| Item | Experiment | Result |
+| --- | --- | --- |
+| 1, component CSS per component | strip every @nextcloud/vue and inline rule the Workspace never matches (purged lib sheet + dropped inline styles), 3 interleaved rounds at load ~3 | total over floor admin +224 -> +249, pieter +299 -> +211; CPU +161 -> +181 / +256 -> +187: within the ±50 ms round-to-round noise, no consistent gain. Rules that never match cost almost nothing; the lever was never the rule count as such. |
+| 2a, placeholder swap | the loading content hidden with `opacity` instead of `visibility` (lifting `visibility` restyles the widget's subtree) | restyled elements per load admin 3,521-3,670 -> 3,569-3,672, pieter 5,052-5,463 -> 4,792-5,427: no change. The loading rule's matching costs 0.6 ms per load (selector stats). |
+| 2b, `contain` on widget cells | `.grid-stack-item-content { contain: layout paint style }` | restyled admin 3,589-3,619, pieter 4,771-5,245: no change (containment does not narrow style invalidation). |
+| extra, board-look `body:has()` | the 32 `body:has(.cn-look-board):not(:has(.cn-look-nextcloud))` popover and modal rules anchored on a body attribute instead | restyled admin 3,622-3,906, pieter 5,301-5,458: no change. |
+
+### Where the restyles are now (pieter, one traced load with invalidation tracking)
+- ~1,000 elements: gridstack's first layout pass (`_writePosAttr` on every item), the first style of the grid and unavoidable.
+- ~1,170 elements: a stylesheet inserted late by a Vite preload helper (core's NotificationsApp chunk CSS) restyles the built page once. Not launchpad code; the Dashboard floor does not build its page before that sheet lands.
+- ~750 elements: grid items inserted as lazy widgets mount, plus gridstack `_updateContainerHeight`.
+- the placeholder-to-content swaps themselves are 100-400 elements each and mostly `Node was inserted` / `Removed from layout`, not inherited-property lifts.
+
+### Final run
+No clean final window: from 06:20Z the box ran at load 20-36 (other lanes), the load gate held the interleaved start-vs-now run for 30 minutes at a time, and the two pairs it finished differ by up to 1.6 s per load, so no total is claimed from today. The last quiet window was the start of round 3 (29 Nov 23:42-23:51Z, load 2-7, 3 interleaved rounds, medians over the floor of the same round):
+
+| Page | floor | total - floor | main-thread CPU - floor | recalc - floor | rule (+150) |
+| --- | --- | --- | --- | --- | --- |
+| Workspace (admin), start of round 3 | Dashboard | +224 | +161 | +82 | RED (+74 over) |
+| Workspace (pieter, Vandaag), start of round 3 | Dashboard | +299 | +256 | +117 | RED (+149 over) |
+
+What round 3 merged moves these little on the client: #2787 and #2792 are server and payload changes (one `getVisibleToUser` of 6-23 ms, 33 KB less HTML), #2798 restyles nothing. Restyled elements per Workspace load on development after round 3 (load-independent signal, 3 loads each): admin 3,501-3,670, pieter 5,052-5,470. API reads and `PageController::index` are measured by the server lane.
+
+### What still exceeds
+The Workspace stays over the +150 ms rule. What is left on the browser side is not in launchpad's own CSS or markup: the first grid pass, core's late notifications stylesheet, and the per-element cost of core and @nextcloud/vue `X *` rules on a page with twice the Dashboard's elements. The next levers are structural (fewer grid items in the first pass, for example drawing the first screen from the first-paint shell and mounting gridstack after it; or loading the notifications chunk CSS before the page builds), each a design change rather than a fix. Server items continue in help-launchpad-local-speed-3-server: `getVisibleToUser` still runs three times per render (index, `DashboardPayloads::active` through `resolveGroupSharedEffectiveDashboard`, which ignores the `$visible` it is handed, and `PersonalLayerApiController::show` through `getDashboardForUser`), 77 SQL statements per admin render.
