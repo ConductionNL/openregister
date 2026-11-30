@@ -5312,6 +5312,7 @@ Controller/Support/SetupStatusReader.php,,Controller,,,,,Core
 Controller/Support/ShellBootReads.php,,Controller,,,,,Core
 Kernel/Contracts/ProcessingCatalogueSeederInterface.php,,Kernel,,,,,Kernel
 Service/Lifecycle/TransitionInputPaths.php,,Service,,,,,Processes
+Service/RedactionPolicy/ProfileResolver.php,293,Service,Configuration,Configuration/Service/RedactionPolicy/ProfileResolver.php,0,,Configuration
 Service/CapturedTime.php,143,Service,Integrations,Integrations/Service/CapturedTime.php,0,,Integrations
 Service/TimeManagerRows.php,224,Service,Integrations,Integrations/Service/TimeManagerRows.php,0,,Integrations
 Service/TimeEntryCaptureService.php,236,Service,Integrations,Integrations/Service/TimeEntryCaptureService.php,0,,Integrations
