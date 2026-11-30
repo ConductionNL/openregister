@@ -35,12 +35,14 @@ final class RawObjectFieldFilter {
 	 * @param string $propertyType The property's declared JSON-Schema type
 	 * @param object $connection   The database connection, for value quoting
 	 * @param bool   $isPostgres   Whether the active platform is PostgreSQL
+	 * @param bool   $translatable Whether the property is translatable (holds a language map)
 	 */
 	public function __construct(
 		public readonly string $quotedCol,
 		public readonly string $propertyType,
 		public readonly object $connection,
 		public readonly bool $isPostgres,
+		public readonly bool $translatable=false,
 	) {
 	}//end __construct()
 

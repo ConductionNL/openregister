@@ -70,6 +70,8 @@ class MagicSearchHandlerObjectFiltersGoldenTest extends TestCase {
 		'flag' => ['type' => 'boolean'],
 		'tags' => ['type' => 'array'],
 		'owner' => ['type' => 'object'],
+
+		'naam' => ['type' => 'string', 'translatable' => true],
 	];
 
 	/**
@@ -121,6 +123,9 @@ class MagicSearchHandlerObjectFiltersGoldenTest extends TestCase {
 			'object list' => ['owner' => ['abc', 'def']],
 			'missing' => ['nope' => 1, 'title' => 'x'],
 			'several' => ['title' => 'a', 'count' => ['gte' => 2], 'flag' => true],
+			'translatable scalar' => ['naam' => 'Basis/één'],
+			'translatable list' => ['naam' => ['a', 'b']],
+			'translatable like' => ['naam' => ['like' => 'Bas']],
 		];
 
 		$actual = [];
