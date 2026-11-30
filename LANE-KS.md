@@ -67,3 +67,14 @@ Dossiq/Pipelinq lookups find them (one lookup each). Add a "Demoregisters" secti
 1. openregister #11537 MERGED by the coordinator: 23b20142e626baa2eb8533a18b3fe27b3bcc9432. Bump OPENREGISTER_REF to it.
 2. The kvk theme confirmation is now in snapshot/seed.sh on feat/kvk-demo-stack (commit 5526ae8, by the coordinator with Ruben's direct consent): restricted_set_confirmations + theme:set kvk. Do not change or remove it.
 Then: CI green -> mark kvk-demo#1 ready and merge it, confirm the image is on ghcr, log DONE.
+
+## Ruben's demo settings (30 Nov 17:00 UTC), add to the seed and smoke test
+- Disable Nextcloud's own Dashboard app (`occ app:disable dashboard`); the default app stays launchpad.
+- Install Mail and Calendar. NOTE: Mail fatals next to thematiq until lane TQ scopes thematiq's vendored amphp (see
+  LANE-TQ.md item 1); install Calendar now, Mail once TQ item 1 is merged and released (check each run).
+- Default pinned apps for every user: `occ config:app:set thematiq menu.pinned --value='["mail","calendar","dossiq","pipelinq"]'`
+  (thematiq's admin default; users can still change their own).
+- Theming name "Kamer van Koophandel" (not "KVK"); upload the WORDMARK `screens-src/kvk/logos/logo.svg` as both `logo` and
+  `logoheader` (not the square emblem); emblem stays the favicon.
+- Several dashboards at start: install lane KD's launchpad kvk configuration when merged (via the kvk example set).
+- Image build note: in the image, `custom_apps` must be writable by www-data for app installs (it was root-owned locally).

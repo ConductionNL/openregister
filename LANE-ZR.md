@@ -23,3 +23,8 @@ the Actions run is green (Ruben authorised lanes to merge). Log in log/ZR.md; DO
 
 ## Coordination (30 Nov 14:40 UTC)
 The seed also runs `occ launchpad:demo:load --retire-showcases` (launchpad start pages, owned by the launchpad lanes): keep it exactly as is and run it after the example set, so launchpad pages see the set's users and groups. The hosted Argo tenant (other track) already installs the zuiddrecht set with mock brp/kvk (openregister #4658); match how its tenant-setup orders the steps if anything conflicts. No other session has work in flight on this repo (checked 14:40).
+
+## Reopened (30 Nov 17:00 UTC): demo settings for every demo env (Ruben)
+In ConductionNL/zuiddrecht's seed: disable Nextcloud's Dashboard app (default app stays launchpad), set thematiq's default
+pins `menu.pinned` to ["mail","calendar","dossiq","pipelinq"] (install Calendar; Mail only once thematiq lane TQ has scoped its
+vendored amphp, otherwise Mail fatals next to thematiq). Smoke test: dashboard app disabled, menu.pinned set. PR, merge on green, DONE.
