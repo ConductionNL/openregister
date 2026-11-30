@@ -30,3 +30,22 @@ the control and outline-offset 0), radius 4px like the boards, no rounded blobs 
 input's inner edges (check NcInputField's label/border pieces: inspect the ::before/::after and the label-notch, they
 are often what draws the "ends"). Check hover, focus and focus-visible on login, settings and a dialog. Write a vitest or
 golden that pins the focus ring per set so it cannot regress.
+
+## Exact state from the local agent's checkpoint (30 Nov ~13:15 UTC), supersedes "Where the local agent got to"
+Verdict (evidence in docs): upstream kvk tokens have NO header/nav/primary token (petrol = accent-1 #00526e, magenta =
+action-1 #aa418c, orange = highlight #ff9300); kvk.nl's bar is white with an 8px band magenta-left/orange-right; the petrol
+header was a hand pin in thematiq #2081 (`--nldesign-color-header-background: #00526e`).
+1. PR #2384 `feat/brand-stripe-edge` (head 02db03974, development merged): generic `brand_stripe_edge` (bottom|top),
+   css/brand-stripe-top.css, admin/Layout panel/config bundle/l10n/OpenSpec. check:strict 0 (PHPUnit skipped there), lint 0,
+   vitest 2371/2371, goldens re-recorded. Full PHPUnit reached 1762/3227 with 1 failure
+   NLDesignEMailTemplateTest::testTheBrandedMailGolden: check whether it also fails on development (known inherited red
+   per earlier lanes); if inherited, report it and admin-merge #2384.
+2. PR2 `feat/kvk-role-mapping` (head 929790030), pushed, NO PR yet: white bar, petrol text/app name/icons, petrol primary
+   element, magenta buttons via action colour, blue links, orange badges, radius 4px, page #efefef, 6px band on top edge,
+   colours pinned via `sync-upstream-tokens --pin`; layout block; css/token-overrides/kvk.css dark fix; generic
+   TokenSetNotes (docs/reference/token-set-notes/<id>.md) + app name reads the set's header colour; OpenSpec
+   kvk-role-mapping; tests/vitest/kvkTokenSet.spec.js. After #2384 merged: merge development in, re-record
+   css-parser-declarations.golden.json (conflict expected), check:strict once, full PHPUnit, open PR (base development),
+   admin merge on local green.
+3. Then the login findings above (single focus ring; and the login card radius looked larger than the boards' 8px).
+Log DONE when both PRs and the login fix are merged.
