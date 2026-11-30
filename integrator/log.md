@@ -323,3 +323,4 @@
 2026-11-30T13:53:15Z GREEN prs=11515,11522 main=fcb532cc35 integrator-cloud (merge via per-PR fallback; main now dbab0d4695)
 2026-11-30T14:08:55Z GREEN prs=11526,11269,11479,11498 main=dbab0d4695 integrator-cloud (merge via per-PR fallback; main now 72de34bbf8)
 2026-11-30T14:23:30Z GREEN prs=11518,11519,11520,11525 main=72de34bbf8 integrator-cloud (merge via per-PR fallback; main now a0ee811b2e)
+2026-11-30T14:37:19Z PARTIAL prs=11527,11529,11531,11532 main=a0ee811b2e integrator-cloud (GREEN; #11527 merged; #11529,#11530,#11534 squash-merged to main by rubenvdlinde at 14:35-14:36Z outside the integrator, so #11529's post-check (ALERT-POSTCHECK) stopped the tree; #11531,#11532 not merged, retried next; main now ca9d8d15e2)
