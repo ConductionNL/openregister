@@ -165,6 +165,16 @@ class RenderObject implements RenderObjectInterface {
 	private ?array $pageExtendedRenders = null;
 
 	/**
+	 * The uuids of the page being rendered whose watcher counts are not asked yet.
+	 *
+	 * Set by renderRows(), asked in one go by the first row whose reader may see a
+	 * count, then emptied; null outside a page render.
+	 *
+	 * @var list<string>|null
+	 */
+	private ?array $pageWatchCountUuids = null;
+
+	/**
 	 * The translation completeness of a page's rows, asked once per schema before the first row renders.
 	 *
 	 * Keyed by object uuid; each entry holds the schema id it was counted
@@ -3657,9 +3667,33 @@ class RenderObject implements RenderObjectInterface {
 		// The count is a fact about the object's audience, so it is only
 		// told to a reader who may edit the object.
 		if ($watchers->maySeeWatchers(object: $entity) === true) {
+			$this->primePageWatcherCounts(watchers: $watchers);
 			$entity->setWatcherCount($watchers->watcherCount(objectUuid: $uuid));
 		}
 	}//end setWatcherMarkers()
+
+	/**
+	 * Ask the watcher counts of the page being rendered in one go, once.
+	 *
+	 * Called by the first row whose reader may see a count, so a reader who may
+	 * see none costs no query. Outside a page render every row asks on its own
+	 * as before.
+	 *
+	 * @param ObjectWatchMarkersInterface $watchers The watcher service.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	private function primePageWatcherCounts(ObjectWatchMarkersInterface $watchers): void {
+		if ($this->pageWatchCountUuids === null || $this->pageWatchCountUuids === []) {
+			return;
+		}
+
+		$uuids = $this->pageWatchCountUuids;
+		$this->pageWatchCountUuids = [];
+		$watchers->primeWatcherCounts(objectUuids: $uuids);
+	}//end primePageWatcherCounts()
 
 	/**
 	 * Attach `@self.unread` and the per-sub-resource badge counts.
@@ -5231,6 +5265,7 @@ class RenderObject implements RenderObjectInterface {
 
 		$this->applyReadRule(rbac: $page->rbac, multitenancy: $page->multitenancy);
 		$this->preloadPage(extend: $page->extend, entities: $entities);
+		$this->pageWatchCountUuids = self::pageUuids(entities: $entities);
 
 		return $this->renderPage(page: $page, entities: $entities);
 	}//end renderRows()
@@ -5588,6 +5623,7 @@ class RenderObject implements RenderObjectInterface {
 				$renderedEntities[] = $renderedEntity;
 			}
 		} finally {
+			$this->pageWatchCountUuids = null;
 			$this->batchFileIdsCache = null;
 			$this->pageOwnFileIds = [];
 			// PERF-1: drop request-scoped file caches after the page render.
