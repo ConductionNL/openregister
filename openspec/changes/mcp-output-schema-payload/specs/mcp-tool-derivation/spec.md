@@ -1,4 +1,4 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: A derived tool's `outputSchema` MUST describe the envelope, not the item
 

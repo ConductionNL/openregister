@@ -320,8 +320,6 @@ and SHALL NOT be treated as an error: nothing was refused and nothing threw.
 - **THEN** the route MUST resolve to the same controller method as `POST /unlock`
 - @e2e exclude covered by LockRoutesTest
 
-## MODIFIED Requirements
-
 ### Requirement: A lock records what it was taken for
 
 `LockHandler::lock()` has accepted a `process` argument since it shipped and
