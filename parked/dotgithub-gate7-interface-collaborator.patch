@@ -1,0 +1,201 @@
+From 98f56d05b6689ca95ea00c2a4742566ae38e7c1b Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <ruben@conduction.nl>
+Date: Mon, 30 Nov 2026 11:59:15 +0000
+Subject: [PATCH] fix(gate-7): read the one implementation of an
+ interface-typed collaborator (Pattern 4a)
+
+A controller that injects its guard by contract (ParticipationResponderInterface, TranscriptionStaffGuardInterface: the ADR-084 shape) was read as an unresolvable collaborator, because an interface has no method bodies; every routed method behind it was flagged. decidiq development, 2026-11-30: 21 of 24 findings, each guarded in the implementation. Pattern 4a now reads the single class under lib/ that implements the interface; two or more implementations resolve to none (fail closed). Tests: the implementation is read; the interface alone, two implementations, and an implementation that guards nothing still flag. test_check_no_admin_idor 195/195.
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ .../scripts/lib/check_no_admin_idor.py        | 58 +++++++++++-
+ .../scripts/lib/test_check_no_admin_idor.py   | 90 +++++++++++++++++++
+ 2 files changed, 144 insertions(+), 4 deletions(-)
+
+diff --git a/hydra-gates/scripts/lib/check_no_admin_idor.py b/hydra-gates/scripts/lib/check_no_admin_idor.py
+index fa89a34..92a7b5c 100644
+--- a/hydra-gates/scripts/lib/check_no_admin_idor.py
++++ b/hydra-gates/scripts/lib/check_no_admin_idor.py
+@@ -2375,6 +2375,56 @@ def _class_index(root: str) -> dict:
+     return index
+ 
+ 
++_INTERFACE_IMPL_CACHE: dict = {}
++
++
++def _collaborator_classes(root: str, short: str) -> list:
++    """``[(file, class short name), ...]`` that a property typed ``short`` runs.
++
++    A class type resolves to itself. An INTERFACE type resolves to the one
++    class under ``lib/`` that implements it, because an interface has no
++    method bodies to read: a controller that injects its guard by contract
++    (``private readonly ParticipationResponderInterface $responder``, the
++    ADR-084 shape) was read as an unresolvable collaborator and every routed
++    method behind it was flagged (decidiq, 2026-11-30: 20 of gate-7's 24
++    findings, each guarded in the implementation). Two or more implementing
++    classes resolve to NONE of them: which one runs is the container's
++    choice, and guessing would be the fail-open direction.
++    """
++    index = _class_index(root)
++    pairs = [(candidate, short) for candidate in index.get(short, [])]
++    iface_re = re.compile(r"\binterface\s+%s\b" % re.escape(short))
++    is_interface = False
++    for candidate, _ in pairs:
++        try:
++            with open(candidate, encoding="utf-8") as fh:
++                if iface_re.search(_strip_strings_and_comments(fh.read())):
++                    is_interface = True
++                    break
++        except OSError:
++            continue
++    if not is_interface:
++        return pairs
++    key = (root, short)
++    if key not in _INTERFACE_IMPL_CACHE:
++        impl_re = re.compile(
++            r"\bclass\s+(\w+)\b[^{;]*\bimplements\b[^{;]*(?<![\w\\])(?:[\w\\]*\\)?%s\b"
++            % re.escape(short)
++        )
++        found = []
++        for paths in index.values():
++            for candidate in paths:
++                try:
++                    with open(candidate, encoding="utf-8") as fh:
++                        m = impl_re.search(_strip_strings_and_comments(fh.read()))
++                except OSError:
++                    continue
++                if m is not None:
++                    found.append((candidate, m.group(1)))
++        _INTERFACE_IMPL_CACHE[key] = found if len(found) == 1 else []
++    return pairs + _INTERFACE_IMPL_CACHE[key]
++
++
+ def _strict_guard_methods(cleaned: str, src: str) -> set:
+     """Names of methods in one class that reach a strict guard, transitively.
+ 
+@@ -2820,8 +2870,8 @@ def _collaborator_guard_map(cleaned: str, path: str) -> dict:
+         if short.lower() in _COLLABORATOR_SKIP_TYPES:
+             continue
+         guards: set = set()
+-        decl_re = re.compile(_CLASS_DECL_TEMPLATE % re.escape(short))
+-        for candidate in index.get(short, []):
++        for candidate, cls in _collaborator_classes(root, short):
++            decl_re = re.compile(_CLASS_DECL_TEMPLATE % re.escape(cls))
+             if os.path.abspath(candidate) == os.path.abspath(path):
+                 continue
+             try:
+@@ -2862,8 +2912,8 @@ def _collaborator_method_bodies(cleaned: str, path: str) -> dict:
+         short = type_name.rsplit("\\", 1)[-1]
+         if short.lower() in _COLLABORATOR_SKIP_TYPES:
+             continue
+-        decl_re = re.compile(_CLASS_DECL_TEMPLATE % re.escape(short))
+-        for candidate in index.get(short, []):
++        for candidate, cls in _collaborator_classes(root, short):
++            decl_re = re.compile(_CLASS_DECL_TEMPLATE % re.escape(cls))
+             if os.path.abspath(candidate) == os.path.abspath(path):
+                 continue
+             try:
+diff --git a/hydra-gates/scripts/lib/test_check_no_admin_idor.py b/hydra-gates/scripts/lib/test_check_no_admin_idor.py
+index be52baa..acc76d4 100644
+--- a/hydra-gates/scripts/lib/test_check_no_admin_idor.py
++++ b/hydra-gates/scripts/lib/test_check_no_admin_idor.py
+@@ -1686,6 +1686,96 @@ class TestController {
+         self.assertEqual(_scan_app(src, {"ParticipationResponder": _RESPONDER}), [])
+ 
+ 
++_RESPONDER_INTERFACE = """\
++<?php
++namespace OCA\\Decidesk\\Service;
++
++interface ParticipationResponderInterface {
++    public function staffAction(callable $operation, ?string $key = null, int $status = 200);
++    public function citizenAction(callable $operation, ?string $key = null, int $status = 200);
++}
++"""
++
++_IMPLEMENTING_RESPONDER = _RESPONDER.replace(
++    "class ParticipationResponder {",
++    "class ParticipationResponder implements ParticipationResponderInterface {",
++)
++
++_STAFF_CALL_BY_CONTRACT = """\
++<?php
++namespace OCA\\Decidesk\\Controller;
++
++class TestController {
++    public function __construct(
++        private readonly ParticipationResponderInterface $responder,
++    ) {
++    }
++
++    /**
++     * @NoAdminRequired
++     */
++    public function transitionBudgetRound(string $budgetId, string $status) {
++        return $this->responder->staffAction(
++            operation: fn (): array => $this->lifecycleService->transitionBudgetRound($budgetId, $status),
++            key: 'budgetRound'
++        );
++    }
++}
++"""
++
++
++class CollaboratorTypedByInterfaceTest(unittest.TestCase):
++    """Pattern 4a through an interface-typed property (ADR-084 shape).
++
++    decidiq 2026-11-30: 20 of gate-7's 24 findings sat behind a guard injected
++    by its contract (``ParticipationResponderInterface``,
++    ``TranscriptionStaffGuardInterface``). An interface has no bodies, so the
++    collaborator read as unresolvable. The single implementing class is read.
++    """
++
++    def _scan(self, collaborators):
++        cni._INTERFACE_IMPL_CACHE.clear()
++        try:
++            return _scan_app(_STAFF_CALL_BY_CONTRACT, collaborators)
++        finally:
++            cni._INTERFACE_IMPL_CACHE.clear()
++
++    def test_the_one_implementation_of_the_interface_is_read(self):
++        found = self._scan({
++            "ParticipationResponderInterface": _RESPONDER_INTERFACE,
++            "ParticipationResponder": _IMPLEMENTING_RESPONDER,
++        })
++        self.assertEqual(found, [])
++
++    def test_control_the_interface_alone_still_flags(self):
++        found = self._scan({"ParticipationResponderInterface": _RESPONDER_INTERFACE})
++        self.assertEqual(len(found), 1)
++        self.assertIn("transitionBudgetRound", found[0])
++
++    def test_control_two_implementations_resolve_to_neither(self):
++        other = _IMPLEMENTING_RESPONDER.replace(
++            "class ParticipationResponder implements", "class OtherResponder implements"
++        )
++        found = self._scan({
++            "ParticipationResponderInterface": _RESPONDER_INTERFACE,
++            "ParticipationResponder": _IMPLEMENTING_RESPONDER,
++            "OtherResponder": other,
++        })
++        self.assertEqual(len(found), 1)
++
++    def test_control_an_implementation_that_guards_nothing_still_flags(self):
++        bare = _IMPLEMENTING_RESPONDER.replace(
++            "return ($this->requireStaff() ?? $this->respond($operation, $key, $status));",
++            "return $this->respond($operation, $key, $status);",
++        )
++        self.assertNotEqual(bare, _IMPLEMENTING_RESPONDER)
++        found = self._scan({
++            "ParticipationResponderInterface": _RESPONDER_INTERFACE,
++            "ParticipationResponder": bare,
++        })
++        self.assertEqual(len(found), 1)
++
++
+ class CollaboratorGuardStillCatchesRealIdorTest(unittest.TestCase):
+     """Pattern 4 must not become a blanket clear — the negative direction.
+ 
+-- 
+2.43.0
+
