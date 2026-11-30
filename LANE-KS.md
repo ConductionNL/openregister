@@ -50,3 +50,15 @@ KvK needs its demo registers KVK and BRP. The kvk example set imports both mock 
 explicit and tested: smoke test asserts the `kvk` and `brp` registers exist with objects, a cast KVK number (e.g.
 Groenwerk Van Dijk B.V. 90733105) resolves in the kvk register and a cast BSN resolves in brp via OpenRegister's API, and
 Dossiq/Pipelinq lookups find them (one lookup each). Add a "Demoregisters" section to the README (fictional data).
+
+## Findings from the local :8392 build (LK, 30 Nov 15:00 UTC), fix in the source, not only in the seed
+1. Pipelinq data is invisible to the KvK staff: its schemas grant read only to groups `sales` (and `klantcontact`, `kcc`
+   for KCC data) and the kvk cast adds nobody to them. Fix generically in the example set: add the cast memberships in the
+   pipelinq kvk fragment (or the openregister cast), the way zuiddrecht's set/seed grants them; small PR (pipelinq
+   development or openregister main), merge it, then the stack needs no manual step.
+2. handelsregister-inschrijving needs openregister #11534 (translatable string column = TEXT). Pin a build that has it.
+3. Dossiq Werkvoorraad (cases without a handler) is empty because every case in the dossiq kvk set has a handler. For the
+   demo, leave 3-4 open cases unassigned in dossiq lib/Settings/example-sets/kvk.json (e.g. new inschrijvingen just
+   received), small dossiq PR, keep KvkLookupsFindOneRowTest green.
+4. Launchpad has no kvk start pages; `launchpad:demo:load` loads Zuiddrecht users. If lane G9's team-lead template
+   (launchpad #2852) is merged, use it for ruud.hofstede; otherwise leave the default.
