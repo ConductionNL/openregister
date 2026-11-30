@@ -3856,7 +3856,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // are for business properties only.
         $candidate = array_diff_key($object, ['@self' => true]);
 
-        $readOnly  = $this->readOnlyViolations(candidate: $candidate, existingData: $existingData);
+        $readOnly  = $this->readOnlyViolations(candidate: $candidate, existingData: $existingData, uuid: $uuid);
         $immutable = $this->immutableViolations(candidate: $candidate, existingData: $existingData);
         if ($readOnly === [] && $immutable === []) {
             return;
@@ -3892,14 +3892,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * The readOnly properties an update would change.
      *
-     * @param array $candidate    The incoming business properties.
-     * @param array $existingData The stored business properties.
+     * A field an engine stamps on this object inside a {@see ReadOnlyStamp} is
+     * not a violation; every other readOnly field still is.
+     *
+     * @param array       $candidate    The incoming business properties.
+     * @param array       $existingData The stored business properties.
+     * @param string|null $uuid         The object being updated.
      *
      * @return array The violations.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+     * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
      */
-    private function readOnlyViolations(array $candidate, array $existingData): array
+    private function readOnlyViolations(array $candidate, array $existingData, ?string $uuid=null): array
     {
         // `readOnly` means a client may not write the field; a trusted system
         // operation is what stamps it, so it is not refused there. `immutable`
@@ -3908,9 +3913,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return [];
         }
 
-        return $this->validateHandler->validateReadOnlyConstraints(
+        $violations = $this->validateHandler->validateReadOnlyConstraints(
             check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData),
             schema: $this->currentSchema
+        );
+
+        return array_values(
+            array_filter(
+                $violations,
+                static fn (array $violation): bool => ReadOnlyStamp::allows(uuid: $uuid, property: (string)($violation['property'] ?? '')) === false
+            )
         );
     }//end readOnlyViolations()
 

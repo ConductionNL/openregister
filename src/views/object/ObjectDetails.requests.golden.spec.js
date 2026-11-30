@@ -10,6 +10,7 @@
 import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'
 
+jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => ({ __esModule: true, default: { name: 'CnTasksTab', render: () => null } }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/CubeOutline.vue', () => ({}))
 jest.mock('vue-material-design-icons/DotsHorizontal.vue', () => ({}))

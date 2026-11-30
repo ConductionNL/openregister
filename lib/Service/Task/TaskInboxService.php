@@ -138,6 +138,43 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function inbox(TaskInboxCriteria $criteria, ?TaskInboxPage $page = null): array {
+		return $this->page(criteria: $criteria, page: $page, forms: null);
+	}//end inbox()
+
+	/**
+	 * One inbox page whose rows also carry the form each task presents.
+	 *
+	 * The same page as {@see self::inbox()}, with each row merged with the
+	 * resolver's description (`form`, `requireChecklist`, `behaviours`), the
+	 * surface the single read already answers. A list that works its tasks in
+	 * place (a record's tasks tab) then draws a task's form without a second
+	 * request per row. A row whose form cannot be described keeps its other
+	 * fields: the list never fails over a derived surface.
+	 *
+	 * @param TaskInboxCriteria         $criteria Scope, filters, sort and identity.
+	 * @param TaskInboxPage|null        $page     The page window; the first 25 when null.
+	 * @param TaskFormResolverInterface $forms    Describes each task's form.
+	 *
+	 * @return array{results: array<int, array<string, mixed>>, total: int, limit: int, offset: int} The page.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
+	 */
+	public function inboxWithForms(TaskInboxCriteria $criteria, ?TaskInboxPage $page, TaskFormResolverInterface $forms): array {
+		return $this->page(criteria: $criteria, page: $page, forms: $forms);
+	}//end inboxWithForms()
+
+	/**
+	 * One inbox page, with each row's form when a resolver is given.
+	 *
+	 * @param TaskInboxCriteria              $criteria Scope, filters, sort and identity.
+	 * @param TaskInboxPage|null             $page     The page window; the first 25 when null.
+	 * @param TaskFormResolverInterface|null $forms    Describes each task's form; null leaves rows without it.
+	 *
+	 * @return array{results: array<int, array<string, mixed>>, total: int, limit: int, offset: int} The page.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	private function page(TaskInboxCriteria $criteria, ?TaskInboxPage $page, ?TaskFormResolverInterface $forms): array {
 		$page = ($page ?? new TaskInboxPage());
 
 		if (trim($criteria->uid) === '') {
@@ -152,11 +189,37 @@ class TaskInboxService implements TaskInboxServiceInterface {
 		$listing = new InboxListing(subjects: $subjects, now: $this->temporal->now(), openBlockers: $openBlockers, caller: $criteria->uid);
 		$results = [];
 		foreach ($tasks as $task) {
-			$results[] = $this->row(task: $task, listing: $listing);
+			$results[] = array_merge($this->row(task: $task, listing: $listing), $this->formSurface(task: $task, forms: $forms));
 		}
 
 		return $page->envelope(results: $results, total: $total);
-	}//end inbox()
+	}//end page()
+
+	/**
+	 * The form a task presents, as its row carries it; empty without a resolver or when it fails.
+	 *
+	 * @param TaskInterface                  $task  The task.
+	 * @param TaskFormResolverInterface|null $forms The resolver, or null.
+	 *
+	 * @return array<string, mixed> The `form`, `requireChecklist` and `behaviours` keys, or none.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
+	 */
+	private function formSurface(TaskInterface $task, ?TaskFormResolverInterface $forms): array {
+		if ($forms === null) {
+			return [];
+		}
+
+		try {
+			return $forms->describe(task: $task);
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				message: '[TaskInboxService] Task form not described for the list row',
+				context: ['task' => (string)$task->getUuid(), 'error' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end formSurface()
 
 	/**
 	 * One task as an API row: stored fields, DERIVED temporal projection,

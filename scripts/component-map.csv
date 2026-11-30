@@ -793,6 +793,7 @@ Db/MagicMapper/MagicBulkUpsertSql.php,34,Db,Service,Service/Db/MagicMapper/Magic
 Db/MagicMapper/MagicColumnNameClaims.php,30,Db,Service,Service/Db/MagicMapper/MagicColumnNameClaims.php,0,,Core
 Db/MagicMapper/MagicColumnNameTrait.php,10,Db,Service,Service/Db/MagicMapper/MagicColumnNameTrait.php,0,,Core
 Db/MagicMapper/MagicCrossTableHit.php,21,Db,Service,Service/Db/MagicMapper/MagicCrossTableHit.php,0,,Core
+Db/MagicMapper/MagicColumnDriftRetry.php,40,Db,Service,Service/Db/MagicMapper/MagicColumnDriftRetry.php,0,,Core
 Db/MagicMapper/MagicCrossTableScan.php,34,Db,Service,Service/Db/MagicMapper/MagicCrossTableScan.php,0,,Core
 Db/MagicMapper/MagicFacetHandler.php,1377,Db,Service,Service/Db/MagicMapper/MagicFacetHandler.php,0,,Core
 Db/MagicMapper/MagicIdentifierProbe.php,16,Db,Service,Service/Db/MagicMapper/MagicIdentifierProbe.php,0,,Core
@@ -3265,6 +3266,7 @@ Service/Rbac/ViewShareListValidator.php,68,Service,Access,Access/Service/Rbac/Vi
 Service/Rbac/ViewShareResolver.php,148,Service,Access,Access/Service/Rbac/ViewShareResolver.php,0,187,Core
 Service/Rbac/ViewerReach.php,11,Service,Access,Access/Service/Rbac/ViewerReach.php,0,487,Core
 Service/Rbac/ViewerReachResolver.php,148,Service,Access,Access/Service/Rbac/ViewerReachResolver.php,2,191,Core
+Service/ReadOnlyStamp.php,40,Service,Service,Service/ReadOnlyStamp.php,0,,Core
 Service/RecordTemplate/RecordTemplateInput.php,71,Service,Configuration,Configuration/Service/RecordTemplate/RecordTemplateInput.php,0,,Configuration
 Service/RecordTemplate/RecordTemplateService.php,127,Service,Configuration,Configuration/Service/RecordTemplate/RecordTemplateService.php,2,,Configuration
 Service/Reference/ObjectPreviewFormatter.php,305,Service,Configuration,Configuration/Service/Reference/ObjectPreviewFormatter.php,0,70,Configuration
@@ -4410,6 +4412,8 @@ Service/Form/JourneyDefinition.php,279,Service,Work,Work/Service/Form/JourneyDef
 Service/Form/JourneyRunService.php,299,Service,Work,Work/Service/Form/JourneyRunService.php,0,,Processes
 Service/Form/LocalConditionEvaluator.php,350,Service,Work,Work/Service/Form/LocalConditionEvaluator.php,0,,Kernel
 Service/Form/JourneyAuthoringValidator.php,275,Service,Work,Work/Service/Form/JourneyAuthoringValidator.php,0,,Processes
+Service/Form/JourneyRepeatingWriteCheck.php,360,Service,Work,Work/Service/Form/JourneyRepeatingWriteCheck.php,0,,Processes
+Service/Form/JourneyListField.php,116,Service,Work,Work/Service/Form/JourneyListField.php,0,,Processes
 Listener/JourneyValidationListener.php,166,Listener,Work,Work/Listener/JourneyValidationListener.php,0,,Processes
 Repair/ImportFormsRegister.php,82,Repair,Platform,Platform/Repair/ImportFormsRegister.php,0,,Platform
 Controller/JourneyRunController.php,232,Controller,Work,Work/Controller/JourneyRunController.php,0,,Processes
@@ -4823,6 +4827,8 @@ Service/Audit/AuditResealInterface.php,7,Service,Compliance,Compliance/Service/A
 Service/Archival/AnonymisationAuthority.php,11,Service,Compliance,Compliance/Service/Archival/AnonymisationAuthority.php,0,,Compliance
 Service/Archival/AuditTrailAnonymisationTarget.php,104,Service,Compliance,Compliance/Service/Archival/AuditTrailAnonymisationTarget.php,0,,Compliance
 Service/SemanticProviderCatalogue.php,,Service,,,,,Core
+Service/IdentifierMatch/IdentifierMatchService.php,,Service,,,,,Core
+Service/IdentifierMatch/IdentifierQuery.php,,Service,,,,,Core
 Kernel/Contracts/SemanticProvidersInterface.php,,Kernel,,,,,Kernel
 Listener/SemanticProviderCacheListener.php,,Listener,,,,,Core
 Exception/PersonRegisterPurposeMissingException.php,,Exception,,,,,Kernel
@@ -5305,4 +5311,8 @@ Controller/Support/ShellBootReads.php,,Controller,,,,,Core
 Kernel/Contracts/ProcessingCatalogueSeederInterface.php,,Kernel,,,,,Kernel
 Service/Lifecycle/TransitionInputPaths.php,,Service,,,,,Processes
 Service/Object/ListFacetCache.php,135,Service,Service,Service/Object/ListFacetCache.php,0,,Core
+Service/CapturedTime.php,143,Service,Integrations,Integrations/Service/CapturedTime.php,0,,Integrations
+Service/TimeManagerRows.php,224,Service,Integrations,Integrations/Service/TimeManagerRows.php,0,,Integrations
+Service/TimeEntryCaptureService.php,236,Service,Integrations,Integrations/Service/TimeEntryCaptureService.php,0,,Integrations
+Controller/Support/TimeCaptureEndpoint.php,137,Controller,Integrations,Integrations/Controller/Support/TimeCaptureEndpoint.php,0,,Integrations
 Service/ExampleSet/ExampleSetPlannedTargets.php,88,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetPlannedTargets.php,0,,Configuration

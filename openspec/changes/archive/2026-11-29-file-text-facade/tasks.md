@@ -6,4 +6,4 @@
 
 ## 2. Contract
 
-- [ ] 2.1 Record the facade as a public contract in `openspec/specs/text-extraction/spec.md` at archive time. Verify: the spec names the class and both signatures.
+- [x] 2.1 Record the facade as a public contract in `openspec/specs/text-extraction/spec.md` at archive time. Verify: the spec names the class and both signatures.

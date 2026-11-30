@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
+use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
@@ -1500,8 +1501,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		try {
 			// Use MagicSearchHandler for search with RBAC and multi-tenancy support.
-			$search = new TableSearch(table: $table, tableName: $tableName, dateTimeColumns: $this->getDateTimeColumns(tableName: $tableName));
-			$result = $this->searchHandler->searchTable(query: $query, tableSearch: $search);
+			// A table missing a column its schema declares is synced once and read again.
+			$result = (new MagicColumnDriftRetry())->run(
+				read: fn () => $this->searchHandler->searchTable(
+					query: $query,
+					tableSearch: new TableSearch(table: $table, tableName: $tableName, dateTimeColumns: $this->getDateTimeColumns(tableName: $tableName))
+				),
+				repair: fn () => $this->repairColumnDrift(table: $table, tableName: $tableName)
+			);
 
 			// If result is an integer (count), return empty array.
 			if (is_int($result) === true) {
@@ -1523,6 +1530,31 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			throw $e;
 		}//end try
 	}//end searchObjectsInRegisterSchemaTable()
+
+	/**
+	 * Sync a table the database just reported a missing column for, and say so in the log.
+	 *
+	 * @param RegisterSchema $table     The register and schema whose table fell behind.
+	 * @param string         $tableName The physical table name, for the log.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the sync fails.
+	 *
+	 * @spec openspec/changes/a-read-repairs-a-missing-column/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
+	 */
+	private function repairColumnDrift(RegisterSchema $table, string $tableName): void {
+		$this->logger->warning(
+			message: '[MagicMapper] A read found a column of the schema missing from its table; syncing the table and reading again',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'tableName' => $tableName,
+				...$this->tableIds(register: $table->register, schema: $table->schema),
+			]
+		);
+		$this->syncTableForRegisterSchema(register: $table->register, schema: $table->schema);
+	}//end repairColumnDrift()
 
 	/**
 	 * Get the list of filter properties that were ignored during the last search.
@@ -1706,7 +1738,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$countQuery['_count'] = true;
 
 		$table = new RegisterSchema(register: $target->register, schema: $target->schema);
-		return $this->searchHandler->searchTable(query: $countQuery, tableSearch: new TableSearch(table: $table, tableName: $target->tableName));
+
+		// A table missing a column its schema declares is synced once and counted again.
+		return (new MagicColumnDriftRetry())->run(
+			read: fn () => $this->searchHandler->searchTable(query: $countQuery, tableSearch: new TableSearch(table: $table, tableName: $target->tableName)),
+			repair: fn () => $this->repairColumnDrift(table: $table, tableName: $target->tableName)
+		);
 	}//end runCountQuery()
 
 	/**
