@@ -84,7 +84,7 @@ class RuleTrialReferencesTest extends TestCase {
 		$schema->setConfiguration(
 			[
 				'x-openregister-references' => [
-					'caseType' => ['mode' => 'relatedObject', 'schema' => 'caseType', 'foreignKey' => 'caseType'],
+					'caseType' => ['mode' => 'relatedObject', 'schema' => 'caseType', 'field' => 'caseType'],
 				],
 			]
 		);
