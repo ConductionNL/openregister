@@ -44,3 +44,9 @@ with permission for a hackathon.
 
 ## Ruben confirmed the kvk restricted-set attestation (30 Nov 14:37 UTC, via AskUserQuestion to the coordinator)
 Ruben van der Linde confirms, for the KvK demo stack and its seed: "KVK house style used with KVK's permission for a hackathon; confirmed by Ruben van der Linde, 30 Nov 2026". Write thematiq's restricted_set_confirmations for `kvk` from the seed with exactly that text as the attestation, restore `occ thematiq:theme:set kvk --sync-core`, re-run CI, and merge openregister #11534 yourself (authorised). Then bump OPENREGISTER_REF to its merge commit, mark kvk-demo#1 ready and merge it when the smoke test is green.
+
+## Demo registers (Ruben, 30 Nov 14:45 UTC)
+KvK needs its demo registers KVK and BRP. The kvk example set imports both mock registers and adds its cast rows. Make it
+explicit and tested: smoke test asserts the `kvk` and `brp` registers exist with objects, a cast KVK number (e.g.
+Groenwerk Van Dijk B.V. 90733105) resolves in the kvk register and a cast BSN resolves in brp via OpenRegister's API, and
+Dossiq/Pipelinq lookups find them (one lookup each). Add a "Demoregisters" section to the README (fictional data).
