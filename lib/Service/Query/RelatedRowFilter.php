@@ -42,7 +42,6 @@ namespace OCA\OpenRegister\Service\Query;
  * one case).
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
- * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
  */
 final class RelatedRowFilter {
 

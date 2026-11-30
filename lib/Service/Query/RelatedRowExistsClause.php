@@ -152,7 +152,6 @@ final class RelatedRowExistsClause {
 	 * @throws InvalidArgumentException When the engine is unknown or no access predicate was given.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
 	 */
 	public function render(RelatedRowFilter $filter, RelatedRowSubquery $subquery): array {
 		$inner = $subquery->inner;
@@ -578,7 +577,7 @@ final class RelatedRowExistsClause {
 	 *
 	 * @return string The join condition.
 	 *
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function joinCondition(RelatedRowFilter $filter, RelatedRowSubquery $subquery): string {
 		$target = $subquery->target;

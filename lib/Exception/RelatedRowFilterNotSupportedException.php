@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use InvalidArgumentException;
  * Dropping it answers the unfiltered set to a deliberately narrow question, so
  * the route refuses; the middleware turns the refusal into an HTTP 400.
  *
- * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class RelatedRowFilterNotSupportedException extends InvalidArgumentException {
 }//end class
