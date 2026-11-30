@@ -175,7 +175,7 @@ class ExampleSetAppConfig {
 	 * @return array{entry: array<string, mixed>|null, written: bool} The updated entry (null when it already holds this
 	 *                                                                floor, or the write failed) and whether the key was written.
 	 *
-	 * @spec openspec/changes/example-set-recorded-floor/specs/example-sets/spec.md#requirement-a-recorded-app-config-entry-follows-a-floor-declared-later
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-recorded-app-config-entry-follows-a-floor-declared-later
 	 */
 	public function raise(array $entry, string $value): array {
 		if ($this->holdsFloor(entry: $entry, value: $value) === true) {
