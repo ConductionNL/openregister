@@ -4389,7 +4389,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	private function releaseOwnLockAfterWrite(ObjectEntity $objectEntity): void {
 		if ($objectEntity->isLocked() === false) {
@@ -6998,7 +6998,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return string|null The executing run's uuid, or null.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	private function callerRunUuid(): ?string {
 		try {
@@ -7106,7 +7106,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse|null The 423 refusal, or null when the caller may write.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	private function lockRefusalResponse(ObjectEntity $existingObject): ?JSONResponse {
 		try {
@@ -7140,7 +7140,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse The 423 response naming the lock holder.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	private function lockedResponse(LockedException $exception): JSONResponse {
 		return new JSONResponse(

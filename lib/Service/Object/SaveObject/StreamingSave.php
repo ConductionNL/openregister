@@ -43,7 +43,7 @@ final class StreamingSave {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A dry run is a mode of the batch, off by default.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 * @spec openspec/changes/widget-record-import/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
 	 */
 	public function __construct(
 		public readonly Register|int|string|null $register,
