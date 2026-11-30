@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchCountsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
@@ -421,6 +422,7 @@ final class FlowWiringTest extends TestCase {
 	public function testTheRenderMarkerPortsAreAnsweredByTheInteractionServices(): void {
 		$ports = [
 			ObjectWatchMarkersInterface::class => WatcherService::class,
+			ObjectWatchCountsInterface::class  => WatcherService::class,
 			ObjectUnreadMarkerInterface::class => ReadStateService::class,
 			RunnableActionsInterface::class    => ObjectActionList::class,
 		];
@@ -513,6 +515,7 @@ final class FlowWiringTest extends TestCase {
 				LifecycleTransitionInterface::class        => TransitionEngine::class,
 				ExpressionDefaultsInterface::class         => ExpressionDefaults::class,
 				ObjectWatchMarkersInterface::class         => WatcherService::class,
+				ObjectWatchCountsInterface::class          => WatcherService::class,
 				ObjectUnreadMarkerInterface::class         => ReadStateService::class,
 				RunnableActionsInterface::class            => ObjectActionList::class,
 				BulkRowRefusalsInterface::class            => DecisionTableBulkGuard::class,
