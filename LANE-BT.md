@@ -26,3 +26,6 @@ A Fable design agent built it from baarn.nl. Your job: tests, goldens, PRs.
 7. Merge origin/main into feat/baarn-design-system, rebuild (`python3 scripts/screens/build.py` for affected boards if
    needed), open a PR `--base main` titled for the Baarn design system. Do NOT merge it: Ruben reviews designs.
 Log each step in log/BT.md; DONE when the thematiq PR is merged and the design-system PR is open.
+
+## Update (coordinator, 30 Nov 12:30 UTC)
+Ruben: baarn.nl is square, the set must be too. Radii are now 0 (thematiq 7th commit "Baarn is square", design-system the same). Regenerate the generated docs/reports that list radius (token reference, shell catalogue, contrast/coverage) so they match, and make the vitest assert radius 0 for controls/cards (pill stays 100px).
