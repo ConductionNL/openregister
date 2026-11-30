@@ -71,7 +71,7 @@ final class RelatedRowFilter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		public readonly string $schema,
