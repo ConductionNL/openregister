@@ -52,6 +52,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Interaction;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchCountsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\Watcher;
@@ -76,7 +77,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
  * subscription lookup can never take out an object read or a dispatch. Removing a branch
  * here means removing a fail-safe.
  */
-class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInterface {
+class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInterface, ObjectWatchCountsInterface {
 
 	/**
 	 * What the current user follows, loaded once per request: uuid to whether
@@ -102,6 +103,13 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 * @var boolean
 	 */
 	private bool $countsComplete = true;
+
+	/**
+	 * Exact watcher counts of the objects a list render primed, by uuid.
+	 *
+	 * @var array<string, int>
+	 */
+	private array $primedCounts = [];
 
 	/**
 	 * Constructor.
@@ -393,6 +401,10 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 			return 0;
 		}
 
+		if (array_key_exists($objectUuid, $this->primedCounts) === true) {
+			return $this->primedCounts[$objectUuid];
+		}
+
 		$counts = $this->countMap();
 		if (array_key_exists($objectUuid, $counts) === true) {
 			return $counts[$objectUuid];
@@ -414,6 +426,38 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 			return 0;
 		}
 	}//end watcherCount()
+
+	/**
+	 * Count the watchers of a page of objects in one indexed query, so watcherCount() answers them from memory.
+	 *
+	 * Exact for every primed uuid (absent from the answer means nobody watches it),
+	 * so a page never falls back to one count per row once the whole-table map is
+	 * past its cap, and never groups the whole table for a page. A failed count
+	 * leaves the uuids to watcherCount()'s own path.
+	 *
+	 * @param list<string> $objectUuids The objects' uuids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function primeWatcherCounts(array $objectUuids): void {
+		$wanted = array_values(array_filter(array_unique($objectUuids), fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedCounts) === false));
+		if ($wanted === []) {
+			return;
+		}
+
+		try {
+			$counts = $this->store->mapper->countsForObjects(objectUuids: $wanted);
+		} catch (\Throwable $e) {
+			$this->store->logger->warning(sprintf('[WatcherService] watcher counts for a page failed: %s', $e->getMessage()));
+			return;
+		}
+
+		foreach ($wanted as $uuid) {
+			$this->primedCounts[$uuid] = ($counts[$uuid] ?? 0);
+		}
+	}//end primeWatcherCounts()
 
 	/**
 	 * Whether the caller may see an object's watcher list and its count.
@@ -546,6 +590,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	private function forgetMemos(): void {
 		$this->watchedByCallerMemo = null;
 		$this->countsMemo = null;
+		$this->primedCounts = [];
 	}//end forgetMemos()
 
 	/**

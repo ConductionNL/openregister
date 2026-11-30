@@ -124,6 +124,17 @@ interface WatcherMapperInterface {
 	public function countForObject(string $objectUuid): int;
 
 	/**
+	 * How many users watch each of these objects, in one grouped query per 1000 uuids.
+	 *
+	 * @param list<string> $objectUuids The watched objects' uuids.
+	 *
+	 * @return array<string, int> Object uuid to watcher count; an object nobody watches is absent.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function countsForObjects(array $objectUuids): array;
+
+	/**
 	 * Subscribe a user to an object, idempotently, and set its notify switch.
 	 *
 	 * The unique index on (user_id, object_uuid) is the authority: a second
