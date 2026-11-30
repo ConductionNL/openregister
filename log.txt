@@ -6619,3 +6619,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T05:35:04Z integrator-20261130T032014-6950574a PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-30T05:35:37Z integrator-20261130T032014-6950574a MERGED-TREE d8b098ddd3: 2 PRs, main now 43db8a4344 = tested tree
+2026-11-30T05:37:41Z session-20261130T024432-f6881185 or-builder-2 openregister#11508: archive batch 5, three finished OR changes whose deltas the CLI refused only for form (mcp-output-schema-payload, run-scoped-object-locking: MODIFIED against a new spec -> ADDED; widget-record-import: no operation header), stacked on #11507; 107 archived over the five PRs
