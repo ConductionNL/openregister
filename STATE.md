@@ -1,0 +1,1 @@
+- G7: nextcloud-vue #2598 (step progress) merged into main c25b9d6386, 2026-11-30.
