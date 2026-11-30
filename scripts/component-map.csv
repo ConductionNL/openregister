@@ -5328,3 +5328,4 @@ Controller/Support/TimeCaptureEndpoint.php,137,Controller,Integrations,Integrati
 Service/ExampleSet/ExampleSetPlannedTargets.php,88,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetPlannedTargets.php,0,,Configuration
 Exception/SourcedObjectNotFoundException.php,,Exception,,,,,Kernel
 Db/MagicMapper/TranslatableValueMatch.php,,Db,,,,,Core
+Kernel/Contracts/Core/TranslationCompletenessBatchInterface.php,,Kernel,,,,,Core
