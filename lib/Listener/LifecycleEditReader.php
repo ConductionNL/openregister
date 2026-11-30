@@ -153,6 +153,19 @@ class LifecycleEditReader {
 	}//end writesDeclaredState()
 
 	/**
+	 * Whether this edit is a transition the engine names, a self-transition included.
+	 *
+	 * @param LifecycleEdit $edit The edit.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function namesTransition(LifecycleEdit $edit): bool {
+		return $this->transitionResolver->namesTransition(uuid: $edit->uuid());
+	}//end namesTransition()
+
+	/**
 	 * Look up the schema an object references, or null on failure.
 	 *
 	 * @param ObjectEntity $object The object.

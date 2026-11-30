@@ -55,6 +55,7 @@ class LifecycleActionListenerTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;
 	private LifecycleActionRegistry&MockObject $registry;
 	private LifecycleActionListener $listener;
+	private \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext $context;
 
 	protected function setUp(): void {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
@@ -66,8 +67,9 @@ class LifecycleActionListenerTest extends TestCase {
 		// handler resolution.
 		$executor = new LifecycleActionExecutor($this->registry, $logger);
 
+		$this->context = new \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext();
 		$this->listener = new LifecycleActionListener(
-			new \OCA\OpenRegister\Listener\LifecycleEditReader(new \OCA\OpenRegister\Service\Lifecycle\SchemaReading($this->schemaMapper, $logger), new \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver(new \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext())),
+			new \OCA\OpenRegister\Listener\LifecycleEditReader(new \OCA\OpenRegister\Service\Lifecycle\SchemaReading($this->schemaMapper, $logger), new \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver($this->context)),
 			$executor,
 			$logger
 		);
@@ -154,6 +156,90 @@ class LifecycleActionListenerTest extends TestCase {
 		);
 		$this->assertSame('active', $data['lifecycleState']);
 	}//end testListFormTransitionRunsDeclaredActionAndStampsField()
+
+	/**
+	 * Schema declaring a self-transition `compute` (draft → draft) with actions,
+	 * the shape shillinq's BcfClaim declares.
+	 *
+	 * @param array<int, mixed> $actions The transition's declared actions.
+	 */
+	private function computeSchema(array $actions): Schema {
+		$schema = new Schema();
+		$schema->setId(8);
+		$schema->setSlug('claim');
+		$schema->setConfiguration(
+			[
+				'x-openregister-lifecycle' => [
+					'field' => 'state',
+					'transitions' => [
+						'compute' => ['from' => ['draft'], 'to' => 'draft', 'actions' => $actions],
+						'submit' => ['from' => ['draft'], 'to' => 'submitted'],
+					],
+				],
+			]
+		);
+
+		$this->schemaMapper->method('find')->willReturn($schema);
+		return $schema;
+	}//end computeSchema()
+
+	/**
+	 * Pre/post entities of a write that keeps the state at draft.
+	 *
+	 * @return array{0: ObjectEntity, 1: ObjectEntity}
+	 */
+	private function draftToDraftEntities(): array {
+		$old = new ObjectEntity();
+		$old->setSchema('claim');
+		$old->setUuid('claim-1');
+		$old->setObject(['state' => 'draft']);
+
+		$new = new ObjectEntity();
+		$new->setSchema('claim');
+		$new->setUuid('claim-1');
+		$new->setObject(['state' => 'draft']);
+
+		return [$old, $new];
+	}//end draftToDraftEntities()
+
+	/**
+	 * A self-transition the engine names (draft → draft `compute`) runs its
+	 * declared actions, although the lifecycle value does not change.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testNamedSelfTransitionRunsDeclaredActions(): void {
+		$this->computeSchema([['action' => 'set-fields', 'actionParameters' => ['computedAt' => '@now']]]);
+		$this->registry->method('resolve')->with('set-fields')->willReturn(new SetFieldsAction());
+
+		[$old, $new] = $this->draftToDraftEntities();
+		$this->context->declare(uuid: 'claim-1', action: 'compute');
+		try {
+			$this->listener->handle(new ObjectUpdatingEvent(newObject: $new, oldObject: $old));
+		} finally {
+			$this->context->release(uuid: 'claim-1');
+		}
+
+		$data = $new->getObject();
+		$this->assertArrayHasKey('computedAt', $data);
+		$this->assertSame('draft', $data['state']);
+	}//end testNamedSelfTransitionRunsDeclaredActions()
+
+	/**
+	 * A plain save that keeps the state names no transition, so a self-transition's
+	 * actions do not run on every edit of a draft.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testUnnamedSaveKeepingTheStateRunsNoActions(): void {
+		$this->computeSchema([['action' => 'set-fields', 'actionParameters' => ['computedAt' => '@now']]]);
+		$this->registry->expects($this->never())->method('resolve');
+
+		[$old, $new] = $this->draftToDraftEntities();
+		$this->listener->handle(new ObjectUpdatingEvent(newObject: $new, oldObject: $old));
+
+		$this->assertArrayNotHasKey('computedAt', $new->getObject());
+	}//end testUnnamedSaveKeepingTheStateRunsNoActions()
 
 	/**
 	 * A transition that declares no actions leaves the payload untouched and

@@ -95,6 +95,20 @@ interface TranslationMapperInterface extends TranslationRowStatusInterface {
 	public function getCompletenessByObject(string $objectUuid): array;
 
 	/**
+	 * Per-language completeness counts for many objects, in one grouped query per 1000 uuids.
+	 *
+	 * Returns `[objectUuid => [language => count]]`; an object without a
+	 * translated slot is absent.
+	 *
+	 * @param list<string> $objectUuids UUIDs of the objects to count rows for.
+	 *
+	 * @return array<string, array<string, int>>
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function getCompletenessByObjects(array $objectUuids): array;
+
+	/**
 	 * Find the most common source_language across an object's translatable
 	 * properties. Used to drive the `X-Source-Language` response header.
 	 *
