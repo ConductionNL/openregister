@@ -317,3 +317,5 @@
 2026-11-30T08:01:05Z GREEN prs=11510,11512 main=5a4bdd32a5 integrator-cloud (merge via per-PR fallback; gitleaks go-install build timed out the 120 s checker scan twice, release binary fixed it; main now 7cfe729a20)
 2026-11-30T08:24:11Z AUTOPARK prs=11518 main=7cfe729a20 integrator-cloud (sbom: package-lock.json changed without sbom.cdx.json)
 2026-11-30T08:24:11Z GREEN prs=11514,11516,11517 main=7cfe729a20 integrator-cloud (merge via per-PR fallback; main now bf7f5b902c)
+2026-11-30T13:25:00Z GREEN-REBUILD prs=11470,11269,11479,11498 main=bf7f5b902c integrator-cloud (green, main moved to 33a58eda8e before merge; reselected)
+2026-11-30T13:29:40Z GREEN prs=11470,11524 main=33a58eda8e integrator-cloud (merge via per-PR fallback; main now b0c328ada2)
