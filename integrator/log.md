@@ -320,3 +320,4 @@
 2026-11-30T13:25:00Z GREEN-REBUILD prs=11470,11269,11479,11498 main=bf7f5b902c integrator-cloud (green, main moved to 33a58eda8e before merge; reselected)
 2026-11-30T13:29:40Z GREEN prs=11470,11524 main=33a58eda8e integrator-cloud (merge via per-PR fallback; main now b0c328ada2)
 2026-11-30T13:41:41Z GREEN prs=11511,11513,11521 main=b0c328ada2 integrator-cloud (merge via per-PR fallback; main now fcb532cc35)
+2026-11-30T13:53:15Z GREEN prs=11515,11522 main=fcb532cc35 integrator-cloud (merge via per-PR fallback; main now dbab0d4695)
