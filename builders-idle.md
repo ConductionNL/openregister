@@ -3599,3 +3599,4 @@
 2026-11-30T05:06:40Z b-dossiq second session: overlap guard (b-dossiq lease held by b-dossiq-20261130T042704, #7464 merged 05:00Z); merge sweep only: closed #7341 (contained in development via #7363). Ending.
 2026-11-30T05:07:05Z live-pipelinq-1 merged pipelinq#4403 (e2e bi-export-jobs-bug 2/2).
 2026-11-30T05:07:01Z b-thematiq helped dossiq: Tasks list search (live-thematiq-1 04:34Z) -> openregister#11502 (open, integrator) + nextcloud-vue#2562 MERGED; dossiq needs only the nc-vue raise.
+2026-11-30T05:08:07Z b-versioniq run ended at overlap guard: versioniq#904 (05:07Z) and #905 (05:05Z) on cloud/b-versioniq-* updated <20 min ago, another lane is active. Note for coordinator: #904 and #905 both build admin-settings-tabs 2.2 step 8 (Automatic updates per board VqAutomatischeUpdates); one should be closed in favour of the other. #903 bump = coordinator.
