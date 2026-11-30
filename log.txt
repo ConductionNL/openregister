@@ -6776,3 +6776,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-11-30T14:07:17Z b-decidiq-20261130T140717-36e9a12f b-decidiq overlap guard: lane lease held by b-decidiq-20261130T134647-fa77c931 (to 17:46Z), its shillinq branch cloud/b-decidiq-help-shillinq-dead-aggregations pushed 13:54Z; this 14:06Z run ends without building
 2026-11-30T14:08:50Z integrator-20261130T124952-92e2165f MERGED-TREE b71db942bc: 4 PRs, main now 72de34bbf8 = tested tree
+2026-11-30T14:09:40Z b-dossiq-20261130T130816-b8901341 b-dossiq merged dossiq#7605 (development PHPUnit 21->17 reds: CaseTermListenerRegistrarTest pins #7584's anchored-deadline listener; case 1.54.3/register 0.20.120/app version moved because #7582 changed case configuration without a version; #7589's caseType digest recorded)
