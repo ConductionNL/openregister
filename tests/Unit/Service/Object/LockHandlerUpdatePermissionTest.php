@@ -186,7 +186,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 		$this->magic->expects($this->never())->method('lockObjectEntity');
 
 		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage('You may not lock this object.');
+		$this->expectExceptionMessage(message: 'You may not lock this object.');
 		$this->handler()->lock(
 			request: new LockRequest(identifier: self::OBJ, process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null))
 		);
