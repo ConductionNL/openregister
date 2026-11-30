@@ -9,7 +9,7 @@ import { translate as t } from '@nextcloud/l10n'
 /**
  * The server's own refusal when it sends one, else the generic retry line.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  * @param {unknown} error What the request threw.
  * @return {string} The message to show.
  */

@@ -316,6 +316,58 @@ class TriggerNodesTest extends TestCase {
 	}//end testAScheduleTriggerNamingAnUnknownUserIsRefused()
 
 	/**
+	 * On a disabled flow a schedule trigger may leave runAs empty.
+	 *
+	 * A published app's schedule flow cannot know a user of the instance it is
+	 * installed on; it lands switched off and an administrator names the account
+	 * when switching it on, which validates in full.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testADisabledFlowsScheduleTriggerMayLeaveRunAsEmpty(): void {
+		foreach ([null, '', '   '] as $missing) {
+			$config = ['cron' => '*/5 * * * *'];
+			if ($missing !== null) {
+				$config['runAs'] = $missing;
+			}
+
+			$this->schedule->validateConfigWhileDisabled($config);
+		}
+
+		$this->schedule->validateConfigWhileDisabled(['cron' => '*/5 * * * *', 'runAs' => 'alice']);
+		$this->addToAssertionCount(1);
+
+	}//end testADisabledFlowsScheduleTriggerMayLeaveRunAsEmpty()
+
+	/**
+	 * On a disabled flow the cron, the timezone and a named runAs are still checked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testADisabledFlowsScheduleTriggerIsOtherwiseCheckedInFull(): void {
+		$refused = [
+			['runAs' => ''],
+			['cron' => '*/5 * *'],
+			['cron' => '0 7 * * *', 'timezone' => 'Mars/Olympus'],
+			['cron' => '*/5 * * * *', 'runAs' => 'ghost'],
+		];
+
+		foreach ($refused as $config) {
+			try {
+				$this->schedule->validateConfigWhileDisabled($config);
+				$this->fail('A disabled flow\'s schedule trigger was accepted: ' . json_encode($config));
+			} catch (InvalidArgumentException $e) {
+				$this->assertNotSame('', $e->getMessage());
+			}
+		}
+
+	}//end testADisabledFlowsScheduleTriggerIsOtherwiseCheckedInFull()
+
+	/**
 	 * The schedule trigger's vocabulary includes the identity it runs as.
 	 *
 	 * The preflight reports a key written in another node's dialect, so `runAs`

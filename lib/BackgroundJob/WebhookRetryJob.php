@@ -298,7 +298,7 @@ class WebhookRetryJob extends TimedJob {
 	 *
 	 * @return bool True when the delivery succeeded
 	 *
-	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	private function sendRetry(Webhook $webhook, WebhookLog $log): bool {
 		// A per-target webhook retries to the URL the failed attempt went to.

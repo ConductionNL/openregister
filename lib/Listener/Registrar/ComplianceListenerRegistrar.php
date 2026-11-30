@@ -72,7 +72,7 @@ final class ComplianceListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
 	public static function authorizationAudit(IRegistrationContext $context): void {
 		$context->registerEventListener(SchemaUpdatedEvent::class, SchemaAuthorizationAuditListener::class);

@@ -1033,7 +1033,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	private function confidentialityRefuses(PermissionAsk $ask): bool {
 		if ($ask->object === null
@@ -1320,7 +1320,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is the static scope helper.
 	 *
-	 * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function appPrincipalGrantsCreate(PermissionCheck $check): bool {
 		$principal = AppPrincipalContext::principal();
@@ -3213,7 +3213,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @throws AuthorizationUnresolvableException When the register cascade cannot be resolved.
 	 *
-	 * @spec openspec/changes/access-owner-and-condition-scopes/specs/authorization-rbac/spec.md#requirement-the-owner-sentinel-limits-an-action-to-the-records-owner
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-the-owner-sentinel-limits-an-action-to-the-records-owner
 	 */
 	private function readIsOwnerOnly(Schema $schema): bool {
 		$declared = ($this->resolveAuthorizationRaw(schema: $schema)['read'] ?? null);
@@ -3542,7 +3542,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return array<string, mixed>|null The block, with the matrix's rules in it.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function compileDepartmentMatrix(?array $authorization, Schema $schema): ?array {
@@ -3612,7 +3612,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return array{values: list<string>, scopes: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function previewDepartmentMatrix(Schema $schema, IUser $user): array {
 		$matrix = ($schema->getAuthorization()[DepartmentMatrixCompiler::KEY] ?? null);
@@ -3683,7 +3683,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return DepartmentMatrixPersonValues The reader.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
 	 */
 	private function personValues(): DepartmentMatrixPersonValues {
 		$this->personValues ??= new DepartmentMatrixPersonValues(

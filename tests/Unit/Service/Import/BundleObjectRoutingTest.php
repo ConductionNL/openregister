@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Which schema each object of a register bundle is saved into, and which schemas the register links.
  *
- * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
  */
 #[CoversClass(BundleObjectRouting::class)]
 class BundleObjectRoutingTest extends TestCase {

@@ -125,7 +125,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
 	 *
 	 * @return void
 	 */
@@ -163,7 +163,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
 	 *
 	 * @return void
 	 */

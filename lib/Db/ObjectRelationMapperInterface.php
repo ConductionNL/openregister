@@ -140,7 +140,7 @@ interface ObjectRelationMapperInterface {
 	 *
 	 * @return ObjectRelation The updated row.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	public function save(ObjectRelation $relation): ObjectRelation;
 }//end interface

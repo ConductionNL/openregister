@@ -548,7 +548,7 @@ class MagicMetadataColumnHealer {
 	 *
 	 * @return bool True when the map vouches for the table.
 	 *
-	 * @spec openspec/changes/healer-reads-one-cache-entry/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-healer-reads-one-cache-entry/tasks.md#task-1
 	 */
 	private function healthyInMap(string $tableName): bool {
 		if (self::$healthyMap === null) {
@@ -563,7 +563,7 @@ class MagicMetadataColumnHealer {
 	 *
 	 * @return array<string, int> Bare table name => expiry time.
 	 *
-	 * @spec openspec/changes/healer-reads-one-cache-entry/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-healer-reads-one-cache-entry/tasks.md#task-1
 	 */
 	private function readHealthyMap(): array {
 		if ($this->cache === null) {
@@ -604,7 +604,7 @@ class MagicMetadataColumnHealer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/healer-reads-one-cache-entry/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-healer-reads-one-cache-entry/tasks.md#task-1
 	 */
 	private function storeInMap(string $tableName, ?int $expires): void {
 		if ($this->cache === null) {

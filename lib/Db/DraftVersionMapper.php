@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<DraftVersion>
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 class DraftVersionMapper extends QBMapper {
 
@@ -64,7 +64,7 @@ class DraftVersionMapper extends QBMapper {
 	 *
 	 * @return array<int, DraftVersion> The drafts.
 	 *
-	 * @spec openspec/changes/records-draft-versions/design.md
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
 	public function findForObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
@@ -84,7 +84,7 @@ class DraftVersionMapper extends QBMapper {
 	 *
 	 * @return DraftVersion|null The draft.
 	 *
-	 * @spec openspec/changes/records-draft-versions/design.md
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
 	public function findByKey(string $objectUuid, string $key): ?DraftVersion {
 		$qb = $this->db->getQueryBuilder();
@@ -107,7 +107,7 @@ class DraftVersionMapper extends QBMapper {
 	 *
 	 * @return DraftVersion|null The draft.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public function findByUuid(string $uuid): ?DraftVersion {
 		$qb = $this->db->getQueryBuilder();
@@ -129,7 +129,7 @@ class DraftVersionMapper extends QBMapper {
 	 *
 	 * @return array<int, DraftVersion> The drafts.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
 	 */
 	public function findForObjects(array $objectUuids): array {
 		$objectUuids = array_values(array_unique(array_filter($objectUuids, static fn (mixed $uuid): bool => is_string($uuid) === true && $uuid !== '')));

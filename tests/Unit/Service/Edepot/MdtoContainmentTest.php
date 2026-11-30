@@ -26,7 +26,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Edepot\MdtoContainment
  *
- * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
  */
 class MdtoContainmentTest extends TestCase {
 

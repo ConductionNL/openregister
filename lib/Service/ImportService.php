@@ -527,9 +527,9 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @spec exclude Retrofit — JSON object import/export added alongside the existing Excel/CSV importers; no dedicated openspec change.
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-auto-create-a-missing-register-from-a-bundle-req-imp-ac-01
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-idempotent-register-bundle-re-import-req-imp-ac-03
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-auto-create-a-missing-register-from-a-bundle-req-imp-ac-01
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-idempotent-register-bundle-re-import-req-imp-ac-03
 	 */
 	public function importFromJson(ImportRequest $request, bool $_rbac = true, bool $_multitenancy = true): array {
 		$job = $this->importSettings(request: $request) + ['startTime' => microtime(true), '_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
@@ -563,7 +563,7 @@ class ImportService implements ObjectImporterInterface {
 	 * @throws InvalidArgumentException  When no schema is given and none is resolvable from a bundle
 	 * @throws RegisterNotFoundException When no register is given and the payload is not a creatable register-bundle
 	 *
-	 * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
 	 */
 	private function withJsonImportTarget(array $decoded, array $job): array {
 		$job['bundleSchemas'] = [];
@@ -593,7 +593,7 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @return array<string, mixed> A summary per schema slug, plus importJobId
 	 *
-	 * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
 	 */
 	private function runBundleImportJob(array $objects, array $job): array {
 		$slugs   = array_keys($job['bundleSchemas']);
@@ -842,8 +842,8 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @throws InvalidArgumentException When the bundle carries no schema and no `$schemaHint` was given.
 	 *
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-auto-create-a-missing-register-from-a-bundle-req-imp-ac-01
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-idempotent-register-bundle-re-import-req-imp-ac-03
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-auto-create-a-missing-register-from-a-bundle-req-imp-ac-01
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-idempotent-register-bundle-re-import-req-imp-ac-03
 	 */
 	private function autoCreateRegisterFromBundle(array $bundle, ?Schema $schemaHint): array {
 		// Lazily resolved via the container to avoid a circular dependency,
@@ -918,7 +918,7 @@ class ImportService implements ObjectImporterInterface {
 	 * @throws InvalidArgumentException When the bundle has no schema.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
-	 * @spec openspec/changes/capability-rows-closing-round/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-register-groups-record-types-and-moves-as-one-unit
 	 */
 	private static function soleBundleSchema(array $createdSchemas): ?Schema {
 		if (count($createdSchemas) === 1) {

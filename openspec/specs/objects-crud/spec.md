@@ -127,7 +127,9 @@ Schema-derived and request-invariant values SHALL be computed once per
 schema/request and reused across all objects processed in that pass. This
 includes property-authorization presence, computed-property presence, the cleaned
 validation schema, the compiled validator, and the current user's group ids and
-admin status.
+admin status. The prepared validation schema SHALL be cached keyed by schema id
+AND schema version, so a schema update (version bump) always produces a fresh
+preparation and stale prepared schemas are never served.
 
 #### Scenario: Wide-schema list does per-schema work once
 
@@ -140,6 +142,13 @@ admin status.
 - **WHEN** many objects of one schema are validated in a bulk operation
 - **THEN** the cleaned schema and the validator/format resolvers are constructed
   once, not per object
+
+#### Scenario: Schema version bump invalidates the prepared-schema cache
+
+- **GIVEN** objects were validated against schema version 1.0.0 in this request
+- **WHEN** the same schema id is presented at version 2.0.0 (e.g. a new required property)
+- **THEN** the preparation pipeline runs again for the new version
+- **AND** validation enforces the new version's rules
 
 ### Requirement: Field selection narrows the SQL projection
 
@@ -485,3 +494,213 @@ given, and SHALL always end with the uuid ascending as the tiebreaker.
 - **WHEN** it runs on the sequential path
 - **THEN** the rows come back by uuid ascending across both schemas, not schema by schema
 - @e2e exclude {path selection is internal to the mapper; covered by MagicMapperSequentialOrderTest}
+
+### Requirement: The record form gives a date a date picker and a yes or no field a switch, and checks an email or web address on save
+
+The record form SHALL show a date picker for a string property with format `date`, `time` or
+`date-time`, and a switch for a boolean property. A property with format `email` or `uri` SHALL
+be edited as text, and a save holding a value that does not match the format SHALL be refused
+with a message that names the property.
+
+#### Scenario: A date gets a date picker
+- **GIVEN** a schema property `ingangsdatum` of type string with format `date`
+- **WHEN** a record editor opens the edit dialog of a record
+- **THEN** the `ingangsdatum` field is a date picker
+
+#### Scenario: A yes or no field gets a switch
+- **GIVEN** a schema property `spoed` of type boolean
+- **WHEN** a record editor opens the edit dialog of a record
+- **THEN** the `spoed` field is a switch
+
+#### Scenario: A wrong email address is refused
+- **GIVEN** a schema property `email` of type string with format `email`
+- **WHEN** a record editor saves `email` as `jan-at-example`
+- **THEN** the save is refused and the message names `email`
+
+### Requirement: An object can move between registers and schemas without changing identity
+
+The system SHALL let a user with `manage` on an object and `create` on the
+target move the object to another register and schema in one transaction,
+keeping its uuid, its generated identifiers, its audit trail, versions,
+relations, files, notes, watchers, favourites and locks. The target schema
+SHALL validate the data, or the move SHALL be refused with the validation
+errors. The move SHALL write one `moved` audit entry naming both addresses.
+
+#### Scenario: the number and the history come along
+
+- **GIVEN** an object with generated identifier `2026-0042`, six audit entries and two relations
+- **WHEN** it is moved to another schema declaring the same generated property
+- **THEN** it keeps `2026-0042`, has seven audit entries and both relations resolve
+
+#### Scenario: a target that does not fit refuses the move
+
+- **GIVEN** a target schema requiring a property the object lacks
+- **WHEN** the move is requested
+- **THEN** the response is 422 with the missing property and the object is unchanged
+- @e2e exclude {validation, covered by MoveObject unit tests}
+
+#### Scenario: a locked, frozen or archived object is not moved
+
+- **GIVEN** an object that is locked (by anyone, the caller included, or by a run), frozen or archived
+- **WHEN** it is moved, or a migration takes it
+- **THEN** it is refused, names why, and the object stays where it is, unchanged
+- @e2e exclude {state refusal, covered by MoveObject unit tests}
+
+### Requirement: The old address keeps answering
+
+After a move the old register, schema and id SHALL resolve to the object
+for one year with `@self.movedTo` naming the new address, and relation
+records carrying the old deep link SHALL be rewritten.
+
+#### Scenario: a bookmark still opens the case
+
+- **GIVEN** a moved object and its old URL
+- **WHEN** the old URL is requested
+- **THEN** the object is returned with `@self.movedTo`
+
+### Requirement: Bulk saves record audit trails and lifecycle events with batched writes and real diffs
+
+Bulk object saves MUST classify every persisted row using the bulk mapper's
+`object_status` contract (raw magic-table rows with underscore-prefixed
+metadata columns), and MUST emit the same side effects as the single-object
+save path: an audit-trail row per created/updated object and — when events
+are enabled — an `ObjectCreatedEvent`/`ObjectUpdatedEvent` per object. Audit
+rows for a chunk MUST be persisted with batched multi-row INSERTs (not one
+INSERT per object), and update audit rows and `ObjectUpdatedEvent` MUST carry
+the REAL pre-update object state (reconstructed from the pre-upsert row read
+the mapper already performs for classification), not the post-update entity
+passed twice. Internal bookkeeping fields (`object_status`,
+`_pre_update_row`, `operation_start_time`) MUST NOT leak into API responses.
+
+#### Scenario: Bulk create writes batched audits and correct buckets
+
+- **GIVEN** a bulk save of N new objects
+- **WHEN** the chunk is persisted via the bulk upsert path
+- **THEN** the response's `saved` bucket and `statistics.saved` count all N objects
+- **AND** N audit rows with action `create` are written through one batched insert call (chunked multi-row INSERTs)
+- **AND** with events enabled, one `ObjectCreatedEvent` is dispatched per object
+
+#### Scenario: Bulk update audits record a real changeset
+
+- **GIVEN** a bulk save that updates an existing object's `title`
+- **WHEN** the audit row is written
+- **THEN** its `changed` diff records the pre-update value as `old` and the persisted value as `new`
+- **AND** the dispatched `ObjectUpdatedEvent`'s `oldObject` carries the pre-update state
+
+#### Scenario: Unchanged rows produce no side effects
+
+- **WHEN** a bulk upsert classifies a row as `unchanged`
+- **THEN** no audit row is written and no lifecycle event is dispatched for it
+
+#### Scenario: Events disabled still writes audits
+
+- **WHEN** a bulk save runs with events disabled (the bulk API default)
+- **THEN** audit rows are still written for created/updated objects
+- **AND** no lifecycle events are dispatched
+
+### Requirement: An object can be copied with the links the caller chooses
+
+`POST /api/objects/{register}/{schema}/{id}/copy` SHALL create a new object
+with a new uuid from the source's fields and the given `overrides`, through the
+normal create path. With `include`, it SHALL also re-create the source's
+relation rows (`relationRows`), add the copy beside the source in array-valued
+references that point at the source (`incoming`), and copy the attached files
+(`files`), each under the caller's own rights. The response SHALL list every
+link with `copied` or `skipped` and a reason.
+
+#### Scenario: a catalogue editor copies an application with its links
+
+- **GIVEN** a catalogue editor with `create` on schema `module`, and module "Zaaksysteem A" with two relation rows, listed in suite "Basis" through the array reference `applications`
+- **WHEN** the editor calls `POST /api/objects/catalogus/module/{id}/copy` with `overrides: { "naam": "Zaaksysteem B" }` and `include: ["relationRows", "incoming"]`
+- **THEN** the answer is 201 with the new module "Zaaksysteem B" and a new uuid
+- **AND** the copy has both relation rows, suite "Basis" lists both modules, and "Zaaksysteem A" is unchanged
+
+#### Scenario: a link the editor may not write is reported, not forced
+
+- **GIVEN** the same copy, where suite "Basis" belongs to an organisation the editor may read but not update
+- **WHEN** the copy runs
+- **THEN** the copy is created and its relation rows are copied
+- **AND** the `incoming` entry for "Basis" is `skipped` with the reason that the editor may not update it
+- @e2e exclude {specified only; covered by CopyObjectTest in task 1.1}
+
+#### Scenario: a failed create leaves nothing behind
+
+- **GIVEN** a copy whose `overrides` violate the schema
+- **WHEN** the copy runs
+- **THEN** the copy is refused exactly as the create path refuses the same body (400 with the validation errors, as every object create answers a schema validation), and no object, relation row or reference was written
+
+### Requirement: A record can be validated without saving it
+
+OpenRegister SHALL offer `validateObject()` on `ObjectServiceInterface` and
+`POST /api/objects/{register}/{schema}/validate`, which check a sample record,
+as a create or as an update of a named object, against the schema and every
+save rule that decides acceptance, and answer whether it is valid with one
+error per failing property and the rule that failed. The call SHALL write
+nothing and dispatch no object event. Validate SHALL call a sample invalid
+exactly when a save of it would be refused for a rule.
+
+#### Scenario: a maker's release test checks a sample record
+
+- **GIVEN** a maker with `create` rights on schema `aanvraag`, whose property `gemeente` only allows values from a coded list
+- **WHEN** buildiq calls `POST /api/objects/{register}/aanvraag/validate` with a sample whose `gemeente` is "Atlantis"
+- **THEN** the answer is 200 with `valid` false and one error on `gemeente` with rule `coded-value`
+- **AND** no `aanvraag` object, audit entry or event was created
+- @e2e exclude {specified only; task 3.1 adds the Newman case}
+
+#### Scenario: validate and save agree
+
+- **GIVEN** the same sample
+- **WHEN** it is saved through `POST /api/objects/{register}/aanvraag`
+- **THEN** the save is refused with 422 naming `gemeente`, the property validate named
+- @e2e exclude {specified only; task 3.1 adds the Newman case}
+
+### Requirement: A refused save names the field that broke the rule (REQ-MSR-001)
+
+When an object create or update fails validation against its schema, the system SHALL refuse the write with HTTP 400 and SHALL NOT store any part of it. The response SHALL carry one message per failure, and each message SHALL name the property path that failed (for a nested property the full path, such as `adres.postcode`) and the rule it broke (required, type, format, enum, length, item count or pattern).
+
+#### Scenario: A required field is missing
+- **GIVEN** a schema `melding` with `omschrijving` required
+- **WHEN** a client creates a `melding` without `omschrijving`
+- **THEN** the response is 400
+- **AND** the message names `omschrijving` as required
+- **AND** no object is stored
+- @e2e exclude {asserted by ValidateObjectTest on formatValidationError; task 2.1}
+
+#### Scenario: A nested field has the wrong format
+- **GIVEN** a schema with an object property `adres` whose `postcode` has `pattern: ^[1-9][0-9]{3}[A-Z]{2}$`
+- **WHEN** a client saves `adres.postcode` as `12AB`
+- **THEN** the message names `adres.postcode` and the pattern rule
+- @e2e exclude {asserted by ValidateObjectTest; task 2.1}
+
+### Requirement: An object-typed property is validated against its own JSON Schema (REQ-MSR-002)
+
+A property of type `object` or an array of objects MAY carry its own JSON Schema (`properties`, `required`, `format`, `enum`, nested `$ref`). The system SHALL validate the property's value against that schema before save, as part of validating the whole object, and SHALL refuse the save under REQ-MSR-001 when the value does not conform. A property of type `object` without its own schema SHALL accept any JSON object.
+
+#### Scenario: A JSON field that misses a nested required key
+- **GIVEN** a schema with a property `contactgegevens` of type `object` that requires `email`
+- **WHEN** a client saves `contactgegevens` as `{"telefoon": "0612345678"}`
+- **THEN** the save is refused and the message names `contactgegevens.email`
+- @e2e exclude {asserted by ValidateObjectTest; task 2.2}
+
+#### Scenario: A free JSON field
+- **GIVEN** a property of type `object` with no nested schema
+- **WHEN** a client saves any JSON object in it
+- **THEN** the save succeeds
+- @e2e exclude {asserted by ValidateObjectTest; task 2.2}
+
+### Requirement: A write a hook stops answers the client-error status the hook names
+
+When a listener stops a create or an update (`ObjectCreatingEvent`, `ObjectUpdatingEvent`), OpenRegister
+SHALL answer with `{error, errors}` and status 422. When the hook's `errors.status` is a whole number from
+400 to 499, OpenRegister SHALL answer that status instead. Any other value SHALL keep 422. A held change
+SHALL answer as before (202, or 409 while a pending change of the same gate is open).
+
+#### Scenario: A taken identifier is a conflict
+- **GIVEN** a listener that refuses a create with `{"code": "identifier-taken", "status": 409}`
+- **WHEN** a caller creates the object
+- **THEN** the answer is 409 with the hook's message and errors
+
+#### Scenario: A hook cannot turn a refusal into a success
+- **GIVEN** a listener that refuses an update with `{"status": 200}`
+- **WHEN** a caller updates the object
+- **THEN** the answer is 422

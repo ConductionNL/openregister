@@ -47,7 +47,7 @@
  * run ends — is `tests/e2e/api-direct/flow-object-locking.spec.ts`, which
  * needs the worker and therefore cannot live on this floor.
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md
+ * @spec openspec/specs/run-scoped-object-locking/spec.md
  */
 import type { Locator } from '@playwright/test'
 

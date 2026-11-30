@@ -21,7 +21,7 @@
 # Used by `npm run validate-oas` and the Newman job in
 # .github/workflows/api-test-coverage.yml.
 #
-# @spec openspec/changes/api-nl-design-rules-conformance/tasks.md#task-6.1
+# @spec openspec/changes/archive/2026-11-30-api-nl-design-rules-conformance/tasks.md#task-6.1
 
 set -euo pipefail
 

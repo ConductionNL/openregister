@@ -999,7 +999,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is the static scope helper.
      *
-     * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+     * @spec openspec/specs/rbac-scopes/spec.md
      */
     public function runForOrganisationAsApp(string $appId, string $organisationUuid, callable $operation)
     {
@@ -1531,7 +1531,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws \OCP\AppFramework\Db\DoesNotExistException When the object to update does not exist.
      *
-     * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+     * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
      */
     public function validateObject(
         array $object,
@@ -6512,7 +6512,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Carries the streaming save's dry-run mode through.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-     * @spec openspec/changes/widget-record-import/tasks.md
+     * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
      */
     private function streamIntoTarget(iterable $objects, ObjectFindTarget $target, bool $dryRun=false): BatchOperationStatus
     {
@@ -6531,7 +6531,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Carries the streaming save's dry-run mode through.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-     * @spec openspec/changes/widget-record-import/tasks.md
+     * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
      */
     private function streamIntoContext(iterable $objects, bool $dryRun=false): BatchOperationStatus
     {

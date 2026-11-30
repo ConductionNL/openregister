@@ -1,7 +1,7 @@
 {
 	"info": {
 		"name": "OpenRegister list condition groups",
-		"description": "openspec/changes/list-query-condition-groups task 2.1: GET /api/objects/{register}/{schema}?_where=... returns the first scenario's 7 rows, total and industry facet; a leaf on an undeclared property returns 400 with its path; invalid JSON returns 400. Seeds and removes its own schema, register and 18 records. Run: newman run tests/newman/openregister-condition-groups.postman_collection.json --env-var base_url=<instance>",
+		"description": "openspec/changes/archive/2026-11-30-list-query-condition-groups task 2.1: GET /api/objects/{register}/{schema}?_where=... returns the first scenario's 7 rows, total and industry facet; a leaf on an undeclared property returns 400 with its path; invalid JSON returns 400. Seeds and removes its own schema, register and 18 records. Run: newman run tests/newman/openregister-condition-groups.postman_collection.json --env-var base_url=<instance>",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"auth": {

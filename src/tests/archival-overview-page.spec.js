@@ -3,7 +3,7 @@
  * group, every widget reading the one overview endpoint, and every string it
  * shows translated.
  *
- * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

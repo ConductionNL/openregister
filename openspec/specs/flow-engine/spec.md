@@ -1037,6 +1037,17 @@ writing anything.
 - **WHEN** its config is validated
 - **THEN** the save MUST be refused, naming the unresolvable user
 
+#### Scenario: A disabled flow's schedule trigger may wait for its runAs
+- **GIVEN** a flow saved with `enabled` false whose schedule trigger has a valid
+  cron expression and an empty or absent `runAs` (a published app's schedule
+  flow, which cannot know a user of the instance it is installed on)
+- **WHEN** the flow is saved
+- **THEN** the save MUST succeed, and the flow MUST NOT fire while disabled
+- **AND** a malformed cron or timezone, or a `runAs` naming a user that does not
+  resolve, MUST still be refused
+- **AND** saving the same flow with `enabled` true MUST be refused, naming the
+  missing `runAs`, until an administrator names the account
+
 #### Scenario: Save-time validation is not the only control
 - **GIVEN** a stored schedule trigger whose `runAs` resolved when it was saved
 - **WHEN** the schedule fires after that user has been disabled or removed
@@ -1300,3 +1311,158 @@ job with a preview and a per-object outcome, under the same ceiling.
 - **WHEN** the replay job runs
 - **THEN** each object has an outcome of applied, skipped with a reason, or failed with an error
 - @e2e exclude {background job, covered by the bulk-action-jobs e2e and unit tests}
+
+### Requirement: An administrator builds a flow on a canvas, and it runs when a record changes
+
+OpenRegister SHALL offer a flow page where an administrator places a trigger node and step nodes
+on a canvas, connects them and saves the flow, without writing JSON. A saved and enabled flow
+whose trigger names an object event SHALL run when a record of that register and schema
+undergoes that event.
+
+#### Scenario: A flow built on the canvas runs on a new record
+- **GIVEN** an administrator on the flow page of a new flow
+- **WHEN** they place an object trigger on `object.created` for schema `melding`, connect it to a send-email step, save and enable the flow
+- **AND** a user creates a `melding` record
+- **THEN** the flow's run list shows one run with that record as its subject
+
+#### Scenario: A disabled flow does not run
+- **GIVEN** the same flow, saved but disabled
+- **WHEN** a user creates a `melding` record
+- **THEN** no run is queued for the flow
+
+### Requirement: The dispatcher establishes and unconditionally clears the run context around every step @e2e exclude engine-internal execution context; asserted by dispatcher unit tests including the leak-direction test
+
+Before dispatching a step, the engine SHALL establish an ambient context naming the executing run, the node being dispatched, and the step's sequence number. After the step ends the engine SHALL clear that context, and SHALL do so whether the step completed, stopped, suspended, or threw.
+
+A context left in place after a step attributes later, unrelated writes to a run that is no longer executing. This failure is silent — the resulting rows are well-formed and look correct — so the clear SHALL be structurally unconditional rather than placed on the success path.
+
+Nested dispatch SHALL restore the enclosing context rather than clearing it: a sub-flow's steps are attributed to the sub-flow's run, and the parent run's remaining steps are attributed to the parent.
+
+#### Scenario: The context names the step being dispatched
+- **WHEN** the engine dispatches a node
+- **THEN** the ambient context names that run, that node id, and that step's sequence
+
+#### Scenario: A throwing step still clears the context
+- **WHEN** a dispatched node throws
+- **THEN** the context is cleared before control leaves the dispatcher
+- **AND** a write performed afterwards outside any run is unattributed
+
+#### Scenario: A suspended step clears the context
+- **WHEN** a node suspends the run to await a signal or a time
+- **THEN** the context is cleared
+- **AND** the run's later resumption establishes a fresh context for the step it resumes into
+
+#### Scenario: A sub-flow does not leak into its parent
+- **WHEN** a node dispatches a sub-flow run and that sub-flow completes
+- **THEN** writes during the sub-flow are attributed to the sub-flow's run and nodes
+- **AND** the parent run's subsequent steps are attributed to the parent run
+
+### Requirement: A run's history names what each step touched @e2e exclude read model asserted by controller and store tests
+
+The objects a run touched SHALL be readable alongside the run's step history, so that a reader following a run can see, per node, both what the node did and what it did it to. The step history SHALL remain the record of execution; the attribution SHALL be joined to it by run, node and step rather than duplicated into it.
+
+#### Scenario: A step's entry can be expanded to the objects it touched
+- **WHEN** a reader views a run's step history
+- **THEN** each step can be related to the objects attributed to that run and node
+- **AND** a step that touched nothing is shown as such rather than omitted
+
+#### Scenario: The step history remains authoritative for execution
+- **WHEN** attribution for a step is absent because no write occurred
+- **THEN** the step is still present in the history with its own status and timing
+
+### Requirement: A flow step can add or remove a tag on an object
+
+The flow engine SHALL offer a built-in step `openregister.tag-object` that adds
+or removes a named Nextcloud system tag on the object of each item, or on an
+object named by a template. It SHALL act as the run's identity and SHALL fail,
+naming the object, when that identity may not update the object. Items SHALL
+pass through unchanged.
+
+#### Scenario: a large lead is labelled by a rule
+
+- **GIVEN** a sales manager's flow triggered on lead created, filtered on `value` above 10000, with a tag step adding "Large deal" in colour `d94c3d`
+- **WHEN** a lead with value 25000 and a lead with value 4000 are created
+- **THEN** `GET /api/objects/{register}/{schema}/{id}/tags` lists "Large deal" for the first lead and nothing for the second
+- **AND** the tag "Large deal" carries colour `d94c3d`
+- @e2e tests/e2e/ci/flow-tag-object.spec.ts
+
+#### Scenario: a run identity without update is refused
+
+- **GIVEN** a flow running as a user who can read but not update leads
+- **WHEN** its tag step reaches a lead
+- **THEN** the step fails naming the lead's uuid and the lead's tags are unchanged
+- @e2e exclude {specified only; task 2.1 adds TagObjectNodeTest, task 3.1 adds tests/e2e/ci/flow-tag-object.spec.ts}
+
+### Requirement: The tag step changes nothing that is already so
+
+Adding a tag an object already has, or removing a tag it does not have, SHALL
+do nothing and SHALL NOT raise a tag assigned or unassigned event. A colour
+given on the step SHALL be applied when the tag is created, and to an existing
+tag only when that tag has no colour.
+
+#### Scenario: a tag-triggered flow does not loop on its own step
+
+- **GIVEN** a flow triggered on `tag.assigned` for "Large deal" whose step adds "Large deal"
+- **WHEN** a user tags a lead "Large deal"
+- **THEN** the flow runs once and its step assigns nothing
+- @e2e exclude {specified only; task 2.1 adds TagObjectNodeTest, task 3.1 adds tests/e2e/ci/flow-tag-object.spec.ts}
+
+#### Scenario: an administrator's colour is kept
+
+- **GIVEN** a tag "Large deal" an administrator coloured `2d7b3f`
+- **WHEN** a flow's step adds "Large deal" with colour `d94c3d`
+- **THEN** the tag keeps colour `2d7b3f`
+- @e2e exclude {specified only; task 1.1 adds TaggingHandlerTest, task 3.1 adds tests/e2e/ci/flow-tag-object.spec.ts}
+
+### Requirement: An object trigger can start a flow on a state change
+
+The `openregister.trigger-object` node SHALL accept `object.transitioned` as its
+`event`, with an optional `transition` filter of `actions`, `from` and `to`
+lists. A flow SHALL start for a transition only when every list present in the
+filter contains the matching value from the transition. A filter SHALL be
+refused on any other event.
+
+#### Scenario: a maker's flow starts when an application is closed
+
+- **GIVEN** a published flow whose object trigger names `event: object.transitioned`, schema `aanvraag` and `transition: { "to": ["closed"] }`
+- **WHEN** a case handler moves an `aanvraag` record from `open` to `closed` through `POST /api/objects/{id}/transition`
+- **THEN** exactly one run of that flow is queued with the record as its subject
+- **AND** the run context holds `action`, `from` `open` and `to` `closed`
+- @e2e tests/e2e/ci/flow-trigger-transition.spec.ts
+
+#### Scenario: a transition outside the filter starts nothing
+
+- **GIVEN** the same flow
+- **WHEN** the case handler moves the record from `closed` back to `open`
+- **THEN** no run of that flow is queued
+- @e2e tests/e2e/ci/flow-trigger-transition.spec.ts
+
+#### Scenario: a filter on the wrong event is refused
+
+- **GIVEN** a maker saving an object trigger with `event: object.created` and a `transition` filter
+- **WHEN** the flow is saved through `PUT /api/flows/{id}`
+- **THEN** the node's config is refused with a message naming `transition` and `object.transitioned`
+- @e2e exclude {API contract; covered by the TriggerObjectNode unit test in task 1.1}
+
+### Requirement: An update trigger can watch named fields
+
+The `openregister.trigger-object` node SHALL accept an optional
+`changedFields` list with `event: object.updated`. A flow SHALL start for an
+update only when at least one named top-level property has a different value
+after the save than before it. The run context SHALL carry the changed
+property names as `changedFields`.
+
+#### Scenario: an AI field is filled only when the description changes
+
+- **GIVEN** a published flow on `object.updated` for schema `melding` with `changedFields: ["omschrijving"]`, whose last step writes `categorie` back onto the record
+- **WHEN** a user edits the `omschrijving` of a melding
+- **THEN** one run is queued and its context lists `omschrijving` under `changedFields`
+- **AND** the flow's own write of `categorie` queues no second run
+- @e2e exclude {API contract; covered by the Newman collection tests/integration/openregister-flow-trigger-watched-fields.postman_collection.json}
+
+#### Scenario: an update without the old version does not start a watching flow
+
+- **GIVEN** the same flow
+- **WHEN** an update event arrives without the previous version of the object
+- **THEN** no run is queued, because nothing proves a watched field changed
+- @e2e exclude {engine-internal; covered by the listener unit test in task 2.1}

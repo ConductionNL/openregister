@@ -1,7 +1,7 @@
 /**
  * The access-link panel over each subject type, and the holder page.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

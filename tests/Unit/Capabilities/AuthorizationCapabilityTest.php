@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/access-owner-and-condition-scopes/specs/authorization-rbac/spec.md#requirement-the-capabilities-document-states-the-enforced-scope-kinds
+ * @spec openspec/specs/authorization-rbac/spec.md#requirement-the-capabilities-document-states-the-enforced-scope-kinds
  */
 
 declare(strict_types=1);

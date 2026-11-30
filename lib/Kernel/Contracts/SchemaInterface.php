@@ -443,7 +443,7 @@ interface SchemaInterface extends JsonSerializable {
 	 *
 	 * @return string|null The template, or null when the schema declares none.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public function getPreviewUrl(): ?string;
 

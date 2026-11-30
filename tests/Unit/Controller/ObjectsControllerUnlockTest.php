@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  *
  * @package Unit\Controller
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
  */
 class ObjectsControllerUnlockTest extends TestCase {
 
@@ -96,7 +96,7 @@ class ObjectsControllerUnlockTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testAReleasedLockAnswersOkAndSaysSo(): void {
 		$this->objectService->method('unlockObject')->willReturn(true);
@@ -115,7 +115,7 @@ class ObjectsControllerUnlockTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testReleasingALockThatIsNotThereAnswers404(): void {
 		$this->objectService->method('unlockObject')->willReturn(false);
@@ -142,7 +142,7 @@ class ObjectsControllerUnlockTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testTheTwoAnswersAreNotTheSameAnswer(): void {
 		$service = $this->createMock(ObjectService::class);
@@ -165,7 +165,7 @@ class ObjectsControllerUnlockTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testAnAnonymousCallerIsRefusedBeforeAnythingIsRead(): void {
 		$session = $this->createMock(IUserSession::class);

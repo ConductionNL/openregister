@@ -934,7 +934,7 @@ class FlowRunWorker extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	private function sweepOrphanedLocks(DateTime $now): void {
 		if ($this->locks === null) {

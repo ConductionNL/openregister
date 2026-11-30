@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+ * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ use Throwable;
  * refused: a collection never shows an object that the read path did not
  * clear for the person looking.
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+ * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
  */
 class ObjectResourceProvider implements IProvider {
 
@@ -93,7 +93,7 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 */
 	public function getType(): string {
 		return self::TYPE;
@@ -109,8 +109,8 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @return array<string, string> The rich object, or [] when it cannot be shown.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
-	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function getResourceRichObject(IResource $resource): array {
 		$ref = self::parse(resourceId: $resource->getId());
@@ -145,7 +145,7 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @return bool True only when the schema opted in and the read path returns the object to this user.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 */
 	public function canAccessResource(IResource $resource, ?IUser $user): bool {
 		$ref = self::parse(resourceId: $resource->getId());
@@ -183,7 +183,7 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @return bool True when the schema declares `collaborationResources: true`.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 */
 	public function mayJoin(int $schemaId): bool {
 		try {
@@ -202,7 +202,7 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @return array{register: int, schema: int, uuid: string}|null Null for any other shape.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 */
 	public static function parse(string $resourceId): ?array {
 		if (preg_match('#^(\d+)/(\d+)/([A-Za-z0-9-]+)$#', $resourceId, $match) !== 1) {

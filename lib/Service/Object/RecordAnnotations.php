@@ -234,7 +234,7 @@ final class RecordAnnotations {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-the-resolved-classification-must-be-exposed-on-render-as-selfconfidentiality
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-the-resolved-classification-must-be-exposed-on-render-as-selfconfidentiality
 	 */
 	public function attachConfidentiality(ObjectEntity $entity, ?Schema $schema, array $stored, DateTimeInterface $now): void {
 		$block = (($schema?->getConfiguration() ?? [])[ConfidentialityAnnotationValidator::ANNOTATION] ?? null);

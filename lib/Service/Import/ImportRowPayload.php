@@ -163,7 +163,7 @@ final class ImportRowPayload {
 	 *
 	 * @return string|null The id.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-an-import-leaves-a-durable-record-with-an-outcome-per-row-req-rcn-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-import-leaves-a-durable-record-with-an-outcome-per-row-req-rcn-005
 	 */
 	public static function idOf(array $object): ?string {
 		$id = self::objectId(object: $object);

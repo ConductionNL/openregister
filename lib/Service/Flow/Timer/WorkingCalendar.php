@@ -279,7 +279,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @return DateTimeImmutable The instant, on the calendar's wall clock.
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function local(DateTimeInterface $moment): DateTimeImmutable {
 		if ($this->definition->declaresTimezone() === false) {

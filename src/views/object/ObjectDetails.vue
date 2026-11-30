@@ -923,7 +923,7 @@ export default {
 		 *
 		 * @return {Array<object>} The runs, newest first.
 		 *
-		 * @spec openspec/changes/flow-object-attribution/tasks.md#7-frontend
+		 * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
 		 */
 		flowRuns() {
 			return flowRunsOf(objectStore.auditTrails?.results)
@@ -960,7 +960,7 @@ export default {
 		 * bare `locked` key is read too for an item handed in flattened.
 		 *
 		 * @return {object|null} `{ user, process, expiration, ... }`, or null
-		 * @spec openspec/changes/capability-rows-closing-round/tasks.md
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
 		 */
 		lockInfo() {
 			const item = objectStore?.objectItem
@@ -1146,7 +1146,7 @@ export default {
 		 * Release the lock on the open record, and show it released.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-closing-round/tasks.md
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
 		 */
 		async unlockRecord() {
 			const ctx = this.relationContext

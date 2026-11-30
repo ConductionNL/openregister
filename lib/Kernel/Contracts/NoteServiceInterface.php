@@ -158,7 +158,7 @@ interface NoteServiceInterface {
 	 *
 	 * @return array<string, mixed> The created note.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public function postNote(NoteDraft $draft, NoteAuthor $author): array;
 

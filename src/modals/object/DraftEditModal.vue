@@ -66,7 +66,7 @@ import { createDraft, parseChanges, updateDraft } from '../../components/object-
  * The changes are the fields the draft sets, as a JSON object; the server
  * keeps only those that differ from the published object.
  *
- * Spec: openspec/changes/records-draft-versions (task 5.1)
+ * Spec: openspec/changes/archive/2026-11-30-records-draft-versions (task 5.1)
  */
 export default {
 	name: 'DraftEditModal',
@@ -130,7 +130,7 @@ export default {
 		/**
 		 * Save: create the draft, or add the changes to it; the server's refusal is shown as it is.
 		 *
-		 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
 		 * @return {Promise<void>}
 		 */
 		async save() {

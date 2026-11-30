@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+ * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
  */
 
 declare(strict_types=1);
@@ -73,7 +73,7 @@ class FrozenObjectDeleteGuardListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent && $event->getObject()->isFrozen() === true) {

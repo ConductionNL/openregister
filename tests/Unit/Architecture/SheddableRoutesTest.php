@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -50,6 +50,7 @@ class SheddableRoutesTest extends TestCase {
 		'OCA\\OpenRegister\\Controller\\BulkController::save',
 		'OCA\\OpenRegister\\Controller\\BulkJobsController::create',
 		'OCA\\OpenRegister\\Controller\\ObjectExportController::export',
+		'OCA\\OpenRegister\\Controller\\ObjectsController::reads',
 		'OCA\\OpenRegister\\Search\\Controller\\AggregationController::aggregate',
 		'OCA\\OpenRegister\\Search\\Controller\\AggregationController::batch',
 		'OCA\\OpenRegister\\Search\\Controller\\AggregationController::grouped',

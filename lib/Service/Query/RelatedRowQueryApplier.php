@@ -151,8 +151,6 @@ class RelatedRowQueryApplier {
 	 * @throws RelatedRowFilterNotSupportedException When a block is malformed or names an unresolvable schema.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
 	 */
 	public function apply(RelatedRowFilterTarget $target, array $query, ?Schema $schema = null): int {
 		$filters = array_merge(
@@ -227,7 +225,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @throws InvalidArgumentException When the property or field is unusable.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function joinReferenceForFacet(RelatedRowFilterTarget $target, Schema $schema, string $property, string $field): ?string {
 		$parser     = new ReferenceFilterParser(resolveSchema: fn (string $name): ?Schema => $this->findSchema(name: $name));
@@ -419,7 +417,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @throws RelatedRowFilterNotSupportedException When a block is unusable, or there is no schema to read it against.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function referenceFiltersIn(array $query, ?Schema $schema, ?Register $register = null): array {
 		if (array_key_exists(ReferenceFilterParser::KEY, $query) === false) {
@@ -461,7 +459,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @return RelatedRowFilter
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function shapedForProperty(Schema $schema, RelatedRowFilter $filter): RelatedRowFilter {
 		$config = (($schema->getProperties() ?? [])[$filter->foreignKey] ?? []);
@@ -494,7 +492,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @throws InvalidArgumentException When the named register cannot be found.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function registerFor(RelatedRowApplyRun $run, RelatedRowFilter $filter): Register {
 		$named = $filter->register;

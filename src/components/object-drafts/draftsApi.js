@@ -14,7 +14,7 @@ import { generateUrl } from '@nextcloud/router'
  * @param {{register: (string|number), schema: (string|number), id: string}} target The object.
  * @param {string} [key] A draft key.
  * @param {string} [action] `promote` or `preview`.
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {string} The URL.
  */
 export function versionsUrl(target, key = '', action = '') {
@@ -36,7 +36,7 @@ export function versionsUrl(target, key = '', action = '') {
  * The drafts of an object the caller may see.
  *
  * @param {object} target The object.
- * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+ * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
  * @return {Promise<Array<object>>} The draft summaries.
  */
 export async function listDrafts(target) {
@@ -49,7 +49,7 @@ export async function listDrafts(target) {
  *
  * @param {object} target The object.
  * @param {string} key The draft key.
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {Promise<object>} The merged object.
  */
 export async function readDraft(target, key) {
@@ -62,7 +62,7 @@ export async function readDraft(target, key) {
  *
  * @param {object} target The object.
  * @param {{key: string, name: string, changes: object}} draft The new draft.
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {Promise<object>} The created draft's summary.
  */
 export async function createDraft(target, draft) {
@@ -76,7 +76,7 @@ export async function createDraft(target, draft) {
  * @param {object} target The object.
  * @param {string} key The draft key.
  * @param {object} changes The changed fields.
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {Promise<object>} The saved draft's summary.
  */
 export async function updateDraft(target, key, changes) {
@@ -89,7 +89,7 @@ export async function updateDraft(target, key, changes) {
  *
  * @param {object} target The object.
  * @param {string} key The draft key.
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {Promise<void>}
  */
 export async function discardDraft(target, key) {
@@ -103,7 +103,7 @@ export async function discardDraft(target, key) {
  * @param {object} target The object.
  * @param {string} key The draft key.
  * @param {boolean} [force] Overwrite conflicting fields (administrators only).
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {Promise<object>} The published object.
  */
 export async function promoteDraft(target, key, force = false) {
@@ -116,7 +116,7 @@ export async function promoteDraft(target, key, force = false) {
  *
  * @param {object} target The object.
  * @param {string} key The draft key.
- * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+ * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
  * @return {Promise<object>} The link.
  */
 export async function previewDraft(target, key) {
@@ -128,7 +128,7 @@ export async function previewDraft(target, key) {
  * The schema's preview URL template, or null when it declares none or cannot be read.
  *
  * @param {string|number} schema The schema id or slug.
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {Promise<string|null>} The template.
  */
 export async function schemaPreviewUrl(schema) {
@@ -147,7 +147,7 @@ export async function schemaPreviewUrl(schema) {
  * @param {Array<string>} fields The draft's changed fields.
  * @param {object} published The published object.
  * @param {object} merged The draft merged onto it.
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {Array<{field: string, published: string, draft: string}>} The rows.
  */
 export function compareRows(fields, published, merged) {
@@ -177,7 +177,7 @@ export function displayValue(value) {
  * Parse the changes typed in the draft form: a JSON object, or null when it is not one.
  *
  * @param {string} text The typed text.
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {object|null} The changes.
  */
 export function parseChanges(text) {

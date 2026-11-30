@@ -733,7 +733,7 @@ export default {
 		/**
 		 * Open the GitLab publish dialog for this configuration.
 		 *
-		 * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
 		 */
 		handlePublishGitLab() {
 			configurationStore.setConfigurationItem(this.existingConfiguration || this.displayConfiguration)
@@ -848,7 +848,7 @@ function publishAction(card) {
  *
  * @param {object} card The configuration card
  * @return {object} The action
- * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
  */
 function gitlabPublishAction(card) {
 	return {

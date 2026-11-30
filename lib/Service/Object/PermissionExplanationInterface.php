@@ -171,7 +171,7 @@ interface PermissionExplanationInterface extends RemoteRecipientDenialInterface 
 	 *
 	 * @return array{values: list<string>, scopes: array<string, mixed>} The user's own values and the compiled scopes by action.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function previewDepartmentMatrix(Schema $schema, IUser $user): array;
 }//end interface

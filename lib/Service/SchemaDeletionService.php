@@ -328,7 +328,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function cascadeDeleteSchema(
 		Schema $schema,
@@ -428,7 +428,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 *
 	 * @return int The number of frozen, archived, locked or unreadable rows.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function countKeptRows(Schema $schema): int {
 		return $this->teardownGuard()->countKept(

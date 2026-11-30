@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * When the "Save chat to object" script is added: on Talk's page, for a signed-in user who has Talk.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
  */
 #[CoversClass(TalkAppScriptListener::class)]
 class TalkAppScriptListenerTest extends TestCase {

@@ -42,7 +42,7 @@ interface SchemaMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/union-catalogue-one-read/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
 	 */
 	public function preloadUnfiltered(array $ids): void;
 
@@ -368,7 +368,7 @@ interface SchemaMapperInterface {
 	 *
 	 * @return list<array{family: string, schema: string, messages: list<string>}> The ignored annotations.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function discardedAnnotations(): array;
 

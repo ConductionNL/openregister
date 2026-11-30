@@ -207,7 +207,7 @@ class MagicSearchHandler {
 	 * (authorization, groups) would be an oracle on who may read what, so those
 	 * stay addressable as a whole only.
 	 *
-	 * @spec openspec/changes/self-filter-inside-retention/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
 	 */
 	private const METADATA_PATH_ROOTS = [
 		'retention' => ['type' => 'object'],
@@ -493,7 +493,7 @@ class MagicSearchHandler {
 	 *
 	 * @psalm-param array<string, mixed> $query
 	 *
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-1
 	 */
 	public function countQueryBuilder(array $query, TableSearch $tableSearch): IQueryBuilder {
 		$this->ignoredFilters = [];
@@ -1144,8 +1144,6 @@ class MagicSearchHandler {
 	 * @throws InvalidArgumentException When a block names a schema that cannot be resolved.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
 	 */
 	private function applyRelatedRowFilters(TableFilterRun $run): void {
 		$query      = $run->query;
@@ -1198,7 +1196,7 @@ class MagicSearchHandler {
 	 *
 	 * @throws InvalidArgumentException When the property or field is unusable, or the register is unknown.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function referenceFacetQuery(array $query, MagicReadTable $table, string $property, string $field): ?IQueryBuilder {
 		$registerId = ($table->registerId ?? $this->registerIdFromQuery(query: $query));
@@ -1252,7 +1250,7 @@ class MagicSearchHandler {
 	 *
 	 * @throws RelatedRowFilterNotSupportedException When the query carries either key.
 	 *
-	 * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	public function refuseRelatedRowFilters(array $query): void {
@@ -2559,7 +2557,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string The parenthesised condition.
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function conditionGroupSql(ConditionSqlRun $run, ConditionGroup $group): string {
 		$parts = [];
@@ -2626,7 +2624,7 @@ class MagicSearchHandler {
 	 *
 	 * @throws ConditionGroupException For the first leaf refused.
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function refuseUnknownLeaves(ConditionGroup $group, ?array $properties): void {
 		foreach ($group->leaves() as $leaf) {
@@ -2654,7 +2652,7 @@ class MagicSearchHandler {
 	 *
 	 * @throws ConditionGroupException When the tree is malformed or names a leaf the schema cannot answer.
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function applyConditionGroup(TableFilterRun $run): void {
 		$tree = $this->conditionGroupOf(where: ($run->query['_where'] ?? null));
@@ -3231,7 +3229,7 @@ class MagicSearchHandler {
 	 * @throws UnknownMetadataFieldException When a `@self` key names no metadata column.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
-	 * @spec openspec/changes/self-filter-inside-retention/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
 	 */
 	private function buildMetadataFilterConditionsSql(ConditionSqlRun $run): array {
 		$metadataFilters = ($run->query['@self'] ?? []);
@@ -4039,7 +4037,7 @@ class MagicSearchHandler {
 	 * @throws UnknownMetadataFieldException When a `@self` key names no metadata column.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
-	 * @spec openspec/changes/self-filter-inside-retention/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
 	 */
 	private function applyMetadataFilters(IQueryBuilder $qb, array $filters): void {
 		[$filters, $paths] = $this->nestedPaths->split(filters: $filters, properties: self::METADATA_PATH_ROOTS);
@@ -4292,7 +4290,7 @@ class MagicSearchHandler {
 	 *
 	 * @return list<string|\Stringable> The conditions
 	 *
-	 * @spec openspec/changes/self-filter-inside-retention/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
 	 */
 	private function metadataPathConditions(array $path, string $column, callable $bind, bool $isPostgres): array {
 		$root       = new NestedPathTarget(expression: $column, bind: $bind, isPostgres: $isPostgres);
@@ -6624,7 +6622,7 @@ class MagicSearchHandler {
 	 *
 	 * @return array<string, mixed> The marker.
 	 *
-	 * @spec openspec/changes/object-deleted-lens/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function deletedMarker(mixed $raw): array {
 		if (is_array($raw) === true) {

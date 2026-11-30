@@ -18,7 +18,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
 declare(strict_types=1);

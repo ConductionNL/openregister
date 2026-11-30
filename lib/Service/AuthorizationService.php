@@ -281,6 +281,27 @@ class AuthorizationService {
 	}//end validatePayload()
 
 	/**
+	 * Validate data in the JWT payload of a token presented by a ZGW consumer.
+	 *
+	 * The same checks as validatePayload(), except that the iat may lie up to
+	 * JwtValidator::ZGW_ISSUE_TIME_SKEW_SECONDS (300 s) ahead instead of 60 s:
+	 * VNG's ZGW API test collections and Open Zaak clients sign with an iat a
+	 * few minutes ahead. Callers serving a ZGW API (dossiq's ZgwJwtValidator)
+	 * call this one; every other consumer keeps validatePayload().
+	 *
+	 * @param array $payload The payload of the JWT token.
+	 *
+	 * @return void
+	 *
+	 * @throws AuthenticationException If the token is missing iat, expired, not yet valid, issued too far ahead or replayed.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	public function validateZgwPayload(array $payload): void {
+		(new JwtValidator(cacheFactory: $this->cacheFactory))->validateZgwClaims(payload: $payload);
+	}//end validateZgwPayload()
+
+	/**
 	 * Checks if authorization header contains a valid JWT token.
 	 *
 	 * @param string              $authorization The authorization header value.

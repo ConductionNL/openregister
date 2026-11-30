@@ -232,7 +232,7 @@ class AuditStatisticsBehaviourTest extends TestCase {
 	 * start of the next day. A dashboard range up to today kept none of today's
 	 * events while the bound was `created <= today`.
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md#requirement-the-app-opens-on-a-dashboard-of-registers-counts-and-activity-req-ads-002
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-app-opens-on-a-dashboard-of-registers-counts-and-activity-req-ads-002
 	 */
 	public function testActionChartIncludesTheWholeEndDay(): void {
 		$scope = new AuditStatisticsScope();

@@ -393,7 +393,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	 *
 	 * @return array<int, array<string, mixed>> The ordered positions.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	private function compilePositions(array $approvers, int $schemaId): array {
 		$positions = [];
@@ -452,7 +452,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	 *
 	 * @return int The version.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public static function templateVersionOf(array $positions): int {
 		$forms = [];

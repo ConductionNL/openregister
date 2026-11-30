@@ -154,7 +154,7 @@ interface SourceMapperInterface {
 	 * @return TSource|null The source, or null when not found.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 * @spec openspec/changes/dbal-source-resolution-system-context/specs/dbal-source-resolution-system-context/spec.md
+	 * @spec openspec/specs/dbal-source-resolution-system-context/spec.md
 	 */
 	public function findForSystem(string $sourceId): ?SourceInterface;
 

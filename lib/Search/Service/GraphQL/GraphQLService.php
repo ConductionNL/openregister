@@ -112,7 +112,7 @@ class GraphQLService {
 	 *
 	 * @return array<string, mixed> The result, with `extensions.rows`, `extensions.truncated` and `extensions.durationMs`.
 	 *
-	 * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function executeBounded(string $query, ?array $variables, ?string $operationName, int $rowCap, float $deadline): array {
 		$bounded = new BoundedRun(rowCap: $rowCap, deadline: $deadline);

@@ -148,7 +148,7 @@ describe('RegistersSideBar sections', () => {
 		])
 	})
 
-	// openspec/changes/dashboard-totals-only-read task 2.2
+	// openspec/changes/archive/2026-11-30-dashboard-totals-only-read task 2.2
 	it('counts the registers and schemas from the register list when the dashboard holds only the totals', async () => {
 		registerStore.registerList = [
 			{ title: 'Persons', schemas: [{ id: 1 }, { id: 2 }, { id: 3 }] },

@@ -68,7 +68,7 @@ final class ObjectWriteConfigForm {
 	 * The form fields for `register`, `schema`.
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
-	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function registerFields(): array {
 		return [

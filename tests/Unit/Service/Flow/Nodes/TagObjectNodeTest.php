@@ -61,7 +61,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateRights
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class TagObjectNodeTest extends TestCase {
 

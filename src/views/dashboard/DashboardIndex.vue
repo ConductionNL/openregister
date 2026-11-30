@@ -553,7 +553,7 @@ export default {
 		 * the page's last request. Both are settled before a failure falls
 		 * back to the empty defaults, so a late answer cannot overwrite them.
 		 *
-		 * @spec openspec/changes/dashboard-search-trail-reads-together/specs/built-in-dashboards/spec.md
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 * @return {Promise<void>}
 		 */
 		async loadSearchTrailData() {

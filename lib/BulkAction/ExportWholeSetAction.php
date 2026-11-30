@@ -415,7 +415,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
 	private function recordRow(ExportProfile $profile, IUser $actor, File $file, string $filename): void {
 		if ($this->runs === null) {

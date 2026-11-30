@@ -32,8 +32,8 @@ use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 /**
  * The domain services of the access link API.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
- * @spec openspec/changes/access-links-managed-per-subject/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+ * @spec openspec/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
  */
 final class AccessLinkDomain {
 	/**
@@ -46,7 +46,7 @@ final class AccessLinkDomain {
 	 * @param AccessLinkSubjectLinks       $subjectLinks Lists and revokes every link on a subject the caller may publish.
 	 * @param LinkJourneyGuard|null        $journeys     Decides whether an `edit` link may open its journey; null refuses every `edit` link.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function __construct(
 		public readonly AccessLinkServiceInterface $links,

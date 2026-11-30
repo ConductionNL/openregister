@@ -343,7 +343,7 @@ class TagsController extends Controller {
 	 *
 	 * @return JSONResponse|null A 403 response, or null when the caller may update the object.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/proposal.md
+	 * @spec openspec/changes/archive/2026-11-30-flow-tag-object-step/proposal.md
 	 */
 	private function refuseWithoutUpdateRight(ObjectEntity $object): ?JSONResponse {
 		if ($this->mayUpdate(object: $object) === true) {

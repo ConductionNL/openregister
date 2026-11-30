@@ -492,7 +492,7 @@ export default {
 		 *
 		 * @return {Array<string>} IANA zone names.
 		 *
-		 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md#requirement-a-working-calendar-counts-its-days-in-a-named-time-zone
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-counts-its-days-in-a-named-time-zone
 		 */
 		timeZoneOptions() {
 			const zones = availableTimeZones()

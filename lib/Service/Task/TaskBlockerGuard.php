@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * Refuses a hand-written blocked state, a self-block, an unknown blocker and a loop.
  *
- * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
  */
 class TaskBlockerGuard {
 
@@ -67,7 +67,7 @@ class TaskBlockerGuard {
 	 *
 	 * @throws TaskValidationException When the payload carries `blocked` or the state `blocked`.
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function refuseHandWrittenState(array $data): void {
 		$state = strtolower(trim((string)($data['state'] ?? '')));
@@ -95,7 +95,7 @@ class TaskBlockerGuard {
 	 *
 	 * @throws TaskValidationException On any refused blocker.
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function assertDeclarable(Task $task, ?callable $mayRead = null): void {
 		$blockedBy = (string)$task->getBlockedBy();
@@ -233,7 +233,7 @@ class TaskBlockerGuard {
 	 *
 	 * @throws DoesNotExistException When the task waits on a blocker that is still open.
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function assertNotHeldBack(Task $task): void {
 		if ($this->isHeldBack(task: $task) === true) {
@@ -250,7 +250,7 @@ class TaskBlockerGuard {
 	 *
 	 * @return bool True when its blocker exists and is not terminal.
 	 *
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function isHeldBack(Task $task): bool {
 		$blockedBy = (string)$task->getBlockedBy();

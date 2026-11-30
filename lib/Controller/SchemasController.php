@@ -1036,7 +1036,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 422 naming the operand, or null when there is nothing to refuse.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
 	 */
 	private function validateReferenceFilterOperands(array $data): ?JSONResponse {
 		$properties = ($data['properties'] ?? null);
@@ -1339,7 +1339,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 422 naming each refusal, or null when there is nothing to refuse.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	private function validateApprovalPositionForms(array $data): ?JSONResponse {
 		if (ApprovalChainDeclarations::declaresForms(data: $data) === false) {
@@ -2121,7 +2121,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return list<array{flow: string, step: string, field: string, renamedTo: string, message: string}>
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	private function flowRenameWarnings(Schema $schema, SchemaChangeSet $changeSet): array {
 		try {
@@ -3210,7 +3210,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 	 */
 	public function indexes(int|string $id): JSONResponse {
 		try {

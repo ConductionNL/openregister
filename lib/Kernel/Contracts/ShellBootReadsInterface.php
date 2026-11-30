@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/shell-reads-from-initial-state/specs/apphost-boilerplate/spec.md
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * boot. It lives in the kernel so each area's page controller can call it
  * without depending on the area that implements it.
  *
- * @spec openspec/changes/shell-reads-from-initial-state/specs/apphost-boilerplate/spec.md
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 interface ShellBootReadsInterface {
 	/**
@@ -36,7 +36,7 @@ interface ShellBootReadsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shell-reads-from-initial-state/specs/apphost-boilerplate/spec.md
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function provide(): void;
 }//end interface

@@ -1619,7 +1619,7 @@ class UserService implements UserServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
 	private function auditToken(string $action, array $token, string $ownerId): void {
 		(new AuditEntryRecorder(trail: $this->storage->auditEntries, logger: $this->platform->logger))->record(

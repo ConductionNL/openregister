@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\Query\ReferenceFilterParser;
  * filter it refuses rather than drops: a malformed block or another facet type
  * throws, naming the part, because an omitted facet reads as "no values".
  *
- * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class ReferenceFacetConfig {
 
@@ -60,7 +60,7 @@ final class ReferenceFacetConfig {
 	 *
 	 * @throws InvalidArgumentException When the block is malformed or asks for another type.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function entries(mixed $config): array {
 		$key = '_facets[' . ReferenceFilterParser::KEY . ']';
@@ -88,7 +88,7 @@ final class ReferenceFacetConfig {
 	 *
 	 * @throws RelatedRowFilterNotSupportedException When it carries a `_ref` block.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function refuseAcrossSchemas(mixed $facetConfig): void {
 		if (is_array($facetConfig) === false || array_key_exists(ReferenceFilterParser::KEY, $facetConfig) === false) {

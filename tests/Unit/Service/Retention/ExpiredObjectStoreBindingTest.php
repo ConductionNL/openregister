@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The sweep resolves its store from Core's map; the store's audit and file collaborators resolve to the same classes as before.
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 final class ExpiredObjectStoreBindingTest extends TestCase {
 

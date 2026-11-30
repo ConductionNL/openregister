@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ use Throwable;
  * caller may not see, both answer 404, so the routes cannot be used to probe
  * which ids or keys exist.
  *
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  */
 class VersionsController extends Controller {
 
@@ -109,7 +109,7 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	#[NoAdminRequired]
 	public function index(string $register, string $schema, string $id): JSONResponse {
@@ -135,7 +135,7 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the draft; 403 without the right to change the object; 422 for a bad or taken key.
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	#[NoAdminRequired]
 	public function create(string $register, string $schema, string $id): JSONResponse {
@@ -173,7 +173,7 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	#[NoAdminRequired]
 	public function show(string $register, string $schema, string $id, string $key): JSONResponse {
@@ -195,7 +195,7 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	#[NoAdminRequired]
 	public function update(string $register, string $schema, string $id, string $key): JSONResponse {
@@ -219,7 +219,7 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse 204.
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $register, string $schema, string $id, string $key): JSONResponse {
@@ -288,7 +288,7 @@ class VersionsController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the link; 400 for an unusable expiry; 404 for a draft the caller may not see.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	#[NoAdminRequired]
 	public function preview(string $register, string $schema, string $id, string $key): JSONResponse {

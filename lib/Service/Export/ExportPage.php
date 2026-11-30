@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Export;
  * An export with one reads at most `size` rows, starting after the pages
  * before it, so a harvester walks a large set page by page.
  *
- * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ExportPage {
 
@@ -50,7 +50,7 @@ final class ExportPage {
 	 * @param int $number The 1-based page number.
 	 * @param int $size   The rows per page.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly int $number = 1,
@@ -68,7 +68,7 @@ final class ExportPage {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function publicFrom(mixed $requested): self {
 		$number = 1;
@@ -88,7 +88,7 @@ final class ExportPage {
 	 *
 	 * @return int The page count, at least 1.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function pagesFor(int $total): int {
 		return max(1, (int)ceil($total / max(1, $this->size)));

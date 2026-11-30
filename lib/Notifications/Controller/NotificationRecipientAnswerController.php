@@ -27,7 +27,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCP\IUserManager;
 /**
  * The administrator's per-recipient notification answer.
  *
- * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
  */
 class NotificationRecipientAnswerController extends Controller {
 
@@ -72,7 +72,7 @@ class NotificationRecipientAnswerController extends Controller {
 	 *                      notification; 404 for an unknown user or a
 	 *                      notification no schema declares.
 	 *
-	 * @spec openspec/changes/notification-kinds-an-administrator-forces/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
 	 */
 	#[NoCSRFRequired]
 	public function show(): JSONResponse {

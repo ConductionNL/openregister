@@ -35,7 +35,7 @@ use RuntimeException;
  * then runs the callable as an anonymous caller acting for the organisation,
  * with the app named as the acting app.
  *
- * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  *
  * @covers \OCA\OpenRegister\Service\ObjectService
  * @uses   \OCA\OpenRegister\Service\OrganisationContext

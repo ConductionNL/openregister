@@ -182,7 +182,7 @@ class MagicStatisticsHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-3
 	 */
 	public function setBatchCountCallback(callable $callback): void {
 		$this->batchCountCallback = $callback;
@@ -201,7 +201,7 @@ class MagicStatisticsHandler {
 	 *
 	 * @return array<string, int> Counts by "<prefix><register>:<schema>".
 	 *
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-3
 	 */
 	private function prefetchCounts(array $pairs, string $prefix): array {
 		if ($this->batchCountCallback === null) {
@@ -604,7 +604,7 @@ class MagicStatisticsHandler {
 	 *
 	 * @return int|null The sum of their remembered counts.
 	 *
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-3
 	 */
 	private function rememberedTotal(array $pairs): ?int {
 		if ($this->pairCountMemo === null) {
@@ -660,7 +660,7 @@ class MagicStatisticsHandler {
 	 *
 	 * @return int The count; 0 when a read or the count fails (the table is skipped).
 	 *
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-3
 	 */
 	private function cachedPairCount(array $ids, ?int $prefetched = null): int {
 		$key = $ids[0].':'.$ids[1];
@@ -841,7 +841,7 @@ class MagicStatisticsHandler {
 	 *
 	 * @return array{registerId: int, schemaId: int, register: Register, schema: Schema, count: int}|null Null when a read or the count fails.
 	 *
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-3
 	 */
 	private function countedPair(array $ids, ?int $prefetched = null): ?array {
 		try {

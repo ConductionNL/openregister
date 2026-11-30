@@ -56,6 +56,18 @@ class JwtValidator {
 	public const CLOCK_SKEW_SECONDS = 60;
 
 	/**
+	 * How far ahead a ZGW consumer's iat may lie, in seconds.
+	 *
+	 * VNG's ZGW API test collections, and the clients written against Open Zaak,
+	 * sign their tokens with an iat a few minutes ahead (the official
+	 * collections use now + 257 s). Only the iat check of a ZGW consumer is
+	 * widened; nbf, exp and every other consumer keep CLOCK_SKEW_SECONDS.
+	 *
+	 * @var integer
+	 */
+	public const ZGW_ISSUE_TIME_SKEW_SECONDS = 300;
+
+	/**
 	 * The shortest HMAC secret each algorithm accepts, in bytes.
 	 *
 	 * RFC 7518 §3.2: a key of the same size as the hash output or larger MUST
@@ -322,19 +334,52 @@ class JwtValidator {
 	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
 	 */
 	public function validateClaims(array $payload): void {
+		$this->validateClaimsWithIssueSkew(payload: $payload, issueSkew: self::CLOCK_SKEW_SECONDS);
+	}//end validateClaims()
+
+	/**
+	 * Validate the claims of a token presented by a ZGW consumer.
+	 *
+	 * The same checks as validateClaims(), except that the iat may lie up to
+	 * ZGW_ISSUE_TIME_SKEW_SECONDS ahead (VNG/Open Zaak practice). nbf, exp and
+	 * the jti replay check are unchanged.
+	 *
+	 * @param array $payload The token payload.
+	 *
+	 * @return void
+	 *
+	 * @throws AuthenticationException When a claim refuses the token.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	public function validateZgwClaims(array $payload): void {
+		$this->validateClaimsWithIssueSkew(payload: $payload, issueSkew: self::ZGW_ISSUE_TIME_SKEW_SECONDS);
+	}//end validateZgwClaims()
+
+	/**
+	 * Validate the claims, allowing the iat to lie the given number of seconds ahead.
+	 *
+	 * @param array $payload   The token payload.
+	 * @param int   $issueSkew How far ahead the iat may lie, in seconds.
+	 *
+	 * @return void
+	 *
+	 * @throws AuthenticationException When a claim refuses the token.
+	 */
+	private function validateClaimsWithIssueSkew(array $payload, int $issueSkew): void {
 		$run = new ClaimValidationRun(payload: $payload, now: new DateTime());
 
 		$this->refuseMissingIssueTime(payload: $payload);
 		$run->iat = new DateTime('@' . $payload['iat']);
 
-		$this->refuseFutureIssueTime(run: $run);
+		$this->refuseFutureIssueTime(run: $run, skew: $issueSkew);
 		$run->exp = $this->expiryOf(run: $run);
 
 		$this->refuseExpired(run: $run);
 		$this->refuseNotYetValid(run: $run);
 
 		$this->refuseReplay(payload: $payload, lifetime: ($run->exp->getTimestamp() - $run->now->getTimestamp()));
-	}//end validateClaims()
+	}//end validateClaimsWithIssueSkew()
 
 	/**
 	 * Refuse a token without an iat.
@@ -360,7 +405,8 @@ class JwtValidator {
 	 * Refuse a token issued in the future beyond the skew: it is pre-generated,
 	 * and accepting it would stretch its usable window past its stated life.
 	 *
-	 * @param ClaimValidationRun $run The pass, carrying the iat and the moment checked.
+	 * @param ClaimValidationRun $run  The pass, carrying the iat and the moment checked.
+	 * @param int                $skew How far ahead the iat may lie, in seconds.
 	 *
 	 * @return void
 	 *
@@ -368,8 +414,8 @@ class JwtValidator {
 	 *
 	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
 	 */
-	private function refuseFutureIssueTime(ClaimValidationRun $run): void {
-		if ($run->iat->getTimestamp() > ($run->now->getTimestamp() + self::CLOCK_SKEW_SECONDS)) {
+	private function refuseFutureIssueTime(ClaimValidationRun $run, int $skew): void {
+		if ($run->iat->getTimestamp() > ($run->now->getTimestamp() + $skew)) {
 			throw new AuthenticationException(
 				message: 'The token has an invalid issue time',
 				details: ['iat' => $run->iat->getTimestamp(), 'time checked' => $run->now->getTimestamp()]

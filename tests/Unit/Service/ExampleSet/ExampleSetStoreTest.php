@@ -372,7 +372,7 @@ class ExampleSetStoreTest extends TestCase {
 	/**
 	 * A draft declaration is written in status draft for its scoped owner and is not part of the validated data.
 	 *
-	 * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
 	 */
 	public function testADraftIsWrittenInStatusDraftForItsScopedOwner(): void {
 		$objects = $this->createMock(ObjectService::class);
@@ -413,7 +413,7 @@ class ExampleSetStoreTest extends TestCase {
 	/**
 	 * A faulty draft declaration, or a draft that also names a cast owner, is refused and nothing is written.
 	 *
-	 * @spec openspec/changes/example-set-draft-objects/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-may-be-a-draft-of-a-portal-subject
 	 */
 	public function testAFaultyDraftDeclarationIsRefusedAndNothingIsWritten(): void {
 		$objects = $this->createMock(ObjectService::class);

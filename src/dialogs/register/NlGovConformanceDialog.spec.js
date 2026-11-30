@@ -2,7 +2,7 @@
  * The Dutch API design rules dialog: reads a register's report, shows the rules
  * grouped by result with their findings, and lets an administrator probe.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

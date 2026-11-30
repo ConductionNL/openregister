@@ -44,7 +44,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * Within one page render an extended object with nothing further to extend renders once;
  * an extend that reaches further, and a single read, render as before.
  *
- * @spec openspec/changes/extend-renders-once-per-page/specs/object-interactions/spec.md#requirement-a-list-renders-each-extended-object-once
+ * @spec openspec/specs/object-interactions/spec.md#requirement-a-list-renders-each-extended-object-once
  *
  * @covers \OCA\OpenRegister\Service\Object\RenderObject
  * @covers \OCA\OpenRegister\Service\Object\ExtendTargetReads

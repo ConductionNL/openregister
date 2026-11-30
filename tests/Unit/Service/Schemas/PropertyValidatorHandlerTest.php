@@ -723,7 +723,7 @@ class PropertyValidatorHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testARequiredWhenConditionMustBeUsableAtSchemaSave(): void {
 		$handler = new PropertyValidatorHandler();
@@ -756,7 +756,7 @@ class PropertyValidatorHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testARequiredWhenConditionInANestedObjectNamesARootField(): void {
 		$handler = new PropertyValidatorHandler();

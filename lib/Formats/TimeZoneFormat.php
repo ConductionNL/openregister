@@ -17,7 +17,7 @@
  * @version   GIT: <git-id>
  * @link      https://www.OpenRegister.nl
  *
- * @spec openspec/changes/calendar-time-zone/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-calendar-time-zone/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Opis\JsonSchema\Format;
  * (`CET`) is refused: neither says where the clocks change, and a calendar
  * date only becomes a moment once somebody says where midnight is.
  *
- * @spec openspec/changes/calendar-time-zone/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-calendar-time-zone/tasks.md
  */
 class TimeZoneFormat implements Format {
 
@@ -49,7 +49,7 @@ class TimeZoneFormat implements Format {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/calendar-time-zone/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-calendar-time-zone/tasks.md
 	 */
 	public function validate(mixed $data): bool {
 		if (is_string($data) === false || $data === '') {

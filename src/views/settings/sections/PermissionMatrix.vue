@@ -385,7 +385,7 @@ export default {
 		 *
 		 * @param {object} register The register
 		 * @return {Array<object>} Its schemas, in the order of the schema list
-		 * @spec openspec/changes/rights-screen-stated/specs/rbac-scopes/spec.md#requirement-rights-are-managed-in-a-permission-matrix-screen-req-rss-001
+		 * @spec openspec/specs/rbac-scopes/spec.md#requirement-rights-are-managed-in-a-permission-matrix-screen-req-rss-001
 		 */
 		getRegisterSchemas(register) {
 			const schemaIds = (register.schemas || []).map((entry) => String(entry && typeof entry === 'object' ? entry.id : entry))

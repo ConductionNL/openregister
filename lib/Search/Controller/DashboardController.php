@@ -306,7 +306,7 @@ class DashboardController extends Controller {
 	 * >
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-6
-	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -353,7 +353,7 @@ class DashboardController extends Controller {
 	 *
 	 * @return bool True for 1, true, yes or on (any case).
 	 *
-	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
 	 */
 	public static function isTotalsOnly(string $value): bool {
 		return in_array(strtolower(trim($value)), ['1', 'true', 'yes', 'on'], true);
@@ -663,7 +663,7 @@ class DashboardController extends Controller {
 	 *
 	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
 	 *
-	 * @spec openspec/changes/dashboard-panels-in-one-read/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

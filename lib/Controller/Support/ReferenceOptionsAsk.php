@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * Which record and which property a reference-options read is about.
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 final class ReferenceOptionsAsk {
 	/**
@@ -39,7 +39,7 @@ final class ReferenceOptionsAsk {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function __construct(
 		public readonly string $id,

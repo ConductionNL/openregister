@@ -3,7 +3,7 @@
  * what will happen, refuses to confirm a plan the server would refuse, and
  * restores only on confirmation.
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

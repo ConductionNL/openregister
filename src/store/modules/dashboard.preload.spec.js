@@ -60,7 +60,7 @@ describe('dashboard preloads', () => {
 		})
 	})
 
-	// openspec/changes/dashboard-totals-only-read task 2.1
+	// openspec/changes/archive/2026-11-30-dashboard-totals-only-read task 2.1
 	it('the sidebar loads only the totals', async () => {
 		const store = useDashboardStore()
 		await store.preloadRegisters()

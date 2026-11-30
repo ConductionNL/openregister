@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Print a register's conformance report as a table or as JSON, optionally after probing its responses.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 class ApiConformanceCommand extends Command {
 	/**
@@ -44,7 +44,7 @@ class ApiConformanceCommand extends Command {
 	 *
 	 * @param NlGovConformanceService $conformance The report and the probe.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function __construct(
 		private readonly NlGovConformanceService $conformance,
@@ -57,7 +57,7 @@ class ApiConformanceCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'openregister:api:conformance')
@@ -75,7 +75,7 @@ class ApiConformanceCommand extends Command {
 	 *
 	 * @return int Command::SUCCESS, or Command::FAILURE when the register is unknown or the report cannot be made.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$register = (string) $input->getArgument('register');

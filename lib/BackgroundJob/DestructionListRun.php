@@ -343,7 +343,7 @@ final class DestructionListRun {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	private static function isNominatedToAnonymise(array $objRef): bool {
 		return ($objRef['action'] ?? null) === AppraisalInterface::ANONYMISE

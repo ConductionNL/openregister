@@ -431,7 +431,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @return array<int, array<string, mixed>> The documents.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function documentRows(ExportRequest $request): array {
 		$rows = array_map(
@@ -1121,7 +1121,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @return int The number of matching objects.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function countExportTotal(ExportRequest $request): int {
 		$selection = $this->exportSelection(request: $request);

@@ -42,7 +42,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
  * @covers \OCA\OpenRegister\Files\Service\File\TagColour
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class TaggingHandlerTest extends TestCase {
 

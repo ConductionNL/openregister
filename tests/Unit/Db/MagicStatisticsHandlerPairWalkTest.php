@@ -205,7 +205,7 @@ class MagicStatisticsHandlerPairWalkTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-chart-counts-once/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testTheChartWalkLoadsItsSchemasInOneQueryFirst(): void {
 		$this->registerMapper->method('find')->willReturnCallback(fn (int|string $id): Register => $this->register(id: (int) $id));
@@ -215,7 +215,7 @@ class MagicStatisticsHandlerPairWalkTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-chart-counts-once/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testAFailedSchemaBulkReadLeavesEachSchemaToItsOwnRead(): void {
 		$this->registerMapper->method('find')->willReturnCallback(fn (int|string $id): Register => $this->register(id: (int) $id));
@@ -225,7 +225,7 @@ class MagicStatisticsHandlerPairWalkTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-chart-counts-once/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testBothObjectChartsCountEachTableOnceInsideAWindow(): void {
 		$this->registerMapper->method('find')->willReturnCallback(fn (int|string $id): Register => $this->register(id: (int) $id));
@@ -243,7 +243,7 @@ class MagicStatisticsHandlerPairWalkTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-chart-counts-once/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testAPairWhoseCountFailsStaysOutOfBothChartsInsideAWindow(): void {
 		$this->registerMapper->method('find')->willReturnCallback(fn (int|string $id): Register => $this->register(id: (int) $id));

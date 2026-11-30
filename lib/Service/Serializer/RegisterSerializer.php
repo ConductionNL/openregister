@@ -253,7 +253,7 @@ final class RegisterSerializer implements RegisterSerializerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registers-list-reads-once/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
 	 */
 	private function warmSchemaCache(array $registers, array $extend, array $known = []): void {
 		if (in_array('schemas', $extend, true) === false) {

@@ -494,7 +494,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @return bool True when the tag is on the object.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function hasObjectTag(string $objectUuid, string $tagName): bool {
 		return in_array($tagName, $this->tagNamesOf(objectId: $objectUuid, objectType: self::OBJECT_TAG_TYPE), true);
@@ -515,7 +515,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @throws NotAuthorizedException When Nextcloud does not let the caller assign it.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/proposal.md
+	 * @spec openspec/changes/archive/2026-11-30-flow-tag-object-step/proposal.md
 	 */
 	private function assertMayAssign(ISystemTag $tag): void {
 		$user = $this->caller->user();

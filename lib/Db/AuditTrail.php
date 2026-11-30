@@ -513,7 +513,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 *
 	 * @var string|null
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
 	 */
 	protected ?string $triggerObject = null;
 
@@ -527,7 +527,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 *
 	 * @var string|null
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	protected ?string $ruleDigest = null;
 
@@ -536,7 +536,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 *
 	 * @var string|null
 	 *
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	protected ?string $ruleVersion = null;
 

@@ -25,7 +25,7 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
  * register and schema; (register, schema, size) answers that from the index
  * alone (31 ms -> 5 ms on 27,000 rows, MariaDB).
  *
- * @spec openspec/changes/audit-totals-read-from-a-covering-index/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-11-30-audit-totals-read-from-a-covering-index/tasks.md#task-1
  */
 class Version1Date20261129070000Test extends TestCase {
 	use SchemaTableMockTrait;

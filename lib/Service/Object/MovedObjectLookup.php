@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+ * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * object goes through is not touched. A year after the move the entry no
  * longer counts and the old address is a plain miss again.
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+ * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
  */
 final class MovedObjectLookup implements MovedObjectLookupInterface {
 
@@ -78,7 +78,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 *
 	 * @return array{register: string, schema: string, uuid: string, movedAt: string}|null The new address.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	public function movedFrom(string $identifier, int|string $register, int|string $schema, bool $scoped): ?array {
 		$object = $this->readable(identifier: $identifier, scoped: $scoped);

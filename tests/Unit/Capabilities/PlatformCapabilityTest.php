@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md
+ * @spec openspec/specs/deep-link-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -155,7 +155,7 @@ class PlatformCapabilityTest extends TestCase {
 	/**
 	 * A client learns the prefix of the versioned API paths, so it can stop calling the deprecated ones.
 	 *
-	 * @spec openspec/changes/callers-use-the-versioned-api/specs/openapi-generation/spec.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 *
 	 * @return void
 	 */
@@ -178,6 +178,19 @@ class PlatformCapabilityTest extends TestCase {
 
 		self::assertTrue($platform['aggregationBatch']);
 	}//end testTheAggregationBatchIsAdvertised()
+
+	/**
+	 * A client learns that the object list read batch is served, so it never posts it to an OpenRegister without the route.
+	 *
+	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 *
+	 * @return void
+	 */
+	public function testTheObjectReadBatchIsAdvertised(): void {
+		$platform = $this->platform(capability: $this->capability(registrations: []));
+
+		self::assertTrue($platform['objectReadBatch']);
+	}//end testTheObjectReadBatchIsAdvertised()
 
 	/**
 	 * A claiming app appears under its own id, with its name, patterns and integrations.

@@ -1094,3 +1094,72 @@ applies the anonymous limit to signed-in users as well, per IP (BUG-RATE-1).
 - **WHEN** they add 91 documents within a minute, as an editor adding a publication's documents in OpenCatalogi
 - **THEN** every document is added and none gets 429
 - @e2e exclude {rate-limit attributes, covered by PHPUnit in FileAddingPostureTest}
+
+### Requirement: A stored file keeps a checksum from the moment it is uploaded
+
+The system SHALL compute a SHA-256 checksum of every file when it is uploaded or
+replaced, and store it with the file metadata. A later read of the file metadata MUST
+return that checksum, and a fixity check MUST report a mismatch when the content no
+longer matches it.
+
+#### Scenario: an uploaded file can be proven unchanged
+
+- **WHEN** a user uploads a file to a record and later asks for a fixity check on it
+- **THEN** the file metadata carries the SHA-256 computed at upload, and the check reports the file as unchanged
+- @e2e exclude {backend file pipeline, covered by unit tests in tasks 3.1 and 3.2}
+
+### Requirement: A file property refuses a file outside its declared types or size
+
+A file property MAY declare the file types it accepts and a largest size. The system MUST refuse an upload to that property whose type is not on the list or whose size is above the limit, before the file is stored, with a message that names the property and the types it accepts or the limit. A property without a list or a limit accepts any type and size the instance allows, apart from executables.
+
+#### Scenario: A file of the wrong type is refused
+- **GIVEN** a schema whose property `bijlage` accepts only `application/pdf`
+- **WHEN** a user saves an object with a PNG image in `bijlage`
+- **THEN** the save is refused with a message that names `bijlage`, the type `image/png` and the accepted type `application/pdf`
+- **AND** no file is stored
+
+#### Scenario: A file above the size limit is refused
+- **GIVEN** the same property with a largest size of 5 MB
+- **WHEN** a user saves an object with a 12 MB PDF in `bijlage`
+- **THEN** the save is refused with a message that names the limit and the file's size
+
+#### Scenario: A property without a list accepts any safe file
+- **GIVEN** a file property that declares no types and no size
+- **WHEN** a user saves an object with a spreadsheet in it
+- **THEN** the file is stored
+
+### Requirement: A Files action attaches a file to a register object
+
+OpenRegister SHALL register a Files action, "Add to object", on files and
+folders, that offers a picker over the register objects the current user may
+write to, optionally narrowed by a consuming app's `fileActions.attachTargets`
+declaration, and SHALL attach the chosen node through the existing file
+upsert pipeline so the attachment is validated, owned, tagged and audited as
+an uploaded file would be.
+
+#### Scenario: a file in Files is attached to a case
+
+- **GIVEN** a user who may write objects of schema `case` and a file in their Files
+- **WHEN** they run "Add to object" on the file and pick a case by its title
+- **THEN** the file appears on the case's files leaf and an audit entry names the user and the file
+- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/files-leaf-save-to-object.spec.ts when the plugin ships}
+
+#### Scenario: the picker offers only writable objects
+
+- **GIVEN** a user with read scope on register `archive` and write scope on register `cases`
+- **WHEN** they open the picker
+- **THEN** objects of `archive` are absent from the results
+- @e2e exclude {the writable filter is the RBAC layer's and is covered by unit tests}
+
+### Requirement: A Talk action saves a conversation to a register object
+
+OpenRegister SHALL register a Talk conversation action, "Save chat to
+object", that exports the conversation's messages as a text file and attaches
+that file to the chosen object through the same pipeline as the Files action.
+
+#### Scenario: a chat becomes a file on the object
+
+- **GIVEN** a Talk conversation with three messages and a user who may write to schema `case`
+- **WHEN** they run "Save chat to object" and pick a case
+- **THEN** a text file holding the three messages with their authors and times appears on the case's files leaf
+- @e2e exclude {Talk is not installed on the CI instance; covered by a unit test on the exporter and a manual check}

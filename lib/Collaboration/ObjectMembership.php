@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
+ * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -53,7 +53,7 @@ use Throwable;
  * Nextcloud core's own collection endpoints ask the provider only whether the
  * object may be read, so this is the path that enforces update rights.
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
+ * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
  */
 class ObjectMembership {
 
@@ -115,7 +115,7 @@ class ObjectMembership {
 	 * @param ObjectActivityAuditInterface $audit   Writes the entry on the object's audit trail, as the signed-in user.
 	 * @param LoggerInterface             $logger   Logs a check that could not run.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	public function __construct(
 		private readonly IManager $manager,
@@ -135,7 +135,7 @@ class ObjectMembership {
 	 *
 	 * @return string One of the outcome constants.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	public function add(ObjectEntity $object, int $collectionId, IUser $actor): string {
 		return $this->change(object: $object, collectionId: $collectionId, actor: $actor, adding: true);
@@ -150,7 +150,7 @@ class ObjectMembership {
 	 *
 	 * @return string One of the outcome constants.
 	 *
-	 * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
 	public function remove(ObjectEntity $object, int $collectionId, IUser $actor): string {
 		return $this->change(object: $object, collectionId: $collectionId, actor: $actor, adding: false);

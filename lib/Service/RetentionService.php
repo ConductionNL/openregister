@@ -477,7 +477,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return ObjectEntity The object with recalculated dates
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function recalculateActionDate(RecordUpdate $update): ObjectEntity {
 		$object = $update->object;
@@ -509,7 +509,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return bool True when the archiefactiedatum changed
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function followSourceDate(ObjectEntity $object, Schema $schema): bool {
 		$archiveConfig = $schema->getArchive();
@@ -794,7 +794,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return ObjectEntity[] Array of eligible objects
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	public function findEligibleForAnonymisation(array $excludeUuids = []): array {
 		$sweep = new DisposalSweep(today: (new DateTime())->format('Y-m-d'), excludeUuids: $excludeUuids);
@@ -818,7 +818,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return string|null REFUSAL_NOT_NOMINATED_FOR_ANONYMISING, another REFUSAL_* reason, an InheritedAppraisal reason, or null.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	public function anonymisationRefusalIn(ObjectEntity $object, DisposalSweep $sweep): ?string {
 		$retention = ($object->getRetention() ?? []);
@@ -1293,7 +1293,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return string Appraisal::ANONYMISE or Appraisal::DESTROY.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	public static function listActionOf(array $retention): string {
 		if (in_array(($retention['archiefnominatie'] ?? ''), Appraisal::ANONYMISE_ALIASES, true) === true) {

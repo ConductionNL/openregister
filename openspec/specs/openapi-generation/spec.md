@@ -604,6 +604,54 @@ Every route under `/api/` MUST also be served under `/api/v1/` with the same con
 - THEN it MUST receive the same result as `GET /api/objects/zaken/zaak`
 - AND the response MUST NOT carry a `Deprecation` or `Sunset` header
 
+### Requirement: Clients can learn the versioned API prefix, and OpenRegister's own frontend uses it (REQ-OAS-PATH-002)
+
+The public platform capability MUST publish `apiPath` under
+`openregister.platform`, the app-relative prefix of the versioned API paths
+(`/api/v1`). OpenRegister's own frontend MUST call the `/api/v1/` path of every
+API route that has one, and MUST keep the unversioned path for routes that get
+no alias (standard protocol paths and already versioned paths).
+
+#### Scenario: a client sees the versioned prefix
+
+- **GIVEN** any page or capabilities request
+- **WHEN** the client reads `openregister.platform`
+- **THEN** it SHALL find `apiPath: "/api/v1"`
+
+#### Scenario: an OpenRegister page calls no deprecated path
+
+- **GIVEN** the registers page of OpenRegister
+- **WHEN** it loads its data
+- **THEN** its requests SHALL go to `/api/v1/` paths
+- **AND** no response SHALL carry a `Deprecation` header
+
+### Requirement: Paths the server hands out are versioned, and object paths are recognised on both (REQ-OAS-PATH-003)
+
+Every API path OpenRegister hands out in a response or a stored item (flow
+node `optionsFrom`, flow webhook addresses, task and calendar event `LINK`s,
+collaboration and URN object URLs) MUST name the `/api/v1/` path. Every place
+that recognises an object API path (CloudEvent subjects, object references,
+URN resolution, the schema breaking-change caller count) MUST accept the
+`/api/v1/` path as well as the unversioned one until the sunset.
+
+#### Scenario: a webhook address survives the sunset
+
+- **GIVEN** a flow with an incoming webhook trigger
+- **WHEN** the administrator reads its address
+- **THEN** the address SHALL be under `/index.php/apps/openregister/api/v1/flows/hooks/`
+
+#### Scenario: a write through the versioned path has a CloudEvent subject
+
+- **GIVEN** a request to `/api/v1/objects/{register}/{schema}/{id}`
+- **WHEN** its CloudEvent is formatted
+- **THEN** its subject SHALL be `object:{register}/{schema}/{id}`
+
+#### Scenario: a versioned object link gets a preview
+
+- **GIVEN** a link `/apps/openregister/api/v1/objects/{registerId}/{schemaId}/{uuid}`
+- **WHEN** the reference provider is asked to match it
+- **THEN** it SHALL match and resolve to that object
+
 ## Current Implementation Status
 - **Fully implemented -- OAS generation from schemas**: `OasService` (`lib/Service/OasService.php`) generates OpenAPI specs from register/schema definitions via `createOas()`. It maps schema properties to OpenAPI types, generates paths for CRUD operations, and handles multi-register generation with operationId prefixing.
 - **Fully implemented -- controller and endpoints**: `OasController` (`lib/Controller/OasController.php`) exposes endpoints at `/api/registers/{id}/oas` (single register) and `/api/registers/oas` (all registers). Both are annotated `@PublicPage` and `@NoCSRFRequired` for unauthenticated access. `RegistersController` also provides OAS access and GitHub publishing of generated specs.

@@ -14,7 +14,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/processing-catalogue-seeded-on-import/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
+ * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * activity that already has the code is never changed, so a privacy officer's
  * edits and activation survive every re-import.
  *
- * @spec openspec/changes/processing-catalogue-seeded-on-import/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
+ * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
  */
 class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 
@@ -75,7 +75,7 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 	 *
 	 * @return array{created: list<string>, kept: list<string>, failed: array<string, string>}
 	 *
-	 * @spec openspec/changes/processing-catalogue-seeded-on-import/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
 	 */
 	public function seed(array $data): array {
 		$counts = ['created' => [], 'kept' => [], 'failed' => []];
@@ -107,7 +107,7 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/processing-catalogue-seeded-on-import/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
 	 */
 	public function entries(array $data): array {
 		$entries = [];

@@ -42,7 +42,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 
 declare(strict_types=1);
@@ -91,7 +91,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 class AccessLinkController extends Controller {
 
@@ -220,7 +220,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return JSONResponse The subject, 401 when a password is wanted, or 404.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -264,7 +264,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return Response The file, 401 when a password is wanted, or 404.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -345,7 +345,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return JSONResponse The comment, 400 on an empty message, 401, 403 or 404.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -400,7 +400,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return JSONResponse The stored file, 400 on a bad request, 401, 403 or 404.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -519,7 +519,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return JSONResponse The minted link and its URL, 400 naming the refusal, or 404.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	#[NoAdminRequired]
 	public function mint(): JSONResponse {
@@ -632,8 +632,8 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return JSONResponse The links, or 404.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
-	 * @spec openspec/changes/access-links-managed-per-subject/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+	 * @spec openspec/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -665,7 +665,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return JSONResponse The updated link, or 404.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	#[NoAdminRequired]
 	public function update(int $id): JSONResponse {
@@ -711,8 +711,8 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return JSONResponse Empty on success, or 404 when there is nothing to revoke.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
-	 * @spec openspec/changes/access-links-managed-per-subject/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
 	 */
 	#[NoAdminRequired]
 	public function revoke(int $id): JSONResponse {
@@ -748,7 +748,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return AccessLink|JSONResponse The admitted link, or the refusal.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	private function admit(string $anchor, string $capability): AccessLink | JSONResponse {
 		$link = $this->links->resolve(anchor: $anchor);

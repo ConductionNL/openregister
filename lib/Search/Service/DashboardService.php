@@ -189,7 +189,7 @@ class DashboardService {
 	 * @return void
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
 	 */
 	private function readAuditPairTotals(array $registers): void {
 		$every = $this->mappers->auditTrailMapper->statisticsTotalsOfEveryPair();
@@ -266,7 +266,7 @@ class DashboardService {
 	 *
 	 * @return array{total: int, size: int}
 	 *
-	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
 	 */
 	private function orphanedAuditTotals(array $valid): array {
 		if ($this->auditPairTotals !== null && $this->auditPairsCoverAll === true) {
@@ -293,7 +293,7 @@ class DashboardService {
 	 *
 	 * @return array{total: int, size: int}
 	 *
-	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
 	 */
 	private function sumAuditPairs(callable $keep): array {
 		$totals = self::ZERO_TOTALS;
@@ -358,7 +358,7 @@ class DashboardService {
 	 *
 	 * @return array<int, array<string, mixed>> The totals entry, then the orphaned entry.
 	 *
-	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.1
 	 */
 	public function getDashboardTotals(?int $registerId = null, ?int $schemaId = null): array {
 		return $this->answer(
@@ -378,7 +378,7 @@ class DashboardService {
 	 *
 	 * @return array The answer.
 	 *
-	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.1
 	 */
 	private function answer(string $what, callable $work): array {
 		try {
@@ -406,7 +406,7 @@ class DashboardService {
 	 *
 	 * @template T
 	 *
-	 * @spec openspec/changes/dashboard-chart-counts-once/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function countingPairsOnce(callable $work): mixed {
 		return $this->mappers->catalog->tables()->rememberPairCounts(work: $work);
@@ -462,7 +462,7 @@ class DashboardService {
 	 *
 	 * @return array<int, array<string, mixed>> The totals entry, then the orphaned entry.
 	 *
-	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.1
 	 */
 	private function totalsEntries(DashboardScope $scope): array {
 		$this->readAuditPairTotals(registers: $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters()));

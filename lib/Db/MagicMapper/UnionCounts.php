@@ -33,7 +33,7 @@ use OCP\IDBConnection;
  * tables (the dashboard counts every register/schema table) then costs one
  * round trip per chunk instead of one per table.
  *
- * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-1
  */
 final class UnionCounts {
 
@@ -64,7 +64,7 @@ final class UnionCounts {
 	 *
 	 * @return array<string, int> The counts that were made.
 	 *
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-1
 	 */
 	public function counts(array $queries): array {
 		$counts = [];

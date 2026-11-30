@@ -12,7 +12,7 @@
  * The server runs the ordinary listing with those filters and keeps the
  * records whose geometry lies inside the area.
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 
 import { generateUrl } from '@nextcloud/router'
@@ -26,7 +26,7 @@ import { withRequestToken } from '../requestToken.js'
  * @param {object} area A GeoJSON Polygon or MultiPolygon.
  * @param {string|null} property The geometry property to test, or null.
  * @return {object} The body.
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function geoSearchBody(searchParams, area, property = null) {
 	// eslint-disable-next-line no-unused-vars -- register and schema travel in the URL, not the body
@@ -59,7 +59,7 @@ export function geoSearchBody(searchParams, area, property = null) {
  * @param {string|null} property The geometry property to test, or null.
  * @return {Promise<Array<object>>} The records inside.
  * @throws {Error} When the server refuses the search.
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export async function searchWithinArea(searchParams, area, property = null) {
 	const { register, schema } = searchParams || {}

@@ -8,7 +8,7 @@ import OperationsConsoleIndex from './OperationsConsoleIndex.vue'
  * probe time and a reset button, the reset goes to the administrator route and
  * the list is read again, and a per-worker store is said so.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

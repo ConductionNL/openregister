@@ -119,7 +119,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/export-pdf-format/spec.md
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 10, period: 60)]
@@ -205,7 +205,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @return bool True when there is no signed-in user.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function exportsAsThePublic(): bool {
 		return ($this->userSession->getUser() === null);
@@ -219,7 +219,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The page with its paging headers, or the refusal.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function publicExport(ObjectExport $export, string $format): DataDownloadResponse|JSONResponse {
 		$service = null;
@@ -627,7 +627,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function recordExportRun(ObjectExport $export, ServedExport $served): void {
 		try {

@@ -167,7 +167,7 @@ final class TaskVtodoRenderer {
 	 * @param Task $task The task.
 	 *
 	 * @return void
-	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private static function addObjectLink(Component $vtodo, Task $task): void {
 		$objectUuid = trim((string)$task->getObjectUuid());

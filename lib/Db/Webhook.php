@@ -298,7 +298,7 @@ class Webhook extends Entity implements JsonSerializable {
 	 *
 	 * @return bool True when `configuration.payloadAsIs` is true.
 	 *
-	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-webhook-may-send-the-event-payload-as-it-is-req-ptd-002
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-webhook-may-send-the-event-payload-as-it-is-req-ptd-002
 	 */
 	public function sendsPayloadAsIs(): bool {
 		return ($this->getConfigurationArray()[self::PAYLOAD_AS_IS] ?? false) === true;
@@ -309,7 +309,7 @@ class Webhook extends Entity implements JsonSerializable {
 	 *
 	 * @return bool True when `configuration.perTargetDelivery` is true.
 	 *
-	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	public function deliversPerTarget(): bool {
 		return ($this->getConfigurationArray()[self::PER_TARGET_DELIVERY] ?? false) === true;
@@ -326,7 +326,7 @@ class Webhook extends Entity implements JsonSerializable {
 	 *
 	 * @return static The retargeted copy.
 	 *
-	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	public function forTarget(string $url): static {
 		$copy = clone $this;

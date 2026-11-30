@@ -939,7 +939,7 @@ export const useSettingsStore = defineStore('settings', {
 		 * Read which groups see who read a record, with the groups to pick from.
 		 * Nothing is kept in the store: the section holds its own copy.
 		 *
-		 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 		 * @return {Promise<{readEventsVisibleTo: Array<string>, groups: Array<{id: string, label: string}>}|undefined>} The setting and the group options.
 		 */
 		async loadAuditSettings() {
@@ -959,7 +959,7 @@ export const useSettingsStore = defineStore('settings', {
 		 * Store which groups see who read a record.
 		 *
 		 * @param {{readEventsVisibleTo: Array<string>}} auditData The group ids.
-		 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 		 * @return {Promise<object>} The stored settings.
 		 */
 		async updateAuditSettings(auditData) {
@@ -979,7 +979,7 @@ export const useSettingsStore = defineStore('settings', {
 		 * Read the load shedding thresholds in force, with their defaults and bounds.
 		 * Nothing is kept in the store: the section holds its own copy.
 		 *
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 * @return {Promise<{values: object, defaults: object, bounds: object}|undefined>} The form.
 		 */
 		async loadLoadSheddingSettings() {
@@ -998,7 +998,7 @@ export const useSettingsStore = defineStore('settings', {
 		 * Store the load shedding thresholds and the database-pressure switch.
 		 *
 		 * @param {object} values The form values by field name.
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 * @return {Promise<object>} The stored form.
 		 */
 		async updateLoadSheddingSettings(values) {

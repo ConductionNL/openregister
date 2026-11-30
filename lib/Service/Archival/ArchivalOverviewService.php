@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
@@ -88,7 +88,7 @@ class ArchivalOverviewService {
 	 *
 	 * @return array<string, mixed> The counts, the rows per tab and the two fact cards.
 	 *
-	 * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md#requirement-the-archiving-work-has-one-overview-read-req-aov-001
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-the-archiving-work-has-one-overview-read-req-aov-001
 	 */
 	public function overview(): array {
 		$configured = $this->lists->isConfigured();
@@ -149,7 +149,7 @@ class ArchivalOverviewService {
 	 *
 	 * @throws \InvalidArgumentException When no destruction list register is configured.
 	 *
-	 * @spec openspec/changes/archival-overview-page/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-can-be-drawn-up-from-the-page-req-aov-003
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-can-be-drawn-up-from-the-page-req-aov-003
 	 */
 	public function drawUpList(): array {
 		$eligible = $this->retention->findEligibleForDestruction(
