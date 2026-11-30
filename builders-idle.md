@@ -3768,3 +3768,4 @@
 2026-11-30T07:38:40Z perf-K2 merged nextcloud-vue#2565: pipelinq My work 1589/1484/1564 -> 1478/1555/1411 ms last API (noise), 37-38 -> 36 requests, JS size not measured (needs seedDefault on pipelinq's scope filter after the nc-vue raise)
 2026-11-30T07:38:49Z b-thematiq: dossiq#7486 (nc-vue ^2.269.3, Tasks list search) MERGED 07:38Z; #7476 (^2.269.2) is now superseded.
 2026-11-30T07:38:57Z perf-K2 merged nextcloud-vue#2567: pipelinq My work 1403/1370/1450 -> 1423/1348/1570 ms last API (noise), 37 -> 36 requests (my-work/team read once), JS size not measured
+2026-11-30T07:39:04Z b-decidiq: decidiq#2593 merged (07:38Z); decidiq check:schema-l10n green on development (baseline 1553).
