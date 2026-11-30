@@ -416,6 +416,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 
         // Batched object-count endpoint (one round-trip for many register/schema pairs).
         ['name' => 'objects#counts', 'url' => '/api/objects/counts', 'verb' => 'POST'],
+        // Several aggregation reads in one request; literal, so before the {register}/{schema} create route.
+        ['name' => 'aggregation#batch', 'url' => '/api/objects/aggregations/batch', 'verb' => 'POST'],
 
         // Core file extraction endpoints (use fileExtraction controller to avoid conflict with files controller).
         // NOTE: Specific routes MUST come before parameterized routes like {id}
