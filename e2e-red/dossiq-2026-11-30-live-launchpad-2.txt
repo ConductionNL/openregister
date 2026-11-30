@@ -1,0 +1,14 @@
+# dossiq live pass, live-launchpad-2 (cloud, on dossiq per CLOUD ON OTHER APPS), 2026-11-29 23:30Z -
+# NC 34.0.6 + MariaDB + APCu, php -S :8080 (8 workers, router), OpenRegister main, dossiq development d0167750, tests/e2e/ci-seed.sh green.
+# Slice: spec-coverage/ + workflows/ + packages/ (40 files, 135 tests): 89 passed, 34 failed, 7 skipped, 5 did not run (29.9 min), CI=1 --workers 1 --retries 0.
+FIXED (PRs, spec/helper only; merges queued in COORDINATOR-QUEUE, merge refused here):
+- packages besluitvorming/bezwaar-beroep/subsidie/vth 4 red -> 5/5  #7346 (flow under the case type's Versions card; helper expectFlowUnderVersions)
+- spec-coverage/workflow-editor-canvas 3 red -> 3/3  #7355 (Workflow card; openCaseTypeTab finds custom-widget cards and walks grid slots into view)
+- spec-coverage/case-email-integration 2 + kcc-werkplek 2 red -> 4/4  #7356 (admin tabs: System / Advanced via openAdminTab; Test connection gone with testImap; numeric threshold)
+- spec-coverage doorlooptijd 1, workflow-operations 2, work-navigation 1 -> green  #7358 (index h1 visually hidden in board look; Lead time; roadmap Planned chip + Actions menu)
+STILL RED, diagnosed:
+- APP/LIB RED: Cases index map view draws .leaflet-container 612x0 px ('Showing 0 of 56 located cases', no map): workflow-operations 'case map', gis-integration 'cases map'. CnIndexPage map card gives CnMapWidget no height (nc-vue 2.265.1).
+- BOARD/SPEC: work-navigation 'holds all five surfaces': My work holds 8 entries (Your queue, Queue, Assigned to me, All cases, Objects, Tasks, Close the day, Workflow board).
+- BOARD/SPEC: store-surface x2: the footer entry is 'Marketplace' (menu-layout), spec says Store (same question as app-chrome, live-dossiq-1).
+- SPEC TEXT: case-email-integration spec.md still names IMAP host/port/password + Test connection; app reads an NC Mail account. Mail tab text says the mailbox is under General, it is under System.
+- SANDBOX: packages/dso-intake needs integriq installed.
