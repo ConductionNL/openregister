@@ -559,7 +559,7 @@ class LlmSettingsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|500, array<string, mixed>, array<never, never>>
 	 *
-	 * @spec openspec/specs/vector-embeddings/spec.md#requirement-the-system-must-expose-vector-statistics-and-surface-embedding-model-rotation-needs
+	 * @spec openspec/specs/vector-embeddings/spec.md#requirement-the-system-must-expose-database-vector-statistics-and-surface-embedding-model-rotation-needs-over-the-llm-settings-routes
 	 */
 	public function getVectorStats(): JSONResponse {
 		try {

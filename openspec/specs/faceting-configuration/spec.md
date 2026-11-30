@@ -195,33 +195,6 @@ The system MUST provide built-in facets for object metadata fields through the `
 - **WHEN** metadata facets are rendered
 - **THEN** the `_register` facet MUST still appear in the response with `enabled: false` so the frontend can decide whether to display it
 
-### Requirement: Backend-agnostic faceting across PostgreSQL and Solr
-The faceting system MUST operate transparently across database backends (PostgreSQL/MariaDB) and external search engines (Solr, Elasticsearch). `MagicFacetHandler` MUST handle SQL-based faceting with per-column `GROUP BY` queries on dynamic magic tables. `SolrFacetProcessor` MUST handle Solr-native faceting using `facet.field` parameters. Both backends MUST produce output that `FacetHandler.transformFacetsToStandardFormat()` normalizes into the same API response format with `name`, `type`, `title`, `description`, `queryParameter`, `order`, `data.buckets[]` structure.
-
-#### Scenario: PostgreSQL terms facet via MagicFacetHandler
-- **GIVEN** PostgreSQL is the active backend with magic table `or_r1_s1` containing column `status`
-- **WHEN** `MagicFacetHandler.getTermsFacet()` is called for `status`
-- **THEN** it MUST execute `SELECT status AS field_value, COUNT(*) AS doc_count FROM oc_or_r1_s1 WHERE status IS NOT NULL GROUP BY status ORDER BY doc_count DESC LIMIT 10000`
-- **AND** return `{ type: 'terms', buckets: [{ key: 'nieuw', results: 30 }, ...] }`
-
-#### Scenario: Solr terms facet via SolrFacetProcessor
-- **GIVEN** Solr is the active search backend with indexed field `status_s`
-- **WHEN** `SolrFacetProcessor.buildFacetQuery()` builds the facet request
-- **THEN** it MUST produce `{ facet: 'true', 'facet.field': ['status_s'], 'facet.limit': 100 }`
-- **AND** `processFacetResponse()` MUST convert Solr's alternating `[value, count, value, count, ...]` format into structured buckets
-
-#### Scenario: MariaDB JSON faceting via MariaDbFacetHandler
-- **GIVEN** MariaDB is the database and faceting is performed on the legacy `openregister_objects` table
-- **WHEN** `MariaDbFacetHandler.getTermsFacet()` processes a JSON field `type`
-- **THEN** it MUST use `JSON_UNQUOTE(JSON_EXTRACT(object, '$.type'))` for value extraction
-- **AND** array-typed fields MUST be detected via `fieldContainsArrays()` and faceted per-element
-
-#### Scenario: UNION ALL faceting across multiple schemas
-- **GIVEN** a query spans schemas 1 (table `or_r1_s1`) and 2 (table `or_r1_s2`), both with column `status`
-- **WHEN** `MagicFacetHandler.getSimpleFacetsUnion()` computes facets
-- **THEN** it MUST build a single UNION ALL query combining `SELECT status, COUNT(*) FROM oc_or_r1_s1 GROUP BY status` with `SELECT status, COUNT(*) FROM oc_or_r1_s2 GROUP BY status`
-- **AND** bucket counts from both tables MUST be merged into aggregated totals
-
 ### Requirement: Multi-layered facet caching
 The system MUST implement caching at three levels to minimize redundant computation. (1) **Response cache**: `FacetHandler` MUST cache complete facet responses in distributed/local memory (`ICacheFactory`) with 1-hour TTL, keyed by RBAC-aware hashes including user ID, organisation, filters, and facet config. (2) **Schema facet cache**: `FacetCacheHandler` MUST persistently cache facet configurations per schema in the `openregister_schema_facet_cache` database table with configurable TTL (default 30 minutes, max 8 hours). (3) **In-memory label cache**: `MagicFacetHandler` MUST cache UUID-to-label mappings per request and in a distributed label cache (`openregister_facet_labels`) with 24-hour TTL. Cache MUST be invalidated when schemas are updated via `FacetCacheHandler.invalidateForSchemaChange()`, and the response cache key MUST additionally carry the per-(register, schema) freshness token described under "An object write MUST invalidate the facet response derived from it", so the 1-hour TTL bounds staleness rather than defining it.
 
@@ -583,27 +556,6 @@ that provides neither.
 - **WHEN** the patch is applied
 - **THEN** the view's existing stored `query` MUST be retained unchanged
 
-### Requirement: Solr facet configuration discovery and management API
-The system SHALL expose an admin-gated API for discovering facetable fields and managing
-the Solr facet configuration. `SolrSettingsController` provides `getSolrFacetConfiguration`
-and `updateSolrFacetConfiguration` for the stored facet config, `discoverSolrFacets` for
-auto-detecting facetable fields from the live index, and the combined
-`getSolrFacetConfigWithDiscovery` / `updateSolrFacetConfigWithDiscovery` endpoints that
-merge stored configuration with live discovery results.
-
-#### Scenario: Discover facetable fields
-- **WHEN** `discoverSolrFacets` is called
-- **THEN** it MUST return the set of facetable fields detected from the active Solr index
-
-#### Scenario: Read facet config merged with discovery
-- **WHEN** `getSolrFacetConfigWithDiscovery` is called
-- **THEN** it MUST return the stored facet configuration enriched with currently discoverable facets
-
-#### Scenario: Persist updated facet configuration
-- **GIVEN** an admin posts an updated facet configuration
-- **WHEN** `updateSolrFacetConfiguration` runs
-- **THEN** it MUST persist the configuration and return the result
-
 ### Requirement: Cache invalidation is scoped to the written bucket
 
 An object write SHALL NOT clear the entire distributed query-result cache or the
@@ -682,6 +634,27 @@ schema.
 - **WHEN** a schema is resolved repeatedly within and across requests
 - **THEN** it is served from a single cache tier, not fetched from two separate
   cache tables/round trips
+
+### Requirement: Database-native faceting across PostgreSQL and MariaDB
+The faceting system MUST operate on the database backends only (PostgreSQL/MariaDB). `MagicFacetHandler` MUST handle SQL-based faceting with per-column `GROUP BY` queries on dynamic magic tables, and `MariaDbFacetHandler` MUST handle JSON faceting on the legacy `openregister_objects` table. There is no external search engine and no `SolrFacetProcessor`. `FacetHandler.transformFacetsToStandardFormat()` MUST normalize output into the API response format with `name`, `type`, `title`, `description`, `queryParameter`, `order`, `data.buckets[]` structure.
+
+#### Scenario: PostgreSQL terms facet via MagicFacetHandler
+- **GIVEN** PostgreSQL is the active backend with magic table `or_r1_s1` containing column `status`
+- **WHEN** `MagicFacetHandler.getTermsFacet()` is called for `status`
+- **THEN** it MUST execute `SELECT status AS field_value, COUNT(*) AS doc_count FROM oc_or_r1_s1 WHERE status IS NOT NULL GROUP BY status ORDER BY doc_count DESC LIMIT 10000`
+- **AND** return `{ type: 'terms', buckets: [{ key: 'nieuw', results: 30 }, ...] }`
+
+#### Scenario: MariaDB JSON faceting via MariaDbFacetHandler
+- **GIVEN** MariaDB is the database and faceting is performed on the legacy `openregister_objects` table
+- **WHEN** `MariaDbFacetHandler.getTermsFacet()` processes a JSON field `type`
+- **THEN** it MUST use `JSON_UNQUOTE(JSON_EXTRACT(object, '$.type'))` for value extraction
+- **AND** array-typed fields MUST be detected via `fieldContainsArrays()` and faceted per-element
+
+#### Scenario: UNION ALL faceting across multiple schemas
+- **GIVEN** a query spans schemas 1 (table `or_r1_s1`) and 2 (table `or_r1_s2`), both with column `status`
+- **WHEN** `MagicFacetHandler.getSimpleFacetsUnion()` computes facets
+- **THEN** it MUST build a single UNION ALL query combining `SELECT status, COUNT(*) FROM oc_or_r1_s1 GROUP BY status` with `SELECT status, COUNT(*) FROM oc_or_r1_s2 GROUP BY status`
+- **AND** bucket counts from both tables MUST be merged into aggregated totals
 
 ## Current Implementation Status
 - **Fully implemented -- facetable config object support**: `FacetHandler.normalizeFacetConfig()` (line ~1119) handles both boolean and config object formats with `aggregated`, `title`, `description`, `order` fields. Type and options fields supported.

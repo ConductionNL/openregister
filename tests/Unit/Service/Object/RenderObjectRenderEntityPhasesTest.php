@@ -50,6 +50,7 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -599,6 +600,81 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 			$messages->getArrayCopy()
 		);
 	}//end testTranslationCompletenessIsAttachedAndAFailureIsOnlyLogged()
+
+	/**
+	 * A container answering only the watcher markers.
+	 *
+	 * @param ObjectWatchMarkersInterface $watchers The watcher service.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function containerWithWatchers(ObjectWatchMarkersInterface $watchers): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($watchers): object {
+				if ($id === ObjectWatchMarkersInterface::class) {
+					return $watchers;
+				}
+
+				throw new RuntimeException('not in this test: '.$id);
+			}
+		);
+
+		return $container;
+	}//end containerWithWatchers()
+
+	/**
+	 * A watcher service for a signed-in reader, answering counts from a map.
+	 *
+	 * @param bool               $maySee Whether the reader may see counts.
+	 * @param array<string, int> $counts The counts by uuid.
+	 *
+	 * @return ObjectWatchMarkersInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private function watchers(bool $maySee, array $counts = []): ObjectWatchMarkersInterface {
+		$watchers = $this->createMock(ObjectWatchMarkersInterface::class);
+		$watchers->method('callerUid')->willReturn('alice');
+		$watchers->method('maySeeWatchers')->willReturn($maySee);
+		$watchers->method('watcherCount')->willReturnCallback(fn (string $uuid): int => ($counts[$uuid] ?? 0));
+
+		return $watchers;
+	}//end watchers()
+
+	/**
+	 * A page primes the watcher counts of all its rows once, on the first row that may show one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testAPagePrimesItsWatcherCountsOnce(): void {
+		$this->givenSchema();
+		$watchers = $this->watchers(maySee: true, counts: ['u-1' => 2, 'u-3' => 5]);
+		$watchers->expects($this->once())->method('primeWatcherCounts')->with(['u-1', 'u-2', 'u-3']);
+
+		$rows = $this->render(container: $this->containerWithWatchers($watchers))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame([2, 0, 5], array_map(fn (ObjectEntity $row): ?int => (fn () => $this->watcherCount)->call($row), $rows));
+	}//end testAPagePrimesItsWatcherCountsOnce()
+
+	/**
+	 * A reader who may see no count, and a single read, prime nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testNoPrimeWithoutAVisibleCountOrOutsideAPage(): void {
+		$this->givenSchema();
+		$hidden = $this->watchers(maySee: false);
+		$hidden->expects($this->never())->method('primeWatcherCounts');
+		$this->render(container: $this->containerWithWatchers($hidden))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+
+		$single = $this->watchers(maySee: true, counts: [self::UUID => 4]);
+		$single->expects($this->never())->method('primeWatcherCounts');
+		$render = $this->render(container: $this->containerWithWatchers($single));
+		$this->assertSame(4, (fn () => $this->watcherCount)->call($render->renderEntity(entity: $this->entity())));
+	}//end testNoPrimeWithoutAVisibleCountOrOutsideAPage()
 
 	/**
 	 * Entities of schema 7 with the given uuids.

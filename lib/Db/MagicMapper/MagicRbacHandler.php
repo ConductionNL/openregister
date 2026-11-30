@@ -2492,6 +2492,50 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	}//end unclassifiedAccessConditions()
 
 	/**
+	 * Narrow a read that skips the schema's rules (`_rbac: false`) by classification, for an administrator on a
+	 * scale that binds administrators.
+	 *
+	 * An administrator's HTTP read carries `_rbac: false`, so {@see applyRbacFilters()} never runs for it; this
+	 * is the classification term alone, nothing past it. Any other caller, a scale that does not bind
+	 * administrators and the userless system context are left exactly as they were.
+	 *
+	 * @param RbacFilterCall $call The query, schema, action and table being read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function applyAdministratorClassification(RbacFilterCall $call): void {
+		$user = $this->identifyCaller(call: $call);
+		if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
+			$this->applyClassification(call: $call);
+		}
+	}//end applyAdministratorClassification()
+
+	/**
+	 * The raw-SQL form of {@see applyAdministratorClassification()}, for the union path.
+	 *
+	 * @param RbacAccessCall $call The call: schema, action and table being read.
+	 *
+	 * @return string|null The classification term, `1=0` when no level is admitted, null when nothing narrows.
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function administratorClassificationSql(RbacAccessCall $call): ?string {
+		$user = $this->identifyCaller(call: $call);
+		if ($this->classificationBindsAdministrator(call: $call, user: $user) === false) {
+			return null;
+		}
+
+		$term = $this->classificationTermSql(call: $call);
+		if ($term === false) {
+			return '1=0';
+		}
+
+		return $term;
+	}//end administratorClassificationSql()
+
+	/**
 	 * The raw-SQL conditions of a caller who skips the SQL filter.
 	 *
 	 * The bypass, except for an administrator on a scale that binds
@@ -2501,7 +2545,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return array{bypass: bool, conditions: array<int, string>} The bypass flag and conditions.
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function bypassedConditions(RbacAccessCall $call): array {
 		if ($this->classificationBindsAdministrator(call: $call, user: $this->userSession->getUser()) === false) {
@@ -2532,7 +2576,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function classificationBindsAdministrator(RbacAccessCall $call, ?IUser $user): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.

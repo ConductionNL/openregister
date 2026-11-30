@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/remove-solr-and-publishing/specs/deprecate-published-metadata/spec.md#requirement-file-auto-share-config-key-renamed-from-autopublish-to-autoshare
+ * @spec openspec/specs/deprecate-published-metadata/spec.md#requirement-file-auto-share-config-key-renamed-from-autopublish-to-autoshare
  */
 
 declare(strict_types=1);
