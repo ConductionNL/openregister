@@ -1086,13 +1086,22 @@ class TransitionEngine implements LifecycleTransitionInterface {
 				$description = (string)$spec['description'];
 			}
 
-			$available[] = [
+			$item = [
 				'action' => (string)$action,
 				'to' => (string)($spec['to'] ?? ''),
 				'requires' => $requires,
 				'description' => $description,
 				'inputs' => $this->publishedInputs(inputs: (array)($spec['inputs'] ?? [])),
 			];
+
+			// The schema's own words for the action ("Take up", "Close"): the
+			// menu shows this, never the action key.
+			$label = trim((string)($spec['label'] ?? ''));
+			if ($label !== '') {
+				$item['label'] = $label;
+			}
+
+			$available[] = $item;
 		}//end foreach
 
 		return $available;
