@@ -157,3 +157,18 @@ Where it is: not the server and not the network. HTML TTFB (curl, basic auth, me
 Not comparable to round 3's +224/+299: different box (4 shared vCPU vs a workstation), php -S instead of Apache. The relative order is the same; the absolute deltas scale with CPU speed, since the gap is script work.
 
 Per the lane rule: the Workspace is over, so the numbers are written and the lane stops here; the coordinator decides.
+
+## lp-bundle-split, cloud lane cloud-lptq-lp-bundle-split (30 Nov 2026, 15:50-16:40Z)
+
+Change `split-workspace-bundle` (launchpad branch `cloud/lptq-lp-bundle-split`, REQ-SHELL-022). Own cloud sandbox as round 4: NC 34.0.6 from git tag + 3rdparty, PostgreSQL 16, Redis (local/distributed/locking), `php -S` with 8 workers, opcache (validate_timestamps 0), 4 vCPU shared, load 3-4.8 during the run; launchpad development 09ba9938 (nextcloud-vue 2.273.0), production builds, `occ launchpad:demo:load`; no OpenRegister, no thematiq, no notifications app in the git build (its chunk CSS is also blocked by route for floor and page alike). A = development build, B = branch build, toggled by swapping `js/` between rounds of the same run. Tool: nextcloud-vue `testing/performance.js` `measureLoad`, 1920x1080, form login, per page 2 warm-up pairs per variant, then 3 rounds; per round A then B, each 5 interleaved floor (/apps/dashboard/) / page pairs; delta = median page - median floor of the same round.
+
+What moved out of `launchpad-main.js` (3,636,308 -> 2,938,665 bytes; source-map attribution of the minified file): `@nextcloud/dialogs` toast chunk 280 KB (it registers the translations of every language at import) via a build-only shim for `src/` (first toast loads it); `CnAddWidgetModal` + `CnWidgetStyleEditorModal` on first open, which also takes marked 54 KB, @ckpack/vue-color + tinycolor ~45 KB, CnMarkdownEditor, CnIconBrowser panel; people and spend-analytics forms lazy; `chunkIds: 'deterministic'` (named ids put every chunk's full path in the runtime table and at every `import()` site, ~70 KB).
+
+| Page | user | A deltas (median) | B deltas (median) |
+| --- | --- | --- | --- |
+| Workspace | admin | +461 / +474 / +604 (+474) | +478 / +457 / +535 (+478) |
+| Workspace | pieter | +477 / +424 / +531 (+477) | +419 / +435 / +540 (+435) |
+| Marketplace /store | admin | +379 / +379 / +394 (+379) | +279 / +273 / +276 (+276) |
+| Marketplace /store | pieter | +268 / +176 / +233 (+233) | +243 / +177 / +124 (+177) |
+
+Reading: the split takes ~100 ms off pages that render little (Marketplace), and leaves the Workspace within its round-to-round noise. The Workspace's extra is not parsing the bundle. Trace of one admin Workspace load on A (devtools.timeline + v8, mean of 3): EvaluateScript launchpad-main 313 ms on the main thread (the app mounts synchronously inside it), background parse of launchpad-main 101 ms, V8 compile 279 ms vs 164 ms on the floor, UpdateLayoutTree 151 ms vs 31 ms on the floor. CPU profile self time in launchpad-main (mean of 3): @vue/runtime-core 85 ms, webpack module bootstrap 50 ms, CnDashboardGrid 32 ms, @vue/reactivity 30 ms, runtime-dom 16 ms: rendering the board, not loading it. Next lever for lp-speed: what the first Workspace render builds (components, watchers, style recalcs), not bundle size. Still in the entry and library-side (nextcloud-vue), if bytes matter later: `utils/boardLookSheet.js` 315 KB of CSS text, `l10n/nl.json` 225 KB (all 37 locales imported statically by `registerTranslations`), `@nextcloud/vue` `_l10n` 268 KB.
