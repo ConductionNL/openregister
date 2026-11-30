@@ -1,21 +1,25 @@
 <?php
 
 /**
- * IntegrationsAdminSettings — admin settings page that surfaces the
- * pluggable integration registry.
+ * IntegrationRegistryRows: the rows of the integration registry table on the
+ * Integrations tab of the admin page.
  *
- * Renders a table of every registered IntegrationProvider with:
+ * One row per registered IntegrationProvider with:
  *   - id / label / group
  *   - storage strategy (magic-column / link-table / external / query-time)
  *   - required NC app + isEnabled() result
  *   - OpenConnector source (for external providers) + auth status
- *   - "Test connection" action (for external providers)
+ *   - "Test connection" link (for external providers)
  *   - "Configure" deep-link into OpenConnector's credential UI
  *
  * Per AD-15: OpenRegister hosts the unified admin surface; the
- * actual credential flows live in OpenConnector. This page never
- * touches credentials directly — it links out to the right
+ * actual credential flows live in OpenConnector. These rows never
+ * touch credentials directly; they link out to the right
  * OpenConnector source page.
+ *
+ * Until admin-settings-tabs this was a second, PHP-rendered admin form
+ * (IntegrationsAdminSettings); the rows are now served to the admin page by
+ * IntegrationRegistryController.
  *
  * @category Settings
  * @package  OCA\OpenRegister\Settings
@@ -30,6 +34,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-23
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
  */
 
 declare(strict_types=1);
@@ -40,21 +45,19 @@ use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
 use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Support\FleetAppId;
-use OCP\AppFramework\Http\TemplateResponse;
-use OCP\IL10N;
-use OCP\Settings\ISettings;
 
 /**
- * Admin settings: integration registry overview + auth status.
+ * The integration registry overview + auth status, one row per provider.
+ *
+ * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
  */
-class IntegrationsAdminSettings implements ISettings {
+class IntegrationRegistryRows {
 	/**
 	 * Constructor.
 	 *
 	 * @param IntegrationCatalogueInterface $registry Integration registry.
 	 * @param ExternalIntegrationRouterInterface $router External router (for probe()).
 	 * @param IntegrationLinks $links NC app manager and URL generator (Configure deep-link).
-	 * @param IL10N $l10n Localisation.
 	 *
 	 * @return void
 	 */
@@ -62,68 +65,29 @@ class IntegrationsAdminSettings implements ISettings {
 		private IntegrationCatalogueInterface $registry,
 		private ExternalIntegrationRouterInterface $router,
 		private IntegrationLinks $links,
-		private IL10N $l10n,
 	) {
 	}//end __construct()
 
 	/**
-	 * Render the admin settings template.
-	 *
-	 * @inheritDoc
-	 *
-	 * @return TemplateResponse Rendered integrations admin template.
-	 */
-	public function getForm(): TemplateResponse {
-		return new TemplateResponse(
-			appName: 'openregister',
-			templateName: 'settings/integrations-admin',
-			params: ['rows' => $this->buildRows()],
-			renderAs: 'admin'
-		);
-	}//end getForm()
-
-	/**
-	 * Identify the settings section this form lives under.
-	 *
-	 * @inheritDoc
-	 *
-	 * @return string Section identifier (`openregister`).
-	 */
-	public function getSection(): string {
-		return 'openregister';
-	}//end getSection()
-
-	/**
-	 * Set the render priority within the settings section.
-	 *
-	 * @inheritDoc
-	 *
-	 * @return int Priority (lower = higher in the section).
-	 */
-	public function getPriority(): int {
-		// Below OpenRegisterAdmin (which is the default landing
-		// surface) but above any future sections. 50 leaves room on
-		// both sides.
-		return 50;
-	}//end getPriority()
-
-	/**
-	 * Build the array of integration descriptors the template renders.
+	 * Build the array of integration descriptors the table renders.
 	 *
 	 * Each row contains everything the table needs:
-	 *   id, label, group, storage, requiredApp, enabled, status,
-	 *   authStatus, message, openConnectorSource, configureUrl.
+	 *   id, label, group, storage, requiredApp, requiredAppOk, enabled,
+	 *   isExternal, status, authStatus, message, openConnectorSource,
+	 *   configureUrl, testConnectionUrl.
 	 *
 	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
 	 */
-	private function buildRows(): array {
+	public function rows(): array {
 		$rows = [];
 		foreach ($this->registry->list() as $provider) {
 			$rows[] = $this->describe(provider: $provider);
 		}
 
 		return $rows;
-	}//end buildRows()
+	}//end rows()
 
 	/**
 	 * Describe a single provider as a renderable row.

@@ -85,7 +85,7 @@ final class A14InterfaceBindingsTest extends TestCase {
 			'Controller/ObjectIntegrationsController.php',
 			'Controller/Support/ObjectIntegrationsDomain.php',
 			'Mcp/BuiltIn/IntegrationsToolProvider.php',
-			'Settings/IntegrationsAdminSettings.php',
+			'Settings/IntegrationRegistryRows.php',
 		],
 		IntegrationIdIndexInterface::class => [
 			'Repair/LogDanglingLinkedTypes.php',

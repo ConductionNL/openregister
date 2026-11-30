@@ -40,12 +40,11 @@ final class CapabilityRegistrar {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	public static function register(IRegistrationContext $context): void {
-		// IntegrationsAdminSettings is declared in info.xml <admin> and
-		// resolved by Nextcloud's container — IntegrationRegistry +
+		// IntegrationRegistryRows (the admin page's Integrations tab) is
+		// resolved by Nextcloud's container: IntegrationRegistry and
 		// ExternalIntegrationRouter are already registered above and the
-		// remaining constructor deps (IAppManager / IURLGenerator /
-		// IL10N) are framework services NC autowires. No explicit
-		// registerService needed, mirroring OpenRegisterAdmin.
+		// remaining constructor deps (IAppManager / IURLGenerator) are
+		// framework services NC autowires. No explicit registerService needed.
 		// IntegrationsCapability — surfaces the registry through the
 		// Nextcloud OCS capabilities endpoint, role-redacted per AD-17.
 		$context->registerService(
