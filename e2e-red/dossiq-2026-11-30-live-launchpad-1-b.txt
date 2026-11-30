@@ -11,3 +11,10 @@ SANDBOX (not an app red):
 GREEN: status-capacity-limit, task-as-a-first-class-record, task-completed-with-a-form, task-completion-resumes-the-run, task-cutover-resume, task-defaults-to-case-handler, task-dependencies-and-the-next-planned-action, task-vtodo-projection, team-queue..widget-roles-declared (all but tenant-follows), woo-case-screens..woo-term-rolls (all but woo-blind-review).
 SECOND SLICE performance..splitting/starter (20 files, the e*..s* sweep's unreached tail), on dossiq development cf9102bd: 82 passed, 1 failed, 4 skipped.
 - routing-by-weight 'a part-time colleague receives a smaller share over a full cycle': 30 s test timeout, green in 37.7 s -> dossiq#7498 (spec only, 120 s budget), whole spec 6/6 live. Merge queued.
+NEWMAN (dossiq ZGW collections, data/*.postman_collection.json, after openregister#11495 + dossiq#7466 iat fix; tests/zgw/seed-consumers.sh; development cf9102bd, OR main 43db8a43, decidiq/integriq development), measured twice, same numbers:
+- ZGW OAS tests: 189 requests (27 failed), 177 assertions, 69 red. By folder: ZTC 33, DRC 21, BRC 11, AC 6, ZRC 3. code-quality.yml's note last measured 57/177.
+- ZGW business rules: 646 requests (76 failed), 354 assertions, 141 red (note: 128/351).
+- No 401s any more: the iat fix works. ZTC reds are mostly the collection's own created_zaaktype_url globals/environment defect (code-quality.yml note, tests/zgw/zgw_observations.md).
+- BRC: POST /besluiten 503 'ZgwService: decidiq did not store the besluit' (Decidiq: DecisionRequestedEvent not handled) = open change brc-writes-new-besluiten-to-decidiq (help lease); BIO create then fails on decision null.
+- enable-newman stays false: the switch and the @newman exclude markers come off together only when the collections are green (code-quality.yml). Not changed.
+SANDBOX NOTE: my first integriq install had no vendor/ (composer needs ext-soap); fixed mid-run with php8.3-soap. The slice runs before that had integriq's autoloader missing; no red in them pointed at integriq.
