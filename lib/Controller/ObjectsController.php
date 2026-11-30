@@ -4310,7 +4310,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse The refusal with its message and errors.
 	 *
-	 * @spec openspec/changes/a-write-hook-names-its-refusal-status/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-write-a-hook-stops-answers-the-client-error-status-the-hook-names
 	 */
 	private static function hookWriteRefusal(HookStoppedException $exception): JSONResponse {
 		$errors = $exception->getErrors();
