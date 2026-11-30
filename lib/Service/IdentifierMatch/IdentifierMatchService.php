@@ -1,0 +1,241 @@
+<?php
+
+/**
+ * IdentifierMatchService: finds the rows of a semantic kind that carry an identifying number.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\IdentifierMatch
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\IdentifierMatch;
+
+use OCA\OpenRegister\Contract\IdentifierMatchInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Matches an identifying number against the annotated property of every
+ * available schema that implements one of the asked semantic kinds.
+ *
+ * The rows are read with RBAC off, because the asking app has no read on
+ * another app's personal-data field and must not get it: the answer carries
+ * only where the row lives and its display name. Organisation scoping stays
+ * on, so only rows of the calling account's organisations are matched.
+ *
+ * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ *
+ */
+final class IdentifierMatchService implements IdentifierMatchInterface {
+
+	/**
+	 * At most this many rows are read per annotated property.
+	 */
+	private const ROWS_PER_PROPERTY = 10;
+
+	/**
+	 * The longest value that can be an identifying number.
+	 */
+	private const MAX_VALUE_LENGTH = 64;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SemanticProvidersInterface $providers     The schemas that provide each semantic kind.
+	 * @param SchemaCatalogInterface     $catalog       Loads a provider schema.
+	 * @param ObjectOperationsInterface  $objectService Reads the matching rows.
+	 * @param LoggerInterface            $logger        Logs a failed read.
+	 */
+	public function __construct(
+		private readonly SemanticProvidersInterface $providers,
+		private readonly SchemaCatalogInterface $catalog,
+		private readonly ObjectOperationsInterface $objectService,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * The rows of the kinds' implementing schemas whose annotated property equals the value.
+	 *
+	 * @param string             $identifier One of {@see IdentifierMatchInterface::KINDS}.
+	 * @param string             $value      The number, exactly as stored.
+	 * @param array<int, string> $kindUris   The semantic kinds to search.
+	 *
+	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string}>
+	 *
+	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+	 */
+	#[\Override]
+	public function findByIdentifier(string $identifier, string $value, array $kindUris): array {
+		if ($this->isSearchable(identifier: $identifier, value: $value) === false) {
+			return [];
+		}
+
+		$matches = [];
+		foreach ($this->providersOf(kindUris: $kindUris) as $provider) {
+			foreach ($this->matchesIn(provider: $provider, query: new IdentifierQuery(identifier: $identifier, value: $value)) as $match) {
+				$matches[$match['id']] = $match;
+			}
+		}
+
+		return array_values($matches);
+	}//end findByIdentifier()
+
+	/**
+	 * Whether the kind is a known identifier and the value can be a number.
+	 *
+	 * @param string $identifier The identifier kind.
+	 * @param string $value      The value.
+	 *
+	 * @return bool
+	 */
+	private function isSearchable(string $identifier, string $value): bool {
+		return in_array($identifier, self::KINDS, true) === true
+			&& trim($value) !== ''
+			&& strlen($value) <= self::MAX_VALUE_LENGTH;
+	}//end isSearchable()
+
+	/**
+	 * The available provider rows of the asked kinds, one per schema.
+	 *
+	 * @param array<int, string> $kindUris The semantic kinds.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function providersOf(array $kindUris): array {
+		$kinds    = array_values(array_filter($kindUris, static fn (mixed $uri): bool => is_string($uri) === true && $uri !== ''));
+		$bySchema = [];
+		foreach ($this->providers->list() as $row) {
+			if ($this->isUsableProvider(row: $row, kinds: $kinds) === true) {
+				$bySchema[(string) $row['schema']] = $row;
+			}
+		}
+
+		return array_values($bySchema);
+	}//end providersOf()
+
+	/**
+	 * Whether a provider row is of an asked kind, available and placed in a register.
+	 *
+	 * @param array<string, mixed> $row   The provider row.
+	 * @param array<int, string>   $kinds The asked kinds.
+	 *
+	 * @return bool
+	 */
+	private function isUsableProvider(array $row, array $kinds): bool {
+		return in_array(($row['uri'] ?? null), $kinds, true) === true
+			&& ($row['available'] ?? false) === true
+			&& ($row['schema'] ?? null) !== null
+			&& ($row['register'] ?? null) !== null;
+	}//end isUsableProvider()
+
+	/**
+	 * The matches in one provider schema; a failed read answers none (logged).
+	 *
+	 * @param array<string, mixed> $provider The provider row.
+	 * @param IdentifierQuery      $query    The identifier and value.
+	 *
+	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string}>
+	 */
+	private function matchesIn(array $provider, IdentifierQuery $query): array {
+		try {
+			$schema = $this->catalog->schemas()->find($provider['schema'], _rbac: false, _multitenancy: false);
+			$found  = [];
+			foreach (self::annotatedProperties(schema: $schema, identifier: $query->identifier) as $property) {
+				foreach ($this->rowsWith(provider: $provider, property: $property, query: $query) as $entity) {
+					$found[] = self::matchOf(provider: $provider, entity: $entity);
+				}
+			}
+
+			return $found;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[IdentifierMatchService] provider read failed, answering no match for it',
+				context: ['schema' => $provider['schemaSlug'] ?? null, 'exception' => $e->getMessage()]
+			);
+			return [];
+		}//end try
+	}//end matchesIn()
+
+	/**
+	 * The properties of a schema annotated with the identifier kind.
+	 *
+	 * @param Schema $schema     The provider schema.
+	 * @param string $identifier The identifier kind.
+	 *
+	 * @return list<string>
+	 */
+	private static function annotatedProperties(Schema $schema, string $identifier): array {
+		$names = [];
+		foreach (($schema->getProperties() ?? []) as $name => $definition) {
+			if (is_array($definition) === true && ($definition[self::ANNOTATION] ?? null) === $identifier) {
+				$names[] = (string) $name;
+			}
+		}
+
+		return $names;
+	}//end annotatedProperties()
+
+	/**
+	 * The rows of the calling account's organisations whose property holds exactly the value.
+	 *
+	 * @param array<string, mixed> $provider The provider row.
+	 * @param string               $property The annotated property.
+	 * @param IdentifierQuery      $query    The identifier and value.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private function rowsWith(array $provider, string $property, IdentifierQuery $query): array {
+		$config = [
+			'filters' => ['register' => $provider['register'], 'schema' => $provider['schema'], $property => $query->value],
+			'limit'   => self::ROWS_PER_PROPERTY,
+		];
+
+		$rows = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: true);
+
+		return array_values(
+			array_filter(
+				$rows,
+				static fn (mixed $entity): bool => $entity instanceof ObjectEntity
+					&& ($entity->getObject()[$property] ?? null) === $query->value
+			)
+		);
+	}//end rowsWith()
+
+	/**
+	 * Where a matching row lives and its display name; nothing else of the row.
+	 *
+	 * @param array<string, mixed> $provider The provider row.
+	 * @param ObjectEntity         $entity   The matching row.
+	 *
+	 * @return array{app: string, register: string, schema: string, id: string, displayName: string}
+	 */
+	private static function matchOf(array $provider, ObjectEntity $entity): array {
+		return [
+			'app'         => (string) ($provider['appId'] ?? ''),
+			'register'    => (string) ($provider['registerSlug'] ?? ''),
+			'schema'      => (string) ($provider['schemaSlug'] ?? ''),
+			'id'          => (string) $entity->getUuid(),
+			'displayName' => ($entity->getName() ?? ''),
+		];
+	}//end matchOf()
+}//end class
