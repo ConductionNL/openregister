@@ -216,6 +216,41 @@ final class JourneyDefinition {
 	}//end fieldsInScope()
 
 	/**
+	 * How a field in scope at a step is declared: the entry of the first step's
+	 * `fields` that names it, up to and including this step.
+	 *
+	 * A repeating write's `forEach` names such a field; its declaration says
+	 * whether it is a list and which values an item field can hold.
+	 *
+	 * @param string $stepId The step whose scope is searched.
+	 * @param string $name   The field name.
+	 *
+	 * @return array<string, mixed>|string|null The declaration as written (a bare name or an object);
+	 *                                          null when no step in scope declares it in its `fields`.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 */
+	public function fieldDeclarationInScope(string $stepId, string $name): array|string|null {
+		if ($this->hasStep(stepId: $stepId) === false || $name === '') {
+			return null;
+		}
+
+		foreach ($this->stepIds() as $candidate) {
+			foreach ((array)($this->step(stepId: $candidate)['fields'] ?? []) as $field) {
+				if ($this->fieldName(field: $field) === $name && (is_array($field) === true || is_string($field) === true)) {
+					return $field;
+				}
+			}
+
+			if ($candidate === $stepId) {
+				break;
+			}
+		}
+
+		return null;
+	}//end fieldDeclarationInScope()
+
+	/**
 	 * The step after this one for these answers, or null at the end.
 	 *
 	 * @param string                  $stepId     The current step id.
