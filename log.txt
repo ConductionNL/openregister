@@ -6608,3 +6608,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T05:16:57Z session-20261130T024432-f6881185 or-builder-2 correction: archive batch 3 is openregister#11506 (not #11505)
 2026-11-30T05:18:26Z precheck-20261130T051754-e43cce92 CONFLICT-DEV #11479 c9c11ea9
 2026-11-30T05:23:19Z integrator-20261130T032014-6950574a GREEN tree b7b3788c62 on dev 209b330297 prs 3 front=ok: Tests: 68984, Assertions: 246126, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
+2026-11-30T05:23:29Z integrator-20261130T032014-6950574a PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
