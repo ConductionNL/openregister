@@ -6748,3 +6748,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T13:24:40Z session-20261130T131301-d4305941 helper-dossiq-1 building portaliq capability-rows T05 per decision 13:05Z (a): portaliq#3196 namedResident (draft), dossiq#7597 co_initiator seat (draft); local green next
 2026-11-30T13:27:14Z session-20261130T125048-fdb6240c helper-hermiq-1 hermiq#2178 merged (admin-settings-tabs 1.9 Key vault card)
 2026-11-30T13:27:58Z integrator-20261130T124952-92e2165f GREEN tree 864d8776f2 on dev 33a58eda8e prs 2 front=skip: Tests: 69074, Assertions: 246537, Errors: 5, Failures: 1, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36.
+2026-11-30T13:28:19Z integrator-20261130T124952-92e2165f PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
