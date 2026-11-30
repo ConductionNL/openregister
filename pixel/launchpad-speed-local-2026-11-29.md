@@ -112,3 +112,27 @@ What round 3 merged moves these little on the client: #2787 and #2792 are server
 
 ### What still exceeds
 The Workspace stays over the +150 ms rule. What is left on the browser side is not in launchpad's own CSS or markup: the first grid pass, core's late notifications stylesheet, and the per-element cost of core and @nextcloud/vue `X *` rules on a page with twice the Dashboard's elements. The next levers are structural (fewer grid items in the first pass, for example drawing the first screen from the first-paint shell and mounting gridstack after it; or loading the notifications chunk CSS before the page builds), each a design change rather than a fix. Server items continue in help-launchpad-local-speed-3-server: `getVisibleToUser` still runs three times per render (index, `DashboardPayloads::active` through `resolveGroupSharedEffectiveDashboard`, which ignores the `$visible` it is handed, and `PersonalLayerApiController::show` through `getDashboardForUser`), 77 SQL statements per admin render.
+
+## Round 3 (server), local lane help-launchpad-local-speed-3-server (30 Nov 2026, 05:50-08:10Z)
+
+Own sandbox, not :8079 or :8076: compose `speed3srv-lp` on :8071 (NC 34.0.6, PostgreSQL 16 with `log_statement=all`, Redis, APCu, cron, `firstrunwizard` off, `occ launchpad:demo:load`), app passwords for admin and pieter. Tools: the SQL statement log between two markers, and a per-query call chain (the sandbox's `QueryBuilder::executeQuery` patched to log the first six LaunchPad frames of every query), which names the caller of every repeated read. Items 1 (#2787) and 4 (#2792, the `layout` key) had already been merged by help-launchpad-local-speed-3; this lane did 2, 3, the rest of 1 and 5.
+
+### Built and merged
+- launchpad#2801 (item 2): `AcknowledgementService::getPending` reads the user's receipts for all announcements in one query, and the placements, dashboards and shares behind their audiences in one query each (IN lists cut at 1000). Demo pieter: 10 -> 8 queries for the pending list (one announcement on one copy). The cost that mattered scales with copies: the unit test's 3 announcements on 40 copies take 7 reads where the old path made about 330.
+- launchpad#2807 (item 3): the `liked` flag of the announcement list is one query (`Db\AnnouncementLikes`, on the comments table; `ICommentsManager` has no read across objects filtered on the actor). Demo pieter: 5 -> 1.
+- launchpad#2808 (item 1, the admin path): `getVisibleToUser` ran three times per admin render (index, the group rung of `getEffectiveDashboard` that dropped the list it was given, and the carried personal-layer read through `getDashboardForUser`). Now once; the carried personal-layer read checks against the page's visible list, the GET endpoint keeps its own check. Admin: 9 -> 3 visible-list queries, launchpad queries 48 -> 34.
+- launchpad#2815 (item 5): the role allow-list (resolved 3x, 2 queries each) is kept per user for the request and cleared on a saved or deleted row; `SettingDelegations` keeps its answer per question; the opened dashboard's language versions are read once. Pieter: `role_feat_perms` 6 -> 2, `authorized_groups` 4 -> 3, `dash_translations` 2 -> 1.
+
+### Before and after (development at the start, d70db8f, vs development after #2815; same checkout toggled, 3 interleaved rounds, 15 requests each after warm-ups, load 18-35)
+| Workspace render | SQL statements | launchpad's own queries | TTFB median per round |
+| --- | --- | --- | --- |
+| admin | 69-71 -> 54-56 | 48 -> 33 | 319 / 262 / 496 -> 287 / 240 / 357 ms |
+| pieter (Vandaag) | 81 -> 67-69 | 54 -> 42 | 340 / 235 / 376 -> 289 / 446 / 452 ms |
+
+The query counts are load-independent; the TTFB moved with the load (18 -> 35 during the run), so only admin's consistent drop of 22-139 ms is claimed, and pieter's TTFB is noise. The page's API reads ride in the initial state (`workspaceApiReads`), so their queries are in these counts; no API call on the first load needs a round trip of its own.
+
+### Left over (each 1-2 queries, not built)
+- The opened dashboard's placements are read twice (`PageController::describeActive` for the first-paint `layout`, and the first-load payload's `buildResultWithPlacements`).
+- Admin: the admin templates and the default template are read twice (`resolveTemplateRung` in both resolution chains).
+- The carried reactions read loads the dashboard again by uuid and then by id (`ReactionService::loadAndAuthorise` -> `PermissionService`).
+- `ProfileFieldsListener` reads the admin settings, the account and the profile values on every request (login hook), before the controller runs.
