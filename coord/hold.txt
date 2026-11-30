@@ -8,3 +8,6 @@ decidiq#2533
 shillinq#3407 duplicate of merged shillinq#3408 (same vatRate on the contribution raise, both REQ-SCON-015); merging it would double the feature; left open, not closed
 hermiq#2144 superseded by the merged hermiq#2145 (same persistent-llm-process pool build); merging it would double the feature; left open, not closed
 stackiq#2354 superseded by the merged stackiq#2353 (same admin-settings-tabs header and tab counts, b-stackiq 23:28:45Z); left open, not closed
+dossiq#7476 superseded by the merged dossiq#7486 (nc-vue ^2.269.3 over ^2.269.2); merging it would downgrade the range; left open, not closed
+dossiq#7490 duplicate of the merged dossiq#7486 (same nc-vue ^2.269.3 raise); left open, not closed
+dossiq#7483 superseded by the merged dossiq#7482 (same pages.spec.ts 'New case' selector change); left open, not closed
