@@ -2,7 +2,7 @@
  * ObjectDetails — the lock notice reads the lock where the object API answers
  * it (`@self.locked`), and Unlock releases it through the object's own route.
  *
- * @spec openspec/changes/capability-rows-closing-round/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

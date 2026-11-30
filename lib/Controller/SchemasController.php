@@ -1036,7 +1036,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 422 naming the operand, or null when there is nothing to refuse.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
 	 */
 	private function validateReferenceFilterOperands(array $data): ?JSONResponse {
 		$properties = ($data['properties'] ?? null);
@@ -1339,7 +1339,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 422 naming each refusal, or null when there is nothing to refuse.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	private function validateApprovalPositionForms(array $data): ?JSONResponse {
 		if (ApprovalChainDeclarations::declaresForms(data: $data) === false) {

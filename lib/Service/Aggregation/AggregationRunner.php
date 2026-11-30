@@ -543,7 +543,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	private function resolveRunFilter(NamedAggregationRun $run): void {
 		$declared = $this->placeholders->resolveArray($run->getDeclaredFilter());
@@ -968,7 +968,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @return AggregationQuery
 	 *
-	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	private function resolveAdhocQuery(AggregationQuery $query, Schema $schema): AggregationQuery {
 		return AggregationQuery::create(
@@ -2616,7 +2616,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @return bool True when the two values are considered equal.
 	 *
-	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	private function scalarLooseEquals(mixed $a, mixed $b): bool {
 		if ((is_bool($a) === true || is_bool($b) === true) && is_scalar($a) === true && is_scalar($b) === true) {
@@ -2841,7 +2841,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-an-ungrouped-figure-runs-as-sql-on-every-supported-database
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-an-ungrouped-figure-runs-as-sql-on-every-supported-database
 	 */
 	private static function nativeShapeSupported(string $platform): bool {
 		return $platform !== 'unknown';
@@ -4089,7 +4089,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @return string SQL-ready string representation.
 	 *
-	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	private function bindValue(mixed $value, ?NativeAggregationQuery $query=null): string {
 		if ($value instanceof DateTimeInterface) {
@@ -5663,7 +5663,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @throws NotAuthorizedException When any of them is not readable.
 	 *
-	 * @spec openspec/changes/aggregate-paths-ask-permission/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function assertFieldsAreReadable(Schema $schema, array $fields): void {
 		$named = [];

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Service\Schemas;
  * disagreeing about it, which is the shape `NoSecondPermissionEvaluatorTest`
  * exists to stop one layer up.
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
  */
 final class ReferenceFilterDeclaration {
 
@@ -114,7 +114,7 @@ final class ReferenceFilterDeclaration {
 	 *
 	 * @throws ReferenceFilterException When the annotation is present and unusable.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
 	 */
 	public static function fromProperty(array $property, string $path = ''): ?self {
 		if (($property[self::ANNOTATION] ?? null) === null) {
@@ -212,7 +212,7 @@ final class ReferenceFilterDeclaration {
 	 *
 	 * @throws ReferenceFilterException When an operand is not declared anywhere.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
 	 */
 	public function assertOperandsExist(array $ownProperties, array $farProperties): void {
 		$path = $this->path;
@@ -239,7 +239,7 @@ final class ReferenceFilterDeclaration {
 	 *
 	 * @return array{filter: array<string, mixed>, needs: array<int, string>} The filter, or what it needs.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-an-unresolved-filter-offers-nothing-and-names-what-it-needs-req-fuc-004
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-an-unresolved-filter-offers-nothing-and-names-what-it-needs-req-fuc-004
 	 */
 	public function resolve(array $record): array {
 		$filter = [];
@@ -287,7 +287,7 @@ final class ReferenceFilterDeclaration {
 	 *
 	 * @return string|null The target identifier, or null when the property names none.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
 	 */
 	public static function targetSchemaOf(array $config): ?string {
 		$direct = self::namedTarget(config: $config);

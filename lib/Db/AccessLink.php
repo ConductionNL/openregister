@@ -30,7 +30,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface {
 
@@ -291,7 +291,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return string|null The subject type.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function getSubjectType(): ?string {
 		return $this->subjectType;
@@ -302,7 +302,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return string|null The subject id.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function getSubjectId(): ?string {
 		return $this->subjectId;
@@ -313,7 +313,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return string|null The user id, or null when unknown.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function getCreatedBy(): ?string {
 		return $this->createdBy;
@@ -331,7 +331,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return bool True when the link may answer.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	public function isLive(DateTime|null $now = null): bool {
 		if ($this->revokedAt !== null || $this->disabled === true) {
@@ -346,7 +346,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return array<int, string> The declared capabilities.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public function declaredCapabilities(): array {
 		$declared = [];
@@ -413,7 +413,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return bool True when the link declares it.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public function allows(string $capability): bool {
 		return in_array(strtolower(trim($capability)), $this->declaredCapabilities(), true);
@@ -424,7 +424,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return bool True when a password must be presented.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
 	public function hasPassword(): bool {
 		return (trim((string)$this->passwordHash) !== '');
@@ -438,7 +438,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return string The audit actor, as `link:<uuid>`.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	public function principalId(): string {
 		return self::PRINCIPAL_PREFIX . (string)$this->uuid;
@@ -449,7 +449,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return string The label, or the principal id when there is none.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	public function principalName(): string {
 		$label = trim((string)$this->label);
@@ -470,7 +470,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return array<string, mixed> The serialised link.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function jsonSerialize(): array {
 		return array_merge($this->subjectJson(), $this->journeyJson(), $this->lifecycleJson());
@@ -535,7 +535,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @return array<string, mixed> The holder-facing descriptor.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function publicDescriptor(): array {
 		return array_merge(

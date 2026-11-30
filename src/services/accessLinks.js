@@ -6,7 +6,7 @@
  * The helpers that decide what a screen shows are pure, so they are tested
  * without a server.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'

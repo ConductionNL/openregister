@@ -57,7 +57,7 @@ final class AuditProcessContext implements AuditProcessContextInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function stampFlowFrame(AuditTrail $auditTrail): void {
 		(new AuditFlowAttribution(db: $this->db, container: $this->container))->apply(auditTrail: $auditTrail);

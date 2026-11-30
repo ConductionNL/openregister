@@ -35,7 +35,7 @@ use Throwable;
  * Off by default: it runs only while the app config `bag_bulk_enabled` is
  * true and `bag_bulk_url` names an extract. A failed load is logged, not thrown.
  *
- * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+ * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
  */
 class BagRefreshJob extends TimedJob {
 
@@ -61,7 +61,7 @@ class BagRefreshJob extends TimedJob {
 	 * @param ContainerInterface $container Resolves the loader when the job runs.
 	 * @param LoggerInterface    $logger    Records the outcome.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -83,7 +83,7 @@ class BagRefreshJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	protected function run($argument): void {
 		if ($this->appConfig->getValueBool('openregister', self::CONFIG_ENABLED, false) === false) {

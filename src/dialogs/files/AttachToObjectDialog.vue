@@ -13,7 +13,7 @@
   consuming app's `fileActions.attachTargets`; it never widens it. Given `app`
   instead, the picker reads that declaration from the app's manifest.
 
-  @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+  @spec openspec/specs/file-actions/spec.md
 -->
 <template>
 	<NcDialog

@@ -512,6 +512,50 @@ paging.
 - WHEN the administrator opens page 2
 - THEN the request asks for `sort=user_name&order=ASC`
 
+### Requirement: Read entries are shown only to the groups named for them
+
+A `read` audit entry SHALL be given to a non-admin caller of an object's
+history or of the readable feed only when the caller is in one of the groups
+the setting `audit.readEventsVisibleTo` lists. An administrator SHALL always be
+given read entries. With no group named, no non-admin caller SHALL be given
+them. Without a user, with an unreadable setting or when the group lookup
+fails, read entries SHALL NOT be given. An object's history SHALL answer
+`readEventsVisible` saying whether its caller is given read entries, and its
+`total` SHALL count only the entries the caller is given.
+
+#### Scenario: a handler outside the named groups
+- GIVEN `audit.readEventsVisibleTo` is `["dossiq-sensitive"]` and a case whose history holds a read and an update
+- WHEN a handler who may read the case but is not in `dossiq-sensitive` reads its history
+- THEN the history holds only the update, `total` is 1 and `readEventsVisible` is false
+
+#### Scenario: a member of a named group
+- GIVEN the same setting and case
+- WHEN Pieter, in `dossiq-sensitive`, reads the history
+- THEN it holds the read and the update and `readEventsVisible` is true
+
+#### Scenario: an administrator
+- GIVEN no group is named
+- WHEN an administrator reads the history
+- THEN read entries are given and `readEventsVisible` is true
+
+### Requirement: The audit totals per register and schema are read through an index
+
+The audit trail SHALL carry an index on (register, schema, size), so that the
+totals of every register and schema (row count and summed size) are read from
+the index alone, without visiting the rows.
+
+#### Scenario: the dashboard reads its audit totals
+- **GIVEN** an audit trail with 27,000 rows
+- **WHEN** the totals per register and schema are read
+- **THEN** the read SHALL be answered from the index
+- @e2e exclude {an index has no screen; covered by Version1Date20261129070000Test and the live EXPLAIN in the PR}
+
+#### Scenario: the upgrade runs twice
+- **GIVEN** the index exists
+- **WHEN** the migration runs again
+- **THEN** nothing SHALL change
+- @e2e exclude {covered by Version1Date20261129070000Test}
+
 ## Current Implementation Status
 - **Implemented:**
   - `AuditTrail` entity (`lib/Db/AuditTrail.php`) with fields: uuid, schema, register, object, objectUuid, registerUuid, schemaUuid, action, changed, user, userName, created, organisation, session, request, ipAddress, size, hash, previousHash

@@ -2048,7 +2048,7 @@ class OasService implements OasServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	private function validateNlGovRules(): void {
 		(new NlGovConformance())->check(report: $this->report, oas: $this->oas);

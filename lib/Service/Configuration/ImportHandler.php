@@ -2188,7 +2188,7 @@ class ImportHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	private function noteDiscardedAnnotations(Schema $schema): void {
 		$this->discardedAnnotations[(string)$schema->getSlug()] = $this->schemaMapper->discardedAnnotations();
@@ -2684,7 +2684,7 @@ class ImportHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function importSchemasAndRegisters(ImportRun $run): void {
 		$mock = new MockImportTarget(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper);
@@ -2709,7 +2709,7 @@ class ImportHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function useMockImportTarget(ImportRun $run, array $target): void {
 		foreach ($target['registers'] as $slug => $register) {
@@ -6168,7 +6168,7 @@ class ImportHandler {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-30-a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
 	 */
 	private function storeSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$object->identifier = ($object->data['uuid']
@@ -6288,7 +6288,7 @@ class ImportHandler {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-30-a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
 	 */
 	private function insertSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$createdObject = ($this->routingMapper ?? $this->objectEntityMapper)->insert($this->newSeedEntity(object: $object));
@@ -6361,7 +6361,7 @@ class ImportHandler {
 	 *
 	 * @return array<string, mixed> The data.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function withSeedReferencesResolved(SeedDataObject $object, array $data): array {
 		$resolver = new SeedReferenceResolver(
@@ -6381,7 +6381,7 @@ class ImportHandler {
 	 *
 	 * @return string|null The uuid.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function seedReferenceUuid(SeedDataObject $object, string $target, string $slug): ?string {
 		$schema = $this->seedReferenceSchema(target: $target, register: $object->register);
@@ -6418,7 +6418,7 @@ class ImportHandler {
 	 *
 	 * @return Schema|null The schema, or null when there is none.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function seedReferenceSchema(string $target, ?Register $register = null): ?Schema {
 		if (($this->schemasMap[$target] ?? null) !== null) {
@@ -6440,7 +6440,7 @@ class ImportHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function noteSeedObjectUuid(SeedDataObject $object, string $uuid): void {
 		if ($object->schema === null || $uuid === '' || is_scalar($object->slug) === false) {

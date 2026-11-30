@@ -258,7 +258,7 @@ class FlowNodeRegistryTest extends TestCase {
 	 * The tag step is offered to administrators and to users alike, as an
 	 * object step, so a sales manager's own flow can label a lead.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testTheTagObjectStepIsInBothPalettes(): void {
 		$urls = $this->createMock(\OCP\IURLGenerator::class);

@@ -1091,7 +1091,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool False when nothing is admitted and the query was clamped to no rows.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	private function applyConfidentiality(RbacFilterCall $call): bool {
 		$term = $this->confidentialityTermSql(call: $call);
@@ -1121,7 +1121,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|false|null The term; false when nothing is admitted; null when the block does not apply.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	private function confidentialityTermSql(RbacAccessCall $call): string|false|null {
 		if ($call->action !== ConfidentialityReadGate::READ) {

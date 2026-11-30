@@ -9,7 +9,7 @@
  * only schemas the caller may change and that hold files, and intersects that
  * offer with the slugs read here (`/api/files/attach-targets?targets=`).
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
  */
 
 import axios from '@nextcloud/axios'

@@ -5,7 +5,7 @@
   Reads GET /api/registers/{id}/oas/conformance; probes through
   POST /api/registers/{id}/oas/conformance/probe (administrator only).
 
-  @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+  @spec openspec/specs/oas-validation/spec.md
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
@@ -88,7 +88,7 @@ export const RESULT_ORDER = ['fail', 'deviation', 'manual', 'not-probed', 'pass'
  *
  * @param {Array<object>} rules The report's rules
  * @return {Array<{result: string, rules: Array<object>}>} The groups
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 export function groupRules(rules) {
 	const byResult = new Map()
@@ -112,7 +112,7 @@ export function groupRules(rules) {
 /**
  * A register's Dutch API design rules report in a dialog.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 export default {
 	name: 'NlGovConformanceDialog',
@@ -203,7 +203,7 @@ export default {
 		 * Read the report.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+		 * @spec openspec/specs/oas-validation/spec.md
 		 */
 		async load() {
 			this.loading = true
@@ -223,7 +223,7 @@ export default {
 		 * Probe the instance's responses and show the report that includes them.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+		 * @spec openspec/specs/oas-validation/spec.md
 		 */
 		async probe() {
 			this.probing = true

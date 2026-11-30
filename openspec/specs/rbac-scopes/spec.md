@@ -1529,6 +1529,141 @@ and REQ-PPD-003 SHALL apply in every mode.
 - **THEN** the save fails with HTTP 422
 - @e2e exclude {validator, covered by unit tests}
 
+### Requirement: A match can admit by the caller's membership records
+
+A `match` property MAY take an operator object `{ "$memberOf": <operand> }`.
+The operand SHALL name a membership schema (`schema`, required), optionally
+its register (`register`), the membership field whose values form the set
+(`property`, required), the membership field that holds the caller's user id
+(`match`, default `userId`), optional static filters (`where`) and an
+optional validity window (`current: { from, until }`).
+
+OpenRegister SHALL admit an object for that rule only when the object's value
+for the property is in the set of `property` values held by the caller's
+membership rows that pass `where` and `current`. The set SHALL be resolved by
+`ConditionMatcher::resolveDynamicValue()` into `$in`, so the list query, its
+count, the single-object verdict, property-level rules and deny rules read
+the same set. The membership rows SHALL be read without the membership
+schema's own RBAC and multitenancy, and the user match SHALL be re-checked on
+every row read.
+
+#### Scenario: a bookkeeper lists only the rows of their administrations
+
+- **GIVEN** a schema `boeking` with `read: [{ "group": "shillinq_bookkeeper", "match": { "administrationId": { "$memberOf": { "schema": "administration-membership", "property": "administrationId" } } } }]`
+- **AND** user `anna` in group `shillinq_bookkeeper` has membership rows for `adm-1` and `adm-2`
+- **AND** the `boeking` table holds rows of `adm-1`, `adm-2` and `adm-3`
+- **WHEN** `anna` lists `boeking` with `_limit` and `_page`
+- **THEN** every returned row has `administrationId` `adm-1` or `adm-2`
+- **AND** the total count equals the number of `adm-1` and `adm-2` rows
+- **AND** the pages together hold exactly those rows
+- @e2e exclude {engine primitive; proven against SQLite in MagicRbacMemberOfListTest, task 2.2}
+
+#### Scenario: a single read of another administration's row is refused
+
+- **GIVEN** the same schema and memberships
+- **WHEN** `anna` reads a `boeking` row of `adm-3`
+- **THEN** the per-object check refuses it, as the list excludes it
+- @e2e exclude {engine primitive; covered by ConditionMatcherMemberOfTest, task 2.1}
+
+#### Scenario: the role filter and validity window narrow the set
+
+- **GIVEN** the operand has `where: { "role": { "$in": ["boekhouder"] } }` and `current: { "from": "validFrom", "until": "validUntil" }`
+- **AND** `anna` is `inkijker` in `adm-1`, `boekhouder` in `adm-2` until yesterday, and `boekhouder` in `adm-4` with no end date
+- **WHEN** the set is resolved for `anna`
+- **THEN** it is `["adm-4"]`
+- @e2e exclude {engine primitive; covered by MemberOfResolverTest, task 1.1}
+
+#### Scenario: whatever cannot be resolved denies
+
+- **GIVEN** a `$memberOf` operand without `schema`, or naming a schema that does not exist, or a caller who is not signed in
+- **WHEN** the rule is evaluated on a list or a single object
+- **THEN** the rule admits no object
+- **AND** the list query carries an impossible predicate rather than dropping the condition
+- @e2e exclude {engine primitive; covered by MemberOfResolverTest and MagicRbacMemberOfListTest}
+
+#### Scenario: the set is read once per request
+
+- **GIVEN** a list of 50 rows evaluated under a `$memberOf` rule
+- **WHEN** the list and the per-object checks of the same request run
+- **THEN** the membership rows are read once for that caller and operand
+- @e2e exclude {engine primitive; covered by MemberOfResolverTest, task 1.1}
+
+### Requirement: An aggregate over a property obeys that property's read rule (REQ-RBAC-140)
+
+A facet, aggregation, grouping or other summary computed over a schema property
+SHALL be shown only to a caller who may read that property. A summary that may
+not be shown SHALL be ABSENT from the response rather than reported as zero or
+empty, and the response SHALL name the fields withheld. Where the read rule
+cannot be resolved, the summary SHALL be withheld.
+
+#### Scenario: the value set is not readable to someone the values are not
+
+- **GIVEN** a property carrying an authorization block or a scope
+- **AND** a caller outside it who may list the register
+- **WHEN** they request a facet over that property
+- **THEN** no bucket for it is returned
+- **AND** the field is named as withheld
+
+#### Scenario: a sum is a value
+
+- **GIVEN** a caller who may list a schema but may not read one of its properties
+- **WHEN** they run an aggregation summing that property
+- **THEN** it is refused
+
+#### Scenario: a column heading is a value
+
+- **GIVEN** a kanban view grouped on a property the caller may not read
+- **WHEN** the board is opened
+- **THEN** the distinct values are not returned as columns
+
+#### Scenario: withheld is not none
+
+- **GIVEN** an aggregate withheld from a caller
+- **WHEN** the response is read
+- **THEN** the aggregate is absent rather than zero
+- @e2e exclude {response shape, covered by unit tests}
+
+#### Scenario: an ungoverned property is unaffected
+
+- **GIVEN** a schema with no property-level authorization
+- **WHEN** any aggregate is requested
+- **THEN** it is computed as before
+
+### Requirement: App code MAY act for an organisation as a named app
+OpenRegister SHALL offer `ObjectService::runForOrganisationAsApp(string $appId, string $organisationUuid, callable $operation)`. It MUST behave as `runForOrganisation()` (organisation context, anonymous caller, no system scope, organisation filter always applied) and MUST in addition name `$appId` as the acting app for the duration of the callable. The scope MUST be reachable only from PHP code. An app id that is not a Nextcloud app id (lower case letters, digits and underscores, starting with a letter) MUST be refused before the organisation is looked up and before the callable runs. The previous acting app MUST be in force again when the callable returns or throws; nested scopes MUST apply the innermost app.
+
+#### Scenario: The app acts for the organisation without a user
+- **GIVEN** organisation `org-a` exists and an administrator holds the session
+- **WHEN** app code calls `runForOrganisationAsApp('portaliq', 'org-a', $fn)`
+- **THEN** inside `$fn` the acting principal MUST be `app:portaliq`, the organisation `org-a`, the caller anonymous and the system scope inactive
+- @e2e exclude {server-side primitive with no request surface; covered by PHPUnit}
+
+#### Scenario: An invalid app id is refused
+- **WHEN** app code calls `runForOrganisationAsApp('app:portaliq', 'org-a', $fn)`
+- **THEN** an `InvalidArgumentException` MUST be thrown and `$fn` MUST NOT run
+- @e2e exclude {covered by PHPUnit}
+
+### Requirement: A schema MAY grant create to an app principal
+While an app acts, a create by a caller without a session MUST be admitted when the schema's `create` rule names `app:<appId>` for that app. Only `create` MUST be admitted this way. A schema without an authorization block, without a `create` rule, with an empty `create` rule or with `public: true` MUST grant the principal nothing. Outside the scope, and for any other app, the entry MUST admit nobody. A verdict reached inside the scope MUST NOT be served from the permission cache outside it or to another app. A group derived at sign-in MUST NOT be an `app:` principal.
+
+#### Scenario: The destination grants the portal app
+- **GIVEN** schema `case` has `{ "create": ["app:portaliq"], "read": ["behandelaars"] }`
+- **WHEN** portaliq creates a case inside `runForOrganisationAsApp('portaliq', 'org-a', ...)`
+- **THEN** the create MUST be admitted and the case MUST be stamped with `org-a`
+- @e2e exclude {covered by PHPUnit on PermissionHandler; the live walk runs in buildiq forms-fee-on-submit T07}
+
+#### Scenario: Another app is not admitted
+- **GIVEN** the same schema
+- **WHEN** learniq creates inside `runForOrganisationAsApp('learniq', 'org-a', ...)`
+- **THEN** the create MUST be refused
+- @e2e exclude {covered by PHPUnit}
+
+#### Scenario: Only create is admitted
+- **GIVEN** a schema whose `update` rule names `app:portaliq`
+- **WHEN** portaliq updates inside the scope
+- **THEN** the update MUST be refused
+- @e2e exclude {covered by PHPUnit}
+
 ### Requirement: Rights are managed in a permission matrix screen (REQ-RSS-001)
 
 OpenRegister's administrator settings SHALL include a permission matrix with one row per register and per schema and one column per action (read, create, update, delete) plus a public column. Each cell SHALL show the groups that hold the action and whether the grant is set on the schema itself or inherited from its register. An administrator SHALL be able to add or remove a group on a cell, and to assign a role to a group across a whole register in one step, and the change SHALL be saved to the schema's or register's `authorization` through the same save path as a schema edit. The matrix SHALL be shown in the administrator settings only, and a save by a caller who may not manage the schema or register SHALL be refused.

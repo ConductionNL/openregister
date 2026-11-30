@@ -569,7 +569,7 @@ class ConfigurationsController extends Controller {
 	 *
 	 * @return array<int, int|string> The ids, with anything unusable dropped.
 	 *
-	 * @spec openspec/changes/a-configuration-import-500s-on-a-descriptor-with-objects/specs/configuration-import/spec.md#requirement-the-import-endpoint-answers-in-json-req-cim-001
+	 * @spec openspec/specs/configuration-import/spec.md#requirement-the-import-endpoint-answers-in-json-req-cim-001
 	 */
 	private static function idsOf(mixed $items): array {
 		if (is_array($items) === false) {

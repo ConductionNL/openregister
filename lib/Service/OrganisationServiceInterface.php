@@ -187,7 +187,7 @@ interface OrganisationServiceInterface {
 	 *
 	 * @return bool True when the user is an administrator or a member of the organisation.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function userHasAccessToOrganisation(string $organisationUuid, string $userId): bool;
 
@@ -199,7 +199,7 @@ interface OrganisationServiceInterface {
 	 *
 	 * @return bool True only when the organisation lists the user as a member.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function isMemberOfOrganisation(string $organisationUuid, string $userId): bool;
 
@@ -210,7 +210,7 @@ interface OrganisationServiceInterface {
 	 *
 	 * @return Organisation[] The organisations.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	public function getManageableOrganisations(string $userId): array;
 

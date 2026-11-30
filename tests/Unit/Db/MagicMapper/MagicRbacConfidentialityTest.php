@@ -72,7 +72,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  * @uses   \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
  */
 class MagicRbacConfidentialityTest extends TestCase {
 	use RecordingQueryBuilderTrait;

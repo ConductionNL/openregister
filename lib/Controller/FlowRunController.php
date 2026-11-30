@@ -799,7 +799,7 @@ class FlowRunController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -896,7 +896,7 @@ class FlowRunController extends Controller {
 	 *
 	 * @return FlowRun|null The run, or null when absent or not visible.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	private function visibleRun(string $uuid): ?FlowRun {
 		if ($this->isAdmin() === true) {

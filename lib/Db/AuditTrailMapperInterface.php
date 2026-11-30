@@ -398,7 +398,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return array<int|string, array<int|string, array{total: int, size: int}>>|null Null when the read fails.
 	 *
-	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-1
 	 */
 	public function statisticsTotalsOfEveryPair(): ?array;
 
@@ -521,7 +521,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return int The number of entries this run tombstoned.
 	 *
-	 * @spec openspec/changes/audit-trail-purge-by-age/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
 	 */
 	public function purgeExpiredLogs(): int;
 
@@ -699,7 +699,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return AuditTrail The created audit trail entry
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 */

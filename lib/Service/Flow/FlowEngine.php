@@ -166,7 +166,7 @@ class FlowEngine {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function enterHop(FlowWalkHop|FlowStreamHop $hop): void {
 		$context = $hop->pass->context;

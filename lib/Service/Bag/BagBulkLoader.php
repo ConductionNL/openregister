@@ -40,7 +40,7 @@ use Symfony\Component\Uid\Uuid;
  * @category Service
  * @package  OCA\OpenRegister\Service\Bag
  *
- * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+ * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
  */
 class BagBulkLoader {
 
@@ -97,7 +97,7 @@ class BagBulkLoader {
 	 * @param SystemAuditLineInterface  $audit   Records the load.
 	 * @param LoggerInterface           $logger  Records rows that could not be saved.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
@@ -117,7 +117,7 @@ class BagBulkLoader {
 	 *
 	 * @throws InvalidArgumentException When the source cannot be read.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function loadFrom(string $source): array {
 		$path = $this->source->localPath(source: $source);
@@ -136,7 +136,7 @@ class BagBulkLoader {
 	 *
 	 * @return array{created: int, updated: int, withdrawn: int, unchanged: int, invalid: int, failed: int} The counts.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function load(iterable $rows, string $label): array {
 		$counts = ['created' => 0, 'updated' => 0, 'withdrawn' => 0, 'unchanged' => 0, 'invalid' => 0, 'failed' => 0];
@@ -171,7 +171,7 @@ class BagBulkLoader {
 	 *
 	 * @return array<string, mixed>|null The normalised address.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function normalise(array $row): ?array {
 		$identificatie = trim((string) ($row['identificatie'] ?? ''));
@@ -208,7 +208,7 @@ class BagBulkLoader {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v5/fromString are the standard symfony/uid factories.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function uuidFor(string $identificatie): string {
 		return Uuid::v5(Uuid::fromString(self::UUID_NAMESPACE), 'openregister:bag:nummeraanduiding:' . $identificatie)->toRfc4122();
@@ -298,7 +298,7 @@ class BagBulkLoader {
 	 *
 	 * @return array<string, array{uuid: string, data: array<string, mixed>}> By identificatie.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	private function existingAmong(array $identificaties): array {
 		$rows = $this->objects->searchObjectsBySlug(

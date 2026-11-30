@@ -939,7 +939,7 @@ export const useSettingsStore = defineStore('settings', {
 		 * Read which groups see who read a record, with the groups to pick from.
 		 * Nothing is kept in the store: the section holds its own copy.
 		 *
-		 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 		 * @return {Promise<{readEventsVisibleTo: Array<string>, groups: Array<{id: string, label: string}>}|undefined>} The setting and the group options.
 		 */
 		async loadAuditSettings() {
@@ -959,7 +959,7 @@ export const useSettingsStore = defineStore('settings', {
 		 * Store which groups see who read a record.
 		 *
 		 * @param {{readEventsVisibleTo: Array<string>}} auditData The group ids.
-		 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 		 * @return {Promise<object>} The stored settings.
 		 */
 		async updateAuditSettings(auditData) {

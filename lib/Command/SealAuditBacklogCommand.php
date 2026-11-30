@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Seals the unsealed audit rows after the newest chain link, window by window.
  *
- * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 class SealAuditBacklogCommand extends Command {
 	/**
@@ -77,7 +77,7 @@ class SealAuditBacklogCommand extends Command {
 	 *
 	 * @return int Exit code: failure when the limit is not a positive number or a window was abandoned on the seal lock.
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$limit = $this->limitOf(value: $input->getOption('limit'));
@@ -130,7 +130,7 @@ class SealAuditBacklogCommand extends Command {
 	 *
 	 * @return int Exit code.
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
 	private function report(OutputInterface $output, array $result): int {
 		$output->writeln(

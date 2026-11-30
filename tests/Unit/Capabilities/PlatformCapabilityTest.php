@@ -155,7 +155,7 @@ class PlatformCapabilityTest extends TestCase {
 	/**
 	 * A client learns the prefix of the versioned API paths, so it can stop calling the deprecated ones.
 	 *
-	 * @spec openspec/changes/callers-use-the-versioned-api/specs/openapi-generation/spec.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 *
 	 * @return void
 	 */

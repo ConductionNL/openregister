@@ -73,7 +73,7 @@ class DashboardServiceAuditPairTotalsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
 	 *
 	 * @return void
 	 */
@@ -106,7 +106,7 @@ class DashboardServiceAuditPairTotalsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-audit-totals-one-read/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
 	 *
 	 * @return void
 	 */
@@ -126,7 +126,7 @@ class DashboardServiceAuditPairTotalsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.1
 	 *
 	 * @return void
 	 */

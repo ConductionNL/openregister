@@ -3467,6 +3467,22 @@ the property `child` inside the object property `parent`.
 - **THEN** the call MUST be refused naming `feedback.other` as undeclared
 - @e2e exclude {covered by `TransitionEngineInputsTest::testDottedInputRefusesAMissingOrUndeclaredChild`}
 
+### Requirement: Someone who opens a locked record sees who holds the lock
+
+A user MUST be able to lock a record from the records list or the record page. While the lock
+holds, anyone else who opens the record MUST see that it is locked and the name of the user who
+locked it.
+
+#### Scenario: A colleague sees the lock holder
+- **GIVEN** user `jan` has locked the record `melding-1`
+- **WHEN** user `piet` opens `melding-1`
+- **THEN** the record page says the record is locked by `jan`
+
+#### Scenario: An unlocked record shows no lock
+- **GIVEN** `jan` has unlocked `melding-1`
+- **WHEN** `piet` opens `melding-1`
+- **THEN** the record page shows no lock notice
+
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage
 - **schema-hooks** — schema hooks fire via event dispatcher after each successful save

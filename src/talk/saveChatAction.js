@@ -11,7 +11,7 @@
  * actions, so the action sits in a message's menu and saves the conversation
  * that message belongs to.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
  */
 
 import axios from '@nextcloud/axios'

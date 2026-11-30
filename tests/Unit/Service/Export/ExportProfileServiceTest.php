@@ -224,7 +224,7 @@ final class ExportProfileServiceTest extends TestCase {
 	 * A profile declares its file retention in days; a run copies it as
 	 * seconds. Absent keeps the files, and the value is bounded like the run's.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
 	 */
 	public function testAProfileDeclaresHowLongItsFilesAreKept(): void {
 		$this->mapper->method('insert')->willReturnCallback(static fn (...$args) => $args[0]);

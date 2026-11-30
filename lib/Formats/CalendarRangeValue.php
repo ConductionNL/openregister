@@ -15,7 +15,7 @@
  * @version   GIT: <git-id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Throwable;
  * The format is `date` (`YYYY-MM-DD`) or `date-time`, the default, which
  * accepts what the `date-time` string format accepts.
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 final class CalendarRangeValue {
 
@@ -58,7 +58,7 @@ final class CalendarRangeValue {
 	 *
 	 * @return string|null Null on success, or the 422 message naming the property.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function validate(mixed $value, FormattedProperty $property): ?string {
 		$name = $property->name;

@@ -4,7 +4,7 @@
  *
  * The "Add to object" picker: what it asks the server and what it does with the answer.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 const mockGet = jest.fn()

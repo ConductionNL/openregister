@@ -1035,7 +1035,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
 	 */
 	private function markListedTablesExist(): void {
 		$listed = ($this->statisticsHandler?->listedMagicTables() ?? []);
@@ -1064,7 +1064,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return array<string, int> The counts made, by key.
 	 *
-	 * @spec openspec/changes/dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
 	 */
 	public function countManyIn(array $tables): array {
 		$this->markListedTablesExist();
@@ -5734,7 +5734,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function invalidateTableMemos(): void {
 		$this->tableExistsMemo = [];
@@ -7219,7 +7219,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return array The serialised object.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-expired-object-sweep/tasks.md#task-2.1
 	 */
 	private function withStoredExpiry(ObjectEntity $entity): array {
 		$objectData = $entity->jsonSerialize();
@@ -7591,7 +7591,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @throws HookStoppedException When a listener stops the delete.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
 	public function assertDeletable(ObjectEntity $entity): void {
 		$deletingEvent = new ObjectDeletingEvent(object: $entity);

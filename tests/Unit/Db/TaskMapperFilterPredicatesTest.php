@@ -244,7 +244,7 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-1.1
 	 */
 	public function testATermMatchesEveryWordInTitleOrDescription(): void {
 		$log = $this->logOf('applyFilters', [self::criteria(new TaskInboxSelection(filter: new TaskInboxFilter(term: '  Terugbellen   jansen terugbellen ')))]);
@@ -263,7 +263,7 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-1.1
 	 */
 	public function testTermWords(): void {
 		$this->assertSame([], $this->logOf('applyFilters', [self::criteria(new TaskInboxSelection(filter: new TaskInboxFilter(term: '   ')))]));

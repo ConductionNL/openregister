@@ -671,7 +671,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return SourceInterface|null The source, or null when not found / not a database source.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 * @spec openspec/changes/dbal-source-resolution-system-context/specs/dbal-source-resolution-system-context/spec.md
+	 * @spec openspec/specs/dbal-source-resolution-system-context/spec.md
 	 */
 	private function resolveSource(array $config): ?SourceInterface {
 		$sourceId = (string)($config['sourceId'] ?? '');

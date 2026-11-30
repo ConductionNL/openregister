@@ -9,7 +9,9 @@ status: in-progress
 
 ## Purpose
 Makes configuration import resilient by wrapping each register, object, and seed-data entity in its own try/catch so a single failure is logged, counted, and skipped instead of aborting the whole import. Returns a `skipped` map of per-entity-kind counters for callers and tests to assert against. When no user session exists (the `occ`/installer/cron path), resolves a fallback admin acting user so folder and object operations succeed, without overriding a real session user when one is present.
+
 ## Requirements
+
 ### Requirement: Per-register import resilience
 The register import loop in `importFromJson()` SHALL wrap each register in its own try/catch. When `importRegister()` throws for one register, the handler SHALL log a WARNING carrying the register slug and the failure reason, increment a skipped-register counter in the returned result, and CONTINUE with the remaining registers, mappings, objects and seed data. A single failing register SHALL NOT abort the import of sibling registers or of any later import phase.
 
@@ -66,3 +68,27 @@ The result returned by `importFromJson()` (and surfaced through `importFromApp()
 - **THEN** `result['skipped']['registers']` and `result['skipped']['objects']` SHALL each be at least one
 - **AND** entity kinds with no skips SHALL report zero
 
+### Requirement: Seed-data `$ref` properties MUST resolve to the target UUID, not the raw seed slug
+`ImportHandler::importSeedDataObjects()` MUST resolve a seed object's `$ref` property value (scalar
+or array) authored as a slug to the target object's UUID before persisting, looking first in the
+objects imported in the current run and then in the database, scoped to the target schema. An
+unresolvable value MUST be kept as authored with a warning naming the property and the slug, and
+MUST NOT abort the seed object's import.
+
+#### Scenario: A seed object's $ref slug resolves to a UUID
+- **GIVEN** seed data for schema `motie` includes an object with property `amends: "motie-duurzaamheid-2025"`
+  (a slug, not a UUID), and a seed object with that slug was already imported earlier in the same run
+- **WHEN** the referencing seed object is imported
+- **THEN** the persisted `amends` value MUST be the earlier-imported object's UUID, not the raw slug
+
+#### Scenario: An unresolvable $ref slug is left as-authored with a warning
+- **GIVEN** a seed object's `$ref` property names a slug that does not resolve to any object imported
+  in this run or found in the database
+- **WHEN** the seed object is imported
+- **THEN** the import MUST continue with the raw slug value persisted as-authored
+- **AND** a warning MUST be logged naming the property and the unresolved slug
+
+#### Scenario: An already-resolved UUID value is left unchanged
+- **GIVEN** a seed object's `$ref` property value is already a valid UUID (not a slug)
+- **WHEN** the seed object is imported
+- **THEN** the value MUST be persisted unchanged, with no resolution lookup performed

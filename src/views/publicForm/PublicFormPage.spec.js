@@ -3,7 +3,7 @@ import PublicFormPage from './PublicFormPage.vue'
 /**
  * The public form page: where it sends the form, and the confirmation after.
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 
 jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnFormPage: {} }))

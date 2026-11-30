@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\Schema;
  * spellings `true`/`false`/`1`/`0`; anything else is left as it came, so the
  * aggregation still refuses or matches it exactly as before.
  *
- * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+ * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
  */
 final class BooleanFilterValues {
 	/**
@@ -59,7 +59,7 @@ final class BooleanFilterValues {
 	 *
 	 * @return array The filter, boolean values read.
 	 *
-	 * @spec openspec/changes/aggregation-boolean-filters/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	public static function read(array $filter, Schema $schema): array {
 		$properties = ($schema->getProperties() ?? []);

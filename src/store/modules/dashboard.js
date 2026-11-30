@@ -93,7 +93,7 @@ let totalsInFlight = null
  *
  * @param {object} store The dashboard store.
  * @return {Promise<Array>} The two entries.
- * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
  */
 function loadTotalsOnce(store) {
 	if (totalsInFlight === null) {
@@ -129,7 +129,7 @@ function loadTotalsOnce(store) {
  * @param {object} state The store state.
  * @param {string} title `System Totals` or `Orphaned Items`.
  * @return {object|undefined} The entry.
- * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
  */
 function totalsEntry(state, title) {
 	return state.registers.find((register) => register.title === title)
@@ -236,7 +236,7 @@ const PANELS = [
  * @param {object} store The dashboard store.
  * @param {object} answers `{panel: {status, data}}`.
  * @return {Error|null} The first panel failure, or null.
- * @spec openspec/changes/dashboard-panels-in-one-read/specs/built-in-dashboards/spec.md
+ * @spec openspec/specs/built-in-dashboards/spec.md
  */
 function keepPanels(store, answers) {
 	let failure = null
@@ -265,7 +265,7 @@ function keepPanels(store, answers) {
  * @param {object} store The dashboard store.
  * @param {object} params The panel parameters: from, till, registerId, schemaId, hours, limit.
  * @return {Promise<void>}
- * @spec openspec/changes/dashboard-panels-in-one-read/specs/built-in-dashboards/spec.md
+ * @spec openspec/specs/built-in-dashboards/spec.md
  */
 async function fetchPanelsAtOnce(store, params) {
 	PANELS.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = true })
@@ -539,7 +539,7 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * @param {number|null} hours - Number of hours to look back (default: 24)
 		 * @param {number|null} limit - Number of results for most active objects (default: 10)
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/dashboard-panels-in-one-read/specs/built-in-dashboards/spec.md
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 */
 		async fetchAllPanels(hours = 24, limit = 10) {
 			const busy = PANELS.some((panel) => this[`${panel.group}Loading`][panel.key])
@@ -591,7 +591,7 @@ export const useDashboardStore = defineStore('dashboard', {
 		 *
 		 * @return {Promise<Array>} The entries the totals getters read.
 		 * @spec openspec/specs/frontend-store-client-state/spec.md
-		 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
 		 */
 		async preloadRegisters() {
 			if (this.isInitialized || this.registers.length > 0) {

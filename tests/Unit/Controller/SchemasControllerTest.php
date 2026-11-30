@@ -333,7 +333,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A create answers with the schema and the advisory annotations its save ignored.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function testCreateListsTheDiscardedAnnotations(): void {
 		$schema = $this->createRealSchema(1, 'Meeting');
@@ -871,7 +871,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An update lists the advisory annotations its save ignored, read right after the save.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function testAnUpdateListsTheDiscardedAnnotations(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');

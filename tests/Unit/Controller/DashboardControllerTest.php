@@ -138,7 +138,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
 	 */
 	public function testIndexHandsTheTotalsOnlyFlagToTheService(): void {
 		$this->request->method('getParams')->willReturn(['_totals' => '1', 'registerId' => 5]);
@@ -153,7 +153,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
 	 */
 	public function testIndexWithoutTheFlagAsksForTheFullAnswer(): void {
 		$this->request->method('getParams')->willReturn([]);
@@ -165,7 +165,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-totals-only-read/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
 	 */
 	public function testTotalsOnlyAcceptsTheUsualTruthyWords(): void {
 		foreach (['1', 'true', 'TRUE', 'yes', ' on '] as $yes) {
@@ -307,7 +307,7 @@ class DashboardControllerTest extends TestCase {
 	 * One read answers every chart and statistics panel, each with the status
 	 * and body its own endpoint answers, and hands each its filters.
 	 *
-	 * @spec openspec/changes/dashboard-panels-in-one-read/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testGetPanelsAnswersEveryPanelLikeItsOwnEndpoint(): void {
 		$scope = new DashboardScope(registerId: 1, schemaId: 2);
@@ -347,7 +347,7 @@ class DashboardControllerTest extends TestCase {
 	/**
 	 * A failing panel answers its own 500 and leaves the other panels alone.
 	 *
-	 * @spec openspec/changes/dashboard-panels-in-one-read/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testGetPanelsKeepsAFailingPanelToItself(): void {
 		$this->dashboardService->method('getObjectsBySchemaChartData')->willThrowException(new \Exception('Chart error'));
@@ -364,7 +364,7 @@ class DashboardControllerTest extends TestCase {
 	/**
 	 * A date the audit chart cannot read fails that panel only.
 	 *
-	 * @spec openspec/changes/dashboard-panels-in-one-read/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testGetPanelsKeepsABadDateToTheAuditChart(): void {
 		$data = $this->controller->getPanels('not a date')->getData();

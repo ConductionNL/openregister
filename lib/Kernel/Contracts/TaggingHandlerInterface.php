@@ -108,7 +108,7 @@ interface TaggingHandlerInterface {
 	 *
 	 * @return bool True when the tag is on the object.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function hasObjectTag(string $objectUuid, string $tagName): bool;
 

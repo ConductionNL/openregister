@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Export;
  * The scope half of {@see ExportRunRecorder::listVisible()}; the page and
  * filters travel in a ListQuery beside it.
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ExportRunViewer {
 
@@ -42,7 +42,7 @@ final class ExportRunViewer {
 	 * @param string|null $actor        The caller, null when anonymous.
 	 * @param bool        $seesEveryRun Whether the caller is an instance administrator.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ?string $actor,

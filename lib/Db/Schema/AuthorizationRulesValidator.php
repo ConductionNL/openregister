@@ -396,7 +396,7 @@ final class AuthorizationRulesValidator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/access-follows-membership/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function validateMemberOfOperand(mixed $operand, string $where): void {
 		$valid = is_array($operand) === true && array_is_list($operand) === false;
