@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredViewQueriesInterface;
+use OCA\OpenRegister\Support\FilterParams;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -71,10 +72,12 @@ class ViewScopeApplier {
 	 *
 	 * @param StoredViewQueriesInterface $viewQueries The stored query of a view.
 	 * @param LoggerInterface            $logger      Logger for debug and failure reporting.
+	 * @param ViewBoundIds|null         $boundIds    Reads the slugs a view names its registers and schemas by as ids.
 	 */
 	public function __construct(
 		private readonly StoredViewQueriesInterface $viewQueries,
 		private readonly LoggerInterface $logger,
+		private readonly ?ViewBoundIds $boundIds = null,
 	) {
 	}//end __construct()
 
@@ -162,10 +165,15 @@ class ViewScopeApplier {
 	 * @throws Exception When the views are required and one cannot be applied.
 	 */
 	private function applyEach(array $query, ViewScopeRun $run): array {
+		$viewFilters = [];
 		foreach ($run->viewIds as $viewId) {
 			try {
 				$viewQuery = $this->storedQuery(viewId: $viewId, run: $run);
 				$query = $this->merged(query: $query, viewQuery: $viewQuery);
+				if ($run->required === true) {
+					$viewFilters = $this->collectFilters(collected: $viewFilters, viewQuery: $viewQuery);
+				}
+
 				$this->logApplied(viewId: $viewId, viewQuery: $viewQuery);
 			} catch (Exception $e) {
 				$this->logFailed(viewId: $viewId, failure: $e);
@@ -178,8 +186,55 @@ class ViewScopeApplier {
 			}//end try
 		}//end foreach
 
+		// Where the view is the whole bound (an access link), its property filters
+		// bound the rows too, and a value the caller sent for the same property
+		// cannot widen them. Several views on one property are OR'ed.
+		foreach ($viewFilters as $property => $values) {
+			$query[$property] = $values;
+			if (count($values) === 1) {
+				$query[$property] = $values[0];
+			}
+		}
+
 		return $query;
 	}//end applyEach()
+
+	/**
+	 * Add one view's stored property filters to those collected so far.
+	 *
+	 * Only plain property filters count: a key starting with `_` or `@` is a
+	 * control parameter a stored view may not set, and the reader keys are the
+	 * search handler's own.
+	 *
+	 * @param array<string, array<int, mixed>> $collected The filters collected so far, property => values.
+	 * @param array<string, mixed>|null        $viewQuery The view's stored query.
+	 *
+	 * @return array<string, array<int, mixed>> The collected filters with this view's added.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function collectFilters(array $collected, ?array $viewQuery): array {
+		$filters = ($viewQuery['filters'] ?? null);
+		if (is_array($filters) === false) {
+			return $collected;
+		}
+
+		foreach (FilterParams::withoutResolvedReaderKeys(query: $filters) as $property => $value) {
+			$property = (string) $property;
+			if ($property === '' || $property[0] === '_' || $property[0] === '@' || $value === null || $value === '' || $value === []) {
+				continue;
+			}
+
+			$values = [$value];
+			if (is_array($value) === true && array_is_list($value) === true) {
+				$values = $value;
+			}
+
+			$collected[$property] = array_values(array_unique(array_merge(($collected[$property] ?? []), $values), SORT_REGULAR));
+		}
+
+		return $collected;
+	}//end collectFilters()
 
 	/**
 	 * The stored query of one view.
@@ -218,6 +273,11 @@ class ViewScopeApplier {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function merged(array $query, ?array $viewQuery): array {
+		// MagicMapper filters by id; a view may name its registers and schemas by slug.
+		if ($viewQuery !== null && $this->boundIds !== null) {
+			$viewQuery = $this->boundIds->resolve(viewQuery: $viewQuery);
+		}
+
 		// Registers and schemas go under @self, the format MagicMapper understands.
 		foreach (self::SELF_KEYS as $filter => $selfKey) {
 			if (empty($viewQuery[$filter]) === false) {
