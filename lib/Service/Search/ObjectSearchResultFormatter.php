@@ -106,6 +106,42 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	}//end format()
 
 	/**
+	 * Where a file attached to this object opens: its owning app's file route, or null for the object's own link.
+	 *
+	 * A route with a placeholder left unfilled, or a registry that fails,
+	 * answers null, so a file hit never opens a broken page.
+	 *
+	 * @param array|ObjectEntity $owner  The object the file is attached to.
+	 * @param int                $fileId The file id.
+	 *
+	 * @return string|null The URL, or null.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function fileUrl(array|ObjectEntity $owner, int $fileId): ?string {
+		$ids = self::hitOf(result: $owner)->ids();
+		if ($fileId <= 0 || $ids['register'] <= 0 || $ids['schema'] <= 0) {
+			return null;
+		}
+
+		try {
+			$url = $this->deepLinkRegistry->resolveFileUrl(
+				registerId: $ids['register'],
+				schemaId: $ids['schema'],
+				fileData: ['fileId' => $fileId, 'objectUuid' => $ids['uuid'], 'register' => $ids['register'], 'schema' => $ids['schema']]
+			);
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		if ($url === null || $url === '' || preg_match('/\{[A-Za-z0-9_]+\}/', $url) === 1) {
+			return null;
+		}
+
+		return $url;
+	}//end fileUrl()
+
+	/**
 	 * The search hit for one result, normalising an entity to its rendered data.
 	 *
 	 * @param array|ObjectEntity $result The rendered object data, or the entity itself.

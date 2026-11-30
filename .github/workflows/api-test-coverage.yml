@@ -82,6 +82,11 @@ jobs:
           npm ci --prefix tests/integration --ignore-scripts --no-audit --no-fund
           echo "$PWD/tests/integration/node_modules/.bin" >> "$GITHUB_PATH"
 
+      - name: Install Spectral
+        # Pinned to the root package.json devDependency's version; installed on
+        # its own so the job does not need the whole frontend npm ci.
+        run: npm install -g --ignore-scripts --no-audit --no-fund @stoplight/spectral-cli@6.17.0
+
       - name: Boot CI stack (db + Nextcloud)
         run: docker compose -f .github/docker-compose.ci.yml up -d
 
@@ -239,6 +244,18 @@ jobs:
             echo "Waiting for openregister API... (attempt $i/60, last='$code')"
             sleep 2
           done
+
+      - name: Lint the generated OpenAPI document (NL API Design Rules)
+        # Runs on the fresh instance, before Newman seeds and tears down its
+        # own registers, so the document is the same on every run. Fails on an
+        # error in .spectral.yml: ruleset 2.2.1 (tests/oas/) minus the declared
+        # deviations (design D-4), with the rules main does not pass yet as
+        # warnings. Spec: api-nl-design-rules-conformance task 6.1.
+        env:
+          BASE_URL: http://localhost:8080
+          ADMIN_USER: admin
+          ADMIN_PASSWORD: admin
+        run: bash scripts/lint-oas.sh
 
       - name: Run Newman orchestrator
         env:
