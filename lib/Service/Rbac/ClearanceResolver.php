@@ -27,7 +27,8 @@ use Psr\Log\LoggerInterface;
  *
  * The highest level among the groups they hold wins. A principal no mapping
  * names takes the declared default, and the lowest level when none is
- * declared. An administrator takes the top level. The default is the
+ * declared. An administrator takes the top level, unless the scale binds
+ * administrators to the group mappings. The default is the
  * minimally cleared corner: an unmapped principal is never widened by accident.
  *
  * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
@@ -83,15 +84,25 @@ final class ClearanceResolver {
 	}//end resolve()
 
 	/**
-	 * The clearance of an administrator: the top level, the existing admin bypass.
+	 * The clearance of an administrator.
 	 *
-	 * @param ClassificationScale $scale The schema's scale.
+	 * The top level, the existing admin bypass; on a scale that binds
+	 * administrators, the clearance their groups give them, as for anyone else.
+	 *
+	 * @param ClassificationScale $scale     The schema's scale.
+	 * @param array<int, string>  $groups    The groups the administrator holds.
+	 * @param string|null         $principal The administrator's user id, for the warning.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
-	public function forAdministrator(ClassificationScale $scale): string {
+	public function forAdministrator(ClassificationScale $scale, array $groups=[], ?string $principal=null): string {
+		if ($scale->bindsAdministrators() === true) {
+			return $this->resolve(scale: $scale, principal: $principal, groups: $groups);
+		}
+
 		return $scale->highest();
 	}//end forAdministrator()
 }//end class

@@ -124,6 +124,7 @@ DOMAIN_ORDER=(
     "upsert-on-key"
     "draft-activation"
     "object-grants"
+    "time-capture"
     "portal-property"
     "anonymisation-disclosures"
     "large-file-handling"
@@ -257,6 +258,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # an-object-lists-its-grants-with-their-origin 4.4/4.5: /grants is 404 for a caller who cannot read the
     # record, 403 for a reader, 200 for the owner; /permissions and /shares keep their answers.
     [object-grants]="$REPO_ROOT/tests/integration/openregister-object-grants.postman_collection.json"
+    # time-entry-capture-on-an-object 3.2: POST .../time-tracker/time. Without NC TimeManager only its 501 is
+    # asserted; with TimeManager the whole capture (409, 400, task created, key replay, reused key 409, links).
+    [time-capture]="$REPO_ROOT/tests/integration/openregister-time-capture.postman_collection.json"
     # a-property-says-what-the-portal-may-do-with-it 2.1: X-Portal-Subject reads leave out portal none/absent
     # properties, writes to a property that is not edit answer 403 naming it; without the header nothing changes.
     [portal-property]="$REPO_ROOT/tests/integration/openregister-portal-property.postman_collection.json"

@@ -128,7 +128,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 *
 	 * @return Schema The schema.
 	 */
-	private static function schema(?array $authorization = null, string $ceiling = 'vertrouwelijk'): Schema {
+	private static function schema(?array $authorization = null, string $ceiling = 'vertrouwelijk', array $extra = []): Schema {
 		$schema = new Schema();
 		$schema->setId(3301);
 		$schema->setProperties(['vertrouwelijkheidaanduiding' => ['type' => 'string']]);
@@ -141,7 +141,7 @@ class MagicRbacClassificationTest extends TestCase {
 					'clearances' => [['group' => 'juristen', 'level' => 'geheim'], ['group' => 'medewerkers', 'level' => 'intern']],
 					'default' => 'openbaar',
 					'ceilings' => [['scope' => 'public', 'atOrAbove' => $ceiling]],
-				],
+				] + $extra,
 			]
 		);
 
@@ -258,4 +258,44 @@ class MagicRbacClassificationTest extends TestCase {
 		$this->assertSame(28, $total);
 		$this->assertSame(0, $above, 'no row above the clearance, unlabelled or unknown, is in the list');
 	}//end testAPageIsFullAndTheTotalCountsOnlyAdmittedRows()
+
+	/**
+	 * A scale that binds administrators narrows an administrator by their groups, on both SQL paths.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testABindingScaleNarrowsAnAdministrator(): void {
+		$binding = self::schema(authorization: ['read' => ['medewerkers']], extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);
+
+		$result = $this->handlerFor('root', ['admin', 'medewerkers'])->buildRbacConditionsSql(new RbacAccessCall(schema: $binding));
+		$this->assertFalse($result['bypass']);
+		$this->assertSame([self::IN_INTERN], $result['conditions']);
+
+		$outside = $this->handlerFor('root', ['admin'])->buildRbacConditionsSql(new RbacAccessCall(schema: $binding));
+		$this->assertSame(['bypass' => false, 'conditions' => ["`vertrouwelijkheidaanduiding` IN ('openbaar')"]], $outside);
+
+		$cleared = $this->handlerFor('root', ['admin', 'juristen'])->buildRbacConditionsSql(new RbacAccessCall(schema: $binding));
+		$this->assertSame(['bypass' => true, 'conditions' => []], $cleared);
+
+		$this->queryLog = [];
+		$this->handlerFor('root', ['admin'])->applyRbacFilters(new RbacFilterCall(qb: $this->recordingBuilder(), schema: $binding));
+		$this->assertCount(1, $this->queryLog, 'only the classification term, the rest of the bypass holds');
+		$this->assertStringContainsString("andWhere(t.`vertrouwelijkheidaanduiding` IN ('openbaar'))", $this->queryLog[0]);
+	}//end testABindingScaleNarrowsAnAdministrator()
+
+	/**
+	 * Without the key an administrator stays unfiltered on the QueryBuilder path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testADefaultScaleLeavesTheAdministratorQueryUntouched(): void {
+		$this->queryLog = [];
+		$this->handlerFor('root', ['admin'])->applyRbacFilters(new RbacFilterCall(qb: $this->recordingBuilder(), schema: self::schema()));
+
+		$this->assertSame([], $this->queryLog);
+	}//end testADefaultScaleLeavesTheAdministratorQueryUntouched()
 }//end class

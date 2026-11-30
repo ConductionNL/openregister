@@ -857,8 +857,13 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return;
 		}
 
-		// Admin users bypass all RBAC checks, and so does the userless system.
+		// Admin users bypass all RBAC checks, and so does the userless system;
+		// a scale that binds administrators still narrows an administrator.
 		if ($call->callerIsAdmin() === true || $this->isTrustedSystemCaller(user: $user) === true) {
+			if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
+				$this->applyClassification(call: $call);
+			}
+
 			return;
 		}
 
@@ -2428,7 +2433,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		}
 
 		if ($bypassed === true) {
-			return ['bypass' => true, 'conditions' => []];
+			return $this->bypassedConditions(call: $call);
 		}
 
 		$classification = $this->classificationTermSql(call: $call);
@@ -2485,6 +2490,58 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		return ['bypass' => false, 'conditions' => $this->conditionsSql(call: $call)];
 	}//end unclassifiedAccessConditions()
+
+	/**
+	 * The raw-SQL conditions of a caller who skips the SQL filter.
+	 *
+	 * The bypass, except for an administrator on a scale that binds
+	 * administrators: then the classification term alone, nothing past it.
+	 *
+	 * @param RbacAccessCall $call The call, its caller identified.
+	 *
+	 * @return array{bypass: bool, conditions: array<int, string>} The bypass flag and conditions.
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	private function bypassedConditions(RbacAccessCall $call): array {
+		if ($this->classificationBindsAdministrator(call: $call, user: $this->userSession->getUser()) === false) {
+			return ['bypass' => true, 'conditions' => []];
+		}
+
+		$classification = $this->classificationTermSql(call: $call);
+		if ($classification === null) {
+			return ['bypass' => true, 'conditions' => []];
+		}
+
+		if ($classification === false) {
+			return ['bypass' => false, 'conditions' => []];
+		}
+
+		return ['bypass' => false, 'conditions' => [$classification]];
+	}//end bypassedConditions()
+
+	/**
+	 * Whether an administrator's list is still narrowed by the schema's classification.
+	 *
+	 * Only a signed-in administrator on a scale declaring
+	 * `administratorClearance: groups`; the userless system and a system
+	 * operation are never narrowed, as the one-object check lets them through.
+	 *
+	 * @param RbacAccessCall $call The call, its caller identified.
+	 * @param IUser|null     $user The session user.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/classification-scale-binds-administrators/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	private function classificationBindsAdministrator(RbacAccessCall $call, ?IUser $user): bool {
+		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
+		if ($user === null || $call->callerIsAdmin() === false || SystemOperationContext::isActive() === true) {
+			return false;
+		}
+
+		return (new ClassificationListTerm(clearances: new ClearanceResolver(logger: $this->logger)))->bindsAdministrators(schema: $call->schema);
+	}//end classificationBindsAdministrator()
 
 	/**
 	 * Identify the caller, and say whether the raw-SQL filter lets it through unfiltered.

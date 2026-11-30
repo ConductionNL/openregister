@@ -317,6 +317,18 @@ routes.push({
 	props: true,
 })
 
+/**
+ * The manifest's named handlers as v2 registry entries.
+ *
+ * @param {Object<string, function(): void>} handlers Handler functions by the name a manifest action uses.
+ * @return {Object<string, {kind: string, handler: function(): void}>} One `kind: 'handler'` entry per handler.
+ */
+function handlerEntries(handlers) {
+	return Object.fromEntries(
+		Object.entries(handlers).map(([name, handler]) => [name, { kind: 'handler', handler }]),
+	)
+}
+
 const router = createRouter({
 	history: createWebHistory(routerBase()),
 	routes,
@@ -327,19 +339,18 @@ const router = createRouter({
 // and anything that later attaches per-component caches to them throws
 // "object is not extensible". Cloning here yields extensible objects without
 // changing the values the lib resolves at render time.
-const registryProp = { ...registry }
+// The header-action handlers the manifest names (Add integration, Daily
+// report by e-mail) join the registry as `kind: 'handler'` entries: CnIndexPage
+// resolves a handler name there first, and the legacy `customComponents` prop
+// is deprecated for v2 manifests (ADR-036, a console warning on every load).
+const registryProp = { ...registry, ...handlerEntries(customComponents) }
 const pageTypesProp = { ...defaultPageTypes }
-// The Connections page's Add integration handler (adopt-connection-registry).
-// Same shallow-copy reason as above. Its two formatters are nextcloud-vue
-// built-ins.
-const customComponentsProp = { ...customComponents }
 
 const app = createApp({
 	render: () =>
 		h(App, {
 			manifest: mergedManifest,
 			registry: registryProp,
-			customComponents: customComponentsProp,
 			pageTypes: pageTypesProp,
 		}),
 })

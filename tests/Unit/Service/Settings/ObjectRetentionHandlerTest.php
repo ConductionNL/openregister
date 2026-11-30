@@ -115,6 +115,54 @@ class ObjectRetentionHandlerTest extends TestCase {
 	}
 
 	/**
+	 * A save that names an extraction mode stores it.
+	 */
+	public function testUpdateObjectSettingsOnlyStoresTheExtractionMode(): void {
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appConfig->expects($this->once())
+			->method('setValueString')
+			->with('openregister', 'objectManagement', $this->stringContains('"objectExtractionMode":"cron"'));
+
+		$result = $this->handler->updateObjectSettingsOnly(['objectExtractionMode' => 'cron']);
+
+		$this->assertSame('cron', $result['objectExtractionMode']);
+	}
+
+	/**
+	 * A vectorization save without the mode keeps the stored mode.
+	 */
+	public function testUpdateObjectSettingsOnlyKeepsTheStoredExtractionMode(): void {
+		$this->appConfig->method('getValueString')
+			->willReturn(json_encode(['vectorizationEnabled' => false, 'objectExtractionMode' => 'none']));
+		$this->appConfig->method('setValueString');
+
+		$result = $this->handler->updateObjectSettingsOnly(['vectorizationEnabled' => true]);
+
+		$this->assertTrue($result['vectorizationEnabled']);
+		$this->assertSame('none', $result['objectExtractionMode']);
+	}
+
+	/**
+	 * An unknown mode is not stored: the stored (or default) mode stays.
+	 */
+	public function testUpdateObjectSettingsOnlyRefusesAnUnknownExtractionMode(): void {
+		$this->appConfig->method('getValueString')
+			->willReturn(json_encode(['objectExtractionMode' => 'manual']));
+		$this->appConfig->method('setValueString');
+
+		$this->assertSame('manual', $this->handler->updateObjectSettingsOnly(['objectExtractionMode' => 'sometimes'])['objectExtractionMode']);
+	}
+
+	/**
+	 * Settings stored before the mode existed read the background default.
+	 */
+	public function testGetObjectSettingsOnlyDefaultsTheExtractionModeToBackground(): void {
+		$this->appConfig->method('getValueString')->willReturn(json_encode(['batchSize' => 5]));
+
+		$this->assertSame('background', $this->handler->getObjectSettingsOnly()['objectExtractionMode']);
+	}
+
+	/**
 	 * Test getObjectSettingsOnly throws RuntimeException on failure
 	 */
 	public function testGetObjectSettingsOnlyThrowsOnFailure(): void {
