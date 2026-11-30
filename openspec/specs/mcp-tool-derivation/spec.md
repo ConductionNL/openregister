@@ -2,7 +2,9 @@
 
 ## Purpose
 
-TBD - created by archiving change mcp-output-schema-payload. Update Purpose after archive.
+How OpenRegister derives MCP tools from schemas, and what a derived tool's
+schemas carry: the `outputSchema` describes the response envelope, not the
+item, and the derived tool payload is measured rather than assumed.
 
 ## Requirements
 

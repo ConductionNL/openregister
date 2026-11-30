@@ -2,7 +2,11 @@
 
 ## Purpose
 
-TBD - created by archiving change widget-record-import. Update Purpose after archive.
+Importing a file of records into a register, through the streaming write path.
+
+This spec covers RECORDS. File upload — moving bytes into Nextcloud storage — is
+a separate concern handled by `FileService`, and nothing here parses or stores
+file content beyond reading rows out of it.
 
 ## Requirements
 
