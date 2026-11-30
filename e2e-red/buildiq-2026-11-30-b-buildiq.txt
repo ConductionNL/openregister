@@ -1,0 +1,78 @@
+# buildiq FULL SUITE, b-buildiq, 2026-11-30T14:59:19Z: NC 34.0.6 + MariaDB, php -S (router), OR main a0ee811b, buildiq development 8336dcd9, ci-seed green, CI=1 --workers 3 --retries 0: 304 passed, 78 failed, 89 skipped, 30 did not run
+tests/e2e/app-embed.spec.ts:237:2 › apps-embed-in-other-sites: an app shown inside the intranet › REQ-BQEM-001: the owner switches embedding on, a wildcard is refused, the intranet is stored 
+tests/e2e/app-api-docs.spec.ts:234:3 › operate-api-docs: the API tab of an app › as a viewer of the app › a viewer opens the API tab and reads the same schema 
+tests/e2e/app-flow-bindings.spec.ts:107:2 › app-flow-bindings › a flow attached with "Run on" runs when a record is updated, and the app page shows it 
+tests/e2e/automation-runs.spec.ts:236:2 › logic-automation-run-log: the runs of an automation › REQ-BQRL-001, REQ-BQRL-002: a manual run is recorded and an editor reads it, newest first, with its summary 
+tests/e2e/builder-host.spec.ts:46:2 › BuilderHost — hello-world journey › navigates to a hello-message detail page 
+tests/e2e/builder-undo-redo.spec.ts:98:2 › builder-undo-redo — page designer (REQ-BUR-001..004) › REQ-BUR-001: undo restores the previous draft state, redo re-applies it, no network write 
+tests/e2e/automations-flow-backend.spec.ts:252:2 › automations run as OpenRegister flows › REQ-BQAR-002: a record step on object created writes a record 
+tests/e2e/copilot-assist.spec.ts:32:2 › Ask AI in the rule editor › asks for a rule condition, accepts it, and saves the rule 
+tests/e2e/copilot-assist.spec.ts:77:2 › Ask AI in the rule editor › shows no Ask AI button without a provider 
+tests/e2e/builder-undo-redo.spec.ts:396:2 › builder-undo-redo — schema designer (REQ-BUR-005) › REQ-BUR-005: undo a field add, undo a discard, and a save resets the schema session history 
+tests/e2e/create-app-from-spreadsheet.spec.ts:112:2 › Create an app from a spreadsheet (REQ-BQCV-001) › a maker starts an app from a spreadsheet 
+tests/e2e/data-model-diagram.spec.ts:252:2 › Data model diagram (REQ-BQMD-001, -003, -004) › the diagram view has no serious or critical axe violations 
+tests/e2e/createApplicationWizard.spec.ts:652:2 › Wizard — validation errors (task 8.6) › slug already in use shows server-side error; admin can edit and retry 
+tests/e2e/form-dutch-formats.spec.ts:166:2 › buildiq form Dutch field formats › a colleague saving a wrong IBAN is refused with the message 
+tests/e2e/export-flows-and-agents.spec.ts:330:2 › Exporting the flows an app is made of › an operator binds a flow in App settings and exports it 
+tests/e2e/form-field-kinds.spec.ts:148:2 › forms-designer-file-camera-children-and-assign: field kinds › REQ-BQFK-001, REQ-BQFK-002, REQ-BQFK-005: a multi-file field with the back camera, added from the palette 
+tests/e2e/form-field-kinds.spec.ts:173:2 › forms-designer-file-camera-children-and-assign: field kinds › REQ-BQFK-004: the currency follows the country, and a field cannot fill itself 
+tests/e2e/form-live-values.spec.ts:248:2 › a running form prefills, calculates and checks as it is filled in › the applicant's e-mail is filled in for the signed-in colleague and can be edited 
+tests/e2e/form-smart-paste.spec.ts:139:2 › ai-smart-paste-into-forms: authoring smart paste › REQ-BQSP-001: a maker allows three fields 
+tests/e2e/form-smart-paste.spec.ts:156:2 › ai-smart-paste-into-forms: authoring smart paste › REQ-BQSP-002: a public form cannot use smart paste 
+tests/e2e/form-smart-paste.spec.ts:166:2 › ai-smart-paste-into-forms: authoring smart paste › REQ-BQSP-002: a removed field is caught 
+tests/e2e/form-smart-paste.spec.ts:174:2 › ai-smart-paste-into-forms: authoring smart paste › REQ-BQSP-003: the preview shows the control with a sample answer 
+tests/e2e/first-time-setup.spec.ts:164:2 › first-time setup › an admin completes the wizard, finds the templates, and the tour reaches create-app 
+tests/e2e/integrations-page.spec.ts:150:2 › Integrations over the connection registry › lists the four declared connections, all of them Buildiq's 
+tests/e2e/index-saved-views.spec.ts:244:2 › data-index-grid-and-saved-views: views for everyone on an index page › REQ-BQIX-003: an app user applies the view and sees only new incidents, newest first 
+tests/e2e/integrations-page.spec.ts:167:2 › Integrations over the connection registry › reads Configured once a registry URL is saved 
+tests/e2e/integrations-page.spec.ts:179:2 › Integrations over the connection registry › reads Error naming the host once a search cannot reach the store 
+tests/e2e/integrations-page.spec.ts:206:2 › Integrations over the connection registry › sends Add integration to integriq instead of offering a form 
+tests/e2e/index-views.spec.ts:252:2 › index page views and drag order › REQ-PEC-008 + REQ-PEC-009: the maker turns on the calendar and drag order, and the built app shows each record on its date 
+tests/e2e/page-codes.spec.ts:216:1 › the detail page shows the record's code with a download as SVG 
+tests/e2e/page-custom-code.spec.ts:181:2 › pages-custom-code: code on pages › REQ-BQCC-001, REQ-BQCC-002: an owner adds a code widget and a computed column 
+tests/e2e/page-custom-code.spec.ts:195:2 › pages-custom-code: code on pages › REQ-BQCC-003: the code runs in its sandbox document, and a request to the API is blocked 
+tests/e2e/page-custom-code.spec.ts:212:2 › pages-custom-code: code on pages › REQ-BQCC-005: an editor who is not an owner is refused 
+tests/e2e/nc-dashboard-widgets.spec.ts:307:2 › publish-widgets-to-nc-dashboard: a promoted widget reaches the Nextcloud dashboard › an added promoted widget renders as a native dashboard panel with its title and content 
+tests/e2e/page-detail-related.spec.ts:200:2 › detail page related items › a maker adds the related list and hides files, an app user sees only that client's requests 
+tests/e2e/page-designer-debug-log.spec.ts:132:2 › page designer error log › REQ-BQDM-001: a failed list request is logged with its path, status and duration 
+tests/e2e/record-grid.spec.ts:221:2 › data-index-grid-and-saved-views: a grid page edits records in place › REQ-BQIX-001: a maker adds a Grid page with one editable column and publishes 
+tests/e2e/record-restore.spec.ts:303:2 › data-restore-record-version: an app user restores a record › REQ-BQRR-001/002: a maker shows the history, then lets users restore, and publishes 
+tests/e2e/registration-form-leaf.spec.ts:78:2 › registration-form leaf › asked for a channel, the leaf serves that channel's forms first, with sections and fields in the admin's order 
+tests/e2e/release-test-gate.spec.ts:355:2 › lifecycle-release-test-gate: the test suite gates a release › a record test that expects a refusal is reported, and the run saves no record 
+tests/e2e/save-as-template.spec.ts:113:2 › Buildiq save as template › captures an app as an org-local template, config only 
+tests/e2e/page-chart.spec.ts:140:2 › a chart on a dashboard page › a maker adds a bar chart by category and it is stored with its layout item 
+tests/e2e/schema-access-scopes.spec.ts:310:2 › data-scopes-authoring — Access sub-editor (REQ-OBDSA-001/002/003/005) › REQ-OBDSA-001 scenario 1: group read scope persists via Save → reload 
+tests/e2e/schema-designer-field-types.spec.ts:276:2 › data-field-types-and-choice-lists: named field types in the schema designer › REQ-BQFT-001/004: a stored date opens as "Date", and an imported enum survives a save 
+tests/e2e/schema-access-scopes.spec.ts:338:2 › data-scopes-authoring — Access sub-editor (REQ-OBDSA-001/002/003/005) › REQ-OBDSA-001 scenario 2: independent per-operation scopes 
+tests/e2e/spec-coverage/app-icon-management.spec.ts:213:2 › app-icon-management — removing an icon (REQ-OBICON-004) › Remove in the dark slot deletes the OR attachment and clears iconDark.ref 
+tests/e2e/schema-access-scopes.spec.ts:410:2 › data-scopes-authoring — Access sub-editor (REQ-OBDSA-001/002/003/005) › REQ-OBDSA-002 scenario 2: an API-seeded @creator entry renders read-only and survives byte-identical after save 
+tests/e2e/spec-coverage/buildiq-runtime.spec.ts:245:1 › REQ-OBR-004 — the seeded index lists the three sample messages and opens one 
+tests/e2e/schema-access-scopes.spec.ts:451:2 › data-scopes-authoring — Access sub-editor (REQ-OBDSA-001/002/003/005) › REQ-OBDSA-003 scenario 1: baseline scope-kind picker offers exactly everyone + groups 
+tests/e2e/spec-coverage/buildiq-template-catalogue.spec.ts:100:1 › REQ-OBTC-006 — an installable gallery card exposes the clone action and it opens the clone dialog 
+tests/e2e/spec-coverage/docudesk-document-templates.spec.ts:191:2 › docudesk-document-templates — builder surfaces › REQ-DDT-002 — attach a Docudesk template via the Documents section 
+tests/e2e/schema-access-scopes.spec.ts:483:2 › data-scopes-authoring — Access sub-editor (REQ-OBDSA-001/002/003/005) › REQ-OBDSA-005: scoped schema shows a "Restricted" badge, unscoped schema shows none 
+tests/e2e/spec-coverage/buildiq-runtime.spec.ts:945:1 › REQ-OBR-010 — the diff view preselects draft → current version and diffs client-side 
+tests/e2e/spec-coverage/docudesk-document-templates.spec.ts:227:2 › docudesk-document-templates — builder surfaces › REQ-DDT-002 — preview renders the template before saving 
+tests/e2e/spec-coverage/docudesk-document-templates.spec.ts:261:2 › docudesk-document-templates — builder surfaces › REQ-DDT-002 — editing warns when the template was deleted 
+tests/e2e/spec-coverage/settings-and-observability.spec.ts:140:1 › REQ-OBS-005 — metrics endpoint returns a Prometheus exposition with 200 
+tests/e2e/spec-coverage/page-editor-coverage.spec.ts:358:1 › REQ-PEC-003 — Create, configure, save and render a map page 
+tests/e2e/spec-coverage/docudesk-document-templates.spec.ts:591:1 › REQ-DDT-004 — no attachments renders nothing 
+tests/e2e/spec-coverage/page-editor-coverage.spec.ts:408:1 › REQ-PEC-004 — Create, configure, save and render a roadmap page 
+tests/e2e/spec-coverage/docudesk-document-templates.spec.ts:609:1 › REQ-DDT-005 — runtime surface degrades without requests 
+tests/e2e/spec-coverage/page-editor-coverage.spec.ts:449:1 › REQ-PEC-005 — Create, configure, save and render a search page 
+tests/e2e/support-note-editor.spec.ts:202:2 › the support-note editor saves the note › a viewer has no support action 
+tests/e2e/version-branch-merge.spec.ts:138:2 › A branch is merged back, with its conflict resolved in the dialog › the maintainer merges the branch, taking the branch side of the conflict 
+tests/e2e/spec-coverage/page-editor-coverage.spec.ts:512:1 › REQ-PEC-006 — Create, configure, save and render a wiki page 
+tests/e2e/widget-placement-editor.spec.ts:181:2 › v2 widget placement editor › adds a v2 placement to an empty page 
+tests/e2e/form-device-fields.spec.ts:226:2 › forms-signature-audio-and-location: signature, audio and location fields › REQ-BQSA-004: an app with a location field and no audio field gets geolocation, not the microphone 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Dashboard is usable within its budget 
+tests/e2e/widget-placement-editor.spec.ts:219:2 › v2 widget placement editor › edits an existing v2 placement 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Apps is usable within its budget 
+tests/e2e/widget-placement-editor.spec.ts:254:2 › v2 widget placement editor › deletes one placement and leaves the rest 
+tests/e2e/widget-placement-editor.spec.ts:285:2 › v2 widget placement editor › positions a sidebar placement through numeric fields 
+tests/e2e/widget-placement-editor.spec.ts:324:2 › v2 widget placement editor › moves a placement to another slot 
+tests/e2e/widget-placement-editor.spec.ts:352:2 › v2 widget placement editor › keeps a header-actions placement on row zero 
+tests/e2e/widget-placement-editor.spec.ts:384:2 › v2 widget placement editor › flags a lone full-width custom widget on a dashboard page 
+tests/e2e/widget-placement-editor.spec.ts:413:2 › v2 widget placement editor › requires a note on a custom page placement 
+tests/e2e/widget-placement-editor.spec.ts:443:2 › v2 widget placement editor › adds a placement to a dashboard page without a note 
+tests/e2e/widget-placement-editor.spec.ts:470:2 › v2 widget placement editor › mints unique ids for two placements of one type 
