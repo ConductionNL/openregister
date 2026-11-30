@@ -145,6 +145,8 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 	}
 
 	/**
+	 * @return void
+	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
 	public function testASaveThatChangedNoFieldLoadsNoSchema(): void {
@@ -155,7 +157,8 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		$this->rows->expects($this->never())->method('findAllInRegisterSchemaTable');
 
 		$data = ['startableFlows' => [1]];
-		$this->assertSame(0, $this->refresher()->refresh($this->caseType($data), $this->caseType($data)));
+		$refreshed = $this->refresher()->refresh(updated: $this->caseType(data: $data), old: $this->caseType(data: $data));
+		$this->assertSame(expected: 0, actual: $refreshed);
 	}
 
 	public function testAnUnresolvableSchemaOrRegisterRefreshesNothing(): void {
