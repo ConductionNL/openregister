@@ -770,7 +770,11 @@ class TransitionEngine implements LifecycleTransitionInterface {
 
 		// The read decoded every string-typed value that holds JSON text; put the
 		// ones this transition did not touch back as text before the save validates.
-		$objectData = $this->withStringTypesRestored(object: $object, objectData: $objectData, touched: array_merge((array)$request->data, [$field => $targetState]));
+		$objectData = $this->withStringTypesRestored(
+			object: $object,
+			objectData: $objectData,
+			touched: array_merge((array)$request->data, [$field => $targetState])
+		);
 
 		// Snapshot the session user at the transition boundary and forward it
 		// explicitly to the save path, so the @self.folder check uses the SAME
