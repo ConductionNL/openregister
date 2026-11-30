@@ -6194,7 +6194,7 @@
     "evidence": "src/views/logs/AuditTrailIndex.vue:50 export action calling /api/audit-trails/export (:581), auditTrail#export routes.php:1350, index routes.php:1342; page src/manifest.json:173",
     "spec": "openspec/specs/enhanced-audit-trail",
     "requirement": [
-     "openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md :: The audit trail page browses, filters and exports entries (REQ-ADS-001)",
+     "openspec/specs/enhanced-audit-trail :: The audit trail page browses, filters and exports entries (REQ-ADS-001)",
      "openspec/specs/audit-trail-immutable :: Audit-Trail Access, Export, and Administrative Deletion Surface"
     ],
     "plan": [
@@ -8504,7 +8504,7 @@
     "evidence": "src/views/dashboard/DashboardIndex.vue:36 object, register, schema and search counts, activity over a date range :277; page src/manifest.json:53 (route /)",
     "spec": "openspec/specs/built-in-dashboards",
     "requirement": [
-     "openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md :: The app opens on a dashboard of registers, counts and activity (REQ-ADS-002)",
+     "openspec/specs/built-in-dashboards :: The app opens on a dashboard of registers, counts and activity (REQ-ADS-002)",
      "openspec/specs/built-in-dashboards :: DashboardService MUST assemble OR-canned statistics and chart payloads with fail-soft semantics"
     ],
     "plan": "dashboard-live-updates"
