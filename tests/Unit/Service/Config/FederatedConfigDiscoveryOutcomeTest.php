@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Config\BrokerIdentity;
 use OCA\OpenRegister\Service\Config\BundleSigner;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
+use OCA\OpenRegister\Service\Config\GitHubApiBase;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCP\Http\Client\IClient;
@@ -41,6 +42,7 @@ use RuntimeException;
 #[CoversClass(FederatedConfigService::class)]
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
+#[UsesClass(GitHubApiBase::class)]
 final class FederatedConfigDiscoveryOutcomeTest extends TestCase {
 
 	private const ITEMS = '{"items":[{"full_name":"acme/notes","name":"notes","description":"Meeting notes","html_url":"https://github.com/acme/notes","stargazers_count":3,"updated_at":"2026-09-01T00:00:00Z","topics":["hermiq-skill",7]},"junk"]}';
@@ -139,14 +141,42 @@ final class FederatedConfigDiscoveryOutcomeTest extends TestCase {
 	}
 
 	/**
+	 * An administrator's API base takes the anonymous search off GitHub; a broken one is ignored.
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 */
+	public function testAnAnonymousSearchGoesToTheConfiguredApiBase(): void {
+		$answer = $this->service(anonymous: [200, self::ITEMS], apiBase: 'http://store-fixtures.test:8089/api/')->discoverOutcome(topic: 'hermiq-skill');
+
+		self::assertSame('ok', $answer['outcome']);
+		self::assertStringStartsWith('http://store-fixtures.test:8089/api/search/repositories?q=', $this->anonymous[0]);
+
+		$this->service(anonymous: [200, self::ITEMS], apiBase: 'file:///etc/passwd')->discoverOutcome(topic: 'hermiq-skill');
+		self::assertStringStartsWith('https://api.github.com/search/repositories?q=', $this->anonymous[1]);
+	}
+
+	/**
+	 * A brokered search stays on the broker's path whatever API base is configured.
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 */
+	public function testABrokeredSearchIgnoresTheConfiguredApiBase(): void {
+		$this->service(broker: [200, self::ITEMS], apiBase: 'http://store-fixtures.test')->discoverOutcome(topic: 'hermiq-skill', credentialId: 'cred-1');
+
+		self::assertStringStartsWith('/search/repositories?q=', $this->brokered[0][0]);
+		self::assertSame([], $this->anonymous);
+	}
+
+	/**
 	 * A service over a broker and an anonymous client that answer as given.
 	 *
 	 * @param array{0: int, 1: string}|RuntimeException|null $broker    The broker's answer, or what it throws.
 	 * @param array{0: int, 1: string}|RuntimeException|null $anonymous The anonymous answer, or what the client throws.
+	 * @param string                                         $apiBase   The configured API base; '' for none.
 	 *
 	 * @return FederatedConfigService
 	 */
-	private function service(array|RuntimeException|null $broker = null, array|RuntimeException|null $anonymous = null): FederatedConfigService {
+	private function service(array|RuntimeException|null $broker = null, array|RuntimeException|null $anonymous = null, string $apiBase = ''): FederatedConfigService {
 		$brokerService = $this->createMock(CredentialBrokerService::class);
 		$brokerService->method('request')->willReturnCallback(
 			function (string $credentialId, string $appId, string $method, string $path, array $headers = [], ?string $body = null, ?string $actingUserId = null) use ($broker): array {
@@ -176,10 +206,15 @@ final class FederatedConfigDiscoveryOutcomeTest extends TestCase {
 		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === GitHubApiBase::CONFIG_KEY ? $apiBase : $default)
+		);
+
 		return new FederatedConfigService(
 			new FederatedConfigTransport($brokerService, $this->createMock(BundleSigner::class), $clients),
 			$this->createMock(ShareableConfigTypeRegistry::class),
-			$this->createMock(IAppConfig::class),
+			$appConfig,
 			$this->createMock(LoggerInterface::class)
 		);
 	}
