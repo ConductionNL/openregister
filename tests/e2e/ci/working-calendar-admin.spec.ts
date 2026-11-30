@@ -30,7 +30,7 @@ import { expect, test } from '@playwright/test'
 import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
-const ADMIN_ROUTE = '/index.php/settings/admin/openregister'
+const ADMIN_ROUTE = '/index.php/settings/admin/openregister#flows'
 const API = '/index.php/apps/openregister/api'
 const OBJECTS = `${API}/objects/flow-timers/working-calendar`
 

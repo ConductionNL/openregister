@@ -73,7 +73,7 @@ test.describe('permission-matrix', () => {
 
 	/** The matrix's read cell of the run's schema, after opening the page and the register row. */
 	async function schemaReadCell(page: Page) {
-		await page.goto('/index.php/settings/admin/openregister', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/settings/admin/openregister#access', { waitUntil: 'domcontentloaded' })
 		const registerCell = page.locator(`#permission-matrix-register-${registerId}`)
 		await expect(registerCell, 'the register has a row in the matrix').toBeVisible({ timeout: 30_000 })
 		await registerCell.locator('button.expand-toggle').click()

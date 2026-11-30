@@ -13,7 +13,7 @@ Adoption of hydra `admin-settings-tabs` (hydra#797), row 8 (openregister): split
 
 ## 2. Verify
 
-- [ ] 2.1 e2e `tests/e2e/ci/admin-settings-tabs.spec.ts`: `#access` opens Access; picking a tab writes the fragment; `#section-llm` lands on `#search` with the section in view; the existing specs that open the admin page go to the tab of their section.
+- [x] 2.1 e2e `tests/e2e/ci/admin-settings-tabs.spec.ts`: `#access` opens Access; picking a tab writes the fragment; `#section-llm` lands on `#search` with the section in view; the existing specs that open the admin page go to the tab of their section (archival-retention, service-hours-admin, working-calendar-admin, flow-node-rights, permission-matrix, redaction-review-gate, document-store-status; connections-page follows each section link on a fresh load). Written; the live run is 2.2.
 - [ ] 2.2 Playwright run of 2.1 on a live instance, axe on `#access` (live lane).
 
 ## 3. Board and speed

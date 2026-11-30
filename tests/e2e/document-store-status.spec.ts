@@ -22,7 +22,7 @@ const STORAGE_STATE = path.resolve(__dirname, '.auth/admin.json')
 const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
-const ADMIN_SETTINGS = '/index.php/settings/admin/openregister'
+const ADMIN_SETTINGS = '/index.php/settings/admin/openregister#search'
 const FILE_SETTINGS = '/index.php/apps/openregister/api/settings/files'
 
 /** The document store as the file settings API reports it. */
