@@ -218,3 +218,19 @@ What is left (none of it a live defect):
 - The three bar-list cards are 483 px on the board and 460 (r7) live, so Wijken sits 23 px higher live (not flagged). This is the 10:27 board question. Live now scrolls Provincies' 12 rows inside r7, with the footnote at the foot.
 - The grey header meta line ('Grafiek · staaflijst · publiceert provincieCode') is drawn on the board, but no spec has it. It is not flagged after the fixes. Board question, see COORDINATOR-QUEUE.
 - The data differs from the board (live sums: Utrecht 3.134 and Zeist 738, against 4.231 and 612 drawn): cwf-perf is random. Not compared.
+
+## Round r-vdb-1 to r-vdb-4 at 1920 and 1440: LpDemoVanDerBerg (30 Nov ~13:45 CET, cloud-lptq-showcase-vanderberg)
+
+Own cloud sandbox: NC 34.0.6 from git tag v34.0.6 + 3rdparty submodule, PostgreSQL 16, Redis, php -S :8080, OpenRegister main, thematiq development (`thematiq:theme:set zuiddrecht --sync-core`), launchpad development 918c2557. `occ launchpad:demo:load`, pieter (nl), the seed's maintenance notice confirmed as pieter ("Gelezen"; the board draws none, otherwise it reads as an extra card and moves the page header down 62 px), pieter's personal calendar seeded over CalDAV with the board's five agenda rows (the 16:00 row with a URL, so Deelnemen shows). Measured with `--clock "@monday 08:30" --ignore .launchpad-ack-indicator` against design-system main bf49b0c (boards LpDemoVanDerBerg and LpDemoVanDerBerg1440).
+
+| board | r5 | r-vdb-4 |
+|---|---|---|
+| LpDemoVanDerBerg (1920) | 1 / 12 | 1 flagged / 8 paired, 0 missing, 0 extra |
+| LpDemoVanDerBerg1440 | 2 / 6 (r-1440-4) | 1 flagged / 6 paired, 0 missing, 0 extra |
+
+Fixed: launchpad#2851. The Zittingen calendar card carries `headerLink` "Agenda openen" in the showcase zip and now draws the board's footer link under a rule (it had none; the Mail card already had "Mail openen").
+
+Left at both widths, all accepted:
+- Cliëntencommunicatie: Mail is not on the sandbox, so the card shows the nc-widget empty state (T5). This gives the three flags: separator, firstRowInsetLeft, gapBelowTitle.
+- The grey header meta lines "Agenda · deze week" and "Mail · 6 ongelezen" are in no launchpad spec, the same call as Drilldown in r6. Not built, and compdiff does not flag them.
+- The top-bar brand (VB / Van der Berg Advocaten) is G12. The agenda times are 1 h early on the sandbox (seed without VTIMEZONE). Both are data, not code.
