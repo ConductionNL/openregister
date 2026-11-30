@@ -483,15 +483,20 @@ class ViewsController extends Controller {
 	/**
 	 * Update an existing view
 	 *
-	 * @param string $id The view ID
+	 * A body that carries the view's own `id` (a read sent back as it came) is
+	 * accepted: the view written is always the one the URL names.
+	 *
+	 * @param int|string $id The view ID (a body `id` merges over the route's).
 	 *
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse JSON response with updated view or error
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-8
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
 	 */
-	public function update(string $id): JSONResponse {
+	public function update(int|string $id): JSONResponse {
+		$id = $this->routeId(given: $id);
 		try {
 			return $this->updateView(id: $id);
 		} catch (DoesNotExistException $e) {
@@ -567,6 +572,32 @@ class ViewsController extends Controller {
 	}//end saveUpdate()
 
 	/**
+	 * The view id as the URL gave it.
+	 *
+	 * Nextcloud hands a controller argument the merged request parameter, and a
+	 * JSON body merges over the route's. A view read sent back as its own write
+	 * carries the stored integer `id`, which would otherwise fail the argument's
+	 * type before any check ran, and a body naming another view's id would move
+	 * the write onto that view.
+	 *
+	 * @param int|string $given The value the controller was handed.
+	 *
+	 * @return string The URL's id, or the given one when the request has no route parameters.
+	 *
+	 * @psalm-suppress NoInterfaceProperties `urlParams` is a documented read-only property of IRequest.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
+	 */
+	private function routeId(int|string $given): string {
+		$routed = $this->request->urlParams ?? null;
+		if (is_array($routed) === true && is_string($routed['id'] ?? null) === true && $routed['id'] !== '') {
+			return $routed['id'];
+		}
+
+		return (string) $given;
+	}//end routeId()
+
+	/**
 	 * The 401 answer for a request without a session user.
 	 *
 	 * @return JSONResponse The 401 response.
@@ -581,7 +612,7 @@ class ViewsController extends Controller {
 	 * Updates only the fields provided in the request.
 	 * This is different from PUT (update) which requires all fields.
 	 *
-	 * @param string $id View ID.
+	 * @param int|string $id View ID (a body `id` merges over the route's).
 	 *
 	 * @NoAdminRequired
 	 *
@@ -590,8 +621,10 @@ class ViewsController extends Controller {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-8
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
 	 */
-	public function patch(string $id): JSONResponse {
+	public function patch(int|string $id): JSONResponse {
+		$id = $this->routeId(given: $id);
 		try {
 			return $this->patchView(id: $id);
 		} catch (DoesNotExistException $e) {
