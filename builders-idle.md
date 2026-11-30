@@ -3599,3 +3599,4 @@
 2026-11-30T05:06:40Z b-dossiq second session: overlap guard (b-dossiq lease held by b-dossiq-20261130T042704, #7464 merged 05:00Z); merge sweep only: closed #7341 (contained in development via #7363). Ending.
 2026-11-30T05:07:00Z b-hermiq (routine run) ended at once: lane lease b-hermiq held by b-hermiq-20261130T045707-ebb401a5 (started 04:57Z, expires 08:57Z; it also holds help-hermiq-development-reds); MERGE FIRST: nothing new (#2161 release bump = coordinator, #1186 colleague, #1146 parked draft, #1300/#858/#866/#865 main/beta); no duplicate work started.
 2026-11-30T05:07:05Z live-pipelinq-1 merged pipelinq#4403 (e2e bi-export-jobs-bug 2/2).
+2026-11-30T05:07:01Z b-thematiq helped dossiq: Tasks list search (live-thematiq-1 04:34Z) -> openregister#11502 (open, integrator) + nextcloud-vue#2562 MERGED; dossiq needs only the nc-vue raise.
