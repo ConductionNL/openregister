@@ -3376,9 +3376,6 @@
   "lib/Service/WholeTableRows.php -> lib/Db/RegisterSchema.php",
   "lib/Service/WholeTableRows.php -> lib/Service/Object/FileWriteGuard.php",
   "lib/Service/XwikiLinkService.php -> lib/Service/LinkServiceRuntime.php",
-  "lib/Settings/IntegrationsAdminSettings.php -> lib/Service/Integration/ExternalIntegrationRouterInterface.php",
-  "lib/Settings/IntegrationsAdminSettings.php -> lib/Service/Integration/IntegrationCatalogueInterface.php",
-  "lib/Settings/IntegrationsAdminSettings.php -> lib/Service/Integration/IntegrationProvider.php",
   "lib/Twig/AuthenticationRuntime.php -> lib/Service/AuthenticationTokenFetcherInterface.php",
   "lib/Twig/MappingTwigInstallerInterface.php -> lib/Kernel/Contracts/Core/TwigFunctionsInstallerInterface.php"
  ],

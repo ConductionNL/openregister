@@ -3551,7 +3551,8 @@ Service/WellKnown/SecurityTxtBuilder.php,88,Service,Integrations,Integrations/Se
 Service/WriteCause.php,64,Service,Service,Service/WriteCause.php,0,361,Core
 Service/WritePhaseProbe.php,123,Service,Service,Service/WritePhaseProbe.php,0,231,Core
 Service/XwikiLinkService.php,309,Service,Integrations,Integrations/Service/XwikiLinkService.php,0,,Integrations
-Settings/IntegrationRegistryRows.php,90,Settings,Platform,Platform/Settings/IntegrationRegistryRows.php,0,,Platform
+Settings/IntegrationLinks.php,20,Settings,Integrations,Integrations/Settings/IntegrationLinks.php,0,,Integrations
+Settings/IntegrationRegistryRows.php,90,Settings,Integrations,Integrations/Settings/IntegrationRegistryRows.php,0,,Integrations
 Settings/OpenRegisterAdmin.php,66,Settings,Platform,Platform/Settings/OpenRegisterAdmin.php,0,345,Platform
 Support/FilterParams.php,167,Support,Support,Support/FilterParams.php,0,,Kernel
 Support/FleetAppId.php,108,Support,Support,Support/FleetAppId.php,0,,Kernel

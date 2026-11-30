@@ -2371,7 +2371,7 @@ components:
       - ".*/lib/ContextChat/[^/]*"
       - ".*/lib/ContextChat/Listener/[^/]*"
       - ".*/lib/ContextChat/Support/[^/]*"
-      - ".*/lib/Controller/(ActivityLinksController|AnalyticsLinksController|AnalyticsSeriesController|ApiCallersController|BagAddressController|BookmarkLinksController|CaseTokenController|CollectiveLinksController|CompanyLookupController|ConsumersController|ContactsController|CospendLinksController|CredentialController|CredentialOauth2Controller|CredentialOrganisationController|CredentialProviderApprovalController|DeckController|DeckLinksController|DeclaredCredentialProvidersController|EmailLinksController|EndpointsController|ExternalRegisterController|FederationController|FlowLinksController|FormLinksController|HandoffController|IntegrationControllersRegistrar|IntegrationControllersWiring|IntegrationsController|LinkedEntityController|MapLinksController|MappingsController|MessageDispatchController|ObjectIntegrationsController|ObjectShareLinkController|OpenProjectLinksController|PhotoLinksController|PollLinksController|RelationsController|ShareLinksController|SourcesController|SyncRecordsController|TalkLinksController|TimeTrackerLinksController|WebhooksController|WellKnownController|XwikiLinksController)[.]php"
+      - ".*/lib/Controller/(ActivityLinksController|AnalyticsLinksController|AnalyticsSeriesController|ApiCallersController|BagAddressController|BookmarkLinksController|CaseTokenController|CollectiveLinksController|CompanyLookupController|ConsumersController|ContactsController|CospendLinksController|CredentialController|CredentialOauth2Controller|CredentialOrganisationController|CredentialProviderApprovalController|DeckController|DeckLinksController|DeclaredCredentialProvidersController|EmailLinksController|EndpointsController|ExternalRegisterController|FederationController|FlowLinksController|FormLinksController|HandoffController|IntegrationControllersRegistrar|IntegrationControllersWiring|IntegrationRegistryController|IntegrationsController|LinkedEntityController|MapLinksController|MappingsController|MessageDispatchController|ObjectIntegrationsController|ObjectShareLinkController|OpenProjectLinksController|PhotoLinksController|PollLinksController|RelationsController|ShareLinksController|SourcesController|SyncRecordsController|TalkLinksController|TimeTrackerLinksController|WebhooksController|WellKnownController|XwikiLinksController)[.]php"
       - ".*/lib/Controller/Support/ActivityLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/AnalyticsLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/ApiCallersControllerServices[.]php"
@@ -2545,6 +2545,8 @@ components:
       - ".*/lib/Service/TalkLink/[^/]*"
       - ".*/lib/Service/Webhook/[^/]*"
       - ".*/lib/Service/WellKnown/[^/]*"
+      - ".*/lib/Settings/IntegrationLinks[.]php"
+      - ".*/lib/Settings/IntegrationRegistryRows[.]php"
       - ".*/lib/Twig/[^/]*"
   - name: Files
     include:
@@ -3177,4 +3179,5 @@ components:
       - ".*/lib/Service/Resilience/LoadSheddingSettings[.]php"
       - ".*/lib/Service/Resilience/OutboundBreaker[.]php"
       - ".*/lib/Service/UserMigration/[^/]*"
-      - ".*/lib/Settings/[^/]*"
+      - ".*/lib/Settings/OpenRegisterAdmin[.]php"
+      - ".*/lib/Settings/PushStatusSources[.]php"
