@@ -369,6 +369,8 @@ final class ContractBindings {
 		...AccessBindings::BINDINGS,
 		...FeatureBindings::BINDINGS,
 		\OCA\OpenRegister\Service\RedactionPolicy\TermRuleSourceInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource::class,
+		\OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\DetectionPolicy::class,
+		\OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\AlwaysMatchOverride::class,
 	];
 
 	/**

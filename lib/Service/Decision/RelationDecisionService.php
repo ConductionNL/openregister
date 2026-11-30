@@ -35,7 +35,7 @@ use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
-use OCA\OpenRegister\Service\RedactionPolicy\AlwaysMatchOverride;
+use OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface;
 use OCP\IUser;
 use Throwable;
 
@@ -71,14 +71,14 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @param DecisionOwnership      $ownership The ownership rule.
 	 * @param ReviewPolicyResolver   $policies  The relation's policy.
 	 * @param CapacityPolicyReaderInterface|null $fileSettings The organisation's capacity policy (REQ-DKP-002); the shipped default without it.
-	 * @param AlwaysMatchOverride|null $alwaysMatches Who may release an always-rule match (REQ-RPD-001); unguarded without it.
+	 * @param AlwaysMatchOverrideInterface|null $alwaysMatches Who may release an always-rule match (REQ-RPD-001); unguarded without it.
 	 */
 	public function __construct(
 		private readonly RelationDecisionStores $stores,
 		private readonly DecisionOwnership $ownership,
 		private readonly ReviewPolicyResolver $policies,
 		private readonly ?CapacityPolicyReaderInterface $fileSettings=null,
-		private readonly ?AlwaysMatchOverride $alwaysMatches=null,
+		private readonly ?AlwaysMatchOverrideInterface $alwaysMatches=null,
 	) {
 	}//end __construct()
 
@@ -284,7 +284,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 		}
 
 		$refusal = $this->alwaysMatches->refusal(
-			relation: $run->relation,
+			policyMatch: $run->relation->getPolicyMatch(),
 			fields: $given->fields,
 			note: $given->note,
 			actorId: $run->actor->getUID(),

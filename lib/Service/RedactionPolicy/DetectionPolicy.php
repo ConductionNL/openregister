@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\RedactionPolicy;
 
+use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
+
 /**
  * Applies the always and never-redact lists to what a detection method found.
  *
@@ -36,15 +38,16 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  *   entity type (PERSON when the rule names none), so a name the model missed
  *   is still redacted.
  * - Every detection is matched against both lists; a match is attached under
- *   `policyMatch` ({@see PolicyMatch}), which the caller turns into the
- *   pre-set decision, the recorded rule and the grounds.
+ *   `policyMatch` (rule, decision, bases, matched; {@see DetectionPolicyInterface}),
+ *   which the caller turns into the pre-set decision, the recorded rule and
+ *   the grounds.
  *
  * Positions of an added detection are byte offsets into the text, as the
  * regex detector reports them.
  *
  * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
-class DetectionPolicy {
+class DetectionPolicy implements DetectionPolicyInterface {
 
 	/**
 	 * The entity type of an added always-term detection whose rule names none.
@@ -109,7 +112,12 @@ class DetectionPolicy {
 		foreach ($detected as $position => $detection) {
 			$match = $this->matchDetection(index: $index, detection: $detection, requestRef: $requestRef);
 			if ($match !== null) {
-				$detected[$position]['policyMatch'] = $match;
+				$detected[$position]['policyMatch'] = [
+					'rule' => $match->rule->uuid,
+					'decision' => $match->decision(),
+					'bases' => $match->rule->bases,
+					'matched' => $match->matchedUuids(),
+				];
 			}
 		}
 

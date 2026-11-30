@@ -24,8 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\RedactionPolicy;
 
-use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Service\Decision\ReviewPolicy;
+use OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
 use OCP\IGroupManager;
 
 /**
@@ -40,7 +40,7 @@ use OCP\IGroupManager;
  *
  * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
-class AlwaysMatchOverride {
+class AlwaysMatchOverride implements AlwaysMatchOverrideInterface {
 
 	/**
 	 * The refusal's error code.
@@ -62,18 +62,18 @@ class AlwaysMatchOverride {
 	/**
 	 * The refusal for this change, or null when it may go ahead.
 	 *
-	 * @param EntityRelation       $relation The relation being decided.
-	 * @param array<string, mixed> $fields   The decision fields of the body (`decision`, `skipAnonymization`, ...).
-	 * @param string|null          $note     The decider's note, trimmed; null when none.
-	 * @param string               $actorId  The deciding user.
-	 * @param ReviewPolicy         $policy   The review policy of the relation's subject (its supervisor groups).
+	 * @param string|null           $policyMatch The uuid of the rule that pre-set the relation, null when none did.
+	 * @param array<string, mixed>  $fields      The decision fields of the body (`decision`, `skipAnonymization`, ...).
+	 * @param string|null           $note        The decider's note, trimmed; null when none.
+	 * @param string                $actorId     The deciding user.
+	 * @param ReviewPolicyInterface $policy      The review policy of the relation's subject (its supervisor groups).
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
-	public function refusal(EntityRelation $relation, array $fields, ?string $note, string $actorId, ReviewPolicy $policy): ?array {
-		$ruleUuid = (string) $relation->getPolicyMatch();
+	public function refusal(?string $policyMatch, array $fields, ?string $note, string $actorId, ReviewPolicyInterface $policy): ?array {
+		$ruleUuid = (string) $policyMatch;
 		if ($ruleUuid === '' || self::releases(fields: $fields) === false) {
 			return null;
 		}
@@ -111,7 +111,7 @@ class AlwaysMatchOverride {
 	 */
 	private static function releases(array $fields): bool {
 		if (array_key_exists('decision', $fields) === true) {
-			return $fields['decision'] === EntityRelation::DECISION_RELEASE;
+			return $fields['decision'] === PolicyMatch::DECISION_RELEASE;
 		}
 
 		return ($fields['skipAnonymization'] ?? null) === true;
@@ -120,12 +120,12 @@ class AlwaysMatchOverride {
 	/**
 	 * Whether the actor is an administrator or in one of the policy's supervisor groups.
 	 *
-	 * @param string       $actorId The deciding user.
-	 * @param ReviewPolicy $policy  The review policy.
+	 * @param string                $actorId The deciding user.
+	 * @param ReviewPolicyInterface $policy  The review policy.
 	 *
 	 * @return bool
 	 */
-	private function mayOverride(string $actorId, ReviewPolicy $policy): bool {
+	private function mayOverride(string $actorId, ReviewPolicyInterface $policy): bool {
 		if ($this->groupManager->isAdmin($actorId) === true) {
 			return true;
 		}

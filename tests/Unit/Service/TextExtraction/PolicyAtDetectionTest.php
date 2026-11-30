@@ -285,7 +285,7 @@ class PolicyAtDetectionTest extends TestCase {
 
 		$applied = $policy->apply(detected: $detected, text: '1234.56.782');
 
-		$this->assertSame('rule-bsn', $applied[0]['policyMatch']->rule->uuid);
+		$this->assertSame('rule-bsn', $applied[0]['policyMatch']['rule']);
 	}
 
 	public function testAnOccurrenceAMethodFoundIsNotAddedTwice(): void {

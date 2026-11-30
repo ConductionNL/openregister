@@ -37,13 +37,12 @@ use OCA\OpenRegister\Exception\TextDisclosureNotRecordedException;
 use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
+use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
 use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
-use OCA\OpenRegister\Service\RedactionPolicy\DetectionPolicy;
-use OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
@@ -166,7 +165,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @param JurisdictionPatternSets   $patternSets The jurisdiction pattern sets and their merge.
 	 * @param OfficialsDirectory|null   $officials   The register of officials a person's capacity is read from (REQ-DKP-001).
 	 * @param PersonRegisterMatcher|null $personRegisters The persons and place registers a person is matched against (REQ-DKP-003).
-	 * @param DetectionPolicy|null      $policy      The always and never-redact lists applied after every method (REQ-RPD-001).
+	 * @param DetectionPolicyInterface|null $policy      The always and never-redact lists applied after every method (REQ-RPD-001).
 	 */
 	public function __construct(
 		private readonly EntityRecognitionStores $stores,
@@ -176,7 +175,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		private readonly JurisdictionPatternSets $patternSets=new JurisdictionPatternSets(),
 		private readonly ?OfficialsDirectory $officials=null,
 		private readonly ?PersonRegisterMatcher $personRegisters=null,
-		private readonly ?DetectionPolicy $policy=null,
+		private readonly ?DetectionPolicyInterface $policy=null,
 	) {
 	}//end __construct()
 
@@ -664,16 +663,21 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 */
 	private function presetFromPolicy(EntityRelation $relation, array $detected): void {
 		$match = ($detected['policyMatch'] ?? null);
-		if ($match instanceof PolicyMatch === false) {
+		if (is_array($match) === false || (string) ($match['rule'] ?? '') === '') {
 			return;
 		}
 
-		$decision = $match->decision();
+		$decision = EntityRelation::DECISION_REDACT;
+		if (($match['decision'] ?? null) === EntityRelation::DECISION_RELEASE) {
+			$decision = EntityRelation::DECISION_RELEASE;
+		}
+
 		$relation->setRedactionDecision($decision);
-		$relation->setSkipAnonymization($decision === PolicyMatch::DECISION_RELEASE);
-		$relation->setPolicyMatch($match->rule->uuid);
-		if (empty($relation->getBases()) === true && $match->rule->bases !== []) {
-			$relation->setBases($match->rule->bases);
+		$relation->setSkipAnonymization($decision === EntityRelation::DECISION_RELEASE);
+		$relation->setPolicyMatch((string) $match['rule']);
+		$bases = array_values(array_map('strval', (array) ($match['bases'] ?? [])));
+		if (empty($relation->getBases()) === true && $bases !== []) {
+			$relation->setBases($bases);
 		}
 
 		$this->logger->info(
@@ -681,8 +685,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			context: [
 				'type' => ($detected['type'] ?? null),
 				'decision' => $decision,
-				'policyMatch' => $match->rule->uuid,
-				'matchedRules' => $match->matchedUuids(),
+				'policyMatch' => $match['rule'],
+				'matchedRules' => ($match['matched'] ?? []),
 			]
 		);
 	}//end presetFromPolicy()
