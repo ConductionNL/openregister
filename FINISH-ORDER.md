@@ -269,6 +269,7 @@ ANSWERED 28 Nov ~14:50 CET (Ruben): (1) speed floor for admin settings pages = a
 
 - 29 Nov 23:40Z (cloud coordinator A) routine settings: the cloud routine 'live lane K=1 APP=thematiq' still fires hourly although thematiq is local-only; options: (a) repin it to dossiq or pipelinq, (b) disable it. Recommendation (a), dossiq (CLOUD MAX lists live lanes for it). Until then its runs end without thematiq work.
 - 29 Nov 23:40Z (cloud coordinator A) repo settings: stackiq's CodeQL 'Analyze' check fails repo-wide because both default setup and the advanced workflow are on; a repo admin disables one (recommendation: keep the advanced workflow, turn default setup off).
+- 2026-11-30T08:05:10Z (coordinator B, environment): the shillinq lane container reports psalm needs PHP >= 8.3.16 (shillinq#3463 line 07:49Z), so psalm is skipped there; options: (a) raise PHP in that environment's setup script, (b) accept phpstan as the gate until then. Recommendation (a).
 
 ## DECIDED OVERNIGHT (28-29 Nov)
 (the cloud coordinator lists each delegated decision here: date, question, choice, why)
