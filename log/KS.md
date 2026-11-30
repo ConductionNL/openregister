@@ -25,3 +25,4 @@
 - 2026-11-30 16:50 UTC run 6: kvk-demo 478508a (OPENREGISTER_REF 23b20142 = #11537 merge, coordinator's theme confirmation 5526ae8 in seed.sh). CI 46466219567 in progress (just started). Next run: if green, mark kvk-demo#1 ready, admin merge, confirm image on ghcr, log DONE.
 - 2026-11-30 16:55 UTC run 7: CI 46466219567 (478508a) still in 'Build the apps' (not polled, per lane rules). Next run: if green, mark kvk-demo#1 ready, admin merge, confirm image on ghcr, log DONE.
 - 2026-11-30 17:07 UTC run 1 (wake): CI on 478508a green (theme confirmation by Ruben in seed, openregister #11537 pinned). kvk-demo#1 marked ready and merged (a3cd1a2). Waiting for the main build to push ghcr.io/conductionnl/kvk-demo{,-db}.
+- 2026-11-30 17:34 UTC run 1: main build 46469664842 (a3cd1a2) green incl. smoke test; ghcr.io/conductionnl/kvk-demo:latest and kvk-demo-db:latest pushed (amd64+arm64) and pullable (manifest 200). All lane PRs merged. DONE
