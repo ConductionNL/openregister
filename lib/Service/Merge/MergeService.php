@@ -56,6 +56,7 @@ use OCA\OpenRegister\Exception\MergeDecisionException;
 use OCA\OpenRegister\Exception\MergeNotFullyReadableException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\OpenRegister\Service\Survivorship\MasterRecord;
 use OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
@@ -523,6 +524,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp::run() is a scope frame like WriteCause; there is no instance to inject.
 	 */
 	private function markMerged(MergeRun $run): void {
 		$fromObject = $run->pair->fromObject;
@@ -531,11 +533,15 @@ class MergeService implements ObjectMergerInterface {
 			default: self::DEFAULT_MERGED_STATUS
 		);
 		$fromObject->setObject($run->fromData);
-		$this->objectService->saveObject(
-			object: $fromObject,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $fromObject->getRegister(), schema: $fromObject->getSchema()),
-				uuid: $fromObject->getUuid()
+		ReadOnlyStamp::run(
+			uuid: (string)$fromObject->getUuid(),
+			properties: [$run->setting(key: 'statusField', default: self::DEFAULT_STATUS_FIELD)],
+			operation: fn () => $this->objectService->saveObject(
+				object: $fromObject,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $fromObject->getRegister(), schema: $fromObject->getSchema()),
+					uuid: $fromObject->getUuid()
+				)
 			)
 		);
 	}//end markMerged()
@@ -548,18 +554,45 @@ class MergeService implements ObjectMergerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp::run() is a scope frame like WriteCause; there is no instance to inject.
 	 */
 	private function saveSurvivor(MergeRun $run): void {
 		$intoObject = $run->pair->intoObject;
 		$intoObject->setObject($this->survivorPayload(run: $run));
-		$run->survivor = $this->objectService->saveObject(
-			object: $intoObject,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $intoObject->getRegister(), schema: $intoObject->getSchema()),
-				uuid: $intoObject->getUuid()
+		$run->survivor = ReadOnlyStamp::run(
+			uuid: (string)$intoObject->getUuid(),
+			properties: $this->engineFields(schema: $run->pair->schema),
+			operation: fn (): ObjectEntity => $this->objectService->saveObject(
+				object: $intoObject,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $intoObject->getRegister(), schema: $intoObject->getSchema()),
+					uuid: $intoObject->getUuid()
+				)
 			)
 		);
 	}//end saveSurvivor()
+
+	/**
+	 * The fields the merge engine itself writes on a record: its merge status, golden record and provenance.
+	 *
+	 * A schema may declare them `readOnly` so no client can set them; the engine
+	 * still stamps them, as the merging user (see {@see ReadOnlyStamp}).
+	 *
+	 * @param Schema|null $schema The merged records' schema.
+	 *
+	 * @return list<string> The field names.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
+	 */
+	private function engineFields(?Schema $schema): array {
+		$survivorship = $this->getSurvivorshipConfig(schema: $schema);
+
+		return [
+			(string)($this->getMergeConfig(schema: $schema)['statusField'] ?? self::DEFAULT_STATUS_FIELD),
+			(string)($survivorship['goldenRecordField'] ?? 'goldenRecord'),
+			(string)($survivorship['provenanceField'] ?? 'attributeProvenance'),
+		];
+	}//end engineFields()
 
 	/**
 	 * The survivor's payload with the decided overrides, the golden record, its provenance and the active status.
@@ -1217,11 +1250,15 @@ class MergeService implements ObjectMergerInterface {
 			}
 
 			$entity->setObject($state);
-			$this->objectService->saveObject(
-				object: $entity,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
-					uuid: $entity->getUuid()
+			ReadOnlyStamp::run(
+				uuid: (string)$entity->getUuid(),
+				properties: $this->engineFields(schema: $this->loadSchema(object: $entity)),
+				operation: fn () => $this->objectService->saveObject(
+					object: $entity,
+					options: new ObjectSaveOptions(
+						target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
+						uuid: $entity->getUuid()
+					)
 				)
 			);
 		} catch (Throwable $e) {
