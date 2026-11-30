@@ -30,7 +30,7 @@ TASKS
 - board-names-en: HANDOFF board-names-en. All design boards get English names with an alias map (FINISH-ORDER 30 Nov ~10:00); phase 1 is design-system only, the mapping goes to the state branch as BOARD-ALIASES.json.
 - board-refs-launchpad: after: board-names-en. Rewrite launchpad's board references (specs, tests, comments, compdiff rows) to the English names from BOARD-ALIASES.json.
 - board-refs-thematiq: after: board-names-en. The same for thematiq.
-- dutch-scan: HANDOFF dutch-scan (if any; else start). Fleet-wide scan of Dutch identifiers in code, report on the state branch as DUTCH-NAMES-REPORT.md. Read-only.
+- dutch-scan: DONE 2026-11-30 DUTCH-NAMES-REPORT.md on the state branch. Fleet-wide scan of Dutch identifiers in code, report on the state branch as DUTCH-NAMES-REPORT.md. Read-only.
 - lp-speed: after: showcase-rest, showcase-intranet, demo-langs-2. Measure launchpad's Workspace (admin and pieter) and the other pages against the speed rule (SPEED above); read pixel/launchpad-speed-local-2026-11-29.md first. If the Workspace is over, write the numbers and stop: the coordinator decides.
 - tq-speed: after: tq-instruments, tq-states. REVIEW-THEMATIQ item 25: Theming settings vs the Sharing floor, Files vs Files without thematiq, 4 of 4 runs green (SPEED above); tick 25.
 - lp-done: after: lp-e2e, lp-speed, showcase-intranet, showcase-rest, board-refs-launchpad. Launchpad DONE pass per DONE-LANE.md: every change built and archived, full e2e and Newman green, pixel pass, speed rule. Write the evidence in FINISH-ORDER.md; never write REVIEW READY.
