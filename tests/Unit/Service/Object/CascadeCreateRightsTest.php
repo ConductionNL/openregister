@@ -201,11 +201,13 @@ class CascadeCreateRightsTest extends TestCase {
 	/**
 	 * A save handler whose own nested save only records what it is asked to write.
 	 *
-	 * @param PermissionHandler $permissions The permission handler it asks.
+	 * @param PermissionHandler    $permissions          The permission handler it asks.
+	 * @param LoggerInterface|null $logger               The logger, a null logger when none.
+	 * @param bool                 $shippedConfiguration Whether the mapper reads every target only as shipped configuration.
 	 *
 	 * @return SaveObject
 	 */
-	private function saveHandler(PermissionHandler $permissions, ?LoggerInterface $logger = null): SaveObject {
+	private function saveHandler(PermissionHandler $permissions, ?LoggerInterface $logger = null, bool $shippedConfiguration = false): SaveObject {
 		$handler = $this->getMockBuilder(SaveObject::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['saveObject'])
@@ -229,6 +231,9 @@ class CascadeCreateRightsTest extends TestCase {
 		$reflection->getProperty('urlGenerator')->setValue($handler, $this->createMock(IURLGenerator::class));
 		$reflection->getProperty('permissionHandler')->setValue($handler, $permissions);
 		$reflection->getProperty('logger')->setValue($handler, $logger ?? new NullLogger());
+		$mapper = $this->createMock(MagicMapper::class);
+		$mapper->method('readsOnlyAsShippedConfiguration')->willReturn($shippedConfiguration);
+		$reflection->getProperty('objectEntityMapper')->setValue($handler, $mapper);
 
 		return $handler;
 	}//end saveHandler()
@@ -305,6 +310,24 @@ class CascadeCreateRightsTest extends TestCase {
 
 	public function testARelatedObjectTheCallerMayUpdatePasses(): void {
 		$handler = $this->saveHandler(permissions: $this->permissions(groups: ['mallory' => ['editors'], 'alice' => ['clerks']]));
+
+		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
+		$this->addToAssertionCount(count: 1);
+	}
+
+	public function testAShippedConfigurationRowReadFromAnotherOrganisationIsNotWrittenBack(): void {
+		$handler = $this->saveHandler(
+			permissions: $this->permissions(groups: ['mallory' => ['editors'], 'alice' => ['clerks']]),
+			shippedConfiguration: true
+		);
+
+		$this->expectException(NotAuthorizedException::class);
+		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
+	}
+
+	public function testAnEnclosingSaveWithRbacOffWritesBackIntoShippedConfiguration(): void {
+		$handler = $this->saveHandler(permissions: $this->permissions(), shippedConfiguration: true);
+		$handler->enterCascadeScope(_rbac: false);
 
 		$handler->assertMayUpdateRelated(target: self::guardedTarget(handler: $handler));
 		$this->addToAssertionCount(count: 1);
