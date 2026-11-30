@@ -1315,7 +1315,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @return string `raised` when the key was written, `kept` otherwise.
 	 *
-	 * @spec openspec/changes/example-set-recorded-floor/specs/example-sets/spec.md#requirement-a-recorded-app-config-entry-follows-a-floor-declared-later
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-recorded-app-config-entry-follows-a-floor-declared-later
 	 */
 	private function raiseRecordedFloor(ExampleSetInstallRun $run, ExampleSetConfigValue $floor): string {
 		$name   = $floor->app.'/'.$floor->key;

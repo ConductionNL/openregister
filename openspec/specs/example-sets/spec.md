@@ -1387,3 +1387,53 @@ An object's `data` MAY declare `@self` with exactly two keys: `status` with the 
 - **GIVEN** an object with `@self: {status: "published"}`
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse it and nothing SHALL be written
+
+### Requirement: An integer app config entry may be a floor
+
+An app config entry with `type: int` MAY carry `atLeast: true`. Install SHALL write the value only when the key is missing or holds a lower integer, and SHALL leave a key at or above the value as it is. The install's read-back SHALL report the entry lost only when the key holds less than the value. Remove SHALL leave a key that no longer holds the written value. `atLeast` on an entry that is generated or not of type `int` SHALL refuse the set.
+
+#### Scenario: A counter below the floor is raised
+- **GIVEN** an app's integer key `counter` holding 7, and an entry `{key: counter, value: "423", type: int, atLeast: true}`
+- **WHEN** the set is installed
+- **THEN** the key SHALL hold 423 and the install SHALL be ok
+
+#### Scenario: A counter above the floor is never lowered
+- **GIVEN** the key `counter` holding 450
+- **WHEN** the set is installed
+- **THEN** the key SHALL still hold 450 and the entry SHALL be reported kept
+
+#### Scenario: A counter the app moved on is not lost, and survives remove
+- **GIVEN** an installed set whose floor raised `counter` to 423, after which the app moved it to 431
+- **WHEN** the install's read-back runs, and later the set is removed
+- **THEN** nothing SHALL be reported lost, and `counter` SHALL still hold 431 after remove
+
+#### Scenario: A counter that fell below the floor is lost
+- **GIVEN** an installed floor of 423 and the key now holding 12
+- **WHEN** the install's read-back runs
+- **THEN** the entry SHALL be reported lost
+
+#### Scenario: Only a written integer can be a floor
+- **GIVEN** an entry with `atLeast: true` that is generated or of type `string`
+- **WHEN** the set is gathered
+- **THEN** the set SHALL be refused, naming `atLeast`
+
+### Requirement: A recorded app config entry follows a floor declared later
+
+When a fragment declares an app config entry with `atLeast` and the install record already holds that entry without `atLeast`, or with a lower value, install SHALL raise the key to the declared value when the key holds less, and SHALL leave a key at or above it as it is. The record's entry SHALL take the declared value and `atLeast`, and SHALL keep what the key held before the set, so the read-back uses the floor and remove still puts back the original value.
+
+#### Scenario: A plain recorded counter becomes a floor
+- **GIVEN** a counter that held 7 before the set, a record entry written as a plain 402, and the key now at 404
+- **WHEN** the set, which now declares the counter as a floor of 423, is installed
+- **THEN** the key SHALL hold 423, the report SHALL say `raised`, and nothing SHALL be reported lost
+- **AND** once the app moves the key to 431, the read-back SHALL report nothing lost
+- **AND** when the key holds 423 and the set is removed, the key SHALL hold 7 again
+
+#### Scenario: A lower recorded floor is raised
+- **GIVEN** a record entry for a floor of 400
+- **WHEN** the set declares a floor of 423 and is installed
+- **THEN** the key SHALL hold 423 and the report SHALL say `raised`
+
+#### Scenario: A key above the floor keeps its value
+- **GIVEN** a record entry written as a plain 402, and the key now at 450
+- **WHEN** the set declares a floor of 423 and is installed
+- **THEN** the key SHALL still hold 450 and nothing SHALL be reported lost

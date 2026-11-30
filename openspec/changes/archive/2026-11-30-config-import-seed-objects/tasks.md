@@ -15,7 +15,12 @@
 
 - [x] 3.1 Run the configuration import test suite (`ImportHandler*Test`) and confirm new + existing tests pass.
 - [x] 3.2 Run `composer check:strict` on `ImportHandler.php` and fix any new findings.
-- [ ] 3.3 Smoke-verify against `shillinq/lib/Settings/shillinq_register.json` (78 top-level objects) — a forced import imports the seed objects (0 → 78) and a second import does not duplicate. (live pass, decision 139)
+- [x] 3.3 Smoke-verify against `shillinq/lib/Settings/shillinq_register.json` (78 top-level objects) — a forced import imports the seed objects (0 → 78) and a second import does not duplicate. (live pass, decision 139)
+  - Verified 30 Nov 2026 on NC 34 + PostgreSQL 16, with OR main 43db8a43 and shillinq development. Today the file has 77 top-level objects and no `components.objects`.
+  - `occ app:enable shillinq` imports 76 of the 77 (0 -> 76), each found by (schema, slug).
+  - The 77th, `shillinq-bank-transaction-polling`, names register `openregister`, schema `ScheduledWorkflow`, which this instance does not have, so it is skipped. That is shillinq data, not the importer.
+  - A second import (`app:enable --force` followed by `occ maintenance:repair`) duplicates none of the 76: each slug is still held by exactly one row.
+  - Separately, shillinq's own repair steps (`LoadCbsSeedsStep`, `LoadSbrXbrlSeedsStep`) add a copy of their `register.d` seeds on every repair run. Their existence check, `findAll(filters: ['slug' => ...])`, is a property filter that matches nothing. That is shillinq's bug and was reported to its lane.
 
 Acceptance criteria:
 - A top-level `objects` array imports identically to `components.objects` on the app-init/forced path.

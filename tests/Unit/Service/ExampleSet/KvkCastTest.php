@@ -1,0 +1,118 @@
+<?php
+
+/**
+ * The kvk example set this repository ships: its cast gathers and every
+ * placeholder in OpenRegister's own fragment resolves against it.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\ExampleSet
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
+
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+
+/**
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
+ */
+class KvkCastTest extends ExampleSetTestCase {
+
+	/**
+	 * The gathered kvk set.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function plan(): array {
+		$this->apps['openregister'] = dirname(__DIR__, 4);
+
+		return $this->catalogue->gather(set: 'kvk');
+	}//end plan()
+
+	/**
+	 * The cast holds the registration staff, the KCC and the companies of the five scenarios.
+	 *
+	 * @return void
+	 */
+	public function testTheCastGathers(): void {
+		$plan   = $this->plan();
+		$people = $plan['cast']['people'];
+
+		$this->assertSame(expected: 'KVK (hackathon demo)', actual: $plan['title']);
+		$this->assertCount(expectedCount: 8, haystack: $plan['cast']['organisations']);
+		$this->assertSame(expected: ['ruud', 'esmee', 'bas'], actual: array_keys(array_filter(
+			$people,
+			static fn (array $p): bool => in_array('kcc', ($p['groups'] ?? []), true)
+		)));
+		$this->assertSame(expected: [['ruud']], actual: array_values(array_unique(array_column($plan['cast']['groups'], 'subAdmins'), SORT_REGULAR)));
+		$this->assertSame(expected: ['brp' => ['mock' => true], 'kvk' => ['mock' => true]], actual: $plan['requires']);
+		// The Geschäftsführer lives in Hamburg: no BSN and no account.
+		$this->assertArrayNotHasKey(key: 'bsn', array: $people['henrik']);
+		$this->assertArrayNotHasKey(key: 'uid', array: $people['henrik']);
+	}//end testTheCastGathers()
+
+	/**
+	 * Numbers are fictional: KVK numbers 9-prefixed, BSNs 11-proof in their own block, e-mail on .example.
+	 *
+	 * @return void
+	 */
+	public function testEveryNumberIsFictional(): void {
+		$plan = $this->plan();
+
+		$kvk = array_column($plan['cast']['organisations'], 'kvk');
+		$this->assertSame(expected: $kvk, actual: array_values(array_unique($kvk)));
+		$this->assertSame(expected: [], actual: array_values(array_filter($kvk, static fn (string $n): bool => preg_match('/^9\d{7}$/', $n) !== 1)));
+		foreach ($plan['cast']['people'] as $key => $person) {
+			$this->assertStringEndsWith(suffix: '.example', string: $person['email'], message: $key);
+			if (isset($person['bsn']) === true) {
+				$this->assertTrue(condition: ExampleSetPeople::passesElevenTest(bsn: $person['bsn']), message: $key.' '.$person['bsn']);
+				$this->assertStringStartsWith(prefix: '999997', string: $person['bsn'], message: $key);
+			}
+		}
+	}//end testEveryNumberIsFictional()
+
+	/**
+	 * No account id is one the Zuiddrecht cast also uses, so both sets can share an instance.
+	 *
+	 * @return void
+	 */
+	public function testNoAccountIdClashesWithZuiddrecht(): void {
+		$ids        = array_filter(array_column($this->plan()['cast']['people'], 'uid'));
+		$zuiddrecht = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/lib/Settings/example-sets/zuiddrecht.json'), true);
+
+		$this->assertSame(expected: [], actual: array_values(array_intersect($ids, array_filter(array_column($zuiddrecht['cast']['people'], 'uid')))));
+	}//end testNoAccountIdClashesWithZuiddrecht()
+
+	/**
+	 * Every placeholder of OpenRegister's own kvk fragment resolves against the cast.
+	 *
+	 * @return void
+	 */
+	public function testEveryPlaceholderResolves(): void {
+		$plan   = $this->plan();
+		$values = new ExampleSetValues();
+		$this->assertNotSame(expected: [], actual: $plan['fragments'][0]['objects']);
+		foreach ($plan['fragments'][0]['objects'] as $object) {
+			$gaps    = [];
+			$context = ['cast' => $plan['cast']['entries'], 'objects' => [], 'today' => $this->today()];
+			$values->fill(value: $object['data'], scope: new ExampleSetFillScope(context: $context, gaps: $gaps));
+			$this->assertSame(expected: [], actual: $gaps, message: $object['key']);
+		}
+	}//end testEveryPlaceholderResolves()
+}//end class
