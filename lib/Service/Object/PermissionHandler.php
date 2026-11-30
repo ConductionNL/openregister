@@ -139,6 +139,15 @@ use Throwable;
 class PermissionHandler implements PermissionHandlerInterface {
 
 	/**
+	 * The verbs that change a stored object, refused on shipped configuration read from another organisation.
+	 *
+	 * Unlock is not among them: whoever holds a lock can always release it.
+	 *
+	 * @var array<int, string>
+	 */
+	private const SHIPPED_CONFIGURATION_WRITE_VERBS = ['update', 'delete', 'lock', 'freeze', 'unfreeze', 'archive', 'unarchive', 'manage', 'assign'];
+
+	/**
 	 * Per-request cache for register authorization lookups.
 	 *
 	 * Maps register ID to its authorization array (or null if no authorization).
@@ -935,6 +944,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 		if ($this->classificationRefuses(ask: $ask) === true
 			|| $this->confidentialityRefuses(ask: $ask) === true
 			|| $this->secondFactorRefusal(ask: $ask) !== null
+			|| $this->shippedConfigurationRefuses(ask: $ask) === true
 		) {
 			$this->lastRefusalFinal = true;
 			return false;
@@ -945,6 +955,42 @@ class PermissionHandler implements PermissionHandlerInterface {
 
 		return $verdict;
 	}//end evaluatePermission()
+
+	/**
+	 * Whether a write verb on a Default Organisation row the caller reads only as shipped configuration is refused.
+	 *
+	 * The read filter admits the Default Organisation's rows from any
+	 * organisation; changing them stays with that organisation. One place for
+	 * every write path that asks this handler about a stored object (links,
+	 * ownership, shares, flows, bulk jobs), beside the guards at the save,
+	 * delete, revert, lock and archive call sites. Only a question about the
+	 * session caller is judged, since the organisation scope is the session's.
+	 * An update rule marked `crossOrganisation: true` still admits an update,
+	 * as for any other organisation's row. The refusal is final.
+	 *
+	 * @param PermissionAsk $ask The question.
+	 *
+	 * @return bool True when refused.
+	 *
+	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 */
+	private function shippedConfigurationRefuses(PermissionAsk $ask): bool {
+		if ($ask->object === null || in_array($ask->action, self::SHIPPED_CONFIGURATION_WRITE_VERBS, true) === false) {
+			return false;
+		}
+
+		$sessionUser = $this->caller->userSession->getUser()?->getUID();
+		if ($ask->userId !== null && $ask->userId !== $sessionUser) {
+			return false;
+		}
+
+		if ($this->data->objectEntityMapper->readsOnlyAsShippedConfiguration(row: $ask->object) === false) {
+			return false;
+		}
+
+		return $ask->action !== 'update'
+			|| $this->updateCrossesOrganisations(schema: $ask->schema, row: $ask->object) === false;
+	}//end shippedConfigurationRefuses()
 
 	/**
 	 * Whether the schema's classification block refuses this caller this object.
