@@ -1,0 +1,67 @@
+# KvK gap build lanes: shared brief
+
+Read this whole file, then your lane file LANE-<id>.md and its handoff (if any) in this branch, then feasibility.md
+(the gap analysis: your gap's section has file:line pointers; read it against CURRENT development, lines may have moved).
+
+## Context
+KvK demo (Ruben, 30 Nov 2026). Boards are the UI canon: design-system branch `feat/kvk-screens` (PR #1271), sources
+screens-src/kvk/*.dc.html, built boards preview/screens/boards/kvk-*.html. Read them with
+`git clone --depth 1 -b feat/kvk-screens https://github.com/ConductionNL/design-system ~/w/design-system`
+or `git show origin/feat/kvk-screens:<path>`. Boards may have English names after main's ADR-007 rename; old kvk/<Dutch> ids keep resolving via preview/screens/board-aliases.json.
+Ruben decided (30 Nov): build ALL 10 gaps; case transitions on the case page are BUTTONS declared as case-type header
+actions (stage clicks keep working too); app names capitalised in copy (Dossiq, Pipelinq); bars and coloured edges
+straight (radius 0), no rounded coloured left-border accents; nothing in the KvK demo refers to Zuiddrecht.
+
+## Hard rules (Ruben)
+- GENERIC, NOT KVK: every capability is generic and named by what it does (company officers, anchored deadlines,
+  step progress). Nothing named after KVK or a KVK procedure in PHP/JS. KVK specifics live in configuration:
+  case-type packages, manifests, Buildiq deltas, example sets. Every fleet app should be able to use what you build.
+- Pages are manifest config over abstract, configurable nextcloud-vue widgets. Contact person and organisation screens
+  are (almost) identical across pipelinq/dossiq/shillinq. Grids full width, no inner scrollbars. No /settings/user
+  pages (user settings in a modal). Theming via CSS variables only, no hardcoded colours.
+- Spec first: open an OpenSpec change in the repo you change (openspec/changes/<name>/: proposal, design, tasks, spec
+  delta with scenarios), then build it. Small PRs, one concern each; warn if a PR nears several thousand lines.
+- Dutch user copy, sentence case, no em-dashes, no Title Case (hydra writing skill voice.md).
+- Seed data uses date offsets; fictional data only.
+
+## Git and checkouts
+- Own fresh clones ONLY, under ~/w/ (`git clone --depth 50 https://github.com/ConductionNL/<repo>`). Never use the
+  workspace checkouts under apps-extra/ (stale, shared with other sessions). One clone belongs to one agent.
+- Base branch: `development` for apps and nextcloud-vue; `main` for openregister (develops on main since 9 Nov) and
+  design-system. Check with `git ls-remote --symref origin HEAD` if unsure.
+- Before building, search for parallel work: `git log origin/<base> -10 -- <files>` and `gh pr list -R <repo> --search <topic>`.
+- Commit new files too: `git add -u && git ls-files --others --exclude-standard -z | xargs -0 -r git add`.
+- Conventional Commits, NO Co-Authored-By trailer, NO Signed-off-by. Merge development into your branch, never rebase a pushed branch.
+- The GitHub REST API is often rate limited: plain git push/fetch still work; use `gh pr create`/`gh pr merge` when
+  available, wait (do not loop) if they are rate limited.
+
+## Verification (once per PR, in this order)
+1. While building: php -l, phpcs, phpstan and the unit tests of touched classes; eslint/stylelint/vitest on changed
+   files (hydra `scripts/diff-check.sh` is on hydra origin/main: `git show origin/main:scripts/diff-check.sh`).
+2. Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` (read Failures:; a green suite exits 1 without
+   a coverage driver: use --no-coverage) and `npm run lint`.
+3. Open the PR, merge on local green with `gh pr merge --admin` (fallback `gh api -X PUT repos/<o>/<r>/pulls/<n>/merge`).
+   Do not poll CI. Report inherited reds in one sentence; do not fix them.
+- nextcloud-vue changes: an app only gets them after an npm release and a lock bump; say in your report which release
+  and bump the app's lock in a follow-up PR if the release exists.
+- Live checks: never :8080 or any container you did not start; never `occ upgrade` on a mounted clone; if you start a
+  throwaway instance, stop and remove it (by name, only yours) when done. C: has little disk left: avoid new images.
+
+## Safety
+Kill processes by PID only, never pkill by name. Never rm -rf your cwd (`cd <stable> && rm -rf <target>` in one command).
+
+## Cloud lane rules
+- You are a cloud routine that fires every hour. Each run: clone this state branch (depth 1), read your LANE file and
+  log, continue where the log says, and end the run when no work is left for you.
+- SAVE OFTEN: commit + push every ~15 min and before every long check (open a draft PR early with a task checklist),
+  so a limit or timeout loses at most 15 minutes. Merge development into a pushed branch, never rebase it.
+- Log: after each step append a dated line to log/<lane-id>.md on this state branch and push it
+  (`git pull --rebase` on this state branch only before pushing; it is not a PR branch). The last line says DONE when
+  every PR of your lane is merged; a later run that reads DONE ends at once.
+- Composer in the cloud: `env -u GH_TOKEN -u GITHUB_TOKEN COMPOSER_ALLOW_SUPERUSER=1 composer ...` and
+  `composer config -g use-github-api false`. `gh api --paginate` past page 1 is refused: page with &page=N.
+- Decide everything yourself per the rules here and in feasibility.md; never ask. A product question you cannot settle:
+  choose the option closest to the boards, write the choice in the PR body under "Decisions to confirm", continue.
+
+## Report
+Your PR bodies carry what is generic, how KVK configures it (exact config), what was verified and what not.

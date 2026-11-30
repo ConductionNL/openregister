@@ -1,0 +1,11 @@
+# Lane G9: team leader start page (launchpad + nextcloud-vue)
+Gap #9 in feasibility.md. Board: kvk/LpTeamleider (English name after ADR-007), design-system branch feat/kvk-screens.
+Missing today: lead time per case type against a norm, a next action per row in "Termijnen in gevaar", and team
+presence with role and status. Build generically as configurable launchpad/nextcloud-vue widgets (no KVK in code):
+1. a KPI/bar widget showing an aggregate per group (e.g. average lead time per case type) against a configured norm,
+   reading from an app's API or OpenRegister aggregations;
+2. a table widget column that renders a per-row next action (link/button from row data, configurable);
+3. a team widget: members of a group with role and Nextcloud user status (online/away/afwezig), configurable group.
+Then a launchpad page configuration for a team lead (as Buildiq/launchpad config, not code) that reproduces the board
+with Dossiq's KvK cases (dossiq development has the KvK packages and example set, #7552-#7577).
+Repos: launchpad (development), nextcloud-vue (development).
