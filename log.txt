@@ -6535,3 +6535,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T03:53:16Z precheck-20261130T033556-e76b9895 CONFLICT-DEV #11035 bf9e6900
 2026-11-30T03:53:35Z session-20261130T031310-b72f93de or-fix-0/5: no PR in share needed a fix (all merge clean with main 12774b4c); lifted false precheck park on #11490 (doubled run), reprecheck GREEN; precheck share empty
 2026-11-30T03:56:04Z precheck-20261130T032235-1bcdd1fd GREEN tree 8be744a19f on dev 12774b4cc4 prs 1 front=skip: Tests: 68816, Assertions: 245391, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 31.
+2026-11-30T04:00:50Z session-20261130T024432-f6881185 or-builder-2 openregister#11494: query-referenced-schema-rows last task verified live in dossiq (grant case card sends _referenced[...] as written, 200 total 1, card lists the beschikking), change archived with spec synced, 14 @spec anchors repointed; merges clean with #11490; for the integrator
