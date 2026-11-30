@@ -347,7 +347,8 @@ list is readable without a second request per row. This is the capability
 which is not listable, not countable and not poolable.
 
 The query SHALL support filtering by state, by `is_terminal`, by derived
-overdue, by priority, and by anchor; and SHALL support sorting by `due_at`,
+overdue, by priority, by anchor, and by a search term (`_search`) that every
+listed task's title or description holds; and SHALL support sorting by `due_at`,
 priority and creation time. It SHALL be paginated, and its result SHALL
 carry a total so a badge count does not require fetching every row.
 
@@ -358,6 +359,12 @@ used, because it silently drops rows that the current page did not contain.
 The inbox SHALL return only tasks the caller may see: assignee, candidate
 pool member, requester, watcher, or administrator. Visibility SHALL be
 enforced in the query, not by filtering a wider result afterwards.
+
+#### Scenario: The inbox narrows to a search term
+
+- **GIVEN** tasks titled "Check bouwtekeningen", "Check constructie" and "Check situatie" in the caller's inbox
+- **WHEN** they request their inbox with `_search=bouwtekeningen`
+- **THEN** only the task whose title or description holds "bouwtekeningen" SHALL be listed, filtered in the datastore, with the total counting only that task
 
 #### Scenario: One request lists my work with case context
 

@@ -3772,8 +3772,32 @@ class RenderObject implements RenderObjectInterface {
 				->about(object: $entity, register: null)
 		);
 		$can['manage'] = $this->mayManage(entity: $entity, owner: $owner);
-		$entity->setCan($can);
+		$entity->setCan(self::keepSourceDenials(can: $can, source: $entity->getCan()));
 	}//end setRightsMarker()
+
+	/**
+	 * The rights, less any an object's external source already denied.
+	 *
+	 * A source-backed record (an organisation, say) arrives with its provider's
+	 * verdict; the schema's rules cannot widen it, since the provider refuses
+	 * the write anyway.
+	 *
+	 * @param array<string, bool>      $can    The rights the schema's rules give.
+	 * @param array<string, bool>|null $source The rights the provider set, if any.
+	 *
+	 * @return array<string, bool>
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 */
+	private static function keepSourceDenials(array $can, ?array $source): array {
+		foreach (($source ?? []) as $right => $allowed) {
+			if ($allowed === false) {
+				$can[$right] = false;
+			}
+		}
+
+		return $can;
+	}//end keepSourceDenials()
 
 	/**
 	 * Whether the reader may manage the object: its owner, a member of its owning group, or an administrator.
