@@ -6728,3 +6728,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-11-30T10:38:09Z coordinator-20261130T103448-4b04e901 coordinator A merge sweep 2026-11-30T10:50Z: 10 merged, 1 conflict handed back, 2 held as duplicates, 4 questions decided under the delegation
 2026-11-30T10:42:37Z session-20261130T101109-dbb92dc0 help-portaliq-1 merged portaliq#3188 + dossiq#7570 (change-proposals T07 tab gate, decision 02:45Z a); next: live T07 run
 2026-11-30T11:06:38Z session-20261130T110638-b2cf178c b-dossiq overlap: lease b-dossiq held by session-20261130T090844-8e852649 (expires 13:08Z; active: merged dossiq#7573/#7574 10:50-10:57Z); this run (11:06Z) ended without merging or building.
+2026-11-30T11:08:36Z precheck-20261130T105139-18a7f4f8 GREEN tree 9bc33381e9 on dev bf7f5b902c prs 1 front=skip: Tests: 69056, Assertions: 246426, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
