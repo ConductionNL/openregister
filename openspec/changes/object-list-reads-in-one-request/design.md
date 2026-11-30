@@ -30,7 +30,7 @@ inventoried (30 Nov 2026):
 | SearchTrailMapper | URI, method | records the batch POST (known difference) |
 | SchemaChangeHeaderMiddleware | `schema` | the breaking-change header is not carried (known difference) |
 
-`UNBATCHABLE_PARAMS` is that list; a new reader of a request parameter on the
+`ObjectReadList::UNBATCHABLE_PARAMS` is that list; a new reader of a request parameter on the
 list path must add its parameter there.
 
 ## Middlewares
@@ -39,7 +39,8 @@ Nextcloud hands an exception to the middlewares in reverse registration
 order (first response wins, a throw hands on), and then every response,
 also one made of an exception, through `afterController()` in reverse order.
 The batch replays both over OpenRegister's own middlewares
-(`ObjectReadBatch::MIDDLEWARE_ORDER`, kept equal to `MiddlewareWiring` by a
+(`MiddlewareReplay::MIDDLEWARE_ORDER` behind the kernel contract
+`ControllerMiddlewareReplayInterface`, kept equal to `MiddlewareWiring` by a
 unit test), so a refusal is the same problem+json (its `instance` set to the
 read's path), and anonymous and portal redaction, version and language
 headers apply. Middlewares that record the HTTP request itself (call
@@ -63,3 +64,8 @@ Each list read 350-820 ms in the page, 2-24 ms inside one batch request.
 With the page's same-task list reads sent as one batch (in-page shim, 4
 interleaved rounds x 7 warm): last API answer 1440/1530/1523/1498 ->
 1330/1229/1282/1432 ms, 28 -> 21 requests per load.
+
+With nextcloud-vue#2558 (the client collecting same-task list GETs), same
+JavaScript, OpenRegister's `objectReadBatch` switched off/on (3 interleaved
+rounds x 7 warm): last API answer 1439/1380/1452 -> 1289/1233/1253 ms, 28 ->
+21-22 requests per load, rendered text identical.
