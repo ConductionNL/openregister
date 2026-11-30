@@ -28,3 +28,26 @@
 [chromium] › tests/e2e/reporting-cash-flow-statement.spec.ts:112:6 › reporting-cash-flow-statement: the cash flow statement › the page shows the statement and its account check @spec REQ-RCF-003 
 [chromium] › tests/e2e/sales-quote-and-order-to-invoice.spec.ts:174:6 › sales-quote-and-order-to-invoice: quote to order to invoice › "Create sales order" on an accepted quote opens a draft sales order with the quote's lines @spec REQ-QTI-001 
 [chromium] › tests/e2e/setup-wizard-english.spec.ts:262:6 › Setup wizard — English source text (REQ-SWE-005) › the wizard gates the shell and walks all 8 steps in English @e2e REQ-SWE-001 REQ-SWE-005 
+# Single-worker rerun 13:26Z: budget-scenarios x2, public-sector-task-field-allocation, object-request (leased) green alone = load. 21 still red, first error each:
+#  NavSixClusters-nav-six | Error: retired top-level label "Purchase Orders" is gone expect(locator).toHaveCount(expected) failed 
+#  bookings-slots | Error: {"error":"rate-limited","message":"Too many requests. Please retry shortly."} expect(received).toBe(expected) // Object.is equality 
+#  budget-known | Test timeout of 30000ms exceeded. Error: locator.click: Test timeout of 30000ms exceeded. 
+#  iv3-report-takes | Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly] Call log: 
+#  ledger-group | Error: the one relation of the parent is matched expect(received).toBe(expected) // Object.is equality 
+#  ledger-multi | Error: {"error":"Administration not found"} expect(received).toBe(expected) // Object.is equality 
+#  ledger-retention | Error: create ARInvoice failed: HTTP 400 {"type":"about:blank","title":"Bad Request","status":"error","detail":"Validation failed","instance":"\/index.php\/apps\/openregister\/api\/objects\/shillinq\/
+#  mcp | Error: {"code":-32000,"message":"Invalid or expired session"} expect(received).toBeUndefined() 
+#  mcp | Error: {"code":-32000,"message":"Invalid or expired session"} expect(received).toBeUndefined() 
+#  mcp | Error: {"code":-32000,"message":"Invalid or expired session"} expect(received).toBeUndefined() 
+#  people-ib47-statement-peop | Error: create PaymentRun failed: HTTP 422 {"type":"about:blank","title":"Unprocessable Content","status":422,"detail":"A new payment run starts as a draft and is approved separately.","instance":"\/in
+#  pipelinq | Error: expect(locator).toBeVisible() failed Locator: locator('form:has(#pipelinq-endpoint)').getByRole('button', { name: /Save/i }).first() 
+#  platform | Error: expect(received).toBe(expected) // Object.is equality Expected: true 
+#  platform-help | Error: the period close pages carry a documentationUrl to this article expect(received).toEqual(expected) // deep equality 
+#  platform-mobile-pwa-Shilli | Error: expect(locator).toContainText(expected) failed Locator: locator('.mobile-home__item').filter({ hasText: 'Invoice' }).first() 
+#  public-sector-grant | Error: submit on 44739391-0de3-4653-b624-72a95c246433: HTTP 500 <!DOCTYPE html> <html class="ng-csp" data-placeholder-focus="false" lang="en" data-locale="en" translate="no" > 
+#  receipt | Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly] Call log: 
+#  receivables-payment-links- | Error: expect(locator).toBeVisible() failed Locator: getByRole('button', { name: 'Send payment link' }).first() 
+#  receivables-sepa | Error: could not seed ARInvoice: {"type":"about:blank","title":"Bad Request","status":"error","detail":"Validation failed","instance":"/index.php/apps/openregister/api/objects/shillinq/ARInvoice","mes
+#  sales-quote | Test timeout of 30000ms exceeded. Error: locator.click: Test timeout of 30000ms exceeded. 
+#  setup-wizard | Error: [setup-wizard-english] cannot find occ at /home/occ (resolved server root: /home). Set NC_SERVER_ROOT to the Nextcloud install directory, or set NC_CONTAINER to the docker container serving the
+#  sandbox: setup-wizard-english (occ path, app symlinked), bookings-slots (rate-limited), mcp-action-tool-surface x3 (MCP session), platform-help-agent (hermiq)
