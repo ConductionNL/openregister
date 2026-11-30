@@ -956,7 +956,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @return mixed What the read returned.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function readOf(Connection $connection, array $config, callable $read): mixed {
 		if ($this->isQueryBacked(config: $config) === false) {
