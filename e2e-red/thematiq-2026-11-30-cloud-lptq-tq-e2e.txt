@@ -1,0 +1,6 @@
+cloud-lptq tq-e2e, 30 Nov 2026 ~06:35-07:55Z, thematiq development ac4cc8b9 (#2358), NC 34.0.6 (GitHub release tarball; download.nextcloud.com 403) on MariaDB 10.11 + Redis locking + APCu, php -S :8080 (8 workers, pcov off, router), OR main 43db8a43, Playwright 1.65.1 (browser build 1255 symlinked to the preinstalled 1243).
+Newman (tests/integration/run-newman.sh): 85 requests / 181 assertions, 0 failed.
+Full e2e (one run, --global-timeout 0, 58.0 min): 660 passed, 1 failed, 16 skipped, 1 did not run.
+- failed: first-time-setup 'zuiddrecht: its logo, colour and favicon reach Nextcloud...' at has_custom_favicon (false). SANDBOX: ImageMagick had no SVG delegate (Imagick::queryFormats('SVG') empty), so FaviconRasteriser returns null and the slot is left to core, as REQ-TPLAT-003 says. With php8.3-imagick + libmagickcore-6.q16-7-extra installed: first-time-setup.spec.ts 7/7 passed (incl. the test that did not run after it).
+- skips: environment or by design, same 16 as the 29 Nov run.
+Result: no app red on development ac4cc8b9; no PR needed. Tip for live lanes: install php8.3-imagick AND libmagickcore-6.q16-7-extra (both in this mirror now), or the zuiddrecht favicon test reds.
