@@ -6,6 +6,8 @@ FIRST STEP: attach the repos you will write to with mcp__Claude_Code_Remote__add
 
 Do these, in order, then end (each run is short, about 10-20 minutes):
 
+LPTQ MERGES (Ruben 30 Nov ~14:05 CET, laptop goes into standby; the local coordinator cannot sweep): the cloud-lptq lanes (LPTQ-CLOUD-LANE.md, account acct2) build launchpad, thematiq, design-system and nextcloud-vue PRs but their sessions are refused merges. In every merge sweep, also merge the PRs those lanes name in `MERGE PLEASE` / `MERGE NEEDED` / `NOT MERGED` / `wait for a human merge` lines in COORDINATOR-QUEUE.md, when OPEN, MERGEABLE, base development (main for design-system and nextcloud-vue) and the lane says local green, squash --admin. Not into launchpad development between minute :45 and :59 UTC (release window). Write one `coordinator (cloud) merged LPTQ …` line per sweep. This is coordinator work, not launchpad/thematiq building, so the 'never take launchpad or thematiq' rule does not forbid it.
+
 ## 1. Merge sweep (the rules of coord/merge-sweep.py, applied with gh or the GitHub MCP tools)
 Read COORDINATOR-QUEUE.md lines that name `<repo>#<n> merge` (skip lines containing 'question' or 'for the OR integrator'). For each PR not in coord/handled.txt and not in coord/hold.txt:
 - never openregister (main lands only through the integrator), never zaakafhandelapp or Softwarecatalogus;
