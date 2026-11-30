@@ -109,7 +109,7 @@ class ObjectsControllerHeldChangeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-write-hook-names-its-refusal-status/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-write-a-hook-stops-answers-the-client-error-status-the-hook-names
 	 */
 	public function testAHookThatNamesAClientErrorStatusGetsIt(): void {
 		$errors = ['code' => 'identifier-taken', 'message' => 'BSN 123 is already registered.', 'status' => 409];
@@ -125,7 +125,7 @@ class ObjectsControllerHeldChangeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-write-hook-names-its-refusal-status/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-write-a-hook-stops-answers-the-client-error-status-the-hook-names
 	 */
 	public function testAStatusThatIsNotAClientErrorKeeps422(): void {
 		foreach ([200, 204, 302, 399, 500, 503, '409', 409.0, null, 'conflict'] as $status) {
