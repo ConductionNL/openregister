@@ -116,3 +116,22 @@ Left per board, by owner:
 - Kcc: the band title is 32 px from thematiq's zuiddrecht override (`.cn-header-widget:not(.cn-header-widget--greeting-line) .cn-header-widget__title { font-size: 32px !important }`) against the board's 22 px, and the band has no border; the live tiles and the clock show a card title row where the board draws a caption line inside ("Wachttijd · live", "Nu · Europe/Amsterdam", HH:MM without seconds): a clock and live-tile board look for launchpad. The live tiles' values need kcc-api (T5).
 - Drilldown: the bar lists need the board look in nextcloud-vue (a "Totaal N meldingen" line, 32 px rows, the chosen row in bold with a dark bar, a caption under the list, the meta in the header, Gemeenten limited to 10); the Actieve filters card draws 58 px against the 52 px row, so the cards under it sit 6 px off; the counts differ by data.
 - LpIntranet, LpDemoGemeenteDuin, LpManagement: 24 to 41 failing components each, led by the page header (title row with language switch and hidden-widgets line, G10: titleY 148 against 119.9) that shifts every card below, then announcement, news, people and community card looks. Each is its own build item.
+
+## Rounds r-1440-1 to r-1440-4 at 1440, plus the narrow frame (30 Nov ~08:15 CET, help-launchpad-local-showcase-1440)
+
+Own sandbox `demo-showcases-1440` on :8077 (NC 34, Postgres 16, Redis; same seed as :8078: demo load, cwf-perf 50,000, pieter's five events, thematiq/theming config imported, firstrunwizard off, the seed announcement read). Launchpad development d70db8fd and later, measured with `WIDTHS=1440 tools/run.sh` against the `<Board>1440` boards (design-system main 561bccf), top bar masked.
+
+Result: **0 of 10 MATCH at 1440** (verdict.mjs). Style flags per board went down from r-1440-1 to r-1440-4: De Bron 3 → 1 of 7, De Linden 3 → 1 of 6, Horizon Labs 2 → 0 of 6 (all paired), Van der Berg 4 → 2 of 6, Drilldown 3 → 2 of 9, Gemeente Duin 12 → 11 of 20; Kcc 5/12, Zaakbehandelaar 5/9, LpIntranet 10/19 and LpManagement 5/21 unchanged.
+
+Fixed (1440 and narrower only; 1920 unchanged):
+- launchpad#2802: start-badge counter captions wrap instead of ending in an ellipsis ("bewoners op ...", the counter title sat 7 px low). The status slot gives back its held 167 px once the loading line is empty, so the title widget's subline ("Goedemorgen, Pieter · maandag 30 ...") is no longer cut at 1440 (More stays at the row end).
+- launchpad#2805: a counter caption may take three lines (Horizon Labs "dagen, 21 van 34 punten" beside 6/10).
+- launchpad#2809: a horizontal menu bar wraps (LpMenuWidget). At 390 px the Gemeente Duin Intranetmenu ran out of its card.
+- Narrow frame (1280, 1024, 768, 390, five showcases): no page-level horizontal scroll anywhere after #2809.
+
+What still blocks the 1440 pass is the same at 1920, so it is not a 1440 fix and is left to the 1920 lane:
+- Every card x +8 and y +8 / -5 against the board. That offset is measured from the page header origin, and compdiff does not pair the title widget as the pageHeader.
+- The list-card hairline gap 21.2 against 19 (T2).
+- Deelnemen / join button (T4; cloud-lptq-1 has it in progress).
+- header.actions on dossiq/mail/object-list cards and the external sources (T5). On LpIntranet / LpManagement / Gemeente Duin: G10 and G11.
+- Seen at 1280 / 1024 only, data rather than code: an open acknowledgement for pieter puts the 130 px "1 item te bevestigen" pill in the title row, which can still cut a long title ("Demo drill-down: 50.000 meldi..."). The drilldown counter "50.000 meldingen" also overflows the card on the board itself (the board draws it outside the card).
