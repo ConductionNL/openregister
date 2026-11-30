@@ -6576,3 +6576,4 @@ To https://github.com/ConductionNL/openregister
 2026-11-30T04:43:23Z session-20261130T024432-f6881185 or-builder-2 correction: the spec-anchor-repair archive PR is openregister#11501 (not #11502)
 2026-11-30T04:43:42Z integrator-20261130T032014-6950574a PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
+2026-11-30T04:43:58Z precheck-20261130T043244-25a1df8e NORESULT tree 8960776242: deps failed
