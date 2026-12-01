@@ -79,3 +79,4 @@ RUNNING 2026-12-01T12:12:51Z
 - 2026-12-01T12:20Z run 16: kvk-demo#9 was 'dirty' (conflict with main), so 7d81be6/4aa1818 never got an Image run. Merged main in (8305f1e: THEMATIQ_REF ed68d7d, LAUNCHPAD_REF 68e970e, dev heads); Image run 46645068218 queued.
 - 2026-12-01T12:32Z note: run 17 found run 16 active (lease RUNNING 12:12:51Z, progress 12:20Z, <45 min); it ends now without work. Lease restated for run 16:
 RUNNING 2026-12-01T12:12:51Z
+RUNNING 2026-12-01T12:59:52Z
