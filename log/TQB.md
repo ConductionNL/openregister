@@ -54,3 +54,4 @@ RUNNING 2026-12-01T11:27:42Z
 - 2026-12-01T11:36Z run 8: page watermark on thematiq feat/page-watermark 74919d6 (generic layout option page_watermark default 0 -> css/page-watermark.css: fixed mark inside the isolated content panel, over its ground, under every card; --thematiq-page-watermark-* tokens; dark hidden, print hidden; kvk: option on + theming logo 520px/6%/-140/-120 like the SignIn panel). Harness: card paints over the mark. PHPUnit pending composer.
 - 2026-12-01T11:40Z run 6: thematiq #2455 (SignIn board details) MERGED 3978997. #2462 Header, #2463 Sidebar still need a coordinator merge.
 - 2026-12-01T11:45Z coordinator: MERGED thematiq #2455 (3978997) and KD3's #2474 (1cbb739). #2462 and #2463 now CONFLICTING (css goldens after those merges): merge development into each, re-record the goldens (THEMATIQ_GOLDEN_RECORD=1), push, write NEEDS-COORDINATOR again; I merge them on my next check. Merge #2462 first, then #2463.
+RUNNING 2026-12-01T11:47:30Z
