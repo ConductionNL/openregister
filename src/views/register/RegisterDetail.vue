@@ -212,13 +212,8 @@ import {
 							<Apexchart
 								type="pie"
 								height="200"
-								:options="getSchemaChartOptions(schema)"
-								:series="[
-									schema.stats?.objects?.valid || 0,
-									schema.stats?.objects?.invalid || 0,
-									schema.stats?.objects?.deleted || 0,
-									schema.stats?.objects?.locked || 0,
-								]" />
+								:options="schemaPieOptions"
+								:series="schemaPieSeries(schema)" />
 						</div>
 					</div>
 				</div>
@@ -310,6 +305,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The options every schema's validity pie chart shares: built once
+		 * (no reactive input), so the charts are never handed a new object.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {object} The chart options
+		 */
+		schemaPieOptions() {
+			return this.getSchemaChartOptions()
+		},
+
 		/**
 		 * Whether the signed-in user is an administrator: the edit history is theirs only.
 		 *
@@ -477,7 +483,40 @@ export default {
 		},
 
 		/**
-		 * ApexCharts options for a per-schema validity pie chart.
+		 * The values of a schema's validity pie chart: valid, invalid, deleted
+		 * and locked objects. The same array while the values stay the same:
+		 * the chart redraws its whole SVG whenever it is handed a new array
+		 * (its watcher is deep), and the template asks for the series on every
+		 * render of this page, so a fresh array each time redrew every schema's
+		 * chart on every unrelated re-render.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @param {object} schema - schema row
+		 * @return {Array<number>} The series
+		 */
+		schemaPieSeries(schema) {
+			const objects = schema.stats?.objects || {}
+			const series = [
+				objects.valid || 0,
+				objects.invalid || 0,
+				objects.deleted || 0,
+				objects.locked || 0,
+			]
+			this.pieSeriesCache = this.pieSeriesCache || new Map()
+			const key = schema.id ?? schema.uuid
+			const kept = this.pieSeriesCache.get(key)
+			if (kept && kept.every((value, index) => value === series[index])) {
+				return kept
+			}
+			this.pieSeriesCache.set(key, series)
+			return series
+		},
+
+		/**
+		 * ApexCharts options for a per-schema validity pie chart. Built once
+		 * per page as the `schemaPieOptions` computed, so every chart keeps
+		 * one options object: a new one each render made the charts redraw.
+		 * Not animated: an animated chart redraws on every animation frame.
 		 *
 		 * @spec exclude UI plumbing — chart config builder; dashboard contract owned by built-in-dashboards.
 		 * @return {object}
@@ -486,6 +525,7 @@ export default {
 			return {
 				chart: {
 					type: 'pie',
+					animations: { enabled: false },
 				},
 
 				labels: ['Valid', 'Invalid', 'Deleted', 'Locked'],
@@ -575,6 +615,15 @@ export default {
 			const schemas = this.register?.schemas
 			if (!Array.isArray(schemas) || schemas.length === 0) {
 				this.loadedSchemas = []
+				return
+			}
+
+			// When the register already carries every schema as an object there is
+			// nothing to fetch: take them as they are, without the loading state.
+			// Showing it for that one tick swapped the card grid for the spinner
+			// and back, so every schema card (and its chart) was built anew.
+			if (schemas.every((schema) => schema !== null && typeof schema === 'object')) {
+				this.loadedSchemas = schemas.map((schema) => this.normalizeSchema(schema))
 				return
 			}
 
