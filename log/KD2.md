@@ -18,3 +18,4 @@ RUNNING 2026-12-01T07:52:45Z
 - 2026-12-01T08:01Z run 3 ends: LpStart seed now matches the board's structure (greeting band + 4 figures, 4/4/4 first row, Snel naar 8, 8/4 news/instructions). Remaining candidate: card gap 16px (launchpad Views.vue :margin=8, GridStack JS) vs board 20px; not changed blind because it is shared code and needs compdiff evidence. Next run: once a launchpad release contains 0633ec5 and KD1's kvk-demo#3 (or a draft pin) reports LpStart, fix its high flags per component.
 RUNNING 2026-12-01T08:11:57Z
 - 2026-12-01T08:12Z run 4: nothing to build yet. launchpad lock is already on nextcloud-vue 2.277.0 (#2897, 0633ec5); KD1's kvk-demo#3 now builds launchpad from source at 10ad836 (contains #2897), Image run 46604660727 at 657624c in progress. Next run: read that run's compdiff for LpStart (sanne.verhoeven should now get the registratie page) and fix its high flags per component.
+RUNNING 2026-12-01T08:32:10Z
