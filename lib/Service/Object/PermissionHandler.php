@@ -972,7 +972,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool True when refused.
 	 *
-	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function shippedConfigurationRefuses(PermissionAsk $ask): bool {
 		if ($ask->object === null || in_array($ask->action, self::SHIPPED_CONFIGURATION_WRITE_VERBS, true) === false) {

@@ -311,7 +311,7 @@ final class ArchiveHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	public function testShippedConfigurationReadFromAnotherOrganisationCannotBeArchived(): void {
 		$object = $this->object();
@@ -335,7 +335,7 @@ final class ArchiveHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	public function testShippedConfigurationReadFromAnotherOrganisationCannotBeFrozen(): void {
 		$object = $this->object();
