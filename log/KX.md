@@ -17,3 +17,4 @@ RUNNING 2026-12-01T07:59:46Z
 2026-12-01T08:07:52Z kvk-demo#4 run op b83f128: example-set compleet met dossiq#7687 ('Every declared account, group and object is on this instance'), purge ok; faalde alleen op nieuws (al gefixt in 94291fa, run loopt).
 2026-12-01T08:09:20Z kvk-demo#4 Image: Snapshot (seed incl. purge, nieuws) geslaagd; smoke-images gebouwd, smoke draait.
 2026-12-01T08:09:53Z dossiq#7687 gemerged (910784217b293b7f0a44486dafe87567ae180b35); kvk-demo#4 pint DOSSIQ_REF daarop. Openstaand: alleen kvk-demo#4.
+2026-12-01T08:09:59Z dossiq#7687 gemerged (910784217b293b7f0a44486dafe87567ae180b35). Parallelle run pinde kvk-demo#4 al op die commit (b73a828) en drijft #4; deze run stopt om botsingen te vermijden. Openstaand: kvk-demo#4 (Image+smoke+PX, dan merge).
