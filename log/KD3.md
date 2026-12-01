@@ -68,3 +68,4 @@ RUNNING 2026-12-01T11:35:29Z
 - 2026-12-01T12:15Z skip: run 10 holds the lease (RUNNING 12:07Z, progress line 12:09Z, 6 min old).
 - 2026-12-01T12:26Z run 10: kvk-demo run 46641089599 (launchpad 615d69f + thematiq 8db89bc): kvk-LpTeamLead 6 paired/5 flagged (summary 11 high/5 medium incl. missing). Flags: Team vandaag inset 272.7 vs 23 + gap 11.6 vs 22 (fixed by #2935/#2936/#2633 once lock-bumped), Agenda inset 117 vs 81 + gap 18.6 vs 25, name cell 600 vs 500 (#2476), Werkvoorraad gap 8 vs 19 + Termijnen 18 vs 22 (#2935). launchpad #2944 MERGED (404b7ed): teamleider Agenda agendaLayout 'start' (as KD2's #2941) + header gap 14px. kvk-demo#11 merged main, re-pinned launchpad 404b7ed + thematiq 2c9178d (24e10df); Image run queued. nextcloud-vue release with #2633 not on npm yet (2.283.0 latest).
 RUNNING 2026-12-01T12:35:53Z
+- 2026-12-01T12:38Z run 10: lease refresh; waiting on kvk-demo#11 image run (46646216698 24e10df in_progress) and npm > 2.283.0 (now 2.283.0).
