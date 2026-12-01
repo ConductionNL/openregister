@@ -3,3 +3,6 @@ dashboard-address-by-uuid (#2996, no e2e yet): NEW spec launchpad#3004 (MERGE PL
 demo-seed-boards + lpvandaag-start-page (covers #2997 kvk seed + #2973): 8 passed, 0 failed.
 lp-demo-fixes #2973 LIVE CHECK (was 'no live sandbox run'): occ launchpad:demo:load -> 'Setup wizard marked complete.', GET api/setup/status completed=true; 6/6 seeded announcements carry expires_at = now+90 days; pieter's groups medewerkers, vergunningen, bedrijfsvoering (no communicatie). Green.
 title-figure-texts-per-language #3003 LIVE CHECK: kvk-boards seed, figures given staticValue on the rig (no dossiq): LpTeamLead nl 'open zaken/termijnen deze week/over tijd', en 'open cases/deadlines this week/overdue'; LpStart nl all 4 captions. Pre-#3003 build: no captions. Task ticked in launchpad#3005 (MERGE PLEASE queued). Lead-time figure '—': dossiq endpoint absent, sandbox only.
+kvk-lpstart-no-discussion #3002: registratie page (kvk/LpStart) conversation_enabled=0 stored, 0 dashboard-discussion boxes for sanne.verhoeven (compdiff task stays lane PX's).
+announcement-texts-per-language + dashboard-language-content(-ui) + dashboard-title-widget on 047751b: 39 passed, 0 failed.
+# Totals run b: 66 passed, 0 failed over 8 spec files; no app red, no spec red.
