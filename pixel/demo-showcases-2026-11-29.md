@@ -247,3 +247,24 @@ What changed (launchpad cloud/lptq-showcase-casehandler + nextcloud-vue#2586): t
 
 Every flag left is T5 (an app the sandbox does not have): Mijn taken and Mail (Tasks and Mail apps absent: no rows, so firstRowInsetLeft / gapBelowTitle / separator), the two dossiq counters (no value: header.actions counts their hover-only Widgetopties menu, at 1440 also titleInsetTop 36.8 vs 29.6 because the caption is absent) and Mijn zaken (dossiq absent: the error line sits at 19 where the board's table starts at 29). The page header, the Taken counter (static value) and Vandaag pair with 0 flags at both widths.
 Note, not a flag: the Mail card's title reads "E-mail" for a Dutch reader because the widget wrapper runs titles through launchpad's catalogue ("Mail" -> "E-mail" in l10n/nl.js); compdiff still pairs it (title~). Changing that catalogue value is an l10n call, left alone.
+
+## Round r-final-1 at 1920 and 1440: every LpDemo board, LpIntranet, LpManagement (1 Dec ~23:00 CET, cloud-lptq-lp-showcase-final)
+
+Own cloud sandbox: NC 34.0.6 release tarball (github.com/nextcloud-releases), PostgreSQL 16, Redis, php -S :8080 with bin/php-s-router.php, OpenRegister main a2538b24, thematiq development d847cfa (`thematiq:theme:set zuiddrecht --sync-core`), calendar 6.5.0, launchpad development b9fce75f (later 140ab09c) + launchpad#3014. `occ launchpad:demo:load`, every showcase via `demo-showcases:install <id> --force`, cwf-perf 50,000, pieter in Dutch (nl, nl_NL, Europe/Amsterdam). compdiff from design-system main 7783270, `--ignore .launchpad-ack-indicator`, top bar not masked. Calendar boards: pieter's personal calendar replaced before each board with that board's own agenda rows (Monday 30 Nov, `wo`/`do`/`vr` rows on later days, the Talk row with a URL so Deelnemen shows), measured with `--clock "@monday 07:00"`. Maintenance notice confirmed as pieter for the LpDemo boards and LpManagement (their boards draw none); open for LpIntranet and LpDemoGemeenteDuin (their boards draw it). Drilldown with the r6 steps (click Utrecht, then Zeist).
+
+| board | 1920 flagged / paired (missing, extra) | 1440 | left |
+|---|---|---|---|
+| LpDemoDeBron | MATCH 0 / 9 | MATCH 0 / 7 | |
+| LpDemoDeLinden | MATCH 0 / 8 | MATCH 0 / 6 | |
+| LpDemoHorizonLabs | MATCH 0 / 8 | MATCH 0 / 6 | |
+| LpDemoVanDerBerg | 1 / 8 | 1 / 6 | Cliëntencommunicatie: Mail absent (T5) |
+| LpDemoCaseHandler | 5 / 8 | 5 / 8 | Mijn taken, Mail, two dossiq counters, Mijn zaken: Tasks, Mail, dossiq absent (T5, as r-ch-1) |
+| LpDemoKcc | 2 / 12 | 2 / 12 | the two live tiles: kcc-api unreachable (T5; MATCH on the mock in showcase-kcc) |
+| LpDemoDrilldown | 1 / 9 | 2 / 9 | Wijken gapBelowTitle 32 vs 8.2 = compdiff artefact (r7). 1440: Hiërarchie counter, see below |
+| LpIntranet | 7 / 23 (2, 2) | 7 / 16 (2, 2) | r-intra-5 leftovers (was 9): Woo announcement card look (G11), community (Talk), people photos/birthdays, Personeelsgids embed (external site), Intranetmenu insets 15 vs 19, expertise table colour |
+| LpDemoGemeenteDuin | 10 / 25 (2, 2) | 10 / 18 (2, 2) | as LpIntranet, plus Postvak (Mail, T5) and the notice bar colour (instance token set, G12); r-intra-5 also 10 |
+| LpManagement | 6 / 13 (4, 0) | 6 / 13 (4, 0) | r-intra-5 leftovers unchanged: period control and KPI container need dossiq sources, filter card content, external sources (T5) |
+
+Fixed this round: launchpad#3014. A start-badge counter's caption goes under the number when its longest word does not fit beside it (LpDemoDrilldown1440 '50.000 / meldingen'; live broke it as 'meldi / ngen'); the other boards keep captions beside. LpDemoDrilldown1440 3 -> 2 flagged; De Bron, De Linden, Horizon Labs stay 0 at both widths.
+
+Board question (FOR cloud-lptq design): LpDemoDrilldown1440 draws the Hiërarchie caption 'provincies, 342 gemeenten' under the 12 although its first word fits beside it (#1285 made the value row flex-wrap with the caption at max-content), while every other LpDemo board draws such captions beside the number on up to three lines (LpDemoHorizonLabs1440 'dagen, 21 van 34 punten'). Live follows the second rule. Redraw the Hiërarchie caption beside the 12, or make the rule one for all boards.
