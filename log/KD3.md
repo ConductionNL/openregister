@@ -8,3 +8,4 @@ RUNNING 2026-12-01T07:14:53Z
 - 2026-12-01T07:22Z run 2: launchpad #2891 MERGED (squash 3a215f3) under Ruben's 30 Nov merge authorisation; it no longer waits for Ruben. PX measured LpTeamLead at 17 high / 8 medium on the pre-#2891 commits. Next run: once KD2's header band option (CnHeaderWidget figures) lands, adopt it in the teamleider block; then re-measure via PX compdiff. Run ends.
 RUNNING 2026-12-01T07:35:36Z
 - 2026-12-01T07:36Z run 3: nothing to do yet. KD2's CnHeaderWidget figures is a pushed nextcloud-vue branch, not merged or released, so there is nothing to adopt in the teamleider block. No post-#2891 measurement: kvk-demo#3 image job 142472396372 failed at the build step (openregister webpack: CnEmailLinkDialog missing from the pinned nextcloud-vue; that is KD's to fix). Next run: adopt header figures once released and lock-bumped, then read PX compdiff for LpTeamLead. Run ends.
+RUNNING 2026-12-01T08:00:16Z
