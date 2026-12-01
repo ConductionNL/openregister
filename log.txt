@@ -6838,3 +6838,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T05:46:53Z precheck-20261201T054625-768080b8 NORESULT tree a419d5e1e5: deps failed
 2026-12-01T05:49:29Z precheck-20261201T054731-83640e2c NORESULT tree 07e3094d1d: deps failed
 2026-12-01T05:49:59Z precheck-20261201T054925-55ee2925 CONFLICT-DEV #11035 bf9e6900
+2026-12-01T05:52:13Z precheck-20261201T054625-768080b8 RED tree f72fa68469 prs 1 front=skip: Tests: 69243, Assertions: 247072, Errors: 5, Failures: 4, Deprecations: 4, PHPUnit Depreca; first failures: OCA\OpenRegister\Tests\Unit\Architecture\D1InterfaceBindingsTest::testNoOtherComponentNamesTheClass with data ;OCA\OpenRegister\Tests\Unit\Architecture\HubClassesAreReachedThroughInterfacesTest::testAtMostTenFilesNameTheC;OCA\OpenRegister\Tests\Unit\Service\Integration\BuiltinIntegrationServicesTableTest::testWiringTableIsUnchange
