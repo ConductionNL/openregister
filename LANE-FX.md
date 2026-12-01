@@ -22,13 +22,13 @@ other sets do, sentence case, no em-dashes. Quality bar: every spacing on the sc
 visible focus, light AND dark. Keep the ADR/board conventions of design-system (#1293 and the KvK set are the model);
 rebuild previews/thumbs. Small PRs per board or pair of boards; merge on green.
 
-## 3. The illustration: baguette, cheese and pretzel (ORIGINAL artwork)
-Draw our OWN SVG of a baguette, a piece of cheese and a pretzel together (France + Germany, the joke of the name). Do
-NOT trace or copy the EDIC picture: it is their artwork; make an original illustration in La Suite's illustration
-style (flat, few colours from the frankendesk tokens, friendly, clean strokes). Optimised hand-written SVG, viewBox,
-no embedded raster, under ~15 KB, title/desc for accessibility, SPDX header comment (EUPL-1.2, Conduction).
-Put it in design-system screens-src/frankendesk/illustrations/ and in thematiq img/illustrations/frankendesk-*.svg.
-Variants: full colour, and a tone-on-tone version for backgrounds.
+## 3. The illustration: USE EDIC's OWN PICTURE, do not draw one (Ruben, 1 Dec 2026 13:15)
+Ruben: "don't draw one, find the image and use it". The coordinator scanned all 23 pages of digital-commons-edic.eu
+(sitemap) and did not find it; Ruben is asked where it is. WAIT for `IMAGE: <url or path>` in log/FX.md before doing
+step 3 and 4. Do not draw, trace or generate a substitute. When the image arrives: keep the original file (record its
+source URL and licence in the commit and in an adjacent SOURCE.md); if it is SVG use it as is (optimise only); if it is
+a raster, use the raster as is at a sensible size, and say so. Store it in design-system screens-src/frankendesk/
+illustrations/ and thematiq img/illustrations/. Meanwhile do steps 1 and 2.
 
 ## 4. Use it on the grey ground (light theme)
 Use the tone-on-tone variant as a subtle background on La Frankendesk's grey page ground: through the GENERIC page
