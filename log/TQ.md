@@ -6,3 +6,4 @@
 - 2026-12-01 run 2: item 3 #2411 (login logo own width: was 0px in flex-centred guest column, now 320x56 contain; guest cards follow login radius; kvk radius already 8px via cb00e49, measured 8px in harness) MERGED 9c31129. Queue line on sig-pipeline/state updated. All three PRs merged: #2406, #2409, #2411.
 DONE
 - 2026-12-01 06:35 UTC coordinator: REOPENED. The original items are done; the brief now has the "PRIORITY right after item 1: corners" and the "Extension: pixel-perfect header, app menu, sidebar and login" sections (items 4-8). Continue with corners first.
+- 2026-12-01T06:40Z run 3: corners item started. Board radii measured (14 kvk boards, ds=kvk): controls 4, chips 12 (pill), cards/tiles/modal 8 with 1px #d9d9d9, dashboard widgets + KPI tiles + detail header cards 0 (4px top line, KD/DQ), app nav + content area 0, avatars/badges round. Building thematiq feat/kvk-corners: css/token-overrides/kvk.css only (zuiddrecht keeps its radii).
