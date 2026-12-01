@@ -139,3 +139,13 @@ GitHub Actions is reserved for RELEASES. This work must not start workflow runs.
   headless chromium on a built page) and measure later; do not fall back to CI.
 - Pins in kvk-demo/zuiddrecht/frankendesk Dockerfiles may still be updated by PR (with [skip ci]); the coordinator
   builds images for releases.
+
+## Pixel measurement runs on Ruben's laptop (Ruben, 1 Dec 2026 14:50) - replaces "measure in your box"
+Cloud boxes have no docker daemon; CI is for releases. The coordinator measures locally: it builds the demo image
+from the demo repo's Dockerfile with the requested *_REF pins, starts it, seeds it and runs design-system compdiff.
+- To ask: append to YOUR log `MEASURE-REQUEST <demo kvk|zuiddrecht|frankendesk> <ref>=<sha> ... boards=<list>`
+  (refs you leave out = the demo repo's main pins). One request per lane per hour; newest request wins.
+- Reports land on this branch under reports/<demo>/<UTC yyyymmdd-hhmm>/ (counts.md, <Board>.md/.json, board and live
+  PNGs) plus a line `MEASURED <demo> <time> reports/... <board high/medium list>` in your log. Read them there.
+- Until your report lands, keep building the next flag; do not wait idle. PX: stop trying to run the stack in the
+  cloud; keep improving compdiff itself (design-system), the coordinator runs it.
