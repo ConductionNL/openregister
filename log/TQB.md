@@ -44,3 +44,4 @@ RUNNING 2026-12-01T10:30:27Z
 RUNNING 2026-12-01T11:00:57Z
 - 2026-12-01T11:05Z run 6: kvk-demo #14 run 46629383244 failed in the smoke step (my sed of the pin also rewrote other quoted strings in image.yml); repaired from main, re-pinned thematiq tqb/measure 53938bd. Waiting on the new Image run for kvk-SignIn/Header/Sidebar compdiff.
 - 2026-12-01T11:07Z run 7: run 6 active (last line 11:05, SignIn/Header/Sidebar in flight); run 7 CLAIMS AppMenu board (item 10 app menu: tile descriptions, external section, footer count, hide create/App Store), branch feat/kvk-appmenu-board. Run 6 keeps SignIn/Header/Sidebar.
+- 2026-12-01T11:12Z run 7: AppMenu: thematiq draft #2467 (feat/app-menu-board-options f22e077: set app_menu keys external_title/external_open/hint_place/settings_label/count, kvk app_menu block with the board's 11 apps + purpose lines, kvk.css footer link+chevron; vitest appMenu* 92/92, lint clean). PHPUnit pending composer.
