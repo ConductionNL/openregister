@@ -7,3 +7,4 @@
 DONE
 - 2026-12-01 06:35 UTC coordinator: REOPENED. A and B are done; the brief now has the "Extension: the dashboards pixel-perfect" section. Continue with it.
 - 2026-12-01T06:36Z run 3: extension (pixel-perfect dashboards) started; reading boards, compare-report, launchpad seed
+RUNNING 2026-12-01T06:50:50Z
