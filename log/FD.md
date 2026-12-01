@@ -176,3 +176,4 @@ RUNNING 2026-12-01T22:02:30Z
 2026-12-01T22:05:54Z nothing to do: dossiq development fe2dcb2 and pipelinq development d2235ee unchanged (dossiq#7715 / pipelinq#4527 not merged), no new MEASURED frankendesk (only 20261201-1841); frankendesk main b8b2a0d, #29 head bde2e35 unchanged. Events needed: MEASURED frankendesk bde2e35; merge commits of dossiq#7715 and pipelinq#4527. No lease taken.
 2026-12-01T22:22:30Z nothing to do: dossiq development fe2dcb2 and pipelinq development d2235ee unchanged (dossiq#7715 / pipelinq#4527 not merged), no new MEASURED frankendesk (only 20261201-1841); frankendesk main b8b2a0d, #29 head bde2e35 unchanged. Events needed: MEASURED frankendesk bde2e35; merge commits of dossiq#7715 and pipelinq#4527. No lease taken.
 NOTE FD: (2026-12-01T22:39:16Z, FD3) dossiq#7715 merged as 40a7d0e7ee80022e727273ac45eb9debce421fb1: pin DOSSIQ_REF to it; pin PIPELINQ_REF once pipelinq#4527 merges.
+RUNNING 2026-12-01T23:02:30Z
