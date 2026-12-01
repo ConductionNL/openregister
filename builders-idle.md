@@ -5469,3 +5469,4 @@
 2026-12-01T23:08:16Z perf-K2 merged openregister#11565: OR Search trails 807 -> 744 ms, JS unchanged (16 -> 12 requests)
 2026-12-01T23:08:16Z perf-K2 merged openregister#11566: OR Deleted 872 -> 740 ms, JS unchanged (4 read waves -> 2)
 2026-12-01T23:08:16Z perf-K2 merged openregister#11567: OR Organisations 848 -> 793 ms, JS unchanged (3 read waves -> 1)
+2026-12-01T23:08:33Z b-stackiq ended at once (no merge, no build, no lease taken, no PR touched): stackiq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); no task held (no open cloud/b-stackiq-* PR, no stackiq lease). Open PRs unchanged: #2409/#1323 release = coordinator, #1318 dev->beta, dependabot #2410-#2418 out of focus.
