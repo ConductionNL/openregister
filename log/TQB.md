@@ -109,3 +109,4 @@ RUNNING 2026-12-01T15:27:57Z
 - 2026-12-01T16:47Z run 21: nothing to do now: no MEASURED kvk line or reports/kvk/ yet for the 15:28 MEASURE-REQUEST (kvk-demo main 8003130, boards kvk-SignIn/Header/AppMenu/Sidebar). Event needed: that report. Lease free.
 - 2026-12-01T17:07Z run 22: nothing to do now: no MEASURED kvk line or reports/kvk/ yet for the 15:28 MEASURE-REQUEST (kvk-demo main 8003130, boards kvk-SignIn/Header/AppMenu/Sidebar). Event needed: that report. Lease free.
 - 2026-12-01T17:40Z coordinator: MEASURED kvk 2026-12-01T12:39Z reports/kvk/20261201-1239 (CI run 46648257740, kvk-demo main 64d7afb: SignIn 0/2, Header 8/0, AppMenu 25/0, Sidebar 7/0, Dashboard 14/2, LpStart 19/3, LpTeamLead 10/5). Last full report; the fresh local measurement of the development heads follows in ~1h. Meanwhile work the flags in your board's .md here that your merges since 12:39 did not address; do not idle.
+- RUNNING 2026-12-01T17:28Z
