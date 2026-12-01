@@ -91,6 +91,14 @@
 				"subAdmins": [
 					"ruud"
 				]
+			},
+			{
+				"key": "controllers",
+				"gid": "controllers",
+				"displayName": "Controllers",
+				"subAdmins": [
+					"ruud"
+				]
 			}
 		],
 		"people": [
@@ -276,7 +284,8 @@
 				"groups": [
 					"medewerkers",
 					"registratie",
-					"kcc"
+					"kcc",
+					"controllers"
 				],
 				"roles": [
 					"Teamleider registratie"
