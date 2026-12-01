@@ -86,3 +86,15 @@ A run may overlap the previous one. FIRST thing after reading your log: if its l
 45 minutes, end at once (another run of your lane is working). Otherwise append `RUNNING <now ISO>` to your log, push it, then
 work. Push a progress line at least every 15 minutes (it also refreshes the lease) and finish with a normal log line (which
 releases it). If you find nothing to do, write one line and end within a minute.
+
+## No artificial waits (Ruben, 1 Dec 2026 08:55)
+- Never wait for an app release. kvk-demo builds every app from a commit: set OPENREGISTER_REF / DOSSIQ_REF /
+  PIPELINQ_REF / THEMATIQ_REF / LAUNCHPAD_REF in kvk-demo's Dockerfile to the merged commit you need, rebuild, measure.
+  Release pins come back only when the demo is handed over.
+- nextcloud-vue publishes to npm by itself minutes after a merge to main (check `npm view @conduction/nextcloud-vue
+  time --json | tail`). Bump the app's lock the moment it appears; meanwhile work on your next item, never end idle.
+- "No live instance" is not a blocker: if docker works in your run, start `ghcr.io/conductionnl/kvk-demo:latest`
+  (throwaway, remove by name after). If it does not, log `NEEDS-LOCAL: <what to check, URL, expected>` and move on;
+  the coordinator checks it on the local stack.
+- A run that has nothing it can do RIGHT NOW writes why in one line, names the exact event it needs, and ends. Waiting on
+  CI is not a reason to stop building the next item.
