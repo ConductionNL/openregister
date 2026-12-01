@@ -9,3 +9,4 @@ RUNNING 2026-12-01T18:06:45Z
 MEASURE-REQUEST frankendesk THEMATIQ_REF=94e775c785bcb24bfc10a4d5eba79b1649161978 boards=Header,Sidebar,AppMenu,SignIn,SignInDark
 2026-12-01T18:07:38Z frankendesk#30 MERGED (f079c83): THEMATIQ_REF=94e775c. Starting Sidebar/AppMenu/SignIn.
 MEASURE-REQUEST frankendesk boards=Header,Sidebar,AppMenu,SignIn,SignInDark (frankendesk main f079c83 pins)
+2026-12-01T18:14:10Z thematiq#2616 MERGED (e37ccce, [skip ci]): frankendesk Sidebar rhythm per board (rows 2px apart, captions 22px, foot seam 2px dashed violet 35% inset 10px with 12px clear, token --frankendesk-workplace-nav-seam). vitest 2625 green, lint/stylelint clean, CssParser golden re-recorded standalone; PHPUnit not run. kvk/zuiddrecht untouched. Next: pin in frankendesk, then AppMenu/SignIn static review.
