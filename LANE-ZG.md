@@ -12,3 +12,7 @@ pixel guard (step "Pixel measure (compdiff) of the Zuiddrecht boards, against th
    matches Zuiddrecht's boards. Never fix by lowering zuiddrecht's baseline. Never revert KvK work without replacing it.
 4. Tell the owning lane in its log (`NOTE ZG: <commit> changed zuiddrecht <board>, fixed by <PR>`), so it stays fixed.
 DONE when zuiddrecht main's Image run is green on the guard with launchpad + thematiq from development.
+
+## Approach (Ruben, 1 Dec 10:55): configurable, not reverted, not blocking
+Turn each change that leaked into Zuiddrecht into a generic option with the OLD behaviour as default, and set the new
+behaviour in the kvk set / kvk-demo seed. Other lanes keep merging; you do not ask them to wait.

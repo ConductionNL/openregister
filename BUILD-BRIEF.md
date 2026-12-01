@@ -110,4 +110,14 @@ report and fix the next flag; repeat until the exit holds.
 ## Zuiddrecht and La Frankendesk guards (1 Dec 2026 10:40)
 Both demos build launchpad and thematiq from development. Any change you merge into launchpad, thematiq or
 nextcloud-vue reaches them. Before merging a visual change, check it is scoped to the kvk set or opt-in config. Lane ZG
-owns the currently red zuiddrecht guard; do not merge further unscoped launchpad visual changes until ZG reports green.
+owns the currently red zuiddrecht guard.
+
+## Differences between KvK, Zuiddrecht and La Frankendesk are CONFIGURATION (Ruben, 1 Dec 2026 10:55)
+When boards of the three demos want different things from the same widget, page or chrome, do not pick one: add a
+generic option (thematiq per-set option, launchpad widget/page config, manifest key, nextcloud-vue prop or CSS
+variable) whose DEFAULT is today's behaviour, and set it in the demo that needs the new behaviour (kvk set, kvk-demo
+seed, zuiddrecht seed, frankendesk seed). Name options by what they do, never by demo.
+Keep speed: this does NOT block anyone. Keep merging; just ship every visual change behind such an option with the
+old default. If you notice your change already leaked into another demo, make it an option in your next PR and write
+`NOTE ZG: <commit> now behind <option>` in log/ZG.md. ZG turns the changes that already leaked into options; it does
+not revert them and does not stop other lanes.

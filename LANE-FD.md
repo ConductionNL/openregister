@@ -1,0 +1,14 @@
+# Lane FD: La Frankendesk pixel comparison (ConductionNL/frankendesk main; write "La Frankendesk" in prose)
+Ruben, 1 Dec 2026 10:55: the same board-versus-live comparison as KvK and Zuiddrecht, for La Frankendesk.
+1. Wire compdiff into frankendesk's Image workflow exactly as zuiddrecht does (read zuiddrecht's .github/workflows and
+   .github/compdiff/; design-system scripts/screens/compdiff with `--ds frankendesk` against screens-src/frankendesk
+   boards; map each board to its live URL and the user the board shows; dismiss first-run tours; upload artifact
+   compdiff-frankendesk). Report-only in the first PR; merge on green.
+2. After the first main run: commit .github/compdiff/baseline.json from that run and turn on the guard in a second PR,
+   so La Frankendesk is protected like Zuiddrecht.
+3. Log the main run id and the counts per board in log/FD.md, then write `READY-FOR-ARTIFACT <run id>`; the
+   coordinator builds the comparison page from that artifact.
+4. Then: for each board, fix differences that are La Frankendesk configuration (seed, frankendesk token set) per the
+   configuration rule in BUILD-BRIEF; anything in shared code goes behind an option with the old default.
+Note: cloud runs cannot download Actions artifacts (blob host blocked); read the counts from the job log (kvk-demo#5
+made compdiff print each report in the log). DONE when 1-3 are merged and the coordinator confirms the page.
