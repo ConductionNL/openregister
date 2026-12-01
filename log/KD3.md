@@ -172,3 +172,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=b26139ed6cd14082a029a941cb7361426cb9e7f3 board
 - 2026-12-01T19:59Z run 20 ends (lease released). Expect LpTeamLead: date line with team + week, 4 captioned figures with notes on a row under the summary (#3003), band/pageHeader paired; then news cards should pair (their y was off by the missing band). Open: 5th band tile, counted notes, 'Meer' button in the band (board has none). Next run: read the report for this request.
 RUNNING 2026-12-01T20:07Z
 - 2026-12-01T20:07Z run 21: nothing to do now. No kvk report newer than 20261201-1807 (request for LAUNCHPAD_REF=b26139e stands); npm latest still 2.284.1 (no lock bump). 5th band tile and counted notes stay as decided in #3006. Needs: MEASURED kvk for b26139e. Lease released.
+- 2026-12-01T20:15Z run 22: nothing to do now. No kvk report newer than 20261201-1807 (request for LAUNCHPAD_REF=b26139e stands); npm latest still 2.284.1. Needs: MEASURED kvk for b26139e.
