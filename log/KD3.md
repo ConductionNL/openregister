@@ -156,3 +156,4 @@ RUNNING 2026-12-01T18:15Z
 MEASURE-REQUEST kvk LAUNCHPAD_REF=572c4f92a96ec7b2fc9d91223e6f5b878614b7b6 boards=LpTeamLead,LpStart
 - 2026-12-01T18:17Z run 17 ends (lease released). Nothing else to build until the MEASURED report for the request above lands (expect LpTeamLead 0 high, pills Handelsregister + Facilitair paired). Next run: read it, fix any flag left; lock bump once npm has a release after 2.284.1.
 - 2026-12-01T18:16Z launchpad #2994 MERGED by a maintainer (572c4f92a96ec7b2fc9d91223e6f5b878614b7b6): announcements excludeCategories, teamleider news skips IT. Any kvk launchpad pin >= 572c4f92a96ec7b2fc9d91223e6f5b878614b7b6 carries #2974 + #2989 + #2994; MEASURE-REQUEST above still stands.
+- 2026-12-01T18:35Z run 18: nothing to do now. No kvk report newer than 20261201-1759; npm latest still 2.284.1. Needs: MEASURED kvk for LAUNCHPAD_REF=572c4f9 (request above), or an npm release after 2.284.1 for the lock bump.
