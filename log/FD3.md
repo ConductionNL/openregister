@@ -5,3 +5,4 @@ RUNNING 2026-12-01T17:38:25Z
 NEEDS-COORDINATOR: merge dossiq#7710 (squash, title ending [skip ci]); this run's merge call was refused by the session permission check (not worked around). Next run: after merge, DqCase / PqOrganisation / LpToday config per boards; MEASURE-REQUEST once FD pins the merge. Lease released.
 RUNNING 2026-12-01T18:09:15Z
 2026-12-01T18:09:36Z dossiq#7710 MERGED as 2925f16 (squash, [skip ci]). Next: DqCase config per board. RUNNING lease refresh.
+2026-12-01T18:09:49Z dossiq#7710 merged (2925f16be739d6e6f54fe2a755d289ac37c0424a). NOTE FD stands: drop seed.sh menu_overlay line, pin DOSSIQ_REF=2925f16be739d6e6f54fe2a755d289ac37c0424a. Next run: DqCase / PqOrganisation / LpToday config.
