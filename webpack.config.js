@@ -441,6 +441,11 @@ webpackConfig.plugins.push(new PageChunksManifest({
 	],
 	entry: 'main',
 	filename: 'openregister-page-chunks.json',
+	// A view heavier than this (the Dashboard's charts, 1.1 MB; register
+	// detail, 1.6 MB) costs more parsing ahead of the entry than it saves:
+	// measured on the Dashboard, its total load got ~40 ms slower, while the
+	// index views (680-730 KB) painted their main region 60-105 ms earlier.
+	maxBytes: 900 * 1024,
 }))
 
 // Force @nextcloud/dialogs to resolve from this app's node_modules, preventing

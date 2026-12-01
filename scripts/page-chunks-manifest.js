@@ -95,16 +95,19 @@ function filesByRequest(chunkGroups, registryPath) {
  * @param {Object<string, string>} input.imports Registry name -> import request
  * @param {Map<string, Array<string>>} input.files Import request -> JS files
  * @param {Array<string>} input.entryFiles Files the entry already loads
+ * @param {function(string): number} [input.sizeOf] Bytes of an emitted file
+ * @param {number} [input.maxBytes] Leave out a route whose view is heavier than this
  * @return {Object<string, Array<string>>} Route -> JS files, routes without lazy chunks left out
  */
-function pageChunks({ routes, imports, files, entryFiles }) {
+function pageChunks({ routes, imports, files, entryFiles, sizeOf = () => 0, maxBytes = Infinity }) {
 	const loaded = new Set(entryFiles)
 	const manifest = {}
 	for (const { route, component } of routes) {
 		const request = imports[component]
 		const chunks = (request && files.get(request)) || []
 		const own = chunks.filter((file) => !loaded.has(file))
-		if (own.length > 0 && !(route in manifest)) {
+		const bytes = own.reduce((sum, file) => sum + sizeOf(file), 0)
+		if (own.length > 0 && bytes <= maxBytes && !(route in manifest)) {
 			manifest[route] = own
 		}
 	}
@@ -122,6 +125,7 @@ class PageChunksManifest {
 	 * @param {Array<string>} options.manifests Absolute paths of the manifest and its fragments
 	 * @param {string} options.entry The entry that mounts the app
 	 * @param {string} options.filename The file to write in the output directory
+	 * @param {number} [options.maxBytes] Leave out a route whose view chunks are heavier than this
 	 */
 	constructor(options) {
 		this.options = options
@@ -133,7 +137,7 @@ class PageChunksManifest {
 	 */
 	apply(compiler) {
 		compiler.hooks.afterEmit.tap('PageChunksManifest', (compilation) => {
-			const { registry, manifests, entry, filename } = this.options
+			const { registry, manifests, entry, filename, maxBytes } = this.options
 			const entrypoint = compilation.entrypoints.get(entry)
 			if (!entrypoint) {
 				return
@@ -143,6 +147,11 @@ class PageChunksManifest {
 				imports: registryImports(fs.readFileSync(registry, 'utf8')),
 				files: filesByRequest(compilation.chunkGroups, registry),
 				entryFiles: entrypoint.getFiles().map((file) => file.split('?')[0]),
+				sizeOf: (file) => {
+					const emitted = path.join(compiler.options.output.path, file)
+					return fs.existsSync(emitted) ? fs.statSync(emitted).size : 0
+				},
+				maxBytes,
 			})
 			fs.writeFileSync(
 				path.join(compiler.options.output.path, filename),
