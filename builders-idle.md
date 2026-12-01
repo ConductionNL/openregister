@@ -5342,3 +5342,4 @@
 2026-12-01T21:08:45Z b-stackiq ended at once (no merge, no build, no lease taken, no PR touched): stackiq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); no task held (no open cloud/b-stackiq-* PR, no stackiq lease). Open PRs unchanged: #2409/#1323 release = coordinator, #1318 dev->beta, dependabot #2410-#2418 out of focus.
 2026-12-01T21:09:07Z b-keepiq ended at once (no merge, no build, no lease taken, no PR touched): keepiq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); no task held. Open PRs unchanged (#2022 own, parked: needs an Android emulator; release/dependabot/colleagues' left as is).
 2026-12-01T21:09Z helper-portaliq-1 ended: portaliq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); held no task, took no lease
+2026-12-01T21:09Z integriq idle: DEMO FOCUS (FINISH-ORDER.md, 1 Dec) puts integriq out of focus; no held task, no cloud/b-integriq PR, no new lease taken; run ended
