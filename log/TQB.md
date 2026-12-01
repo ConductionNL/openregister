@@ -120,3 +120,4 @@ RUNNING 2026-12-01T15:27:57Z
 - 2026-12-01T18:14Z MEASURE-REQUEST kvk thematiq=5d65dec boards=kvk-Header,kvk-SignIn (5d65dec = branch tqb/header-measure, #2615 + #2617 on development 94e775c)
 - 2026-12-01T18:14Z run 25 end. Lease free.
 RUNNING 2026-12-01T18:27:45Z
+- 2026-12-01T18:28Z run 26: thematiq #2615 MERGED c6fa379 and #2617 MERGED c1fd347 (squash, [skip ci]; local green per run 25). kvk-demo #37 MERGED b80cf6e (THEMATIQ_REF=c1fd347, includes 42f6fe3 app-menu glyphs already pinned). SignIn exit holds (0/1, medium = core 'Wachtwoord weergeven' toggle). Header remaining non-theming flags are NOTE PX (board active='' state, ::after badge, separator detection). The 18:14 MEASURE-REQUEST (thematiq 5d65dec) is content-equal to kvk-demo main b80cf6e; measure main. Event needed: MEASURED kvk report with THEMATIQ_REF c1fd347 for kvk-Header. Lease free.
