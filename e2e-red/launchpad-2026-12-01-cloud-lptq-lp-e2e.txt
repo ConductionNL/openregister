@@ -1,0 +1,16 @@
+# cloud-lptq-lp-e2e run 1 Dec 05:50Z-13:20Z (lane 23). Rig: NC 34.0.6 server git stable34 + MariaDB, APCu local cache, OR main, activity/notifications/viewer/recommendations stable34, launchpad development, CLEAN install seeded with tests/e2e/seed.sh only (no demo:load: its 'default' role-permission row and groups change what specs see).
+# Full suite (3 workers): 1426 passed / 331 failed / 866 not run; then serial passes on red files, down to the list below.
+# Merged this run: #2922 (APP: toast shim imported itself -> first toast froze the page; + showcase/admin-tab specs), #2937 (APP: setup wizard kept its data-test), #2947 (APP: role layout defaults under the title widget), #2949 #2953 #2955 #2957 (specs: allow-list sentence, title widget is the dashboard's own, publish before a reader/embed, REQ-IMG-006 blocked-site sentence).
+Still red (app or spec, owner-free):
+dashboard-title-widget.spec.ts:254 | kiosk title 16 px narrower / 8 px left of the page: the kiosk drops the page's 8 px content frame (page cells start x=36, kiosk x=28)
+kiosk-looks-like-the-dashboard.spec.ts:121 | same cause: every kiosk placement 16 px narrower than on the page
+dashboard-kiosk-mode.spec.ts:827 | flag-view cursor: hides after 10 s but expect.poll after the next mouse.move still reads cursor none (hideCursorWhenIdle looks right; not traced further)
+Environment / rig only (not app):
+integrations-page.spec.ts:178/195/203/221 | integriq not installed
+header-search-is-core.spec.ts:135 | Deck not installed
+iframe-embed-widget.spec.ts:737 | fixture on a private address; Launchpad refuses private hosts by design
+image-widget-clickthrough.spec.ts:73 | popup to example.com; sandbox has no outbound web
+or-absent.spec.ts:217, cli-commands.spec.ts:806 | refuse to run on a shared instance by design
+performance.spec.ts:49 + nextcloud-vue performance.js | Workspace speed, known gap (lp-render-speed)
+setup-wizard.spec.ts:977 | only when demo groups exist (they push the dragged group below the dialog fold)
+Rig traps (each cost a pass): server git checkout lacks viewer and recommendations (tarball ships them; without viewer admin-settings-persistence:200's occ upgrade fails and leaves maintenance mode on, ~90 later reds as HTML pages); php -S needs -d upload_max_filesize=1G -d post_max_size=1G (files-widget-actions 50 MB upload); set auth.bruteforce.protection.enabled=false and clear oc_bruteforce_attempts, or logins answer 429 after ~1 h; keep ratelimit protection and memcache.local APCu on (embedded-analytics:622 burst needs both).
