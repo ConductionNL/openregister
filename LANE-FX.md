@@ -28,9 +28,12 @@ Ruben: "don't draw one, find the image and use it". The coordinator scanned all 
 step 3 and 4. Do not draw, trace or generate a substitute. When the image arrives: keep the original file (record its
 source URL and licence in the commit and in an adjacent SOURCE.md); if it is SVG use it as is (optimise only); if it is
 a raster, use the raster as is at a sensible size, and say so. Store it in design-system screens-src/frankendesk/
-illustrations/ and thematiq img/illustrations/. Licence: the picture comes from MinBZK's MijnBureau repo (github.com/MinBZK/mijn-bureau-infra, repo licence EUPL-1.2,
-added in commit cf83b3b, 11 Jun 2026). Credit it: "Illustration: MijnBureau (Ministerie van BZK), EUPL-1.2" in
-SOURCE.md, the thematiq REUSE/credits and La Frankendesk's about/legal text. Meanwhile do steps 1 and 2.
+illustrations/ and thematiq img/illustrations/. Licence (CORRECTED 1 Dec 13:40): the picture is La Suite numerique's "Europe <3 open source" illustration, the image of
+the Docs project (France, Germany, Netherlands). Original: github.com/suitenumerique/docs documentation/assets/
+europe_opensource.png (repo licence MIT; in the repo since before Jan 2025, then named europe<3opensource.png; the same
+600x600 PNG is in suitenumerique/.github, hub, projects, accounts, conversations, calc). MinBZK's MijnBureau copy is a
+re-use. No SVG or larger original exists publicly. Credit: "Illustration: La Suite numerique (suitenumerique/docs),
+MIT" in SOURCE.md (include the MIT notice), thematiq REUSE/credits and La Frankendesk's about/legal text. Meanwhile do steps 1 and 2.
 
 ## 4. Use it on the grey ground (light theme)
 Use the tone-on-tone variant as a subtle background on La Frankendesk's grey page ground: through the GENERIC page
