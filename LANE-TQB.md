@@ -39,3 +39,9 @@ compdiff-kvk). Everything is thematiq CSS/config for the kvk set (generic option
   "Appmenu instellen" + "11 apps, 4 systemen" count, hide "Nieuw maken" block and App Store tile when configured off.
 - Sidebar: compare against kvk/Sidebar visually and fix what differs.
 Exit: compdiff 0 high on kvk-SignIn, kvk-Header, kvk-AppMenu, kvk-Sidebar (see BUILD-BRIEF "Pixel-perfect exit").
+- Page watermark on ALL pages (Ruben, 1 Dec 10:35, with a screenshot of the login aside): the subtle KVK watermark
+  (large "KVK" letters in a very light grey-blue, bottom right, cropped by the edge, over the faint light-blue to white
+  gradient) appears on every page, not only the login. Build it generically: a thematiq per-set option for a page
+  watermark (image or text, position, opacity) behind the content, never over widgets, cards keep their own white
+  background, no effect on readability or contrast (check WCAG), off for zuiddrecht. KVK configures it with its
+  wordmark. Print and dark mode: hide or adapt. Same element as the login aside watermark, so both stay in sync.
