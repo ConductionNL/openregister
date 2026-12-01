@@ -188,51 +188,6 @@ class EmailLinkMapper extends QBMapper implements EmailLinkMapperInterface {
 	}//end recordRfcMessageId()
 
 	/**
-	 * The links to a stored message of one Mail account; outbound links without a local message id are left out.
-	 *
-	 * @param int $mailAccountId The Mail account id.
-	 *
-	 * @return EmailLink[] The links, by id.
-	 *
-	 * @spec openspec/specs/integration-email/spec.md
-	 */
-	public function findByMailAccount(int $mailAccountId): array {
-		if ($this->tableExists() === false) {
-			return [];
-		}
-
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('mail_account_id', $qb->createNamedParameter($mailAccountId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->gt('mail_message_id', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)))
-			->orderBy('id', 'ASC');
-
-		return $this->findEntities(query: $qb);
-	}//end findByMailAccount()
-
-	/**
-	 * Point one link at another local copy of its mail.
-	 *
-	 * @param int    $linkId         The link id.
-	 * @param int    $mailMessageId  The copy's Mail message id.
-	 * @param string $mailMessageUid The copy's IMAP uid.
-	 *
-	 * @return int The rows changed, 0 or 1.
-	 *
-	 * @spec openspec/specs/integration-email/spec.md
-	 */
-	public function repointToMessage(int $linkId, int $mailMessageId, string $mailMessageUid): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('mail_message_id', $qb->createNamedParameter($mailMessageId, IQueryBuilder::PARAM_INT))
-			->set('mail_message_uid', $qb->createNamedParameter($mailMessageUid))
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($linkId, IQueryBuilder::PARAM_INT)));
-
-		return $qb->executeStatement();
-	}//end repointToMessage()
-
-	/**
 	 * Find email links by sender address.
 	 *
 	 * @param string $sender The sender email address.

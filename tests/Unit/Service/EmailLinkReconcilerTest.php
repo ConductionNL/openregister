@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Service\EmailLinkReconciler;
 use OCP\AppFramework\Db\Entity;
@@ -51,6 +52,9 @@ class EmailLinkReconcilerTest extends TestCase {
 	/** @var array<int, array{0: string, 1: array<int, mixed>}> Mail queries run: [kind, ids asked]. */
 	private array $asked = [];
 
+	/** @var int|null The Mail message id stored under the released mailbox and uid. */
+	private ?int $releasedRow = null;
+
 	/**
 	 * A link of account 3.
 	 *
@@ -78,14 +82,15 @@ class EmailLinkReconcilerTest extends TestCase {
 	 * @param array<int, array{uid: int, messageId: string|null}> $stored Mail's message rows of account 3, by id.
 	 */
 	private function reconciler(array $links, array $stored): EmailLinkReconciler {
-		$mapper = $this->createMock(EmailLinkMapperInterface::class);
-		$mapper->method('findByMailAccount')->with(3)->willReturn($links);
-		$mapper->method('repointToMessage')->willReturnCallback(
+		$accountLinks = $this->createMock(EmailLinkAccountQueries::class);
+		$accountLinks->method('findByMailAccount')->with(3)->willReturn($links);
+		$accountLinks->method('repointToMessage')->willReturnCallback(
 			function (int $linkId, int $mailMessageId, string $mailMessageUid): int {
 				$this->repointed[$linkId] = [$mailMessageId, $mailMessageUid];
 				return 1;
 			}
 		);
+		$mapper = $this->createMock(EmailLinkMapperInterface::class);
 		$mapper->method('delete')->willReturnCallback(
 			function (Entity $link): Entity {
 				$this->removed[] = $link->getId();
@@ -96,7 +101,7 @@ class EmailLinkReconcilerTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->mailQuery(stored: $stored));
 
-		return new EmailLinkReconciler(links: $mapper, db: $db);
+		return new EmailLinkReconciler(accountLinks: $accountLinks, links: $mapper, db: $db);
 	}
 
 	/**
@@ -112,7 +117,11 @@ class EmailLinkReconcilerTest extends TestCase {
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('select')->willReturnCallback(
 			function (string ...$columns) use ($qb, &$kind): IQueryBuilder {
-				$kind = ($columns[0] === 'id') ? 'byId' : 'byRfcId';
+				$kind = match (true) {
+					$columns === ['id'] => 'row',
+					$columns[0] === 'id' => 'byId',
+					default => 'byRfcId',
+				};
 				return $qb;
 			}
 		);
@@ -135,8 +144,12 @@ class EmailLinkReconcilerTest extends TestCase {
 			function () use (&$kind, &$values, $stored): IResult {
 				$this->asked[] = [$kind, $values];
 				$rows = [];
+				if ($kind === 'row' && $this->releasedRow !== null) {
+					$rows[] = ['id' => (string) $this->releasedRow];
+				}
+
 				foreach ($stored as $id => $row) {
-					$match = ($kind === 'byId') ? in_array($id, $values, true) : in_array($row['messageId'], $values, true);
+					$match = ($kind === 'row') ? false : (($kind === 'byId') ? in_array($id, $values, true) : in_array($row['messageId'], $values, true));
 					if ($match === true) {
 						$rows[] = ['id' => (string) $id, 'uid' => (string) $row['uid'], 'message_id' => $row['messageId']];
 					}
@@ -144,6 +157,7 @@ class EmailLinkReconcilerTest extends TestCase {
 
 				$result = $this->createMock(IResult::class);
 				$result->method('fetchAll')->willReturn($rows);
+				$result->method('fetch')->willReturn($rows[0] ?? false);
 				return $result;
 			}
 		);
@@ -162,15 +176,49 @@ class EmailLinkReconcilerTest extends TestCase {
 		$this->assertSame([['byId', [10]]], $this->asked);
 	}
 
-	public function testALinkWhoseMailIsGoneEverywhereIsRemoved(): void {
+	public function testALinkWithoutAStoredCopyWaitsForMailsNextSync(): void {
 		$reconciler = $this->reconciler(
 			links: [$this->link(id: 1, mailMessageId: 10, rfcMessageId: '<a@x>'), $this->link(id: 2, mailMessageId: 20, rfcMessageId: null)],
 			stored: []
 		);
 
-		$this->assertSame(['kept' => 0, 'repointed' => 0, 'removed' => 2], $reconciler->reconcileAccount(mailAccountId: 3));
-		$this->assertSame([1, 2], $this->removed);
+		$this->assertSame(['kept' => 2, 'repointed' => 0, 'removed' => 0], $reconciler->reconcileAccount(mailAccountId: 3));
+		$this->assertSame([], $this->removed);
 		$this->assertSame([], $this->repointed);
+	}
+
+	public function testAnExpungedMessagesLinkWithoutAnotherCopyIsRemoved(): void {
+		$this->releasedRow = 10;
+		$reconciler = $this->reconciler(
+			links: [$this->link(id: 1, mailMessageId: 10, rfcMessageId: '<a@x>'), $this->link(id: 2, mailMessageId: 20, rfcMessageId: '<b@x>')],
+			stored: [10 => ['uid' => 15, 'messageId' => '<a@x>']]
+		);
+
+		$this->assertSame(['kept' => 1, 'repointed' => 0, 'removed' => 1], $reconciler->releaseMessage(mailAccountId: 3, mailboxId: 20, uid: 15));
+		$this->assertSame([1], $this->removed);
+		$this->assertSame(['row', []], $this->asked[0]);
+		$this->assertSame([20, 15, 3], array_slice($this->accounts, 0, 3));
+	}
+
+	public function testAnExpungedMessagesLinkMovesToAnotherCopy(): void {
+		$this->releasedRow = 10;
+		$reconciler = $this->reconciler(
+			links: [$this->link(id: 1, mailMessageId: 10, rfcMessageId: '<a@x>')],
+			stored: [10 => ['uid' => 15, 'messageId' => '<a@x>'], 30 => ['uid' => 2, 'messageId' => '<a@x>']]
+		);
+
+		$this->assertSame(['kept' => 0, 'repointed' => 1, 'removed' => 0], $reconciler->releaseMessage(mailAccountId: 3, mailboxId: 20, uid: 15));
+		$this->assertSame([1 => [30, '2']], $this->repointed);
+	}
+
+	public function testReleasingAMessageMailDoesNotStoreOnlyReconciles(): void {
+		$reconciler = $this->reconciler(
+			links: [$this->link(id: 1, mailMessageId: 10, rfcMessageId: '<a@x>')],
+			stored: [10 => ['uid' => 15, 'messageId' => '<a@x>']]
+		);
+
+		$this->assertSame(['kept' => 1, 'repointed' => 0, 'removed' => 0], $reconciler->releaseMessage(mailAccountId: 3, mailboxId: 20, uid: 99));
+		$this->assertSame([], $this->removed);
 	}
 
 	public function testALinkMovesToAnotherStoredCopyOfTheSameMail(): void {
