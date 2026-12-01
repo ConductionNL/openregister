@@ -24,3 +24,4 @@
 - 2026-12-01T08:23Z #4504 had a conflict with development (#4503, KvkExampleSetTest); merged development in keeping both assertions (71048e8), instanceDelta vitest green. Still awaiting a maintainer merge.
 - RUNNING 2026-12-01T08:42Z
 - 2026-12-01T08:42Z pipelinq #4504 MERGED (378a1ad4). Next: item 1 rest (Gesprek form, Snel toevoegen chips, side cards).
+- 2026-12-01T08:42Z pipelinq #4504 MERGED (by a maintainer). Next run starts at item 1 rest: Gesprek form, Snel toevoegen chips, side cards.
