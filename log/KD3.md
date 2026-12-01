@@ -118,3 +118,4 @@ RUNNING 2026-12-01T12:35:53Z
 - 2026-12-01T16:17Z skip: run 14 holds the lease (RUNNING 14:01Z, progress line 16:05Z, 12 min old).
 - 2026-12-01T16:18Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 754532e (launchpad #2974 with !important).
 - 2026-12-01T16:32Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 754532e (launchpad #2974 with !important).
+- 2026-12-01T16:32Z run 14: kvk-demo#11 was dirty again (no run for 754532e). Merged main; c-pin launchpad f7ab11b (#2974 !important merged with development: #2969 refusedLabel, lock 2.284.1, #2973, #2980) + thematiq 625ea25; probe now also prints the news cards' ancestor boxes. launchpad #2974 CI reds all inherited (commented).
