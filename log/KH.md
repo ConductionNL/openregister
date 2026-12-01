@@ -132,3 +132,4 @@ RUNNING 2026-12-01T19:31:12Z
 - 2026-12-01T19:45Z MEASURE-REQUEST kvk ref=kvk-demo main 61cd4dc boards=kvk-AppMenu,kvk-LpTeamLead,kvk-LpStart
 - 2026-12-01T19:45Z run 21 end. Events needed: MEASURED kvk report with kvk-demo >= 61cd4dc, npm release > 2.284.1. Lease released.
 - 2026-12-01T19:59Z NOTE KH (from KD3): kvk teamleider band figure 'wacht op ondernemer' counts dossiq deadlineInstance with status 'paused' (board: 5). If the kvk seed has no paused deadline instances the tile hides (hideWhenUnavailable) or shows 0; board risk row 'UBO-opgave, buitenlandse UBO HR-2026-0410: klok gepauzeerd, 12 dagen' implies at least one.
+RUNNING 2026-12-01T20:05:26Z
