@@ -1,0 +1,6 @@
+live-thematiq-1 (run c), 1 Dec 2026 ~16:35-18:00Z. Sandbox: NC 34 (latest-34 tarball), sqlite, php -S :8080 (8 workers, pcov off, router), no OpenRegister during the sweep, no php-imagick, Playwright 1.65.1 (chromium-headless-shell 1255).
+Regression sweep over the 7 commits since 704c1e6d (#2550 bell count, #2551 kvk contacts icon, #2478 stock dark, #2565 kvk sign-in rhythm, #2566 frankendesk La Suite roles, #2567 app-menu shift, #2572 frankendesk apps menu): thematiq development 625ea25e.
+Full Playwright (1 worker, --global-timeout 0): 658 passed, 3 failed, 16 skipped, 1 did not run (59.5 min).
+- SANDBOX: performance budget Theming settings. Without a memcache the distributed cache is a NullCache, so /api/token-sets recomputes the WCAG level of every set on each call (~3 s). With APCu as memcache.local/distributed: ~0.45 s (php -S basic-auth floor), and the page measured +285 ms over the floor on php -S (median 1417 vs 1132 ms); the reference-stack medians (+94 ms) stand. #2478's dark-404 red is gone.
+- SANDBOX: first-time-setup zuiddrecht favicon (has_custom_favicon false: no php-imagick), prometheus-metrics health (no OpenRegister).
+No new app reds from the 7 commits since 704c1e6d.
