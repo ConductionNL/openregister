@@ -28,3 +28,4 @@ RUNNING 2026-12-01T09:12:08Z
 RUNNING 2026-12-01T09:32:26Z
 - 2026-12-01T09:35Z run 8: thematiq PR #2437 (feat/kvk-greeting-band, cb17e47): kvk.css greeting band full-bleed (#e6f2f5, 1px #d9d9d9 line) on the grid item with .cn-header-widget--with-figures, date line 15px heading colour; golden kvk.css hash re-recorded (stale since #2434). stylelint + css checks green. MERGE BLOCKED: the session's permission classifier refused the merge API call; PR left open for Ruben/coordinator. kvk-demo#9 Image run 46616320443 still building.
 - 2026-12-01T09:49Z run 7: kvk-demo#9 measured at thematiq be7932d: LpStart 17/6 -> 14/3 (high/medium). Column now 100-1340 but gap still 16 and greeting still 28px Roboto grey: my kvk.css rules seem only partly applied. Pushed a draft-only probe to #9 (computed styles of container/grid/greeting into the log) + THEMATIQ_REF=bdf11bb (KD1's latest kvk.css). Next run: read the probe in #9's Image log, fix selectors.
+RUNNING 2026-12-01T09:52:30Z
