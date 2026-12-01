@@ -15,3 +15,4 @@ RUNNING 2026-12-01T07:05Z
 - 2026-12-01T07:18Z run 4: design-system PR #1293 (fix/kvk-header-divider-org): Header.dc.html divider right of org/app label, orgName 'Kamer van Koophandel', 12 kvk boards + thumbs rebuilt, verified by screenshot. MERGE REFUSED by permission classifier (same as #2414): both need Ruben's merge. Next run: thematiq workplace bar header (item 4) on feat/kvk-header, following #1293's order. Lease released.
 RUNNING 2026-12-01T07:26Z
 - 2026-12-01T07:26Z run 5: MERGED thematiq #2414 corners (9bb6f03) and design-system #1293 kvk header board (03e453f). Starting item 4 thematiq header on feat/kvk-header.
+- 2026-12-01T07:26Z run 3: #2414 (KVK corners) MERGED 9bb6f03. Next: item 4 header (next run).
