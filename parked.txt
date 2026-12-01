@@ -269,3 +269,4 @@ openregister#11576 507eccad54ca24ca63d2b4e2cf3f632af8ce0071 auto-park: sbom: com
 openregister#11577 dab9c091108d4ae4c5aa6dc34cff54132f544175 auto-park: sbom: composer.lock changed without sbom.cdx.json
 openregister#11578 c7664f1bb88ddee0d6fceecf80c74071c676f3d7 auto-park: sbom: composer.lock changed without sbom.cdx.json
 openregister#11573 f9cc586f9ffa0648718a7422759c876b8e5e2ebc auto-park: sbom: package-lock.json changed without sbom.cdx.json
+openregister#11574 4cd931c86e4c86a73cc752381e5413b9d24329aa auto-park: sbom: package-lock.json changed without sbom.cdx.json
