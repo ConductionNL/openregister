@@ -1,0 +1,5 @@
+# live-launchpad-1 run d, 1 Dec 2026 ~23:15Z-23:45Z. Own rig: NC 34.0.6 (latest-34 tarball) + PostgreSQL 16, php -S :8095 (8 workers, pcov off, router), OR main 779cd3c1, launchpad development 082f2af2, tests/e2e/seed.sh + tests/integration/seed.sh.
+# New since run c: #3008 (spec, live in run c), #3010/#3011 (docs), #3014 (CSS only: start-badge counter caption wraps under the number when its longest word does not fit).
+Regression for #3014: demo-showcase-case-handler + demo-showcase-zuiddrecht (register counters) + dashboard-title-widget + demo-seed-boards + lpvandaag-start-page + title-date-line-parts: 22 passed, 0 failed; public-start-page-admin + widget-picker-miniatures (KPI cards/miniatures): 5 passed, 0 failed.
+Rig note: LAUNCHPAD_E2E_OCC must end in 'php occ'; leave it unset when the checkout sits in <server>/apps/launchpad (occ found two levels up).
+# Totals run d: 27 passed, 0 failed over 8 spec files; no app red, no spec red. Newman not rerun (collection and API unchanged since run c's 256/256).
