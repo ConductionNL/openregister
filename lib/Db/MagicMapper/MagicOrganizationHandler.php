@@ -210,7 +210,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same flag resolveOrganizationScope() takes.
 	 *
-	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	public function resolveWriteScope(
 		bool $adminBypassEnabled = false,
@@ -237,7 +237,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return array{mode: string, uuids: array<int, string>} The scope, widened for reading.
 	 *
-	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function admitShippedConfiguration(array $scope): array {
 		$mode = ($scope['mode'] ?? null);
@@ -259,7 +259,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return string|null The UUID.
 	 *
-	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	public function defaultOrganisation(): ?string {
 		if ($this->defaultOrganisationRead === true) {

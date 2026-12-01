@@ -162,7 +162,7 @@ class RevertHandler implements RevertHandlerInterface {
 	 * @throws LockedException If someone else holds the object's lock
 	 * @throws ObjectStateWriteException If the object is archived or frozen
 	 *
-	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function assertMayRevert(array $context): void {
 		$object = $context['object'];

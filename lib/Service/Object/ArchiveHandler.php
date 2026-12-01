@@ -253,7 +253,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{object: ObjectEntity, register: Register, schema: Schema} The resolved context.
 	 *
-	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function resolveAndAuthorize(ObjectStateRequest $request): array {
 		$result = $this->recording->objects->findAcrossAllSources(
