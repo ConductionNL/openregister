@@ -48,3 +48,4 @@ RUNNING 2026-12-01T09:35Z
 - 2026-12-01T11:00Z run 8: kvk-demo#11 at launchpad 84d9bed + thematiq af957ae: kvk-LpTeamLead 11 high / 5 medium (table head and title insets now match; remaining: band (header widget 28px), news card, card links lost to the menu, content insets, 3,4 figure). launchpad #2920 MERGED (9892187): teamleider band = title widget (greeting heading, date, team summary, 4 figures) as registratie #2916; card headerLinks placement header. #11 re-pinned launchpad 9892187 + thematiq d4332b1; measuring.
 - 2026-12-01T11:05Z skip: run 8 holds the lease (RUNNING 09:35Z, progress line 11:00Z, 6 min old).
 - 2026-12-01T11:14Z skip: run 8 holds the lease (RUNNING 09:35Z, progress line 11:00Z, 14 min old).
+- 2026-12-01T11:15Z run 8: run 46632319872 measuring (launchpad 9892187 + thematiq d4332b1). kvk-demo#11 now conflicts with main (pins moved); merge main in before any further re-pin.
