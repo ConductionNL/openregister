@@ -8,3 +8,4 @@ RUNNING 2026-12-01T07:23:47Z
 2026-12-01T07:24:25Z openregister#11540 gemerged (c33b0ee615b903328abbcb95c90d0b546c02a8e9); kvk-demo#4 pint OPENREGISTER_REF daarop.
 2026-12-01T07:24:47Z kvk-demo#4: conflict met main (#2 compdiff verplaatste de thematiq-ARG) opgelost; thematiq-bump nu in de build-stage.
 2026-12-01T07:28:58Z kvk-demo#4: eerste seedrun koos 23 KvK-zaaktypen en 31 te verwijderen, maar Dossiq weigert een gepubliceerd zaaktype te verwijderen; seed zet ze nu eerst op concept (PATCH isDraft) na de zaken.
+2026-12-01T07:30:35Z dossiq#7682 gemerged (c84f7e402aeb53b0358f005a8d40a4bfa5a45776); kvk-demo#4 pint DOSSIQ_REF daarop. Openstaand: kvk-demo#4 (Image-job, daarna merge door Ruben).
