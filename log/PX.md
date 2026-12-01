@@ -20,3 +20,4 @@ RUNNING 2026-12-01T08:05:25Z
 - 2026-12-01T10:30Z coordinator: REOPENED (measure header, sidebar and app menu; right user per board), see LANE-PX.md.
 RUNNING 2026-12-01T10:30:26Z
 - 2026-12-01 10:33 UTC: run 4 (reopen): no local stack (ghcr blobs + quay blocked). Draft dump PRs kvk-demo #13, zuiddrecht #16 print the live chrome DOM; building compdiff chrome part detection on design-system px/chrome-parts
+- 2026-12-01 10:44 UTC: design-system px/chrome-parts pushed (chrome.js: role-based header/nav/appmenu parts, pairChrome, state flags, tests green). Zuiddrecht dump PR is #17 (not #16). Waiting on dump runs to tune against live DOM
