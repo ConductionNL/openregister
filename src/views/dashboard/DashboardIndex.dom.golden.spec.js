@@ -327,7 +327,19 @@ describe('DashboardIndex markup', () => {
 	it('keeps showing data while the search statistics load', async () => {
 		filledStores()
 		searchTrailStore.statisticsLoading = true
-		expect(attrsOf(await mountPage(), 'CnDashboardPage').loading).toBe(false)
+		const html = domOf(await mountPage())
+		expect(html).not.toContain('widget-loading')
+		expect(html).not.toContain('<x-ncloadingicon class="kpi-value"')
+	})
+
+	it('mounts the grid at once and lets each widget wait for its own data', async () => {
+		dashboardStore.loading = true
+		const wrapper = await mountPage()
+		expect(attrsOf(wrapper, 'CnDashboardPage').loading).toBeUndefined()
+		const html = domOf(wrapper)
+		expect(html.match(/class="widget-loading"/g)).toHaveLength(4)
+		expect(html.match(/<x-ncloadingicon class="kpi-value"/g)).toHaveLength(5)
+		expect(html).not.toContain('No register data available')
 	})
 
 	it('renders a dashboard with data on all time', async () => {
