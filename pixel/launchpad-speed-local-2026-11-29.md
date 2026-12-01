@@ -191,3 +191,29 @@ Round 4 on this box type measured the Workspace +676 / +720; the round-4 and rou
 Where the Workspace's ~500 ms goes (trace, admin, mean of 3, development before the split): main-thread EvaluateScript of launchpad-main 313 ms (the app mounts synchronously inside it), V8 compile 279 vs 164 ms on the floor, UpdateLayoutTree 151 vs 31 ms. CPU profile self time in launchpad-main: @vue/runtime-core 85 ms, module bootstrap 50 ms, CnDashboardGrid 32 ms, @vue/reactivity 30 ms, runtime-dom 16 ms. So: building and styling the first board render, not loading code.
 
 Per the lane rule the Workspace is over, so the numbers are written and the lane stops; the coordinator decides.
+
+## lp-render-speed, cloud lane cloud-lptq-lp-render-speed (1 Dec 2026, 06:20-08:00Z)
+
+Own cloud sandbox: NC 34.0.6 from git tag + 3rdparty, PostgreSQL 16, Redis (local/distributed/locking), `php -S` 8 workers + opcache (validate_timestamps 0), 4 vCPU, load 1.7-5.4; the git build ships no notifications app and its chunk is blocked by route for floor and page alike. `occ launchpad:demo:load`. Tool: nextcloud-vue `testing/performance.js` `measureLoad`, 1920x1080, form login, 2 warm-up pairs, then per round and variant 5 interleaved floor (/apps/dashboard/) / Workspace pairs; variants toggled by swapping `js/` and `css/nextcloud-vue.css` between rounds of the same run. Traces: devtools.timeline + invalidation tracking, mean of 3.
+
+What the first board render spends (admin, development c574a9ed): style recalculation 219-252 ms over ~54 passes, 7,400-8,100 elements restyled on a page of ~1,040 elements, so the page is restyled about seven times. Invalidation tracking: every DOM insert during mount re-checks `body:has(.cn-look-board):not(:has(.cn-look-nextcloud))`, the scope of nextcloud-vue's 38 overlay rules (menus, dropdowns, modal mask teleported to `<body>`), and `<body>` as a `:has()` subject invalidates the whole page. Upper bound (scope rewritten in the built files): 3,676 elements, 144 ms. `html:has(.splitpanes--dragging)` (launchpad's loader) and stripping nextcloud-vue.css to its ~350 used rules each change nothing measurable. Vue itself is small: ~290 component instances, ~700 effects at first render; CnDashboardGrid's `syncMinRow` read is the first full style pass (30 ms), not an extra one.
+
+Load waterfall (admin): launchpad-main evaluates 627-940 ms; the first-screen renderer chunks were requested only once the dashboard view mounted, in two waves (933 and 1,069 ms); the widgets' data requests (weather, attention, calendar, activity) started ~1,320 ms and each takes 130-220 ms on `php -S`. The measured load ends when the last of those returns, so main-thread savings move the end only as far as they move those requests.
+
+Built and merged:
+- nextcloud-vue#2618 (2.276.0): the 38 rules start with `html[data-cn-board-look][data-cn-board-overlays]` (same specificity, (0,2,1)); `watchBoardOverlays()` keeps the flag equal to the old `:has()` condition through a MutationObserver, started by `enableBoardLookStyle()`. Admin trace: 7,589 -> 3,796 elements restyled, 219 -> 145 ms. Pieter's Workspace unchanged (~170 ms, ~5,100 elements: widgets mounting).
+- launchpad#2893: the first-screen renderers start loading from `dashboardFirstLoad.active` before the app renders (REQ-WDG-053): one chunk wave from ~770 ms; widget data requests start ~60-70 ms earlier (median of 5).
+- launchpad#2895: raise to 2.276.0, archive first-render-speed.
+
+Full-load deltas over the Dashboard floor (median per round):
+
+| Run | Variant | admin | pieter |
+| --- | --- | --- | --- |
+| A/B preload only | A development | +514 / +490 / +496 | +534 / +442 / +471 |
+| | B + preload | +426 / +566 / +493 | +515 / +470 / +514 |
+| A/F library | A development | +541 / +648 / +514 | +476 / +516 / +528 |
+| | F + preload + overlay flag | +529 / +463 / +508 | +562 / +477 / +568 |
+| A/H final | A development | +470 / +502 / +499 | +503 / +561 / +585 |
+| | H development + #2893 + 2.276.0 | +434 / +531 / +456 | +422 / +621 / +669 |
+
+Reading: the total stays within this box's round-to-round noise (±100 ms). The main thread does less (style recalculation -75 ms for admin), but the Workspace's extra over the floor is its widgets' own API round trips after mount. Next levers, none built here: carry the first-screen widgets' data in the page as `workspaceApiReads` does for the boot reads (weather, attention, calendar events, activity), or start those requests from the preload instead of each widget's mount.
