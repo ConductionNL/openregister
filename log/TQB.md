@@ -36,3 +36,4 @@ RUNNING 2026-12-01T09:47:17Z
 DONE
 - 2026-12-01T10:30Z coordinator: REOPENED for item 10 (login/header/app menu/sidebar pixel work, see LANE-TQB.md).
 RUNNING 2026-12-01T10:30:27Z
+- 2026-12-01T10:32Z run 6: item 10 started with kvk-SignIn (thematiq feat/kvk-signin-board: aside below the band, figure line heights, magenta SSO + outline submit, device link in the footer, watermark, remember-me default). No docker in the cloud run: measure via a kvk-demo draft pin.
