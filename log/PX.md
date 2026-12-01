@@ -12,3 +12,4 @@ RUNNING 2026-12-01T07:04:48Z
 RUNNING 2026-12-01T07:34:04Z
 - 2026-12-01 07:34 UTC: run 3: waiting on zuiddrecht #15 gated run 46598510589 and kvk-demo main run 46598000076; READMEs checked in both
 RUNNING 2026-12-01T07:34:26Z
+- 2026-12-01 07:43 UTC: zuiddrecht #15 gated run green with identical counts (stable); merged to main 11e3cf2. kvk-demo main run 46598010868 green incl. pixel step + push. Waiting for zuiddrecht main run
