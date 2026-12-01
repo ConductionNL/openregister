@@ -21,3 +21,5 @@ RUNNING 2026-12-01T12:25:48Z
 RUNNING 2026-12-01T12:46:10Z
 - 2026-12-01T12:46:24Z run 7: nothing to do now. kvk-demo main 64d7afb: seed.sh:87 menu.personalPolicy additive, THEMATIQ_REF 965ddb8 contains 446a49a. Image runs on main not finished (46643173130 attempt 2 on 15942c8, 46647164579 on 68c5c81 in progress, 46648257740 on 64d7afb queued). Event needed: an Image run on kvk-demo main green -> next TM run writes DONE.
 RUNNING 2026-12-01T13:06:51Z
+- 2026-12-01T13:07:06Z run 8: kvk-demo main Image 46647164579 on 68c5c81 GREEN (also 46643173130 on 15942c8); 68c5c81 seed.sh:87 menu.personalPolicy {"pinned":"additive","hidden":"additive"}, THEMATIQ_REF d9330ce contains 446a49a (#2458/#2460/#2461). All TM PRs merged and kvk-demo builds them with the kvk policy seeded.
+DONE
