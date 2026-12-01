@@ -1,0 +1,11 @@
+cloud-lptq tq-done (lane 24), 1 Dec 2026 ~07:05-08:50Z. Sandbox: NC 34.0.6 (GitHub release tarball), PostgreSQL 16, Redis locking + distributed, php -S :8080 (8 workers, pcov off, router), Playwright 1.65.1 (browser build 1255 -> preinstalled 1243). No php-imagick in this mirror.
+Newman (tests/integration/run-newman.sh) on thematiq development 9c31129: 85 requests / 181 assertions, 0 failed.
+Full Playwright on development 9c31129 (one run, 1 worker, 1.2 h): 647 passed, 13 failed, 1 flaky, 16 skipped, 1 did not run.
+The 13 reds, all new since tq-e2e (30 Nov ac4cc8b9), from the 30 Nov / 1 Dec merges:
+- APP: action-colour-unset: 'kvk dark: the main button does not wear the set's own action colour' since bb0851d (KVK declares an action colour; its generated dark sheet states the button as a literal). Check fixed: thematiq#2418 (merged 1721f4ce).
+- APP: admin-page-axe #layout and #dark: axe 'label' critical, the dark-variant switch borrowed into the panels without its label since #2392. thematiq#2421 (merged 360f676c).
+- APP: admin-page-axe #components/own: '· Your component' 3.33:1 on a ground mixed from --color-background-plain. thematiq#2422 (merged 8ff79e03).
+- STALE SPECS: admin-settings x3 (heading 'Thematiq' -> version card), admin-audit-and-downloads (Who cell name + role), admin-board-panels 3.6 (#dark button), token-set-contrast-audit (apply dialog notice .thematiq-apply-notice--contrast). thematiq#2423 (merged 99401d7d).
+- SANDBOX: prometheus-metrics health (OpenRegister was not enabled; passes with it), first-time-setup zuiddrecht favicon (no php-imagick, as tq-e2e), performance budget (php -S, not the reference stack; speed accepted on medians 06:55Z).
+Re-run of the seven spec files on the four fixes + OpenRegister enabled: 81 passed, 1 skipped, 0 failed.
+FOLLOW-UP (not fixed): with the stock 'nextcloud' set active, the overview's Dark variant card (admin-typography-cards -> admin-dark-panel summary) fetches css/tokens/dark/nextcloud.css, which does not exist (404 on every Theming settings load); the perf budget's priming load then reports it pending. With zuiddrecht active it does not happen.
