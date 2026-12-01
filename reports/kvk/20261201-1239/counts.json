@@ -1,0 +1,32 @@
+{
+ "boards": {
+  "kvk-Header": {
+   "high": 8,
+   "medium": 0
+  },
+  "kvk-Sidebar": {
+   "high": 7,
+   "medium": 0
+  },
+  "kvk-AppMenu": {
+   "high": 25,
+   "medium": 0
+  },
+  "kvk-SignIn": {
+   "high": 0,
+   "medium": 2
+  },
+  "kvk-Dashboard": {
+   "high": 14,
+   "medium": 2
+  },
+  "kvk-LpStart": {
+   "high": 19,
+   "medium": 3
+  },
+  "kvk-LpTeamLead": {
+   "high": 10,
+   "medium": 5
+  }
+ }
+}

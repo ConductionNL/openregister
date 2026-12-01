@@ -1,0 +1,3840 @@
+{
+ "board": "kvk-LpStart",
+ "url": "/apps/launchpad/start",
+ "height": 1560,
+ "measuredAt": "2026-12-01T13:19:11.472Z",
+ "exempted": {
+  "kinds": [
+   "banner"
+  ],
+  "board": [],
+  "live": []
+ },
+ "counts": {
+  "boardComponents": 23,
+  "liveComponents": 14,
+  "paired": 8,
+  "missingOnLive": 5,
+  "extraOnLive": 6,
+  "flaggedComponents": 8
+ },
+ "page": {
+  "board": {
+   "background": "rgb(255, 255, 255)",
+   "share": 46
+  },
+  "live": {
+   "background": "rgb(255, 255, 255)",
+   "share": 69
+  }
+ },
+ "components": [
+  {
+   "name": "Mijn werkvoorraad",
+   "role": "card",
+   "matchedBy": "title",
+   "board": {
+    "role": "card",
+    "rect": {
+     "x": 573,
+     "y": 366.6,
+     "w": 367.5,
+     "h": 325
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 20,
+      "bottom": 8,
+      "left": 22,
+      "right": 22
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 4,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(255, 147, 0)",
+     "borderRadius": 0,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 4
+    },
+    "title": "Mijn werkvoorraad",
+    "header": {
+     "fontSize": 20,
+     "fontWeight": 700,
+     "lineHeight": 24,
+     "color": "rgb(0, 82, 110)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Ciutadella",
+     "titleInsetLeft": 23,
+     "titleInsetTop": 24,
+     "rowPadding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "rowBorderBottom": 0,
+     "rowHeight": 24,
+     "actions": 1,
+     "separator": 1,
+     "separatorColor": "rgb(239, 239, 239)"
+    },
+    "content": {
+     "firstRowInsetLeft": 23,
+     "minInsetLeft": 23,
+     "gapBelowTitle": 25,
+     "insetTop": null,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 15,
+      "fontWeight": 500,
+      "lineHeight": 18,
+      "color": "rgb(52, 52, 52)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Roboto"
+     }
+    },
+    "cls": "k-card",
+    "libClass": null
+   },
+   "live": {
+    "role": "card",
+    "rect": {
+     "x": 575,
+     "y": 301,
+     "w": 367.5,
+     "h": 388
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 20,
+      "bottom": 12,
+      "left": 0,
+      "right": 0
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 4,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(255, 147, 0)",
+     "borderRadius": 0,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 0
+    },
+    "title": "Mijn werkvoorraad",
+    "header": {
+     "fontSize": 20,
+     "fontWeight": 700,
+     "lineHeight": 24,
+     "color": "rgb(0, 82, 110)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Ciutadella",
+     "titleInsetLeft": 23,
+     "titleInsetTop": 32,
+     "rowPadding": {
+      "top": 20,
+      "right": 22,
+      "bottom": 8,
+      "left": 22
+     },
+     "rowBorderBottom": 0,
+     "rowHeight": 68,
+     "actions": 2,
+     "separator": 0,
+     "separatorColor": null
+    },
+    "content": {
+     "firstRowInsetLeft": 15,
+     "minInsetLeft": 1,
+     "gapBelowTitle": 26,
+     "insetTop": null,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 13,
+      "fontWeight": 500,
+      "lineHeight": 15.6,
+      "color": "rgb(117, 117, 117)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Roboto"
+     }
+    },
+    "cls": "cn-widget-wrapper.cn-widget-wrapper--nc-dashboard",
+    "libClass": "cn-widget-wrapper"
+   },
+   "cropMismatchPct": 11.9,
+   "rows": [
+    {
+     "prop": "rect.w",
+     "board": 367.5,
+     "live": 367.5,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "rect.h",
+     "board": 325,
+     "live": 388,
+     "delta": 63,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.top",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.bottom",
+     "board": 8,
+     "live": 12,
+     "delta": 4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.left",
+     "board": 22,
+     "live": 0,
+     "delta": -22,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.right",
+     "board": 22,
+     "live": 0,
+     "delta": -22,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.top",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.right",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.bottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.left",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.top",
+     "board": 4,
+     "live": 4,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.right",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.bottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.left",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(255, 147, 0)",
+     "live": "rgb(255, 147, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.gap",
+     "board": 4,
+     "live": 0,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "header.fontSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.lineHeight",
+     "board": 24,
+     "live": 24,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.color",
+     "board": "rgb(0, 82, 110)",
+     "live": "rgb(0, 82, 110)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontFamily",
+     "board": "Ciutadella",
+     "live": "Ciutadella",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetLeft",
+     "board": 23,
+     "live": 23,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetTop",
+     "board": 24,
+     "live": 32,
+     "delta": 8,
+     "flag": "spacing"
+    },
+    {
+     "prop": "header.rowBorderBottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.actions",
+     "board": 1,
+     "live": 2,
+     "delta": 1,
+     "flag": null
+    },
+    {
+     "prop": "header.separator",
+     "board": 1,
+     "live": 0,
+     "delta": -1,
+     "flag": "border absent on live"
+    },
+    {
+     "prop": "content.firstRowInsetLeft",
+     "board": 23,
+     "live": 15,
+     "delta": -8,
+     "flag": "spacing"
+    },
+    {
+     "prop": "content.minInsetLeft",
+     "board": 23,
+     "live": 1,
+     "delta": -22,
+     "flag": "spacing"
+    },
+    {
+     "prop": "content.gapBelowTitle",
+     "board": 25,
+     "live": 26,
+     "delta": 1,
+     "flag": null
+    },
+    {
+     "prop": "content.insetTop",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 4,
+   "score": 10
+  },
+  {
+   "name": "Agenda",
+   "role": "card",
+   "matchedBy": "title",
+   "board": {
+    "role": "card",
+    "rect": {
+     "x": 960.5,
+     "y": 366.6,
+     "w": 367.5,
+     "h": 321
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 20,
+      "bottom": 8,
+      "left": 22,
+      "right": 22
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 4,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(255, 147, 0)",
+     "borderRadius": 0,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 4
+    },
+    "title": "Agenda",
+    "header": {
+     "fontSize": 20,
+     "fontWeight": 700,
+     "lineHeight": 24,
+     "color": "rgb(0, 82, 110)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Ciutadella",
+     "titleInsetLeft": 23,
+     "titleInsetTop": 24,
+     "rowPadding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "rowBorderBottom": 0,
+     "rowHeight": 24,
+     "actions": 1,
+     "separator": 1,
+     "separatorColor": "rgb(239, 239, 239)"
+    },
+    "content": {
+     "firstRowInsetLeft": 81,
+     "minInsetLeft": 23,
+     "gapBelowTitle": 25,
+     "insetTop": null,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 15,
+      "fontWeight": 500,
+      "lineHeight": 18,
+      "color": "rgb(52, 52, 52)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Roboto"
+     }
+    },
+    "cls": "k-card",
+    "libClass": null
+   },
+   "live": {
+    "role": "card",
+    "rect": {
+     "x": 962.5,
+     "y": 301,
+     "w": 367.5,
+     "h": 388
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 4,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(255, 147, 0)",
+     "borderRadius": 0,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 0
+    },
+    "title": "Agenda",
+    "header": {
+     "fontSize": 20,
+     "fontWeight": 700,
+     "lineHeight": 24,
+     "color": "rgb(0, 82, 110)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Ciutadella",
+     "titleInsetLeft": 23,
+     "titleInsetTop": 24,
+     "rowPadding": {
+      "top": 20,
+      "right": 22,
+      "bottom": 8,
+      "left": 22
+     },
+     "rowBorderBottom": 0,
+     "rowHeight": 52,
+     "actions": 1,
+     "separator": 1,
+     "separatorColor": "rgb(239, 239, 239)"
+    },
+    "content": {
+     "firstRowInsetLeft": 21,
+     "minInsetLeft": 21,
+     "gapBelowTitle": 19,
+     "insetTop": null,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 12,
+      "fontWeight": 600,
+      "lineHeight": 18,
+      "color": "rgb(117, 117, 117)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Roboto"
+     }
+    },
+    "cls": "cn-widget-wrapper.cn-widget-wrapper--nc-dashboard",
+    "libClass": "cn-widget-wrapper"
+   },
+   "cropMismatchPct": 10.1,
+   "rows": [
+    {
+     "prop": "rect.w",
+     "board": 367.5,
+     "live": 367.5,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "rect.h",
+     "board": 321,
+     "live": 388,
+     "delta": 67,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.top",
+     "board": 20,
+     "live": 0,
+     "delta": -20,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.bottom",
+     "board": 8,
+     "live": 0,
+     "delta": -8,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.left",
+     "board": 22,
+     "live": 0,
+     "delta": -22,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.right",
+     "board": 22,
+     "live": 0,
+     "delta": -22,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.top",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.right",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.bottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.left",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.top",
+     "board": 4,
+     "live": 4,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.right",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.bottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.left",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(255, 147, 0)",
+     "live": "rgb(255, 147, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.gap",
+     "board": 4,
+     "live": 0,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "header.fontSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.lineHeight",
+     "board": 24,
+     "live": 24,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.color",
+     "board": "rgb(0, 82, 110)",
+     "live": "rgb(0, 82, 110)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontFamily",
+     "board": "Ciutadella",
+     "live": "Ciutadella",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetLeft",
+     "board": 23,
+     "live": 23,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetTop",
+     "board": 24,
+     "live": 24,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.rowBorderBottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.actions",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.separator",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "content.firstRowInsetLeft",
+     "board": 81,
+     "live": 21,
+     "delta": -60,
+     "flag": "spacing"
+    },
+    {
+     "prop": "content.minInsetLeft",
+     "board": 23,
+     "live": 21,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "content.gapBelowTitle",
+     "board": 25,
+     "live": 19,
+     "delta": -6,
+     "flag": "spacing"
+    },
+    {
+     "prop": "content.insetTop",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 2,
+   "score": 4.8
+  },
+  {
+   "name": "Vandaag eerst",
+   "role": "card",
+   "matchedBy": "title",
+   "board": {
+    "role": "card",
+    "rect": {
+     "x": 112,
+     "y": 366.6,
+     "w": 441,
+     "h": 420
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 20,
+      "bottom": 8,
+      "left": 22,
+      "right": 22
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 4,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(255, 147, 0)",
+     "borderRadius": 0,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 4
+    },
+    "title": "Vandaag eerst",
+    "header": {
+     "fontSize": 20,
+     "fontWeight": 700,
+     "lineHeight": 24,
+     "color": "rgb(0, 82, 110)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Ciutadella",
+     "titleInsetLeft": 23,
+     "titleInsetTop": 24,
+     "rowPadding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "rowBorderBottom": 0,
+     "rowHeight": 24,
+     "actions": 0,
+     "separator": 1,
+     "separatorColor": "rgb(239, 239, 239)"
+    },
+    "content": {
+     "firstRowInsetLeft": 81,
+     "minInsetLeft": 23,
+     "gapBelowTitle": 25,
+     "insetTop": null,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 15,
+      "fontWeight": 500,
+      "lineHeight": 18,
+      "color": "rgb(52, 52, 52)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Roboto"
+     }
+    },
+    "cls": "k-card",
+    "libClass": null
+   },
+   "live": {
+    "role": "card",
+    "rect": {
+     "x": 110,
+     "y": 301,
+     "w": 445,
+     "h": 388
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 4,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(255, 147, 0)",
+     "borderRadius": 0,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 0
+    },
+    "title": "Vandaag eerst",
+    "header": {
+     "fontSize": 20,
+     "fontWeight": 700,
+     "lineHeight": 24,
+     "color": "rgb(0, 82, 110)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Ciutadella",
+     "titleInsetLeft": 23,
+     "titleInsetTop": 24,
+     "rowPadding": {
+      "top": 20,
+      "right": 22,
+      "bottom": 8,
+      "left": 22
+     },
+     "rowBorderBottom": 0,
+     "rowHeight": 52,
+     "actions": 0,
+     "separator": 1,
+     "separatorColor": "rgb(239, 239, 239)"
+    },
+    "content": {
+     "firstRowInsetLeft": 21,
+     "minInsetLeft": 21,
+     "gapBelowTitle": 23,
+     "insetTop": null,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 16,
+      "fontWeight": 700,
+      "lineHeight": 20.8,
+      "color": "rgb(52, 52, 52)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Ciutadella"
+     }
+    },
+    "cls": "cn-widget-wrapper.cn-widget-wrapper--nc-dashboard",
+    "libClass": "cn-widget-wrapper"
+   },
+   "cropMismatchPct": 10.5,
+   "rows": [
+    {
+     "prop": "rect.w",
+     "board": 441,
+     "live": 445,
+     "delta": 4,
+     "flag": null
+    },
+    {
+     "prop": "rect.h",
+     "board": 420,
+     "live": 388,
+     "delta": -32,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.top",
+     "board": 20,
+     "live": 0,
+     "delta": -20,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.bottom",
+     "board": 8,
+     "live": 0,
+     "delta": -8,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.left",
+     "board": 22,
+     "live": 0,
+     "delta": -22,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.right",
+     "board": 22,
+     "live": 0,
+     "delta": -22,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.top",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.right",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.bottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.left",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.top",
+     "board": 4,
+     "live": 4,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.right",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.bottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.left",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(255, 147, 0)",
+     "live": "rgb(255, 147, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.gap",
+     "board": 4,
+     "live": 0,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "header.fontSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.lineHeight",
+     "board": 24,
+     "live": 24,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.color",
+     "board": "rgb(0, 82, 110)",
+     "live": "rgb(0, 82, 110)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontFamily",
+     "board": "Ciutadella",
+     "live": "Ciutadella",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetLeft",
+     "board": 23,
+     "live": 23,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetTop",
+     "board": 24,
+     "live": 24,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.rowBorderBottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.actions",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.separator",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "content.firstRowInsetLeft",
+     "board": 81,
+     "live": 21,
+     "delta": -60,
+     "flag": "spacing"
+    },
+    {
+     "prop": "content.minInsetLeft",
+     "board": 23,
+     "live": 21,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "content.gapBelowTitle",
+     "board": 25,
+     "live": 23,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "content.insetTop",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 1,
+   "score": 3
+  },
+  {
+   "name": "Team registratie Utrecht",
+   "role": "card",
+   "matchedBy": "title",
+   "board": {
+    "role": "card",
+    "rect": {
+     "x": 112,
+     "y": 1421.4,
+     "w": 1216,
+     "h": 76
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 18,
+      "right": 22,
+      "bottom": 18,
+      "left": 22
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(217, 217, 217)",
+     "borderRadius": 8,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 16
+    },
+    "title": "Team registratie Utrecht",
+    "header": {
+     "fontSize": 16,
+     "fontWeight": 700,
+     "lineHeight": 19.2,
+     "color": "rgb(0, 82, 110)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Ciutadella",
+     "titleInsetLeft": 23,
+     "titleInsetTop": 28.5,
+     "rowPadding": null,
+     "rowBorderBottom": 0,
+     "rowHeight": 19,
+     "actions": 1,
+     "separator": 0,
+     "separatorColor": null
+    },
+    "cls": "k-card",
+    "libClass": null
+   },
+   "live": {
+    "role": "card",
+    "rect": {
+     "x": 110,
+     "y": 1253,
+     "w": 1220,
+     "h": 184
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(217, 217, 217)",
+     "borderRadius": 8,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 0
+    },
+    "title": "Team registratie Utrecht",
+    "header": {
+     "fontSize": 16,
+     "fontWeight": 700,
+     "lineHeight": 19.2,
+     "color": "rgb(0, 82, 110)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Ciutadella",
+     "titleInsetLeft": 23,
+     "titleInsetTop": 31.4,
+     "rowPadding": {
+      "top": 20,
+      "right": 22,
+      "bottom": 8,
+      "left": 22
+     },
+     "rowBorderBottom": 0,
+     "rowHeight": 68,
+     "actions": 1,
+     "separator": 1,
+     "separatorColor": "rgb(239, 239, 239)"
+    },
+    "content": {
+     "firstRowInsetLeft": 1099.4,
+     "minInsetLeft": 21,
+     "gapBelowTitle": 21.6,
+     "insetTop": null,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 13,
+      "fontWeight": 400,
+      "lineHeight": 19.5,
+      "color": "rgb(117, 117, 117)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Roboto"
+     }
+    },
+    "cls": "cn-widget-wrapper.cn-widget-wrapper--nc-dashboard",
+    "libClass": "cn-widget-wrapper"
+   },
+   "cropMismatchPct": 15.5,
+   "rows": [
+    {
+     "prop": "rect.w",
+     "board": 1216,
+     "live": 1220,
+     "delta": 4,
+     "flag": null
+    },
+    {
+     "prop": "rect.h",
+     "board": 76,
+     "live": 184,
+     "delta": 108,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.top",
+     "board": 18,
+     "live": 0,
+     "delta": -18,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.right",
+     "board": 22,
+     "live": 0,
+     "delta": -22,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.bottom",
+     "board": 18,
+     "live": 0,
+     "delta": -18,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.left",
+     "board": 22,
+     "live": 0,
+     "delta": -22,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.top",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.right",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.bottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.left",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.top",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.right",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.bottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.left",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(217, 217, 217)",
+     "live": "rgb(217, 217, 217)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 8,
+     "live": 8,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.gap",
+     "board": 16,
+     "live": 0,
+     "delta": -16,
+     "flag": null
+    },
+    {
+     "prop": "header.fontSize",
+     "board": 16,
+     "live": 16,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.lineHeight",
+     "board": 19.2,
+     "live": 19.2,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.color",
+     "board": "rgb(0, 82, 110)",
+     "live": "rgb(0, 82, 110)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontFamily",
+     "board": "Ciutadella",
+     "live": "Ciutadella",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetLeft",
+     "board": 23,
+     "live": 23,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetTop",
+     "board": 28.5,
+     "live": 31.4,
+     "delta": 2.9,
+     "flag": "spacing"
+    },
+    {
+     "prop": "header.rowBorderBottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.actions",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.separator",
+     "board": 0,
+     "live": 1,
+     "delta": 1,
+     "flag": "border extra on live"
+    },
+    {
+     "prop": "content.firstRowInsetLeft",
+     "board": null,
+     "live": 1099.4,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.minInsetLeft",
+     "board": null,
+     "live": 21,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.gapBelowTitle",
+     "board": null,
+     "live": 21.6,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.insetTop",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 2,
+   "score": 4.4
+  },
+  {
+   "name": "card@929,1027",
+   "role": "card",
+   "matchedBy": "lead",
+   "board": {
+    "role": "card",
+    "rect": {
+     "x": 929.3,
+     "y": 1026.6,
+     "w": 398.7,
+     "h": 80
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 14,
+      "right": 16,
+      "bottom": 14,
+      "left": 16
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(217, 217, 217)",
+     "borderRadius": 8,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 12
+    },
+    "lead": "Inschrijven eenmanszaak 4.1",
+    "content": {
+     "firstRowInsetLeft": 17,
+     "minInsetLeft": 17,
+     "gapBelowTitle": null,
+     "insetTop": 15,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 15,
+      "fontWeight": 500,
+      "lineHeight": 18,
+      "color": "rgb(52, 52, 52)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Roboto"
+     }
+    },
+    "record": {
+     "deck": 4,
+     "index": 0,
+     "count": 4
+    },
+    "structure": "meta / deadline",
+    "cls": "k-link",
+    "libClass": null
+   },
+   "live": {
+    "role": "card",
+    "rect": {
+     "x": 955.7,
+     "y": 968,
+     "w": 489.4,
+     "h": 56.4
+    },
+    "frame": "border",
+    "depth": 1,
+    "props": {
+     "padding": {
+      "top": 10,
+      "right": 12,
+      "bottom": 10,
+      "left": 12
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(217, 217, 217)",
+     "borderRadius": 8,
+     "background": "color(srgb 0.981176 0.981176 0.981176)",
+     "boxShadow": "none",
+     "gap": 10
+    },
+    "title": "Inschrijven eenmanszaak 4.1",
+    "header": {
+     "fontSize": 14,
+     "fontWeight": 700,
+     "lineHeight": 16.8,
+     "color": "rgb(52, 52, 52)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Roboto",
+     "titleInsetLeft": 55,
+     "titleInsetTop": 11,
+     "rowPadding": null,
+     "rowBorderBottom": 0,
+     "rowHeight": 16.8,
+     "actions": 0,
+     "separator": 0,
+     "separatorColor": null
+    },
+    "record": {
+     "deck": 1,
+     "index": 0,
+     "count": 4
+    },
+    "structure": "title / deadline",
+    "cls": "cn-links-widget__link.cn-links-widget__link--card-row",
+    "libClass": "cn-links-widget__link"
+   },
+   "cropMismatchPct": null,
+   "rows": [
+    {
+     "prop": "header (title row)",
+     "board": "absent",
+     "live": "present",
+     "delta": null,
+     "flag": "chrome"
+    },
+    {
+     "prop": "rect.w",
+     "board": 398.7,
+     "live": 489.4,
+     "delta": 90.7,
+     "flag": "size"
+    },
+    {
+     "prop": "rect.h",
+     "board": 80,
+     "live": 56.4,
+     "delta": -23.6,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.top",
+     "board": 14,
+     "live": 10,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.right",
+     "board": 16,
+     "live": 12,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.bottom",
+     "board": 14,
+     "live": 10,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.left",
+     "board": 16,
+     "live": 12,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.top",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.right",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.bottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.left",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.top",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.right",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.bottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.left",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(217, 217, 217)",
+     "live": "rgb(217, 217, 217)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 8,
+     "live": 8,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "color(srgb 0.981176 0.981176 0.981176)",
+     "delta": null,
+     "flag": "color"
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.gap",
+     "board": 12,
+     "live": 10,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "lead",
+     "board": "Inschrijven eenmanszaak 4.1",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.firstRowInsetLeft",
+     "board": 17,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.minInsetLeft",
+     "board": 17,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.gapBelowTitle",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.insetTop",
+     "board": 15,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "structure",
+     "board": "meta / deadline",
+     "live": "title / deadline",
+     "delta": null,
+     "flag": "structure differs"
+    },
+    {
+     "prop": "header.fontSize",
+     "board": null,
+     "live": 14,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontWeight",
+     "board": null,
+     "live": 700,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.lineHeight",
+     "board": null,
+     "live": 16.8,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.color",
+     "board": null,
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.letterSpacing",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.textTransform",
+     "board": null,
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontFamily",
+     "board": null,
+     "live": "Roboto",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetLeft",
+     "board": null,
+     "live": 55,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetTop",
+     "board": null,
+     "live": 11,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.rowBorderBottom",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.actions",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.separator",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 4,
+   "score": 8
+  },
+  {
+   "name": "card@929,1117",
+   "role": "card",
+   "matchedBy": "lead",
+   "board": {
+    "role": "card",
+    "rect": {
+     "x": 929.3,
+     "y": 1116.6,
+     "w": 398.7,
+     "h": 80
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 14,
+      "right": 16,
+      "bottom": 14,
+      "left": 16
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(217, 217, 217)",
+     "borderRadius": 8,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 12
+    },
+    "lead": "UBO-opgave 2.3",
+    "content": {
+     "firstRowInsetLeft": 17,
+     "minInsetLeft": 17,
+     "gapBelowTitle": null,
+     "insetTop": 15,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 15,
+      "fontWeight": 500,
+      "lineHeight": 18,
+      "color": "rgb(52, 52, 52)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Roboto"
+     }
+    },
+    "record": {
+     "deck": 4,
+     "index": 1,
+     "count": 4
+    },
+    "structure": "meta / deadline pill",
+    "cls": "k-link",
+    "libClass": null
+   },
+   "live": {
+    "role": "card",
+    "rect": {
+     "x": 955.7,
+     "y": 1034.4,
+     "w": 489.4,
+     "h": 56.4
+    },
+    "frame": "border",
+    "depth": 1,
+    "props": {
+     "padding": {
+      "top": 10,
+      "right": 12,
+      "bottom": 10,
+      "left": 12
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(217, 217, 217)",
+     "borderRadius": 8,
+     "background": "color(srgb 0.981176 0.981176 0.981176)",
+     "boxShadow": "none",
+     "gap": 10
+    },
+    "title": "UBO-opgave 2.3",
+    "header": {
+     "fontSize": 14,
+     "fontWeight": 700,
+     "lineHeight": 16.8,
+     "color": "rgb(52, 52, 52)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Roboto",
+     "titleInsetLeft": 55,
+     "titleInsetTop": 11,
+     "rowPadding": null,
+     "rowBorderBottom": 0,
+     "rowHeight": 16.8,
+     "actions": 0,
+     "separator": 0,
+     "separatorColor": null
+    },
+    "record": {
+     "deck": 1,
+     "index": 1,
+     "count": 4
+    },
+    "structure": "title / deadline",
+    "cls": "cn-links-widget__link.cn-links-widget__link--card-row",
+    "libClass": "cn-links-widget__link"
+   },
+   "cropMismatchPct": null,
+   "rows": [
+    {
+     "prop": "header (title row)",
+     "board": "absent",
+     "live": "present",
+     "delta": null,
+     "flag": "chrome"
+    },
+    {
+     "prop": "rect.w",
+     "board": 398.7,
+     "live": 489.4,
+     "delta": 90.7,
+     "flag": "size"
+    },
+    {
+     "prop": "rect.h",
+     "board": 80,
+     "live": 56.4,
+     "delta": -23.6,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.top",
+     "board": 14,
+     "live": 10,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.right",
+     "board": 16,
+     "live": 12,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.bottom",
+     "board": 14,
+     "live": 10,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.left",
+     "board": 16,
+     "live": 12,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.top",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.right",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.bottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.left",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.top",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.right",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.bottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.left",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(217, 217, 217)",
+     "live": "rgb(217, 217, 217)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 8,
+     "live": 8,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "color(srgb 0.981176 0.981176 0.981176)",
+     "delta": null,
+     "flag": "color"
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.gap",
+     "board": 12,
+     "live": 10,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "lead",
+     "board": "UBO-opgave 2.3",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.firstRowInsetLeft",
+     "board": 17,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.minInsetLeft",
+     "board": 17,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.gapBelowTitle",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.insetTop",
+     "board": 15,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "structure",
+     "board": "meta / deadline pill",
+     "live": "title / deadline",
+     "delta": null,
+     "flag": "structure differs"
+    },
+    {
+     "prop": "header.fontSize",
+     "board": null,
+     "live": 14,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontWeight",
+     "board": null,
+     "live": 700,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.lineHeight",
+     "board": null,
+     "live": 16.8,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.color",
+     "board": null,
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.letterSpacing",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.textTransform",
+     "board": null,
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontFamily",
+     "board": null,
+     "live": "Roboto",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetLeft",
+     "board": null,
+     "live": 55,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetTop",
+     "board": null,
+     "live": 11,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.rowBorderBottom",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.actions",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.separator",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 4,
+   "score": 8
+  },
+  {
+   "name": "card@929,1207",
+   "role": "card",
+   "matchedBy": "lead",
+   "board": {
+    "role": "card",
+    "rect": {
+     "x": 929.3,
+     "y": 1206.6,
+     "w": 398.7,
+     "h": 80
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 14,
+      "right": 16,
+      "bottom": 14,
+      "left": 16
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(217, 217, 217)",
+     "borderRadius": 8,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 12
+    },
+    "lead": "Afschermen bij dreiging",
+    "content": {
+     "firstRowInsetLeft": 17,
+     "minInsetLeft": 17,
+     "gapBelowTitle": null,
+     "insetTop": 15,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 15,
+      "fontWeight": 500,
+      "lineHeight": 18,
+      "color": "rgb(52, 52, 52)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Roboto"
+     }
+    },
+    "record": {
+     "deck": 4,
+     "index": 2,
+     "count": 4
+    },
+    "structure": "meta",
+    "cls": "k-link",
+    "libClass": null
+   },
+   "live": {
+    "role": "card",
+    "rect": {
+     "x": 955.7,
+     "y": 1100.8,
+     "w": 489.4,
+     "h": 56.4
+    },
+    "frame": "border",
+    "depth": 1,
+    "props": {
+     "padding": {
+      "top": 10,
+      "right": 12,
+      "bottom": 10,
+      "left": 12
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(217, 217, 217)",
+     "borderRadius": 8,
+     "background": "color(srgb 0.981176 0.981176 0.981176)",
+     "boxShadow": "none",
+     "gap": 10
+    },
+    "title": "Afschermen bij dreiging",
+    "header": {
+     "fontSize": 14,
+     "fontWeight": 700,
+     "lineHeight": 16.8,
+     "color": "rgb(52, 52, 52)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Roboto",
+     "titleInsetLeft": 55,
+     "titleInsetTop": 11,
+     "rowPadding": null,
+     "rowBorderBottom": 0,
+     "rowHeight": 16.8,
+     "actions": 0,
+     "separator": 0,
+     "separatorColor": null
+    },
+    "record": {
+     "deck": 1,
+     "index": 2,
+     "count": 4
+    },
+    "structure": "title / meta",
+    "cls": "cn-links-widget__link.cn-links-widget__link--card-row",
+    "libClass": "cn-links-widget__link"
+   },
+   "cropMismatchPct": null,
+   "rows": [
+    {
+     "prop": "header (title row)",
+     "board": "absent",
+     "live": "present",
+     "delta": null,
+     "flag": "chrome"
+    },
+    {
+     "prop": "rect.w",
+     "board": 398.7,
+     "live": 489.4,
+     "delta": 90.7,
+     "flag": "size"
+    },
+    {
+     "prop": "rect.h",
+     "board": 80,
+     "live": 56.4,
+     "delta": -23.6,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.top",
+     "board": 14,
+     "live": 10,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.right",
+     "board": 16,
+     "live": 12,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.bottom",
+     "board": 14,
+     "live": 10,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.left",
+     "board": 16,
+     "live": 12,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.top",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.right",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.bottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.left",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.top",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.right",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.bottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.left",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(217, 217, 217)",
+     "live": "rgb(217, 217, 217)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 8,
+     "live": 8,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "color(srgb 0.981176 0.981176 0.981176)",
+     "delta": null,
+     "flag": "color"
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.gap",
+     "board": 12,
+     "live": 10,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "lead",
+     "board": "Afschermen bij dreiging",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.firstRowInsetLeft",
+     "board": 17,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.minInsetLeft",
+     "board": 17,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.gapBelowTitle",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.insetTop",
+     "board": 15,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "structure",
+     "board": "meta",
+     "live": "title / meta",
+     "delta": null,
+     "flag": "structure differs"
+    },
+    {
+     "prop": "header.fontSize",
+     "board": null,
+     "live": 14,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontWeight",
+     "board": null,
+     "live": 700,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.lineHeight",
+     "board": null,
+     "live": 16.8,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.color",
+     "board": null,
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.letterSpacing",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.textTransform",
+     "board": null,
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontFamily",
+     "board": null,
+     "live": "Roboto",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetLeft",
+     "board": null,
+     "live": 55,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetTop",
+     "board": null,
+     "live": 11,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.rowBorderBottom",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.actions",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.separator",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 4,
+   "score": 8
+  },
+  {
+   "name": "card@929,1297",
+   "role": "card",
+   "matchedBy": "lead",
+   "board": {
+    "role": "card",
+    "rect": {
+     "x": 929.3,
+     "y": 1296.6,
+     "w": 398.7,
+     "h": 80
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 14,
+      "right": 16,
+      "bottom": 14,
+      "left": 16
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(217, 217, 217)",
+     "borderRadius": 8,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "none",
+     "gap": 12
+    },
+    "lead": "Weigeringsgronden Hrb 5",
+    "content": {
+     "firstRowInsetLeft": 17,
+     "minInsetLeft": 17,
+     "gapBelowTitle": null,
+     "insetTop": 15,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 15,
+      "fontWeight": 500,
+      "lineHeight": 18,
+      "color": "rgb(52, 52, 52)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Roboto"
+     }
+    },
+    "record": {
+     "deck": 4,
+     "index": 3,
+     "count": 4
+    },
+    "structure": "meta",
+    "cls": "k-link",
+    "libClass": null
+   },
+   "live": {
+    "role": "card",
+    "rect": {
+     "x": 955.7,
+     "y": 1167.2,
+     "w": 489.4,
+     "h": 56.4
+    },
+    "frame": "border",
+    "depth": 1,
+    "props": {
+     "padding": {
+      "top": 10,
+      "right": 12,
+      "bottom": 10,
+      "left": 12
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(217, 217, 217)",
+     "borderRadius": 8,
+     "background": "color(srgb 0.981176 0.981176 0.981176)",
+     "boxShadow": "none",
+     "gap": 10
+    },
+    "title": "Weigeringsgronden Hrb 5",
+    "header": {
+     "fontSize": 14,
+     "fontWeight": 700,
+     "lineHeight": 16.8,
+     "color": "rgb(52, 52, 52)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Roboto",
+     "titleInsetLeft": 55,
+     "titleInsetTop": 11,
+     "rowPadding": null,
+     "rowBorderBottom": 0,
+     "rowHeight": 16.8,
+     "actions": 0,
+     "separator": 0,
+     "separatorColor": null
+    },
+    "record": {
+     "deck": 1,
+     "index": 3,
+     "count": 4
+    },
+    "structure": "title / meta",
+    "cls": "cn-links-widget__link.cn-links-widget__link--card-row",
+    "libClass": "cn-links-widget__link"
+   },
+   "cropMismatchPct": null,
+   "rows": [
+    {
+     "prop": "header (title row)",
+     "board": "absent",
+     "live": "present",
+     "delta": null,
+     "flag": "chrome"
+    },
+    {
+     "prop": "rect.w",
+     "board": 398.7,
+     "live": 489.4,
+     "delta": 90.7,
+     "flag": "size"
+    },
+    {
+     "prop": "rect.h",
+     "board": 80,
+     "live": 56.4,
+     "delta": -23.6,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.top",
+     "board": 14,
+     "live": 10,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.right",
+     "board": 16,
+     "live": 12,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.bottom",
+     "board": 14,
+     "live": 10,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.left",
+     "board": 16,
+     "live": 12,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.top",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.right",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.bottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.left",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.top",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.right",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.bottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.left",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(217, 217, 217)",
+     "live": "rgb(217, 217, 217)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 8,
+     "live": 8,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "color(srgb 0.981176 0.981176 0.981176)",
+     "delta": null,
+     "flag": "color"
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.gap",
+     "board": 12,
+     "live": 10,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "lead",
+     "board": "Weigeringsgronden Hrb 5",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.firstRowInsetLeft",
+     "board": 17,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.minInsetLeft",
+     "board": 17,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.gapBelowTitle",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content.insetTop",
+     "board": 15,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "structure",
+     "board": "meta",
+     "live": "title / meta",
+     "delta": null,
+     "flag": "structure differs"
+    },
+    {
+     "prop": "header.fontSize",
+     "board": null,
+     "live": 14,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontWeight",
+     "board": null,
+     "live": 700,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.lineHeight",
+     "board": null,
+     "live": 16.8,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.color",
+     "board": null,
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.letterSpacing",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.textTransform",
+     "board": null,
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontFamily",
+     "board": null,
+     "live": "Roboto",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetLeft",
+     "board": null,
+     "live": 55,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetTop",
+     "board": null,
+     "live": 11,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.rowBorderBottom",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.actions",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.separator",
+     "board": null,
+     "live": 0,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "content",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 4,
+   "score": 8
+  }
+ ],
+ "elements": [],
+ "missingElements": [
+  {
+   "kind": "pill",
+   "label": "nieuw",
+   "inControl": "record card",
+   "inRow": false,
+   "count": 1,
+   "repeated": true,
+   "rect": {
+    "x": 1233.1,
+    "y": 1147.6,
+    "w": 47.9,
+    "h": 18
+   },
+   "props": {
+    "h": 18,
+    "borderRadius": 9,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(255, 147, 0)",
+    "color": "rgb(52, 52, 52)",
+    "fontSize": 12,
+    "fontWeight": 700,
+    "paddingLeft": 8,
+    "paddingRight": 8,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": 12
+   }
+  },
+  {
+   "kind": "badge",
+   "label": "SV",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 493.6,
+    "y": 1440.4,
+    "w": 38,
+    "h": 38
+   },
+   "props": {
+    "h": 38,
+    "borderRadius": 17,
+    "border": 2,
+    "borderColor": "rgb(255, 255, 255)",
+    "background": "rgb(0, 82, 110)",
+    "color": "rgb(255, 255, 255)",
+    "fontSize": 12,
+    "fontWeight": 700,
+    "paddingLeft": 0,
+    "paddingRight": 0,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "badge",
+   "label": "YD",
+   "inControl": null,
+   "inRow": false,
+   "count": 7,
+   "repeated": true,
+   "rect": {
+    "x": 525.6,
+    "y": 1440.4,
+    "w": 38,
+    "h": 38
+   },
+   "props": {
+    "h": 38,
+    "borderRadius": 17,
+    "border": 2,
+    "borderColor": "rgb(255, 255, 255)",
+    "background": "rgb(230, 242, 245)",
+    "color": "rgb(0, 82, 110)",
+    "fontSize": 12,
+    "fontWeight": 700,
+    "paddingLeft": 0,
+    "paddingRight": 0,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "badge",
+   "label": "RH",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 749.6,
+    "y": 1440.4,
+    "w": 38,
+    "h": 38
+   },
+   "props": {
+    "h": 38,
+    "borderRadius": 17,
+    "border": 2,
+    "borderColor": "rgb(255, 255, 255)",
+    "background": "rgb(255, 147, 0)",
+    "color": "rgb(52, 52, 52)",
+    "fontSize": 12,
+    "fontWeight": 700,
+    "paddingLeft": 0,
+    "paddingRight": 0,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  }
+ ],
+ "extraElements": [
+  {
+   "kind": "button",
+   "label": "7",
+   "inControl": null,
+   "inRow": false,
+   "count": 4,
+   "repeated": true,
+   "rect": {
+    "x": 812,
+    "y": 233.2,
+    "w": 128,
+    "h": 56.8
+   },
+   "props": {
+    "h": 56.8,
+    "borderRadius": 8,
+    "border": 1,
+    "borderColor": "rgb(217, 217, 217)",
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(0, 82, 110)",
+    "fontSize": 28,
+    "fontWeight": 700,
+    "paddingLeft": 16,
+    "paddingRight": 16,
+    "textInsetLeft": 17,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": 12
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Meer",
+   "inControl": null,
+   "inRow": false,
+   "count": 4,
+   "repeated": true,
+   "rect": {
+    "x": 1394,
+    "y": 168.5,
+    "w": 86.4,
+    "h": 40
+   },
+   "props": {
+    "h": 40,
+    "borderRadius": 4,
+    "border": 1,
+    "borderColor": "rgb(148, 148, 148)",
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(52, 52, 52)",
+    "fontSize": 14,
+    "fontWeight": 600,
+    "paddingLeft": 14,
+    "paddingRight": 14,
+    "textInsetLeft": 39,
+    "icon": true,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Widgetopties",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 1294,
+    "y": 95,
+    "w": 34,
+    "h": 34
+   },
+   "props": {
+    "h": 34,
+    "borderRadius": 4,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(230, 242, 245)",
+    "color": "rgb(0, 82, 110)",
+    "fontSize": 14,
+    "fontWeight": 600,
+    "paddingLeft": 4,
+    "paddingRight": 4,
+    "icon": true,
+    "text": false,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Widgetopties",
+   "inControl": null,
+   "inRow": false,
+   "count": 10,
+   "repeated": true,
+   "rect": {
+    "x": 513,
+    "y": 309,
+    "w": 34,
+    "h": 34
+   },
+   "props": {
+    "h": 34,
+    "borderRadius": 4,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(0, 82, 110)",
+    "fontSize": 14,
+    "fontWeight": 600,
+    "paddingLeft": 4,
+    "paddingRight": 4,
+    "icon": true,
+    "text": false,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "row",
+   "label": "08:30 – 09:00 Weekstart team registratie Personal",
+   "inControl": null,
+   "inRow": false,
+   "count": 4,
+   "repeated": true,
+   "rect": {
+    "x": 983.5,
+    "y": 388,
+    "w": 325.5,
+    "h": 30.5
+   },
+   "props": {
+    "h": 30.5,
+    "borderRadius": 2,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(239, 239, 239)",
+    "color": "rgb(52, 52, 52)",
+    "fontSize": 15,
+    "fontWeight": 600,
+    "paddingLeft": 6,
+    "paddingRight": 6,
+    "textInsetLeft": 6,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Nieuwe zaak",
+   "inControl": null,
+   "inRow": false,
+   "count": 3,
+   "repeated": true,
+   "rect": {
+    "x": 272.5,
+    "y": 782,
+    "w": 133.5,
+    "h": 95
+   },
+   "props": {
+    "h": 95,
+    "borderRadius": 4,
+    "border": 1,
+    "borderColor": "rgb(217, 217, 217)",
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(0, 112, 185)",
+    "fontSize": 14,
+    "fontWeight": 500,
+    "paddingLeft": 12,
+    "paddingRight": 12,
+    "textInsetLeft": 13,
+    "icon": true,
+    "text": true,
+    "badge": false,
+    "gapNext": 8
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Handelsregister zoeken",
+   "inControl": null,
+   "inRow": false,
+   "count": 4,
+   "repeated": true,
+   "rect": {
+    "x": 751,
+    "y": 782,
+    "w": 133.5,
+    "h": 116
+   },
+   "props": {
+    "h": 116,
+    "borderRadius": 4,
+    "border": 1,
+    "borderColor": "rgb(217, 217, 217)",
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(0, 112, 185)",
+    "fontSize": 14,
+    "fontWeight": 500,
+    "paddingLeft": 12,
+    "paddingRight": 12,
+    "textInsetLeft": 13,
+    "icon": true,
+    "text": true,
+    "badge": false,
+    "gapNext": 8
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Nieuwe werkinstructie UBO-opgave vanaf 1 december ",
+   "inControl": null,
+   "inRow": true,
+   "count": 3,
+   "repeated": true,
+   "rect": {
+    "x": 129,
+    "y": 955,
+    "w": 245.5,
+    "h": 344.1
+   },
+   "props": {
+    "h": 344.1,
+    "borderRadius": 0,
+    "border": 1,
+    "borderColor": "rgb(217, 217, 217)",
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(0, 82, 110)",
+    "fontSize": 13,
+    "fontWeight": 500,
+    "paddingLeft": 0,
+    "paddingRight": 0,
+    "textInsetLeft": 19,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "row",
+   "label": "Ruud Hofstede Teamleider registratie Offline",
+   "inControl": null,
+   "inRow": false,
+   "count": 3,
+   "repeated": true,
+   "rect": {
+    "x": 131,
+    "y": 1354.5,
+    "w": 1178,
+    "h": 65
+   },
+   "props": {
+    "h": 65,
+    "borderRadius": 0,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(0, 112, 185)",
+    "fontSize": 15,
+    "fontWeight": 700,
+    "paddingLeft": 0,
+    "paddingRight": 0,
+    "textInsetLeft": 52,
+    "icon": true,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  }
+ ],
+ "notMeasured": [],
+ "icons": [],
+ "missingOnLive": [
+  {
+   "role": "card",
+   "title": "Goedemorgen, Sanne",
+   "rect": {
+    "x": 0,
+    "y": 75,
+    "w": 1440,
+    "h": 263.6
+   }
+  },
+  {
+   "role": "card",
+   "title": "1",
+   "rect": {
+    "x": 286,
+    "y": 229,
+    "w": 162,
+    "h": 76.6
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 265.5,
+    "y": 852.6,
+    "w": 141.5,
+    "h": 108
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 112,
+    "y": 1026.6,
+    "w": 255.1,
+    "h": 366.8
+   }
+  },
+  {
+   "role": "pageHeader",
+   "title": "Goedemorgen, Sanne",
+   "rect": {
+    "x": 112,
+    "y": 111,
+    "w": 732.5,
+    "h": 98
+   }
+  }
+ ],
+ "blockedWrites": [
+  "PUT /ocs/v2.php/apps/user_status/api/v1/heartbeat?format=json",
+  "POST /apps/launchpad/api/announcements/seen",
+  "POST /apps/openregister/api/v1/objects/reads",
+  "POST /apps/openregister/api/v1/objects/reads",
+  "POST /apps/openregister/api/v1/objects/counts",
+  "POST /apps/launchpad/api/dashboards/3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d01/view-event"
+ ],
+ "extraOnLive": [
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 110,
+    "y": 777,
+    "w": 600,
+    "h": 116
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 730,
+    "y": 777,
+    "w": 600,
+    "h": 116
+   }
+  },
+  {
+   "role": "card",
+   "title": "Nieuws van KVK",
+   "rect": {
+    "x": 110,
+    "y": 913,
+    "w": 806.7,
+    "h": 320
+   }
+  },
+  {
+   "role": "card",
+   "title": "Werkinstructies",
+   "rect": {
+    "x": 936.7,
+    "y": 913,
+    "w": 393.3,
+    "h": 320
+   }
+  },
+  {
+   "role": "table",
+   "title": "table",
+   "rect": {
+    "x": 576,
+    "y": 373,
+    "w": 365.5,
+    "h": 341
+   }
+  },
+  {
+   "role": "pager",
+   "title": "pager",
+   "rect": {
+    "x": 576,
+    "y": 583,
+    "w": 365.5,
+    "h": 50
+   }
+  }
+ ],
+ "timings": {
+  "launch": 118,
+  "board": 1505,
+  "login": 178,
+  "load": 5449,
+  "steps": 0,
+  "settle": 1773,
+  "tables": 2028,
+  "screenshot": 244,
+  "extract": 132,
+  "compare": 248,
+  "write": 6,
+  "total": 11681
+ }
+}
