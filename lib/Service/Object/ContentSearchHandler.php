@@ -349,21 +349,7 @@ class ContentSearchHandler {
 	private function metadataArmOverlap(ContentSearchWidening $widening, array $owners, bool $_rbac, bool $_multitenancy): array {
 		$probe = $this->probeQuery(query: $widening->query);
 
-		$overlap = [];
-		foreach ($this->groupOwnersByTable(owners: $owners) as $group) {
-			$tableProbe = self::tableProbe(probe: $probe, group: $group);
-			$matched    = $this->objectMapper->searchObjectsPaginated(
-				searchQuery: $tableProbe,
-				countQuery: $tableProbe,
-				_activeOrgUuid: $widening->activeOrgUuid,
-				_rbac: $_rbac,
-				_multitenancy: $_multitenancy
-			);
-
-			$overlap += self::uuidSet(rows: ($matched['results'] ?? []));
-		}
-
-		return $overlap;
+		return $this->ownersTheProbeMatches(probe: $probe, owners: $owners, widening: $widening, _rbac: $_rbac, _multitenancy: $_multitenancy);
 	}//end metadataArmOverlap()
 
 	/**
@@ -402,7 +388,33 @@ class ContentSearchHandler {
 			return $owners;
 		}
 
-		$passing = [];
+		$passing = $this->ownersTheProbeMatches(probe: $probe, owners: $owners, widening: $widening, _rbac: $_rbac, _multitenancy: $_multitenancy);
+
+		return array_intersect_key($owners, $passing);
+	}//end ownersPassingFilters()
+
+	/**
+	 * Which owners a probe matches, asked of the metadata arm one table at a
+	 * time with the probe restricted to that table's owners (`_ids`).
+	 *
+	 * @param array                       $probe         The probe template (see probeQuery()).
+	 * @param array<string, ObjectEntity> $owners        The resolved chunk owners, keyed by uuid.
+	 * @param ContentSearchWidening       $widening      The caller's organisation for the tenancy filter.
+	 * @param bool                        $_rbac         Whether RBAC applies.
+	 * @param bool                        $_multitenancy Whether multitenancy applies.
+	 *
+	 * @psalm-param   array<string, mixed> $probe
+	 * @phpstan-param array<string, mixed> $probe
+	 *
+	 * @return array<string, true> The uuids the probe matches, as a set.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC/multitenancy flags mirror the
+	 *   established QueryHandler/MagicMapper API pattern.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	private function ownersTheProbeMatches(array $probe, array $owners, ContentSearchWidening $widening, bool $_rbac, bool $_multitenancy): array {
+		$matchedUuids = [];
 		foreach ($this->groupOwnersByTable(owners: $owners) as $group) {
 			$tableProbe = self::tableProbe(probe: $probe, group: $group);
 			$matched    = $this->objectMapper->searchObjectsPaginated(
@@ -413,11 +425,11 @@ class ContentSearchHandler {
 				_multitenancy: $_multitenancy
 			);
 
-			$passing += self::uuidSet(rows: ($matched['results'] ?? []));
+			$matchedUuids += self::uuidSet(rows: ($matched['results'] ?? []));
 		}
 
-		return array_intersect_key($owners, $passing);
-	}//end ownersPassingFilters()
+		return $matchedUuids;
+	}//end ownersTheProbeMatches()
 
 	/**
 	 * Whether a probe carries a filter on a property or on `@self`: any key
