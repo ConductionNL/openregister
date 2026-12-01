@@ -19,3 +19,4 @@ RUNNING 2026-12-01T12:05:00Z
 RUNNING 2026-12-01T12:25:48Z
 - 2026-12-01T12:26:15Z run 6: kvk-demo#12 MERGED (15942c8); main seed.sh:87 sets menu.personalPolicy {"pinned":"additive","hidden":"additive"}; main THEMATIQ_REF daa77e5 contains 446a49a. Main Image run 46643173130 failed in 'Build the apps' on a transient user_oidc/calendar release download (curl 618), not TM; re-ran failed jobs. Event needed: Image on kvk-demo main green -> next TM run writes DONE.
 RUNNING 2026-12-01T12:46:10Z
+- 2026-12-01T12:46:24Z run 7: nothing to do now. kvk-demo main 64d7afb: seed.sh:87 menu.personalPolicy additive, THEMATIQ_REF 965ddb8 contains 446a49a. Image runs on main not finished (46643173130 attempt 2 on 15942c8, 46647164579 on 68c5c81 in progress, 46648257740 on 64d7afb queued). Event needed: an Image run on kvk-demo main green -> next TM run writes DONE.
