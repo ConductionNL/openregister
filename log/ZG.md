@@ -18,3 +18,4 @@ RUNNING 2026-12-01T11:42:55Z zuiddrecht PR #25 open (seed language + pieter tour
 RUNNING 2026-12-01T12:02:49Z waiting on zuiddrecht runs (#23 46638962395, #25)
 RUNNING 2026-12-01T12:03:22Z #25 run 46639095057: role boards under baseline; red only on chrome boards from design-system #1294 (PX #24 raises those). Waiting for #24, then merge main into #25.
 RUNNING 2026-12-01T12:06:13Z PX #24 merged (new baseline AppMenu 23/0, LpManagement1440 22/6). #25 measured AppMenu 29/4 and LpManagement 11/8 with thematiq development pinned: isolating thematiq dev (#26) vs release (#23), both with launchpad development 615d69f + seed fixes; #25 re-running with main merged
+RUNNING 2026-12-01T12:20:40Z waiting on zuiddrecht measurement runs
