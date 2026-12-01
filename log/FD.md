@@ -51,3 +51,4 @@ RUNNING 2026-12-01T12:02:20Z
   (4) Header (thematiq, frankendesk set): five pinned app links, labelled "Nieuwe zaak" button, user role line, org line "Joint Office for Shared Workplaces" not "La Frankendesk", wordmark next to the logo on Dossiq pages. Use TM's menu policy + KH's kvk seed as the pattern.
   (5) Login: everything ~25px lower, shield icon on the login button missing, "Onthoud mij" ticked, eye icon in password, footer lacks Toegankelijkheid and Privacy links (TQB built these options for kvk: reuse them per set).
 2026-12-01T12:42:14Z frankendesk#17 Image run 46647138116 failed in the image build: GitHub returned HTTP 618 for the user_oidc v8.13.0 release download (not this PR's change); re-ran the failed job once. launchpad#2945 CI still pending.
+RUNNING 2026-12-01T12:43:19Z
