@@ -61,3 +61,4 @@ RUNNING 2026-12-01T11:32:00Z
 - 2026-12-01T11:44Z run 14: progress. launchpad branch feat/kvk-registratie-row-marks pushed: registratie Mijn werkvoorraad gets content.rowMark (deadline, due variants) + hideHeader + showActions false (kcc shape). Composer install running for PHPUnit.
 - 2026-12-01T11:45Z run 14: progress. launchpad #2933 OPEN (registratie Werkvoorraad rowMark/hideHeader/showActions); merge after the :59 pause. #9 Image run 46637560067 (bc5c2a4) building. Lease held.
 - 2026-12-01T12:00Z run 14: launchpad #2933 MERGED (f17d57d): registratie Werkvoorraad content.rowMark (deadline) + hideHeader + showActions false; drawn once launchpad's lock carries nextcloud-vue with #2629 (merged after 2.282.0; KD's kvk-kcc-row-marks has the same pending lock bump). JSON + test logic checked in python; PHPUnit not run (composer install incomplete in cloud). #9 Image 46637560067 still building.
+RUNNING 2026-12-01T12:03:32Z
