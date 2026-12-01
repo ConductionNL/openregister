@@ -44,3 +44,4 @@ RUNNING 2026-12-01T09:30:35Z
 - 2026-12-01T09:31Z launchpad#2901 MERGED by someone with rights (6e9010e). Still open: thematiq#2434, kvk-demo#7, kvk-demo#5; draft kvk-demo#8 measures.
 - 2026-12-01T09:31Z thematiq#2434 MERGED (1bb5022). Still open: kvk-demo#7, #5; draft #8 measures both pins.
 - 2026-12-01T09:31Z run 11: MERGED kvk-demo#7 (c97faf0, Dashboard measured as esmee.vos), launchpad#2901 (6e9010e, 09:31 UTC), thematiq#2434 (1bb5022). kvk-demo#8 merged main + pins LAUNCHPAD_REF 6e9010e / THEMATIQ_REF 1bb5022 (cc2edae); image run measures Dashboard with both. kvk-demo#5 (KD3's) left to KD3.
+- 2026-12-01T09:35Z run 11: launchpad#2904 MERGED (30b6a2f): generic content.headerLink.placement (footer default/header/title); kvk seed kcc: all card links in the header, news card 'Intranet'. vitest 25 green, npm lint green, PHPUnit assertion added (not run here). Next: thematiq kvk.css Dashboard card look (18px title, chevron link), then pin #8 to 30b6a2f.
