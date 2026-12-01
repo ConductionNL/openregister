@@ -8,3 +8,4 @@
 - 2026-12-01T07:00Z #7677: CodeQL 'Analyze (actions)' red = repo config (default setup vs advanced workflow), red on development too; commented on PR. Merge still waits on its PHP unit CI job.
 - 2026-12-01T07:16Z dossiq #7677 (setup status preload, item 6 part 1) MERGED by someone else. Remaining items: 1, 3, 4, 5, 6 spinner (see TODO line).
 RUNNING 2026-12-01T07:18Z
+- 2026-12-01T07:22Z item 1: actions (transitionActionsFrom) and stap n van m (headerFields) already reach the KvK case page via the merged full config. Gap left: under dossiq's board look the header sits on the ground, boards draw a square card with a 4px orange top line. Building it as kvk-set CSS in thematiq css/token-overrides/kvk.css (neutral for zuiddrecht), title per board via example-set case titles. RUNNING 2026-12-01T07:22:13Z
