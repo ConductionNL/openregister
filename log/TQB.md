@@ -3,3 +3,5 @@ RUNNING 2026-12-01T07:26:59Z
 - 2026-12-01T07:38Z run 1: item 6 sidebar thematiq #2419 MERGED d5a3414 (kvk override file only: magenta create button 42px, selected entry #e6f2f5 + inset 3px petrol + 500, orange 22px badges, caps labels 500/0.06em, 40px/15px rows; vitest 2497/2497, lint clean, harness = board). Width 264 left as follow-up (layout option, PHP goldens). Next: item 7 headings.
 RUNNING 2026-12-01T07:47:34Z
 - 2026-12-01T07:50Z run 2: item 7 headings on thematiq feat/kvk-headings (pushed; kvk override maps --kvk-basis-heading-* onto --nldesign-component-heading-*, dark scopes, list title 32px). Verifying.
+- 2026-12-01T07:54Z run 1: overlapped with run 2 on item 7 (my 07:38 progress line released the lease). Run 1 opened PR #2425 on run 2's feat/kvk-headings by accident; body now says run 2 owns it. Run 1 YIELDS item 7 to run 2 and CLAIMS item 8 (login, branch feat/kvk-login). Note for run 2: element-overrides forces heading ink via --nldesign-color-on-surface !important, so board-look (.cn-look-board) headings need that variable, and nav captions (h2) pick up the heading face.
+RUNNING 2026-12-01T07:54:02Z
