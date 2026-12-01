@@ -7245,3 +7245,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T22:41:05Z integrator-20261201T201206-c6ac64a6 AUTOPARK openregister#11572 204a4996 sbom: package-lock.json changed without sbom.cdx.json (tree b715e17d3e)
 2026-12-01T22:44:10Z integrator-20261201T201206-c6ac64a6 AUTOPARK openregister#11576 507eccad sbom: composer.lock changed without sbom.cdx.json (tree df54c75ec0)
 2026-12-01T22:47:28Z integrator-20261201T201206-c6ac64a6 AUTOPARK openregister#11577 dab9c091 sbom: composer.lock changed without sbom.cdx.json (tree 1cb5d23ab7)
+2026-12-01T22:51:05Z integrator-20261201T201206-c6ac64a6 AUTOPARK openregister#11578 c7664f1b sbom: composer.lock changed without sbom.cdx.json (tree e07cb25236)
