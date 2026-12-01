@@ -27,3 +27,12 @@ Files with the house style: 8/8 green (always below Files without thematiq; the 
 - Without playground.js, vendor/codeEditor.js, ownTokens.js (upper bound of lazy loading): no gain above the run-to-run noise (+-50 ms).
 ## Verdict
 No single lever clears the noise; the page is ~+90-110 ms over its floor on median and fails 3 of 8 runs at the edge. Options for the coordinator: (a) accept item 25 on medians (5/8 runs, median +94 total), (b) more page runs per gate run (PERF_PAGE_RUNS, a documented gate setting) on this stack, (c) structural work: lazy-mount the non-General panels (DOM 4,387 vs 1,224 elements, 57 thematiq scripts) and move the static token registry out of the initial state into a cached asset.
+
+## Addendum: PERF_PAGE_RUNS=7 (4 more gate runs, same stack, load 0.6-1.5)
+| run | Theming: floor / total / over (limit +150) / first content (limit) | Files: floor-without / total / over / first content (limit) |
+|---|---|---|
+| 9 | 594 / 744 / +150 / 600 (622) ok | 769 / 829 / +60 / 604 (742) ok |
+| 10 | 563 / 718 / +155 / 580 (602) FAIL total | 687 / 840 / +153 / 572 (662) FAIL total |
+| 11 | 571 / 736 / +165 / 640 (622) FAIL both | 839 / 763 / -76 / 544 (770) ok |
+| 12 | 587 / 657 / +70 / 560 (614) ok | 725 / 708 / -17 / 500 (690) ok |
+More loads per run do not make it pass: with 7 loads Theming sits on the +150 line (+150, +155, +165, +70), and Files missed once by 3 ms. Option (b) is off the table; it needs (c) or a decision.
