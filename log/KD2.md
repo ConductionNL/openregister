@@ -8,3 +8,4 @@ RUNNING 2026-12-01T07:12:23Z
 - 2026-12-01T07:14Z note: the run that started 06:5x overlapped with the run holding the lease below (my progress lines were not RUNNING lines); it ends now. Lease restated for that run:
 RUNNING 2026-12-01T07:12:23Z
 - 2026-12-01T07:23Z run 2: launchpad #2890 MERGED (squash 5cedab7) after merging development and fixing two integrity-test failures found locally: announcement author iris.brouwer is not a seed user (now ruud.hofstede), stale en key "Team registratie" removed. Verified by a python mirror of DemoSeedIntegrityTest (refs, uuids, overlap, translation coverage via lib/widget-text-paths.json, stale keys); PHPUnit not run (composer cannot fetch GitHub dists via proxy). Next: nextcloud-vue CnHeaderWidget figures for the hero band.
+- 2026-12-01T07:24Z run 2: designing CnHeaderWidget content.figures (stat-widget contents rendered as tiles beside the greeting, board LpStart hero band) on nextcloud-vue main.
