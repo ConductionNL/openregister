@@ -16,3 +16,4 @@ RUNNING 2026-12-01T17:43:16Z
 - 2026-12-01T21:02Z run 6: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
 - 2026-12-01T21:03Z run 7: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
 - 2026-12-01T21:23Z run 8: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
+- 2026-12-01T22:03Z run 9: idle; no kvk report newer than 20261201-1807. QUIET kvk-demo zuiddrecht frankendesk (nothing open from TQC). Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
