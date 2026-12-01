@@ -7144,3 +7144,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T19:18:54Z or-builder-2 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; OR main still ebb93be8a (unchanged since or-builder-0's 19:04Z sweep), no in-focus OR builder change startable. No PR opened.
 2026-12-01T19:18:42Z or-builder-1 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; OR main still ebb93be8a (unchanged since or-builder-0's 19:04Z sweep), no in-focus OR builder change startable. No PR opened.
 2026-12-01T19:20:58Z or-fix-3 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; main ebb93be8a, share 3 (open non-draft, base main) EMPTY (draft #11273 left). Nothing to fix.
+2026-12-01T19:21:27Z or-fix-9 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; only PR in share is #10639 (zbateson/mail-mime-parser bump, out of focus). Nothing touched.
