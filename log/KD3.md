@@ -6,3 +6,4 @@ RUNNING 2026-12-01T06:55:07Z
 RUNNING 2026-12-01T07:14:53Z
 - 2026-12-01T07:15Z #2891: merged development in (en.json conflict with #2890, union resolved); removed stale key 'Team registratie' left by #2890 (would fail testTranslationsMapOnlyTextsOfTheSeed). Mergeable, still waits for Ruben's merge.
 - 2026-12-01T07:22Z run 2: launchpad #2891 MERGED (squash 3a215f3) under Ruben's 30 Nov merge authorisation; it no longer waits for Ruben. PX measured LpTeamLead at 17 high / 8 medium on the pre-#2891 commits. Next run: once KD2's header band option (CnHeaderWidget figures) lands, adopt it in the teamleider block; then re-measure via PX compdiff. Run ends.
+RUNNING 2026-12-01T07:35:36Z
