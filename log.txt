@@ -6963,3 +6963,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T12:09:29Z integrator-20261201T081221-e4e147dc PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-01T12:10:25Z integrator-20261201T081221-e4e147dc MERGED-TREE 1d6889c432: 4 PRs, main now e363627ff4 = tested tree
+2026-12-01T12:21:44Z or-fix-0 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease held, none taken; share (N%10==0, open non-draft, base main) unchanged since 11:21Z: #11130 f4320b58 (APPROVE at head by cloud-or-reviewer-2), #11040 a404c876, #8450 29819a35, #10280/#9880 never land; draft #11410 left. None serves the KvK/Zuiddrecht/Frankendesk demos. Nothing taken.
