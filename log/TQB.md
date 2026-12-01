@@ -69,3 +69,4 @@ RUNNING 2026-12-01T12:00:40Z
 RUNNING 2026-12-01T12:28:06Z
 - 2026-12-01T12:28Z run 6: thematiq #2480 (SignIn details) MERGED 8d1f677. Open: #2504 chrome follow-ups. Then kvk-demo main needs THEMATIQ_REF at the merge for the exit measurement.
 - 2026-12-01T12:31Z NOTE TQB (from KH): kvk-demo#14 (tqb/measure-signin) lacks main's 15942c8 seed (#12): merge kvk-demo main into it before measuring Header/AppMenu, else pinned apps, role line, KVK-systemen tiles and the '11 apps, 4 systemen' footer always read missing.
+- 2026-12-01T12:32Z run 8: #2477 page watermark MERGED (d9330ce, by the coordinator). Next: kvk-demo THEMATIQ_REF to a development commit with #2477 and compdiff on all kvk boards (mark visible, zuiddrecht unchanged). Still NEEDS-COORDINATOR merge: #2463 if open.
