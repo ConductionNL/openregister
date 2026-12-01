@@ -1,0 +1,6 @@
+live-thematiq-1 (run d), 1 Dec 2026 ~18:45-19:50Z. Sandbox: NC 34.0.6 (latest-34 tarball), sqlite, php -S :8095 (8 workers, pcov off, router), no OpenRegister, no memcache, Playwright 1.65.1 (chromium-headless-shell 1255).
+Regression sweep over the 11 commits since 625ea25e (#2567 follow-ups: #2572 frankendesk apps menu, #2573 check:strict, #2607 kvk-signin-rhythm archive, frankendesk hairline bar, #2616 frankendesk sidebar rhythm, six dev-dependency bumps #2608-#2613, #2618 per-set app icons, #2615 pin re-fold, #2617 kvk pin ink): thematiq development c1fd3478.
+Full Playwright (1 worker, --global-timeout 0): 654 passed, 2 failed, 22 skipped (47.3 min).
+- SANDBOX: performance budget Theming settings (no memcache: /api/token-sets ~3 s; page 2929 ms vs 1011 ms floor). Reference-stack medians (+94 ms) stand.
+- SANDBOX: prometheus-metrics health (no OpenRegister).
+No new app reds from the 11 commits since 625ea25e.
