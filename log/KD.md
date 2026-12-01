@@ -29,3 +29,4 @@ RUNNING 2026-12-01T08:29:59Z
 - 2026-12-01T08:30Z run 8: merged launchpad#2899 (squash 812bbd4, webpack issuer = own src abs path; CI was still queued, verified locally last run). kvk-demo#3 pushed 4fcdd17: LAUNCHPAD_REF=812bbd4. Next run: read the Image/compdiff run at 4fcdd17: if green, Dashboard high/medium counts (were 9/7) and mark #3 ready + merge; then per-component Dashboard gaps.
 - 2026-12-01T08:34Z kvk-demo#3: merged main (#4 seed: KvK case types, news, werkinstructies, OIDC, Mail); kept launchpad demo:load before the API steps, LAUNCHPAD_REF 812bbd4. CI running.
 RUNNING 2026-12-01T08:50:23Z
+- 2026-12-01T08:50Z run 9: kvk-demo#3 at 157b70f: 'Build the apps' GREEN (launchpad 812bbd4 webpack fix works); snapshot/smoke/compdiff in progress. Waiting this run.
