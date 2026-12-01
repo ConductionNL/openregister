@@ -12,3 +12,4 @@ RUNNING 2026-12-01T17:43:16Z
 - 2026-12-01T19:26Z run 2: lease released. Event needed: MEASURED kvk report for the request above (expect Sidebar 0 high; AppMenu only tile-set flags from KH's seed).
 - 2026-12-01T20:02Z run 3: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
 - 2026-12-01T20:03Z run 4: idle; still no kvk report newer than 20261201-1807 (flags in it already fixed by thematiq #2621 / dossiq #7713 or left to KH). Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
+- 2026-12-01T20:23Z run 5: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
