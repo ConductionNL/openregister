@@ -153,7 +153,8 @@ class ChunkedUploadControllerTest extends TestCase {
 					settings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class)),
 					files: $this->createMock(FileWriterInterface::class),
 					clock: $clock,
-					logger: new NullLogger()
+					logger: new NullLogger(),
+					malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 				),
 				access: new ObjectFileAccess(objectService: $objects, permissionHandler: $permissions, schemaMapper: $schemas),
 				writeGuard: $this->writeGuard,

@@ -65,7 +65,7 @@ class FilesRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(37, $expected);
+        $this->assertCount(38, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
         $this->assertSame(expected: $expected, actual: $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()
@@ -97,6 +97,7 @@ class FilesRegistrarTest extends TestCase
         $this->assertSame(FileMapper::class, FilesRegistrar::BINDINGS[FileOwnerLookupInterface::class]);
         $this->assertTrue(is_subclass_of(FileMapperInterface::class, FileOwnerLookupInterface::class));
         $this->assertSame(EntityRecognitionHandler::class, FilesRegistrar::BINDINGS[TextEntityDetectorInterface::class]);
+        $this->assertSame(\OCA\OpenRegister\Service\File\UploadMalwareCheck::class, FilesRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface::class]);
         $this->assertTrue(is_subclass_of(FileRestrictionGuardInterface::class, FileReadRestrictionInterface::class));
         $this->assertTrue(is_subclass_of(ShareUrlBuilderInterface::class, ShareLinkUrlInterface::class));
         $this->assertTrue(is_subclass_of(PreviewSize::class, PreviewDimensionsInterface::class));

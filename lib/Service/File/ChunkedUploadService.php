@@ -28,6 +28,8 @@ use DateInterval;
 use DateTime;
 use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\UploadSession;
@@ -90,6 +92,7 @@ class ChunkedUploadService {
 	 * @param FileWriterInterface $files          Creates the assembled file on the object.
 	 * @param ITimeFactory        $clock          The time.
 	 * @param LoggerInterface     $logger         Logger.
+	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans the assembled file before it is written; without it the upload is refused.
 	 */
 	public function __construct(
 		private readonly UploadSessionMapper $sessions,
@@ -98,6 +101,7 @@ class ChunkedUploadService {
 		private readonly FileWriterInterface $files,
 		private readonly ITimeFactory $clock,
 		private readonly LoggerInterface $logger,
+		private readonly ?UploadMalwareCheckInterface $malwareCheck = null,
 	) {
 	}//end __construct()
 
@@ -274,10 +278,14 @@ class ChunkedUploadService {
 			}
 
 			rewind($assembled['stream']);
+			// REQ-UMS-001: the assembled file is scanned before it is written; a refusal keeps the parts.
+			$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());
+			$verdict = $check->scanPosted(fileName: $session->getName(), content: $assembled['stream']);
 			$file = $this->files->addFile(
 				target: new FileTarget(object: $object),
 				upload: new FileUpload(fileName: $session->getName(), content: $assembled['stream'], share: false)
 			);
+			$check->record(fileId: (int)$file->getId(), verdict: $verdict);
 		} finally {
 			fclose($assembled['stream']);
 		}

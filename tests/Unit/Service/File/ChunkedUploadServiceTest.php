@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use OCA\OpenRegister\Service\File\MalwareScanRefusal;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
@@ -46,6 +47,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\File\FileTarget
  * @uses   \OCA\OpenRegister\Service\File\FileUpload
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Service\File\MalwareScanRefusal
  */
 class ChunkedUploadServiceTest extends TestCase {
 
@@ -95,6 +97,13 @@ class ChunkedUploadServiceTest extends TestCase {
 	 *
 	 * @return ChunkedUploadService
 	 */
+	/**
+	 * The upload scan the service gets; a clean one when unset.
+	 *
+	 * @var PassingUploadMalwareCheck|null
+	 */
+	private ?PassingUploadMalwareCheck $malwareCheck = null;
+
 	private function service(): ChunkedUploadService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -129,7 +138,8 @@ class ChunkedUploadServiceTest extends TestCase {
 			settings: new FileSettingsHandler(appConfig: $appConfig),
 			files: $this->files,
 			clock: $clock,
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			malwareCheck: ($this->malwareCheck ?? new PassingUploadMalwareCheck())
 		);
 	}//end service()
 
@@ -445,6 +455,51 @@ class ChunkedUploadServiceTest extends TestCase {
 		$this->assertSame([], $this->deletedFolders);
 		$this->assertArrayHasKey('uploads/0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f', $this->store);
 	}//end testARefusedUploadCheckCreatesNoFile()
+
+	/**
+	 * An assembled file the malware scan refuses is not written, and its parts are kept (REQ-UMS-001).
+	 *
+	 * @return void
+	 */
+	public function testAnAssembledFileTheScanRefusesCreatesNoFile(): void {
+		$bytes   = 'X5O!P%@AP';
+		$session = $this->session(size: strlen($bytes), partSize: 1048576, sha256: hash('sha256', $bytes));
+		$this->malwareCheck = PassingUploadMalwareCheck::refusing('mail-export.mbox');
+		$service = $this->service();
+		$service->storePart(session: $session, n: 1, bytes: $bytes);
+		$this->files->expects($this->never())->method('addFile');
+		$this->sessions->expects($this->never())->method('delete');
+
+		try {
+			$service->complete(session: $session, object: $this->object());
+			$this->fail('An infected upload was completed');
+		} catch (MalwareScanRefusal $refusal) {
+			$this->assertSame(422, $refusal->status());
+		}
+
+		$this->assertSame(['mail-export.mbox'], $this->malwareCheck->scanned);
+		$this->assertArrayHasKey('uploads/0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f', $this->store);
+	}//end testAnAssembledFileTheScanRefusesCreatesNoFile()
+
+	/**
+	 * A completed upload keeps its scan verdict on the created file.
+	 *
+	 * @return void
+	 */
+	public function testACompletedUploadRecordsItsVerdict(): void {
+		$bytes   = 'clean bytes';
+		$session = $this->session(size: strlen($bytes), partSize: 1048576, sha256: hash('sha256', $bytes));
+		$this->malwareCheck = new PassingUploadMalwareCheck();
+		$service = $this->service();
+		$service->storePart(session: $session, n: 1, bytes: $bytes);
+		$created = $this->createMock(File::class);
+		$created->method('getId')->willReturn(812);
+		$this->files->method('addFile')->willReturn($created);
+
+		$service->complete(session: $session, object: $this->object());
+
+		$this->assertSame([812], $this->malwareCheck->recorded);
+	}//end testACompletedUploadRecordsItsVerdict()
 
 	/**
 	 * Only the user who opened a session, on its own object and before it expires, gets it.

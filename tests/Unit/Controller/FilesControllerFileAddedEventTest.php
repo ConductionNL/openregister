@@ -196,7 +196,7 @@ final class FilesControllerFileAddedEventTest extends TestCase {
 		$response = $this->controller()->create('reg', 'sch', 'obj-1');
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['id' => 1], $response->getData());
+		$this->assertSame(['id' => 1, 'metadata' => ['malwareScan' => \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck::VERDICT]], $response->getData());
 		$this->assertCount(1, $this->dispatched);
 	}
 

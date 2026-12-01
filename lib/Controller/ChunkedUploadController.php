@@ -30,6 +30,7 @@ use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
+use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
@@ -228,6 +229,11 @@ class ChunkedUploadController extends Controller {
 
 		if ($e instanceof FileActionRefusal === true) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getCode());
+		}
+
+		if ($e instanceof UploadRefusalInterface === true) {
+			// REQ-UMS-001: infected (422) or no scan could be made (503); no file was created and the parts are kept.
+			return new JSONResponse(data: $e->body(), statusCode: $e->status());
 		}
 
 		// A refused upload check or a failed write: no file was created and the parts are kept.

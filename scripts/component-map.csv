@@ -1312,6 +1312,9 @@ Kernel/Contracts/PromotionRefusedException.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AppContainerFinderInterface.php,7,Kernel,Kernel,Kernel/Contracts/AppContainerFinderInterface.php,0,,Kernel
 Kernel/Contracts/AdministrativeRetentionPeriod.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AppIdentity.php,6,Kernel,Kernel,Kernel/Contracts/AppIdentity.php,0,,Kernel
+Kernel/Contracts/UploadMalwareCheckInterface.php,84,Kernel,Kernel,Kernel/Contracts/UploadMalwareCheckInterface.php,0,,Kernel
+Kernel/Contracts/UploadRefusalInterface.php,53,Kernel,Kernel,Kernel/Contracts/UploadRefusalInterface.php,0,,Kernel
+Kernel/Contracts/UploadScanUnavailable.php,74,Kernel,Kernel,Kernel/Contracts/UploadScanUnavailable.php,0,,Kernel
 Kernel/Contracts/ObjectRoleOccupantsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SchemaWriteRightsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/RegisterSchemaPairsInterface.php,38,Kernel,Kernel,Kernel/Contracts/RegisterSchemaPairsInterface.php,0,,Kernel
@@ -2425,6 +2428,7 @@ Service/File/FolderManagementHandler.php,636,Service,Service,Service/File/Folder
 Service/File/MalwareScanGate.php,226,Service,Service,Service/File/MalwareScanGate.php,0,,Files
 Service/File/MalwareScanState.php,121,Service,Service,Service/File/MalwareScanState.php,0,,Files
 Service/File/MalwareScanRefusal.php,47,Service,Service,Service/File/MalwareScanRefusal.php,0,,Files
+Service/File/PostedFileContent.php,78,Service,Service,Service/File/PostedFileContent.php,0,,Files
 Service/File/ManagedFileOwnerLookup.php,33,Service,Service,Service/File/ManagedFileOwnerLookup.php,0,434,Core
 Service/File/ObjectFileFinder.php,135,Service,Service,Service/File/ObjectFileFinder.php,0,,Files
 Service/File/ObjectFileLookup.php,17,Service,Service,Service/File/ObjectFileLookup.php,0,,Files
@@ -5135,6 +5139,7 @@ Service/File/ReadFileSources.php,,Service,,,,,Files
 Service/File/ShareLinkRequest.php,,Service,,,,,Files
 Service/File/UpdateFileGuards.php,,Service,,,,,Files
 Service/File/UpdateFileLocator.php,,Service,,,,,Files
+Service/File/UploadMalwareCheck.php,153,Service,Service,Service/File/UploadMalwareCheck.php,0,,Files
 Db/AuditTrail/RevertOptions.php,,Db,,,,,Core
 Db/StoredMomentTrait.php,,Db,,,,,Processes
 Service/ObjectAction/ObjectActionElevationAttribution.php,,Service,,,,,Processes

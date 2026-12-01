@@ -109,7 +109,8 @@ class UploadSessionCleanupJobTest extends TestCase {
 			settings: new FileSettingsHandler(appConfig: $appConfig),
 			files: $this->createMock(FileWriterInterface::class),
 			clock: $clock,
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 		);
 	}//end service()
 
