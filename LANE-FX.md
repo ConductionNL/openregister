@@ -28,7 +28,10 @@ Ruben: "don't draw one, find the image and use it". The coordinator scanned all 
 step 3 and 4. Do not draw, trace or generate a substitute. When the image arrives: keep the original file (record its
 source URL and licence in the commit and in an adjacent SOURCE.md); if it is SVG use it as is (optimise only); if it is
 a raster, use the raster as is at a sensible size, and say so. Store it in design-system screens-src/frankendesk/
-illustrations/ and thematiq img/illustrations/. Meanwhile do steps 1 and 2.
+illustrations/ and thematiq img/illustrations/. Licence: digital-commons-edic.eu content is CC BY 4.0 except EDIC logos and wordmarks (their /legal page). If the
+picture is EDIC content, credit it: "Illustration: Digital Commons EDIC, CC BY 4.0" in SOURCE.md, the thematiq
+REUSE/credits and the about or legal text of La Frankendesk. If it comes from elsewhere, check that source's licence
+first and log it. Meanwhile do steps 1 and 2.
 
 ## 4. Use it on the grey ground (light theme)
 Use the tone-on-tone variant as a subtle background on La Frankendesk's grey page ground: through the GENERIC page
