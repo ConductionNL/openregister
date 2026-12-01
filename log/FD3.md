@@ -58,3 +58,4 @@ RUNNING 2026-12-01T21:04:14Z
 NEEDS-COORDINATOR: (1) merge dossiq#7715 then pipelinq#4527 (squash, titles ending [skip ci]); this run's merge call was refused by the session permission check (not worked around); please run PHPUnit/phpcs on #7715 locally first. (2) nextcloud-vue npm release carrying c1691a3 + 300f45c + 304d740 (npm latest 2.284.1 at 2026-12-01T21:19:55Z), then FD3 bumps dossiq's lock in #7711.
 MEASURE-REQUEST frankendesk FRANKENDESK_REF=4c4cb04 OPENREGISTER_REF=b6c4dd7f78ad4349a1866fe055a65b7c564ba4e7 DOSSIQ_REF=feat/organisation-without-registry-entry PIPELINQ_REF=feat/frankendesk-freiburg-master-entity boards=DqCases,DqCase,PqOrganisation
 2026-12-01T21:19:55Z Next run: after the merges, NOTE FD the merge commits; then DqCases/DqCase/PqOrganisation flags from the next MEASURED report. Lease released.
+RUNNING 2026-12-01T21:37:15Z
