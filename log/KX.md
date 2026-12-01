@@ -2,3 +2,4 @@
 RUNNING 2026-12-01T06:55:18Z
 2026-12-01T06:59:31Z plan: PR openregister (groenwerkbv adres), PR dossiq (zaken aan bv + agenda), PR kvk-demo (zaaktypen, pickers, nieuws, bestanden, KVK-account); docker draait lokaal
 2026-12-01T07:15:07Z PR openregister#11540 (groenwerkbv Veenbloemweg 5 Amersfoort) en dossiq#7682 (bv als aanvrager van 0378/0379, 6 afspraken vandaag) open; mergen geweigerd door de permissieclassifier van deze sessie, wachten op merge. Nu: kvk-demo seed.
+2026-12-01T07:18:05Z kvk-demo#4 open (zaaktypen alleen KvK-pakketten via purge, nieuws, Werkinstructies-skeleton, enumeratie per groep, OIDC 'KVK-account', Mail + thematiq 20261201071538); Image-job draait. cast.md: groenwerkbv naar Veenbloemweg 5 Amersfoort. Merges van #11540/#7682 geweigerd door permissieclassifier: Ruben moet mergen. Volgende run: CI van kvk-demo#4 lezen, na merges OPENREGISTER_REF/DOSSIQ_REF bumpen.

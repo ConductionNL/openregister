@@ -68,7 +68,7 @@ Sub-admin of every group: `ruud`.
 |---|---|---|---|---|---|---|---|
 | goudenkorst | Bakkerij De Gouden Korst | 90412736 (reserved, issued at the appointment) | 990000412701 (reserved; no nevenvestiging in the set) | Eenmanszaak | fenna | Broodmarkt 12, 3811KX Amersfoort | 10711 Brood- en banketbakkerijen |
 | groenwerkvof | Groenwerk Van Dijk & Zn. VOF | 90587214 | 990000587201 | Vennootschap onder firma | gerrit | Polderweg 5, 8021PD Zwolle | 81301 Hoveniers |
-| groenwerkbv | Groenwerk Van Dijk B.V. | 90733105 | 990000733101 | Besloten Vennootschap | gerrit | Polderweg 5, 8021PD Zwolle | 81301 Hoveniers |
+| groenwerkbv | Groenwerk Van Dijk B.V. | 90733105 | 990000733101 | Besloten Vennootschap | gerrit | Veenbloemweg 5, 3812ZX Amersfoort | 81301 Hoveniers |
 | notariskantoor | Notariskantoor Brinkman & Oosterveld | 90148253 | 990000148201 | Besloten Vennootschap | hanneke | Nieuwe Havenkade 14, 3511NH Utrecht | 69102 Notariaat |
 | buurtkracht | Stichting Buurtkracht Oost | 90266480 | 990000266401 | Stichting | joris | Oostplein 2, 6826OP Arnhem | 94991 Ideële organisaties |
 | kwakkel | Kwakkel Advies B.V. | 90918342 | 990000918301 | Besloten Vennootschap | bram | Esdoornstraat 18, 5223ES 's-Hertogenbosch | 70221 Organisatieadviesbureaus |
