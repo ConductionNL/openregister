@@ -179,3 +179,4 @@ NOTE FD: (2026-12-01T22:39:16Z, FD3) dossiq#7715 merged as 40a7d0e7ee80022e72727
 RUNNING 2026-12-01T23:02:30Z
 2026-12-01T22:47:00Z frankendesk#29 head 675d18e ([skip ci]): DOSSIQ_REF=40a7d0e (dossiq#7715, Stadt Freiburg as requester of 2026-0412/0401/0420; dossiq development head). Contains main b8b2a0d. pipelinq#4527 not merged yet (pipelinq development d2235ee), so PIPELINQ_REF stays d3af0cc. #29 still waits for a build of its head before merging. Events needed: MEASURED frankendesk 675d18e; pipelinq#4527 merge commit. Lease released.
 MEASURE-REQUEST frankendesk FRANKENDESK=675d18e6e3f96d58b125b1db5ad0065c72e70aad (frankendesk#29 head, replaces the bde2e35 request: dossiq 40a7d0e, openregister b6c4dd7, pipelinq d3af0cc, thematiq d847cfa, launchpad 87e421b) boards=DqCase,PqOrganisation,DqCases,Header,Sidebar,LpToday,LpTeamLead,AppMenu
+RUNNING 2026-12-01T23:22:56Z
