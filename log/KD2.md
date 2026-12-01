@@ -45,3 +45,4 @@ RUNNING 2026-12-01T10:32:16Z
 RUNNING 2026-12-01T10:52:03Z
 - 2026-12-01T10:58Z run 12: launchpad branch feat/calendar-agenda-list-layout pushed (918319e): CalendarWidget content.agendaLayout 'list' (time column, title + location line, ruled rows, no single-day header; --launchpad-agenda-* vars), kvk-registratie Agenda uses it; OpenSpec calendar-agenda-list-layout; vitest 22/22, npm run lint green. PR opening; merge after :59 pause. #9 Image run 46628865886 (52097fa pin) still building.
 - 2026-12-01T11:01Z run 12: launchpad #2921 OPEN (918319e, calendar agendaLayout 'list' + kvk-registratie Agenda). NEEDS-COORDINATOR merge: this session's permission check DENIED gh api .../pulls/2921/merge (outside :45-:59). Local green: vitest CalendarWidget 22/22, npm run lint; no PHP changed. Neutral for other demos (option default = old layout).
+- 2026-12-01T11:11Z run 12: progress, waiting for #9 Image run 46628865886 (still building/measuring at 11:11).
