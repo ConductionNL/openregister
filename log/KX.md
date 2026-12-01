@@ -13,3 +13,4 @@ RUNNING 2026-12-01T07:23:47Z
 2026-12-01T07:48:45Z kvk-demo#4 Image: example-set proof weigerde initiatorDisplayName op 0378/0379 (requester-projectie). Fix dossiq#7687 (open); kvk-demo#4 pint tijdelijk die branchcommit 14828a8 om het te bewijzen.
 2026-12-01T07:50:12Z kvk-demo#4: purge werkt (31 zaaktypen weg, 23 KvK over). Nieuws gaf 400: Launchpad eist expiresAt; nu +1 jaar. Volgende run test nieuws, skeleton, smoke.
 RUNNING 2026-12-01T07:59:46Z
+2026-12-01T08:06:05Z kvk-demo#4 Image-job (run 46601658170) staat in Snapshot; dossiq#7687 JSON en test-lint lokaal groen (composer kan hier niet authenticeren). Wacht op Image.
