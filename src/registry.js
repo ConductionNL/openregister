@@ -25,7 +25,7 @@
  */
 
 import { defineAsyncComponent } from 'vue'
-import { loadDashboardView } from './views/dashboard/dashboardPreload.js'
+import { preloadDashboardWidgets } from './views/dashboard/dashboardPreload.js'
 
 /**
  * Wrap a Vue component (or async-component loader) into the v2 registry shape
@@ -45,19 +45,30 @@ import { loadDashboardView } from './views/dashboard/dashboardPreload.js'
  *
  * @param {(object|Function)} component Vue component options, or an async
  *   component loader `() => import(...)`.
+ * @param {(() => void)|null} [before] Called each time the loader runs, before
+ *   the view is imported: starts what the view will need at once (the
+ *   Dashboard's library widget chunks). The loader itself stays a plain
+ *   `() => import(...)`, so the page-chunks manifest still reads it.
  *
  * @return {object} A `{ kind: "page", component }` registry entry.
+ * @spec openspec/specs/frontend-app-bootstrap/spec.md
  */
-function page(component) {
+function page(component, before = null) {
 	if (typeof component !== 'function') {
 		return { kind: 'page', component }
 	}
-	return { kind: 'page', component: defineAsyncComponent(component) }
+	const loader = before
+		? () => {
+			before()
+			return component()
+		}
+		: component
+	return { kind: 'page', component: defineAsyncComponent(loader) }
 }
 
 export default {
 	// The view and its library widget chunks (the tasks inbox) load together.
-	Dashboard: page(loadDashboardView),
+	Dashboard: page(() => import('./views/dashboard/DashboardIndex.vue'), () => preloadDashboardWidgets()),
 	RegistersIndex: page(() => import('./views/register/RegistersIndex.vue')),
 	RegisterDetail: page(() => import('./views/register/RegisterDetail.vue')),
 	RegisterApi: page(() => import('./views/register/RegisterApi.vue')),

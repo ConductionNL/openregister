@@ -41,15 +41,3 @@ export function preloadDashboardWidgets(widgets = dashboardWidgets()) {
 	}
 	return started
 }
-
-/**
- * The Dashboard route's loader: the view chunk, with its widget chunks
- * started alongside.
- *
- * @spec openspec/specs/frontend-app-bootstrap/spec.md
- * @return {Promise<object>} The DashboardIndex module.
- */
-export function loadDashboardView() {
-	preloadDashboardWidgets()
-	return import('./DashboardIndex.vue')
-}

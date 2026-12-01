@@ -3,15 +3,13 @@
  * @copyright 2026 Conduction B.V.
  */
 import { getWidgetTypeEntry, loadLazyComponent } from '@conduction/nextcloud-vue'
-import { loadDashboardView, preloadDashboardWidgets } from './dashboardPreload.js'
+import { preloadDashboardWidgets } from './dashboardPreload.js'
 
 jest.mock('@conduction/nextcloud-vue', () => ({
 	__esModule: true,
 	getWidgetTypeEntry: jest.fn(),
 	loadLazyComponent: jest.fn(() => Promise.resolve(null)),
 }))
-
-jest.mock('./DashboardIndex.vue', () => ({ __esModule: true, default: { name: 'DashboardIndex' } }))
 
 const tasksRenderer = { name: 'LazyCnTasksWidget' }
 
@@ -44,13 +42,6 @@ describe('dashboard widget preload', () => {
 
 	it('defaults to the Dashboard\'s own widgets: the tasks inbox is its one library widget', () => {
 		expect(preloadDashboardWidgets()).toEqual(['tasks'])
-		expect(loadLazyComponent).toHaveBeenCalledWith(tasksRenderer)
-	})
-
-	it('loads the view with its widget chunks started first', async () => {
-		const view = await loadDashboardView()
-
-		expect(view.default.name).toBe('DashboardIndex')
 		expect(loadLazyComponent).toHaveBeenCalledWith(tasksRenderer)
 	})
 })

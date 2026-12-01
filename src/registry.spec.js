@@ -1,5 +1,6 @@
 import { defineAsyncComponent } from 'vue'
 import registry from './registry.js'
+import { preloadDashboardWidgets } from './views/dashboard/dashboardPreload.js'
 
 // The real defineAsyncComponent only stores the loader; replace it with a
 // recorder so the spec can run each loader and see which module it resolves.
@@ -7,6 +8,9 @@ jest.mock('vue', () => ({
 	__esModule: true,
 	defineAsyncComponent: jest.fn((loader) => ({ asyncLoader: loader })),
 }))
+
+// The Dashboard starts its library widget chunks when its loader runs.
+jest.mock('./views/dashboard/dashboardPreload.js', () => ({ __esModule: true, preloadDashboardWidgets: jest.fn() }))
 
 // Every lazily-loaded page resolves to a stand-in that names its registry key.
 jest.mock('./views/dashboard/DashboardIndex.vue', () => ({ __esModule: true, default: { name: 'Dashboard' } }))
@@ -109,5 +113,15 @@ describe('page registry', () => {
 	it.each(EXPECTED)('%s lazily loads its own view module', async (key, name) => {
 		const mod = await registry[key].component.asyncLoader()
 		expect(mod.default).toEqual({ name })
+	})
+
+	it('starts the Dashboard\'s widget chunks each time its loader runs, and no other page\'s', async () => {
+		preloadDashboardWidgets.mockClear()
+		await registry.SchemasIndex.component.asyncLoader()
+		expect(preloadDashboardWidgets).not.toHaveBeenCalled()
+
+		const mod = await registry.Dashboard.component.asyncLoader()
+		expect(mod.default).toEqual({ name: 'Dashboard' })
+		expect(preloadDashboardWidgets).toHaveBeenCalledTimes(1)
 	})
 })

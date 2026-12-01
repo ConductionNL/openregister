@@ -7,197 +7,7 @@ import {
 	schemaStore,
 	searchTrailStore,
 } from '../../store/store.js'
-</script>
-
-<template>
-	<NcAppContent>
-		<CnDashboardPage
-			:title="t('openregister', 'Dashboard')"
-			:widgets="widgetDefs"
-			:layout="dashboardLayout"
-			:emptyLabel="t('openregister', 'No data available')"
-			:showRefresh="false"
-			@layoutChange="onLayoutChange">
-			<!-- Header actions -->
-			<template #actions>
-				<NcButton
-					:disabled="refreshing"
-					:aria-label="t('openregister', 'Refresh dashboard')"
-					@click="refreshDashboard">
-					<template #icon>
-						<NcLoadingIcon v-if="refreshing" :size="20" />
-						<Refresh v-else :size="20" />
-					</template>
-				</NcButton>
-			</template>
-
-			<!-- Objects KPI -->
-			<template #widget-count-objects>
-				<DashboardKpiCard
-					:loading="waiting"
-					:label="t('openregister', 'Objects')"
-					:value="totalObjects"
-					:sub="objectsSub">
-					<template #icon>
-						<CubeOutline :size="24" />
-					</template>
-				</DashboardKpiCard>
-			</template>
-
-			<!-- Registers KPI -->
-			<template #widget-count-registers>
-				<DashboardKpiCard
-					:loading="waiting"
-					:label="t('openregister', 'Registers')"
-					:value="totalRegisters">
-					<template #icon>
-						<DatabaseOutline :size="24" />
-					</template>
-				</DashboardKpiCard>
-			</template>
-
-			<!-- Schemas KPI -->
-			<template #widget-count-schemas>
-				<DashboardKpiCard
-					:loading="waiting"
-					:label="t('openregister', 'Schemas')"
-					:value="totalSchemas">
-					<template #icon>
-						<FileTreeOutline :size="24" />
-					</template>
-				</DashboardKpiCard>
-			</template>
-
-			<!-- Searches KPI (range-driven) -->
-			<template #widget-count-searches>
-				<DashboardKpiCard
-					:loading="waiting"
-					:label="t('openregister', 'Searches')"
-					:value="totalSearches"
-					:sub="searchesSub">
-					<template #icon>
-						<Magnify :size="24" />
-					</template>
-					<template #chip>
-						<KpiRangeChip :preset="kpiRange.preset" @pick="pickRange" />
-					</template>
-				</DashboardKpiCard>
-			</template>
-
-			<!-- Events KPI (range-driven) -->
-			<template #widget-count-events>
-				<DashboardKpiCard
-					:loading="waiting"
-					:label="t('openregister', 'Events')"
-					:value="totalEventsInRange">
-					<template #icon>
-						<History :size="24" />
-					</template>
-					<template #chip>
-						<KpiRangeChip :preset="kpiRange.preset" @pick="pickRange" />
-					</template>
-				</DashboardKpiCard>
-			</template>
-
-			<!-- Popular Search Terms widget -->
-			<template #widget-popular-terms>
-				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
-				<div
-					v-else-if="searchTrailStore.popularTerms.length === 0"
-					class="widget-empty">
-					{{ t('openregister', 'No search terms data available') }}
-				</div>
-				<CnDataTable
-					v-else
-					:columns="popularTermsColumns"
-					:rows="searchTrailStore.popularTerms"
-					borderless
-					@rowClick="onPopularTermClick" />
-			</template>
-
-			<!-- Objects by Register widget -->
-			<template #widget-objects-by-register>
-				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
-				<div v-else-if="registerData.length === 0" class="widget-empty">
-					{{ t('openregister', 'No register data available') }}
-				</div>
-				<CnDataTable
-					v-else
-					:columns="objectsByColumns(t('openregister', 'Register'))"
-					:rows="registerData"
-					borderless
-					@rowClick="onRegisterRowClick" />
-			</template>
-
-			<!-- Objects by Schema widget -->
-			<template #widget-objects-by-schema>
-				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
-				<div v-else-if="schemaData.length === 0" class="widget-empty">
-					{{ t('openregister', 'No schema data available') }}
-				</div>
-				<CnDataTable
-					v-else
-					:columns="objectsByColumns(t('openregister', 'Schema'))"
-					:rows="schemaData"
-					borderless
-					@rowClick="onSchemaRowClick" />
-			</template>
-
-			<!-- Objects Distribution chart widget -->
-			<template #widget-objects-chart>
-				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
-				<div v-else-if="registerData.length > 0" class="chart-widget-content">
-					<Apexchart
-						type="pie"
-						height="260"
-						:options="objectsChartOptions"
-						:series="registerData.map((r) => r.count)" />
-				</div>
-				<div v-else class="widget-empty">
-					{{ t('openregister', 'No data available for chart') }}
-				</div>
-			</template>
-		</CnDashboardPage>
-	</NcAppContent>
-</template>
-
-<script>
-import { CnDashboardPage, CnDataTable } from '@conduction/nextcloud-vue'
-import { NcAppContent, NcButton, NcLoadingIcon } from '@nextcloud/vue'
-import VueApexCharts from 'vue3-apexcharts'
-import CubeOutline from 'vue-material-design-icons/CubeOutline.vue'
-import DatabaseOutline from 'vue-material-design-icons/DatabaseOutline.vue'
-import FileTreeOutline from 'vue-material-design-icons/FileTreeOutline.vue'
-import History from 'vue-material-design-icons/History.vue'
-import Magnify from 'vue-material-design-icons/Magnify.vue'
-import Refresh from 'vue-material-design-icons/Refresh.vue'
-import DashboardKpiCard from './DashboardKpiCard.vue'
-import KpiRangeChip from './KpiRangeChip.vue'
-import {
-	liveCollectionLifecycle,
-	liveCollectionMethods,
-} from '../../composables/liveCollectionSubscription.js'
-import {
-	chartRows,
-	dashboardWidgets,
-	DEFAULT_LAYOUT,
-	objectColumns,
-	pieChartOptions,
-	termColumns,
-} from './dashboardWidgets.js'
-import { rangeFor, storedRange, storeRange } from './kpiRange.js'
-
-/**
- * Trailing debounce for live-event-driven widget refetches (ms). A bulk
- * import flushes a burst of or-collection events; the dashboard endpoints
- * are aggregates, so one refetch after the burst settles is enough. The
- * dashboard store's own `chartLoading`/`statisticsLoading` guards DROP
- * concurrent fetches (they do not queue a trailing one), so without this
- * debounce the final state after a burst would be missed.
- */
-const LIVE_REFETCH_DEBOUNCE_MS = 750
-
-export default {
+defineOptions({
 	name: 'DashboardIndex',
 	components: {
 		NcAppContent,
@@ -205,7 +15,9 @@ export default {
 		NcLoadingIcon,
 		CnDashboardPage,
 		CnDataTable,
-		Apexchart: VueApexCharts,
+		// apexcharts (~560 KB) is its own chunk: the view's chunks stay small
+		// enough to ride in the page HTML, and the chart library loads alongside.
+		Apexchart: defineAsyncComponent(() => import('vue3-apexcharts')),
 		DashboardKpiCard,
 		KpiRangeChip,
 		Refresh,
@@ -712,7 +524,198 @@ export default {
 			})
 		},
 	},
-}
+})
+
+</script>
+
+<template>
+	<NcAppContent>
+		<CnDashboardPage
+			:title="t('openregister', 'Dashboard')"
+			:widgets="widgetDefs"
+			:layout="dashboardLayout"
+			:emptyLabel="t('openregister', 'No data available')"
+			:showRefresh="false"
+			@layoutChange="onLayoutChange">
+			<!-- Header actions -->
+			<template #actions>
+				<NcButton
+					:disabled="refreshing"
+					:aria-label="t('openregister', 'Refresh dashboard')"
+					@click="refreshDashboard">
+					<template #icon>
+						<NcLoadingIcon v-if="refreshing" :size="20" />
+						<Refresh v-else :size="20" />
+					</template>
+				</NcButton>
+			</template>
+
+			<!-- Objects KPI -->
+			<template #widget-count-objects>
+				<DashboardKpiCard
+					:loading="waiting"
+					:label="t('openregister', 'Objects')"
+					:value="totalObjects"
+					:sub="objectsSub">
+					<template #icon>
+						<CubeOutline :size="24" />
+					</template>
+				</DashboardKpiCard>
+			</template>
+
+			<!-- Registers KPI -->
+			<template #widget-count-registers>
+				<DashboardKpiCard
+					:loading="waiting"
+					:label="t('openregister', 'Registers')"
+					:value="totalRegisters">
+					<template #icon>
+						<DatabaseOutline :size="24" />
+					</template>
+				</DashboardKpiCard>
+			</template>
+
+			<!-- Schemas KPI -->
+			<template #widget-count-schemas>
+				<DashboardKpiCard
+					:loading="waiting"
+					:label="t('openregister', 'Schemas')"
+					:value="totalSchemas">
+					<template #icon>
+						<FileTreeOutline :size="24" />
+					</template>
+				</DashboardKpiCard>
+			</template>
+
+			<!-- Searches KPI (range-driven) -->
+			<template #widget-count-searches>
+				<DashboardKpiCard
+					:loading="waiting"
+					:label="t('openregister', 'Searches')"
+					:value="totalSearches"
+					:sub="searchesSub">
+					<template #icon>
+						<Magnify :size="24" />
+					</template>
+					<template #chip>
+						<KpiRangeChip :preset="kpiRange.preset" @pick="pickRange" />
+					</template>
+				</DashboardKpiCard>
+			</template>
+
+			<!-- Events KPI (range-driven) -->
+			<template #widget-count-events>
+				<DashboardKpiCard
+					:loading="waiting"
+					:label="t('openregister', 'Events')"
+					:value="totalEventsInRange">
+					<template #icon>
+						<History :size="24" />
+					</template>
+					<template #chip>
+						<KpiRangeChip :preset="kpiRange.preset" @pick="pickRange" />
+					</template>
+				</DashboardKpiCard>
+			</template>
+
+			<!-- Popular Search Terms widget -->
+			<template #widget-popular-terms>
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
+				<div
+					v-else-if="searchTrailStore.popularTerms.length === 0"
+					class="widget-empty">
+					{{ t('openregister', 'No search terms data available') }}
+				</div>
+				<CnDataTable
+					v-else
+					:columns="popularTermsColumns"
+					:rows="searchTrailStore.popularTerms"
+					borderless
+					@rowClick="onPopularTermClick" />
+			</template>
+
+			<!-- Objects by Register widget -->
+			<template #widget-objects-by-register>
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
+				<div v-else-if="registerData.length === 0" class="widget-empty">
+					{{ t('openregister', 'No register data available') }}
+				</div>
+				<CnDataTable
+					v-else
+					:columns="objectsByColumns(t('openregister', 'Register'))"
+					:rows="registerData"
+					borderless
+					@rowClick="onRegisterRowClick" />
+			</template>
+
+			<!-- Objects by Schema widget -->
+			<template #widget-objects-by-schema>
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
+				<div v-else-if="schemaData.length === 0" class="widget-empty">
+					{{ t('openregister', 'No schema data available') }}
+				</div>
+				<CnDataTable
+					v-else
+					:columns="objectsByColumns(t('openregister', 'Schema'))"
+					:rows="schemaData"
+					borderless
+					@rowClick="onSchemaRowClick" />
+			</template>
+
+			<!-- Objects Distribution chart widget -->
+			<template #widget-objects-chart>
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
+				<div v-else-if="registerData.length > 0" class="chart-widget-content">
+					<Apexchart
+						type="pie"
+						height="260"
+						:options="objectsChartOptions"
+						:series="registerData.map((r) => r.count)" />
+				</div>
+				<div v-else class="widget-empty">
+					{{ t('openregister', 'No data available for chart') }}
+				</div>
+			</template>
+		</CnDashboardPage>
+	</NcAppContent>
+</template>
+
+<script>
+import { CnDashboardPage, CnDataTable } from '@conduction/nextcloud-vue'
+import { NcAppContent, NcButton, NcLoadingIcon } from '@nextcloud/vue'
+import { defineAsyncComponent } from 'vue'
+import CubeOutline from 'vue-material-design-icons/CubeOutline.vue'
+import DatabaseOutline from 'vue-material-design-icons/DatabaseOutline.vue'
+import FileTreeOutline from 'vue-material-design-icons/FileTreeOutline.vue'
+import History from 'vue-material-design-icons/History.vue'
+import Magnify from 'vue-material-design-icons/Magnify.vue'
+import Refresh from 'vue-material-design-icons/Refresh.vue'
+import DashboardKpiCard from './DashboardKpiCard.vue'
+import KpiRangeChip from './KpiRangeChip.vue'
+import {
+	liveCollectionLifecycle,
+	liveCollectionMethods,
+} from '../../composables/liveCollectionSubscription.js'
+import {
+	chartRows,
+	dashboardWidgets,
+	DEFAULT_LAYOUT,
+	objectColumns,
+	pieChartOptions,
+	termColumns,
+} from './dashboardWidgets.js'
+import { rangeFor, storedRange, storeRange } from './kpiRange.js'
+
+/**
+ * Trailing debounce for live-event-driven widget refetches (ms). A bulk
+ * import flushes a burst of or-collection events; the dashboard endpoints
+ * are aggregates, so one refetch after the burst settles is enough. The
+ * dashboard store's own `chartLoading`/`statisticsLoading` guards DROP
+ * concurrent fetches (they do not queue a trailing one), so without this
+ * debounce the final state after a burst would be missed.
+ */
+const LIVE_REFETCH_DEBOUNCE_MS = 750
+
 </script>
 
 <style scoped>
