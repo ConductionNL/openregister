@@ -1,3 +1,4 @@
 RUNNING-NONE created 2026-12-01T10:22:09Z by coordinator
 RUNNING 2026-12-01T10:24:15Z
 - 2026-12-01T10:26Z run 1: mapped options: logoheader -> coloured logo (kvk wordmark mode reads --image-logoheader), theming name, thematiq menu.pinned/menu.externalApps/app_menu_config groups, tour key apps_menu_walkthrough_seen_version, header role = account PROPERTY_ROLE = cast 'roles' (openregister ExampleSetProfiles), cast status/absence exist. Building kvk-demo seed PR (items 1+2) next.
+- 2026-12-01T10:28Z run 1: draft kvk-demo#12 (kh/header-appmenu): logo/logoheader coloured wordmark, name Kamer van Koophandel, Calendar 6.7.0 on, Dashboard off, menu.pinned 5, app_menu_config Apps section + 11 purposes, 4 KVK external apps, no create row, tour seen for all seeded users, smoke checks. Next: thematiq app_menu_config.external_title (generic), then openregister kvk.json cast roles/status (header role line, team presence).
