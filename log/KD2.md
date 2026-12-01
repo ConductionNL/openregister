@@ -133,3 +133,4 @@ RUNNING 2026-12-01T18:03:17Z
 RUNNING 2026-12-01T18:12:43Z
 - 2026-12-01T18:13Z run 34 follow-up: nextcloud-vue #2648 MERGED (CnPeopleWidget avatars layout); its NEEDS-COORDINATOR is cleared. Still open: nextcloud-vue #2649, launchpad #2995.
 - 2026-12-01T18:13Z run 34 follow-up: nextcloud-vue #2649 MERGED (links badge size vars). Still open: launchpad #2995 (NEEDS-COORDINATOR merge, outside :45-:59).
+- 2026-12-01T18:13Z run 34 follow-up: launchpad #2995 MERGED (kvk Werkinstructies badge cssVars). All run-34 NEEDS-COORDINATOR cleared. Next: npm release > 2.284.1 with #2647/#2648/#2649 -> launchpad lock bump, merge #2988, team strip avatars seed.
