@@ -15,7 +15,6 @@ import {
 			:title="t('openregister', 'Dashboard')"
 			:widgets="widgetDefs"
 			:layout="dashboardLayout"
-			:loading="isLoading && !hasData"
 			:emptyLabel="t('openregister', 'No data available')"
 			:showRefresh="false"
 			@layoutChange="onLayoutChange">
@@ -35,6 +34,7 @@ import {
 			<!-- Objects KPI -->
 			<template #widget-count-objects>
 				<DashboardKpiCard
+					:loading="waiting"
 					:label="t('openregister', 'Objects')"
 					:value="totalObjects"
 					:sub="objectsSub">
@@ -47,6 +47,7 @@ import {
 			<!-- Registers KPI -->
 			<template #widget-count-registers>
 				<DashboardKpiCard
+					:loading="waiting"
 					:label="t('openregister', 'Registers')"
 					:value="totalRegisters">
 					<template #icon>
@@ -58,6 +59,7 @@ import {
 			<!-- Schemas KPI -->
 			<template #widget-count-schemas>
 				<DashboardKpiCard
+					:loading="waiting"
 					:label="t('openregister', 'Schemas')"
 					:value="totalSchemas">
 					<template #icon>
@@ -69,6 +71,7 @@ import {
 			<!-- Searches KPI (range-driven) -->
 			<template #widget-count-searches>
 				<DashboardKpiCard
+					:loading="waiting"
 					:label="t('openregister', 'Searches')"
 					:value="totalSearches"
 					:sub="searchesSub">
@@ -84,6 +87,7 @@ import {
 			<!-- Events KPI (range-driven) -->
 			<template #widget-count-events>
 				<DashboardKpiCard
+					:loading="waiting"
 					:label="t('openregister', 'Events')"
 					:value="totalEventsInRange">
 					<template #icon>
@@ -97,8 +101,9 @@ import {
 
 			<!-- Popular Search Terms widget -->
 			<template #widget-popular-terms>
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
 				<div
-					v-if="searchTrailStore.popularTerms.length === 0"
+					v-else-if="searchTrailStore.popularTerms.length === 0"
 					class="widget-empty">
 					{{ t('openregister', 'No search terms data available') }}
 				</div>
@@ -112,7 +117,8 @@ import {
 
 			<!-- Objects by Register widget -->
 			<template #widget-objects-by-register>
-				<div v-if="registerData.length === 0" class="widget-empty">
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
+				<div v-else-if="registerData.length === 0" class="widget-empty">
 					{{ t('openregister', 'No register data available') }}
 				</div>
 				<CnDataTable
@@ -125,7 +131,8 @@ import {
 
 			<!-- Objects by Schema widget -->
 			<template #widget-objects-by-schema>
-				<div v-if="schemaData.length === 0" class="widget-empty">
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
+				<div v-else-if="schemaData.length === 0" class="widget-empty">
 					{{ t('openregister', 'No schema data available') }}
 				</div>
 				<CnDataTable
@@ -138,7 +145,8 @@ import {
 
 			<!-- Objects Distribution chart widget -->
 			<template #widget-objects-chart>
-				<div v-if="registerData.length > 0" class="chart-widget-content">
+				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
+				<div v-else-if="registerData.length > 0" class="chart-widget-content">
 					<Apexchart
 						type="pie"
 						height="260"
@@ -234,6 +242,19 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the widgets wait for the dashboard's first answer. Each slot
+		 * widget shows its own loading state meanwhile, so the grid (and the
+		 * library widgets in it, such as the tasks inbox, which read on their
+		 * own) mounts at once instead of after the dashboard read.
+		 *
+		 * @spec openspec/specs/frontend-app-bootstrap/spec.md
+		 * @return {boolean}
+		 */
+		waiting() {
+			return this.isLoading && !this.hasData
+		},
+
 		isLoading() {
 			return dashboardStore.loading || searchTrailStore.statisticsLoading
 		},
@@ -711,6 +732,10 @@ export default {
 }
 
 /* Empty state */
+.widget-loading {
+	padding: 24px;
+}
+
 .widget-empty {
 	padding: 24px;
 	text-align: center;
