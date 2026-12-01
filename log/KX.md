@@ -14,3 +14,4 @@ RUNNING 2026-12-01T07:23:47Z
 2026-12-01T07:50:12Z kvk-demo#4: purge werkt (31 zaaktypen weg, 23 KvK over). Nieuws gaf 400: Launchpad eist expiresAt; nu +1 jaar. Volgende run test nieuws, skeleton, smoke.
 RUNNING 2026-12-01T07:59:46Z
 2026-12-01T08:06:05Z kvk-demo#4 Image-job (run 46601658170) staat in Snapshot; dossiq#7687 JSON en test-lint lokaal groen (composer kan hier niet authenticeren). Wacht op Image.
+2026-12-01T08:07:52Z kvk-demo#4 run op b83f128: example-set compleet met dossiq#7687 ('Every declared account, group and object is on this instance'), purge ok; faalde alleen op nieuws (al gefixt in 94291fa, run loopt).
