@@ -19,3 +19,4 @@ RUNNING 2026-12-01T08:05:25Z
 - 2026-12-01 08:10 UTC: main runs green with the pixel step and image push: kvk-demo 46598000076 (1b7cf86, report only), zuiddrecht 46600640163 (11e3cf2, gated on .github/compdiff/baseline.json, no board above baseline). Known limits: DqHeader/DqSidebar and kvk-Sidebar measure few components (nav lists not recognised as components by compdiff), so they guard weakly. Lanes measure a branch by setting <APP>_REF in image.yml env in a draft PR (README "Pixelmeting"). DONE
 - 2026-12-01T10:30Z coordinator: REOPENED (measure header, sidebar and app menu; right user per board), see LANE-PX.md.
 RUNNING 2026-12-01T10:30:26Z
+- 2026-12-01 10:33 UTC: run 4 (reopen): no local stack (ghcr blobs + quay blocked). Draft dump PRs kvk-demo #13, zuiddrecht #16 print the live chrome DOM; building compdiff chrome part detection on design-system px/chrome-parts
