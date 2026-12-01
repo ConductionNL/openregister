@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableAlterer
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnAdder
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDefaults
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNullability
@@ -97,6 +98,7 @@ class MagicTableAltererTest extends TestCase {
 			'doc' => ['type' => 'jsonb', 'nullable' => true],
 			'ref' => ['type' => 'json', 'nullable' => true],
 			'amount' => ['type' => 'decimal', 'precision' => 10, 'scale' => 2, 'nullable' => true],
+			'flag' => ['type' => 'boolean', 'nullable' => true, 'default' => 'false'],
 		];
 		$required = [
 			'title' => ['name' => 'title', 'type' => 'text', 'nullable' => true],
@@ -106,6 +108,7 @@ class MagicTableAltererTest extends TestCase {
 			'ref' => ['name' => 'ref', 'type' => 'string', 'length' => 255],
 			'amount' => ['name' => 'amount', 'type' => 'decimal', 'precision' => 20, 'scale' => 4],
 			'added' => ['name' => 'added', 'type' => 'text'],
+			'flag' => ['name' => 'flag', 'type' => 'boolean'],
 		];
 
 		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), true);
@@ -127,6 +130,7 @@ class MagicTableAltererTest extends TestCase {
 				'columnsReRequired' => ['summary'],
 				'columnsDropped' => ['myField'],
 				'columnsRetyped' => ['doc', 'amount'],
+				'columnsDefaulted' => ['flag'],
 			],
 			$changes
 		);
@@ -138,7 +142,8 @@ class MagicTableAltererTest extends TestCase {
 		$this->assertStringContainsString('ALTER COLUMN "doc" TYPE JSON', $this->statements[5]);
 		$this->assertStringContainsString('"amount"', $this->statements[6]);
 		$this->assertStringContainsString('DECIMAL(20,4)', $this->statements[6]);
-		$this->assertCount(7, $this->statements);
+		$this->assertSame('ALTER TABLE "oc_openregister_table_1_2" ALTER COLUMN "flag" DROP DEFAULT', $this->statements[7]);
+		$this->assertCount(8, $this->statements);
 	}//end testUpdateReportsEveryStepsChanges()
 
 	/**
@@ -158,6 +163,7 @@ class MagicTableAltererTest extends TestCase {
 				'columnsReRequired' => [],
 				'columnsDropped' => [],
 				'columnsRetyped' => [],
+				'columnsDefaulted' => [],
 			]
 		);
 
