@@ -37,3 +37,6 @@ RUNNING 2026-12-01T20:26:31Z
 2026-12-01T20:26:48Z frankendesk#35 MERGED (b8b2a0d, squash, [skip ci]): seed menu.showCreateRow/showCreateButton/showContactsMenu=false, menu.hidden=["dashboard"], THEMATIQ_REF=d847cfa (thematiq#2620/#2622/#2623).
 MEASURE-REQUEST frankendesk FRANKENDESK=b8b2a0dfc5276bc8fa7b8b8c6902f13246381d9d (main: THEMATIQ_REF=d847cfa56060c2610cc6f0ad6c2ec4b960124a04) boards=Header,Sidebar,AppMenu,SignIn,SignInDark (replaces the feat/menu-as-boards request)
 2026-12-01T20:26:48Z nothing more to build without a measurement: static review of AppMenu/Header/Sidebar was done in the previous run. Event needed: MEASURED frankendesk for b8b2a0d. Lease released.
+2026-12-01T20:26:54Z frankendesk#35 MERGED (b8b2a0d): seed menu settings + THEMATIQ_REF=d847cfa. NEEDS-COORDINATOR above is resolved.
+MEASURE-REQUEST frankendesk boards=Header,Sidebar,AppMenu,SignIn,SignInDark (frankendesk main b8b2a0d pins: THEMATIQ_REF=d847cfa56060c2610cc6f0ad6c2ec4b960124a04; replaces the branch request)
+2026-12-01T20:26:54Z run ends. Lease released.
