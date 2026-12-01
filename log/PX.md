@@ -2,3 +2,4 @@
 - 2026-12-01 06:34 UTC: run 1 started; cloning kvk-demo, zuiddrecht, design-system main
 - 2026-12-01 06:43 UTC: design-system #1290 merged (76ed841): compdiff --chrome (header/nav/appmenu were out of scope, so chrome boards measured nothing), --live-region alone, gate.mjs (high=components, medium=elements, baseline gate). Next: kvk-demo PR (pins env/inputs, thematiq/launchpad buildable from a ref, compdiff step), then zuiddrecht PR + baseline
 - 2026-12-01 06:45 UTC: kvk-demo PR #2 open (feat/compdiff): compdiff step after smoke (report only), pins env+inputs, thematiq/launchpad via build-app.sh. Waiting on its Image run; meanwhile zuiddrecht PR
+- 2026-12-01 06:46 UTC: zuiddrecht PR #15 open (feat/compdiff): build stage for 5 apps by ref, pins, compdiff gate step (baseline file not yet committed: first run records it). Next: read both PR runs, fix, commit baseline, merge
