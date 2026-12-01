@@ -56,7 +56,7 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 		$this->assertSame(expected: 'La Frankendesk (demo)', actual: $plan['title']);
 		$this->assertSame(expected: 'ORG-2026-0087', actual: $org['identifier']);
 		$this->assertSame(expected: [], actual: $plan['requires']);
-		$this->assertSame(expected: ['ines', 'jonas', 'sofia'], actual: array_keys(array_filter($people, static fn (array $p): bool => isset($p['uid']) === true)));
+		$this->assertSame(expected: ['ines', 'jonas', 'sofia', 'piotr', 'nadia', 'anneli'], actual: array_keys(array_filter($people, static fn (array $p): bool => isset($p['uid']) === true)));
 		$contacts = array_keys(array_filter($people, static fn (array $p): bool => ($p['organisation'] ?? '') === 'stadtfreiburg'));
 		$this->assertSame(expected: ['mathilde', 'klaus', 'anja', 'rolf'], actual: $contacts);
 		$this->assertSame(expected: 'mathilde', actual: $org['contact']);
