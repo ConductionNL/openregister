@@ -1,0 +1,2121 @@
+compdiff browser: /usr/bin/google-chrome (Google Chrome 151.0.7922.169 )
+kvk-Header {"board":"kvk-Header","boardComponents":20,"liveComponents":39,"paired":18,"missingOnLive":2,"extraOnLive":0,"flaggedComponents":6,"ms":21844}
+kvk-Sidebar {"board":"kvk-Sidebar","boardComponents":18,"liveComponents":18,"paired":17,"missingOnLive":1,"extraOnLive":1,"flaggedComponents":2,"ms":14967}
+kvk-AppMenu {"board":"kvk-AppMenu","boardComponents":21,"liveComponents":19,"paired":17,"missingOnLive":4,"extraOnLive":2,"flaggedComponents":0,"ms":26032}
+kvk-SignIn {"board":"kvk-SignIn","boardComponents":6,"liveComponents":6,"paired":6,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":8243}
+kvk-Dashboard {"board":"kvk-Dashboard","boardComponents":7,"liveComponents":19,"paired":3,"missingOnLive":1,"extraOnLive":10,"flaggedComponents":3,"ms":15657}
+kvk-LpStart {"board":"kvk-LpStart","boardComponents":23,"liveComponents":19,"paired":6,"missingOnLive":4,"extraOnLive":7,"flaggedComponents":3,"ms":13629}
+kvk-LpTeamLead {"board":"kvk-LpTeamLead","boardComponents":14,"liveComponents":10,"paired":7,"missingOnLive":4,"extraOnLive":2,"flaggedComponents":1,"ms":17460}
+BATCH-DONE
+boards 7, systematic groups 2
+::group::compdiff report boards.md
+# Per board
+
+| board | paired | flagged | missing on live | extra on live | not measured | worst components (flagged deltas) |
+|---|---|---|---|---|---|---|
+| kvk-AppMenu | 17 | 0 | 4 | 2 | 0 |  |
+| kvk-Dashboard | 3 | 4 | 3 | 20 | 0 | **card: Nieuws van KVK** (rect.w 392→806.7, props.border.top 4→1, props.borderColor rgb(255, 147, 0)→rgb(217, 217, 217), props.borderRadius 0→8, header.fontSize 18→20)<br>**card: Agenda** (rect.w 392→367.5, header.fontSize 18→20, header.lineHeight 21.6→24, header.titleInsetLeft 65→23, header.titleInsetTop 29.2→24.1)<br>**pageHeader: Goedemorgen, Sanne ~ Goedenavond, Sanne** (header.titleX 112→104, header.titleY 139→254.3, subtitle.fontSize 16→17, buttons 1→0) |
+| kvk-Header | 18 | 6 | 2 | 0 | 0 | **chrome: header: app link Dossiq** (props.background rgba(0, 0, 0, 0)→rgb(230, 242, 245), props.fontWeight 400→500, props.color rgb(52, 52, 52)→rgb(0, 82, 110), props.current false→true)<br>**chrome: header: search** (props.w 205.4→195)<br>**chrome: header: icon button Meldingen** (props.badge count→absent) |
+| kvk-LpStart | 6 | 4 | 7 | 17 | 0 | **card: Vandaag eerst** (content.firstRowInsetLeft 81→21, content.gapBelowTitle 25→35.9)<br>**pageHeader: Goedemorgen, Sanne ~ Goedenavond, Sanne** (header.titleX 112→104, header.titleY 135→254.3)<br>**card: card@929,1027** (header (title row) absent→present) |
+| kvk-LpTeamLead | 7 | 1 | 5 | 6 | 0 | **pageHeader: Goedemorgen, Ruud ~ Goedenavond, Ruud** (header.titleX 112→104, header.titleY 135→165.6) |
+| kvk-Sidebar | 17 | 2 | 1 | 1 | 0 | **chrome: nav: item Inschrijvingen vandaag** (props.badge absent→count)<br>**chrome: nav: item Termijn deze week** (props.badge absent→count) |
+| kvk-SignIn | 6 | 0 | 0 | 1 | 0 |  |
+::endgroup::
+::group::compdiff report fleet-summary.md
+# Component diff: fleet summary (7 boards)
+
+Systematic differences: the same property differing the same way on 3+ boards. Look and feel only; insets and gaps are measured from the card edge to rendered text, so they hold whatever DOM element carries the padding.
+
+| component | property | direction | components | boards | median delta | most common board -> live | likely source |
+|---|---|---|---|---|---|---|---|
+| pageHeader | header.titleX | smaller on live | 3 | 3 | -8 | 112 -> 104 (3) | library (nextcloud-vue cn-widget-wrapper__content) (3) |
+| pageHeader | header.titleY | larger on live | 3 | 3 | 115.3 | 139 -> 254.3 (1); 135 -> 254.3 (1) | library (nextcloud-vue cn-widget-wrapper__content) (3) |
+::endgroup::
+::group::compdiff report kvk-AppMenu.md
+# kvk-AppMenu  (/apps/dossiq/cases)
+
+components: board 21, live 19, paired 17, flagged 0
+
+## chrome: appmenu: panel  [part order]  flags 0, crop mismatch 6.4%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: panel | appmenu: panel |  |  |
+| label | - | - |  |  |
+| props.w | 760 | 760 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | shadow | shadow |  |  |
+| props.paddingTop | 20 | 20 | 0 |  |
+| props.paddingLeft | 20 | 20 | 0 |  |
+
+## chrome: appmenu: tile Intranet  [part]  flags 0, crop mismatch 3.7%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | Intranet | Intranet |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | false | false |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(255, 147, 0) | - |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: tile Dossiq  [part]  flags 0, crop mismatch 3.1%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | Dossiq | Dossiq |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(230, 242, 245) | rgb(230, 242, 245) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | true | true |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(255, 147, 0) | - |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: tile Pipelinq  [part]  flags 0, crop mismatch 4.1%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | Pipelinq | Pipelinq |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | false | false |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(255, 147, 0) | - |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: tile Bestanden  [part]  flags 0, crop mismatch 5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | Bestanden | Bestanden |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | false | false |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(255, 147, 0) | - |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: tile Agenda  [part]  flags 0, crop mismatch 3.6%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | Agenda | Agenda |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | false | false |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(255, 147, 0) | - |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: tile Talk  [part]  flags 0, crop mismatch 2.7%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | Talk | Talk |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | false | false |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(255, 147, 0) | - |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: tile Handelsregister  [part]  flags 0, crop mismatch 4.8%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | Handelsregister | Handelsregister |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | false | false |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: tile Mijn KVK  [part]  flags 0, crop mismatch 3.9%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | Mijn KVK | Mijn KVK |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | false | false |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: tile UBO-register  [part]  flags 0, crop mismatch 4.5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | UBO-register | UBO-register |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | false | false |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: tile Deponeringen  [part]  flags 0, crop mismatch 5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | Deponeringen | Deponeringen |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | false | false |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: tile Mail ~ appmenu: tile E-mail  [part~]  flags 0, crop mismatch 3%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: tile | appmenu: tile |  |  |
+| label | Mail | E-mail |  |  |
+| props.w | 172 | 172 | 0 |  |
+| props.h | 113.8 | 113.8 | 0 |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.current | false | false |  |  |
+| props.iconSize | 28 | 28 | 0 |  |
+| props.iconColor | rgb(255, 147, 0) | - |  |  |
+| props.iconTop | 23 | 23 | 0 |  |
+| props.iconGround.size | 0 | 0 | 0 |  |
+| props.iconGround.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.name.fontSize | 15 | 15 | 0 |  |
+| props.name.fontWeight | 500 | 500 | 0 |  |
+| props.name.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.name.textTransform | none | none |  |  |
+| props.name.letterSpacing | 0 | 0 | 0 |  |
+| props.description.fontSize | 12 | 12 | 0 |  |
+| props.description.fontWeight | 400 | 400 | 0 |  |
+| props.description.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.description.textTransform | none | none |  |  |
+| props.description.letterSpacing | 0 | 0 | 0 |  |
+| props.description.present | present | present |  |  |
+
+## chrome: appmenu: title Apps  [part]  flags 0, crop mismatch 0%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: title | appmenu: title |  |  |
+| label | Apps | Apps |  |  |
+| props.fontSize | 20 | 20 | 0 |  |
+| props.fontWeight | 700 | 700 | 0 |  |
+| props.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+
+## chrome: appmenu: title KVK-systemen  [part]  flags 0, crop mismatch 0%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: title | appmenu: title |  |  |
+| label | KVK-systemen | KVK-systemen |  |  |
+| props.fontSize | 12 | 12 | 0 |  |
+| props.fontWeight | 500 | 500 | 0 |  |
+| props.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.textTransform | uppercase | uppercase |  |  |
+| props.letterSpacing | 0.72 | 0.72 | 0 |  |
+
+## chrome: appmenu: text Sleep een app naar de bovenbalk om hem vast te zetten  [part]  flags 0, crop mismatch 8.1%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: text | appmenu: text |  |  |
+| label | Sleep een app naar de bovenbalk om hem vast te zetten | Sleep een app naar de bovenbalk om hem vast te zetten |  |  |
+| props.fontSize | 13 | 13 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+
+## chrome: appmenu: text opent in een nieuw tabblad  [part]  flags 0, crop mismatch 7.3%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: text | appmenu: text |  |  |
+| label | opent in een nieuw tabblad | opent in een nieuw tabblad |  |  |
+| props.fontSize | 13 | 13 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+
+## chrome: appmenu: text 11 apps, 4 systemen ~ appmenu: text 8 apps, 4 systemen  [part]  flags 0, crop mismatch 27.6%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | appmenu: text | appmenu: text |  |  |
+| label | 11 apps, 4 systemen | 8 apps, 4 systemen |  |  |
+| props.fontSize | 14 | 14 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+
+## page: page background  [role]  flags 0, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 1440 | 1440 | 0 |  |
+| rect.h | 760 | 760 | 0 |  |
+| background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+
+## Missing on live
+
+- chrome: appmenu: tile Werkinstructies at 717,258.8 172x113.8
+- chrome: appmenu: tile Besluiten at 171,382.5 172x113.8
+- chrome: appmenu: tile Thema at 353,382.5 172x113.8
+- chrome: appmenu: tile Contacten at 535,382.5 172x113.8
+
+## Not measured: 0
+
+
+## Extra on live
+
+- chrome: appmenu: tile Contactpersonen at 718,255.3 172x113.8
+- chrome: appmenu: tile App Store at 172,559.3 172x112
+::endgroup::
+::group::compdiff report kvk-Dashboard.md
+# kvk-Dashboard  (/apps/launchpad/dashboards/3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03)
+
+components: board 7, live 19, paired 3, flagged 4
+
+## card: Nieuws van KVK  [title]  flags 9, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 392 | 806.7 | 414.7 | FLAG size |
+| rect.h | 268 | 320 | 52 |  |
+| props.padding.top | 20 | 0 | -20 |  |
+| props.padding.bottom | 8 | 12 | 4 |  |
+| props.padding.left | 22 | 0 | -22 |  |
+| props.padding.right | 22 | 0 | -22 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 4 | 1 | -3 | FLAG border |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(255, 147, 0) | rgb(217, 217, 217) |  | FLAG color |
+| props.borderRadius | 0 | 8 | 8 | FLAG spacing |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 4 | 0 | -4 |  |
+| header.fontSize | 18 | 20 | 2 | FLAG font |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 21.6 | 24 | 2.4 | FLAG spacing |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 65 | 1 | -64 | FLAG spacing |
+| header.titleInsetTop | 29.2 | 1 | -28.2 | FLAG spacing |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 1 | 1 | 0 |  |
+| header.separator | 1 | 0 | -1 | FLAG border absent on live |
+| content.firstRowInsetLeft | 23 | - |  |  |
+| content.minInsetLeft | 23 | - |  |  |
+| content.gapBelowTitle | 30.8 | - |  |  |
+| content.insetTop | - | - |  |  |
+| structure | title meta / divider / deadline / divider / meta / deadline / divider / deadline / meta | - |  |  |
+
+## card: Agenda  [title]  flags 7, crop mismatch 11.2%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 392 | 367.5 | -24.5 | FLAG size |
+| rect.h | 333 | 388 | 55 |  |
+| props.padding.top | 20 | 0 | -20 |  |
+| props.padding.bottom | 8 | 0 | -8 |  |
+| props.padding.left | 22 | 0 | -22 |  |
+| props.padding.right | 22 | 0 | -22 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 4 | 4 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(255, 147, 0) | rgb(255, 147, 0) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 4 | 0 | -4 |  |
+| header.fontSize | 18 | 20 | 2 | FLAG font |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 21.6 | 24 | 2.4 | FLAG spacing |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 65 | 23 | -42 | FLAG spacing |
+| header.titleInsetTop | 29.2 | 24.1 | -5.1 | FLAG spacing |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 1 | 1 | 0 |  |
+| header.separator | 1 | 1 | 0 |  |
+| content.firstRowInsetLeft | 23 | 81 | 58 | FLAG spacing |
+| content.minInsetLeft | 23 | 21 | -2 |  |
+| content.gapBelowTitle | 30.8 | 24.9 | -5.9 | FLAG spacing |
+| content.insetTop | - | - |  |  |
+| structure | title meta / divider / meta / divider / meta / divider / meta / divider / meta | - |  |  |
+
+## pageHeader: Goedemorgen, Sanne ~ Goedenavond, Sanne  [role]  flags 4, crop mismatch 21.6%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| header.fontSize | 40 | 40 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 48 | 48 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleX | 112 | 104 | -8 | FLAG spacing |
+| header.titleY | 139 | 254.3 | 115.3 | FLAG spacing |
+| subtitle.fontSize | 16 | 17 | 1 | FLAG font |
+| subtitle.fontWeight | 300 | 300 | 0 |  |
+| subtitle.letterSpacing | 0 | 0 | 0 |  |
+| subtitle.textTransform | none | none |  |  |
+| subtitle.fontFamily | Roboto | Roboto |  |  |
+| subtitle.gapBelowTitle | 7 | 7 | 0 |  |
+| buttons | 1 | 0 | -1 | FLAG chrome |
+| quickActions.separate | false | false |  |  |
+
+## page: page background  [role]  flags 1, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 1440 | 1440 | 0 |  |
+| rect.h | 1280 | 1280 | 0 |  |
+| background | rgb(239, 239, 239) | rgb(255, 255, 255) |  | FLAG color |
+
+## Missing on live
+
+- card: Mijn werk at 112,240 392x361
+
+## Elements missing on live
+
+- button "Widgets aanpassen"
+- pill "Inschrijven" in "record card" (group of 4) (data-dependent, not counted)
+
+## Elements extra on live
+
+- button "7" (group of 4) (data-dependent, not counted)
+- row "vandaag Bakkerij De Gouden Korst Zaken over de ter" (data-dependent, not counted)
+- row "Tim Bos vraagt naar de brief over deregistratie Ti" (data-dependent, not counted)
+- row "4 dec Wijziging functionaris Stichting Buurtkracht" (data-dependent, not counted)
+- button "Widgetopties" (group of 9) (data-dependent, not counted)
+- row "09:30 Weekstart team registratie Kamer 3.08" (group of 4) (data-dependent, not counted)
+- button "Nieuwe zaak" (group of 3) (data-dependent, not counted)
+- button "Handelsregister zoeken" (group of 4) (data-dependent, not counted)
+- button "Acties"
+- pill "nieuw" in "record card" (data-dependent, not counted)
+
+## Not measured: 0
+
+
+## Extra on live
+
+- card: Gesprek at 100,95 1240x72.8
+- card: Vandaag eerst at 110,457.8 445x388
+- card: Mijn werkvoorraad at 575,457.8 367.5x388
+- card: (untitled) at 110,933.8 600x116
+- card: (untitled) at 730,933.8 600x116
+- card: (untitled) at 111,1108.8 257.5x323.8
+- card: Werkinstructies at 936.7,1069.8 393.3x320
+- card: (untitled) at 937.7,1124.8 391.3x90.9
+- table: table at 596,517.8 325.5x306
+- pager: pager at 596,739.8 325.5x50
+::endgroup::
+::group::compdiff report kvk-Header.md
+# kvk-Header  (/apps/dossiq/cases)
+
+components: board 20, live 39, paired 18, flagged 6
+
+## chrome: header: app link Dossiq  [part]  flags 4, crop mismatch 97.1%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: app link | header: app link |  |  |
+| label | Dossiq | Dossiq |  |  |
+| props.h | 40 | 40 | 0 |  |
+| props.paddingLeft | 12 | 12 | 0 |  |
+| props.paddingRight | 12 | 12 | 0 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgb(230, 242, 245) |  | FLAG color |
+| props.border | 0 | 0 | 0 |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 500 | 100 | FLAG weight |
+| props.color | rgb(52, 52, 52) | rgb(0, 82, 110) |  | FLAG color |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | true |  | FLAG state |
+| props.icon | none | none |  |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## chrome: header: search  [part order]  flags 1, crop mismatch 6.8%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: search | header: search |  |  |
+| label | - | - |  |  |
+| props.w | 205.4 | 195 | -10.4 | FLAG size |
+| props.h | 40 | 40 | 0 |  |
+| props.borderRadius | 4 | 4 | 0 |  |
+| props.border | 1 | 1 | 0 |  |
+| props.borderColor | rgb(190, 190, 190) | rgb(190, 190, 190) |  |  |
+| props.borderBottom | 1 | 1 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.textInsetLeft | 42 | 43 | 1 |  |
+| props.iconSize | 18 | 18 | 0 |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## chrome: header: icon button Meldingen  [part]  flags 1, crop mismatch 14.1%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: icon button | header: icon button |  |  |
+| label | Meldingen | Meldingen |  |  |
+| props.w | 44 | 44 | 0 |  |
+| props.h | 44 | 44 | 0 |  |
+| props.borderRadius | 4 | 4 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.iconSize | 22 | 22 | 0 |  |
+| props.iconColor | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.badge | count | absent |  | FLAG state |
+| props.count.h | 18 | - |  |  |
+| props.count.minWidth | 18 | - |  |  |
+| props.count.borderRadius | 9 | - |  |  |
+| props.count.background | rgb(255, 147, 0) | - |  |  |
+| props.count.color | rgb(52, 52, 52) | - |  |  |
+| props.count.fontSize | 11 | - |  |  |
+| props.count.fontWeight | 700 | - |  |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## chrome: header: app link Intranet  [part]  flags 1, crop mismatch 7.7%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: app link | header: app link |  |  |
+| label | Intranet | Intranet |  |  |
+| props.h | 40 | 40 | 0 |  |
+| props.paddingLeft | 12 | 12 | 0 |  |
+| props.paddingRight | 12 | 12 | 0 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.border | 0 | 0 | 0 |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(0, 82, 110) |  | FLAG color |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.icon | none | none |  |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## chrome: header: app link Pipelinq  [part]  flags 1, crop mismatch 8%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: app link | header: app link |  |  |
+| label | Pipelinq | Pipelinq |  |  |
+| props.h | 40 | 40 | 0 |  |
+| props.paddingLeft | 12 | 12 | 0 |  |
+| props.paddingRight | 12 | 12 | 0 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.border | 0 | 0 | 0 |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(0, 82, 110) |  | FLAG color |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.icon | none | none |  |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## chrome: header: app link Agenda  [part]  flags 1, crop mismatch 7.7%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: app link | header: app link |  |  |
+| label | Agenda | Agenda |  |  |
+| props.h | 40 | 40 | 0 |  |
+| props.paddingLeft | 12 | 12 | 0 |  |
+| props.paddingRight | 12 | 12 | 0 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.border | 0 | 0 | 0 |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(0, 82, 110) |  | FLAG color |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.icon | none | none |  |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## chrome: header: bar  [part order]  flags 0, crop mismatch 6.4%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: bar | header: bar |  |  |
+| label | - | - |  |  |
+| props.h | 75 | 75 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.borderBottom | 1 | 1 | 0 |  |
+| props.borderBottomColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.boxShadow | none | none |  |  |
+
+## chrome: header: band  [part order]  flags 0, crop mismatch 0%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: band | header: band |  |  |
+| label | - | - |  |  |
+| props.h | 6 | 6 | 0 |  |
+| props.gradient | gradient | gradient |  |  |
+| props.background | - | - |  |  |
+
+## chrome: header: logo  [part order]  flags 0, crop mismatch 62.2%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: logo | header: logo |  |  |
+| label | - | - |  |  |
+| props.w | 88 | 88 | 0 |  |
+| props.h | 24 | 24 | 0 |  |
+| props.insetLeft | 24 | 24 | 0 |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## chrome: header: organisation  [part order]  flags 0, crop mismatch 0%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: organisation | header: organisation |  |  |
+| label | - | - |  |  |
+| props.fontSize | 12 | 12 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.insetLeft | 126 | 126 | 0 |  |
+
+## chrome: header: app name  [part order]  flags 0, crop mismatch 2.7%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: app name | header: app name |  |  |
+| label | - | - |  |  |
+| props.fontSize | 18 | 18 | 0 |  |
+| props.fontWeight | 700 | 700 | 0 |  |
+| props.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.insetLeft | 126 | 126 | 0 |  |
+
+## chrome: header: avatar  [part order]  flags 0, crop mismatch 7.4%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: avatar | header: avatar |  |  |
+| label | - | - |  |  |
+| props.w | 36 | 36 | 0 |  |
+| props.h | 36 | 36 | 0 |  |
+| props.background | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.color | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.fontSize | 14 | 14 | 0 |  |
+| props.fontWeight | 700 | 700 | 0 |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## chrome: header: user name  [part order]  flags 0, crop mismatch 27.3%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: user name | header: user name |  |  |
+| label | - | - |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 500 | 500 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.gapFromAvatar | 10 | 10 | 0 |  |
+
+## chrome: header: user role  [part order]  flags 0, crop mismatch 25.5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: user role | header: user role |  |  |
+| label | - | - |  |  |
+| props.fontSize | 13 | 13 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+
+## chrome: header: separator 1  [part]  flags 0, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: separator | header: separator |  |  |
+| label | 1 | 1 |  |  |
+| props.h | 28 | 28 | 0 |  |
+| props.background | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+
+## chrome: header: icon button Alle apps ~ header: icon button Apps-menu openen  [part order]  flags 0, crop mismatch 0%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: icon button | header: icon button |  |  |
+| label | Alle apps | Apps-menu openen |  |  |
+| props.w | 40 | 40 | 0 |  |
+| props.h | 40 | 40 | 0 |  |
+| props.borderRadius | 4 | 4 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.badge | absent | absent |  |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## chrome: header: icon button Contacten ~ header: icon button Zoek contacten  [part order]  flags 0, crop mismatch 5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: icon button | header: icon button |  |  |
+| label | Contacten | Zoek contacten |  |  |
+| props.w | 44 | 44 | 0 |  |
+| props.h | 44 | 44 | 0 |  |
+| props.borderRadius | 4 | 4 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.iconSize | 22 | 22 | 0 |  |
+| props.iconColor | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.badge | absent | absent |  |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## chrome: header: button Nieuwe zaak  [part]  flags 0, crop mismatch 0.8%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | header: button | header: button |  |  |
+| label | Nieuwe zaak | Nieuwe zaak |  |  |
+| props.h | 40 | 40 | 0 |  |
+| props.paddingLeft | 12 | 12 | 0 |  |
+| props.paddingRight | 14 | 14 | 0 |  |
+| props.borderRadius | 4 | 4 | 0 |  |
+| props.background | rgb(170, 65, 140) | rgb(170, 65, 140) |  |  |
+| props.border | 1 | 1 | 0 |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 500 | 500 | 0 |  |
+| props.color | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.icon | icon | icon |  |  |
+| props.middle | 0 | 0 | 0 |  |
+
+## Missing on live
+
+- chrome: header: separator 2 at 1191.8,26 1x28
+- chrome: header: app link Mail at 648.6,20 52.6x40
+
+## Not measured: 0
+
+::endgroup::
+::group::compdiff report kvk-LpStart.md
+# kvk-LpStart  (/apps/launchpad/start)
+
+components: board 23, live 19, paired 6, flagged 3
+
+## card: Vandaag eerst  [title]  flags 2, crop mismatch 11.7%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 441 | 445 | 4 |  |
+| rect.h | 420 | 388 | -32 |  |
+| props.padding.top | 20 | 0 | -20 |  |
+| props.padding.bottom | 8 | 0 | -8 |  |
+| props.padding.left | 22 | 0 | -22 |  |
+| props.padding.right | 22 | 0 | -22 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 4 | 4 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(255, 147, 0) | rgb(255, 147, 0) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 4 | 0 | -4 |  |
+| header.fontSize | 20 | 20 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 24 | 24 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 23 | 23 | 0 |  |
+| header.titleInsetTop | 24 | 24.1 | 0.1 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 1 | 1 | 0 |  |
+| content.firstRowInsetLeft | 81 | 21 | -60 | FLAG spacing |
+| content.minInsetLeft | 23 | 21 | -2 |  |
+| content.gapBelowTitle | 25 | 35.9 | 10.9 | FLAG spacing |
+| content.insetTop | - | - |  |  |
+
+## pageHeader: Goedemorgen, Sanne ~ Goedenavond, Sanne  [role]  flags 2, crop mismatch 17.6%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| header.fontSize | 40 | 40 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 48 | 48 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleX | 112 | 104 | -8 | FLAG spacing |
+| header.titleY | 135 | 254.3 | 119.3 | FLAG spacing |
+| subtitle.fontSize | 17 | 17 | 0 |  |
+| subtitle.fontWeight | 300 | 300 | 0 |  |
+| subtitle.letterSpacing | 0 | 0 | 0 |  |
+| subtitle.textTransform | none | none |  |  |
+| subtitle.fontFamily | Roboto | Roboto |  |  |
+| subtitle.gapBelowTitle | 7 | 7 | 0 |  |
+| buttons | 0 | 0 | 0 |  |
+| quickActions.separate | false | false |  |  |
+
+## card: card@929,1027  [position]  flags 1, crop mismatch 13%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| header (title row) | absent | present |  | FLAG chrome |
+| rect.w | 398.7 | 393.3 | -5.4 |  |
+| rect.h | 80 | 320 | 240 |  |
+| props.padding.top | 14 | 0 | -14 |  |
+| props.padding.right | 16 | 0 | -16 |  |
+| props.padding.bottom | 14 | 12 | -2 |  |
+| props.padding.left | 16 | 0 | -16 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 12 | 0 | -12 |  |
+| lead | Inschrijven eenmanszaak 4.1 | - |  |  |
+| content.firstRowInsetLeft | 17 | - |  |  |
+| content.minInsetLeft | 17 | - |  |  |
+| content.gapBelowTitle | - | - |  |  |
+| content.insetTop | 15 | - |  |  |
+| structure | meta / deadline | - |  |  |
+| header.fontSize | - | 20 |  |  |
+| header.fontWeight | - | 700 |  |  |
+| header.lineHeight | - | 24 |  |  |
+| header.color | - | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | - | 0 |  |  |
+| header.textTransform | - | none |  |  |
+| header.fontFamily | - | Ciutadella |  |  |
+| header.titleInsetLeft | - | 1 |  |  |
+| header.titleInsetTop | - | 9 |  |  |
+| header.rowBorderBottom | - | 0 |  |  |
+| header.actions | - | 2 |  |  |
+| header.separator | - | 0 |  |  |
+
+## card: Team registratie Utrecht  [title]  flags 0, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 1216 | 1220 | 4 |  |
+| rect.h | 76 | 184 | 108 |  |
+| props.padding.top | 18 | 0 | -18 |  |
+| props.padding.right | 22 | 0 | -22 |  |
+| props.padding.bottom | 18 | 0 | -18 |  |
+| props.padding.left | 22 | 0 | -22 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 16 | 0 | -16 |  |
+| header.fontSize | 16 | 16 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 19.2 | 19.2 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 23 | 23 | 0 |  |
+| header.titleInsetTop | 28.5 | 29.5 | 1 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 1 | 1 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+| content.firstRowInsetLeft | - | 1099.4 |  |  |
+| content.minInsetLeft | - | 21 |  |  |
+| content.gapBelowTitle | - | 11 |  |  |
+| content.insetTop | - | - |  |  |
+
+## card: Mijn werkvoorraad  [title]  flags 0, crop mismatch 13.7%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 367.5 | 367.5 | 0 |  |
+| rect.h | 325 | 388 | 63 |  |
+| props.padding.top | 20 | 0 | -20 |  |
+| props.padding.bottom | 8 | 0 | -8 |  |
+| props.padding.left | 22 | 0 | -22 |  |
+| props.padding.right | 22 | 0 | -22 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 4 | 4 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(255, 147, 0) | rgb(255, 147, 0) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 4 | 0 | -4 |  |
+| header.fontSize | 20 | 20 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 24 | 24 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 23 | 23 | 0 |  |
+| header.titleInsetTop | 24 | 24.1 | 0.1 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 1 | 1 | 0 |  |
+| header.separator | 1 | 1 | 0 |  |
+| content.firstRowInsetLeft | 23 | 21 | -2 |  |
+| content.minInsetLeft | 23 | 21 | -2 |  |
+| content.gapBelowTitle | 25 | 24.9 | -0.1 |  |
+| content.insetTop | - | - |  |  |
+
+## card: Agenda  [title]  flags 0, crop mismatch 10.8%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 367.5 | 367.5 | 0 |  |
+| rect.h | 321 | 388 | 67 |  |
+| props.padding.top | 20 | 0 | -20 |  |
+| props.padding.bottom | 8 | 0 | -8 |  |
+| props.padding.left | 22 | 0 | -22 |  |
+| props.padding.right | 22 | 0 | -22 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 4 | 4 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(255, 147, 0) | rgb(255, 147, 0) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 4 | 0 | -4 |  |
+| header.fontSize | 20 | 20 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 24 | 24 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 23 | 23 | 0 |  |
+| header.titleInsetTop | 24 | 24.1 | 0.1 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 1 | 1 | 0 |  |
+| header.separator | 1 | 1 | 0 |  |
+| content.firstRowInsetLeft | 81 | 81 | 0 |  |
+| content.minInsetLeft | 23 | 21 | -2 |  |
+| content.gapBelowTitle | 25 | 24.9 | -0.1 |  |
+| content.insetTop | - | - |  |  |
+
+## page: page background  [role]  flags 0, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 1440 | 1440 | 0 |  |
+| rect.h | 1560 | 1560 | 0 |  |
+| background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+
+## Missing on live
+
+- card: Goedemorgen, Sanne at 0,75 1440x263.6
+- card: 1 at 286,229 162x76.6
+- card: (untitled) at 265.5,852.6 141.5x108
+- card: (untitled) at 112,1026.6 255.1x366.8
+
+## pill "nieuw" in "record card"  [label]  flags 2, crop mismatch 80.4%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| h | 18 | 22 | 4 | FLAG spacing |
+| borderRadius | 9 | 10 | 1 |  |
+| paddingLeft | 8 | 8 | 0 |  |
+| paddingRight | 8 | 8 | 0 |  |
+| gapNext | 12 | 12 | 0 |  |
+| border | 0 | 0 | 0 |  |
+| background | rgb(255, 147, 0) | rgb(166, 86, 0) |  | FLAG color |
+| color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| fontSize | 12 | 12 | 0 |  |
+| fontWeight | 700 | 700 | 0 |  |
+| icon | false | false |  |  |
+| badge | false | false |  |  |
+
+## Elements missing on live
+
+- badge "SV"
+- badge "YD" (group of 7) (data-dependent, not counted)
+- badge "RH"
+
+## Elements extra on live
+
+- button "7" (group of 4) (data-dependent, not counted)
+- row "vandaag Bakkerij De Gouden Korst Zaken over de ter" (data-dependent, not counted)
+- row "Tim Bos vraagt naar de brief over deregistratie Ti" (data-dependent, not counted)
+- row "4 dec Wijziging functionaris Stichting Buurtkracht" (data-dependent, not counted)
+- button "Widgetopties" (group of 9) (data-dependent, not counted)
+- row "09:30 Weekstart team registratie Kamer 3.08" (group of 4) (data-dependent, not counted)
+- button "Nieuwe zaak" (group of 3) (data-dependent, not counted)
+- button "Handelsregister zoeken" (group of 4) (data-dependent, not counted)
+- button "Acties"
+- row "Ruud Hofstede Teamleider registratie Offline" (data-dependent, not counted)
+
+## Not measured: 0
+
+
+## Extra on live
+
+- card: Gesprek at 100,95 1240x72.8
+- card: (untitled) at 110,933.8 600x116
+- card: (untitled) at 730,933.8 600x116
+- card: Nieuws van KVK at 110,1069.8 806.7x320
+- card: (untitled) at 111,1108.8 257.5x323.8
+- card: (untitled) at 937.7,1124.8 391.3x90.9
+- pager: pager at 596,739.8 325.5x50
+::endgroup::
+::group::compdiff report kvk-LpTeamLead.md
+# kvk-LpTeamLead  (/apps/launchpad/start)
+
+components: board 14, live 10, paired 7, flagged 1
+
+## pageHeader: Goedemorgen, Ruud ~ Goedenavond, Ruud  [role]  flags 2, crop mismatch 17.5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| header.fontSize | 40 | 40 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 48 | 48 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleX | 112 | 104 | -8 | FLAG spacing |
+| header.titleY | 135 | 165.6 | 30.6 | FLAG spacing |
+| subtitle.fontSize | 17 | 17 | 0 |  |
+| subtitle.fontWeight | 300 | 300 | 0 |  |
+| subtitle.letterSpacing | 0 | 0 | 0 |  |
+| subtitle.textTransform | none | none |  |  |
+| subtitle.fontFamily | Roboto | Roboto |  |  |
+| subtitle.gapBelowTitle | 7 | 7 | 0 |  |
+| buttons | 0 | 0 | 0 |  |
+| quickActions.separate | false | false |  |  |
+
+## card: Werkvoorraad per medewerker  [title]  flags 0, crop mismatch 19.6%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 598 | 600 | 2 |  |
+| rect.h | 499 | 320 | -179 |  |
+| props.padding.top | 20 | 20 | 0 |  |
+| props.padding.bottom | 20 | 12 | -8 |  |
+| props.padding.left | 22 | 20 | -2 |  |
+| props.padding.right | 22 | 20 | -2 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 4 | 4 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(255, 147, 0) | rgb(255, 147, 0) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 6 | 0 | -6 |  |
+| header.fontSize | 20 | 20 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 24 | 24 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 23 | 23 | 0 |  |
+| header.titleInsetTop | 24 | 24 | 0 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 1 | 1 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+| content.firstRowInsetLeft | 23 | 21 | -2 |  |
+| content.minInsetLeft | 23 | 21 | -2 |  |
+| content.gapBelowTitle | 19 | 19 | 0 |  |
+| content.insetTop | - | - |  |  |
+
+## card: Doorlooptijd per zaaktype  [title]  flags 0, crop mismatch 14.7%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 598 | 600 | 2 |  |
+| rect.h | 367 | 320 | -47 |  |
+| props.padding.top | 20 | 20 | 0 |  |
+| props.padding.bottom | 20 | 12 | -8 |  |
+| props.padding.left | 22 | 20 | -2 |  |
+| props.padding.right | 22 | 20 | -2 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 4 | 4 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(255, 147, 0) | rgb(255, 147, 0) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 6 | 0 | -6 |  |
+| header.fontSize | 20 | 20 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 24 | 24 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 23 | 23 | 0 |  |
+| header.titleInsetTop | 24 | 24 | 0 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+| content.firstRowInsetLeft | 23 | 21 | -2 |  |
+| content.minInsetLeft | 23 | 21 | -2 |  |
+| content.gapBelowTitle | 19 | 19 | 0 |  |
+| content.insetTop | - | - |  |  |
+
+## card: Termijnen in gevaar 6 ~ Termijnen in gevaar  [title]  flags 0, crop mismatch 9.3%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 1216 | 1220 | 4 |  |
+| rect.h | 473 | 388 | -85 |  |
+| props.padding.top | 18 | 20 | 2 |  |
+| props.padding.bottom | 0 | 12 | 12 |  |
+| props.padding.left | 0 | 0 | 0 |  |
+| props.padding.right | 0 | 0 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 4 | 4 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(188, 63, 56) | rgb(188, 63, 56) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | - | 0 |  |  |
+| header.fontSize | 20 | 20 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 24 | 24 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 23 | 23 | 0 |  |
+| header.titleInsetTop | 22 | 24 | 2 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 1 | 1 | 0 |  |
+| header.separator | 0 | 0 | 0 |  |
+| content.firstRowInsetLeft | 15 | 15 | 0 |  |
+| content.minInsetLeft | 15 | 15 | 0 |  |
+| content.gapBelowTitle | 22 | 22 | 0 |  |
+| content.insetTop | - | - |  |  |
+
+## card: Agenda  [title]  flags 0, crop mismatch 9.6%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 392 | 393.3 | 1.3 |  |
+| rect.h | 394 | 388 | -6 |  |
+| props.padding.top | 20 | 0 | -20 |  |
+| props.padding.bottom | 8 | 0 | -8 |  |
+| props.padding.left | 22 | 0 | -22 |  |
+| props.padding.right | 22 | 0 | -22 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 4 | 0 | -4 |  |
+| header.fontSize | 18 | 18 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 21.6 | 21.6 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 23 | 23 | 0 |  |
+| header.titleInsetTop | 21 | 21 | 0 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 1 | 1 | 0 |  |
+| header.separator | 1 | 1 | 0 |  |
+| content.firstRowInsetLeft | 81 | 81 | 0 |  |
+| content.minInsetLeft | 23 | 21 | -2 |  |
+| content.gapBelowTitle | 25 | 26.6 | 1.6 |  |
+| content.insetTop | - | - |  |  |
+| structure | - | title meta / divider / meta / divider / meta / divider / meta / divider / meta / divider / meta |  |  |
+
+## card: Team vandaag  [title]  flags 0, crop mismatch 10.5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 392 | 393.3 | 1.3 |  |
+| rect.h | 444 | 388 | -56 |  |
+| props.padding.top | 20 | 0 | -20 |  |
+| props.padding.bottom | 8 | 0 | -8 |  |
+| props.padding.left | 22 | 0 | -22 |  |
+| props.padding.right | 22 | 0 | -22 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 4 | 0 | -4 |  |
+| header.fontSize | 18 | 18 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 21.6 | 21.6 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleInsetLeft | 23 | 23 | 0 |  |
+| header.titleInsetTop | 21 | 21 | 0 |  |
+| header.rowBorderBottom | 0 | 0 | 0 |  |
+| header.actions | 0 | 0 | 0 |  |
+| header.separator | 1 | 1 | 0 |  |
+| content.firstRowInsetLeft | 23 | 21 | -2 |  |
+| content.minInsetLeft | 23 | 21 | -2 |  |
+| content.gapBelowTitle | 22 | 21.6 | -0.4 |  |
+| content.insetTop | - | - |  |  |
+| structure | - | deadline meta / divider / meta / divider / meta / divider / meta |  |  |
+
+## table: table@113,964  [position]  flags 0, crop mismatch 8.9%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 1214 | 1218 | 4 |  |
+| rect.h | 414 | 402 | -12 |  |
+| head.fontSize | 13 | 13 | 0 |  |
+| head.fontWeight | 500 | 500 | 0 |  |
+| head.lineHeight | 15.6 | 15.6 | 0 |  |
+| head.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| head.letterSpacing | 0 | 0 | 0 |  |
+| head.textTransform | none | none |  |  |
+| head.fontFamily | Roboto | Roboto |  |  |
+| head.paddingLeft | 14 | 14 | 0 |  |
+| head.paddingTop | 10 | 10 | 0 |  |
+| head.textInsetLeft | 14 | 14 | 0 |  |
+| head.borderBottom | 1 | 1 | 0 |  |
+| head.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| headRowHeight | 35.5 | 35.5 | 0 |  |
+| cell.fontSize | 15 | 15 | 0 |  |
+| cell.fontWeight | 500 | 500 | 0 |  |
+| cell.lineHeight | 18 | 18 | 0 |  |
+| cell.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| cell.letterSpacing | 0 | 0 | 0 |  |
+| cell.textTransform | none | none |  |  |
+| cell.fontFamily | Roboto | Roboto |  |  |
+| cell.paddingLeft | 14 | 14 | 0 |  |
+| cell.paddingTop | 12 | 12 | 0 |  |
+| cell.textInsetLeft | 14 | 14 | 0 |  |
+| cell.borderBottom | 1 | 1 | 0 |  |
+| cell.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| rowHeight | 60 | 61 | 1 |  |
+
+## page: page background  [role]  flags 0, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 1440 | 1440 | 0 |  |
+| rect.h | 1895 | 1895 | 0 |  |
+| background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+
+## Missing on live
+
+- card: Goedemorgen, Ruud at 0,75 1440x279.6
+- card: 3,4 at 282,229 170.3x92.6
+- card: (untitled) at 936,1437.6 392x179.2
+- card: (untitled) at 936,1630.8 392x138.1
+
+## Elements missing on live
+
+- button "Signaal aan het OM" (group of 6) (data-dependent, not counted)
+
+## Elements extra on live
+
+- button "40" (group of 4) (data-dependent, not counted)
+- pill "LG" (group of 6) (data-dependent, not counted)
+- row "Ruud Hofstede Teamleider registratie Offline" in "record card" (group of 3) (data-dependent, not counted)
+- row "09:30 Weekstart team registratie Kamer 3.08" in "record card" (group of 5) (data-dependent, not counted)
+
+## Not measured: 0
+
+
+## Extra on live
+
+- card: (untitled) at 937.7,1153.6 391.3x210
+- card: (untitled) at 937.7,1379.6 391.3x168.9
+::endgroup::
+::group::compdiff report kvk-Sidebar.md
+# kvk-Sidebar  (/apps/dossiq/cases?savedView=default:werkvoorraad)
+
+components: board 18, live 18, paired 17, flagged 2
+
+## chrome: nav: item Inschrijvingen vandaag  [part]  flags 1, crop mismatch 12%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Inschrijvingen vandaag | Inschrijvingen vandaag |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | count |  | FLAG state |
+| props.count.h | - | 22 |  |  |
+| props.count.minWidth | - | 22 |  |  |
+| props.count.borderRadius | - | 11 |  |  |
+| props.count.background | - | rgb(255, 147, 0) |  |  |
+| props.count.color | - | rgb(52, 52, 52) |  |  |
+| props.count.fontSize | - | 12 |  |  |
+| props.count.fontWeight | - | 700 |  |  |
+
+## chrome: nav: item Termijn deze week  [part]  flags 1, crop mismatch 9.5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Termijn deze week | Termijn deze week |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | count |  | FLAG state |
+| props.count.h | - | 22 |  |  |
+| props.count.minWidth | - | 22 |  |  |
+| props.count.borderRadius | - | 11 |  |  |
+| props.count.background | - | rgb(255, 147, 0) |  |  |
+| props.count.color | - | rgb(52, 52, 52) |  |  |
+| props.count.fontSize | - | 12 |  |  |
+| props.count.fontWeight | - | 700 |  |  |
+
+## chrome: nav: panel  [part order]  flags 0, crop mismatch 12.1%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: panel | nav: panel |  |  |
+| label | - | - |  |  |
+| props.w | 264 | 264 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.borderRight | 1 | 1 | 0 |  |
+| props.borderRightColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+
+## chrome: nav: create button Nieuwe zaak  [part]  flags 0, crop mismatch 2.3%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: create button | nav: create button |  |  |
+| label | Nieuwe zaak | Nieuwe zaak |  |  |
+| props.w | 235 | 234 | -1 |  |
+| props.h | 42 | 42 | 0 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.borderRadius | 4 | 4 | 0 |  |
+| props.background | rgb(170, 65, 140) | rgb(170, 65, 140) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 500 | 500 | 0 |  |
+| props.color | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.icon | icon | icon |  |  |
+| props.boxShadow | none | none |  |  |
+
+## chrome: nav: item Dashboard  [part]  flags 0, crop mismatch 4.7%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Dashboard | Dashboard |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | absent |  |  |
+
+## chrome: nav: item Mijn werk  [part]  flags 0, crop mismatch 4.5%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Mijn werk | Mijn werk |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | count | count |  |  |
+| props.count.h | 22 | 22 | 0 |  |
+| props.count.minWidth | 22 | 22 | 0 |  |
+| props.count.borderRadius | 11 | 11 | 0 |  |
+| props.count.background | rgb(255, 147, 0) | rgb(255, 147, 0) |  |  |
+| props.count.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.count.fontSize | 12 | 12 | 0 |  |
+| props.count.fontWeight | 700 | 700 | 0 |  |
+
+## chrome: nav: item Werkvoorraad  [part]  flags 0, crop mismatch 5.3%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Werkvoorraad | Werkvoorraad |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(230, 242, 245) | rgb(230, 242, 245) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 500 | 500 | 0 |  |
+| props.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | true | true |  |  |
+| props.accent.width | 3 | 3 | 0 |  |
+| props.accent.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.badge | count | count |  |  |
+| props.count.h | 22 | 22 | 0 |  |
+| props.count.minWidth | 25.8 | 25.8 | 0 |  |
+| props.count.borderRadius | 11 | 11 | 0 |  |
+| props.count.background | rgb(255, 147, 0) | rgb(255, 147, 0) |  |  |
+| props.count.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.count.fontSize | 12 | 12 | 0 |  |
+| props.count.fontWeight | 700 | 700 | 0 |  |
+
+## chrome: nav: item Alle zaken  [part]  flags 0, crop mismatch 3.9%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Alle zaken | Alle zaken |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | absent |  |  |
+
+## chrome: nav: item Werkbord  [part]  flags 0, crop mismatch 4.3%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Werkbord | Werkbord |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | absent |  |  |
+
+## chrome: nav: item Taken  [part]  flags 0, crop mismatch 2.4%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Taken | Taken |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | absent |  |  |
+
+## chrome: nav: item Zaaktypen  [part]  flags 0, crop mismatch 5.9%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Zaaktypen | Zaaktypen |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | absent |  |  |
+
+## chrome: nav: item Ondernemingen  [part]  flags 0, crop mismatch 6.6%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Ondernemingen | Ondernemingen |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | absent |  |  |
+
+## chrome: nav: item Personen  [part]  flags 0, crop mismatch 3.8%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Personen | Personen |  |  |
+| props.h | 42 | 42 | 0 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | absent |  |  |
+
+## chrome: nav: item Geavanceerd  [part]  flags 0, crop mismatch 5.1%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Geavanceerd | Geavanceerd |  |  |
+| props.h | 42 | 40 | -2 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 43 | 1 |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | absent |  |  |
+
+## chrome: nav: item Hulp en werkinstructies ~ nav: item Hulp en uitleg  [part~]  flags 0, crop mismatch 10.6%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: item | nav: item |  |  |
+| label | Hulp en werkinstructies | Hulp en uitleg |  |  |
+| props.h | 40 | 42 | 2 |  |
+| props.w | 235 | 234 | -1 |  |
+| props.insetLeft | 14 | 14 | 0 |  |
+| props.textInsetLeft | 42 | 40 | -2 |  |
+| props.borderRadius | 4 | 4 | 0 |  |
+| props.background | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) |  |  |
+| props.fontSize | 15 | 15 | 0 |  |
+| props.fontWeight | 400 | 400 | 0 |  |
+| props.color | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.textTransform | none | none |  |  |
+| props.letterSpacing | 0 | 0 | 0 |  |
+| props.current | false | false |  |  |
+| props.accent.width | 0 | 0 | 0 |  |
+| props.accent.color | - | - |  |  |
+| props.iconSize | 20 | 20 | 0 |  |
+| props.iconColor | rgb(52, 52, 52) | rgb(52, 52, 52) |  |  |
+| props.badge | absent | absent |  |  |
+
+## chrome: nav: caption Relaties  [part]  flags 0, crop mismatch 9.1%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: caption | nav: caption |  |  |
+| label | Relaties | Relaties |  |  |
+| props.fontSize | 12 | 12 | 0 |  |
+| props.fontWeight | 500 | 500 | 0 |  |
+| props.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.textTransform | uppercase | uppercase |  |  |
+| props.letterSpacing | 0.72 | 0.72 | 0 |  |
+| props.insetLeft | 24 | 24 | 0 |  |
+
+## chrome: nav: caption Mijn weergaven  [part]  flags 0, crop mismatch 17.9%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| part | nav: caption | nav: caption |  |  |
+| label | Mijn weergaven | Mijn weergaven |  |  |
+| props.fontSize | 12 | 12 | 0 |  |
+| props.fontWeight | 500 | 500 | 0 |  |
+| props.color | rgb(117, 117, 117) | rgb(117, 117, 117) |  |  |
+| props.textTransform | uppercase | uppercase |  |  |
+| props.letterSpacing | 0.72 | 0.72 | 0 |  |
+| props.insetLeft | 24 | 24 | 0 |  |
+
+## Missing on live
+
+- chrome: nav: caption Handelsregister at 14,236 235x20
+
+## Not measured: 0
+
+
+## Extra on live
+
+- chrome: nav: item Handelsregister at 14,219 234x42
+::endgroup::
+::group::compdiff report kvk-SignIn.md
+# kvk-SignIn  (/login)
+
+components: board 6, live 6, paired 6, flagged 0
+
+## pageHeader: Inloggen op de werkplek  [role]  flags 0, crop mismatch 0%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| header.fontSize | 40 | 40 | 0 |  |
+| header.fontWeight | 700 | 700 | 0 |  |
+| header.lineHeight | 48 | 48 | 0 |  |
+| header.color | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| header.letterSpacing | 0 | 0 | 0 |  |
+| header.textTransform | none | none |  |  |
+| header.fontFamily | Ciutadella | Ciutadella |  |  |
+| header.titleX | 72 | 72 | 0 |  |
+| header.titleY | 130 | 130 | 0 |  |
+| subtitle | - | - |  |  |
+| buttons | 0 | 0 | 0 |  |
+| quickActions.separate | false | false |  |  |
+
+## card: card@72,324  [position]  flags 0, crop mismatch 0%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 416 | 416 | 0 |  |
+| rect.h | 50 | 50 | 0 |  |
+| props.padding.top | 0 | 8 | 8 |  |
+| props.padding.right | 16 | 16 | 0 |  |
+| props.padding.bottom | 0 | 8 | 8 |  |
+| props.padding.left | 16 | 16 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 1 | 1 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(170, 65, 140) | rgb(170, 65, 140) |  |  |
+| props.borderRadius | 4 | 4 | 0 |  |
+| props.background | rgb(170, 65, 140) | rgb(170, 65, 140) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 8 | 0 | -8 |  |
+| content.firstRowInsetLeft | 91.4 | 91.4 | 0 |  |
+| content.minInsetLeft | 91.4 | 91.4 | 0 |  |
+| content.gapBelowTitle | - | - |  |  |
+| content.insetTop | 14.5 | 14 | -0.5 |  |
+| lead | - | Inloggen met je KVK-account |  |  |
+
+## card: card@560,6  [position]  flags 0, crop mismatch 0.4%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 880 | 880 | 0 |  |
+| rect.h | 1014 | 1014 | 0 |  |
+| props.padding.top | 0 | 0 | 0 |  |
+| props.padding.right | 0 | 0 | 0 |  |
+| props.padding.bottom | 0 | 0 | 0 |  |
+| props.padding.left | 0 | 0 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 0 | 0 | 0 |  |
+| props.border.right | 0 | 0 | 0 |  |
+| props.border.bottom | 0 | 0 | 0 |  |
+| props.border.left | 0 | 0 | 0 |  |
+| props.borderColor | rgb(52, 52, 52) | rgb(0, 0, 0) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(230, 242, 245) | rgb(230, 242, 245) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | - | - |  |  |
+| content.firstRowInsetLeft | 500 | - |  |  |
+| content.minInsetLeft | 500 | - |  |  |
+| content.gapBelowTitle | - | - |  |  |
+| content.insetTop | 614 | - |  |  |
+
+## card: card@632,126  [position]  flags 0, crop mismatch 0%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 358 | 358 | 0 |  |
+| rect.h | 145.2 | 145.2 | 0 |  |
+| props.padding.top | 22 | 22 | 0 |  |
+| props.padding.bottom | 22 | 22 | 0 |  |
+| props.padding.left | 22 | 22 | 0 |  |
+| props.padding.right | 22 | 22 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 4 | 4 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 10 | 10 | 0 |  |
+| lead | Vandaag in het Handelsregister | Vandaag in het Handelsregister |  |  |
+| content.firstRowInsetLeft | 23 | 23 | 0 |  |
+| content.minInsetLeft | 23 | 23 | 0 |  |
+| content.gapBelowTitle | - | - |  |  |
+| content.insetTop | 23 | 23 | 0 |  |
+
+## card: card@1010,126  [position]  flags 0, crop mismatch 0%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 358 | 358 | 0 |  |
+| rect.h | 145.2 | 145.2 | 0 |  |
+| props.padding.top | 22 | 22 | 0 |  |
+| props.padding.bottom | 22 | 22 | 0 |  |
+| props.padding.left | 22 | 22 | 0 |  |
+| props.padding.right | 22 | 22 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 1 | 1 | 0 |  |
+| props.border.right | 1 | 1 | 0 |  |
+| props.border.bottom | 4 | 4 | 0 |  |
+| props.border.left | 1 | 1 | 0 |  |
+| props.borderColor | rgb(217, 217, 217) | rgb(217, 217, 217) |  |  |
+| props.borderRadius | 0 | 0 | 0 |  |
+| props.background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 10 | 10 | 0 |  |
+| lead | Gemiddelde doorlooptijd | Gemiddelde doorlooptijd |  |  |
+| content.firstRowInsetLeft | 23 | 23 | 0 |  |
+| content.minInsetLeft | 23 | 23 | 0 |  |
+| content.gapBelowTitle | - | - |  |  |
+| content.insetTop | 23 | 23 | 0 |  |
+
+## card: card@632,291  [position]  flags 0, crop mismatch 2.3%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 736 | 736 | 0 |  |
+| rect.h | 219.8 | 219.8 | 0 |  |
+| props.padding.top | 28 | 28 | 0 |  |
+| props.padding.bottom | 28 | 28 | 0 |  |
+| props.padding.left | 30 | 30 | 0 |  |
+| props.padding.right | 30 | 30 | 0 |  |
+| props.margin.top | 0 | 0 | 0 |  |
+| props.margin.right | 0 | 0 | 0 |  |
+| props.margin.bottom | 0 | 0 | 0 |  |
+| props.margin.left | 0 | 0 | 0 |  |
+| props.border.top | 0 | 0 | 0 |  |
+| props.border.right | 0 | 0 | 0 |  |
+| props.border.bottom | 0 | 0 | 0 |  |
+| props.border.left | 0 | 0 | 0 |  |
+| props.borderColor | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+| props.borderRadius | 8 | 8 | 0 |  |
+| props.background | rgb(0, 82, 110) | rgb(0, 82, 110) |  |  |
+| props.boxShadow | none | none |  |  |
+| props.gap | 12 | 12 | 0 |  |
+| lead | Werkplek | Werkplek |  |  |
+| content.firstRowInsetLeft | 30 | 30 | 0 |  |
+| content.minInsetLeft | 30 | 30 | 0 |  |
+| content.gapBelowTitle | - | - |  |  |
+| content.insetTop | 28 | 28 | 0 |  |
+
+## page: page background  [role]  flags 0, crop mismatch n/a%
+
+| property | board | live | delta | flag |
+|---|---|---|---|---|
+| rect.w | 1440 | 1440 | 0 |  |
+| rect.h | 1020 | 1020 | 0 |  |
+| background | rgb(255, 255, 255) | rgb(255, 255, 255) |  |  |
+
+## Elements extra on live
+
+- button "Wachtwoord weergeven"
+
+## Not measured: 0
+
+::endgroup::
+| board | high / medium | baseline |
+|---|---|---|
+| kvk-AppMenu | 6 / 0 | - |
+| kvk-Dashboard | 15 / 2 | - |
+| kvk-Header | 8 / 0 | - |
+| kvk-LpStart | 14 / 4 | - |
+| kvk-LpTeamLead | 7 / 0 | - |
+| kvk-Sidebar | 4 / 0 | - |
+| kvk-SignIn | 0 / 1 | - |
+
+high: components flagged, missing or extra on live. medium: elements (buttons, fields, chips, rows) flagged, missing or extra.

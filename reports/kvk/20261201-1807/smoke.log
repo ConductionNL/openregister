@@ -1,0 +1,13 @@
+enabled: thematiq
+enabled: launchpad
+enabled: user_oidc
+enabled: openregister
+enabled: dossiq
+enabled: pipelinq
+enabled: calendar
+token_set: kvk
+openregister built from: 7b26fe24ce7f5258694aebd762d2e92a64ae8ba7
+dossiq built from: b99b12880510d308bb38912343b6e9e873bd7876
+pipelinq built from: 08f1f37d7c20b490da9d1629050fcf7c8ddb659b
+thematiq built from: 94e775c785bcb24bfc10a4d5eba79b1649161978
+launchpad built from: 773118ceee3c9335128f7e08f783c9534b1f2c52
