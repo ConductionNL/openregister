@@ -96,3 +96,4 @@ RUNNING 2026-12-01T12:59:52Z
 - 2026-12-01T13:45Z run 16: progress. Werkinstructies flag = pairing (board card at 929,1027 pairs with the live ground wrapper; live text cards at 955.7 x 355.3 x 90.9 vs board 929 x 398.7 x 80). Probe extended (local, not pushed) to measure the wrapper/links/text-card geometry. Waiting nextcloud-vue release of 0325d02 (#2640), launchpad merge pause until :59.
 - 2026-12-01T14:00Z note: run 22 found run 16 active (lease RUNNING 12:59:52Z, progress 13:45Z, <45 min); ends now without work. Lease restated:
 RUNNING 2026-12-01T12:59:52Z
+RUNNING 2026-12-01T14:14:18Z
