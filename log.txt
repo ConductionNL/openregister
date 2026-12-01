@@ -7218,3 +7218,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T22:20:57Z or-fix-0 nothing to fix: share 0 (open, non-draft, base main) at main a2538b248 is #11580 f41b677f (dependabot codeql-action), #11570 1e799030 (dependabot vue 3.5.46), #11040 a404c876 (eslint cleanup), all out of DEMO FOCUS, not taken; #10280 #9880 never land. No lease taken, no precheck (DEMO FOCUS winds down out-of-focus work).
 2026-12-01T22:20:54Z integrator-20261201T201206-c6ac64a6 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
+2026-12-01T22:21:13Z integrator-20261201T201206-c6ac64a6 MERGED-TREE 65bb8f1e94: 1 PRs, main now a1f3dd2d92 = tested tree
