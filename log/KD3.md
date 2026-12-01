@@ -109,3 +109,4 @@ RUNNING 2026-12-01T12:35:53Z
 - 2026-12-01T15:16Z skip: run 14 holds the lease (RUNNING 14:01Z, progress line 15:13Z, 3 min old).
 - 2026-12-01T15:18Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 5791710.
 - 2026-12-01T15:26Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 9a7b2d4 (launchpad #2974).
+- 2026-12-01T15:36Z skip: run 14 holds the lease (RUNNING 14:01Z, progress line 15:26Z, 10 min old).
