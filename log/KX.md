@@ -10,3 +10,4 @@ RUNNING 2026-12-01T07:23:47Z
 2026-12-01T07:28:58Z kvk-demo#4: eerste seedrun koos 23 KvK-zaaktypen en 31 te verwijderen, maar Dossiq weigert een gepubliceerd zaaktype te verwijderen; seed zet ze nu eerst op concept (PATCH isDraft) na de zaken.
 2026-12-01T07:30:35Z dossiq#7682 gemerged (c84f7e402aeb53b0358f005a8d40a4bfa5a45776); kvk-demo#4 pint DOSSIQ_REF daarop. Openstaand: kvk-demo#4 (Image-job, daarna merge door Ruben).
 2026-12-01T07:30:39Z dossiq#7682 gemerged (c84f7e402aeb53b0358f005a8d40a4bfa5a45776; nieuwe test lokaal groen). Parallelle run werkt aan kvk-demo#4: die bumpt DOSSIQ_REF naar c84f7e40 en merget na Image+smoke+PX. Deze run stopt om botsingen te vermijden.
+2026-12-01T07:48:45Z kvk-demo#4 Image: example-set proof weigerde initiatorDisplayName op 0378/0379 (requester-projectie). Fix dossiq#7687 (open); kvk-demo#4 pint tijdelijk die branchcommit 14828a8 om het te bewijzen.
