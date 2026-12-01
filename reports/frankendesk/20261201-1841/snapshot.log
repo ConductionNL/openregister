@@ -1,0 +1,216 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 7.41kB done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/composer:2.11.3
+#2 ...
+
+#3 [internal] load metadata for docker.io/library/nextcloud:34.0.6-apache
+#3 DONE 1.0s
+
+#4 [internal] load metadata for docker.io/library/node:22.23.5-bookworm-slim
+#4 DONE 1.8s
+
+#2 [internal] load metadata for docker.io/library/composer:2.11.3
+#2 DONE 1.8s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.1s
+
+#6 [composer 1/1] FROM docker.io/library/composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365
+#6 DONE 0.0s
+
+#7 [build 1/9] FROM docker.io/library/nextcloud:34.0.6-apache@sha256:143c5910670b7364debbbbe99a82924d96dfe0a5fcc00c2c8639b366ffc4916c
+#7 DONE 0.0s
+
+#8 [node 1/1] FROM docker.io/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 189B done
+#9 DONE 0.1s
+
+#10 [build 7/9] RUN --mount=type=secret,id=github_token /build-app.sh thematiq "c1fd3478566431c76a540408cb02a741bab473b3"
+#10 CACHED
+
+#11 [build 9/9] RUN --mount=type=secret,id=github_token /build-app.sh dossiq "2925f16be739d6e6f54fe2a755d289ac37c0424a"
+#11 CACHED
+
+#12 [build 3/9] COPY --from=node /usr/local/bin/node /usr/local/bin/node
+#12 CACHED
+
+#13 [apps 3/9] COPY --from=build /usr/src/nextcloud/custom_apps/launchpad /usr/src/nextcloud/custom_apps/launchpad
+#13 CACHED
+
+#14 [apps 6/9] COPY image/apache.conf /etc/apache2/conf-enabled/frankendesk.conf
+#14 CACHED
+
+#15 [build 8/9] RUN --mount=type=secret,id=github_token /build-app.sh launchpad "a515f775b09ad7ff98979cf50030f55fa99dbfa6"
+#15 CACHED
+
+#16 [build 2/9] COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+#16 CACHED
+
+#17 [build 4/9] COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+#17 CACHED
+
+#18 [apps 4/9] COPY --from=build /usr/src/nextcloud/custom_apps/dossiq /usr/src/nextcloud/custom_apps/dossiq
+#18 CACHED
+
+#19 [apps 5/9] RUN set -eux;     cd /usr/src/nextcloud/custom_apps;     curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v2.2.0-dev.20261129002949/openregister-2.2.0-dev.20261129002949.tar.gz" | tar -xz;     curl -fsSL "https://github.com/ConductionNL/pipelinq/releases/download/v0.5.56-unstable.20261130082334/pipelinq-0.5.56-unstable.20261130082334.tar.gz" | tar -xz;     curl -fsSL "https://github.com/nextcloud-releases/eurooffice/releases/download/v11.0.6/eurooffice-v11.0.6.tar.gz" | tar -xz;     curl -fsSL "https://github.com/nextcloud-releases/user_oidc/releases/download/v8.13.0/user_oidc-v8.13.0.tar.gz" | tar -xz;     for app in calendar:6.7.0 contacts:8.10.0 deck:1.18.7 spreed:24.0.8; do         curl -fsSL "https://github.com/nextcloud-releases/${app%%:*}/releases/download/v${app#*:}/${app%%:*}-v${app#*:}.tar.gz" | tar -xz;     done;     test -f thematiq/css/tokens/frankendesk.css;     test -f launchpad/data/demo-seed/frankendesk-boards.json;     test -f openregister/appinfo/info.xml;     test -f dossiq/appinfo/info.xml;     test -f pipelinq/appinfo/info.xml;     test -f eurooffice/appinfo/info.xml;     test -f user_oidc/appinfo/info.xml;     test -f spreed/appinfo/info.xml;     chown -R www-data:www-data /usr/src/nextcloud/custom_apps;     chown www-data:www-data /usr/src/nextcloud/config /usr/src/nextcloud/data /usr/src/nextcloud/.htaccess;     sed -i 's#/var/www/html#/usr/src/nextcloud#'         /etc/apache2/sites-available/000-default.conf /var/spool/cron/crontabs/www-data
+#19 CACHED
+
+#20 [apps 8/9] COPY --chmod=0755 image/entrypoint.sh /frankendesk-entrypoint.sh
+#20 CACHED
+
+#21 [build 5/9] COPY --chmod=0755 image/build-app.sh /build-app.sh
+#21 CACHED
+
+#22 [apps 2/9] COPY --from=build /usr/src/nextcloud/custom_apps/thematiq /usr/src/nextcloud/custom_apps/thematiq
+#22 CACHED
+
+#23 [apps 7/9] COPY image/frankendesk.config.php /usr/src/nextcloud/config/
+#23 CACHED
+
+#24 [build 6/9] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends git unzip patch python3 make g++;     rm -rf /var/lib/apt/lists/*;     ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm;     ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx;     npm install -g npm@11
+#24 CACHED
+
+#25 [apps 9/9] WORKDIR /usr/src/nextcloud
+#25 CACHED
+
+#26 exporting to image
+#26 exporting layers done
+#26 writing image sha256:de877f24435c2f7b7fc94d63dc72cad1aa8b1d14583eb58bc6a9a891d73fe871 done
+#26 naming to docker.io/library/frankendesk-apps
+#26 naming to docker.io/library/frankendesk-apps done
+#26 DONE 0.0s
+Nextcloud was successfully installed
+thematiq 1.2.54-unstable.20261128123104 enabled
+launchpad 1.1.28-unstable.20261129190000 enabled
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+openregister 2.2.0-dev.20261129002949 enabled
+dossiq 0.4.76-unstable.20261130140644 enabled
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+pipelinq 0.5.56-unstable.20261130082334 enabled
+eurooffice 11.0.6 enabled
+user_oidc 8.13.0 enabled
+calendar 6.7.0 enabled
+contacts 8.10.0 enabled
+deck 1.18.7 enabled
+spreed 24.0.8 enabled
+firstrunwizard 7.0.0-dev.0 disabled
+Set mode for background jobs to 'cron'
+System config value default_language set to string en
+System config value default_locale set to string en_GB
+System config value defaultapp set to string launchpad
+System config value allow_local_remote_servers set to boolean true
+Config value 'allow_insecure_http' for app 'user_oidc' is now set to '1', stored as boolean in lazy cache
+Switched the active token set from nextcloud to frankendesk.
+Applied to Nextcloud theming: primary_color, background_color, logo.
+Updated name to La Frankendesk
+Updated slogan to Joint Office for Shared Workplaces
+Config value 'menu.externalApps' for app 'thematiq' is now set to '[{"id":"keycloak","title":"Keycloak","payoff":"accounts en realms","url":"http://localhost:8702/admin/","icon":{"library":"shield"},"order":0},{"id":"personeel","title":"Personeelsportaal","payoff":"verlof en declaraties","url":"https://personeel.frankendesk.example/","icon":{"library":"people"},"order":1},{"id":"uren","title":"Urenregistratie","payoff":"uren per werkplek","url":"https://uren.frankendesk.example/","icon":{"library":"chart"},"order":2},{"id":"status","title":"Statuspagina","payoff":"storing en onderhoud","url":"http://localhost:8700/status.php","icon":{"library":"support"},"order":3}]', stored as mixed in fast cache
+Showcases uninstalled: none.
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Loaded demo seed frankendesk-boards (language en).
+Languages: en, nl.
+Users created: ines, lukas, aoife, matteo, zofia, anneli, sanna, operator, newcomer.
+Groups created: staff, digital-policy, team-leads, management-info, communications, workplace-admins.
+Catalogue: 14 added, 0 updated.
+Announcements: 4.
+Today (LpToday) created: 17 widgets, uuid f7a4d2e0-5c1b-4e8a-b3d6-000000000001
+  Not registered yet, skipped: tile mail
+My team (frankendesk/LpTeamLead) created: 7 widgets, uuid f7a4d2e0-5c1b-4e8a-b3d6-000000000006
+My workplace (LpWorkspace) created: 25 widgets, uuid f7a4d2e0-5c1b-4e8a-b3d6-000000000002
+  Not registered yet, skipped: tile mail, nc-widget (Mail)
+Intranet (LpIntranet) created: 24 widgets, uuid f7a4d2e0-5c1b-4e8a-b3d6-000000000003
+Digital policy unit (LpDepartment) created: 17 widgets, uuid f7a4d2e0-5c1b-4e8a-b3d6-000000000004
+Management view (LpManagement) created: 6 widgets, uuid f7a4d2e0-5c1b-4e8a-b3d6-000000000005
+First visit reset for newcomer (0 dashboards removed).
+Setup wizard marked complete.
+Seeding as admin user "admin".
+dossiq:demo:seed done
+  cases created = 18
+  tasks created = 32
+  cases skipped = 0 (already present)
+
+What the dashboard will read
+  open cases          = 15
+  overdue             = 6
+  deadline within 3d  = 4
+  closed              = 4
+  open tasks          = 25
+  tasks due within 3d = 18
+Running as admin user "admin".
+pipelinq:demo:seed done
+  created  clients          = 5
+  created  contacts         = 4
+  created  pipelines        = 2
+  created  products         = 3
+  created  leads            = 6
+  created  requests         = 8
+  created  complaints       = 3
+  created  contactmomenten  = 12
+  created  tasks            = 3
+  created  contracts        = 2
+  created  appointmentServices = 7
+  created  appointmentResources = 7
+  created  appointmentBookings = 24
+  created  journeys         = 5
+  created  journeyRuns      = 8
+  created  socialAccounts   = 3
+  created  socialPosts      = 3
+  created  socialPublications = 8
+  created  searchQueryRows  = 18
+  created  keywordTargets   = 1
+  created  example-records  = 265
+  skipped  clients          = 0
+  skipped  contacts         = 0
+  skipped  pipelines        = 0
+  skipped  products         = 0
+  skipped  leads            = 0
+  skipped  requests         = 0
+  skipped  complaints       = 0
+  skipped  contactmomenten  = 0
+  skipped  tasks            = 0
+  skipped  contracts        = 0
+  skipped  appointmentServices = 0
+  skipped  appointmentResources = 0
+  skipped  appointmentBookings = 0
+  skipped  journeys         = 0
+  skipped  social           = 0
+  skipped  search           = 0
+  skipped  example-records  = 0
+Config value 'menu_overlay' for app 'dossiq' is now set to '{"menu":[{"id":"WorkGroup","label":"My cases"},{"id":"CaseTypesMenu","section":"main","order":29},{"id":"OrganisationsMenu","order":81},{"id":"Contacts","order":83}],"removals":["CaseObjectsMenu"]}', stored as mixed in fast cache
+user ines added
+user ines added
+user lukas added
+user lukas added
+user aoife added
+user aoife added
+user matteo added
+user matteo added
+user anneli added
+Config value 'menu.topBarTitles' for app 'thematiq' is now set to 'true', stored as mixed in fast cache
+Config value 'currency' for app 'pipelinq' is now set to 'EUR', stored as mixed in fast cache
+Config value 'receipt_company_name' for app 'pipelinq' is now set to 'Joint Office for Shared Workplaces', stored as mixed in fast cache
+Config value 'demo_data_decided' for app 'pipelinq' is now set to '1', stored as mixed in fast cache
+Config value 'setup_dismissed_version' for app 'pipelinq' is now set to '1', stored as mixed in fast cache
+Config value webpush_vapid_pubkey of app notifications deleted
+Config value webpush_vapid_privkey of app notifications deleted
+Config value audit_chain_keyed_from of app openregister deleted
+.htaccess has been updated
+System config value dbhost set to ***REMOVED SENSITIVE VALUE***
+Snapshot written to snapshot/out.

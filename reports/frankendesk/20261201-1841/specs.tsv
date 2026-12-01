@@ -1,0 +1,9 @@
+frankendesk-Header	/apps/dossiq/cases	--base	http://localhost:8397	--lang	nl	--ds	frankendesk	--chrome
+frankendesk-Sidebar	/apps/dossiq/cases	--base	http://localhost:8397	--lang	nl	--ds	frankendesk	--chrome	--live-region	#app-navigation-vue
+frankendesk-SignIn	/login	--base	http://localhost:8397	--lang	nl	--ds	frankendesk	--login	none
+frankendesk-LpToday	/apps/launchpad/	--base	http://localhost:8397	--lang	nl	--ds	frankendesk
+frankendesk-DqCases	/apps/dossiq/cases	--base	http://localhost:8397	--lang	nl	--ds	frankendesk
+frankendesk-LpTeamLead	/apps/launchpad/	--base	http://localhost:8397	--lang	nl	--ds	frankendesk	--login	lead
+frankendesk-AppMenu	/apps/dossiq/cases	--base	http://localhost:8397	--lang	nl	--ds	frankendesk	--chrome	--ignore	#app-content|#app-content-vue	--steps	[{"click":".app-menu__waffle"},{"wait":1500},{"clickIf":".cn-walkthrough__close"},{"wait":800}]
+frankendesk-DqCase	/apps/dossiq/cases	--base	http://localhost:8397	--lang	nl	--ds	frankendesk	--steps	[{"clickIf":".cn-walkthrough__close"},{"waitFor":"tbody tr"},{"click":"tbody tr"},{"wait":2500}]
+frankendesk-PqOrganisation	/apps/pipelinq/clients	--base	http://localhost:8397	--lang	nl	--ds	frankendesk	--steps	[{"clickIf":".cn-walkthrough__close"},{"waitFor":"tbody tr"},{"click":"tbody tr"},{"wait":2500}]

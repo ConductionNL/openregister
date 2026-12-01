@@ -1,0 +1,16 @@
+enabled: thematiq
+enabled: launchpad
+enabled: openregister
+enabled: dossiq
+enabled: pipelinq
+enabled: eurooffice
+enabled: user_oidc
+token_set: frankendesk
+objects: dossiq/case
+objects: pipelinq/lead
+user: ines
+login page: frankendesk
+oidc: Keycloak
+thematiq built from: c1fd3478566431c76a540408cb02a741bab473b3
+launchpad built from: a515f775b09ad7ff98979cf50030f55fa99dbfa6
+dossiq built from: 2925f16be739d6e6f54fe2a755d289ac37c0424a

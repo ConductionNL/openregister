@@ -1,0 +1,157 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 7.41kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/postgres:16-alpine
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 17.72MB 0.1s done
+#4 DONE 0.2s
+
+#5 [db 1/3] FROM docker.io/library/postgres:16-alpine
+#5 DONE 0.5s
+
+#6 [db 2/3] COPY snapshot/out/db.sql /tmp/db.sql
+#6 DONE 0.4s
+
+#7 [db 3/3] RUN set -eux;     install -d -o postgres -g postgres -m 0700 "/var/lib/postgresql/seed";     su-exec postgres initdb --username=nextcloud --auth-local=trust --auth-host=scram-sha-256 >/dev/null;     echo 'host all all all scram-sha-256' >> "/var/lib/postgresql/seed/pg_hba.conf";     su-exec postgres pg_ctl -w -o "-c listen_addresses=''" start;     su-exec postgres psql -q -v ON_ERROR_STOP=1 -U nextcloud -d postgres -f /tmp/db.sql >/dev/null;     su-exec postgres pg_ctl -w -m fast stop;     rm /tmp/db.sql
+#7 0.529 + install -d -o postgres -g postgres -m 0700 /var/lib/postgresql/seed
+#7 0.532 + su-exec postgres initdb '--username=nextcloud' '--auth-local=trust' '--auth-host=scram-sha-256'
+#7 1.204 sh: locale: not found
+#7 1.204 2026-12-01 18:55:07.042 UTC [18] WARNING:  no usable system locales were found
+#7 5.246 + echo 'host all all all scram-sha-256'
+#7 5.246 + su-exec postgres pg_ctl -w -o '-c listen_addresses='"''" start
+#7 5.261 waiting for server to start....2026-12-01 18:55:11.131 UTC [27] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+#7 5.298 2026-12-01 18:55:11.135 UTC [27] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+#7 5.310 2026-12-01 18:55:11.147 UTC [30] LOG:  database system was shut down at 2026-12-01 18:55:07 UTC
+#7 5.319 2026-12-01 18:55:11.157 UTC [27] LOG:  database system is ready to accept connections
+#7 5.361  done
+#7 5.361 server started
+#7 5.362 + su-exec postgres psql -q -v 'ON_ERROR_STOP=1' -U nextcloud -d postgres -f /tmp/db.sql
+#7 68.21 + su-exec postgres pg_ctl -w -m fast stop
+#7 68.21 waiting for server to shut down...2026-12-01 18:56:14.051 UTC [27] LOG:  received fast shutdown request
+#7 68.21 .2026-12-01 18:56:14.055 UTC [27] LOG:  aborting any active transactions
+#7 68.22 2026-12-01 18:56:14.059 UTC [27] LOG:  background worker "logical replication launcher" (PID 33) exited with exit code 1
+#7 68.22 2026-12-01 18:56:14.061 UTC [28] LOG:  shutting down
+#7 68.23 2026-12-01 18:56:14.064 UTC [28] LOG:  checkpoint starting: shutdown immediate
+#7 69.22 ......2026-12-01 18:56:20.674 UTC [28] LOG:  checkpoint complete: wrote 7525 buffers (45.9%); 0 WAL file(s) added, 0 removed, 3 recycled; write=0.100 s, sync=6.491 s, total=6.613 s; sync files=11649, longest=0.012 s, average=0.001 s; distance=59446 kB, estimate=59446 kB; lsn=0/4F15C90, redo lsn=0/4F15C90
+#7 74.88 2026-12-01 18:56:20.720 UTC [27] LOG:  database system is shut down
+#7 74.94  done
+#7 74.94 server stopped
+#7 74.94 + rm /tmp/db.sql
+#7 DONE 75.1s
+
+#8 exporting to image
+#8 exporting layers
+#8 exporting layers 2.3s done
+#8 writing image sha256:a991e7393ad80c8ec639b7589321ce8007af79ede18fa18c1882dcd8609add89 done
+#8 naming to docker.io/library/frankendesk-demo-db:local done
+#8 DONE 2.4s
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 7.41kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/composer:2.11.3
+#2 ...
+
+#3 [internal] load metadata for docker.io/library/nextcloud:34.0.6-apache
+#3 DONE 0.9s
+
+#4 [internal] load metadata for docker.io/library/node:22.23.5-bookworm-slim
+#4 DONE 1.6s
+
+#2 [internal] load metadata for docker.io/library/composer:2.11.3
+#2 DONE 1.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [composer 1/1] FROM docker.io/library/composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365
+#6 DONE 0.0s
+
+#7 [build 1/9] FROM docker.io/library/nextcloud:34.0.6-apache@sha256:143c5910670b7364debbbbe99a82924d96dfe0a5fcc00c2c8639b366ffc4916c
+#7 DONE 0.0s
+
+#8 [node 1/1] FROM docker.io/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 73.87MB 0.5s done
+#9 DONE 0.5s
+
+#10 [build 3/9] COPY --from=node /usr/local/bin/node /usr/local/bin/node
+#10 CACHED
+
+#11 [build 6/9] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends git unzip patch python3 make g++;     rm -rf /var/lib/apt/lists/*;     ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm;     ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx;     npm install -g npm@11
+#11 CACHED
+
+#12 [apps 2/9] COPY --from=build /usr/src/nextcloud/custom_apps/thematiq /usr/src/nextcloud/custom_apps/thematiq
+#12 CACHED
+
+#13 [apps 5/9] RUN set -eux;     cd /usr/src/nextcloud/custom_apps;     curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v2.2.0-dev.20261129002949/openregister-2.2.0-dev.20261129002949.tar.gz" | tar -xz;     curl -fsSL "https://github.com/ConductionNL/pipelinq/releases/download/v0.5.56-unstable.20261130082334/pipelinq-0.5.56-unstable.20261130082334.tar.gz" | tar -xz;     curl -fsSL "https://github.com/nextcloud-releases/eurooffice/releases/download/v11.0.6/eurooffice-v11.0.6.tar.gz" | tar -xz;     curl -fsSL "https://github.com/nextcloud-releases/user_oidc/releases/download/v8.13.0/user_oidc-v8.13.0.tar.gz" | tar -xz;     for app in calendar:6.7.0 contacts:8.10.0 deck:1.18.7 spreed:24.0.8; do         curl -fsSL "https://github.com/nextcloud-releases/${app%%:*}/releases/download/v${app#*:}/${app%%:*}-v${app#*:}.tar.gz" | tar -xz;     done;     test -f thematiq/css/tokens/frankendesk.css;     test -f launchpad/data/demo-seed/frankendesk-boards.json;     test -f openregister/appinfo/info.xml;     test -f dossiq/appinfo/info.xml;     test -f pipelinq/appinfo/info.xml;     test -f eurooffice/appinfo/info.xml;     test -f user_oidc/appinfo/info.xml;     test -f spreed/appinfo/info.xml;     chown -R www-data:www-data /usr/src/nextcloud/custom_apps;     chown www-data:www-data /usr/src/nextcloud/config /usr/src/nextcloud/data /usr/src/nextcloud/.htaccess;     sed -i 's#/var/www/html#/usr/src/nextcloud#'         /etc/apache2/sites-available/000-default.conf /var/spool/cron/crontabs/www-data
+#13 CACHED
+
+#14 [apps 7/9] COPY image/frankendesk.config.php /usr/src/nextcloud/config/
+#14 CACHED
+
+#15 [apps 8/9] COPY --chmod=0755 image/entrypoint.sh /frankendesk-entrypoint.sh
+#15 CACHED
+
+#16 [apps 6/9] COPY image/apache.conf /etc/apache2/conf-enabled/frankendesk.conf
+#16 CACHED
+
+#17 [build 2/9] COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+#17 CACHED
+
+#18 [build 9/9] RUN --mount=type=secret,id=github_token /build-app.sh dossiq "2925f16be739d6e6f54fe2a755d289ac37c0424a"
+#18 CACHED
+
+#19 [apps 3/9] COPY --from=build /usr/src/nextcloud/custom_apps/launchpad /usr/src/nextcloud/custom_apps/launchpad
+#19 CACHED
+
+#20 [build 8/9] RUN --mount=type=secret,id=github_token /build-app.sh launchpad "a515f775b09ad7ff98979cf50030f55fa99dbfa6"
+#20 CACHED
+
+#21 [apps 4/9] COPY --from=build /usr/src/nextcloud/custom_apps/dossiq /usr/src/nextcloud/custom_apps/dossiq
+#21 CACHED
+
+#22 [build 4/9] COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+#22 CACHED
+
+#23 [build 7/9] RUN --mount=type=secret,id=github_token /build-app.sh thematiq "c1fd3478566431c76a540408cb02a741bab473b3"
+#23 CACHED
+
+#24 [build 5/9] COPY --chmod=0755 image/build-app.sh /build-app.sh
+#24 CACHED
+
+#25 [apps 9/9] WORKDIR /usr/src/nextcloud
+#25 CACHED
+
+#26 [nextcloud 1/4] COPY --chown=www-data:www-data snapshot/out/config.php /usr/src/nextcloud/config/config.php
+#26 DONE 0.2s
+
+#27 [nextcloud 2/4] COPY --chown=www-data:www-data snapshot/out/data/ /usr/src/nextcloud/data/
+#27 DONE 0.3s
+
+#28 [nextcloud 3/4] COPY --chown=www-data:www-data snapshot/out/.htaccess /usr/src/nextcloud/.htaccess
+#28 DONE 0.1s
+
+#29 [nextcloud 4/4] RUN rm /usr/src/nextcloud/config/CAN_INSTALL
+#29 DONE 0.4s
+
+#30 exporting to image
+#30 exporting layers
+#30 exporting layers 0.3s done
+#30 writing image sha256:fef4a4b95c3a597edc87e4c22e384774faf3fd5c7168ff0df3fca9579d5453c7 done
+#30 naming to docker.io/library/frankendesk-demo:local done
+#30 DONE 0.3s

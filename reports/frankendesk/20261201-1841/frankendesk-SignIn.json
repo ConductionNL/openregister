@@ -1,0 +1,844 @@
+{
+ "board": "frankendesk-SignIn",
+ "url": "/login",
+ "height": 1020,
+ "measuredAt": "2026-12-01T18:59:20.392Z",
+ "exempted": {
+  "kinds": [
+   "banner"
+  ],
+  "board": [],
+  "live": []
+ },
+ "counts": {
+  "boardComponents": 1,
+  "liveComponents": 1,
+  "paired": 0,
+  "missingOnLive": 1,
+  "extraOnLive": 1,
+  "flaggedComponents": 0
+ },
+ "page": {
+  "board": {
+   "background": "rgb(244, 244, 248)",
+   "share": 100
+  },
+  "live": {
+   "background": "rgb(244, 244, 248)",
+   "share": 100
+  }
+ },
+ "components": [],
+ "elements": [
+  {
+   "kind": "button",
+   "label": "Inloggen met je account",
+   "inControl": null,
+   "matchedBy": "label",
+   "board": {
+    "inRow": false,
+    "kind": "button",
+    "label": "Inloggen met je account",
+    "inControl": null,
+    "interactive": true,
+    "container": 1,
+    "rect": {
+     "x": 532,
+     "y": 312.8,
+     "w": 376,
+     "h": 46
+    },
+    "props": {
+     "h": 46,
+     "borderRadius": 4,
+     "border": 0,
+     "borderColor": null,
+     "background": "rgb(72, 68, 173)",
+     "color": "rgb(255, 255, 255)",
+     "fontSize": 15,
+     "fontWeight": 500,
+     "paddingLeft": 0,
+     "paddingRight": 0,
+     "textInsetLeft": 115.9,
+     "icon": true,
+     "text": true,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "live": {
+    "inRow": false,
+    "kind": "button",
+    "label": "Inloggen met je account",
+    "inControl": null,
+    "interactive": true,
+    "container": 1,
+    "rect": {
+     "x": 532,
+     "y": 335.5,
+     "w": 376,
+     "h": 46
+    },
+    "props": {
+     "h": 46,
+     "borderRadius": 4,
+     "border": 0,
+     "borderColor": null,
+     "background": "rgb(72, 68, 173)",
+     "color": "rgb(255, 255, 255)",
+     "fontSize": 15,
+     "fontWeight": 500,
+     "paddingLeft": 0,
+     "paddingRight": 0,
+     "textInsetLeft": 115.9,
+     "icon": true,
+     "text": true,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "cropMismatchPct": 4.3,
+   "rows": [
+    {
+     "prop": "h",
+     "board": 46,
+     "live": 46,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderRadius",
+     "board": 4,
+     "live": 4,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "paddingLeft",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "paddingRight",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "border",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "background",
+     "board": "rgb(72, 68, 173)",
+     "live": "rgb(72, 68, 173)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "color",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "fontWeight",
+     "board": 500,
+     "live": 500,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "icon",
+     "board": true,
+     "live": true,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "badge",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0
+  },
+  {
+   "kind": "field",
+   "label": "Gebruikersnaam of e-mail",
+   "inControl": null,
+   "matchedBy": "label",
+   "board": {
+    "inRow": false,
+    "kind": "field",
+    "label": "Gebruikersnaam of e-mail",
+    "inControl": null,
+    "interactive": false,
+    "container": 1,
+    "rect": {
+     "x": 532,
+     "y": 457.8,
+     "w": 376,
+     "h": 44
+    },
+    "props": {
+     "h": 44,
+     "borderRadius": 4,
+     "border": 1,
+     "borderColor": "rgb(140, 140, 161)",
+     "innerBorder": 0,
+     "innerBorderColor": null,
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(27, 27, 35)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "paddingLeft": 12,
+     "paddingRight": 12,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "live": {
+    "inRow": false,
+    "kind": "field",
+    "label": "Gebruikersnaam of e-mail",
+    "inControl": null,
+    "interactive": false,
+    "container": 2,
+    "rect": {
+     "x": 532,
+     "y": 482.7,
+     "w": 376,
+     "h": 44
+    },
+    "props": {
+     "h": 44,
+     "borderRadius": 4,
+     "border": 1,
+     "borderColor": "rgb(140, 140, 161)",
+     "innerBorder": 0,
+     "innerBorderColor": null,
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(27, 27, 35)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "paddingLeft": 12,
+     "paddingRight": 12,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "cropMismatchPct": 1.1,
+   "rows": [
+    {
+     "prop": "h",
+     "board": 44,
+     "live": 44,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderRadius",
+     "board": 4,
+     "live": 4,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "border",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderColor",
+     "board": "rgb(140, 140, 161)",
+     "live": "rgb(140, 140, 161)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "innerBorder",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "icon",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "badge",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0
+  },
+  {
+   "kind": "field",
+   "label": "Wachtwoord",
+   "inControl": null,
+   "matchedBy": "label",
+   "board": {
+    "inRow": false,
+    "kind": "field",
+    "label": "Wachtwoord",
+    "inControl": null,
+    "interactive": false,
+    "container": 1,
+    "rect": {
+     "x": 532,
+     "y": 542.8,
+     "w": 376,
+     "h": 44
+    },
+    "props": {
+     "h": 44,
+     "borderRadius": 4,
+     "border": 1,
+     "borderColor": "rgb(140, 140, 161)",
+     "innerBorder": 0,
+     "innerBorderColor": null,
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(27, 27, 35)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "paddingLeft": 12,
+     "paddingRight": 12,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "live": {
+    "inRow": false,
+    "kind": "field",
+    "label": "Wachtwoord",
+    "inControl": null,
+    "interactive": false,
+    "container": 2,
+    "rect": {
+     "x": 532,
+     "y": 567.7,
+     "w": 376,
+     "h": 44
+    },
+    "props": {
+     "h": 44,
+     "borderRadius": 4,
+     "border": 1,
+     "borderColor": "rgb(140, 140, 161)",
+     "innerBorder": 0,
+     "innerBorderColor": null,
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(27, 27, 35)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "paddingLeft": 12,
+     "paddingRight": 44,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "cropMismatchPct": 0.2,
+   "rows": [
+    {
+     "prop": "h",
+     "board": 44,
+     "live": 44,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderRadius",
+     "board": 4,
+     "live": 4,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "border",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderColor",
+     "board": "rgb(140, 140, 161)",
+     "live": "rgb(140, 140, 161)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "innerBorder",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "icon",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "badge",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0
+  },
+  {
+   "kind": "toggle",
+   "label": "Onthoud mij op dit apparaat",
+   "inControl": null,
+   "matchedBy": "label",
+   "board": {
+    "inRow": false,
+    "kind": "toggle",
+    "label": "Onthoud mij op dit apparaat",
+    "inControl": null,
+    "interactive": false,
+    "container": 1,
+    "rect": {
+     "x": 532,
+     "y": 604.8,
+     "w": 18,
+     "h": 18
+    },
+    "props": {
+     "h": 18,
+     "borderRadius": 0,
+     "border": 0,
+     "borderColor": null,
+     "background": null,
+     "native": true,
+     "color": "rgb(0, 0, 0)",
+     "fontSize": 13.3333,
+     "fontWeight": 400,
+     "paddingLeft": 0,
+     "paddingRight": 0,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "live": {
+    "inRow": false,
+    "kind": "toggle",
+    "label": "Onthoud mij op dit apparaat",
+    "inControl": null,
+    "interactive": true,
+    "container": 2,
+    "rect": {
+     "x": 532,
+     "y": 629.7,
+     "w": 18,
+     "h": 18
+    },
+    "props": {
+     "h": 18,
+     "borderRadius": null,
+     "border": 0,
+     "borderColor": null,
+     "background": null,
+     "color": "rgb(94, 92, 208)",
+     "fontSize": 15,
+     "fontWeight": 500,
+     "paddingLeft": 0,
+     "paddingRight": 0,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "cropMismatchPct": 51.5,
+   "rows": [
+    {
+     "prop": "h",
+     "board": 18,
+     "live": 18,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "background",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "badge",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "pixels",
+     "board": null,
+     "live": 51.5,
+     "delta": null,
+     "flag": "visually differs, property not identified"
+    }
+   ],
+   "flagged": 1
+  },
+  {
+   "kind": "button",
+   "label": "Inloggen",
+   "inControl": null,
+   "matchedBy": "label",
+   "board": {
+    "inRow": false,
+    "kind": "button",
+    "label": "Inloggen",
+    "inControl": null,
+    "interactive": true,
+    "container": 1,
+    "rect": {
+     "x": 532,
+     "y": 640.8,
+     "w": 376,
+     "h": 46
+    },
+    "props": {
+     "h": 46,
+     "borderRadius": 4,
+     "border": 1,
+     "borderColor": "rgb(72, 68, 173)",
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(72, 68, 173)",
+     "fontSize": 15,
+     "fontWeight": 500,
+     "paddingLeft": 6,
+     "paddingRight": 6,
+     "textInsetLeft": 156.8,
+     "icon": false,
+     "text": true,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "live": {
+    "inRow": false,
+    "kind": "button",
+    "label": "Inloggen",
+    "inControl": null,
+    "interactive": true,
+    "container": 2,
+    "rect": {
+     "x": 532,
+     "y": 665.7,
+     "w": 376,
+     "h": 46
+    },
+    "props": {
+     "h": 46,
+     "borderRadius": 4,
+     "border": 1,
+     "borderColor": "rgb(72, 68, 173)",
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(72, 68, 173)",
+     "fontSize": 15,
+     "fontWeight": 500,
+     "paddingLeft": 4,
+     "paddingRight": 4,
+     "textInsetLeft": 156.8,
+     "icon": false,
+     "text": true,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "cropMismatchPct": 1.4,
+   "rows": [
+    {
+     "prop": "h",
+     "board": 46,
+     "live": 46,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderRadius",
+     "board": 4,
+     "live": 4,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "paddingLeft",
+     "board": 6,
+     "live": 4,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "paddingRight",
+     "board": 6,
+     "live": 4,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "border",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderColor",
+     "board": "rgb(72, 68, 173)",
+     "live": "rgb(72, 68, 173)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "color",
+     "board": "rgb(72, 68, 173)",
+     "live": "rgb(72, 68, 173)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "fontWeight",
+     "board": 500,
+     "live": 500,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "icon",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "badge",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0
+  }
+ ],
+ "missingElements": [],
+ "extraElements": [
+  {
+   "kind": "button",
+   "label": "Wachtwoord weergeven",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 866,
+    "y": 567.7,
+    "w": 40,
+    "h": 44
+   },
+   "props": {
+    "h": 44,
+    "borderRadius": 4,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(37, 37, 47)",
+    "fontSize": 15,
+    "fontWeight": 500,
+    "paddingLeft": 4,
+    "paddingRight": 4,
+    "icon": true,
+    "text": false,
+    "badge": false,
+    "gapNext": null
+   }
+  }
+ ],
+ "notMeasured": [
+  {
+   "tag": "main",
+   "text": "Inloggen bij La Frankendesk De werkplek ",
+   "rect": {
+    "x": 499,
+    "y": 153.3,
+    "w": 442,
+    "h": 652.5
+   }
+  }
+ ],
+ "icons": [
+  {
+   "tag": "span",
+   "text": "",
+   "rect": {
+    "x": 469,
+    "y": 833.8,
+    "w": 42,
+    "h": 42
+   }
+  },
+  {
+   "tag": "span",
+   "text": "",
+   "rect": {
+    "x": 561,
+    "y": 833.8,
+    "w": 42,
+    "h": 42
+   }
+  },
+  {
+   "tag": "span",
+   "text": "",
+   "rect": {
+    "x": 653,
+    "y": 833.8,
+    "w": 42,
+    "h": 42
+   }
+  },
+  {
+   "tag": "span",
+   "text": "",
+   "rect": {
+    "x": 745,
+    "y": 833.8,
+    "w": 42,
+    "h": 42
+   }
+  },
+  {
+   "tag": "span",
+   "text": "",
+   "rect": {
+    "x": 837,
+    "y": 833.8,
+    "w": 42,
+    "h": 42
+   }
+  },
+  {
+   "tag": "span",
+   "text": "",
+   "rect": {
+    "x": 929,
+    "y": 833.8,
+    "w": 42,
+    "h": 42
+   }
+  }
+ ],
+ "missingOnLive": [
+  {
+   "role": "pageHeader",
+   "title": "Inloggen bij La Frankendesk",
+   "rect": {
+    "x": 532,
+    "y": 192.3,
+    "w": 376,
+    "h": 102.5
+   }
+  }
+ ],
+ "blockedWrites": [],
+ "extraOnLive": [
+  {
+   "role": "card",
+   "title": "Inloggen bij La Frankendesk",
+   "rect": {
+    "x": 499,
+    "y": 178,
+    "w": 442,
+    "h": 652.7
+   }
+  }
+ ],
+ "timings": {
+  "launch": 182,
+  "board": 1689,
+  "login": 102,
+  "load": 2733,
+  "steps": 0,
+  "settle": 1522,
+  "tables": 2037,
+  "screenshot": 119,
+  "extract": 85,
+  "compare": 246,
+  "write": 3,
+  "total": 8718
+ }
+}

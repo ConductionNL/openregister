@@ -1,0 +1,9 @@
+{"board":"frankendesk-Header","boardComponents":17,"liveComponents":21,"paired":14,"missingOnLive":3,"extraOnLive":3,"flaggedComponents":6,"ms":51839}
+{"board":"frankendesk-Sidebar","boardComponents":18,"liveComponents":17,"paired":13,"missingOnLive":5,"extraOnLive":4,"flaggedComponents":12,"ms":46123}
+{"board":"frankendesk-SignIn","boardComponents":1,"liveComponents":1,"paired":0,"missingOnLive":1,"extraOnLive":1,"flaggedComponents":0,"ms":8718}
+{"board":"frankendesk-LpToday","boardComponents":20,"liveComponents":16,"paired":9,"missingOnLive":3,"extraOnLive":2,"flaggedComponents":7,"ms":12357}
+{"board":"frankendesk-DqCases","boardComponents":5,"liveComponents":6,"paired":3,"missingOnLive":2,"extraOnLive":2,"flaggedComponents":3,"ms":46517}
+{"board":"frankendesk-LpTeamLead","boardComponents":13,"liveComponents":9,"paired":7,"missingOnLive":5,"extraOnLive":2,"flaggedComponents":7,"ms":24379}
+{"board":"frankendesk-AppMenu","boardComponents":39,"liveComponents":52,"paired":31,"missingOnLive":8,"extraOnLive":4,"flaggedComponents":22,"ms":50771}
+{"board":"frankendesk-DqCase","boardComponents":10,"liveComponents":19,"paired":4,"missingOnLive":2,"extraOnLive":7,"flaggedComponents":4,"ms":57716}
+{"board":"frankendesk-PqOrganisation","boardComponents":12,"liveComponents":42,"paired":6,"missingOnLive":3,"extraOnLive":6,"flaggedComponents":6,"ms":29964}
