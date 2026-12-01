@@ -15,3 +15,4 @@ RUNNING 2026-12-01T07:34:26Z
 - 2026-12-01 07:43 UTC: zuiddrecht #15 gated run green with identical counts (stable); merged to main 11e3cf2. kvk-demo main run 46598010868 green incl. pixel step + push. Waiting for zuiddrecht main run
 - 2026-12-01 07:52 UTC: run 3 yields: the 07:43 run is finishing (zuiddrecht main run 46600640163 in progress); run 3 pushed nothing to the repos
 RUNNING 2026-12-01T08:05:25Z
+- 2026-12-01 08:08 UTC: zuiddrecht main run 46600640163: pixel gate vs baseline green + reports uploaded (only the Nextcloud image push still running, outside PX scope). kvk-demo main run 46598010868 green incl. pixel step. Both repos measure on main; Zuiddrecht baseline committed. DONE
