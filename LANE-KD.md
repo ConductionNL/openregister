@@ -38,3 +38,8 @@ LpToday change, which updates its board and baseline in the same go).
 ## SPLIT (1 Dec 06:50 UTC): this lane (KD = KD1) keeps kvk/Dashboard and the shared widget style options for the kvk set (orange
 top line, square, petrol title, flat cards). Lane KD2 builds kvk/LpStart (registratiemedewerker), lane KD3 kvk/LpTeamLead (team
 lead). Land the widget style options first; KD2/KD3 merge development in and use them.
+
+## Do not wait for a launchpad release (Ruben, 1 Dec 2026 08:15)
+The image already builds from source: set `LAUNCHPAD_REF` (and `THEMATIQ_REF` if needed) in kvk-demo's Dockerfile to a
+launchpad development commit, e.g. 10ad83662ff9dc36d6d1c4387599c9af0c184bf8 (contains 7578f293 / #2886). Do the same for
+every later fix: pin the merged commit, rebuild, measure. Switch back to release pins only when the demo is handed over.

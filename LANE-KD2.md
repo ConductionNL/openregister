@@ -4,3 +4,7 @@ the registratiemedewerker start page (registratie group, e.g. sanne.verhoeven), 
 story installed with the kvk example set (launchpad #2876 started this: data/demo-seed/kvk-boards.json). Lane KD (KD1) owns the
 shared widget style options; merge development in to use them. Respect the launchpad merge pause :45-:59 UTC.
 Pixel rule and measuring: BUILD-BRIEF. Small PRs, merge on green. Log in log/KD2.md; DONE when the board has no high flags.
+
+## Do not wait (Ruben, 1 Dec 2026 08:15)
+nextcloud-vue 2.277.0 is published and contains #2620 (CnHeaderWidget figures). Bump launchpad's lock to ^2.277.0 now,
+merge, then have kvk-demo build launchpad from that commit via `LAUNCHPAD_REF` (no launchpad release needed).
