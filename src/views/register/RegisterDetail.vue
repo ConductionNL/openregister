@@ -413,21 +413,18 @@ export default {
 			return
 		}
 
-		// If we have a register ID but no data, fetch dashboard data
+		// If we have a register ID but no data, fetch the register first: the
+		// charts, stats and schemas below need its real id.
+		let chartsWanted = !this.register || !hasLoadedPanels(dashboardStore)
 		if (!this.register) {
 			try {
 				await dashboardStore.fetchRegisters()
-				await dashboardStore.fetchAllChartData()
 			} catch (error) {
 				// Stay on the page: CnDetailPage surfaces dashboardStore.error with a
 				// "Back to Registers" action, which beats a silent redirect.
 				console.error('Failed to fetch register details:', error)
+				chartsWanted = false
 			}
-		} else if (!hasLoadedPanels(dashboardStore)) {
-			// The register list was loaded elsewhere, the charts were not: the
-			// app's dashboard watcher refreshes only loaded data, so load them
-			// (each chart read logs its own failure).
-			dashboardStore.fetchAllChartData()
 		}
 		// PROMOTE THE SEED TO THE REAL REGISTER once one resolves. The seed above
 		// holds whatever the route said, and a cross-app link says the SLUG,
@@ -445,14 +442,18 @@ export default {
 
 		this.hydrating = false
 
-		// Load register stats if register is available
-		if (registerStore.getRegisterItem?.id) {
-			await this.loadRegisterStats()
-		}
-
-		// Load schemas and check for managing configuration
-		await this.loadSchemas()
-		await this.checkManagingConfiguration()
+		// The charts (when not loaded yet; each chart read logs its own
+		// failure), the register stats and the schemas read only the resolved
+		// register, not each other: they go out together instead of one wave
+		// after another.
+		await Promise.all([
+			chartsWanted ? dashboardStore.fetchAllChartData() : null,
+			registerStore.getRegisterItem?.id ? this.loadRegisterStats() : null,
+			(async () => {
+				await this.loadSchemas()
+				await this.checkManagingConfiguration()
+			})(),
+		])
 	},
 
 	methods: {
