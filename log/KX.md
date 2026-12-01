@@ -21,3 +21,4 @@ RUNNING 2026-12-01T07:59:46Z
 2026-12-01T08:12:59Z kvk-demo#4 Image GROEN op 94291fa: 23 zaaktypen = pakketten, 17 zaken, nieuws 3, Werkinstructies, geen service-accounts in sharees, KVK-account, Mail 5.13.4. Run op head b73a828 (merge-pins) loopt. Wacht op merge door Ruben.
 RUNNING 2026-12-01T08:24:11Z
 2026-12-01T08:24:27Z kvk-demo#4 head b73a828: Image-run 46604463991 loopt (sinds 08:10); wacht erop, dan smoke/PX, dan merge.
+2026-12-01T08:33:18Z kvk-demo#4 gemerged (3a5673e64354f2d4584ef58650dd129bcedab883) na groene Image-run 46604463991 op b73a828 (seed, smoke, KVK-account, zaaktypen, nieuws, compdiff). Alle KX-PR's gemerged: openregister#11540, dossiq#7682, dossiq#7687, kvk-demo#4. DONE
