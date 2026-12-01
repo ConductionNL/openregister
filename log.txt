@@ -7248,3 +7248,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T22:51:05Z integrator-20261201T201206-c6ac64a6 AUTOPARK openregister#11578 c7664f1b sbom: composer.lock changed without sbom.cdx.json (tree e07cb25236)
 2026-12-01T22:56:26Z integrator-20261201T201206-c6ac64a6 AUTOPARK openregister#11573 f9cc586f sbom: package-lock.json changed without sbom.cdx.json (tree 90cc0e7b5f)
 2026-12-01T23:01:18Z integrator-20261201T201206-c6ac64a6 AUTOPARK openregister#11574 4cd931c8 sbom: package-lock.json changed without sbom.cdx.json (tree ac36ceff1f)
+2026-12-01T23:03:41Z or-builder-0 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; OR main 890838cf (since a2538b248 only dependabot #11571 #11579-#11582, no openspec change); in-focus OR changes still have no open OR code task. No PR opened.
