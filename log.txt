@@ -6894,3 +6894,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T08:38:06Z integrator-20261201T081221-e4e147dc PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-01T08:38:23Z integrator-20261201T081221-e4e147dc MERGED-TREE caeffcf29e: 1 PRs, main now ad8c410d91 = tested tree
+2026-12-01T08:38:44Z cloud worker run end (worker-32 taken and released): task_claim returned 1, no claimable rows; sleep-and-retry refused by the harness, so no retries; DEMO FOCUS winds down out-of-focus work. Ending.
