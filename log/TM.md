@@ -8,3 +8,4 @@ RUNNING 2026-12-01T10:30:50Z
 RUNNING 2026-12-01T11:04:54Z
 - 2026-12-01T11:06:32Z thematiq#2458 MERGED (a8d7819, by coordinator). Closed #2452 (spec, contained in #2458). Merged development into #2460 (head 7bdc1fb) and #2461 (head db5368b), conflicts only in openspec tasks/design, tests re-run green. NEEDS-COORDINATOR merge #2460 and #2461.
 - 2026-12-01T11:06:47Z thematiq#2460 MERGED (9147bf2). Remaining: #2461 (bundle, head db5368b, mergeable, CI running) -> NEEDS-COORDINATOR merge; then kvk-demo THEMATIQ_REF + KH seed.
+- 2026-12-01T11:13:39Z run 2: merged thematiq #2458 (a8d7819), #2460 (9147bf2), #2461 (446a49a, development head); closed #2452 (superseded by #2458). Next: kvk-demo THEMATIQ_REF + KH seed check.
