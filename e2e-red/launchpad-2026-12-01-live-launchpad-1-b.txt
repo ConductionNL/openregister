@@ -1,2 +1,4 @@
 # live-launchpad-1 run b, 1 Dec 2026 ~19:15Z-. Own rig: NC 34 latest-34 + PostgreSQL 16, php -S :8095 (8 workers, pcov off, router), OR main ebb93be8, launchpad development a515f77, tests/e2e/seed.sh + tests/integration/seed.sh.
 dashboard-address-by-uuid (#2996, no e2e yet): NEW spec launchpad#3004 (MERGE PLEASE queued). app-chrome + dashboard-deeplinking + dashboard-address-by-uuid: 17 passed, 0 failed. Uuid test red on the pre-#2996 store, green after.
+demo-seed-boards + lpvandaag-start-page (covers #2997 kvk seed + #2973): 8 passed, 0 failed.
+lp-demo-fixes #2973 LIVE CHECK (was 'no live sandbox run'): occ launchpad:demo:load -> 'Setup wizard marked complete.', GET api/setup/status completed=true; 6/6 seeded announcements carry expires_at = now+90 days; pieter's groups medewerkers, vergunningen, bedrijfsvoering (no communicatie). Green.
