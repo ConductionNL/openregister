@@ -4797,3 +4797,4 @@
 2026-12-01T12:20:22Z live-filinq-1 ended at once (no Nextcloud brought up, no lease taken, no PR touched): DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET) keeps filinq out of focus; lane held no task.
 2026-12-01T12:20:23Z b-keepiq idle: DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET) keeps keepiq out of focus; no task held, no lease taken, no PR touched (#2022 blocked on Gradle+emulator; #2031 bump = coordinator; #2032/#1966/#1478 others'). Run ended.
 2026-12-01T12:21:04Z helper-portaliq-1 ended at once (nothing built, no lease taken, no PR touched): DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET) lists portaliq as out of focus; helper lane held no task.
+2026-12-01T12:21:58Z or-fix-6 ended at once (no fix, no lease taken): DEMO FOCUS (FINISH-ORDER.md top) still in force; share 6 unchanged: #11536 20a7aa02 (OBSOLETE/BLOCK, commented), #10466 never land. Nothing to fix.
