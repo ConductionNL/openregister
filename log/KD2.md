@@ -101,3 +101,4 @@ RUNNING 2026-12-01T14:14:18Z
 - 2026-12-01T14:20Z run 23 ends (lease released). Next events: #2971 merged; the nextcloud-vue release with 0325d02 (then bump launchpad's lock); LOCAL-MEASURE.md to re-measure Werkinstructies (about 19px of the width gap is left after #2971: live 355.3+24 vs board 398.7).
 RUNNING 2026-12-01T14:32:52Z
 - 2026-12-01T14:33Z run 23: launchpad #2971 MERGED (1158290, by the coordinator): ground links widget without its own inset; NEEDS-COORDINATOR above is cleared. Next: nextcloud-vue release with 0325d02 -> lock bump; re-measure Werkinstructies.
+RUNNING 2026-12-01T14:32:52Z
