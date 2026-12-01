@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/company-lookup-mock-register/tasks.md
+ * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Reads companies from the mock KvK register.
  *
- * @spec openspec/changes/company-lookup-mock-register/specs/integration-company-lookup/spec.md
+ * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
  */
 class KvkMockRegister {
 
@@ -79,7 +79,7 @@ class KvkMockRegister {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/company-lookup-mock-register/specs/integration-company-lookup/spec.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
 	 */
 	public function isInstalled(): bool {
 		try {
@@ -98,7 +98,7 @@ class KvkMockRegister {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/company-lookup-mock-register/specs/integration-company-lookup/spec.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
 	 */
 	public function byNumber(string $kvkNumber): array {
 		$kvkNumber = trim($kvkNumber);
@@ -125,7 +125,7 @@ class KvkMockRegister {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/company-lookup-mock-register/specs/integration-company-lookup/spec.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
 	 */
 	public function search(string $text, int $limit, int $page): array {
 		$limit  = max(1, min(100, $limit));
