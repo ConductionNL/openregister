@@ -31,3 +31,4 @@ RUNNING 2026-12-01T11:04:32Z
 - 2026-12-01 11:20 UTC: run 5 yields to the still-active run 4 (it pushed bced47a, the same app menu panel fix I made; mine dropped). Run 5 added only zuiddrecht #24 c55bd48 (board reports in the job log). Run 5 ends
 - 2026-12-01 11:28 UTC: zuiddrecht measure 46633091647 showed every board measured English boards against a Dutch live page (compdiff always launched Chrome nl-NL; DEMO_LANGUAGE en follows Accept-Language). Fixed in design-system px/chrome-parts (--lang en -> en-GB). Rerunning zuiddrecht #24 and kvk #15
 - 2026-12-01 11:35 UTC: run 6 yields: run 4 is still active (progress line 11:28, reruns of zuiddrecht #24 and kvk-demo #15 in flight on design-system px/chrome-parts). Run 6 pushed nothing; next run continues if no progress line lands for 15 min
+- 2026-12-01 11:38 UTC: waiting on kvk run 46635213563 and zuiddrecht rerun 46633091647 (design-system px/chrome-parts with locale fix)
