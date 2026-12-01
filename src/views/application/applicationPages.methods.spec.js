@@ -39,6 +39,7 @@ jest.mock('../../store/store.js', () => ({
 		setApplicationItem: jest.fn(),
 		setPagination: jest.fn(),
 		refreshApplicationList: jest.fn(() => Promise.resolve()),
+		loadNextcloudGroups: jest.fn(() => Promise.resolve()),
 	},
 }))
 
@@ -70,6 +71,16 @@ beforeEach(() => {
 })
 
 describe('ApplicationsIndex', () => {
+	it('reads the application list on mount without waiting for the Nextcloud groups', async () => {
+		let groupsAnswer
+		applicationStore.loadNextcloudGroups.mockImplementationOnce(() => new Promise((resolve) => { groupsAnswer = resolve }))
+		const mounting = ApplicationsIndex.mounted.call(page(ApplicationsIndex))
+		expect(applicationStore.loadNextcloudGroups).toHaveBeenCalled()
+		expect(applicationStore.refreshApplicationList).toHaveBeenCalledWith(null, true)
+		groupsAnswer()
+		await mounting
+	})
+
 	it('pages the application list from the store', () => {
 		applicationStore.pagination = { page: 2, limit: 2 }
 		applicationStore.applicationList = APPS

@@ -237,10 +237,10 @@ export default {
 	 * @spec exclude list-view lifecycle group preload + soft-refresh of the application list on mount
 	 */
 	async mounted() {
-		// Load Nextcloud groups into store first (needed for edit modal)
-		await applicationStore.loadNextcloudGroups()
-		// Use soft reload (no loading spinner) since data is hot-loaded at app startup
+		// The list does not depend on the groups (only the edit modal reads
+		// them): read both at once. Soft reload (no loading spinner).
 		applicationStore.refreshApplicationList(null, true)
+		await applicationStore.loadNextcloudGroups()
 	},
 
 	methods: {
