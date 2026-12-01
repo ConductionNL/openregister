@@ -7191,3 +7191,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-01T20:56:28Z integrator-20261201T201206-c6ac64a6 MERGED-TREE 3fd99fdf94: 1 PRs, main now 118df062f3 = tested tree
 2026-12-01T21:04:14Z or-builder-0 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; OR main 118df062 (since 66ab92a5: perf #11560 #11562, docs dep #11563, #11564 example-set-frankendesk cast, whose open tasks are dossiq/pipelinq/frankendesk PRs, not OR code), no in-focus OR builder change startable. No PR opened.
+2026-12-01T21:04:00Z cloud-or-reviewer-7: idle; shard-7 open non-draft main PRs: 10639 (APPROVE at head 6eee9f89 stands); no REVERIFY in shard; DEMO FOCUS; no verdicts written
