@@ -37,3 +37,4 @@ DONE
 - 2026-12-01T10:30Z coordinator: REOPENED for item 10 (login/header/app menu/sidebar pixel work, see LANE-TQB.md).
 RUNNING 2026-12-01T10:30:27Z
 - 2026-12-01T10:32Z run 6: item 10 started with kvk-SignIn (thematiq feat/kvk-signin-board: aside below the band, figure line heights, magenta SSO + outline submit, device link in the footer, watermark, remember-me default). No docker in the cloud run: measure via a kvk-demo draft pin.
+- 2026-12-01T10:37Z run 6: thematiq draft #2455 (feat/login-aside-board-details: panel under the band on its own ground, logo watermark, line heights, device link in the footer, footer link inline, remember_default off, magenta SSO + outline submit; vitest 27/27, lint clean). kvk-demo draft #14 pins it for compdiff. PHPUnit pending composer.
