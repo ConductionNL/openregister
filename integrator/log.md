@@ -338,3 +338,4 @@
 2026-12-01T13:21:54Z GREEN prs=11548 main=03ba5e730d integrator-cloud (merge via per-PR fallback; main now 37e32a6f38)
 2026-12-01T13:43:12Z GREEN prs=11151 main=37e32a6f38 integrator-cloud (merge via per-PR fallback; main now 758180eec3)
 2026-12-01T14:39:50Z GREEN prs=11551 main=758180eec3 integrator-cloud (merge via per-PR fallback; 1 sandbox failure excused: ExampleSetTalkStoreBehaviourTest needs an instance without Talk; main now 454a5102c0)
+2026-12-01T15:19:27Z GREEN prs=11550,11552 main=454a5102c0 integrator-cloud (merge via per-PR fallback; main now cbe945c9d2)
