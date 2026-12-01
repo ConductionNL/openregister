@@ -75,3 +75,4 @@ RUNNING 2026-12-01T14:01:49Z
 - 2026-12-01T14:14Z NOTE KH (from KD): launchpad#2961 made the kvk KCC page esmee.vos's own and shares it with sanne.verhoeven (view_only); the seed share sends Sanne a one-time share notification, which may make her bell count 4 instead of the 3 of kvk-demo#20 (board kvk/Header).
 - 2026-12-01T14:15Z run 6: kvk-demo#26 conflict 3 (main #29 launchpad e2d468d): merged, keeps thematiq 8dd6b90 + launchpad e2d468d (contains 7bdce4c) + pipelinq b9524ea.
 RUNNING 2026-12-01T14:31:07Z
+- 2026-12-01T14:35Z kvk-demo#26 MERGED (f509700, by the coordinator) before its Image run 46665259966 (de7dcfa) finished; main now pins pipelinq b9524ea, thematiq 8dd6b90 (builds), launchpad e2d468d (has #2966). Next KH run: read main's Image run for f509700 (smoke: news once; compdiff LpStart Vandaag eerst rows, Dashboard KCC list for Sanne); fix forward if red.
