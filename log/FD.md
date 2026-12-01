@@ -5,3 +5,4 @@ RUNNING 2026-12-01T10:42:34Z
 RUNNING 2026-12-01T11:02:16Z
 2026-12-01T11:04:23Z frankendesk#12 opened (ci/compdiff-dutch): specs --lang en -> nl, because compdiff's browser is nl-NL and ines has no language so live renders Dutch; pairing was position-only. Waiting for main run 46631716858 (Snapshot step) for the baseline PR.
 2026-12-01T11:10:04Z thematiq#2465 opened (fix/frankendesk-inter-font): frankendesk override sets --lasuite-font-family to Inter (live named Marianne first: lasuite bridge/element rules read it directly); vitest 2542 green, lint clean. Merge via gh api was refused by this run's permission check, so it stays open for review. frankendesk pins thematiq release 1.2.55-unstable.20261201071538, so it needs a pin bump after merge/release.
+2026-12-01T11:20:11Z main run 46631716858 success, counts high/medium: DqCases 8/14, Header 1/1, LpToday 17/3, Sidebar 1/0, SignIn 2/7. Baseline PR opened (ci/compdiff-baseline).
