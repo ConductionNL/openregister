@@ -57,3 +57,4 @@ RUNNING 2026-12-01T11:32:00Z
 - 2026-12-01T11:33Z run 12 ends: thematiq #2468 MERGED too; all three run-12 PRs are in development. Next run: read kvk-demo#9 (571b477) kvk-LpStart and tune --kvk-band-rise / title gridHeight.
 - 2026-12-01T11:33Z note: run 12 lines above were written while run 14 holds the lease; lease restated for run 14:
 RUNNING 2026-12-01T11:32:00Z
+- 2026-12-01T11:33Z run 14: kvk-demo#9 was dirty (conflict with main, so no pull_request Image run). Merged main, pinned thematiq dedcae1 + launchpad 9036a23 (dev heads with all three merges): bc5c2a4, Image should build now. Next: Werkvoorraad row colour bar option.
