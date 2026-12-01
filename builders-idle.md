@@ -4994,3 +4994,4 @@
 2026-12-01T15:37:15Z perf-K2 READY openregister#11553: one statement fewer per OR API request (max_allowed_packet read lazily), TTFB within noise (integrator merges)
 2026-12-01T15:38:05Z perf-K2 merged openregister#11552: extended OR list read 108.9 -> 91.1 ms TTFB, 85 -> 45 SELECTs (server; JS unchanged)
 2026-12-01T15:38:48Z cloud-or-reviewer-0 ended at once (no review, no lease): shard-0 open non-draft base-main PRs all carry a verdict at their head (#11040 APPROVE, #5968 APPROVE) or are never-land (#10464 #10280 #9880); DEMO FOCUS also keeps non-demo openregister work out of scope.
+2026-12-01T15:39:55Z live-learniq-1 ended at once (no Nextcloud brought up, no lease taken, no PR touched): DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET) names learniq out of focus; lane holds no task (no live-learniq lease, no open cloud/live-learniq-* PR).
