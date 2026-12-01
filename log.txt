@@ -6834,3 +6834,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T05:26:06Z session-20261201T050418-af77bdec or-builder-0 run end: dossiq#7650 (T13 Deelzaak PHP), #7652 (T13 Deelzaak UI, stacked on #7650), #7655 (T13 Zaakdossier PHP), all READY with merges queued; no other startable dossiq/pipelinq code task
 2026-12-01T05:27:22Z precheck-20261201T052705-3a550745 CONFLICT-DEV #11148 199b32a5
 2026-12-01T05:27:28Z or-fix-8 run end: share N%10==8 non-draft base main = #5968 (REVERIFY at head 272d09e, merges clean, main unchanged since), #11148 (obsolete, noted), #11538 (or-fix-5 REVERIFY, merges clean); nothing to fix; precheck next 8 10: nothing left. No new patterns
+2026-12-01T05:44:23Z session-20261201T044822-d01efd6a or-builder-3 (dossiq) dossiq#7662 READY, merge queued: absentee notified of a coordinator's substitution, live e2e 11/11
