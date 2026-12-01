@@ -6836,3 +6836,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T05:27:28Z or-fix-8 run end: share N%10==8 non-draft base main = #5968 (REVERIFY at head 272d09e, merges clean, main unchanged since), #11148 (obsolete, noted), #11538 (or-fix-5 REVERIFY, merges clean); nothing to fix; precheck next 8 10: nothing left. No new patterns
 2026-12-01T05:44:23Z session-20261201T044822-d01efd6a or-builder-3 (dossiq) dossiq#7662 READY, merge queued: absentee notified of a coordinator's substitution, live e2e 11/11
 2026-12-01T05:46:53Z precheck-20261201T054625-768080b8 NORESULT tree a419d5e1e5: deps failed
+2026-12-01T05:49:29Z precheck-20261201T054731-83640e2c NORESULT tree 07e3094d1d: deps failed
