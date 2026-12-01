@@ -5,3 +5,4 @@
 - 2026-12-01 run 2: item 2 #2409 (workplace_bar_logo: emblem|wordmark|none, CSS-only via --image-logoheader on both brand blocks; kvk layout wordmark) verified (phpunit full: only 4 inherited reds same as development; vitest 2467/2467; lint clean) and MERGED d1664f8. Next: item 3 login logo/radius.
 - 2026-12-01 run 2: item 3 #2411 (login logo own width: was 0px in flex-centred guest column, now 320x56 contain; guest cards follow login radius; kvk radius already 8px via cb00e49, measured 8px in harness) MERGED 9c31129. Queue line on sig-pipeline/state updated. All three PRs merged: #2406, #2409, #2411.
 DONE
+- 2026-12-01 06:35 UTC coordinator: REOPENED. The original items are done; the brief now has the "PRIORITY right after item 1: corners" and the "Extension: pixel-perfect header, app menu, sidebar and login" sections (items 4-8). Continue with corners first.
