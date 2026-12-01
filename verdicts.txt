@@ -6261,3 +6261,4 @@
 11040 a404c876174b9781e7fd1f5a9dd834cde3a28716 NOTE or-fix-0: merges clean with main ca9d8d15 (no src/ or eslint change since a0ee811b); APPROVE stands, nothing pushed (NO CHURN)
 11040 a404c876174b9781e7fd1f5a9dd834cde3a28716 NOTE or-fix-0: merges clean with main 23b20142 (no src/ or eslint change since ca9d8d15); APPROVE stands, nothing pushed (NO CHURN)
 5968 272d09e889402d652156f827ed2fdbb93467eb85 REVERIFY or-fix-8: merged main 23b20142 (clean; main reached 2.2.0-dev.67 absorbing the PR bump), bumped info.xml to dev.68, check-migration-version-bump --base=origin/main OK; review needed
+11536 20a7aa02c29aa9e886e42b375e2764955b5ccbf6 OBSOLETE or-fix-6: translatable string column as TEXT already on main via #11534 (ca9d8d15, early return in stringColumn); merged tree makes the PR's format-shape test red and its new class dead; commented, not closed, not pushed
