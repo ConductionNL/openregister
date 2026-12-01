@@ -131,3 +131,4 @@ RUNNING 2026-12-01T17:23:00Z
 MEASURE-REQUEST frankendesk FRANKENDESK=9bbba8e6b9f60e61e7885ff8749bea91c995a28a (frankendesk#29 head, replaces the d06e77f request: openregister 7b26fe2, pipelinq 08f1f37, dossiq 12b9e22, thematiq 625ea25, launchpad 87e421b) boards=DqCase,PqOrganisation,DqCases,Header,Sidebar,LpToday
 2026-12-01T17:23:44Z pipelinq#4511 merged by the coordinator (08f1f37); frankendesk#29 head 9bbba8e already pins PIPELINQ_REF=08f1f37. Next: MEASURED for #29 (its head now), then merge and re-baseline. Nothing taken, no lease held.
 - 2026-12-01T17:35Z coordinator: SPLIT. Chrome (Header/Sidebar/AppMenu/SignIn/background illustration) -> FD2; pages (LpToday/LpTeamLead/DqCases/DqCase/PqOrganisation) -> FD3. FD keeps the frankendesk repo (Dockerfile pins, seed, demo data, baselines) and the measure requests for both.
+RUNNING 2026-12-01T17:42:49Z
