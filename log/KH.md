@@ -100,3 +100,5 @@ RUNNING 2026-12-01T16:12:31Z
 RUNNING 2026-12-01T16:30:58Z
 - 2026-12-01T16:31Z run 13: unchanged: npm latest @conduction/nextcloud-vue still 2.284.1 (new 2.275.0-beta.1 is the beta branch, gitHead 1cfbbcf, not main 0669554); no LOCAL-MEASURE.md, no reports/kvk. Event needed: npm release of nextcloud-vue main >= 0669554 (NEEDS-COORDINATOR from run 10 stands). Lease released.
 RUNNING 2026-12-01T17:03:31Z
+- 2026-12-01T17:03Z MEASURE-REQUEST kvk boards=kvk-LpTeamLead,kvk-LpStart,kvk-Dashboard (kvk-demo main pins, 8003130: DOSSIQ_REF=e22046a, PIPELINQ_REF=b9524ea; KH's exit measurement of the seed/data items 1-3)
+- 2026-12-01T17:03Z run 14: npm latest @conduction/nextcloud-vue still 2.284.1 (no release with main 0669554, NEEDS-COORDINATOR from run 10 stands); filed the KH exit MEASURE-REQUEST above (14:50 rule replaces waiting on LOCAL-MEASURE.md). Events needed: MEASURED kvk report for these boards, or an npm release > 2.284.1. Lease released.
