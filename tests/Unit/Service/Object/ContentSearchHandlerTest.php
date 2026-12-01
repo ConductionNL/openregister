@@ -468,7 +468,7 @@ class ContentSearchHandlerTest extends TestCase {
 			]
 		);
 		$this->objectMapper->method('find')->willReturnCallback(
-			fn (int $id): ObjectEntity => $this->makeObject($id)
+			fn (int $id): ObjectEntity => $this->makeObject(id: $id)
 		);
 		$probes = [];
 		$this->objectMapper->method('searchObjectsPaginated')->willReturnCallback(
@@ -479,21 +479,23 @@ class ContentSearchHandlerTest extends TestCase {
 				}
 
 				// Only 7 is on portal a and published.
-				return ['results' => [$this->makeObject(7)], 'total' => 1];
+				return ['results' => [$this->makeObject(id: 7)], 'total' => 1];
 			}
 		);
 
+		$query  = ['_search' => 'q', 'portal' => 'a', 'status' => 'published'];
 		$result = $this->handler->widen(
-			widening: new ContentSearchWidening(query: ['_search' => 'q', 'portal' => 'a', 'status' => 'published'], page: new MetadataArmPage(results: [], total: 0, limit: 20))
+			widening: new ContentSearchWidening(query: $query, page: new MetadataArmPage(results: [], total: 0, limit: 20))
 		);
 
-		$this->assertSame(['obj-uuid-7'], array_map(static fn (ObjectEntity $o): string => $o->getUuid(), $result['results']));
-		$this->assertSame(1, $result['total']);
+		$uuids = array_map(static fn (ObjectEntity $o): string => $o->getUuid(), $result['results']);
+		$this->assertSame(expected: ['obj-uuid-7'], actual: $uuids);
+		$this->assertSame(expected: 1, actual: $result['total']);
 		$filterProbe = $probes[0];
-		$this->assertArrayNotHasKey('_search', $filterProbe);
-		$this->assertSame('a', $filterProbe['portal']);
-		$this->assertSame('published', $filterProbe['status']);
-		$this->assertSame(['obj-uuid-7', 'obj-uuid-8'], $filterProbe['_ids']);
+		$this->assertArrayNotHasKey(key: '_search', array: $filterProbe);
+		$this->assertSame(expected: 'a', actual: $filterProbe['portal']);
+		$this->assertSame(expected: 'published', actual: $filterProbe['status']);
+		$this->assertSame(expected: ['obj-uuid-7', 'obj-uuid-8'], actual: $filterProbe['_ids']);
 	}//end testAChunkOwnerOutsideThePropertyFiltersIsNotAppendedOrCounted()
 
 
@@ -509,16 +511,17 @@ class ContentSearchHandlerTest extends TestCase {
 				['entity_type' => 'object', 'entity_id' => '7', 'score' => 0.9, 'chunk_text' => 'a', 'chunk_index' => 0, 'metadata' => []],
 			]
 		);
-		$this->objectMapper->method('find')->willReturn($this->makeObject(7));
+		$this->objectMapper->method('find')->willReturn($this->makeObject(id: 7));
 		$this->objectMapper->expects($this->once())->method('searchObjectsPaginated')
-			->with($this->callback(static fn (array $probe): bool => ($probe['_search'] ?? null) === 'q'))
+			->with($this->callback(callback: static fn (array $probe): bool => ($probe['_search'] ?? null) === 'q'))
 			->willReturn(['results' => [], 'total' => 0]);
 
+		$query  = ['_search' => 'q', '@self' => ['schema' => 1]];
 		$result = $this->handler->widen(
-			widening: new ContentSearchWidening(query: ['_search' => 'q', '@self' => ['schema' => 1]], page: new MetadataArmPage(results: [], total: 0, limit: 20))
+			widening: new ContentSearchWidening(query: $query, page: new MetadataArmPage(results: [], total: 0, limit: 20))
 		);
 
-		$this->assertSame(1, $result['total']);
+		$this->assertSame(expected: 1, actual: $result['total']);
 	}//end testAQueryWithoutPropertyFiltersAsksNoFilterProbe()
 
 
