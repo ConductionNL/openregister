@@ -31,8 +31,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration\Providers;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -83,7 +83,7 @@ class KvkMockRegister {
 	 */
 	public function isInstalled(): bool {
 		try {
-			$register = $this->container->get(RegisterMapper::class)->find(id: self::REGISTER, _rbac: false, _multitenancy: false);
+			$register = $this->container->get(RegisterMapperInterface::class)->find(id: self::REGISTER, _rbac: false, _multitenancy: false);
 		} catch (Throwable) {
 			return false;
 		}
@@ -211,7 +211,7 @@ class KvkMockRegister {
 	 */
 	private function objects(string $schema, array $config): array {
 		$config['filters'] = (($config['filters'] ?? []) + ['register' => self::REGISTER, 'schema' => $schema]);
-		$found = $this->container->get(ObjectService::class)->findAll(config: $config, _rbac: false, _multitenancy: false);
+		$found = $this->container->get(ObjectOperationsInterface::class)->findAll(config: $config, _rbac: false, _multitenancy: false);
 
 		$objects = [];
 		foreach (($found['results'] ?? $found) as $entity) {
