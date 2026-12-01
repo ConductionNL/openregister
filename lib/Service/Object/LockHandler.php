@@ -204,9 +204,15 @@ class LockHandler {
 	 * @throws NotAuthorizedException If a user who may not update the object asks for its lock.
 	 *
 	 * @spec openspec/specs/lock-needs-update-permission/spec.md#requirement-a-user-lock-needs-update-permission-on-the-object
+	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
 	 */
 	private function lockStoredObject(array $context, PublishedLockRequest $request): array {
 		$this->authorization->assertMayLock(context: $context);
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; locking it stays with that organisation.
+		if ($this->stores->magicMapper->readsOnlyAsShippedConfiguration(row: $context['object']) === true) {
+			throw new NotAuthorizedException(message: 'You may not lock this object.');
+		}
 
 		// Use MagicMapper for lock operation.
 		$objectAfter = $this->stores->magicMapper->lockObjectEntity(

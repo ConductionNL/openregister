@@ -7099,9 +7099,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	/**
 	 * Whether a stored row lies inside the caller's organisations.
 	 *
-	 * Decided on the row's own organisation through the same scope the read
-	 * filter renders, but without the read rules: a `public` read rule that
-	 * lifts the organisation filter for reading does not widen this answer.
+	 * Decided on the row's own organisation through the caller's own
+	 * organisation scope (resolveWriteScope()), without the read rules: a
+	 * `public` read rule that lifts the organisation filter for reading does
+	 * not widen this answer, and neither does the Default Organisation's
+	 * shipped configuration that the read filter admits.
 	 * The row's register and schema name the table, for shared master data.
 	 *
 	 * @param ObjectEntity $row The stored row.
@@ -7115,7 +7117,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			return false;
 		}
 
-		$scope = $this->organizationHandler->resolveOrganizationScope(
+		$scope = $this->organizationHandler->resolveWriteScope(
 			adminBypassEnabled: $this->organizationHandler->isAdminOverrideEnabled(),
 			registerId: $this->numericIdOrNull(value: $row->getRegister()),
 			schemaId: $this->numericIdOrNull(value: $row->getSchema())
@@ -7123,6 +7125,33 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return OrganisationScopeMembership::holds(scope: $scope, organisation: $row->getOrganisation());
 	}//end callerOrganisationsHold()
+
+	/**
+	 * Whether the caller reads a stored row only because it is the Default Organisation's shipped configuration.
+	 *
+	 * The read filter admits the Default Organisation's rows from any
+	 * organisation; a write must not follow it there. True when the row
+	 * belongs to the Default Organisation and the caller's own organisation
+	 * scope does not hold it.
+	 *
+	 * @param ObjectEntity $row The stored row.
+	 *
+	 * @return bool True for shipped configuration outside the caller's organisations.
+	 *
+	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 */
+	public function readsOnlyAsShippedConfiguration(ObjectEntity $row): bool {
+		if ($this->organizationHandler === null) {
+			return false;
+		}
+
+		$default = $this->organizationHandler->defaultOrganisation();
+		if ($default === null || $row->getOrganisation() !== $default) {
+			return false;
+		}
+
+		return $this->callerOrganisationsHold(row: $row) === false;
+	}//end readsOnlyAsShippedConfiguration()
 
 	/**
 	 * A stored numeric id as an integer, or null when it is not one.

@@ -4731,6 +4731,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function assertMayDeleteRow(ObjectDeleteRequest $request, ObjectEntity $row): void
     {
+        // The read filter admits the Default Organisation's shipped configuration
+        // from any organisation; deleting it stays with that organisation.
+        if (OrganisationContext::multitenancy(requested: $request->multitenancy) === true
+            && $this->objectMapper->readsOnlyAsShippedConfiguration(row: $row) === true
+        ) {
+            throw new \OCA\OpenRegister\Exception\NotAuthorizedException(message: 'You may not delete this object.');
+        }
+
         $this->permissionHandler->checkPermission(
             schema: $this->currentSchema,
             action: 'delete',

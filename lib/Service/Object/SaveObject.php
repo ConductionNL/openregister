@@ -3053,6 +3053,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws NotAuthorizedException When the caller may not update it.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
 	 */
 	public function assertMayUpdateRelated(ObjectEntity $target): void {
 		$register = $target->getRegister();
@@ -3060,6 +3061,7 @@ class SaveObject implements SaveObjectInterface {
 			$register = (string)$register;
 		}
 
+		$rbac = in_array(needle: false, haystack: $this->cascadeScopes, strict: true) === false;
 		$this->permissionHandler->checkPermission(
 			schema: $this->getCachedSchema(schemaId: (string)$target->getSchema()),
 			action: 'update',
@@ -3068,8 +3070,14 @@ class SaveObject implements SaveObjectInterface {
 				object: $target,
 				register: $register
 			),
-			_rbac: in_array(needle: false, haystack: $this->cascadeScopes, strict: true) === false
+			_rbac: $rbac
 		);
+
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; writing back into it stays with that organisation.
+		if ($rbac === true && $this->objectEntityMapper->readsOnlyAsShippedConfiguration(row: $target) === true) {
+			throw new NotAuthorizedException(message: 'You may not change this object.');
+		}
 	}//end assertMayUpdateRelated()
 
 	/**

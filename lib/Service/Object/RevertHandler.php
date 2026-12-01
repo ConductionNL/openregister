@@ -145,8 +145,9 @@ class RevertHandler implements RevertHandlerInterface {
 
 	/**
 	 * Refuse a revert the caller may not make, in this order: no update
-	 * permission on the object, a lock held by someone else, an archived or
-	 * frozen object.
+	 * permission on the object, a Default Organisation row the caller reads
+	 * only as shipped configuration, a lock held by someone else, an archived
+	 * or frozen object.
 	 *
 	 * Lock ownership is decided by the one production predicate, so a
 	 * run-held lock refuses the run's own runAs user here as at every other
@@ -160,6 +161,8 @@ class RevertHandler implements RevertHandlerInterface {
 	 * @throws NotAuthorizedException If the caller may not update the object
 	 * @throws LockedException If someone else holds the object's lock
 	 * @throws ObjectStateWriteException If the object is archived or frozen
+	 *
+	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
 	 */
 	private function assertMayRevert(array $context): void {
 		$object = $context['object'];
@@ -167,6 +170,12 @@ class RevertHandler implements RevertHandlerInterface {
 			ask: (new PermissionAsk(schema: $context['schema'], action: 'update'))
 				->about(object: $object, register: null)
 		) === false) {
+			throw new NotAuthorizedException(message: 'You do not have permission to revert this object');
+		}
+
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; reverting it stays with that organisation.
+		if ($this->stores->objectEntityMapper->readsOnlyAsShippedConfiguration(row: $object) === true) {
 			throw new NotAuthorizedException(message: 'You do not have permission to revert this object');
 		}
 

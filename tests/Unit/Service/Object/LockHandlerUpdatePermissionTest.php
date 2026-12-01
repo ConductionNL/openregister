@@ -175,6 +175,24 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 	}//end testAWriterTakesTheLock()
 
 	/**
+	 * A Default Organisation row the caller reads only as shipped configuration
+	 * is not locked, even with update permission.
+	 *
+	 * @return void
+	 */
+	public function testShippedConfigurationOfAnotherOrganisationIsNotLocked(): void {
+		$this->permissions->expects($this->once())->method('checkPermission');
+		$this->magic->method('readsOnlyAsShippedConfiguration')->with($this->object)->willReturn(true);
+		$this->magic->expects($this->never())->method('lockObjectEntity');
+
+		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectExceptionMessage(message: 'You may not lock this object.');
+		$this->handler()->lock(
+			request: new LockRequest(identifier: self::OBJ, process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null))
+		);
+	}//end testShippedConfigurationOfAnotherOrganisationIsNotLocked()
+
+	/**
 	 * A flow run authorizes at its own call site, so the handler does not ask.
 	 *
 	 * @return void
