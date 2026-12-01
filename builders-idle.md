@@ -5232,3 +5232,4 @@
 2026-12-01T19:19:23Z perf-K2 merged openregister#11556: OR Dashboard KPI values visible ~850 -> ~430 ms, total 916 -> 880 ms (noisy; 928 -> 772 across the two steps on a quieter box), 0 MB JS change (apexcharts split out of the view group). READY #11557: object page 21 -> 18 requests, register detail 15 -> 13, schema detail 10 -> 8; object pages measurable again.
 2026-12-01T19:20Z keepiq idle: out of DEMO FOCUS (FINISH-ORDER.md 1 Dec); no held task, took nothing new (open own PR #2022 left as is)
 2026-12-01T19:20:12Z live-filinq-1 ended at once (no Nextcloud brought up, no lease taken, no PR touched): DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET) keeps filinq out of focus; lane held no task.
+2026-12-01T19:21:19Z or-fix-0 run ended at once per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; lane-0 open non-draft base-main PRs are #11040 (eslint fix, APPROVE, serves no demo), #10280 and #9880 (never land). No PR touched.
