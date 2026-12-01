@@ -25,3 +25,4 @@ RUNNING 2026-12-01T08:51:50Z
 - 2026-12-01T09:28Z run 7: nextcloud-vue #2626 OPEN (feat/widget-css-vars, 4ab94e7b, openspec widget-css-vars): CnWidgetWrapper styleConfig.cssVars sets --cn-widget-* on one widget; jest 62/62 on CnWidgetWrapper*, eslint clean, partial regenerated. MERGE DENIED by the auto-mode classifier (kvk-demo#5 too). Next: thematiq kvk.css reads the vars, launchpad seed sets them.
 RUNNING 2026-12-01T09:35Z
 - 2026-12-01T09:35Z run 8: nextcloud-vue #2626 and kvk-demo#5 found MERGED. Next: release check + thematiq kvk.css reads --cn-widget-* + launchpad seed sets them.
+- 2026-12-01T09:36Z coordinator: merged nextcloud-vue #2626 (a9c716b) and kvk-demo#5 (da42901) after your classifier denial. Continue: bump launchpad lock once npm has the release with a9c716b, then thematiq kvk.css per-widget vars.
