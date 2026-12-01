@@ -328,3 +328,4 @@
 2026-12-01T06:05:17Z GREEN-REBUILD prs=11131,11531,11532,11538 main=23b20142e6 integrator-cloud (green; #11131 parked meanwhile by another lane; rebuilt without it)
 2026-12-01T06:15:04Z GREEN prs=11531,11532,11533,11538 main=23b20142e6 integrator-cloud (merge via per-PR fallback; #11538 fixes main red since #11537; 1 inherited sandbox failure excused; main now b82f384cf7)
 2026-12-01T07:31:39Z GREEN-MOOT prs=11540 main=3766693c7a integrator-cloud (green, but #11540 was squash-merged to main outside the integrator at 07:24Z (c33b0ee615), as #11539 was at 06:47Z; nothing to merge)
+2026-12-01T08:38:30Z GREEN prs=11541 main=c33b0ee615 integrator-cloud (merge via per-PR fallback; main now ad8c410d91)
