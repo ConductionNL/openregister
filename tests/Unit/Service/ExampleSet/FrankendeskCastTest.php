@@ -1,0 +1,114 @@
+<?php
+
+/**
+ * The frankendesk example set this repository ships: its cast gathers, is
+ * fictional, and shares an instance with the other shipped sets.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\ExampleSet
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
+
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+
+/**
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
+ */
+class FrankendeskCastTest extends ExampleSetTestCase {
+
+	/**
+	 * The gathered frankendesk set.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function plan(): array {
+		$this->apps['openregister'] = dirname(__DIR__, 4);
+
+		return $this->catalogue->gather(set: 'frankendesk');
+	}//end plan()
+
+	/**
+	 * The cast holds the office's staff, Stadt Freiburg and its four contacts without an account.
+	 *
+	 * @return void
+	 */
+	public function testTheCastGathers(): void {
+		$plan   = $this->plan();
+		$people = $plan['cast']['people'];
+		$org    = $plan['cast']['organisations']['stadtfreiburg'];
+
+		$this->assertSame(expected: 'La Frankendesk (demo)', actual: $plan['title']);
+		$this->assertSame(expected: 'ORG-2026-0087', actual: $org['identifier']);
+		$this->assertSame(expected: [], actual: $plan['requires']);
+		$this->assertSame(expected: ['ines', 'jonas', 'sofia'], actual: array_keys(array_filter($people, static fn (array $p): bool => isset($p['uid']) === true)));
+		$contacts = array_keys(array_filter($people, static fn (array $p): bool => ($p['organisation'] ?? '') === 'stadtfreiburg'));
+		$this->assertSame(expected: ['mathilde', 'klaus', 'anja', 'rolf'], actual: $contacts);
+		$this->assertSame(expected: 'mathilde', actual: $org['contact']);
+		$this->assertSame(expected: 'ines', actual: $org['owner']);
+	}//end testTheCastGathers()
+
+	/**
+	 * Nothing is real: no BSN, no KVK number, every address on .example.
+	 *
+	 * @return void
+	 */
+	public function testEverythingIsFictional(): void {
+		$plan = $this->plan();
+		foreach ($plan['cast']['people'] as $key => $person) {
+			$this->assertStringEndsWith(suffix: '.example', string: $person['email'], message: $key);
+			$this->assertArrayNotHasKey(key: 'bsn', array: $person, message: $key);
+		}
+
+		foreach ($plan['cast']['organisations'] as $key => $organisation) {
+			$this->assertStringEndsWith(suffix: '.example', string: $organisation['email'], message: $key);
+			$this->assertArrayNotHasKey(key: 'kvk', array: $organisation, message: $key);
+		}
+	}//end testEverythingIsFictional()
+
+	/**
+	 * No account id is one the kvk or zuiddrecht cast also uses, so the sets can share an instance.
+	 *
+	 * @return void
+	 */
+	public function testNoAccountIdClashesWithTheOtherSets(): void {
+		$ids = array_filter(array_column($this->plan()['cast']['people'], 'uid'));
+		foreach (['kvk', 'zuiddrecht'] as $other) {
+			$cast = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/lib/Settings/example-sets/'.$other.'.json'), true);
+			$this->assertSame(expected: [], actual: array_values(array_intersect($ids, array_filter(array_column($cast['cast']['people'], 'uid')))), message: $other);
+		}
+	}//end testNoAccountIdClashesWithTheOtherSets()
+
+	/**
+	 * The relation's start day is an offset that resolves against the install day.
+	 *
+	 * @return void
+	 */
+	public function testTheRelationStartResolves(): void {
+		$plan    = $this->plan();
+		$gaps    = [];
+		$context = ['cast' => $plan['cast']['entries'], 'objects' => [], 'today' => $this->today()];
+		$value   = (new ExampleSetValues())->fill(
+			value: ['since' => '{{cast:stadtfreiburg.relationSince}}'],
+			scope: new ExampleSetFillScope(context: $context, gaps: $gaps)
+		);
+
+		$this->assertSame(expected: [], actual: $gaps);
+		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}$/', string: $value['since']);
+	}//end testTheRelationStartResolves()
+}//end class
