@@ -12,3 +12,4 @@ RUNNING 2026-12-01T06:50:50Z
 - 2026-12-01T07:05Z run 3: kvk-demo#3 image build GREEN with demo:load --seed kvk-boards (launchpad 1.1.29-unstable.20261201061937). thematiq#2413: phpmd red is inherited (red on development 9c31129); commented. Waiting for merges of thematiq#2413 + launchpad#2886.
 RUNNING 2026-12-01T07:10:25Z
 - 2026-12-01T07:11Z thematiq#2413 MERGED (by someone with rights). Next run: bump kvk-demo#3 THEMATIQ_VERSION to the first release after it; launchpad#2886 still open.
+- 2026-12-01T07:11Z launchpad#2886 MERGED. Next run: bump kvk-demo#3 LAUNCHPAD_VERSION and THEMATIQ_VERSION to the first releases after #2886 / #2413, mark ready, merge on green; read PX compdiff; then kvk/Dashboard (NC dashboard layout for sanne) and content gaps.
