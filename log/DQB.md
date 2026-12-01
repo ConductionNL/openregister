@@ -6,3 +6,4 @@ RUNNING 2026-12-01T07:03:40Z
 RUNNING 2026-12-01T07:22:02Z
 - 2026-12-01T07:25Z run 2: OPENED dossiq #7683 (feat/kvk-work-queue-view, item 3): kvk overlay appends team view 'werkvoorraad' to Cases (columns Zaak/Onderneming/KVK-nummer via caseAnswer/Stap/Status/Termijn/Behandelaar, tabs Open/Termijn deze week/Wacht op ondernemer/Afgesloten) and points Queue (label Werkvoorraad, team open count) at it; config only + openspec team-work-queue-view-by-config; vitest 12/12 + 39/39, eslint clean. MERGE REFUSED in this session by the permission classifier (gh api PUT merge); needs Ruben or a later run to merge. Left: item 5 company page sections, item 6 Alle zaken first-load spinner.
 - 2026-12-01T07:37Z MERGED dossiq #7683 (676ac26, merged by someone else): kvk werkvoorraad team view (item 3, config). Left: item 5 company page sections (Vestigingen/Functionarissen/UBO's), item 6 Alle zaken first-load spinner.
+RUNNING 2026-12-01T07:42:24Z
