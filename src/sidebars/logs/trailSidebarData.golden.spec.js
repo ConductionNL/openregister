@@ -42,6 +42,7 @@ jest.mock('../../store/store.js', () => ({
 describe('AuditTrailSideBar initial state', () => {
 	it('starts with the action options, empty filters and zero statistics', () => {
 		expect(AuditTrailSideBar.data()).toEqual({
+			firstListSeen: false,
 			actionOptions: [
 				{ label: '[Create]', value: 'create' },
 				{ label: '[Read]', value: 'read' },
