@@ -65,3 +65,4 @@ RUNNING 2026-12-01T11:35:29Z
 - RUNNING 2026-12-01T12:07Z
 - 2026-12-01T12:08Z run 10: MERGED nextcloud-vue #2633 (ae9ac82), launchpad #2935 (694aa71) + #2936 (1bbcd4a), thematiq #2476. Next: npm release with #2633 -> launchpad lock bump; re-pin kvk-demo#11.
 - 2026-12-01T12:09Z run 10: lease refresh. kvk-demo#11 run 46641089599 (883a848) in Build the apps; waiting on it and on npm 2.284.0 (#2633).
+- 2026-12-01T12:15Z skip: run 10 holds the lease (RUNNING 12:07Z, progress line 12:09Z, 6 min old).
