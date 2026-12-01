@@ -104,4 +104,7 @@ module.exports = {
 	searchPlugin: noopPlugin('search'),
 	selectionPlugin: noopPlugin('selection'),
 	liveUpdatesPlugin,
+	// The dashboard widget registry is empty here: no library widget type resolves.
+	getWidgetTypeEntry: () => null,
+	loadLazyComponent: (component) => Promise.resolve(component || null),
 }
