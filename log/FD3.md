@@ -67,3 +67,4 @@ RUNNING 2026-12-01T22:07:03Z
 RUNNING 2026-12-01T22:17:22Z
 2026-12-01T22:17:43Z idle: dossiq#7715 and pipelinq#4527 still OPEN (PHPUnit cannot run in this box; local-green rule), dossiq#7711 waits on a nextcloud-vue release (npm latest 2.284.1), no MEASURED frankendesk newer than 20261201-1841. NEEDS-COORDINATOR from 21:49:28Z stands; next run needs one of those three events. Lease released.
 2026-12-01T22:39:16Z dossiq#7715 MERGED as 40a7d0e7ee80022e727273ac45eb9debce421fb1 (by rubenvdlinde): unregisteredOrganisation party set, Stadt Freiburg requester of 2026-0412/0401/0420. pipelinq#4527 still OPEN (needs merge so the PqOrganisation Zaken card finds the cases).
+RUNNING 2026-12-01T23:02:59Z
