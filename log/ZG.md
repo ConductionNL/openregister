@@ -7,3 +7,4 @@ RUNNING 2026-12-01T10:33:09Z
 RUNNING 2026-12-01T10:48:26Z
 2026-12-01T10:50:26Z progress: runs of #19-#23 queued/building; local phpunit not possible (composer cannot download from github.com in the cloud)
 RUNNING 2026-12-01T10:50:40Z (run from 10:33 owns zuiddrecht #19-#23 and launchpad fix/zuiddrecht-role-start; a parallel run should end)
+2026-12-01T10:57:43Z note from overlapping run (ending, 10:33 run owns the lane): bisect #19 (tq dev only) and #20 (green lp from source) both green on the guard: thematiq is clear, cause is launchpad 20261130172551..812bbd4 (#2872, #2888). Waiting for #22 (dev+dev) and #23 (fix b8df677).
