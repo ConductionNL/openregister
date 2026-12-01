@@ -14,3 +14,4 @@ RUNNING 2026-12-01T11:26:42Z waiting on zuiddrecht run 46633089667
 RUNNING 2026-12-01T11:27:10Z #23 run 46633089667 with language fix: role boards high 11/11/11 medium 4/4/8 (baseline 15/7, 20/8, 22/8); only AppMenu medium 7->9 (high 8->7) above; re-running #23 with AppMenu's report printed
 RUNNING 2026-12-01T11:37:58Z waiting on zuiddrecht run 46636552514 (AppMenu details)
 RUNNING 2026-12-01T11:42:17Z launchpad #2924 MERGED (328a79d, CI was still queued; data-only, measured). AppMenu medium +2 = thematiq's apps-menu tour (Next, Close walkthrough) now in English for pieter; #23 adds pieter's tour as seen in the zuiddrecht seed (as launchpad walkthroughSeenVersion); run 46638962395
+RUNNING 2026-12-01T11:42:55Z zuiddrecht PR #25 open (seed language + pieter tour seen + thematiq/launchpad development pins 1cbb739/615d69f); waiting on its Image run and #23 run 46638962395
