@@ -701,10 +701,10 @@
 				"contact": "gerrit",
 				"email": "info@groenwerk.example",
 				"address": {
-					"street": "Polderweg",
+					"street": "Veenbloemweg",
 					"number": 5,
-					"postcode": "8021PD",
-					"city": "Zwolle"
+					"postcode": "3812ZX",
+					"city": "Amersfoort"
 				},
 				"sbi": {
 					"code": "81301",
@@ -713,7 +713,7 @@
 				"employees": 6,
 				"legalStatus": "Actief",
 				"statutoryName": "Groenwerk Van Dijk B.V.",
-				"statutorySeat": "Zwolle",
+				"statutorySeat": "Amersfoort",
 				"incorporatedOn": "{{date:-21}}",
 				"registeredOn": "{{date:-21}}",
 				"financialYearEnd": "12-31",
@@ -729,10 +729,10 @@
 						"identifier": "990000733101",
 						"name": "Groenwerk Van Dijk B.V.",
 						"address": {
-							"street": "Polderweg",
+							"street": "Veenbloemweg",
 							"houseNumber": "5",
-							"postcode": "8021PD",
-							"place": "Zwolle",
+							"postcode": "3812ZX",
+							"place": "Amersfoort",
 							"country": "Nederland"
 						},
 						"main": true,
