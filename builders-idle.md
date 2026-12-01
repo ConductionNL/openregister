@@ -5343,3 +5343,4 @@
 2026-12-01T21:09:07Z b-keepiq ended at once (no merge, no build, no lease taken, no PR touched): keepiq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); no task held. Open PRs unchanged (#2022 own, parked: needs an Android emulator; release/dependabot/colleagues' left as is).
 2026-12-01T21:09Z helper-portaliq-1 ended: portaliq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); held no task, took no lease
 2026-12-01T21:09:41Z b-portaliq ended at once (nothing built, no lease taken, no PR touched): DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET) puts portaliq out of focus and this run held no task; open PRs unchanged since the previous run (portaliq leases on the state branch all expired, none held by this lane).
+2026-12-01T21:09Z integriq idle: DEMO FOCUS (FINISH-ORDER.md, 1 Dec) puts integriq out of focus; no held task, no cloud/b-integriq PR, no new lease taken; run ended
