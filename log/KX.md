@@ -5,3 +5,4 @@ RUNNING 2026-12-01T06:55:18Z
 2026-12-01T07:18:05Z kvk-demo#4 open (zaaktypen alleen KvK-pakketten via purge, nieuws, Werkinstructies-skeleton, enumeratie per groep, OIDC 'KVK-account', Mail + thematiq 20261201071538); Image-job draait. cast.md: groenwerkbv naar Veenbloemweg 5 Amersfoort. Merges van #11540/#7682 geweigerd door permissieclassifier: Ruben moet mergen. Volgende run: CI van kvk-demo#4 lezen, na merges OPENREGISTER_REF/DOSSIQ_REF bumpen.
 2026-12-01T07:18:42Z dossiq#7682: conflict met development (alleen $comment) opgelost en gepusht 673d3d28. Wacht op CI en merge door Ruben.
 RUNNING 2026-12-01T07:23:47Z
+2026-12-01T07:24:25Z openregister#11540 gemerged (c33b0ee615b903328abbcb95c90d0b546c02a8e9); kvk-demo#4 pint OPENREGISTER_REF daarop.
