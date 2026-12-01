@@ -90,9 +90,9 @@ class RenderObject implements RenderObjectInterface {
 	private array $registersCache = [];
 
 	/**
-	 * Cache of schemas indexed by ID
+	 * Cache of schemas indexed by ID; null remembers an id that resolved to no schema
 	 *
-	 * @var array<int|string, Schema>
+	 * @var array<int|string, Schema|null>
 	 */
 	private array $schemasCache = [];
 
@@ -305,15 +305,21 @@ class RenderObject implements RenderObjectInterface {
 	/**
 	 * Get a schema from cache or database
 	 *
+	 * A miss is remembered as well as a hit, until clearCache(). The render asks
+	 * for the schema a property's `$ref` names once per row and per extended
+	 * property (sourceRefTarget()), and a `$ref` that names no schema (a
+	 * `#/components/schemas/<slug>` path, a removed schema) otherwise ran the
+	 * identifier lookups again for every row of the page.
+	 *
 	 * @param int|string $id The schema ID
 	 *
 	 * @return Schema|null The schema or null if not found
 	 *
-	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	private function getSchema(int|string $id): ?Schema {
-		// Return from cache if available.
-		if (($this->schemasCache[$id] ?? null) !== null) {
+		// Return from cache if available, a remembered miss included.
+		if (array_key_exists($id, $this->schemasCache) === true) {
 			return $this->schemasCache[$id];
 		}
 
@@ -325,6 +331,7 @@ class RenderObject implements RenderObjectInterface {
 			$this->schemasCache[$id] = $schema;
 			return $schema;
 		} catch (\Exception $e) {
+			$this->schemasCache[$id] = null;
 			return null;
 		}
 	}//end getSchema()
