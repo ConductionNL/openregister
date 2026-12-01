@@ -21,3 +21,4 @@ DONE
 - 2026-12-01T08:40Z coordinator: REOPENED for item 9 (login page as a widget grid owned by thematiq, see LANE-TQB.md). Start with the openspec change.
 RUNNING 2026-12-01T08:50:59Z
 - 2026-12-01T08:53Z run 3: item 9 openspec change login-widget-grid on thematiq feat/login-widget-grid, draft PR #2432 (form = fixed #2428 column, widgets on CnWidgetGrid host=public in the panel, thematiq's own login-* public types). Building 9a.
+- 2026-12-01T08:58Z run 3: 9a built on #2432 (LoginGrid resolver, aside->grid, src/loginGrid.js bundle 158 KiB with CnWidgetGrid host=public, login-figures/login-feature, grid CSS); vitest 3/3. Composer install running for PHPUnit.
