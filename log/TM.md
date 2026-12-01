@@ -15,3 +15,4 @@ RUNNING 2026-12-01T11:25:31Z
 - 2026-12-01T11:25:49Z run 3: nothing to do now. kvk-demo main builds THEMATIQ_REF 446a49a (all TM PRs); seed line menu.personalPolicy {"pinned":"additive","hidden":"additive"} is in KH's kvk-demo#12 (snapshot/seed.sh:85, head 04d03b0, open, Image run building). Event needed: #12 merged to main -> next TM run verifies snapshot/seed.sh on main and writes DONE.
 - 2026-12-01T11:45:31Z run 4: nothing to do now. kvk-demo#12 (seed menu.personalPolicy, head 80dbfc3) still open; main seed.sh lacks the line. Event needed: #12 merged to main -> next TM run verifies snapshot/seed.sh on main and writes DONE.
 RUNNING 2026-12-01T12:05:00Z
+- 2026-12-01T12:05:14Z run 5: nothing to do now. kvk-demo main THEMATIQ_REF daa77e5 (contains 446a49a, all TM PRs); kvk-demo#12 (KH seed menu.personalPolicy, head 80dbfc3) still open, main seed.sh lacks the line. Event needed: #12 merged to main -> next TM run verifies snapshot/seed.sh on main and writes DONE.
