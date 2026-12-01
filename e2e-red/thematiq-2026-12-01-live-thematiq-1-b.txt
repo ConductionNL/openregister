@@ -1,0 +1,6 @@
+live-thematiq-1 (run b), 1 Dec 2026 ~14:35-15:50Z. Sandbox: NC 34.0.6 (latest-34 tarball), sqlite, php -S :8080 (8 workers, pcov off, router), no OpenRegister, no php-imagick, Playwright 1.65.1 (chromium-headless-shell 1255).
+Regression sweep over the 28 commits since 8db89bc4 (kvk/frankendesk chrome, page watermark, SSO icon, header slogan, CnBrandBar #2536): thematiq development 704c1e6d.
+Full Playwright (1 worker): 653 passed, 4 failed, 16 skipped. The config's globalTimeout (38 min) cut the serial run at 426 tests; the 30 spec files it never started were rerun with --global-timeout 0: 227 passed, 6 skipped, 0 failed.
+- APP (fixed by thematiq#2478, merge still refused by this session's permission check, queued): performance budget Theming settings 'never became usable on the priming load; still pending css/tokens/dark/nextcloud.css'.
+- SANDBOX: performance budget Files (+166/+343 ms over the floor on php -S, not the reference stack), first-time-setup zuiddrecht favicon (has_custom_favicon false: no php-imagick), prometheus-metrics health (no OpenRegister).
+No new app reds from the 28 commits since 8db89bc4.
