@@ -72,3 +72,4 @@ RUNNING 2026-12-01T12:03:32Z
 - 2026-12-01T12:12Z run 15: launchpad #2939 CLOSED by Ruben as superseded by #2940 (attention content.layout 'list' + whenField) and #2941 (seed); run 14 has #9 pinned at 4aa1818 (launchpad cfe43c2). Still open from run 15: nextcloud-vue #2637 (links text-card) and branch feat/kvk-lpstart-instructions-text-card. Run 15 done.
 - 2026-12-01T12:12Z run 14: NEEDS-COORDINATOR merge: nextcloud-vue #2637 (run 15's CnLinksWidget linkLayout 'text-card', opt-in, default unchanged): this session's permission check DENIED the merge. After its release + launchpad lock bump, open run 15's prepared launchpad branch feat/kvk-lpstart-instructions-text-card (84fdee5) for the Werkinstructies cards.
 - 2026-12-01T12:12Z run 14 ends (lease released): next event = kvk-demo#9 Image run at 4aa1818 (launchpad cfe43c2: #2933 rowMark, #2940 attention list, #2941 agenda start; thematiq fc664e3).
+RUNNING 2026-12-01T12:12:51Z
