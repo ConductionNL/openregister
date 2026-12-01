@@ -1,0 +1,7 @@
+live-thematiq-1 (run e), 1 Dec 2026 ~20:40-22:10Z. Sandbox: NC 34 (latest-34 tarball), sqlite, php -S :8080 (8 workers, pcov off, router), no OpenRegister, no memcache, no php-imagick, Playwright 1.65.1 (chromium-headless-shell 1255).
+Regression sweep over the 6 commits since c1fd3478 (#2606 app-menu-shift archive, #2619 app-menu-app-icons archive, #2620 frankendesk sidebar insets, #2621 kvk app-menu tile centring, #2622 frankendesk bar start, #2623 frankendesk apps menu cards; shared code touched: js/app-menu.js, AppMenuService, AppMenuAppIcons): thematiq development d847cfa5.
+Full Playwright (1 worker, --global-timeout 0): 658 passed, 3 failed, 16 skipped, 1 did not run (1.1 h).
+- SANDBOX: performance budget Theming settings (no memcache). Reference-stack medians (+94 ms) stand.
+- SANDBOX: first-time-setup zuiddrecht favicon (has_custom_favicon false without php-imagick).
+- SANDBOX: prometheus-metrics health (no OpenRegister).
+No new app reds from the 6 commits since c1fd3478.
