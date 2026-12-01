@@ -41,3 +41,4 @@ RUNNING 2026-12-01T09:10:22Z
 - 2026-12-01T09:30Z kvk-demo#7 CI GREEN (fd3d44b). True kvk-Dashboard measure as esmee.vos: 9 high / 3 medium, all 7 board components paired, 1 extra on live. Merge DENIED again by the auto-mode classifier: Ruben to merge #7. Next run: per-component Dashboard gaps (widget item content: Mijn werk, KCC vragen, agenda/mail/files data; header logo is TQ).
 RUNNING 2026-12-01T09:30:35Z
 - 2026-12-01T09:31Z kvk-demo#7 MERGED (by someone with rights). Dashboard now measured as esmee.vos: 9/3. Next run: per-component Dashboard gaps.
+- 2026-12-01T09:31Z launchpad#2901 MERGED by someone with rights (6e9010e). Still open: thematiq#2434, kvk-demo#7, kvk-demo#5; draft kvk-demo#8 measures.
