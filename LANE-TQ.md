@@ -58,3 +58,10 @@ and the other sets keep their radii exactly (PX baseline). This is the first pix
 ## SPLIT (1 Dec 06:50 UTC): TQ keeps corners (all radii, incl. buttons 4px and the flat content area from item 7) and items 4
 (header) and 5 (app menu). Lane TQB takes items 6 (sidebar), 7 MINUS radii (headings font/colour) and 8 (login). TQB rebases on
 your corner PR; land corners first.
+
+## Correction from Ruben on the header (1 Dec 06:50 UTC), applies to item 4 AND the board
+The vertical divider in the header must sit to the RIGHT of the org/app label, not between the wordmark and the label. Order:
+KVK wordmark, then the org line + app name ("Kamer van Koophandel" over "Dossiq"), then the divider, then the app-grid button
+and the pinned tabs. Change the board first (design-system main, screens-src/kvk/Header.dc.html and every kvk board that imports
+it; rebuild with scripts/screens/build.py, PR to main, merge), then implement the same in thematiq's workplace bar. The org line
+reads the theming name "Kamer van Koophandel" (the board currently says "KVK": update the board too).
