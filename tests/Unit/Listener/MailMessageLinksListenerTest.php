@@ -93,12 +93,13 @@ namespace OCA\OpenRegister\Tests\Unit\Listener {
 				}
 
 				public function getMailAccount(): object {
+					// Mail's MailAccount entity answers its getters through __call.
 					return new class($this->trashId) {
 						public function __construct(private ?int $trashId) {
 						}
 
-						public function getTrashMailboxId(): ?int {
-							return $this->trashId;
+						public function __call(string $name, array $args): mixed {
+							return ($name === 'getTrashMailboxId') ? $this->trashId : null;
 						}
 					};
 				}
@@ -106,7 +107,7 @@ namespace OCA\OpenRegister\Tests\Unit\Listener {
 		}
 
 		/**
-		 * An event shaped like Mail's MessageDeletedEvent or NewMessagesSynchronized.
+		 * An event shaped like Mail's MessageDeletedEvent or SynchronizationEvent.
 		 *
 		 * @param object $account The account.
 		 */
@@ -143,7 +144,7 @@ namespace OCA\OpenRegister\Tests\Unit\Listener {
 				[
 					'OCA\\Mail\\Events\\BeforeMessageDeletedEvent',
 					'OCA\\Mail\\Events\\MessageDeletedEvent',
-					'OCA\\Mail\\Events\\NewMessagesSynchronized',
+					'OCA\\Mail\\Events\\SynchronizationEvent',
 				],
 				MailMessageLinksListener::EVENTS
 			);

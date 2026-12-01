@@ -26,12 +26,16 @@ use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Service\EmailLinkReconciler;
+use OCA\OpenRegister\Service\EntityLink;
+use OCA\OpenRegister\Service\LinkedEntityServiceInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\EmailLinkReconciler
@@ -51,6 +55,15 @@ class EmailLinkReconcilerTest extends TestCase {
 
 	/** @var array<int, array{0: string, 1: array<int, mixed>}> Mail queries run: [kind, ids asked]. */
 	private array $asked = [];
+
+	/** @var list<string> Object relation writes, as "add|remove object entityId". */
+	private array $relations = [];
+
+	/** @var bool Whether relation writes are refused. */
+	private bool $refuseRelations = false;
+
+	/** @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject|null The reconciler's logger. */
+	private ?LoggerInterface $logger = null;
 
 	/** @var int|null The Mail message id stored under the released mailbox and uid. */
 	private ?int $releasedRow = null;
@@ -101,7 +114,23 @@ class EmailLinkReconcilerTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->mailQuery(stored: $stored));
 
-		return new EmailLinkReconciler(accountLinks: $accountLinks, links: $mapper, db: $db);
+		$objectLinks = $this->createMock(LinkedEntityServiceInterface::class);
+		foreach (['add' => 'addLink', 'remove' => 'removeLink'] as $verb => $method) {
+			$objectLinks->method($method)->willReturnCallback(
+				function (string $objectUuid, EntityLink $link) use ($verb): array {
+					if ($this->refuseRelations === true) {
+						throw new RuntimeException('not allowed');
+					}
+
+					$this->relations[] = $verb . ' ' . $objectUuid . ' ' . $link->type . ':' . $link->entityId;
+					return [];
+				}
+			);
+		}
+
+		$this->logger = $this->createMock(LoggerInterface::class);
+
+		return new EmailLinkReconciler(accountLinks: $accountLinks, links: $mapper, objectLinks: $objectLinks, db: $db, logger: $this->logger);
 	}
 
 	/**
@@ -185,6 +214,19 @@ class EmailLinkReconcilerTest extends TestCase {
 		$this->assertSame(['kept' => 2, 'repointed' => 0, 'removed' => 0], $reconciler->reconcileAccount(mailAccountId: 3));
 		$this->assertSame([], $this->removed);
 		$this->assertSame([], $this->repointed);
+		$this->assertSame([], $this->relations);
+	}
+
+	public function testARefusedRelationWriteIsLoggedAndTheLinkStillMoves(): void {
+		$this->refuseRelations = true;
+		$reconciler = $this->reconciler(
+			links: [$this->link(id: 1, mailMessageId: 10, rfcMessageId: '<a@x>')],
+			stored: [44 => ['uid' => 9, 'messageId' => '<a@x>']]
+		);
+		$this->logger->expects($this->once())->method('warning')->with($this->stringContains('obj-1'));
+
+		$this->assertSame(['kept' => 0, 'repointed' => 1, 'removed' => 0], $reconciler->reconcileAccount(mailAccountId: 3));
+		$this->assertSame([1 => [44, '9']], $this->repointed);
 	}
 
 	public function testAnExpungedMessagesLinkWithoutAnotherCopyIsRemoved(): void {
@@ -196,6 +238,7 @@ class EmailLinkReconcilerTest extends TestCase {
 
 		$this->assertSame(['kept' => 1, 'repointed' => 0, 'removed' => 1], $reconciler->releaseMessage(mailAccountId: 3, mailboxId: 20, uid: 15));
 		$this->assertSame([1], $this->removed);
+		$this->assertSame(['remove obj-1 mail:3/10'], $this->relations);
 		$this->assertSame(['row', []], $this->asked[0]);
 		$this->assertSame([20, 15, 3], array_slice($this->accounts, 0, 3));
 	}
@@ -230,6 +273,7 @@ class EmailLinkReconcilerTest extends TestCase {
 		$this->assertSame(['kept' => 0, 'repointed' => 1, 'removed' => 0], $reconciler->reconcileAccount(mailAccountId: 3));
 		$this->assertSame([1 => [44, '9']], $this->repointed);
 		$this->assertSame([], $this->removed);
+		$this->assertSame(['add obj-1 mail:3/44', 'remove obj-1 mail:3/10'], $this->relations);
 		$this->assertSame(['byRfcId', ['<a@x>']], $this->asked[1]);
 		$this->assertSame([3], $this->accounts);
 	}

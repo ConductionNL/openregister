@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Repoints or removes the links of an account whose Mail message row is gone.
@@ -40,6 +42,8 @@ use OCP\IDBConnection;
  * moved message too and stores the moved copy on its next sync, so such a
  * link waits for that copy. Copies in other accounts are not used: a link
  * belongs to one account, whose ownership is what every read of it checks.
+ * The object's `_mail` relation, which the Mail sidebar reads, follows the
+ * link: `{account}/{message}` moves with it or is dropped with it.
  *
  * @spec openspec/specs/integration-email/spec.md
  */
@@ -60,14 +64,18 @@ class EmailLinkReconciler {
 	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkAccountQueries  $accountLinks The links per Mail account.
-	 * @param EmailLinkMapperInterface $links        The email links.
-	 * @param IDBConnection            $db           The database, for the Mail app's tables.
+	 * @param EmailLinkAccountQueries      $accountLinks The links per Mail account.
+	 * @param EmailLinkMapperInterface     $links        The email links.
+	 * @param LinkedEntityServiceInterface $objectLinks  The objects' linked-entity relations.
+	 * @param IDBConnection                $db           The database, for the Mail app's tables.
+	 * @param LoggerInterface              $logger       Logger for relations that cannot follow.
 	 */
 	public function __construct(
 		private readonly EmailLinkAccountQueries $accountLinks,
 		private readonly EmailLinkMapperInterface $links,
+		private readonly LinkedEntityServiceInterface $objectLinks,
 		private readonly IDBConnection $db,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->mail = new MailTableQueries(db: $db);
 	}//end __construct()
@@ -161,6 +169,7 @@ class EmailLinkReconciler {
 		if ($copy !== null && isset($taken[$this->keyOf(link: $link, copy: $copy)]) === false) {
 			$taken[$this->keyOf(link: $link, copy: $copy)] = true;
 			$this->accountLinks->repointToMessage(linkId: (int) $link->getId(), mailMessageId: $copy['id'], mailMessageUid: $copy['uid']);
+			$this->moveObjectRelation(link: $link, toMessageId: $copy['id']);
 			return 'repointed';
 		}
 
@@ -169,8 +178,38 @@ class EmailLinkReconciler {
 		}
 
 		$this->links->delete($link);
+		$this->moveObjectRelation(link: $link, toMessageId: null);
 		return 'removed';
 	}//end settle()
+
+	/**
+	 * Move the object's `_mail` relation of a link to another message, or drop it.
+	 *
+	 * The relation write checks the current user's right to update the object;
+	 * when it is refused, as in a background sync, the relation stays and the
+	 * refusal is logged, while the link itself has already moved.
+	 *
+	 * @param EmailLink $link        The link, still naming its old message.
+	 * @param int|null  $toMessageId The Mail message id it now names, or null when it is removed.
+	 *
+	 * @return void
+	 */
+	private function moveObjectRelation(EmailLink $link, ?int $toMessageId): void {
+		$objectUuid = (string) $link->getObjectUuid();
+		$account = (int) $link->getMailAccountId();
+		try {
+			if ($toMessageId !== null) {
+				$this->objectLinks->addLink(objectUuid: $objectUuid, link: new EntityLink(type: 'mail', entityId: $account . '/' . $toMessageId));
+			}
+
+			$this->objectLinks->removeLink(
+				objectUuid: $objectUuid,
+				link: new EntityLink(type: 'mail', entityId: $account . '/' . (int) $link->getMailMessageId())
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('[EmailLinkReconciler] mail relation of object ' . $objectUuid . ' not updated: ' . $e->getMessage());
+		}
+	}//end moveObjectRelation()
 
 	/**
 	 * The Mail message ids of the links that Mail still stores.

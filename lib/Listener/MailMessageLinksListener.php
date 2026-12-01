@@ -35,8 +35,8 @@ use Throwable;
  *   be expunged, so its links move to another stored copy or are removed.
  * - `MessageDeletedEvent`: Mail dropped the cached row of a deleted or moved
  *   message; links move to a stored copy when there is one.
- * - `NewMessagesSynchronized`: Mail stored new rows, among them the copy of a
- *   moved message; links still waiting for one move to it.
+ * - `SynchronizationEvent`: Mail synced the account and may have stored the
+ *   copy of a moved message; links still waiting for one move to it.
  *
  * Mail's events are read through their getters, so the listener needs no Mail
  * class; a failure is logged and never stops Mail.
@@ -53,7 +53,7 @@ class MailMessageLinksListener implements IEventListener {
 	public const EVENTS = [
 		self::BEFORE_DELETE,
 		'OCA\\Mail\\Events\\MessageDeletedEvent',
-		'OCA\\Mail\\Events\\NewMessagesSynchronized',
+		'OCA\\Mail\\Events\\SynchronizationEvent',
 	];
 
 	/**
@@ -135,13 +135,16 @@ class MailMessageLinksListener implements IEventListener {
 	/**
 	 * Call a getter on a value when it has one.
 	 *
+	 * Mail's entities answer most getters through `__call`, so a callable
+	 * check is used rather than `method_exists()`.
+	 *
 	 * @param mixed  $subject The value.
 	 * @param string $method  The getter.
 	 *
 	 * @return mixed What it answers, or null.
 	 */
 	private function call(mixed $subject, string $method): mixed {
-		if (is_object($subject) === false || method_exists($subject, $method) === false) {
+		if (is_object($subject) === false || is_callable([$subject, $method]) === false) {
 			return null;
 		}
 
