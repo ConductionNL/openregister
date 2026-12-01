@@ -146,3 +146,4 @@ RUNNING 2026-12-01T19:01:09Z
 - 2026-12-01T19:15Z run 37: NOTE: the page's 'Meer' dock in the title widget wraps to its own row under the summary on LpStart (board draws no Meer); it adds band height. Left as is (REQ-TTL-007 product rule), noted for the coordinator.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=bed65b05da56a2c2a62341b80d9cdf830b661dd1 boards=kvk-LpStart
 - 2026-12-01T19:15Z run 37 ends (lease released). Next events: #3002 merged; npm nextcloud-vue > 2.284.1 -> lock bump, undraft + merge #2988 and #2998; the NEEDS-LOCAL caption finding.
+- 2026-12-01T19:23Z run 37 follow-up: launchpad #3002 MERGED (by the coordinator); NEEDS-COORDINATOR on #3002 cleared. MEASURE-REQUEST stands (use the merged development commit).
