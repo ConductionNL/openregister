@@ -18,3 +18,4 @@ MEASURE-REQUEST frankendesk FRANKENDESK=7380bc050525cf6e0ce85830316271b9684f60c9
 - 2026-12-01T19:04Z coordinator: first local La Frankendesk measurement reports/frankendesk/20261201-1841: frankendesk Sidebar got WORSE than its baseline (high 16 -> 21); Header improved (16/1 -> 12/0). AppMenu 35/0 is new (no baseline). Look at the Sidebar report first.
 RUNNING 2026-12-01T19:06:23Z
 2026-12-01T19:19:53Z Sidebar report read: the foot seam rule (#2616) hits the list after the create button (.app-navigation__body + list), so the dashed line sits under Nieuwe zaak; rows/button inset 8/0 vs board 14; caption words 8 vs 24. Building thematiq fix/frankendesk-sidebar-inset. RUNNING 2026-12-01T19:19:53Z
+NOTE FD2: (2026-12-01T19:23:14Z, FD) board Sidebar measured 21/0 on frankendesk main 7380bc0 (reports/frankendesk/20261201-1841) against baseline 16/0; the baseline stays 16/0, so the guard reads red until Sidebar is back to <=16 high.
