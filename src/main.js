@@ -18,6 +18,7 @@ import bundledManifest from './manifest.json'
 import menuLayout from './menu-layout.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
+import { initializeAppData } from './services/AppInitializationService.js'
 import { registerLibraryTranslations } from './services/libraryTranslations.js'
 
 // The library's stylesheet is not imported here: the build copies it to
@@ -36,6 +37,13 @@ import 'gridstack/dist/gridstack.min.css'
 // Every other entry makes the same call; src/tests/entry-translations.spec.js
 // holds them to it.
 registerLibraryTranslations()
+
+// The registers, schemas and organisations every page reads start here, before
+// the app mounts: started from App's mounted() they left only after the whole
+// shell had rendered (~100 ms into the entry's task), and answered after
+// Nextcloud core's DOMContentLoaded work, so the page's cards painted late.
+// The stores live on the shared pinia instance, so they need no app.
+initializeAppData()
 
 // Navigation icons — registered by name so CnAppNav (manifest-driven
 // MainMenu) can resolve each menu item's `icon` against ICON_MAP.

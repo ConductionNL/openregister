@@ -80,7 +80,6 @@ import Dialogs from './dialogs/Dialogs.vue'
 import Modals from './modals/Modals.vue'
 import MainMenu from './navigation/MainMenu.vue'
 import SideBars from './sidebars/SideBars.vue'
-import { initializeAppData } from './services/AppInitializationService.js'
 import { setupDashboardStoreWatchers } from './store/modules/dashboard.js'
 
 // Both are drawn only on demand: the user settings while the settings dialog
@@ -184,15 +183,12 @@ export default {
 	},
 
 	/**
-	 * On mount, kick off application-data hot-loading and dashboard watchers.
+	 * On mount, set up the dashboard watchers. The application data reads
+	 * start in main.js, before the app mounts.
 	 *
 	 * @return {void}
 	 */
 	mounted() {
-		// Initialize hot-loading of essential application data
-		// This loads registers, schemas, organisations, applications, views, agents, sources, and conversations
-		initializeAppData()
-
 		// Set up dashboard store watchers to keep dashboard data in sync, after stores are reactive
 		setupDashboardStoreWatchers()
 

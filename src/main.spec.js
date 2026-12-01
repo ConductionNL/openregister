@@ -56,6 +56,7 @@ jest.mock('./menu-layout.json', () => ({ relocations: [] }))
 jest.mock('./pinia.js', () => ({ __esModule: true, default: { pinia: true } }))
 jest.mock('./registry.js', () => ({ __esModule: true, default: { Dashboard: { kind: 'page' } } }))
 jest.mock('./services/libraryTranslations.js', () => ({ __esModule: true, registerLibraryTranslations: jest.fn() }))
+jest.mock('./services/AppInitializationService.js', () => ({ __esModule: true, initializeAppData: jest.fn() }))
 jest.mock('./views/task/FlowTaskDetail.vue', () => ({ __esModule: true, default: { name: 'FlowTaskDetail' } }))
 jest.mock('./views/flows/FlowRunDetail.vue', () => ({ __esModule: true, default: { name: 'FlowRunDetail' } }))
 jest.mock('./views/flows/FlowOverview.vue', () => ({ __esModule: true, default: { name: 'FlowOverview' } }))
@@ -85,6 +86,7 @@ async function boot() {
 			router: require('vue-router'),
 			bootstrap: require('./integrations/bootstrap.js'),
 			l10n: require('./services/libraryTranslations.js'),
+			appData: require('./services/AppInitializationService.js'),
 		}
 	})
 	// Let the lazily imported integration components resolve.
@@ -135,6 +137,13 @@ describe('main entry', () => {
 	})
 
 	describe('bootstrap', () => {
+		it('starts the application data reads once, before the app mounts', async () => {
+			const { appData, app } = await boot()
+			expect(appData.initializeAppData).toHaveBeenCalledTimes(1)
+			expect(appData.initializeAppData.mock.invocationCallOrder[0])
+				.toBeLessThan(app.mount.mock.invocationCallOrder[0])
+		})
+
 		it('registers translations, the integration registry, icons and dashboard widgets', async () => {
 			const { lib, bootstrap, l10n, app } = await boot()
 			expect(l10n.registerLibraryTranslations).toHaveBeenCalledTimes(1)

@@ -92,9 +92,9 @@ beforeEach(() => {
 })
 
 describe('App', () => {
-	it('starts the app data and dashboard watchers once mounted', () => {
+	it('starts the dashboard watchers once mounted and leaves the app data reads to main.js', () => {
 		const wrapper = mountApp()
-		expect(initializeAppData).toHaveBeenCalledTimes(1)
+		expect(initializeAppData).not.toHaveBeenCalled()
 		expect(setupDashboardStoreWatchers).toHaveBeenCalledTimes(1)
 		const root = wrapper.findComponent({ name: 'CnAppRoot' })
 		expect(root.props('manifest')).toEqual(MANIFEST)
