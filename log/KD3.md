@@ -104,3 +104,4 @@ RUNNING 2026-12-01T12:35:53Z
 - 2026-12-01T14:42Z run 14: launchpad #2969 MERGED (by a maintainer): teamleider Doorlooptijd refusedLabel. Active once launchpad's lock carries the nextcloud-vue release with #2641 (4b063e3; npm latest 2.284.1 predates it).
 - 2026-12-01T14:52Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 5791710.
 - 2026-12-01T15:05Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 5791710.
+- 2026-12-01T15:09Z skip: run 14 holds the lease (RUNNING 14:01Z, progress line 15:05Z, 4 min old).
