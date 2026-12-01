@@ -59,3 +59,4 @@ RUNNING 2026-12-01T11:32:00Z
 RUNNING 2026-12-01T11:32:00Z
 - 2026-12-01T11:33Z run 14: kvk-demo#9 was dirty (conflict with main, so no pull_request Image run). Merged main, pinned thematiq dedcae1 + launchpad 9036a23 (dev heads with all three merges): bc5c2a4, Image should build now. Next: Werkvoorraad row colour bar option.
 - 2026-12-01T11:44Z run 14: progress. launchpad branch feat/kvk-registratie-row-marks pushed: registratie Mijn werkvoorraad gets content.rowMark (deadline, due variants) + hideHeader + showActions false (kcc shape). Composer install running for PHPUnit.
+- 2026-12-01T11:45Z run 14: progress. launchpad #2933 OPEN (registratie Werkvoorraad rowMark/hideHeader/showActions); merge after the :59 pause. #9 Image run 46637560067 (bc5c2a4) building. Lease held.
