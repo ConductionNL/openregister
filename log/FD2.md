@@ -27,3 +27,4 @@ Next FD2: AppMenu (35 high): live draws list rows (40px violet icon ground, 68px
 MEASURE-REQUEST frankendesk boards=Header,Sidebar,AppMenu,SignIn,SignInDark (frankendesk main 4bd4dad pins: THEMATIQ_REF=37da56f5e5ebf5823c77da6226ea4fe93151b7c2)
 2026-12-01T19:37:16Z run ends. Lease released.
 RUNNING 2026-12-01T20:06:33Z
+2026-12-01T20:21:27Z thematiq feat/frankendesk-app-menu-cards pushed (AppMenu as board cards + frankendesk app_icons + bell glyph text colour); vitest 2641 green, lint clean; full PHPUnit running. RUNNING 2026-12-01T20:21:27Z
