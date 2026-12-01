@@ -151,3 +151,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=773118ceee3c9335128f7e08f783c9534b1f2c52 board
 MEASURE-REQUEST kvk LAUNCHPAD_REF=c830e2f32d3b5909f615d9ddd55452625a381623 boards=LpTeamLead,LpStart
 - 2026-12-01T18:10Z run 16: the request pins #2994's branch = development 773118c (#2974 band + #2989 news inset/chip) + the exclude filter. Expect LpTeamLead 0 high: band/3,4/pageHeader + both news cards paired, pills Handelsregister h 21 and Facilitair paired. Remaining after that: lock bump for nextcloud-vue #2641 once npm has a release after 2.284.1 (still 2.284.1 at 18:06).
 - 2026-12-01T18:11Z run 16 ends (lease released). Next run: merge/confirm #2994, read the MEASURED report for the request above, fix any flag left.
+RUNNING 2026-12-01T18:15Z
