@@ -87,3 +87,4 @@ RUNNING 2026-12-01T12:35:53Z
 - 2026-12-01T13:45Z coordinator NOTE: Doorlooptijd per zaaktype on LpTeamLead still shows the English permission warning instead of the chart (see 10:18 note): give the team lead the role in the kvk example set or a team-scoped source, and a quiet Dutch no-access state.
 - 2026-12-01T13:32Z run 13: lease refresh; run 46654071029 in Snapshot.
 - 2026-12-01T13:36Z skip: run 13 holds the lease (RUNNING 13:18Z, progress line 13:32Z, 4 min old).
+- 2026-12-01T13:40Z run 13: lease refresh; run 46654071029 in compdiff.
