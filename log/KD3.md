@@ -98,3 +98,4 @@ RUNNING 2026-12-01T12:35:53Z
 - 2026-12-01T14:16Z skip: run 14 holds the lease (RUNNING 14:01Z, progress line 14:12Z, 5 min old).
 - 2026-12-01T14:24Z run 14: lease refresh; waiting on kvk-demo#11 image runs (measure + band probe).
 - 2026-12-01T14:36Z skip: run 14 holds the lease (RUNNING 14:01Z, progress line 14:24Z, 12 min old).
+- 2026-12-01T14:38Z run 14: lease refresh; waiting on kvk-demo#11 image runs (measure + band probe).
