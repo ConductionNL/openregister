@@ -142,3 +142,4 @@ RUNNING 2026-12-01T20:30:48Z
 - 2026-12-01T20:30Z run 24: nothing to do now. No kvk report newer than 20261201-1807, nextcloud-vue latest still 2.284.1, no new NOTE KH. Events needed: MEASURED kvk report with kvk-demo >= cc82617, npm release > 2.284.1. Lease released.
 RUNNING 2026-12-01T21:07:32Z
 - 2026-12-01T21:07Z run 25: nothing to do now. No kvk report newer than 20261201-1807, nextcloud-vue latest still 2.284.1, no new NOTE KH. Events needed: MEASURED kvk report with kvk-demo >= cc82617, npm release > 2.284.1. Lease released.
+- 2026-12-01T21:11Z run 26: nothing to do now. No kvk report newer than 20261201-1807, nextcloud-vue latest still 2.284.1, no new NOTE KH. Events needed: MEASURED kvk report with kvk-demo >= cc82617, npm release > 2.284.1.
