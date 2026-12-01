@@ -106,3 +106,8 @@ guard stays green. Not when your PR list is merged. Board owners: SignIn/Header/
 LpStart KD2, LpTeamLead KD3; demo seed and data KH; menu policy TM; the measuring tool PX. A difference caused by seed
 or data: write it as `NOTE KH: <what>` in log/KH.md, do not wait for it. After every image build, read your board's
 report and fix the next flag; repeat until the exit holds.
+
+## Zuiddrecht and La Frankendesk guards (1 Dec 2026 10:40)
+Both demos build launchpad and thematiq from development. Any change you merge into launchpad, thematiq or
+nextcloud-vue reaches them. Before merging a visual change, check it is scoped to the kvk set or opt-in config. Lane ZG
+owns the currently red zuiddrecht guard; do not merge further unscoped launchpad visual changes until ZG reports green.

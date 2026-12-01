@@ -23,3 +23,7 @@ section captions, badges), app menu tiles and sections. Generic (role-based dete
 first-run app menu tour must be dismissed before the AppMenu shot, and measure each board as the user the board shows
 (Dashboard as sanne.verhoeven, not esmee.vos). Keep the Zuiddrecht baseline guard; rebaseline zuiddrecht only for
 newly measured components, in its own PR. DONE when those boards report real component counts on kvk-demo main.
+- FIRST (Ruben, 1 Dec 10:40): wire compdiff into ConductionNL/frankendesk exactly as in zuiddrecht (step in the Image
+  workflow, --ds frankendesk against design-system screens-src/frankendesk boards, report artifact compdiff-frankendesk,
+  report-only first, then a baseline guard in its own PR). Ruben wants the same comparison page for La Frankendesk.
+  Write "La Frankendesk" in prose and titles, ids stay `frankendesk`.
