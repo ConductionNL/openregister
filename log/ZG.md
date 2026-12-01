@@ -11,3 +11,4 @@ RUNNING 2026-12-01T10:50:40Z (run from 10:33 owns zuiddrecht #19-#23 and launchp
 RUNNING 2026-12-01T11:05:47Z bisect: #19 thematiq-only GREEN, #20 source build GREEN, #21 launchpad releases to #2881 RED (#2872 start page) , #22 dev RED. #23 (fix branch): highs 11/19/19 (baseline 15/20/22) but LpManagement medium 8->10: role users get Dutch (compdiff browser nl-NL, accounts without core lang follow it; boards are English). Added to #23: zuiddrecht seed gives every account lang en (DEMO_LANGUAGE switches at first start); re-measuring.
 RUNNING 2026-12-01T11:16:38Z launchpad PR #2924 open (role start fix); zuiddrecht #23 re-measuring with the language fix; closed #19-#22
 RUNNING 2026-12-01T11:26:42Z waiting on zuiddrecht run 46633089667
+RUNNING 2026-12-01T11:27:10Z #23 run 46633089667 with language fix: role boards high 11/11/11 medium 4/4/8 (baseline 15/7, 20/8, 22/8); only AppMenu medium 7->9 (high 8->7) above; re-running #23 with AppMenu's report printed
