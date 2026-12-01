@@ -32,3 +32,4 @@ RUNNING 2026-12-01T11:42:08Z
 2026-12-01T11:57:18Z thematiq#2479 merged (ac1a81d): frankendesk override only, nav entries 40px/10px/15px regular, icon 20px + 12px gap, text colour #303040, captions 12px 500 in new --frankendesk-workplace-subtle (#75758a); vitest 2570 green, lint clean. Pin follows after #14 (8db89bc) measures.
 2026-12-01T12:00:19Z thematiq#2481 merged (01ab4e1): frankendesk header parts (app name 17/600, organisation 12px subtle, bell 4px + text colour, app grid icon link violet, user name 500, avatar 600 violet on light violet); vitest 2573. frankendesk#14 now pins THEMATIQ_REF=01ab4e1 (all of #2465, #2473, #2475, #2479, #2481) with Header/Sidebar re-baselined; waiting for its Image run.
 RUNNING 2026-12-01T12:02:20Z
+2026-12-01T12:07:30Z thematiq fix/frankendesk-cases-table pushed (DqCases table head 13/500 subtle on white + line, cells 12/14 ruled, title cell 500, page title 600); vitest 2576 green, lint clean. #14 Image runs still building.
