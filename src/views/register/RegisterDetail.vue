@@ -208,13 +208,15 @@ import {
 								}}</span>
 							</div>
 						</div>
-						<div class="schemaChart">
+						<!-- The cards sit below the charts, mostly under the fold: each
+						     pie is drawn when its card comes near the viewport. -->
+						<WhenNearViewport class="schemaChart" height="200px">
 							<Apexchart
 								type="pie"
 								height="200"
 								:options="schemaPieOptions"
 								:series="schemaPieSeries(schema)" />
-						</div>
+						</WhenNearViewport>
 					</div>
 				</div>
 
@@ -253,6 +255,7 @@ import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import TableEye from 'vue-material-design-icons/TableEye.vue'
 import EntityChangesList from '../../components/audit/EntityChangesList.vue'
+import WhenNearViewport from '../../components/shared/WhenNearViewport.vue'
 import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog.vue'
 import DetailChartGrid from './DetailChartGrid.vue'
 import RegisterModelDiagram from './RegisterModelDiagram.vue'
@@ -277,6 +280,7 @@ export default {
 		NcButton,
 		CnDetailPage,
 		DetailChartGrid,
+		WhenNearViewport,
 		RegisterModelDiagram,
 		Apexchart: VueApexCharts,
 		FileCodeOutline,
