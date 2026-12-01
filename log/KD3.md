@@ -88,3 +88,4 @@ RUNNING 2026-12-01T12:35:53Z
 - 2026-12-01T13:32Z run 13: lease refresh; run 46654071029 in Snapshot.
 - 2026-12-01T13:36Z skip: run 13 holds the lease (RUNNING 13:18Z, progress line 13:32Z, 4 min old).
 - 2026-12-01T13:40Z run 13: lease refresh; run 46654071029 in compdiff.
+- 2026-12-01T13:45Z run 13: kvk-demo run 46654071029 (launchpad 3434788, openregister f5b03f3, nv 2.284.0): kvk-LpTeamLead paired 6, flagged 1 (Team vandaag gapBelowTitle 30.6 vs 22; inset now matches), missing 5 (band, 3,4, pageHeader: band is KD's main fix via kvk-demo#24; 2 news cards), extras only 'Toevoegen' (fixed by #2960). Opened launchpad #2964 (news card = article + title button; compdiff never counts a button as a card, chips too) and #2965 (Team vandaag header gap 9px); merging after the :45-:59 pause.
