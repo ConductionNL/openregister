@@ -1083,3 +1083,7 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 - Symptom: D1InterfaceBindingsTest::testNoOtherComponentNamesTheClass (<X>Mapper named outside its component) and/or HubClassesAreReachedThroughInterfacesTest::testAtMostTenFilesNameTheClassItself (ObjectService named by >10 files).
 - Cause: a new class resolves RegisterMapper/ObjectService etc. lazily with $container->get(Concrete::class) plus a use of the concrete class.
 - Fix: get the bound interface instead (RegisterMapperInterface, ObjectOperationsInterface for ObjectService; map in HubClassesAreReachedThroughInterfacesTest), swap the use lines; when the same PR changed BuiltinIntegrationServices::FACTORIES, re-pin BuiltinIntegrationServicesTableTest's hash.
+## Precheck parks every PR while main is red (or-fix-1, 1 Dec)
+- Symptom: precheck.sh finish prints RED/parked with D1InterfaceBindings (RegisterMapper in KvkMockRegister), Hub AtMostTen (ObjectService 11 files), BuiltinIntegrationServicesTable wiring hash, ExampleSetTalkStore, ReservedColumnNames.
+- Cause: main 23b20142 itself fails these (since #11537; fix PR #11538). precheck.sh has no main baseline, so every PR is a false park.
+- Fix: run the listed tests on plain main; if identical, queue an unpark line in COORDINATOR-QUEUE.md and do not run precheck until #11538 lands.
