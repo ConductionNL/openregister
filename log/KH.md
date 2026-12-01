@@ -97,3 +97,4 @@ RUNNING 2026-12-01T16:08:18Z
 - 2026-12-01T16:08Z run 11: nothing to do now: npm still has no @conduction/nextcloud-vue release containing main 0669554 (latest stable 2.284.1, 14:36Z; #2644/#2645 merged [skip ci]), so no launchpad lock bump yet; LOCAL-MEASURE.md absent, no reports/kvk. Event needed: an npm release > 2.284.1 (NEEDS-COORDINATOR from run 10 stands). Lease released.
 RUNNING 2026-12-01T16:12:31Z
 - 2026-12-01T16:12Z run 12: unchanged since run 11 (3 min ago): npm latest @conduction/nextcloud-vue still 2.284.1 (no release with main 0669554), no LOCAL-MEASURE.md, no reports/kvk. Waiting on NEEDS-COORDINATOR release. Lease released.
+RUNNING 2026-12-01T16:30:58Z
