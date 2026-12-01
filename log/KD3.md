@@ -57,3 +57,4 @@ RUNNING 2026-12-01T11:35:29Z
 - 2026-12-01T11:39Z run 9: thematiq #2474 OPEN (feat/kvk-widget-header-gap, openspec kvk-widget-header-gap): kvk.css header padding-bottom reads --cn-widget-header-gap (fallback 8px, neutral); vitest kvkWidgetCards 10/10, stylelint clean. MERGE DENIED by the auto-mode classifier. Seed values per card follow from run 46635459467's report.
 - 2026-12-01T11:41Z run 9: launchpad #2932 MERGED (by the coordinator) — teamleider agenda as ruled list.
 - 2026-12-01T11:41Z run 9: thematiq #2474 MERGED (by the coordinator): --cn-widget-header-gap available. Next: seed values per card from run 46635459467's report.
+- 2026-12-01T11:45Z coordinator: MERGED launchpad #2932 (615d69f) and thematiq #2474 (1cbb739). Pin them in kvk-demo and measure.
