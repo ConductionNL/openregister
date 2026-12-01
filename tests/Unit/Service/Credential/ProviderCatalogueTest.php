@@ -189,6 +189,99 @@ class ProviderCatalogueTest extends TestCase {
 		$this->assertStringContainsString('{secret}', $entry['authScheme']['template']);
 	}//end testFleetProviderIsBrokerable()
 
+	/**
+	 * The calls integriq's Mollie provider makes, as the broker matches them.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function mollieCallProvider(): array {
+		return [
+			'create payment' => ['POST', '/v2/payments'],
+			'read payment' => ['GET', '/v2/payments/tr_7UhSN1zuXS'],
+			'refund payment' => ['POST', '/v2/payments/tr_7UhSN1zuXS/refunds'],
+			'key check' => ['GET', '/v2/profiles/me'],
+			'terminal list' => ['GET', '/v2/terminals'],
+			'settlement list' => ['GET', '/v2/settlements'],
+			'settlement payments' => ['GET', '/v2/settlements/stl_jDk30akdN/payments'],
+			'settlement refunds' => ['GET', '/v2/settlements/stl_jDk30akdN/refunds'],
+			'settlement chargebacks' => ['GET', '/v2/settlements/stl_jDk30akdN/chargebacks'],
+		];
+	}//end mollieCallProvider()
+
+	/**
+	 * Every call integriq makes to Mollie is allowed. Before v1.13.0 the key check, the
+	 * terminal list and the settlement pull were refused with "no allow-rule matches".
+	 *
+	 * @dataProvider mollieCallProvider
+	 */
+	public function testMollieAllowsEveryCallIntegriqMakes(string $method, string $path): void {
+		$entry = $this->catalogue->get('mollie');
+		$this->assertIsArray($entry);
+
+		$allowed = false;
+		foreach ($entry['allowRules'] as $rule) {
+			$allowed = $allowed || ($rule['method'] === $method && fnmatch($rule['pathPattern'], $path) === true);
+		}
+
+		$this->assertTrue($allowed, 'mollie must allow ' . $method . ' ' . $path);
+	}//end testMollieAllowsEveryCallIntegriqMakes()
+
+	/**
+	 * The added Mollie reads are reads: no new write and no settlement or terminal write.
+	 */
+	public function testMollieWritesStayPaymentsAndRefunds(): void {
+		$entry = $this->catalogue->get('mollie');
+		$this->assertIsArray($entry);
+
+		$writes = [];
+		foreach ($entry['allowRules'] as $rule) {
+			if ($rule['method'] !== 'GET') {
+				$writes[] = $rule['method'] . ' ' . $rule['pathPattern'];
+			}
+		}
+
+		$this->assertSame(['POST /v2/payments', 'POST /v2/payments/*/refunds'], $writes);
+	}//end testMollieWritesStayPaymentsAndRefunds()
+
+	/**
+	 * A connected Page's or Instagram Business account's own conversations can be read.
+	 * Before v1.14.0 the broker refused the social inbox read with "no allow-rule matches".
+	 */
+	public function testMetaGraphAllowsTheConversationsRead(): void {
+		$entry = $this->catalogue->get('meta-graph');
+		$this->assertIsArray($entry);
+
+		$allowed = false;
+		foreach ($entry['allowRules'] as $rule) {
+			$allowed = $allowed || ($rule['method'] === 'GET' && fnmatch($rule['pathPattern'], '/v21.0/104738291/conversations') === true);
+		}
+
+		$this->assertTrue($allowed, 'meta-graph must allow GET /v21.0/{page}/conversations');
+	}//end testMetaGraphAllowsTheConversationsRead()
+
+	/**
+	 * The conversations rule is a read only: meta-graph's writes stay the four publish calls,
+	 * and the messaging scopes are not asked for before Meta's App Review grants them.
+	 */
+	public function testMetaGraphConversationsAddsNoWriteAndNoScope(): void {
+		$entry = $this->catalogue->get('meta-graph');
+		$this->assertIsArray($entry);
+
+		$writes = [];
+		foreach ($entry['allowRules'] as $rule) {
+			if ($rule['method'] !== 'GET') {
+				$writes[] = $rule['method'] . ' ' . $rule['pathPattern'];
+			}
+		}
+
+		$this->assertSame(
+			['POST /v21.0/*/feed', 'POST /v21.0/*/photos', 'POST /v21.0/*/media', 'POST /v21.0/*/media_publish'],
+			$writes
+		);
+		$this->assertNotContains('pages_messaging', $entry['oauth2']['defaultScopes']);
+		$this->assertNotContains('instagram_manage_messages', $entry['oauth2']['defaultScopes']);
+	}//end testMetaGraphConversationsAddsNoWriteAndNoScope()
+
 	// -------------------------------------------------------------------------
 	// Security invariants. The allow-rules ARE the security control — they bound
 	// what any credential can ever do, and they cannot be widened at runtime. So

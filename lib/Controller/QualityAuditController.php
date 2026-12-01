@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\IUserSession;
 /**
  * The quality audit endpoints (REQ-RCN-003, REQ-RCN-004).
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditController extends Controller {
 
@@ -90,7 +90,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse The audits.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function index(): JSONResponse {
@@ -107,7 +107,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the audit, or 400 with the faults.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function create(): JSONResponse {
@@ -126,7 +126,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse The audit and its runs, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function show(int $id): JSONResponse {
@@ -147,7 +147,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse The audit, 400 with the faults, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function update(int $id): JSONResponse {
@@ -166,7 +166,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse 204, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function destroy(int $id): JSONResponse {
@@ -187,7 +187,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the kept run, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function run(int $id): JSONResponse {
@@ -212,7 +212,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse The runs, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function runs(int $id): JSONResponse {
@@ -231,7 +231,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return JSONResponse The failures, or 404.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function failures(int $id): JSONResponse {
@@ -255,7 +255,7 @@ class QualityAuditController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The CSV, or the refusal.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function failuresCsv(int $id): DataDownloadResponse|JSONResponse {

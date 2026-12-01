@@ -79,11 +79,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	];
 
 	/**
-	 * The GitHub API host for anonymous discovery.
-	 */
-	private const GITHUB_API = 'https://api.github.com';
-
-	/**
 	 * Outcome of discoverOutcome(): GitHub answered the search.
 	 *
 	 * @var string
@@ -807,11 +802,13 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param string $path The API path (with query string).
 	 *
 	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 */
 	private function anonymousRead(string $path): array {
 		try {
 			$response = $this->transport->clientService->newClient()->get(
-				self::GITHUB_API . $path,
+				(new GitHubApiBase(appConfig: $this->appConfig))->url() . $path,
 				['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
 			);
 			return self::readResult(status: $response->getStatusCode(), body: (string)$response->getBody(), brokerUsed: false);
@@ -867,6 +864,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @param BrokerIdentity $identity     Who a brokered read is made for.
 	 *
 	 * @return string The response body.
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 */
 	private function githubGet(string $path, ?string $credentialId, BrokerIdentity $identity): string {
 		if ($credentialId !== null && $credentialId !== '') {
@@ -882,7 +881,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		}
 
 		$response = $this->transport->clientService->newClient()->get(
-			self::GITHUB_API . $path,
+			(new GitHubApiBase(appConfig: $this->appConfig))->url() . $path,
 			['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
 		);
 		return (string)$response->getBody();
@@ -1004,9 +1003,16 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * The package reader: the injected one, else one over this service's transport.
 	 *
 	 * @return GitHubRepoReader
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 */
 	private function repoReader(): GitHubRepoReader {
-		return ($this->repoReader ?? new GitHubRepoReader(transport: $this->transport, extractor: new GitHubArchiveExtractor(), logger: $this->logger));
+		return ($this->repoReader ?? new GitHubRepoReader(
+			transport: $this->transport,
+			extractor: new GitHubArchiveExtractor(),
+			logger: $this->logger,
+			appConfig: $this->appConfig
+		));
 	}//end repoReader()
 
 	/**

@@ -6,7 +6,9 @@ status: done
 
 ## Purpose
 Exposes serialized `RegisterService` query methods (`findAllSerialized` and `findSerialized`) that apply `_extend` transformations so DI callers get the same payload as the `RegistersController::index()` endpoint. Supports expanding schema IDs into full schema objects and attaching per-schema `@self.stats` object counts, while retaining orphan schema IDs in place on hydration failure, ignoring unknown `_extend` keys silently, and keeping the `Register` entity's serialization ID-only. The expansion logic moves out of the controller into a dedicated `RegisterSerializer` under the `OCA\OpenRegister\Service\Serializer` namespace.
+
 ## Requirements
+
 ### Requirement: RegisterService SHALL expose serialized query methods that honor `_extend`
 
 `RegisterService` MUST provide `findAllSerialized(...)` and `findSerialized($id, ...)` methods that return arrays of register data with all requested `_extend` transformations applied. These methods MUST produce the same per-register payload that the `RegistersController::index()` endpoint returns for equivalent inputs, with one documented exception: orphan schema IDs are retained (see "Missing schema ID" requirement below).
@@ -151,3 +153,22 @@ The entity serializer introduced by this change MUST live under `lib/Service/Ser
 - **THEN** its filesystem path MUST be `lib/Service/Serializer/RegisterSerializer.php`
 - **AND** its fully-qualified class name MUST be `OCA\OpenRegister\Service\Serializer\RegisterSerializer`
 
+### Requirement: The registers list with stats reads its schemas and audit totals once
+
+A list of registers asked with `_extend[]=schemas` and `_extend[]=@self.stats`
+SHALL read the schemas of its registers once per request, for the per-schema
+object counts and the schema expansion alike. For an administrator it SHALL read
+the audit totals of its registers with one grouped query. When that query fails,
+each register SHALL be counted on its own. The answer SHALL be the same as before.
+
+#### Scenario: the Registers page on a fleet install
+- **GIVEN** 35 registers with 529 schemas
+- **WHEN** an administrator lists the registers with schemas and stats
+- **THEN** the schemas SHALL be read once, not twice
+- **AND** the audit totals SHALL come from one statement, not one per register
+- @e2e exclude {read counts have no screen; covered by RegisterSerializerWarmCacheTest, RegistersControllerTest and the live byte comparison}
+
+#### Scenario: a non-admin lists the registers with stats
+- **WHEN** a signed-in non-admin lists the registers with stats
+- **THEN** no audit trail SHALL be read and each register's audit totals SHALL be zero
+- @e2e exclude {covered by RegistersControllerTest}

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/access-follows-membership/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * The normalised operand and the caller whose rows are read. Built and consumed by MemberOfResolver only; it never leaves that class.
  *
- * @spec openspec/changes/access-follows-membership/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class MemberOfLookup {
 	/**

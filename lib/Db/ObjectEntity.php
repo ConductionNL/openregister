@@ -859,6 +859,26 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	protected ?string $matchedFile = null;
 
 	/**
+	 * The id of the attached file whose text matched a content search.
+	 *
+	 * Transient, set beside matchedFile. Exposed in @self as `matchedFileId`.
+	 *
+	 * @var integer|null
+	 */
+	protected ?int $matchedFileId = null;
+
+	/**
+	 * The path of the archive member whose text matched a content search.
+	 *
+	 * Transient, set only when the matching chunk belongs to a member of a zip
+	 * attachment; matchedFile then names the archive. Exposed in @self as
+	 * `matchedMember`; a path inside the archive, never text from it.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $matchedMember = null;
+
+	/**
 	 * What the reader may do with this object, as `{"update": bool, "<declared action>": bool}`.
 	 *
 	 * Transient, populated by the render layer only when the request asks for
@@ -1148,7 +1168,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md
+	 * @spec openspec/specs/confidentiality-classification/spec.md
 	 */
 	public function getConfidentiality(): ?array {
 		return $this->confidentiality;
@@ -1163,7 +1183,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md
+	 * @spec openspec/specs/confidentiality-classification/spec.md
 	 */
 	public function setConfidentiality(?array $confidentiality): void {
 		$this->confidentiality = $confidentiality;
@@ -1317,6 +1337,36 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	}//end setMatchedFile()
 
 	/**
+	 * Write the id of the file whose text matched a content search.
+	 *
+	 * Write-only, like setMatchedFile(). Surfaced in the @self envelope as `matchedFileId`.
+	 *
+	 * @param int|null $matchedFileId The file id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 */
+	public function setMatchedFileId(?int $matchedFileId): void {
+		$this->matchedFileId = $matchedFileId;
+	}//end setMatchedFileId()
+
+	/**
+	 * Write the path of the archive member whose text matched a content search.
+	 *
+	 * Write-only, like setMatchedFile(). Surfaced in the @self envelope as `matchedMember`.
+	 *
+	 * @param string|null $matchedMember The member path inside the archive.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 */
+	public function setMatchedMember(?string $matchedMember): void {
+		$this->matchedMember = $matchedMember;
+	}//end setMatchedMember()
+
+	/**
 	 * Write what the reader may do with this object.
 	 *
 	 * Write-only, like setWatching(): mergeTransientRenderFields() reads the
@@ -1331,6 +1381,17 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	public function setCan(?array $can): void {
 		$this->can = $can;
 	}//end setCan()
+
+	/**
+	 * What the reader may do with this object, as set by setCan(); null when nobody set it.
+	 *
+	 * @return array<string, bool>|null
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 */
+	public function getCan(): ?array {
+		return $this->can;
+	}//end getCan()
 
 	/**
 	 * Initialize the entity and define field types
@@ -1876,6 +1937,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			'key'                     => $this->identityKey,
 			'confidentiality'         => $this->confidentiality,
 			'matchedFile'             => $this->matchedFile,
+			'matchedFileId'           => $this->matchedFileId,
+			'matchedMember'           => $this->matchedMember,
 		];
 	}//end renderedFields()
 
@@ -1966,7 +2029,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True when the caller must be refused.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function isLockedBySomeoneElse(?string $userId, ?string $runUuid = null): bool {
 		if ($this->isLocked() === false) {
@@ -2007,7 +2070,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null The holder description, or null when not locked.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	public function describeLockHolder(): ?string {
 		if ($this->isLocked() === false) {
@@ -2038,7 +2101,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @return string|null The holding run's uuid, or null when the lock is a
 	 *                     user lock, malformed, expired or absent.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-records-whether-a-run-or-a-person-holds-it
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-records-whether-a-run-or-a-person-holds-it
 	 */
 	public function getLockedByRun(): ?string {
 		if ($this->isLocked() === false) {
@@ -2076,7 +2139,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function lock(
 		IUserSession $userSession,
@@ -2103,7 +2166,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function acquireLock(IUserSession $userSession, LockTerms $terms=new LockTerms()): bool {
 		return $this->acquireLockAs(ownerId: self::loggedInUid(userSession: $userSession), terms: $terms);
@@ -2126,7 +2189,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function acquireLockAs(string $ownerId, LockTerms $terms=new LockTerms()): bool {
 		if (trim($ownerId) === '') {
@@ -2254,7 +2317,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The break flag follows the established RBAC-bypass pattern.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function unlock(IUserSession $userSession, ?string $runUuid = null, bool $break = false): bool {
 		if ($break === true) {

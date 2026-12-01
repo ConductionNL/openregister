@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IRequest;
  * The page submits through the public `forms#submit` route, which applies the
  * same audience check before anything is written.
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 class PublicFormPageController extends Controller {
 
@@ -83,7 +83,7 @@ class PublicFormPageController extends Controller {
 	 *
 	 * @return PublicTemplateResponse The page; status 404 when the form is not open to visitors.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

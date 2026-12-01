@@ -137,7 +137,7 @@ describe('OAuth2ConnectionsSection', () => {
 			await callMethod('startFlow', ctx, { provider: 'mastodon' })
 
 			expect(axios.post).toHaveBeenCalledWith(
-				'/apps/openregister/api/credentials/oauth2/start',
+				'/apps/openregister/api/v1/credentials/oauth2/start',
 				{ provider: 'mastodon', returnUrl: window.location.pathname },
 			)
 			expect(navigateTo).toHaveBeenCalledWith(
@@ -217,7 +217,7 @@ describe('OAuth2ConnectionsSection', () => {
 			await callMethod('disconnect', ctx, { id: 'existing-uuid' })
 
 			expect(axios.delete).toHaveBeenCalledWith(
-				'/apps/openregister/api/credentials/oauth2/existing-uuid',
+				'/apps/openregister/api/v1/credentials/oauth2/existing-uuid',
 			)
 			expect(load).toHaveBeenCalled()
 			expect(ctx.busy).toBe(false)

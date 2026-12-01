@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\QualityAuditRunMapperInterface;
 /**
  * The two stores a quality audit reads and writes.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 final readonly class QualityAuditStores {
 

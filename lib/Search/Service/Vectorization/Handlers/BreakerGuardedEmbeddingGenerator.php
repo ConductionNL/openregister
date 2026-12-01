@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
  * `getEmbeddingLength()` is passed through unguarded: it is the vector size,
  * not an embedding, and callers ask it when building indexes.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 final class BreakerGuardedEmbeddingGenerator implements EmbeddingGeneratorInterface {
 
@@ -57,7 +57,7 @@ final class BreakerGuardedEmbeddingGenerator implements EmbeddingGeneratorInterf
 	 *
 	 * @return EmbeddingGeneratorInterface The generator.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function inner(): EmbeddingGeneratorInterface {
 		return $this->inner;
@@ -70,7 +70,7 @@ final class BreakerGuardedEmbeddingGenerator implements EmbeddingGeneratorInterf
 	 *
 	 * @return float[] The embedding.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function embedText(string $text): array {
 		return $this->breaker->call(
@@ -86,7 +86,7 @@ final class BreakerGuardedEmbeddingGenerator implements EmbeddingGeneratorInterf
 	 *
 	 * @return Document The document with its embedding.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function embedDocument(Document $document): Document {
 		return $this->breaker->call(
@@ -102,7 +102,7 @@ final class BreakerGuardedEmbeddingGenerator implements EmbeddingGeneratorInterf
 	 *
 	 * @return Document[] The documents with their embeddings.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function embedDocuments(array $documents): array {
 		return $this->breaker->call(
@@ -116,7 +116,7 @@ final class BreakerGuardedEmbeddingGenerator implements EmbeddingGeneratorInterf
 	 *
 	 * @return int The embedding length.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function getEmbeddingLength(): int {
 		return $this->inner->getEmbeddingLength();

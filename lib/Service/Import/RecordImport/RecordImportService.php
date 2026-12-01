@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCA\OpenRegister\Service\ObjectService;
  * past the per-row checks of the default bulk path: a route that exposes this
  * MUST be restricted to administrators, as `BulkController` restricts `stream`.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 class RecordImportService {
 
@@ -75,7 +75,7 @@ class RecordImportService {
 	 *     failures: list<array{line: int|null, reason: string}>, referenceCacheHits: int, referenceCacheMisses: int,
 	 *     durationSeconds: float|null}
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function import(RecordImportRequest $request): array {
 		return $this->run(request: $request, dryRun: false);
@@ -96,7 +96,7 @@ class RecordImportService {
 	 *     failures: list<array{line: int|null, reason: string}>, referenceCacheHits: int, referenceCacheMisses: int,
 	 *     durationSeconds: float|null}
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function dryRun(RecordImportRequest $request): array {
 		return $this->run(request: $request, dryRun: true);
@@ -115,7 +115,7 @@ class RecordImportService {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The two public entry points name the mode.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private function run(RecordImportRequest $request, bool $dryRun): array {
 		$lines = [];
@@ -214,7 +214,7 @@ class RecordImportService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-record-import/tasks.md#5.2
+	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
 	 */
 	private function reportProgress(RecordImportRequest $request, int $rows, bool $done): void {
 		if ($request->progressKey === null) {

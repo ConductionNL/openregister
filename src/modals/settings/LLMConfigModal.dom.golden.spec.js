@@ -204,7 +204,7 @@ describe('LLM configuration modal footer buttons', () => {
 	it('save sends the settings and closes', async () => {
 		expect(await clickFooter(1)).toEqual({
 			buttons: 2,
-			patched: ['/apps/openregister/api/settings/llm'],
+			patched: ['/apps/openregister/api/v1/settings/llm'],
 			emitted: ['closing'],
 		})
 	})

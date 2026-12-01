@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use RuntimeException;
  * Raised before anything is written: the caller may not restore one of the
  * objects (403), or the cascade is larger than one restore may take (409).
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 final class CascadeRestoreRefusedException extends RuntimeException {
 	/**
@@ -55,7 +55,7 @@ final class CascadeRestoreRefusedException extends RuntimeException {
 	 *
 	 * @return self A 403 naming the count and the schemas.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public static function forbidden(CascadeRestorePlan $plan): self {
 		$summary = $plan->forbiddenSummary();
@@ -78,7 +78,7 @@ final class CascadeRestoreRefusedException extends RuntimeException {
 	 *
 	 * @return self A 409 naming the cap.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public static function tooLarge(int $cap): self {
 		return new self(

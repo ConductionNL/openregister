@@ -1346,6 +1346,25 @@
             "#1 executeQuery()"
         ]
     },
+    "watcher countsForObjects": {
+        "result": {
+            "o-1": 2
+        },
+        "queries": [
+            "#1 select(object_uuid)",
+            "#1 selectAlias(COUNT(*), watcher_count)",
+            "#1 from(openregister_watchers, NULL)",
+            "#1 param :p1 = [\"o-1\",\"o-2\"], 102",
+            "#1 expr.in(object_uuid, :p1, NULL)",
+            "#1 where(in(object_uuid, :p1, NULL))",
+            "#1 groupBy(object_uuid)",
+            "#1 executeQuery()"
+        ]
+    },
+    "watcher countsForObjects none": {
+        "result": [],
+        "queries": []
+    },
     "watcher subscribe existing": {
         "result": "OCA\\OpenRegister\\Notifications\\Db\\Watcher#7 updated:",
         "queries": [

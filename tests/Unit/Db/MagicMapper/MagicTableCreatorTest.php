@@ -151,7 +151,7 @@ class MagicTableCreatorTest extends TestCase {
 	/**
 	 * An object-typed property is checked text on MySQL, whose JSON sorts object keys, and JSON elsewhere.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 *
 	 * @return void
 	 */

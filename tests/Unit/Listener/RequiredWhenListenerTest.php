@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Listener\Support\EventSchemaLookup
  * @uses   \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
  *
- * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class RequiredWhenListenerTest extends TestCase {
 

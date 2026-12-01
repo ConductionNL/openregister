@@ -11,7 +11,7 @@
  * @license  EUPL-1.2
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
  */
 
 declare(strict_types=1);

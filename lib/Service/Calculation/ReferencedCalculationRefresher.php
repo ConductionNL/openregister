@@ -114,6 +114,15 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 			return 0;
 		}
 
+		// The cheap test first: a save that changed no field (a soft delete, a
+		// lock, any metadata-only write) never loads the register's schemas.
+		// Before, every update in a large register paid that load (dossiq:
+		// 191 schemas, ~12 ms of each object DELETE).
+		$fieldsChanged = $this->fieldsChangedBy(updated: $updated, old: $old);
+		if ($fieldsChanged === []) {
+			return 0;
+		}
+
 		$table = $this->tableOf(object: $updated);
 		if ($table === null) {
 			return 0;
@@ -121,7 +130,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 
 		// The guard: nothing is read or written unless a materialised `@ref`
 		// in this register reads a field of this schema that changed.
-		$changed = array_values(array_intersect($this->fieldsReadFrom(table: $table), $this->fieldsChangedBy(updated: $updated, old: $old)));
+		$changed = array_values(array_intersect($this->fieldsReadFrom(table: $table), $fieldsChanged));
 		if ($changed === []) {
 			return 0;
 		}

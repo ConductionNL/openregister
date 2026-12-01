@@ -728,7 +728,7 @@ export default {
 		async readRun() {
 			try {
 				const response = await axios.get(
-					generateUrl(`/apps/openregister/api/flow-runs/${this.uuid}`),
+					generateUrl(`/apps/openregister/api/v1/flow-runs/${this.uuid}`),
 				)
 				this.run = response?.data || null
 				return true
@@ -752,9 +752,9 @@ export default {
 		fetchRunPanels(flowId) {
 			return Promise.all([
 				...this.fetchFlowPanels(flowId),
-				this.quietGet('/apps/openregister/api/flow/node-catalog'),
-				this.quietGet(`/apps/openregister/api/flow-runs/${this.uuid}/objects`),
-				this.quietGet('/apps/openregister/api/flow-tasks', {
+				this.quietGet('/apps/openregister/api/v1/flow/node-catalog'),
+				this.quietGet(`/apps/openregister/api/v1/flow-runs/${this.uuid}/objects`),
+				this.quietGet('/apps/openregister/api/v1/flow-tasks', {
 					runUuid: this.uuid,
 					scope: 'all',
 				}),
@@ -773,8 +773,8 @@ export default {
 				return [null, null]
 			}
 			return [
-				this.quietGet(`/apps/openregister/api/flows/${flowId}`),
-				this.quietGet(`/apps/openregister/api/flows/${flowId}/versions`),
+				this.quietGet(`/apps/openregister/api/v1/flows/${flowId}`),
+				this.quietGet(`/apps/openregister/api/v1/flows/${flowId}/versions`),
 			]
 		},
 
@@ -806,7 +806,7 @@ export default {
 			await this.act(async () => {
 				const response = await axios.post(
 					generateUrl(
-						`/apps/openregister/api/flow-runs/${this.uuid}/retry`,
+						`/apps/openregister/api/v1/flow-runs/${this.uuid}/retry`,
 					),
 					{},
 				)
@@ -830,7 +830,7 @@ export default {
 			await this.act(async () => {
 				await axios.post(
 					generateUrl(
-						`/apps/openregister/api/flow-runs/${this.uuid}/resume`,
+						`/apps/openregister/api/v1/flow-runs/${this.uuid}/resume`,
 					),
 					{},
 				)

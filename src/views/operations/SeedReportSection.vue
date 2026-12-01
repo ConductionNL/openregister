@@ -142,7 +142,7 @@ export default {
 		async load() {
 			this.error = false
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/settings/seed'))
+				const response = await axios.get(generateUrl('/apps/openregister/api/v1/settings/seed'))
 				const report = response.data?.report
 				this.report = report !== null && typeof report === 'object' ? report : null
 			} catch {

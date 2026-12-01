@@ -391,7 +391,7 @@ class CredentialBrokerService {
 	 * @throws CredentialAccessDeniedException When the user is empty or any guard fails closed.
 	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function requestForBackgroundUser(
 		string $credentialId,
@@ -908,11 +908,19 @@ class CredentialBrokerService {
 		?string $actingUserId = null,
 		?string $actingOrganisationId = null,
 	): ObjectEntity {
+		// A sessionless caller (a counterparty request, a background job) has no
+		// active organisation, so a tenant-filtered lookup never finds an
+		// organisation credential and every guard below is skipped with
+		// "credential not found". Without a session the lookup is unscoped and
+		// Guard 1 alone decides, on the explicit acting user and organisation;
+		// with a session it stays scoped to that session's tenant.
+		$sessionless = ($this->sessionUser() === null);
 		try {
 			$credential = WriteCause::asLookup(fn () => $this->sources->objectService->find(
 				id: $credentialId,
 				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
-				_rbac: false
+				_rbac: false,
+				_multitenancy: ($sessionless === false)
 			));
 		} catch (Throwable $e) {
 			// Log the REASON. A credential that is genuinely absent and a lookup
@@ -1264,7 +1272,7 @@ class CredentialBrokerService {
 	 *                                         an enabled member of it.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function assertOrganisationMember(
 		array $data,
@@ -1320,7 +1328,7 @@ class CredentialBrokerService {
 	 *
 	 * @return bool True when the asserted user exists, is enabled and is a member of the organisation.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	private function actingUserIsMember(string $organisation, ?string $actingUserId): bool {
 		if ($actingUserId === null || $actingUserId === '' || $this->principals->userManager === null) {

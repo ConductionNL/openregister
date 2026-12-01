@@ -33,7 +33,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepPlatform;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
  */
 class ViewAlertSweepJob extends TimedJob {
 
@@ -106,7 +106,7 @@ class ViewAlertSweepJob extends TimedJob {
 	 * QueuedJob/TimedJob contract; this job sweeps on a clock and takes no
 	 * argument.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */
 	protected function run($argument): void {
 		try {

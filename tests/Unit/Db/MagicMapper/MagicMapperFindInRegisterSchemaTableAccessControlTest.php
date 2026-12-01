@@ -344,4 +344,42 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		$this->assertTrue($this->accessControlCalls[0]['_multitenancy']);
 	}//end testDefaultFlagsInvokeAccessControlSeam()
 
+	/**
+	 * A full bypass (an administrator's read) still asks the RBAC handler for the classification of a binding scale;
+	 * a scoped read leaves that to the access-control seam.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function testFullBypassAsksForTheAdministratorClassification(): void {
+		$mapper = $this->makeMapper();
+		$rbac   = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class);
+		$asked  = [];
+		$rbac->method('applyAdministratorClassification')->willReturnCallback(
+			function (\OCA\OpenRegister\Db\MagicMapper\RbacFilterCall $call) use (&$asked): void {
+				$asked[] = $call->schema->getId();
+			}
+		);
+		$property = new \ReflectionProperty(MagicMapper::class, 'rbacHandler');
+		$property->setAccessible(true);
+		$property->setValue($mapper, $rbac);
+
+		foreach ([[false, false, 4], [true, true, 5]] as [$rbacFlag, $multitenancy, $schemaId]) {
+			try {
+				$mapper->findInRegisterSchemaTable(
+					identifier: 'uuid-'.$schemaId,
+					register: $this->makeRegister(id: 1),
+					schema: $this->makeSchema(id: $schemaId),
+					_rbac: $rbacFlag,
+					_multitenancy: $multitenancy
+				);
+				$this->fail('empty DB result should have raised DoesNotExistException');
+			} catch (DoesNotExistException) {
+				// Expected.
+			}
+		}
+
+		$this->assertSame([4], $asked, 'only the unscoped read asks for the administrator classification');
+	}//end testFullBypassAsksForTheAdministratorClassification()
 }//end class

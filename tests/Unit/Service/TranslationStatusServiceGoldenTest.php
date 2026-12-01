@@ -141,6 +141,41 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		);
 	}//end testCompletenessRatiosCapAndRound()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function testCompletenessOfManyObjectsEqualsTheAnswerPerObject(): void {
+		$this->handler->method('getTranslatableProperties')->willReturn(['a', 'b', 'c']);
+		$this->mapper->expects($this->once())->method('getCompletenessByObjects')->with(['u1', 'u2', 'u3'])
+			->willReturn(['u1' => ['nl' => 3, 'en' => 1], 'u3' => ['de' => 5]]);
+		$this->mapper->method('getCompletenessByObject')->willReturnMap([['u1', ['nl' => 3, 'en' => 1]], ['u2', []], ['u3', ['de' => 5]]]);
+
+		$batch = $this->service->completenessForObjects(['u1', 'u2', 'u3'], new Schema());
+
+		$this->assertSame(['u1', 'u2', 'u3'], array_keys($batch));
+		foreach (['u1', 'u2', 'u3'] as $uuid) {
+			$this->assertSame($this->service->completenessForObject($uuid, new Schema()), $batch[$uuid], $uuid);
+		}
+	}//end testCompletenessOfManyObjectsEqualsTheAnswerPerObject()
+
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function testCompletenessOfManyObjectsAsksNothingWithoutTranslatableProperties(): void {
+		$this->handler->method('getTranslatableProperties')->willReturn([]);
+		$this->mapper->expects($this->never())->method('getCompletenessByObjects');
+		$this->assertSame(['u1' => [], 'u2' => []], $this->service->completenessForObjects(['u1', 'u2'], new Schema()));
+	}//end testCompletenessOfManyObjectsAsksNothingWithoutTranslatableProperties()
+
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function testCompletenessOfNoObjectsAsksNothing(): void {
+		$this->handler->method('getTranslatableProperties')->willReturn(['a']);
+		$this->mapper->expects($this->never())->method('getCompletenessByObjects');
+		$this->assertSame([], $this->service->completenessForObjects([], new Schema()));
+	}//end testCompletenessOfNoObjectsAsksNothing()
+
 	public function testSearchForwardsEveryFilterAndSerialises(): void {
 		$rows = [$this->row('u1', 'title', 'en', 'Hi', 'nl')];
 		$this->mapper->expects($this->once())->method('search')

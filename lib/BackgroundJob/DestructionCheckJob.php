@@ -177,7 +177,7 @@ class DestructionCheckJob extends TimedJob {
 	 *
 	 * @return array The eligible objects; empty when there are none.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	private function eligibleForDestruction(DestructionCheckRun $check): array {
 		$excludeUuids = $check->retention->getObjectsOnPendingDestructionLists();

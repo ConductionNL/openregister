@@ -256,7 +256,7 @@ class LockHandler {
 	 *
 	 * @throws \Exception If unlock operation fails
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function unlock(PublishedUnlockRequest $request): bool {
 		$this->logger->debug(
@@ -323,7 +323,7 @@ class LockHandler {
 	 *
 	 * @throws Exception If the caller is not an administrator.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
 	 */
 	public function breakLock(string $identifier): bool {
 		if ($this->authorization->mayBreak() === false) {

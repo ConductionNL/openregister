@@ -11,7 +11,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);

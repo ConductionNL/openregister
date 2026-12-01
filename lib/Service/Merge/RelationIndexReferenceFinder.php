@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * that answers "used by" (design D-1). The record itself is never listed as a
  * reference to itself.
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 final class RelationIndexReferenceFinder implements ReferenceFinderInterface {
 
@@ -51,7 +51,7 @@ final class RelationIndexReferenceFinder implements ReferenceFinderInterface {
 	 *
 	 * @return iterable<ReferencingObject>
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	public function referencingObjects(string $uuid): iterable {
 		if ($uuid === '') {

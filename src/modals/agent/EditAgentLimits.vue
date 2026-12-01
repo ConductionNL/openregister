@@ -102,7 +102,7 @@ function limitsOf(tools, views) {
  */
 function patchAgent(id, limits) {
 	return axios.patch(
-		generateUrl('/apps/openregister/api/agents/{id}', {
+		generateUrl('/apps/openregister/api/v1/agents/{id}', {
 			id,
 		}),
 		limits,

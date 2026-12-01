@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * The operations console (Configuration) serves it; load shedding (Platform)
  * answers it.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 interface DependencyConsoleInterface {
 
@@ -35,7 +35,7 @@ interface DependencyConsoleInterface {
 	 *
 	 * @return array{dependencies: list<array<string, mixed>>, pressure: array<string, mixed>, shared: bool}
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function overview(): array;
 
@@ -46,7 +46,7 @@ interface DependencyConsoleInterface {
 	 *
 	 * @return array<string, mixed>|null The breaker's state after the reset, or null for an unknown key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function reset(string $key): ?array;
 }//end interface

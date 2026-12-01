@@ -30,7 +30,7 @@ use OCP\IUserSession;
 /**
  * The collaborators of FlowRunMigrationController, wired by DI autowiring.
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 final class FlowRunMigrationControllerServices {
 	/**
@@ -42,7 +42,7 @@ final class FlowRunMigrationControllerServices {
 	 * @param ?FlowRunMigrationServiceInterface $migrations Moves runs onto another version. Nullable;
 	 *                                                     absent, the endpoints report the surface unavailable rather than migrating unvalidated.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function __construct(
 		public readonly FlowRunMapperInterface $mapper,

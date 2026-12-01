@@ -180,9 +180,8 @@ class TenantQuotaMiddlewareTest extends TestCase {
 	}
 
 	public function testANonJsonResponseIsReturnedUntouched(): void {
-		$org = new Organisation();
-		$org->setUuid('test-uuid');
-		$this->organisationService->expects($this->once())->method('getActiveOrganisation')->willReturn($org);
+		// Only JSON answers count against the bandwidth, so no organisation is read.
+		$this->organisationService->expects($this->never())->method('getActiveOrganisation');
 
 		$response = new Response();
 		$response->setStatus(204);
@@ -205,5 +204,44 @@ class TenantQuotaMiddlewareTest extends TestCase {
 
 		$this->assertSame($response, $returned);
 		$this->assertSame(['value' => INF], $returned->getData());
+	}
+
+	/**
+	 * @spec openspec/changes/quota-measures-the-rendered-body/tasks.md#task-1
+	 */
+	public function testTheRenderedJsonBodyCountsAgainstTheBandwidth(): void {
+		if (function_exists('apcu_enabled') === false || apcu_enabled() === false) {
+			$this->markTestSkipped('APCu is not enabled for the CLI (apc.enable_cli=1).');
+		}
+
+		$org = new Organisation();
+		$org->setUuid('bandwidth-' . uniqid());
+		$this->organisationService->expects($this->once())->method('getActiveOrganisation')->willReturn($org);
+		$key = 'or_bw_' . $org->getUuid() . '_' . (new \DateTime())->format('YmdH');
+
+		$response = new JSONResponse(['a' => '<b>']);
+		$this->assertSame($response, $this->middleware->afterController('TestController', 'index', $response));
+		$this->assertFalse(apcu_fetch($key), 'nothing is counted before the body is rendered');
+
+		$body = $response->render();
+		$this->assertSame($body, $this->middleware->beforeOutput('TestController', 'index', $body));
+		$this->assertSame(strlen($body), apcu_fetch($key), 'the bytes of the body Nextcloud renders');
+
+		// A later output without a JSON answer before it counts nothing more.
+		$this->middleware->beforeOutput('TestController', 'index', 'more');
+		$this->assertSame(strlen($body), apcu_fetch($key));
+	}
+
+	/**
+	 * @spec openspec/changes/quota-measures-the-rendered-body/tasks.md#task-1
+	 */
+	public function testANonJsonBodyAndAnAnswerWithoutOrganisationCountNothing(): void {
+		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
+
+		$this->middleware->afterController('TestController', 'index', new Response());
+		$this->assertSame('<html>', $this->middleware->beforeOutput('TestController', 'index', '<html>'));
+
+		$this->middleware->afterController('TestController', 'index', new JSONResponse(['x' => 1]));
+		$this->assertSame('{"x":1}', $this->middleware->beforeOutput('TestController', 'index', '{"x":1}'));
 	}
 }

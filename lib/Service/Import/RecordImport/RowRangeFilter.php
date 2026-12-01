@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use PhpOffice\PhpSpreadsheet\Reader\IReadFilter;
 /**
  * Admits only the cells of rows `first` to `last`, so a sheet is loaded a chunk at a time.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 final class RowRangeFilter implements IReadFilter {
 
@@ -56,7 +56,7 @@ final class RowRangeFilter implements IReadFilter {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface names all three.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function readCell(string $columnAddress, int $row, string $worksheetName = ''): bool {
 		return $row >= $this->first && $row <= $this->last;

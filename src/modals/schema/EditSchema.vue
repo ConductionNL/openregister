@@ -324,7 +324,7 @@ export default {
 		 */
 		async fetchAvailableTags() {
 			try {
-				const response = await fetch('/index.php/apps/openregister/api/tags')
+				const response = await fetch('/index.php/apps/openregister/api/v1/tags')
 				if (response.ok) {
 					const tags = await response.json()
 					this.availableTags = Array.isArray(tags) ? tags : []

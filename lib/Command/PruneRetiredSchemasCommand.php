@@ -594,7 +594,7 @@ class PruneRetiredSchemasCommand extends Command {
 	 *
 	 * @return string|null The line to print, or null when the schema may go.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	private function refusalOf(Schema $schema, SchemaTeardownOverride $override): ?string {
 		if ($schema->hasArchivalAnnotation() === true && $override->archivalSchema === false) {
@@ -613,7 +613,7 @@ class PruneRetiredSchemasCommand extends Command {
 	 *
 	 * @return string|null The line to print, or null when the schema may go.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	private function keptRowsRefusal(Schema $schema, SchemaTeardownOverride $override): ?string {
 		if ($override->keptRows === true) {
@@ -639,7 +639,7 @@ class PruneRetiredSchemasCommand extends Command {
 	 *
 	 * @return string The note, empty when nothing protected goes.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	private function forcedNote(Schema $schema): string {
 		$note = '';

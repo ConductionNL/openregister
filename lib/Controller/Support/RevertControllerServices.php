@@ -37,7 +37,7 @@ final class RevertControllerServices {
 	 * @param ?ObjectOperationsInterface $objectService Renders the reverted object as every object read does
 	 * @param ?LoggerInterface           $logger        Holds the text of a failed revert, under the request id the answer names
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function __construct(
 		public readonly RevertHandlerInterface $revertService,

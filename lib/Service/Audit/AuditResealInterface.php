@@ -63,7 +63,7 @@ interface AuditResealInterface {
 	 *
 	 * @throws \RuntimeException When the seal lock cannot be taken; nothing is re-sealed then.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function resealFrom(int $fromId): array;
 }//end interface

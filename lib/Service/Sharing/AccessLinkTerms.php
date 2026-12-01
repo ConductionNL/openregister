@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Sharing;
  * Nothing is checked here: AccessLinkService::mint() refuses unusable terms
  * before anything is drawn, hashed or written.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+ * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
  */
 final class AccessLinkTerms {
 
@@ -61,17 +61,32 @@ final class AccessLinkTerms {
 	public readonly ?string $label;
 
 	/**
+	 * The journey an `edit` link changes its object through: a journey object's uuid.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $journey;
+
+	/**
 	 * The terms as asked.
 	 *
 	 * @param array<int, string> $capabilities The declared capabilities; empty means read only.
 	 * @param string|null        $expiresAt    The end date, in any format DateTime parses.
 	 * @param string|null        $password     Optional password, checked at use.
 	 * @param string|null        $label        Optional human label.
+	 * @param string|null        $journey      The journey an `edit` link opens; required with `edit`, refused without.
 	 */
-	public function __construct(array $capabilities = [], ?string $expiresAt = null, ?string $password = null, ?string $label = null) {
+	public function __construct(
+		array $capabilities = [],
+		?string $expiresAt = null,
+		?string $password = null,
+		?string $label = null,
+		?string $journey = null
+	) {
 		$this->capabilities = $capabilities;
 		$this->expiresAt    = $expiresAt;
 		$this->password     = $password;
 		$this->label        = $label;
+		$this->journey      = $journey;
 	}//end __construct()
 }//end class

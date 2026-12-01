@@ -68,6 +68,18 @@ final class RedactionSettingsPortTest extends TestCase {
 		$this->assertSame(0.5, FileSettingsHandler::DEFAULT_CONFIDENCE_THRESHOLD);
 	}
 
+	public function testTheOriginalRetentionKeysAreOnThePortAndReachTheHandler(): void {
+		$this->assertSame('originalRetention', RedactionSettingsInterface::ORIGINAL_RETENTION_KEY);
+		$this->assertSame('keep', RedactionSettingsInterface::ORIGINAL_RETENTION_KEEP);
+		$this->assertSame(RedactionSettingsInterface::ORIGINAL_RETENTION_KEY, FileSettingsHandler::ORIGINAL_RETENTION_KEY);
+		$this->assertSame(RedactionSettingsInterface::ORIGINAL_RETENTION_KEEP, FileSettingsHandler::ORIGINAL_RETENTION_KEEP);
+	}
+
+	public function testTheFourEyesKeyIsOnThePortAndReachesTheHandler(): void {
+		$this->assertSame('fourEyes', RedactionSettingsInterface::FOUR_EYES_KEY);
+		$this->assertSame(RedactionSettingsInterface::FOUR_EYES_KEY, FileSettingsHandler::FOUR_EYES_KEY);
+	}
+
 	public function testTheRedactionBagCarriesWhateverAnswersThePort(): void {
 		$settings = new class implements RedactionSettingsInterface {
 			public function confidenceThreshold(): float {
@@ -76,6 +88,18 @@ final class RedactionSettingsPortTest extends TestCase {
 
 			public function maskForms(): array {
 				return ['PERSON' => ['form' => 'initials']];
+			}
+
+			public function requireReview(): bool {
+				return false;
+			}
+
+			public function fourEyes(): bool {
+				return false;
+			}
+
+			public function originalRetention(): string {
+				return RedactionSettingsInterface::ORIGINAL_RETENTION_KEEP;
 			}
 
 			public function capacityPolicy(): CapacityPolicy {

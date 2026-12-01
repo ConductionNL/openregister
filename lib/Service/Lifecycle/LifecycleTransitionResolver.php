@@ -149,4 +149,17 @@ class LifecycleTransitionResolver implements LifecycleTransitionResolverInterfac
 	public function writesDeclaredState(string $uuid): bool {
 		return $this->context->writesDeclaredState(uuid: $uuid);
 	}//end writesDeclaredState()
+
+	/**
+	 * Whether the write of this object in flight is a transition named by the engine.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function namesTransition(string $uuid): bool {
+		return $this->context->declaredFor(uuid: $uuid) !== null;
+	}//end namesTransition()
 }//end class

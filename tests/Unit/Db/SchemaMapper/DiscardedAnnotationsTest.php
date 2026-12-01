@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations
  * @uses   \OCA\OpenRegister\Db\Schema
  *
- * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+ * @spec openspec/specs/annotation-validation-surfacing/spec.md
  */
 final class DiscardedAnnotationsTest extends TestCase {
 

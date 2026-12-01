@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\WriteCause;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class ObjectUpdateRights implements ObjectUpdateRightsInterface {
 
@@ -56,7 +56,7 @@ class ObjectUpdateRights implements ObjectUpdateRightsInterface {
 	 *
 	 * @return bool True when the object loads and the user holds `update` on it.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function mayUpdateObject(string $uuid, string $userId): bool {
 		// A lookup for the check, not a person opening the object: no recent read is recorded.

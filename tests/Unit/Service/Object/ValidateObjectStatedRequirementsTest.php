@@ -16,8 +16,8 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-stated-requirements/specs/objects-crud/spec.md#REQ-MSR-001
- * @spec openspec/changes/modelling-stated-requirements/specs/objects-crud/spec.md#REQ-MSR-002
+ * @spec openspec/specs/objects-crud/spec.md#REQ-MSR-001
+ * @spec openspec/specs/objects-crud/spec.md#REQ-MSR-002
  */
 
 declare(strict_types=1);

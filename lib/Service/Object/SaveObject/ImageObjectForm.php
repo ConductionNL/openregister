@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Object\SaveObject;
  * valid URL. Only top-level properties are rewritten, the depth the schema
  * declares a type at.
  *
- * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+ * @spec openspec/specs/extended-field-types/spec.md
  */
 final class ImageObjectForm {
 
@@ -43,7 +43,7 @@ final class ImageObjectForm {
 	 *
 	 * @return array The data.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function apply(array $data, array $properties): array {
 		foreach ($properties as $name => $definition) {

@@ -157,7 +157,7 @@ describe('WebhooksIndex handlers', () => {
 		const loadWebhooks = jest.fn()
 		axios.post.mockResolvedValueOnce({ data: { success: true } })
 		await list({ loadWebhooks }).testWebhook(7)
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/webhooks/7/test')
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/webhooks/7/test')
 		expect(showSuccess).toHaveBeenCalledWith('Test webhook sent successfully')
 
 		axios.post.mockResolvedValueOnce({ data: { success: false, message: 'HTTP 500' } })

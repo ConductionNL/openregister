@@ -475,7 +475,7 @@ class SchemasDestroySafetyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function testCascadeOnAFrozenRowIsRefusedWith409(): void {
 		$object = new ObjectEntity();
@@ -494,7 +494,7 @@ class SchemasDestroySafetyTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function testCascadeOnALockedRowIsRefusedWith423(): void {
 		$object = new ObjectEntity();

@@ -1,5 +1,6 @@
 /**
- * Function handlers the manifest names, passed to CnAppRoot as `customComponents`.
+ * Function handlers the manifest names. main.js hands them to CnAppRoot as
+ * `kind: 'handler'` entries of the v2 registry (ADR-036).
  *
  * CnIndexPage resolves a header action's `handler` string against this map.
  * Pages stay in `registry.js`; this file only holds handlers that no manifest

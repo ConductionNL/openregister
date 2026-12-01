@@ -11,7 +11,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/config-import-seed-objects
+ * @spec openspec/specs/import-resilient-per-entity-and-no-user-context/spec.md#requirement-top-level-objects-array-is-an-accepted-seed-object-source
  */
 
 declare(strict_types=1);

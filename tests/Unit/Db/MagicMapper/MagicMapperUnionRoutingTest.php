@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -196,5 +196,7 @@ class MagicMapperUnionRoutingTest extends TestCase {
 		$route = new \ReflectionMethod(MagicMapper::class, 'shouldUseUnionQuery');
 
 		$this->assertFalse($route->invoke($this->makeMapper(), ['_relations_contains' => 'u']));
+		// The `_registry` lens is an EXISTS only the sequential route builds (registry-subscriptions).
+		$this->assertFalse($route->invoke($this->makeMapper(), ['_registry' => ['state' => 'active']]));
 	}//end testARelationFilterTakesTheSequentialRoute()
 }//end class

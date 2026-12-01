@@ -50,7 +50,7 @@ describe('the routes', () => {
 
 		expect(proposal).toEqual({ columns: ['reference'] })
 		const [url, body] = axios.post.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/record-import/5/people/mapping')
+		expect(url).toBe('/apps/openregister/api/v1/record-import/5/people/mapping')
 		expect(body.get('file').name).toBe('people.csv')
 		expect(body.has('decisions')).toBe(false)
 	})
@@ -61,7 +61,7 @@ describe('the routes', () => {
 		await dryRunImport({ register: 5, schema: 7, file: file(), decisions: { reference: 'reference', note: null }, identifier: 'reference' })
 
 		const [url, body] = axios.post.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/record-import/5/7/dry-run')
+		expect(url).toBe('/apps/openregister/api/v1/record-import/5/7/dry-run')
 		expect(JSON.parse(body.get('decisions'))).toEqual({ reference: 'reference', note: null })
 		expect(body.get('identifier')).toBe('reference')
 	})
@@ -73,7 +73,7 @@ describe('the routes', () => {
 
 		expect(result).toEqual({ createdCount: 2 })
 		const [url, body] = axios.post.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/record-import/5/7')
+		expect(url).toBe('/apps/openregister/api/v1/record-import/5/7')
 		expect(body.get('identifier')).toBe('')
 	})
 
@@ -159,7 +159,7 @@ describe('import progress', () => {
 		axios.get.mockRejectedValueOnce({ response: { status: 404 } })
 
 		expect(await fetchImportProgress('tok-12345678')).toEqual({ rows: 150, done: false })
-		expect(axios.get.mock.calls[0][0]).toBe('/apps/openregister/api/record-import/progress/tok-12345678')
+		expect(axios.get.mock.calls[0][0]).toBe('/apps/openregister/api/v1/record-import/progress/tok-12345678')
 		expect(await fetchImportProgress('tok-12345678')).toBeNull()
 	})
 

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use InvalidArgumentException;
 /**
  * The faults of a refused audit, one sentence each (REQ-RCN-003).
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md
+ * @spec openspec/specs/data-quality-scoring/spec.md
  */
 final class QualityAuditRefusedException extends InvalidArgumentException {
 
@@ -47,7 +47,7 @@ final class QualityAuditRefusedException extends InvalidArgumentException {
 	 *
 	 * @return array<int, string> The faults.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function faults(): array {
 		return $this->faults;

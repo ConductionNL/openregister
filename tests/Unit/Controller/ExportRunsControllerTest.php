@@ -226,7 +226,7 @@ class ExportRunsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function testADownloadStreamsTheFileAndCountsOnTheRun(): void {
 		$this->rights->method('seesEveryExportRun')->with('alice')->willReturn(false);
@@ -249,7 +249,7 @@ class ExportRunsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
 	public function testAnExpiredDownloadCountsNothing(): void {
 		$this->runs->method('openForDownload')->willReturn(['status' => 410, 'error' => 'This export has expired.']);
@@ -266,7 +266,7 @@ class ExportRunsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
 	 */
 	public function testAnAnonymousDownloadIsRefused(): void {
 		$this->runs->expects($this->never())->method('openForDownload');

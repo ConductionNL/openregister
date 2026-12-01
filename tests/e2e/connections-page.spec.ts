@@ -155,10 +155,14 @@ test.describe('Connections', () => {
 			)
 		}
 
-		await page.goto('/index.php/settings/admin/openregister', {
-			waitUntil: 'domcontentloaded',
-		})
+		// The admin page has tabs (admin-settings-tabs): a section link opens the
+		// tab that holds the section, so each link is followed on its own.
 		for (const anchor of new Set(Object.values(LINKED))) {
+			// A fresh load each time: a hash-only goto would stay in the page.
+			await page.goto('about:blank')
+			await page.goto(`/index.php/settings/admin/openregister#${anchor}`, {
+				waitUntil: 'domcontentloaded',
+			})
 			await expect(page.locator(`#${anchor}`)).toHaveCount(1, {
 				timeout: 30_000,
 			})

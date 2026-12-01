@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Exception;
  * A console export was asked to download a result that has no list in it, so
  * there is nothing tabular to flatten. The controller answers it as a 422.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 class NoTabularResultException extends Exception {
 }//end class

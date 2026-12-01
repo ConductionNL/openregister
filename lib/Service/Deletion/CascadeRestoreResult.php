@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * The outcome of one committed cascade restore.
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 final class CascadeRestoreResult {
 	/**
@@ -53,7 +53,7 @@ final class CascadeRestoreResult {
 	 *
 	 * @return array<string, mixed> restored, relinked, skipped, and cascadeKnown.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function toArray(): array {
 		$counts = [

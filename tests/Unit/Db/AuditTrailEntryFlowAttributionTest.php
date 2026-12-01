@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
 declare(strict_types=1);

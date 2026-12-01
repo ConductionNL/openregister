@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Formats\FormatFactory;
  * document at `/registers/{id}/oas` and `/registers/oas` under its API, not at
  * the rule's `openapi.json`, and the finding names both side by side.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 final class NlGovDocumentInfoRules {
 
@@ -60,7 +60,7 @@ final class NlGovDocumentInfoRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function check(array $oas): void {
 		$this->checkOpenApiVersion(oas: $oas);

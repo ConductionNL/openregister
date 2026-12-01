@@ -36,7 +36,7 @@ const GRID_ROW_KEYS = ['value', 'group', 'actions']
  *
  * @param {unknown} row A declared row.
  * @return {boolean} True for a plain `{value, group, actions}` row.
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 export function isGridRow(row) {
 	if (row === null || typeof row !== 'object' || Array.isArray(row)) {
@@ -56,7 +56,7 @@ export function isGridRow(row) {
  * @param {string} value The field value.
  * @param {string} group The role group.
  * @return {string} The cell key.
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 export function cellKey(value, group) {
 	return JSON.stringify([value, group])
@@ -71,7 +71,7 @@ export function cellKey(value, group) {
  *
  * @param {object} schema The schema.
  * @return {{field: string, userSource: object|null, values: string[], groups: string[], actions: string[], cells: object, kept: Array}} The grid.
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 export function gridFromSchema(schema) {
 	const matrix = schema?.authorization?.matrix ?? {}
@@ -125,7 +125,7 @@ export function gridFromSchema(schema) {
  *
  * @param {object} grid The grid from gridFromSchema(), as edited.
  * @return {{rows: Array, cellsByRow: Array<string|null>}} The rows, and per row index the cell it came from.
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 export function rowsFromGrid(grid) {
 	const rows = [...grid.kept]
@@ -151,7 +151,7 @@ export function rowsFromGrid(grid) {
  * @param {object} schema The schema as loaded.
  * @param {object} grid The edited grid.
  * @return {object} The schema to hand to schemaStore.saveSchema().
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 export function schemaWithMatrix(schema, grid) {
 	const authorization = schema?.authorization ?? {}
@@ -174,7 +174,7 @@ export function schemaWithMatrix(schema, grid) {
  *
  * @param {unknown} error The thrown value.
  * @return {string} The refusal, or an empty string when there is none to show.
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 export function refusalText(error) {
 	const data = error?.response?.data
@@ -192,7 +192,7 @@ export function refusalText(error) {
  * @param {string} text The refusal.
  * @param {Array<string|null>} cellsByRow Per row index, the cell it came from.
  * @return {{general: string[], cells: object}} The findings.
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 export function findingsByCell(text, cellsByRow) {
 	const body = text.replace(/^authorization\.matrix:\s*/, '')
@@ -217,10 +217,10 @@ export function findingsByCell(text, cellsByRow) {
  * @param {string|number} schema Schema id, uuid or slug.
  * @param {string} user The user's id.
  * @return {Promise<object>} `{schema, user, values, scopes}`.
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 export async function fetchMatrixPreview(schema, user) {
-	const url = generateUrl('/apps/openregister/api/schemas/{schema}/authorization/matrix/preview', { schema })
+	const url = generateUrl('/apps/openregister/api/v1/schemas/{schema}/authorization/matrix/preview', { schema })
 	const { data } = await axios.get(url, { params: { user } })
 	return data
 }
@@ -230,7 +230,7 @@ export async function fetchMatrixPreview(schema, user) {
  *
  * @param {string} search The search text.
  * @return {Promise<Array<{id: string, label: string}>>} The users.
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 export async function searchUsers(search) {
 	const { data } = await axios.get('/ocs/v2.php/cloud/users/details', {

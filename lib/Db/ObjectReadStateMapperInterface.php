@@ -71,6 +71,18 @@ interface ObjectReadStateMapperInterface {
 	public function uuidsForUser(string $userId, ?ListQuery $query = null): array;
 
 	/**
+	 * The uuids among some that are unread for a user: those the user has no read row for.
+	 *
+	 * @param string             $userId      The reading user's uid.
+	 * @param array<int, string> $objectUuids The uuids to check.
+	 *
+	 * @return array<int, string> The uuids that are unread for this user, in input order.
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function unreadAmong(string $userId, array $objectUuids): array;
+
+	/**
 	 * Record that a user has now seen an object, idempotently.
 	 *
 	 * The unique index on (user_id, object_uuid) is the authority: opening an

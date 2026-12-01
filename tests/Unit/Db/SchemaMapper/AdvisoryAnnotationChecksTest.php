@@ -129,7 +129,7 @@ final class AdvisoryAnnotationChecksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	#[DataProvider('checks')]
 	public function testAnInvalidBlockIsRecordedForTheSaveResponse(string $method, string $key, string $prefix, array $block): void {
@@ -189,7 +189,7 @@ final class AdvisoryAnnotationChecksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	#[DataProvider('checks')]
 	public function testNothingIsRecordedWithoutAFault(string $method, string $key): void {
@@ -233,7 +233,7 @@ final class AdvisoryAnnotationChecksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
 	 */
 	public function testAnAggregationOverARelatedSchemaIsKeptAtSave(): void {
 		$logged = [];

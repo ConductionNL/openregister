@@ -3,13 +3,13 @@
 exports[`register store refreshRegisterList asks with a search, without sharing 1`] = `
 [
   [
-    "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats&_search=a%20b%26c",
+    "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats&_search=a%20b%26c",
     {
       "method": "GET",
     },
   ],
   [
-    "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats&_search=a%20b%26c",
+    "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats&_search=a%20b%26c",
     {
       "method": "GET",
     },
@@ -20,13 +20,13 @@ exports[`register store refreshRegisterList asks with a search, without sharing 
 exports[`register store refreshRegisterList asks with an empty search, without sharing 1`] = `
 [
   [
-    "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
+    "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
     {
       "method": "GET",
     },
   ],
   [
-    "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
+    "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
     {
       "method": "GET",
     },
@@ -38,7 +38,7 @@ exports[`register store refreshRegisterList shares one request between plain ref
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/registers?_extend[]=schemas&_extend[]=@self.stats",
+      "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
       {
         "method": "GET",
       },

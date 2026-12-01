@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The response probe: bounded self-requests, judged per response rule, kept per register.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 #[CoversClass(NlGovResponseProbe::class)]
 class NlGovResponseProbeTest extends TestCase {

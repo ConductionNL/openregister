@@ -297,7 +297,7 @@ class PruneRetiredSchemasArchivalTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function testKeptRowsSkipTheSchemaAndLeaveItsRegisterLinked(): void {
 		$this->stubOneRetiredSchema(archival: false);
@@ -336,7 +336,7 @@ class PruneRetiredSchemasArchivalTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function testForceKeptRowsPrunesAndNamesTheRows(): void {
 		$schema = $this->stubOneRetiredSchema(archival: false);

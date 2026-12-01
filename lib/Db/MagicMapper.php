@@ -40,10 +40,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
+use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
+use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
+use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -51,11 +54,13 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
+use OCA\OpenRegister\Db\MagicMapper\UnionCounts;
 use OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest;
 use OCA\OpenRegister\Db\MagicMapper\PurposeBoundTables;
 use DateTime;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
@@ -89,6 +94,8 @@ use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
+use OCA\OpenRegister\Db\MagicMapper\RbacResolvers;
+use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
@@ -369,6 +376,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private array $tableExistsMemo = [];
 
 	/**
+	 * How many tables of the statistics walk's list were last marked as existing
+	 * in tableExistsMemo (-1: none yet), so the list is copied once per change,
+	 * not once per counted table.
+	 *
+	 * @var int
+	 */
+	private int $listedTablesMarked = -1;
+
+	/**
+	 * The row total the last single-statement UNION search counted alongside its page.
+	 *
+	 * Null when the last search ran in several batches, on another path, or
+	 * returned no rows (an empty page cannot carry the total).
+	 *
+	 * @var integer|null
+	 */
+	private ?int $unionRowTotal = null;
+
+	/**
 	 * Request-scoped memo for {@see getLiveMagicTables()}.
 	 *
 	 * That method lists EVERY magic table from `information_schema` and then
@@ -424,6 +450,37 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * and merged in PHP; see searchAcrossMultipleTablesWithUnion().
 	 */
 	private const UNION_ARM_BATCH_SIZE = 50;
+
+	/**
+	 * Tables per batched catalogue read (bounds the IN list).
+	 */
+	private const CATALOGUE_PRIME_CHUNK = 500;
+
+	/**
+	 * The query keys of a plain text search, the only search whose union may leave out tables without rows.
+	 *
+	 * Any other key (a property filter, `_order`, `_where`, a lens) can make an
+	 * arm builder refuse the query for one schema; that refusal must not depend
+	 * on whether the schema's table happens to hold rows.
+	 *
+	 * @var array<int, string>
+	 */
+	private const ROW_PROBE_SAFE_KEYS = [
+		'@self',
+		'_search',
+		'_limit',
+		'_offset',
+		'_page',
+		'_rbac',
+		'_multitenancy',
+		'_multitenancy_explicit',
+		'_snippet',
+	];
+
+	/**
+	 * The column a single-statement UNION search carries its row total in.
+	 */
+	private const UNION_TOTAL_COLUMN = '_union_row_total';
 
 	/**
 	 * Cache for table existence to avoid repeated database queries
@@ -780,7 +837,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 				conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
 				container: $this->container,
 				logger: $this->logger
-			)
+			),
+			resolvers: new RbacResolvers(tokenGrantSource: $this->tokenGrantSource())
 		);
 
 		$this->organizationHandler = new MagicOrganizationHandler(
@@ -790,6 +848,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			logger: $this->logger
 		);
 	}//end initializeAccessHandlers()
+
+	/**
+	 * The request's token grant source, for the RBAC handler's token ceiling.
+	 *
+	 * The one shared instance the authorization layer binds the grant on; a
+	 * container that cannot supply it leaves the handler without a token.
+	 *
+	 * @return TokenGrantSource|null The source.
+	 *
+	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1c
+	 */
+	private function tokenGrantSource(): ?TokenGrantSource {
+		try {
+			$source = $this->container->get(TokenGrantSource::class);
+		} catch (\Throwable) {
+			return null;
+		}
+
+		if ($source instanceof TokenGrantSource) {
+			return $source;
+		}
+
+		return null;
+	}//end tokenGrantSource()
 
 	/**
 	 * Build the table handler and the search handler with its related-row applier.
@@ -927,10 +1009,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * Setter injection, to avoid a circular dependency on this mapper.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
 	 */
 	private function wireStatisticsCountCallback(): void {
 		$this->statisticsHandler->setCountCallback(
 			function (array $query, Register $register, Schema $schema): int {
+				$this->markListedTablesExist();
+
 				return $this->countObjectsInRegisterSchemaTable(
 					query: $query,
 					register: $register,
@@ -938,7 +1024,74 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 				);
 			}
 		);
+		$this->statisticsHandler->setBatchCountCallback(
+			fn (array $tables): array => $this->countManyIn(tables: $tables)
+		);
 	}//end wireStatisticsCountCallback()
+
+	/**
+	 * The statistics walk counts tables it just listed from information_schema:
+	 * they exist, so mark them and do not probe each again. Copied once per
+	 * change of the list (it was copied again for every counted table).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 */
+	private function markListedTablesExist(): void {
+		$listed = ($this->statisticsHandler?->listedMagicTables() ?? []);
+		if (count($listed) === $this->listedTablesMarked) {
+			return;
+		}
+
+		foreach ($listed as $tableName) {
+			$this->tableExistsMemo[$tableName] = true;
+		}
+
+		$this->listedTablesMarked = count($listed);
+	}//end markListedTablesExist()
+
+	/**
+	 * Count the objects of many register+schema tables, unfiltered, as
+	 * countIn() counts each (RBAC and multi-tenancy apply), with the count
+	 * statements sent together (UnionCounts) instead of one round trip each.
+	 *
+	 * A table without a table and without magic mapping counts 0, as in countIn().
+	 * A key missing from the answer could not be batched (its table could not
+	 * be resolved, its query not built, or its chunk not run): the caller
+	 * counts it on its own, with countIn()'s failure handling.
+	 *
+	 * @param array<string, RegisterSchema> $tables The tables, keyed by the caller.
+	 *
+	 * @return array<string, int> The counts made, by key.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 */
+	public function countManyIn(array $tables): array {
+		$this->markListedTablesExist();
+
+		$counts = [];
+		$queries = [];
+		foreach ($tables as $key => $table) {
+			try {
+				$target = $this->resolveCountTable(register: $table->register, schema: $table->schema);
+				if ($target === null) {
+					$counts[$key] = 0;
+					continue;
+				}
+
+				$queries[$key] = $this->searchHandler->countQueryBuilder(
+					query: ['_count' => true],
+					tableSearch: new TableSearch(table: $table, tableName: $target->tableName)
+				);
+			} catch (Exception $e) {
+				// Left to the caller's own count of this table.
+				continue;
+			}
+		}
+
+		return $counts + (new UnionCounts(db: $this->db))->counts(queries: $queries);
+	}//end countManyIn()
 
 	/**
 	 * What the magic-table handlers need to run hand-built SQL.
@@ -1349,8 +1502,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		try {
 			// Use MagicSearchHandler for search with RBAC and multi-tenancy support.
-			$search = new TableSearch(table: $table, tableName: $tableName, dateTimeColumns: $this->getDateTimeColumns(tableName: $tableName));
-			$result = $this->searchHandler->searchTable(query: $query, tableSearch: $search);
+			// A table missing a column its schema declares is synced once and read again.
+			$result = (new MagicColumnDriftRetry())->run(
+				read: fn () => $this->searchHandler->searchTable(
+					query: $query,
+					tableSearch: new TableSearch(table: $table, tableName: $tableName, dateTimeColumns: $this->getDateTimeColumns(tableName: $tableName))
+				),
+				repair: fn () => $this->repairColumnDrift(table: $table, tableName: $tableName)
+			);
 
 			// If result is an integer (count), return empty array.
 			if (is_int($result) === true) {
@@ -1372,6 +1531,31 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			throw $e;
 		}//end try
 	}//end searchObjectsInRegisterSchemaTable()
+
+	/**
+	 * Sync a table the database just reported a missing column for, and say so in the log.
+	 *
+	 * @param RegisterSchema $table     The register and schema whose table fell behind.
+	 * @param string         $tableName The physical table name, for the log.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the sync fails.
+	 *
+	 * @spec openspec/changes/a-read-repairs-a-missing-column/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
+	 */
+	private function repairColumnDrift(RegisterSchema $table, string $tableName): void {
+		$this->logger->warning(
+			message: '[MagicMapper] A read found a column of the schema missing from its table; syncing the table and reading again',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'tableName' => $tableName,
+				...$this->tableIds(register: $table->register, schema: $table->schema),
+			]
+		);
+		$this->syncTableForRegisterSchema(register: $table->register, schema: $table->schema);
+	}//end repairColumnDrift()
 
 	/**
 	 * Get the list of filter properties that were ignored during the last search.
@@ -1506,8 +1690,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			return 0;
 		}
 
-		$tableName = $target->tableName;
-
 		$result = $this->runCountQuery(query: $query, target: $target);
 		if (is_int($result) === false) {
 			throw new RuntimeException('The count query did not answer with a number.');
@@ -1557,7 +1739,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$countQuery['_count'] = true;
 
 		$table = new RegisterSchema(register: $target->register, schema: $target->schema);
-		return $this->searchHandler->searchTable(query: $countQuery, tableSearch: new TableSearch(table: $table, tableName: $target->tableName));
+
+		// A table missing a column its schema declares is synced once and counted again.
+		return (new MagicColumnDriftRetry())->run(
+			read: fn () => $this->searchHandler->searchTable(query: $countQuery, tableSearch: new TableSearch(table: $table, tableName: $target->tableName)),
+			repair: fn () => $this->repairColumnDrift(table: $table, tableName: $target->tableName)
+		);
 	}//end runCountQuery()
 
 	/**
@@ -1804,11 +1991,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @return int The number of matching rows across all tables.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-limit-supports-an-explicit-unlimited-value
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
 	 */
 	public function countAcrossMultipleTables(array $query, array $registerSchemaPairs): int {
 		if (count($registerSchemaPairs) > 1 && $this->shouldUseUnionQuery(query: $query) === true) {
 			$total = 0;
-			foreach (array_chunk($registerSchemaPairs, self::UNION_ARM_BATCH_SIZE) as $batch) {
+			// Only tables this request already knows to exist are probed (the search primed them).
+			$withRows = $this->pairsWithRows(query: $query, registerSchemaPairs: $registerSchemaPairs);
+			foreach (array_chunk($withRows, self::UNION_ARM_BATCH_SIZE) as $batch) {
 				$total += $this->countUnionBatch(query: $query, registerSchemaPairs: $batch);
 			}
 
@@ -1920,6 +2110,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param array $query Search query parameters.
 	 *
 	 * @return bool True if UNION ALL can be used.
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	private function shouldUseUnionQuery(array $query): bool {
 		// Don't use UNION for aggregations (not supported). `_facets` does not count:
@@ -1933,9 +2125,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		// QueryBuilder path (the sequential one) builds. The raw-SQL UNION builder
 		// refuses them, which on this route would end in an uncaught exception
 		// (HTTP 500), so a query carrying either takes the sequential path.
-		// `_relations_contains` has no raw-SQL twin either: a union would answer
-		// without the filter.
-		$builderOnly = ['_related', '_referenced', '_ref', '_element', '_relations_contains'];
+		// `_relations_contains` and the `_registry` lens have no raw-SQL twin
+		// either: a union would answer without the filter.
+		$builderOnly = ['_related', '_referenced', '_ref', '_element', '_relations_contains', RegistryLens::KEY];
 		if (array_intersect($builderOnly, array_keys($query)) !== []) {
 			return false;
 		}
@@ -1961,17 +2153,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @return array Array of ObjectEntity objects from all tables.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
 	 */
 	private function searchAcrossMultipleTablesWithUnion(array $query, array $registerSchemaPairs): array {
-		$batches = array_chunk($registerSchemaPairs, self::UNION_ARM_BATCH_SIZE);
+		$this->primeTableCatalogueForPairs(registerSchemaPairs: $registerSchemaPairs);
+		$this->unionRowTotal = null;
 		// Which columns order as text is decided over every schema of the
 		// search, so each batch and the merge of the batches agree (REQ-CIO-001).
 		$textColumns = $this->unionTextColumns(registerSchemaPairs: $registerSchemaPairs);
+		// A table without rows adds nothing to the page or the total, only an arm to build and plan.
+		$registerSchemaPairs = $this->pairsWithRows(query: $query, registerSchemaPairs: $registerSchemaPairs);
+		if ($registerSchemaPairs === []) {
+			$this->unionRowTotal = 0;
+			return [];
+		}
+
+		$batches = array_chunk($registerSchemaPairs, self::UNION_ARM_BATCH_SIZE);
 
 		// One batch: the single-statement path, unchanged.
 		if (count($batches) <= 1) {
 			return $this->convertUnionRowsToEntities(
-				rows: $this->runUnionBatch(query: $query, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns)
+				rows: $this->runUnionBatch(query: $query, registerSchemaPairs: $registerSchemaPairs, textColumns: $textColumns, withTotal: true)
 			);
 		}
 
@@ -2013,13 +2215,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param array $query Search parameters.
 	 * @param array $registerSchemaPairs Array of register+schema pairs, already bounded by the caller.
 	 * @param array<string> $textColumns The property columns that order as text.
+	 * @param bool $withTotal Also count every row the statement matches before paging (see unionRowTotal).
 	 *
 	 * @return array Raw result rows.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
 	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only
 	 */
-	private function runUnionBatch(array $query, array $registerSchemaPairs, array $textColumns = []): array {
+	private function runUnionBatch(array $query, array $registerSchemaPairs, array $textColumns = [], bool $withTotal = false): array {
 		$qb = $this->db->getQueryBuilder();
 		$parts = [];
 
@@ -2050,14 +2256,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		// The batch orders on what it projects: a column of another batch is null in all of its rows.
 		$orderQuery = (new MagicUnionOrder(isPostgres: false))->orderable(query: $query, columns: ($allPropertyColumns ?? []));
-		$unionSql = implode(' UNION ALL ', $parts)
-			. $this->unionOrderByClause(query: $orderQuery, textColumns: $textColumns)
+		// The arms are read as one derived table. PostgreSQL accepts only
+		// output column names in the ORDER BY of a bare UNION, and the order
+		// keys are expressions (LOWER(CAST(...)) for a case-insensitive sort),
+		// so a bare UNION failed there with SQLSTATE 0A000. Asked for its
+		// total, the statement also counts every row the arms match before
+		// LIMIT/OFFSET, in a window on the very WHERE the page is read with.
+		$total = '';
+		if ($withTotal === true) {
+			$total = ', COUNT(*) OVER () AS '.self::UNION_TOTAL_COLUMN;
+		}
+
+		$unionSql = 'SELECT unioned.*'.$total.' FROM ('.implode(' UNION ALL ', $parts).') unioned';
+
+		$unionSql .= $this->unionOrderByClause(query: $orderQuery, textColumns: $textColumns)
 			. $this->unionPage(query: $query)->limitClause();
 
 		// Execute the combined query.
 		$stmt = $qb->getConnection()->prepare($unionSql);
 		$stmt->execute();
 		$rows = $stmt->fetchAll();
+		if ($withTotal === true) {
+			$rows = $this->takeUnionRowTotal(rows: $rows);
+		}
 
 		$this->logger->debug(
 			message: '[MagicMapper] Union batch completed',
@@ -2071,6 +2292,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return $rows;
 	}//end runUnionBatch()
+
+	/**
+	 * Record the window total a single-statement UNION carried and drop it from its rows.
+	 *
+	 * @param array $rows The rows, each with the total column.
+	 *
+	 * @return array The rows without it.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
+	 */
+	private function takeUnionRowTotal(array $rows): array {
+		if ($rows === []) {
+			return $rows;
+		}
+
+		$this->unionRowTotal = (int)($rows[0][self::UNION_TOTAL_COLUMN] ?? 0);
+		foreach (array_keys($rows) as $index) {
+			unset($rows[$index][self::UNION_TOTAL_COLUMN]);
+		}
+
+		return $rows;
+	}//end takeUnionRowTotal()
 
 	/**
 	 * The rows of one batch from its first row up to the end of the caller's page.
@@ -2526,7 +2769,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			}
 
 			foreach ($properties as $propertyName => $propertyConfig) {
-				if (in_array($propertyName, MagicSchemaColumns::CONFIGURATION_FIELDS, true) === true) {
+				if (MagicSchemaColumns::isConfigurationEntry(name: $propertyName, config: $propertyConfig) === true) {
 					continue;
 				}
 
@@ -2568,7 +2811,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			}
 
 			foreach ($properties as $propertyName => $propertyConfig) {
-				if (is_array($propertyConfig) === false || in_array($propertyName, MagicSchemaColumns::CONFIGURATION_FIELDS, true) === true) {
+				if (is_array($propertyConfig) === false || MagicSchemaColumns::isConfigurationEntry(name: $propertyName, config: $propertyConfig) === true) {
 					continue;
 				}
 
@@ -3069,7 +3312,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return MagicColumnSql
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function columnSql(): MagicColumnSql {
 		$platform = $this->db->getDatabasePlatform();
@@ -3105,15 +3348,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	/**
 	 * Create the indexes of a table created just now; on MariaDB the standard ones go in one statement.
 	 *
+	 * The indexer gets the text search configuration here too, as on a sync: without it a new
+	 * table had no stemmed `_tsv_idx` GIN index until its schema was next synced, and every
+	 * `_search` on it scanned the whole table for the stemmed arm.
+	 *
 	 * @param string $tableName The table name
 	 * @param Schema $schema    The schema for index analysis
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
 	 */
 	private function createNewTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
 		$run->indexesAtOnce = ($this->db->getDatabasePlatform() instanceof MariaDBPlatform);
-		$indexer = new MagicTableIndexer(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe());
+		$indexer = new MagicTableIndexer(
+			db: $this->db,
+			logger: $this->logger,
+			trgm: $this->trgmProbe(),
+			textSearchConfig: $this->textSearch?->active()
+		);
 		$indexer->create(run: $run, schema: $schema);
 	}//end createNewTableIndexes()
 
@@ -3814,7 +4068,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return TableStructureSync
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function tableSync(string $tableName, MagicColumnDrift $columns): TableStructureSync {
 		$platform = $this->db->getDatabasePlatform();
@@ -4034,7 +4288,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	public function updateTableIndexes(string $tableName, Schema $schema): void {
 		// Create what the properties ask for, then drop the convention-named
@@ -4055,7 +4309,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @throws Exception When the catalogue cannot be read.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 	 */
 	public function tableIndexes(Register $register, Schema $schema): array {
 		if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
@@ -4077,7 +4331,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return bool True on PostgreSQL with pg_trgm installed.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
 	 */
 	public function canBuildTextSearchIndex(): bool {
 		return $this->hasPgTrgmExtension();
@@ -4092,7 +4346,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	private function dropUnaskedIndexes(string $tableName, Schema $schema): void {
 		$run     = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
@@ -4278,6 +4532,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If object not found.
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 * @spec openspec/specs/magic-table-reads/spec.md
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function findInTable(RegisterSchema $table, MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
 		$register       = $table->register;
@@ -4329,7 +4584,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 				registerId: $register->getId(),
 				tableName: $lookup->tableName
 			);
-		}
+		} else if ($this->rbacHandler !== null) {
+			// An administrator's read skips both filters, yet a scale that binds administrators still narrows it.
+			$this->rbacHandler->applyAdministratorClassification(
+				call: (new RbacFilterCall(qb: $qb, schema: $schema))->onTable(tableName: $lookup->tableName)
+			);
+		}//end if
 
 		return $this->fetchSingleObject(qb: $qb, lookup: $lookup);
 	}//end findInTable()
@@ -5384,9 +5644,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext::multitenancy() is a pure request-state read
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function crossTableHitIsReadable(MagicCrossTableHit $hit): bool {
-		if ($hit->rbac === false && OrganisationContext::multitenancy(requested: $hit->multitenancy) === false) {
+		if ($hit->rbac === false && OrganisationContext::multitenancy(requested: $hit->multitenancy) === false
+			&& $this->administratorClassificationNarrows(hit: $hit) === false
+		) {
 			return true;
 		}
 
@@ -5447,6 +5710,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end crossTableHitIsReadable()
 
 	/**
+	 * Whether a scale that binds administrators narrows this unscoped hit, so it is checked like a scoped one.
+	 *
+	 * @param MagicCrossTableHit $hit The hit.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	private function administratorClassificationNarrows(MagicCrossTableHit $hit): bool {
+		if ($hit->schema === null || $this->rbacHandler === null) {
+			return false;
+		}
+
+		return $this->rbacHandler->administratorClassificationSql(
+			call: (new RbacAccessCall(schema: $hit->schema))->onTable(tableName: $hit->tableName)
+		) !== null;
+	}//end administratorClassificationNarrows()
+
+	/**
 	 * List the live (non-orphaned) magic tables on this instance.
 	 *
 	 * A table `{prefix}openregister_table_{registerId}_{schemaId}` is only a live
@@ -5481,10 +5763,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function invalidateTableMemos(): void {
 		$this->tableExistsMemo = [];
+		$this->listedTablesMarked = -1;
 		$this->liveMagicTablesMemo = null;
 
 		// The statistics handler keeps a THIRD memo of the same fact, and it was
@@ -6680,12 +6963,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	public function findAllInRegisterSchemaTable(RegisterSchema $table, ListQuery $listing=new ListQuery(limit: ListQuery::UNBOUNDED)): array {
-		$register = $table->register;
-		$schema   = $table->schema;
-		$limit    = $listing->limitOrNull();
-		$offset   = $listing->offset;
-		$filters  = $listing->filters;
-		$sort     = $listing->sort;
+		$limit   = $listing->limitOrNull();
+		$offset  = $listing->offset;
+		$filters = $listing->filters;
+		$sort    = $listing->sort;
 
 		$query = [];
 
@@ -6967,7 +7248,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return array The serialised object.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-expired-object-sweep/tasks.md#task-2.1
 	 */
 	private function withStoredExpiry(ObjectEntity $entity): array {
 		$objectData = $entity->jsonSerialize();
@@ -7339,7 +7620,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @throws HookStoppedException When a listener stops the delete.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
 	public function assertDeletable(ObjectEntity $entity): void {
 		$deletingEvent = new ObjectDeletingEvent(object: $entity);
@@ -9094,6 +9375,249 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end loadTableColumnCache()
 
 	/**
+	 * Read the catalogue of every table of the given register+schema pairs at once.
+	 *
+	 * @param array<int, array{register?: Register|null, schema?: Schema|null}> $registerSchemaPairs The pairs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-many-magic-tables-reads-their-catalogue-in-one-query
+	 */
+	private function primeTableCatalogueForPairs(array $registerSchemaPairs): void {
+		$tableNames = [];
+		foreach ($registerSchemaPairs as $pair) {
+			$register = ($pair['register'] ?? null);
+			$schema   = ($pair['schema'] ?? null);
+			if ($register instanceof Register && $schema instanceof Schema) {
+				$tableNames[] = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
+			}
+		}
+
+		$this->primeTableCatalogue(tableNames: $tableNames);
+	}//end primeTableCatalogueForPairs()
+
+	/**
+	 * The pairs of a plain text search whose tables hold at least one row.
+	 *
+	 * A cross-table search built, planned and ran an arm for every magic table
+	 * the reader may search, also for the tables without a single row (31 of
+	 * 43 on a fresh install): each arm costs ~0.5 ms to build in PHP and the
+	 * same again in the database, whatever it finds. One `LIMIT 1` probe per
+	 * table, all in one statement, says which tables hold rows; the others are
+	 * left out. Their arms could not have matched, so the page and the total
+	 * are the same. Only tables this request knows to exist are probed; a pair
+	 * whose table is not known keeps its arm (and the create-on-demand path of
+	 * unionTableForPair()). Queries with any key outside ROW_PROBE_SAFE_KEYS
+	 * keep every arm, so a per-schema refusal still fires. A failed probe
+	 * keeps every pair.
+	 *
+	 * @param array $query               The search or count query.
+	 * @param array $registerSchemaPairs The pairs.
+	 *
+	 * @return array The pairs to build arms for, in their order.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 */
+	private function pairsWithRows(array $query, array $registerSchemaPairs): array {
+		if (count($registerSchemaPairs) < 2 || array_diff(array_map('strval', array_keys($query)), self::ROW_PROBE_SAFE_KEYS) !== []) {
+			return $registerSchemaPairs;
+		}
+
+		$tables = [];
+		foreach ($registerSchemaPairs as $index => $pair) {
+			$table = $this->knownTableOfPair(pair: $pair);
+			if ($table !== null) {
+				$tables[$index] = $table;
+			}
+		}
+
+		if (count($tables) < 2) {
+			return $registerSchemaPairs;
+		}
+
+		try {
+			$holding = $this->tablesHoldingRows(tableNames: array_values(array_unique($tables)));
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				message: '[MagicMapper] Row probe failed, searching every table',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return $registerSchemaPairs;
+		}
+
+		$kept = [];
+		foreach ($registerSchemaPairs as $index => $pair) {
+			if (isset($tables[$index]) === false || isset($holding[$tables[$index]]) === true) {
+				$kept[] = $pair;
+			}
+		}
+
+		return $kept;
+	}//end pairsWithRows()
+
+	/**
+	 * The table of a pair when this request knows that table exists.
+	 *
+	 * @param array $pair The pair, with 'register' and 'schema'.
+	 *
+	 * @return string|null The table name without the database prefix, or null.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 */
+	private function knownTableOfPair(array $pair): ?string {
+		$register = ($pair['register'] ?? null);
+		$schema   = ($pair['schema'] ?? null);
+		if (($register instanceof Register) === false || ($schema instanceof Schema) === false) {
+			return null;
+		}
+
+		$table = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
+		if (($this->tableExistsMemo[$table] ?? false) !== true) {
+			return null;
+		}
+
+		return $table;
+	}//end knownTableOfPair()
+
+	/**
+	 * Which of these tables hold at least one row, one `LIMIT 1` probe each in one statement per chunk.
+	 *
+	 * @param array<int, string> $tableNames Magic table names without the database prefix.
+	 *
+	 * @return array<string, true> The table names that hold a row.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 */
+	private function tablesHoldingRows(array $tableNames): array {
+		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
+		$holding    = [];
+		foreach (array_chunk($tableNames, self::UNION_ARM_BATCH_SIZE) as $chunk) {
+			$arms = [];
+			foreach ($chunk as $position => $tableName) {
+				$table  = $this->quoteIdentifier(name: $this->getFullTableName(tableName: $tableName), isPostgres: $isPostgres);
+				$arms[] = 'SELECT probe_index FROM (SELECT '.(int)$position.' AS probe_index FROM '.$table.' LIMIT 1) probe_'.(int)$position;
+			}
+
+			$stmt = $this->db->prepare(implode(' UNION ALL ', $arms));
+			$stmt->execute();
+			while (($row = $stmt->fetch()) !== false) {
+				$holding[$chunk[(int)$row['probe_index']]] = true;
+			}
+		}
+
+		return $holding;
+	}//end tablesHoldingRows()
+
+	/**
+	 * Fill the column caches and the table-exists memo of many tables with one catalogue query.
+	 *
+	 * A search across many magic tables asked information_schema twice per
+	 * table: once whether the table exists, once for its columns (64 queries
+	 * for 32 tables, ~10 ms of database time and the same again in PHP). A
+	 * table with columns exists, so one `information_schema.columns` read over
+	 * all of them answers both. Only what the read finds is recorded: a table
+	 * it does not return keeps the one-table path (probe, create when magic
+	 * mapping is on, then read its columns), so a missing table is never
+	 * cached as missing. Tables already in the caches are not read again. A
+	 * single table keeps the one-table query. SQLite has no information_schema.
+	 *
+	 * @param array<int, string> $tableNames Magic table names without the database prefix.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-many-magic-tables-reads-their-catalogue-in-one-query
+	 */
+	private function primeTableCatalogue(array $tableNames): void {
+		$wanted = $this->tablesMissingFromCatalogueCaches(tableNames: $tableNames);
+		if (count($wanted) < 2) {
+			return;
+		}
+
+		foreach (array_chunk($wanted, self::CATALOGUE_PRIME_CHUNK, true) as $chunk) {
+			try {
+				if ($this->db->getDatabasePlatform() instanceof SqlitePlatform) {
+					return;
+				}
+
+				$columns = $this->readCatalogueColumns(fullTableNames: array_keys($chunk));
+			} catch (\Throwable $e) {
+				// The one-table path still answers every question; it only costs more queries.
+				$this->logger->debug(
+					message: '[MagicMapper] Batched catalogue read failed, reading tables one by one',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+				);
+				return;
+			}
+
+			foreach ($columns as $fullTableNameLower => $tableColumns) {
+				if (isset($chunk[$fullTableNameLower]) === false) {
+					continue;
+				}
+
+				self::$columnExistsCache[$fullTableNameLower] = $tableColumns['names'];
+				self::$columnTypeCache[$fullTableNameLower]   = $tableColumns['types'];
+				$this->tableExistsMemo[$chunk[$fullTableNameLower]] = true;
+			}
+		}
+	}//end primeTableCatalogue()
+
+	/**
+	 * The tables whose columns or existence this request has not read yet.
+	 *
+	 * @param array<int, string> $tableNames Magic table names without the database prefix.
+	 *
+	 * @return array<string, string> Lower-cased prefixed table name => the name as given.
+	 */
+	private function tablesMissingFromCatalogueCaches(array $tableNames): array {
+		$prefix = $this->getTablePrefix();
+		$wanted = [];
+		foreach ($tableNames as $tableName) {
+			$fullTableNameLower = strtolower($prefix . $tableName);
+			$known = isset(self::$columnExistsCache[$fullTableNameLower], self::$columnTypeCache[$fullTableNameLower]);
+			if ($known === false || isset($this->tableExistsMemo[$tableName]) === false) {
+				$wanted[$fullTableNameLower] = $tableName;
+			}
+		}
+
+		return $wanted;
+	}//end tablesMissingFromCatalogueCaches()
+
+	/**
+	 * Read the column names and types of the given tables in one query.
+	 *
+	 * The table_name column is compared as stored, like the one-table query,
+	 * so the catalog index applies on PostgreSQL.
+	 *
+	 * @param array<int, string> $fullTableNames Lower-cased, prefixed table names.
+	 *
+	 * @return array<string, array{names: array<string, bool>, types: array<string, string>}> Per table that has columns.
+	 *
+	 * @throws \Exception If the information_schema query fails.
+	 */
+	private function readCatalogueColumns(array $fullTableNames): array {
+		$placeholders = implode(', ', array_fill(0, count($fullTableNames), '?'));
+		$sql = 'SELECT table_name AS tbl, LOWER(column_name) AS col, LOWER(data_type) AS col_type FROM information_schema.columns'
+			. ' WHERE table_name IN (' . $placeholders . ') AND ' . $this->catalogueScope();
+
+		$stmt = $this->db->prepare($sql);
+		$stmt->execute(array_values($fullTableNames));
+
+		$columns = [];
+		while (($row = $stmt->fetch()) !== false) {
+			$table = strtolower((string)($row['tbl'] ?? $row['TBL'] ?? ''));
+			$column = (string)($row['col'] ?? $row['COL'] ?? '');
+			if ($table === '' || $column === '') {
+				continue;
+			}
+
+			$columns[$table]['names'][$column] = true;
+			$columns[$table]['types'][$column] = (string)($row['col_type'] ?? $row['COL_TYPE'] ?? '');
+		}
+
+		return $columns;
+	}//end readCatalogueColumns()
+
+	/**
 	 * List the columns of a table whose real database type is a date or time stamp.
 	 *
 	 * PostgreSQL reports `date` and `timestamp with[out] time zone`; MySQL and
@@ -10426,6 +10950,21 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end getStatistics()
 
 	/**
+	 * Run read-only statistics work that counts each register/schema pair at most once.
+	 *
+	 * @param callable(): T $work Read-only work; it must not write objects.
+	 *
+	 * @return T What $work returns.
+	 *
+	 * @template T
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function rememberPairCounts(callable $work): mixed {
+		return $this->statisticsHandler->rememberPairCounts(work: $work);
+	}//end rememberPairCounts()
+
+	/**
 	 * Get object statistics grouped by schema for multiple schemas.
 	 *
 	 * Returns per-schema statistics using one count query per register-schema pair,
@@ -11616,16 +12155,34 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			];
 		}
 
+		// One query each for every register and schema the loop below finds by id.
+		$this->registerMapper->preloadUnfiltered(ids: array_values($search->schemaToRegisterId));
+		$this->schemaMapper->preloadUnfiltered(ids: $search->schemaIds);
+
 		foreach ($search->schemaIds as $schemaId) {
 			$this->addSchemaToMultiSchemaSearch(search: $search, schemaId: $schemaId);
 		}
 
+		// A query that filters on properties is counted per table first, as
+		// before: that count refuses a filter on an encrypted property before
+		// any search runs (see searchObjectsGloballyBySearch()).
+		$countedFirst = self::filtersOnProperties(query: $search->countQuery);
+		if ($countedFirst === true) {
+			$search->total = $this->countMultiSchemaTables(search: $search);
+		}
+
 		$results = [];
+		$this->unionRowTotal = null;
 		if (empty($search->pairs) === false) {
 			$results = $this->searchAcrossMultipleTables(
 				query: $search->withFlags(query: $search->searchQuery),
 				registerSchemaPairs: $search->pairs
 			);
+		}
+
+		// Otherwise the single-statement UNION counted its own total, or each table is counted now.
+		if ($countedFirst === false) {
+			$search->total = ($this->unionRowTotal ?? $this->countMultiSchemaTables(search: $search));
 		}
 
 		return [
@@ -11639,14 +12196,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end searchObjectsPaginatedMultiSchema()
 
 	/**
-	 * Add one schema's table to a multi-schema search and count its matches.
+	 * Add one schema's table to a multi-schema search.
 	 *
 	 * @param MultiSchemaSearch $search   The search.
 	 * @param mixed             $schemaId The schema id as the caller gave it.
 	 *
-	 * @throws \OCA\OpenRegister\Exception\EncryptedFieldFilterException When the count filters on an encrypted field.
-	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
 	 */
 	private function addSchemaToMultiSchemaSearch(MultiSchemaSearch $search, mixed $schemaId): void {
 		$schemaIdInt = (int)$schemaId;
@@ -11663,21 +12220,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			$schema = $this->schemaMapper->find($schemaIdInt, _multitenancy: false, _rbac: false);
 			$search->schemasCache[$schema->getId()] = $schema->jsonSerialize();
 			$search->pairs[] = ['register' => $register, 'schema' => $schema];
-
-			// Scope the per-table count to THIS schema: re-applying a large `@self.schema`
-			// allow-list as an IN() on each single-table count is redundant and trips
-			// the database's 1000-element IN-list cap.
-			$countQuery = $search->withFlags(query: $search->countQuery);
-			$countQuery['@self']['schema'] = $schema->getId();
-			$search->total += $this->countObjectsInRegisterSchemaTable(
-				query: $countQuery,
-				register: $register,
-				schema: $schema
-			);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
-			// Fail loud: never silently drop a schema from the total because its
-			// count hit an encrypted-field filter or a refused `_where` tree.
-			throw $e;
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicMapper] Failed to load schema for multi-schema search',
@@ -11685,6 +12227,49 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			);
 		}//end try
 	}//end addSchemaToMultiSchemaSearch()
+
+	/**
+	 * Sum the per-table counts of a multi-schema search.
+	 *
+	 * Used when the search did not count its own total (several batches, the
+	 * sequential path, or an empty page).
+	 *
+	 * @param MultiSchemaSearch $search The search, its pairs added.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\EncryptedFieldFilterException When a count filters on an encrypted field.
+	 *
+	 * @return int The total.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
+	 */
+	private function countMultiSchemaTables(MultiSchemaSearch $search): int {
+		$total = 0;
+		foreach ($search->pairs as $pair) {
+			try {
+				// Scope the per-table count to THIS schema: re-applying a large `@self.schema`
+				// allow-list as an IN() on each single-table count is redundant and trips
+				// the database's 1000-element IN-list cap.
+				$countQuery = $search->withFlags(query: $search->countQuery);
+				$countQuery['@self']['schema'] = $pair['schema']->getId();
+				$total += $this->countObjectsInRegisterSchemaTable(
+					query: $countQuery,
+					register: $pair['register'],
+					schema: $pair['schema']
+				);
+			} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+				// Fail loud: never silently drop a schema from the total because its
+				// count hit an encrypted-field filter or a refused `_where` tree.
+				throw $e;
+			} catch (\Exception $e) {
+				$this->logger->warning(
+					message: '[MagicMapper] Failed to count a schema of a multi-schema search',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $pair['schema']->getId(), 'error' => $e->getMessage()]
+				);
+			}//end try
+		}//end foreach
+
+		return $total;
+	}//end countMultiSchemaTables()
 
 	/**
 	 * The owning register of a schema, loaded on first use.
@@ -11861,10 +12446,18 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * Reads the search query (with `_search`), the count query and the RBAC and
 	 * multitenancy flags from the search request; both queries carry the flags.
+	 * A query without property filters takes its total from the search
+	 * statement itself when it ran as one UNION and returned rows, else from
+	 * one count statement across the tables. A query that filters on
+	 * properties (or carries a `_where` tree) is counted per table first, as
+	 * before: the per-table count is what refuses a filter on an encrypted
+	 * property, and the raw UNION arms do not repeat that refusal.
 	 *
 	 * @param array $request The search request: `search`, `count`, `rbac`, `multitenancy`.
 	 *
 	 * @return array Search results with pagination info.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
 	 */
 	private function searchObjectsGloballyBySearch(array $request): array {
 		$tables = $this->globallyReadableTables();
@@ -11879,9 +12472,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		}
 
 		$flags = ['_rbac' => $request['rbac'], '_multitenancy' => $request['multitenancy']];
+		$countQuery = array_replace($request['count'], $flags);
+		$filtered   = self::filtersOnProperties(query: $countQuery);
+		$total      = null;
+		if ($filtered === true) {
+			// Counted per table first, as before: that count refuses a filter on
+			// an encrypted property before any search runs.
+			$total = $this->countInTables(pairs: $tables['pairs'], countQuery: $countQuery);
+		}
+
+		$this->unionRowTotal = null;
+		$results = $this->searchAcrossMultipleTables(query: array_replace($request['search'], $flags), registerSchemaPairs: $tables['pairs']);
 		return [
-			'results' => $this->searchAcrossMultipleTables(query: array_replace($request['search'], $flags), registerSchemaPairs: $tables['pairs']),
-			'total' => $this->countInTables(pairs: $tables['pairs'], countQuery: array_replace($request['count'], $flags)),
+			'results' => $results,
+			'total' => ($total ?? $this->unionRowTotal ?? $this->countAcrossMultipleTables(query: $countQuery, registerSchemaPairs: $tables['pairs'])),
 			'registers' => $tables['registers'],
 			'schemas' => $tables['schemas'],
 			'ignoredFilters' => [],
@@ -11890,16 +12494,61 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end searchObjectsGloballyBySearch()
 
 	/**
+	 * Whether a query filters on object properties: any key that is not
+	 * `_`-prefixed or `@self`, or a `_where` tree.
+	 *
+	 * @param array $query The query.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
+	 */
+	private static function filtersOnProperties(array $query): bool {
+		foreach (array_keys($query) as $key) {
+			$key = (string)$key;
+			if ($key === '_where' || ($key !== '@self' && str_starts_with($key, '_') === false)) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end filtersOnProperties()
+
+	/**
+	 * Sum the count query over the given register+schema tables, one count per table.
+	 *
+	 * @param list<array{register: Register, schema: Schema}> $pairs      The tables
+	 * @param array                                           $countQuery The count query, flags included
+	 *
+	 * @return int
+	 */
+	private function countInTables(array $pairs, array $countQuery): int {
+		$total = 0;
+		foreach ($pairs as $pair) {
+			$total += $this->countObjectsInRegisterSchemaTable(query: $countQuery, register: $pair['register'], schema: $pair['schema']);
+		}
+
+		return $total;
+	}//end countInTables()
+
+	/**
 	 * Every register+schema table the purpose gate lets this request read, with its serialised register and schema.
 	 *
-	 * A pair whose register or schema cannot be loaded is skipped.
+	 * A pair whose register or schema cannot be loaded is skipped. The
+	 * registers and schemas are loaded with one query each first.
 	 *
 	 * @return array{pairs: list<array{register: Register, schema: Schema}>, registers: array, schemas: array}
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
 	 */
 	private function globallyReadableTables(): array {
 		$idPairs = $this->getAllRegisterSchemaPairs();
 		$gate    = $this->purposeBoundTables();
 		$found   = ['pairs' => [], 'registers' => [], 'schemas' => []];
+
+		// One query each for every register and schema the loop below finds by id.
+		$this->registerMapper->preloadUnfiltered(ids: array_column($idPairs, 'registerId'));
+		$this->schemaMapper->preloadUnfiltered(ids: array_column($idPairs, 'schemaId'));
 		foreach ($idPairs as $idPair) {
 			$table = $this->readableTableOf(idPair: $idPair, gate: $gate);
 			if ($table === null) {
@@ -11935,23 +12584,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			return null;
 		}
 	}//end readableTableOf()
-
-	/**
-	 * Sum the count query over the given register+schema tables.
-	 *
-	 * @param list<array{register: Register, schema: Schema}> $pairs      The tables
-	 * @param array                                           $countQuery The count query, flags included
-	 *
-	 * @return int
-	 */
-	private function countInTables(array $pairs, array $countQuery): int {
-		$total = 0;
-		foreach ($pairs as $pair) {
-			$total += $this->countObjectsInRegisterSchemaTable(query: $countQuery, register: $pair['register'], schema: $pair['schema']);
-		}
-
-		return $total;
-	}//end countInTables()
 
 	/**
 	 * Get size distribution chart data for objects.

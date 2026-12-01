@@ -39,6 +39,8 @@ final class DocumentAnonymization {
 	 *                                       back to the file's parent folder.
 	 * @param bool|null   $preserveStructure PDF only: null = auto (preserve iff the input is a tagged PDF),
 	 *                                       true = attempt, false = skip but still measure.
+	 * @param bool|null   $fourEyes          True to require that someone other than the checker
+	 *                                       anonymises on this run; null follows the setting.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -47,6 +49,7 @@ final class DocumentAnonymization {
 		public readonly string $scope='document',
 		public readonly ?string $fileKey=null,
 		public readonly ?bool $preserveStructure=null,
+		public readonly ?bool $fourEyes=null,
 	) {
 	}//end __construct()
 }//end class

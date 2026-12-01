@@ -364,6 +364,30 @@ class AuthorizationServiceHardeningTest extends TestCase {
 		$this->service()->validatePayload(['iat' => time() + 600, 'exp' => time() + 1200]);
 	}//end testAnIatInTheFutureIsRefused()
 
+	public function testAZgwPayloadMayCarryTheIatTheVngCollectionsSign(): void {
+		// VNG's ZGW collections sign with iat = now + 257 s; validatePayload() refuses that.
+		$refusedWith = null;
+		try {
+			$this->service()->validateZgwPayload(['iat' => time() + 257, 'exp' => time() + 1200]);
+		} catch (AuthenticationException $e) {
+			$refusedWith = $e->getMessage();
+		}
+
+		$this->assertNull($refusedWith, 'A ZGW token with iat 257 s ahead must be accepted.');
+	}//end testAZgwPayloadMayCarryTheIatTheVngCollectionsSign()
+
+	public function testAZgwPayloadIssuedMoreThanFiveMinutesAheadIsRefused(): void {
+		$this->expectException(AuthenticationException::class);
+		$this->expectExceptionMessage('invalid issue time');
+		$this->service()->validateZgwPayload(['iat' => time() + 600, 'exp' => time() + 1200]);
+	}//end testAZgwPayloadIssuedMoreThanFiveMinutesAheadIsRefused()
+
+	public function testANonZgwPayloadKeepsTheSixtySecondSkew(): void {
+		$this->expectException(AuthenticationException::class);
+		$this->expectExceptionMessage('invalid issue time');
+		$this->service()->validatePayload(['iat' => time() + 257, 'exp' => time() + 1200]);
+	}//end testANonZgwPayloadKeepsTheSixtySecondSkew()
+
 	public function testALongLifetimeIsStillAccepted(): void {
 		// The 3600 s cap integriq applies is an open question (Q4): not built here.
 		$refusedWith = null;

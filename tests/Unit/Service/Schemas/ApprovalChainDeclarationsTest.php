@@ -7,7 +7,7 @@
  * The schema body's approval-chain declaration, read the way the guard read it
  * before the reading moved to Core.
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  */
 
 declare(strict_types=1);

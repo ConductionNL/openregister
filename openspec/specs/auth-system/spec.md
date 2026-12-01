@@ -34,6 +34,14 @@ OpenRegister MUST accept authentication via Nextcloud session cookies, HTTP Basi
 - **WHEN** the consumer sends `Authorization: Bearer {jwt-token}`
 - **THEN** `AuthorizationService::authorizeJwt()` MUST parse the token, extract the `iss` claim, look up the matching Consumer via `ConsumerMapper::findAll(['name' => issuer])`, verify the HMAC signature (HS256/HS384/HS512) using the Consumer's `authorizationConfiguration.publicKey`, validate `iat` and `exp` claims, and call `$this->userSession->setUser()` with the Consumer's mapped Nextcloud user (`Consumer::getUserId()`)
 
+#### Scenario: A ZGW consumer's iat may lie up to 300 seconds ahead
+- **GIVEN** a token presented to a ZGW API (dossiq's ZGW endpoints), whose `iat` lies between 60 and 300 seconds after the moment it is checked (VNG's ZGW API test collections sign with `iat = now + 257 s`)
+- **WHEN** the serving app validates its claims with `AuthorizationService::validateZgwPayload()`
+- **THEN** the token MUST be accepted on its `iat` (`JwtValidator::ZGW_ISSUE_TIME_SKEW_SECONDS` = 300)
+- **AND** an `iat` more than 300 seconds ahead MUST be refused with 'The token has an invalid issue time'
+- **AND** `nbf`, `exp` and the `jti` replay check MUST be the same as for any other consumer
+- **AND** every other consumer (`authorizeJwt()`, `validatePayload()`) MUST keep the 60 second skew
+
 #### Scenario: API key authentication for MCP and service-to-service calls
 - **GIVEN** an API consumer configured with `authorizationType: apiKey` and a map of valid keys to user IDs in `authorizationConfiguration`
 - **WHEN** a request includes the API key in the designated header
@@ -491,41 +499,6 @@ When an administrator limits OpenRegister to specific Nextcloud groups (the *"Li
 - **WHEN** `alice` calls `POST`, `PUT`, `PATCH`, or `DELETE` on `/api/registers` or `/api/schemas`
 - **THEN** the request MUST NOT succeed — it is either blocked by the Nextcloud app-group restriction (non-public route) or rejected by the register/schema write authorization check (HTTP 403)
 
-### Requirement: Public read endpoints MUST require an authenticated user except for published resources
-Marking register/schema read endpoints `#[PublicPage]` also exposes them to fully anonymous callers. Register and schema **definitions** MUST NOT be served to anonymous callers unless the specific resource is published. A resource is *published* when its `published` field is set (non-null) and its `depublished` field is null. Authenticated users are unaffected and continue to receive results scoped by the existing RBAC / multitenancy rules.
-
-#### Scenario: Anonymous list returns only published registers/schemas
-- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
-- **WHEN** the caller requests `GET /api/registers` or `GET /api/schemas`
-- **THEN** the response MUST contain only resources whose `published` is non-null and `depublished` is null
-- **AND** unpublished resources MUST be absent from the result set
-
-#### Scenario: Anonymous show of an unpublished resource is rejected
-- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
-- **AND** register/schema `X` is not published
-- **WHEN** the caller requests `GET /api/registers/X` or `GET /api/schemas/X`
-- **THEN** the response MUST be HTTP 401 (authentication required)
-
-#### Scenario: Anonymous show of a published resource succeeds
-- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
-- **AND** register/schema `Y` is published (`published` set, `depublished` null)
-- **WHEN** the caller requests `GET /api/registers/Y` or `GET /api/schemas/Y`
-- **THEN** the response MUST be HTTP 200 with the resource definition
-
-#### Scenario: Authenticated read is unaffected by the published gate
-- **GIVEN** user `bob` is authenticated
-- **WHEN** `bob` reads registers/schemas
-- **THEN** the published/unpublished gate MUST NOT apply — `bob` receives every resource permitted by his RBAC scope, published or not
-
-### Requirement: The published-visibility gate MUST derive from server-side entity state
-The decision to expose a register or schema to an anonymous caller MUST be derived from the persisted `published`/`depublished` fields on the entity, never from client-supplied request parameters. This prevents an anonymous caller from bypassing the gate by asserting visibility in the request.
-
-#### Scenario: Client cannot assert published state
-- **GIVEN** an anonymous caller requests an unpublished register `X` with a query/body parameter claiming `published=true`
-- **WHEN** the read-visibility guard evaluates the request
-- **THEN** the guard MUST ignore the client-supplied value and use the entity's persisted `published`/`depublished` fields
-- **AND** the request MUST be rejected with HTTP 401
-
 ### Requirement: Object write operations MUST fail closed for anonymous callers
 Creating or updating an object MUST be denied for an anonymous caller (no resolved Nextcloud user) unless the target schema's `authorization` explicitly grants the `public` group the requested write action. A schema with no `authorization` block, or no entry for the action, MUST NOT permit anonymous writes by default. Authenticated callers are out of scope of this requirement (their write authorization is governed by the existing schema RBAC rules).
 
@@ -878,6 +851,47 @@ For external API consumers authenticating via OAuth2, the access token's `scope`
 - **WHEN** the auth-system bootstraps the token-scope translator
 - **THEN** the translator's accepted scope vocabulary MUST equal the keys of that scopes map
 - **AND** any deployment-specific scope added to OAS MUST automatically become acceptable to the translator without code changes
+
+### Requirement: Public read endpoints MUST require an authenticated user except for RBAC-public resources
+Marking register/schema read endpoints `#[PublicPage]` also exposes them to fully anonymous callers. Register and schema **definitions** MUST NOT be served to anonymous callers unless the specific resource is made public through an RBAC authorization rule that grants the `public` group `read` access (optionally time-windowed via a `publicatiedatum`/`$now` match). The legacy `published`/`depublished` entity columns are removed; the anonymous-visibility gate MUST be derived from the RBAC rule evaluation, not from those columns. Authenticated users are unaffected and continue to receive results scoped by the existing RBAC / multitenancy rules.
+
+#### Scenario: Anonymous list returns only RBAC-public registers/schemas
+- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
+- **WHEN** the caller requests `GET /api/registers` or `GET /api/schemas`
+- **THEN** the response MUST contain only resources whose authorization grants the `public` group `read` (and whose `publicatiedatum` match, if present, resolves true against `$now`)
+- **AND** resources without such a public RBAC grant MUST be absent from the result set
+
+#### Scenario: Anonymous show of a non-public resource is rejected
+- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
+- **AND** register/schema `X` has no RBAC rule granting the `public` group `read`
+- **WHEN** the caller requests `GET /api/registers/X` or `GET /api/schemas/X`
+- **THEN** the response MUST be HTTP 401 (authentication required)
+
+#### Scenario: Anonymous show of an RBAC-public resource succeeds
+- **GIVEN** no Nextcloud user is resolved on the request (anonymous)
+- **AND** register/schema `Y` has an authorization rule `{"read": [{"group": "public"}]}` (or a `publicatiedatum` match that resolves true against `$now`)
+- **WHEN** the caller requests `GET /api/registers/Y` or `GET /api/schemas/Y`
+- **THEN** the response MUST be HTTP 200 with the resource definition
+
+#### Scenario: Time-windowed public visibility via publicatiedatum/$now
+- **GIVEN** register/schema `Z` has an authorization rule `{"read": [{"group": "public", "match": {"publicatiedatum": {"$lte": "$now"}}}]}`
+- **WHEN** an anonymous caller requests `Z` and its `publicatiedatum` is in the future
+- **THEN** the response MUST be HTTP 401
+- **AND** once `publicatiedatum` is in the past the same anonymous request MUST return HTTP 200
+
+#### Scenario: Authenticated read is unaffected by the public gate
+- **GIVEN** user `bob` is authenticated
+- **WHEN** `bob` reads registers/schemas
+- **THEN** the anonymous public gate MUST NOT apply — `bob` receives every resource permitted by his RBAC scope, public or not
+
+### Requirement: The public-visibility gate MUST derive from server-side RBAC evaluation
+The decision to expose a register or schema to an anonymous caller MUST be derived from server-side evaluation of the persisted RBAC authorization rules, never from client-supplied request parameters. This prevents an anonymous caller from bypassing the gate by asserting visibility in the request.
+
+#### Scenario: Client cannot assert public state
+- **GIVEN** an anonymous caller requests a non-public register `X` with a query/body parameter claiming `published=true` or `public=true`
+- **WHEN** the read-visibility guard evaluates the request
+- **THEN** the guard MUST ignore the client-supplied value and evaluate the entity's persisted RBAC authorization rules
+- **AND** the request MUST be rejected with HTTP 401
 
 ## Current Implementation Status
 - **Fully implemented:**

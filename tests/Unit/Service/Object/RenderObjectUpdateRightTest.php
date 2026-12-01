@@ -68,7 +68,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	 *
 	 * @return array The serialised object.
 	 */
-	private function renderAs(array $groups, array|string $extend, array $actions = [], string $owner = 'bob', bool $wireManage = true, ?array $authorization = null): array {
+	private function renderAs(array $groups, array|string $extend, array $actions = [], string $owner = 'bob', bool $wireManage = true, ?array $authorization = null, ?array $sourceCan = null): array {
 		$schema = new Schema();
 		$schema->setId(7);
 		$schema->setSlug('case');
@@ -184,6 +184,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 		$entity->setOwner($owner);
 		$entity->setObject(['reference' => 'Z-1']);
 		$entity->setAuthorization($authorization);
+		$entity->setCan($sourceCan);
 
 		return $render->renderEntity(entity: $entity, _extend: $extend)->jsonSerialize();
 	}//end renderAs()
@@ -333,4 +334,19 @@ class RenderObjectUpdateRightTest extends TestCase {
 
 		$this->assertSame(['update' => true, 'manage' => false], $rendered['@self']['can'] ?? null);
 	}//end testAManageDecisionThatCannotBeTakenReadsFalse()
-}//end class
+
+	/**
+	 * A right the object's external source denied stays denied, whatever the schema's rules give.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 */
+	public function testASourceDenialIsKept(): void {
+		$denied = $this->renderAs(['editors'], ['@self.can'], sourceCan: ['update' => false, 'manage' => false]);
+		$this->assertSame(['update' => false, 'manage' => false], $denied['@self']['can'] ?? null);
+
+		$granted = $this->renderAs(['readers'], ['@self.can'], sourceCan: ['update' => true, 'manage' => true]);
+		$this->assertSame(['update' => false, 'manage' => false], $granted['@self']['can'] ?? null, 'a source grant never widens the schema rules');
+	}//end testASourceDenialIsKept()
+}

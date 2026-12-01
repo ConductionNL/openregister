@@ -197,12 +197,22 @@ A cast group or fragment group whose gid is `admin` (in any letter case) SHALL r
 
 ### Requirement: A set may change an object it did not create and undo exactly that (REQ-EXS-011)
 
-A fragment MAY declare `changes`: each with a `key`, a `register`, a `schema`, a `where` that finds exactly one existing object by business key, and `set` (dot path to value) and/or `append` (dot path to one value added to the list there). The check SHALL refuse a change whose `where` finds no object or more than one (naming the count; two organisations may hold the same business key) or whose result its schema refuses. Install SHALL write only what differs, SHALL record the previous value of every path it set, the values it appended, and any map it created on the way to a path. A change already fully present SHALL NOT be recorded. Remove SHALL put back exactly the recorded values and leave every other part of the object as it is then. A path whose value is no longer the one the change wrote (somebody edited it after the install) SHALL be left as it is and named in the output as left in place, as for app config and user preferences.
+A fragment MAY declare `changes`: each with a `key`, a `register`, a `schema`, a `where` that finds exactly one existing object by business key, and `set` (dot path to value) and/or `append` (dot path to one value added to the list there). The check SHALL refuse a change whose `where` finds no object or more than one (naming the count; two organisations may hold the same business key) or whose result its schema refuses. When the check finds no object on the instance, it SHALL look among the objects the set declares in earlier fragments of the same install, in the same register and schema, with the same matching as a lookup. One such object SHALL satisfy the change, the change SHALL be validated against that object as declared, and the install SHALL make the change on the object once the earlier fragment has written it. Install SHALL write only what differs, SHALL record the previous value of every path it set, the values it appended, and any map it created on the way to a path. A change already fully present SHALL NOT be recorded. Remove SHALL put back exactly the recorded values and leave every other part of the object as it is then. A path whose value is no longer the one the change wrote (somebody edited it after the install) SHALL be left as it is and named in the output as left in place, as for app config and user preferences.
 
 #### Scenario: A sign-in mode added to a portal is taken off again
 - **GIVEN** a portal row with sign-in modes `["password"]` that the set did not create
 - **WHEN** a set appends `nextcloud` to `authentication.modes` and sets a card in `authentication.modeLabels`, somebody renames the portal, and the set is removed
 - **THEN** the portal SHALL have modes `["password"]`, no `modeLabels`, and its new name
+
+#### Scenario: A change on an object another app's fragment creates installs on a fresh instance
+- **GIVEN** a fresh instance, a pipelinq fragment that creates the campaign event `EVT-2026-0012`, and a later portaliq fragment that changes the campaign event whose `reference` is `EVT-2026-0012`
+- **WHEN** the set is checked and installed
+- **THEN** the check SHALL NOT refuse the change, and the installed event SHALL carry what the change sets
+
+#### Scenario: A change on an object nobody declares is still refused
+- **GIVEN** a fresh instance and a change whose `where` matches no object on the instance and no object the set declares
+- **WHEN** the set is checked
+- **THEN** the check SHALL refuse the change as before, naming the `where`
 
 ### Requirement: A field a schema keeps as JSON text is sent as text (REQ-EXS-012)
 
@@ -666,12 +676,27 @@ read state that disappeared SHALL be reported missing by the next install.
 
 ### Requirement: A cast organisation may declare its quota and its members
 
-An `openregisterOrganisations` entry MAY declare a `quota` (`storage`, `requests`, `bandwidth`, whole numbers) and `members` (cast people's keys). An organisation the install creates SHALL carry that quota and those members' accounts. The catalogue SHALL refuse an unknown quota key, a value that is not a whole number and a member that is not a cast person with an account.
+An `openregisterOrganisations` entry MAY declare a `quota` (`storage`, `requests`, `bandwidth`, whole numbers) and `members` (cast people's keys). An organisation the install creates SHALL carry that quota and those members' accounts. Each of those members SHALL also be a member of the default organisation, so it stays among their organisations. When the install creates the organisation named after the set (its slug is the set's id, the organisation the set's objects belong to), it SHALL make that organisation the active organisation of each of its declared members who has none stored; a member who already has one keeps it. Any other organisation the install creates SHALL leave its members' active organisation alone. The catalogue SHALL refuse an unknown quota key, a value that is not a whole number and a member that is not a cast person with an account.
 
 #### Scenario: A second tenant Pieter can read
 - **GIVEN** the cast declares Gemeente Waterland with members `marieke` and `pieter` and a storage quota of 100 GB
 - **WHEN** the set is installed on an instance without it
 - **THEN** Waterland SHALL be created with that quota, and Pieter SHALL find it among his organisations
+
+#### Scenario: A member of a new organisation keeps reading the set's objects
+- **GIVEN** the cast declares Gemeente Zuiddrecht (slug `zuiddrecht`, the set's id) with the set's employees as members, among them `pieter`, Gemeente Waterland with member `pieter`, and the set's cases sit in Gemeente Zuiddrecht
+- **WHEN** the set is installed and Pieter signs in for the first time
+- **THEN** Gemeente Zuiddrecht SHALL be his active organisation, the default organisation and Waterland SHALL be among his organisations, and he SHALL read the cases his read rules grant
+
+#### Scenario: A member who chose an active organisation keeps it
+- **GIVEN** `marieke` already has an active organisation stored
+- **WHEN** the set is installed and creates Gemeente Zuiddrecht with her as a member
+- **THEN** her stored active organisation SHALL be unchanged
+
+#### Scenario: An organisation created but not completed is still removed
+- **GIVEN** the install created Gemeente Waterland but could not add its members to the default organisation
+- **WHEN** the install reports the refusal
+- **THEN** Waterland SHALL be recorded as made by the set, so removing the set deletes it
 
 ### Requirement: A fragment may give a task its engine key and organisation
 
@@ -1358,3 +1383,88 @@ A fragment's task MAY declare `runUuid` and `nodeId`, always together, where `no
 - **GIVEN** a fragment's task declares `runUuid` and no `nodeId`
 - **WHEN** the set is checked
 - **THEN** the check SHALL refuse the task and write nothing
+
+### Requirement: An object may be a draft of a portal subject
+
+An object's `data` MAY declare `@self` with exactly two keys: `status` with the value `draft`, and an `owner` of the form `<scope>:<reference>`, placeholders allowed. Install SHALL write such an object in status `draft`, owned by that owner. The check SHALL refuse any other `@self` key, any other status, and an owner that a scoped draft owner may not have. Nothing SHALL be written when the check refuses. The `@self` declaration SHALL NOT be validated against the object's schema.
+
+#### Scenario: Sanne's saved Woo request
+- **GIVEN** portaliq's fragment declares a Woo request case with `@self: {status: draft, owner: "portal:{{cast:sanne.uid}}"}`
+- **WHEN** the set is installed
+- **THEN** the case SHALL exist in status `draft`, owned by `portal:sanne.devries`, so the portal offers Sanne to continue it
+
+#### Scenario: A published object cannot be declared this way
+- **GIVEN** an object with `@self: {status: "published"}`
+- **WHEN** the set is checked
+- **THEN** the check SHALL refuse it and nothing SHALL be written
+
+### Requirement: An integer app config entry may be a floor
+
+An app config entry with `type: int` MAY carry `atLeast: true`. Install SHALL write the value only when the key is missing or holds a lower integer, and SHALL leave a key at or above the value as it is. The install's read-back SHALL report the entry lost only when the key holds less than the value. Remove SHALL leave a key that no longer holds the written value. `atLeast` on an entry that is generated or not of type `int` SHALL refuse the set.
+
+#### Scenario: A counter below the floor is raised
+- **GIVEN** an app's integer key `counter` holding 7, and an entry `{key: counter, value: "423", type: int, atLeast: true}`
+- **WHEN** the set is installed
+- **THEN** the key SHALL hold 423 and the install SHALL be ok
+
+#### Scenario: A counter above the floor is never lowered
+- **GIVEN** the key `counter` holding 450
+- **WHEN** the set is installed
+- **THEN** the key SHALL still hold 450 and the entry SHALL be reported kept
+
+#### Scenario: A counter the app moved on is not lost, and survives remove
+- **GIVEN** an installed set whose floor raised `counter` to 423, after which the app moved it to 431
+- **WHEN** the install's read-back runs, and later the set is removed
+- **THEN** nothing SHALL be reported lost, and `counter` SHALL still hold 431 after remove
+
+#### Scenario: A counter that fell below the floor is lost
+- **GIVEN** an installed floor of 423 and the key now holding 12
+- **WHEN** the install's read-back runs
+- **THEN** the entry SHALL be reported lost
+
+#### Scenario: Only a written integer can be a floor
+- **GIVEN** an entry with `atLeast: true` that is generated or of type `string`
+- **WHEN** the set is gathered
+- **THEN** the set SHALL be refused, naming `atLeast`
+
+### Requirement: A recorded app config entry follows a floor declared later
+
+When a fragment declares an app config entry with `atLeast` and the install record already holds that entry without `atLeast`, or with a lower value, install SHALL raise the key to the declared value when the key holds less, and SHALL leave a key at or above it as it is. The record's entry SHALL take the declared value and `atLeast`, and SHALL keep what the key held before the set, so the read-back uses the floor and remove still puts back the original value.
+
+#### Scenario: A plain recorded counter becomes a floor
+- **GIVEN** a counter that held 7 before the set, a record entry written as a plain 402, and the key now at 404
+- **WHEN** the set, which now declares the counter as a floor of 423, is installed
+- **THEN** the key SHALL hold 423, the report SHALL say `raised`, and nothing SHALL be reported lost
+- **AND** once the app moves the key to 431, the read-back SHALL report nothing lost
+- **AND** when the key holds 423 and the set is removed, the key SHALL hold 7 again
+
+#### Scenario: A lower recorded floor is raised
+- **GIVEN** a record entry for a floor of 400
+- **WHEN** the set declares a floor of 423 and is installed
+- **THEN** the key SHALL hold 423 and the report SHALL say `raised`
+
+#### Scenario: A key above the floor keeps its value
+- **GIVEN** a record entry written as a plain 402, and the key now at 450
+- **WHEN** the set declares a floor of 423 and is installed
+- **THEN** the key SHALL still hold 450 and nothing SHALL be reported lost
+
+### Requirement: A cast value may hold a day relative to the install day
+
+A value that is exactly one `{{cast:key.path}}` placeholder MUST have the placeholders inside the quoted value filled,
+in lists and maps at any depth. A placeholder inside a quoted cast value that quotes the cast again MUST stay as
+written and MUST be reported as a gap.
+
+#### Scenario: an officer list copied from the cast carries real dates
+
+- GIVEN a cast organisation `firm` whose `officers` holds `{"name": "Sanne", "since": "{{date:-21}}"}`
+- AND the install day is 2026-10-13
+- WHEN a fragment declares `"officers": "{{cast:firm.officers}}"`
+- THEN the object's `officers` is `[{"name": "Sanne", "since": "2026-09-22"}]`
+- AND no gap is reported
+
+#### Scenario: a cast value that quotes the cast is a gap
+
+- GIVEN a cast entry whose `loop` holds `["{{cast:sanne.bsn}}"]`
+- WHEN a fragment declares `"{{cast:firm.loop}}"`
+- THEN the value is `["{{cast:sanne.bsn}}"]` as written
+- AND `{{cast:sanne.bsn}}` is reported as a gap

@@ -26,7 +26,9 @@
  * likewise with a time.
  *
  * A value that is exactly one placeholder takes the type of what it stands
- * for, so a house number stays a number. A placeholder inside a longer string
+ * for, so a house number stays a number. A cast value quoted whole has its own
+ * placeholders filled (a `{{date:n}}` inside a cast list), but never one that
+ * quotes the cast again. A placeholder inside a longer string
  * is interpolated as text. A placeholder that cannot be filled is reported to
  * the caller and never becomes an empty string.
  *
@@ -186,8 +188,41 @@ class ExampleSetValues {
 			return $placeholder['written'];
 		}
 
+		if (str_starts_with($placeholder['inner'], 'cast:') === true) {
+			return $this->filledCastValue(value: $found, run: $run);
+		}
+
 		return $found;
 	}//end wholeValue()
+
+	/**
+	 * A cast value with its own placeholders filled, so a cast entry can carry a day relative to the install day
+	 * (an officer `since` `{{date:-21}}`). A cast value never quotes the cast: such a placeholder stays as written
+	 * and is a gap, which keeps the fill from looping.
+	 *
+	 * @param mixed             $value The cast value as the cast file declares it.
+	 * @param ExampleSetFillRun $run   The fill's context, collecting its gaps.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-value-may-hold-a-day-relative-to-the-install-day
+	 */
+	private function filledCastValue(mixed $value, ExampleSetFillRun $run): mixed {
+		if (is_array($value) === true) {
+			return array_map(fn (mixed $item): mixed => $this->filledCastValue(value: $item, run: $run), $value);
+		}
+
+		if ($this->holdsPlaceholder(value: $value) === false) {
+			return $value;
+		}
+
+		if (str_contains($value, '{{cast:') === true) {
+			$run->gaps[] = $value;
+			return $value;
+		}
+
+		return $this->filled(value: $value, run: $run);
+	}//end filledCastValue()
 
 	/**
 	 * The owner a declared object names, filled: an account the set's cast declares, or none when it names none.

@@ -63,6 +63,11 @@ final class EntityRelationFieldTypes {
 		'capacityConfirmedAt' => 'datetime',
 		'personMatch' => 'string',
 		'uncertain' => 'boolean',
+		'policyMatch' => 'string',
+		'archiveMember' => 'string',
 		'createdAt' => 'datetime',
+		'redactionDecision' => 'string',
+		'decidedBy' => 'string',
+		'decidedAt' => 'datetime',
 	];
 }//end class

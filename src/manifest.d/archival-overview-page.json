@@ -19,7 +19,7 @@
 						"variant": "primary",
 						"type": "api-call",
 						"method": "POST",
-						"url": "/apps/openregister/api/archival/destruction-lists/draw-up",
+						"url": "/apps/openregister/api/v1/archival/destruction-lists/draw-up",
 						"confirm": true,
 						"successMessage": "Destruction list created"
 					}
@@ -48,7 +48,7 @@
 							"variant": "info",
 							"text": "{value} records are under a legal hold and were left off the list.",
 							"visibleWhen": {
-								"endpoint": "/apps/openregister/api/archival/overview",
+								"endpoint": "/apps/openregister/api/v1/archival/overview",
 								"field": "heldOffLists",
 								"op": "gt",
 								"value": 0
@@ -60,7 +60,7 @@
 						"title": "Destruction lists",
 						"type": "record-list",
 						"content": {
-							"endpointSource": { "url": "/apps/openregister/api/archival/overview", "responsePath": "destructionLists" },
+							"endpointSource": { "url": "/apps/openregister/api/v1/archival/overview", "responsePath": "destructionLists" },
 							"presentation": "table",
 							"limit": 50,
 							"columns": [
@@ -70,8 +70,8 @@
 							],
 							"rowActionsLabel": "Actions for this destruction list",
 							"rowActions": [
-								{ "label": "Approve", "endpoint": "/apps/openregister/api/archival/destruction-lists/{uuid}/approve", "visibleWhen": { "field": "status", "op": "in", "value": ["in_review", "awaiting_second_approval"] } },
-								{ "label": "Reject", "endpoint": "/apps/openregister/api/archival/destruction-lists/{uuid}/reject", "visibleWhen": { "field": "status", "op": "in", "value": ["in_review", "awaiting_second_approval"] } }
+								{ "label": "Approve", "endpoint": "/apps/openregister/api/v1/archival/destruction-lists/{uuid}/approve", "visibleWhen": { "field": "status", "op": "in", "value": ["in_review", "awaiting_second_approval"] } },
+								{ "label": "Reject", "endpoint": "/apps/openregister/api/v1/archival/destruction-lists/{uuid}/reject", "visibleWhen": { "field": "status", "op": "in", "value": ["in_review", "awaiting_second_approval"] } }
 							],
 							"emptyText": "No destruction list has been drawn up yet",
 							"errorText": "The destruction lists could not be read"
@@ -82,7 +82,7 @@
 						"title": "Held back by an inherited appraisal",
 						"type": "record-list",
 						"content": {
-							"endpointSource": { "url": "/apps/openregister/api/archival/held-back", "responsePath": "results" },
+							"endpointSource": { "url": "/apps/openregister/api/v1/archival/held-back", "responsePath": "results" },
 							"presentation": "table",
 							"limit": 50,
 							"columns": [
@@ -98,7 +98,7 @@
 						"title": "Legal holds",
 						"type": "record-list",
 						"content": {
-							"endpointSource": { "url": "/apps/openregister/api/archival/overview", "responsePath": "legalHolds" },
+							"endpointSource": { "url": "/apps/openregister/api/v1/archival/overview", "responsePath": "legalHolds" },
 							"presentation": "table",
 							"limit": 200,
 							"columns": [
@@ -115,7 +115,7 @@
 						"title": "Transfer to e-Depot",
 						"type": "record-list",
 						"content": {
-							"endpointSource": { "url": "/apps/openregister/api/archival/overview", "responsePath": "transfers" },
+							"endpointSource": { "url": "/apps/openregister/api/v1/archival/overview", "responsePath": "transfers" },
 							"presentation": "table",
 							"limit": 50,
 							"columns": [
@@ -125,8 +125,8 @@
 							],
 							"rowActionsLabel": "Actions for this transfer",
 							"rowActions": [
-								{ "label": "Approve", "endpoint": "/apps/openregister/api/transfers/{uuid}/approve", "visibleWhen": { "field": "status", "value": "in_review" } },
-								{ "label": "Reject", "endpoint": "/apps/openregister/api/transfers/{uuid}/reject", "visibleWhen": { "field": "status", "value": "in_review" } }
+								{ "label": "Approve", "endpoint": "/apps/openregister/api/v1/transfers/{uuid}/approve", "visibleWhen": { "field": "status", "value": "in_review" } },
+								{ "label": "Reject", "endpoint": "/apps/openregister/api/v1/transfers/{uuid}/reject", "visibleWhen": { "field": "status", "value": "in_review" } }
 							],
 							"emptyText": "Nothing has been transferred to the e-Depot yet",
 							"errorText": "The transfers could not be read"
@@ -137,7 +137,7 @@
 						"title": "Selection list",
 						"type": "record-list",
 						"content": {
-							"endpointSource": { "url": "/apps/openregister/api/archival/overview", "responsePath": "selectionListVersions" },
+							"endpointSource": { "url": "/apps/openregister/api/v1/archival/overview", "responsePath": "selectionListVersions" },
 							"presentation": "table",
 							"columns": [
 								{ "label": "Version", "value": "{version}" },
@@ -153,7 +153,7 @@
 						"title": "e-Depot",
 						"type": "facts",
 						"content": {
-							"endpointSource": { "url": "/apps/openregister/api/archival/overview", "responsePath": "edepot" },
+							"endpointSource": { "url": "/apps/openregister/api/v1/archival/overview", "responsePath": "edepot" },
 							"fields": [
 								{ "label": "Last transfer", "parts": [{ "path": "lastTransferAt", "format": "date" }, "lastTransferRecords"] },
 								{ "label": "Package", "path": "packageFormat" },
@@ -167,7 +167,7 @@
 						"title": "Selection list",
 						"type": "facts",
 						"content": {
-							"endpointSource": { "url": "/apps/openregister/api/archival/overview", "responsePath": "selectionList" },
+							"endpointSource": { "url": "/apps/openregister/api/v1/archival/overview", "responsePath": "selectionList" },
 							"fields": [
 								{ "as": "title", "path": "version" },
 								{ "as": "pill", "path": "statusLabel", "variant": "success" },

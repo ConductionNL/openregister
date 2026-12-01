@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
  * file's own (a header line counts), so a reason can point at the line the
  * user sees.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 class RecordFileReader {
 
@@ -63,7 +63,7 @@ class RecordFileReader {
 	 *
 	 * @throws InvalidArgumentException For an extension that is not a record file.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public static function formatOf(string $fileName): string {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
@@ -84,7 +84,7 @@ class RecordFileReader {
 	 *
 	 * @return list<string> The columns.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function columns(string $path, string $format): array {
 		if ($format === self::JSONL) {
@@ -115,7 +115,7 @@ class RecordFileReader {
 	 *
 	 * @throws InvalidArgumentException For an unknown format, or a JSON line that is not an object.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function rows(string $path, string $format): Generator {
 		if ($format === self::JSONL) {

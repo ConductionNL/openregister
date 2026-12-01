@@ -39,7 +39,7 @@ use ReflectionMethod;
 /**
  * The conformance routes: two public reads and an administrator probe.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 #[CoversClass(OasController::class)]
 #[CoversClass(NlGovConformanceService::class)]

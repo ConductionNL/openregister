@@ -76,7 +76,7 @@ describe('EntityDetail capacity confirmation', () => {
 
 		await state.confirmRelationCapacity(state.relations[1])
 
-		expect(axios.patch).toHaveBeenCalledWith('/gen/apps/openregister/api/entity-relations/{id}', { capacity: 'public-office' })
+		expect(axios.patch).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/entity-relations/{id}', { capacity: 'public-office' })
 		expect(state.relations[0]).toBe(other)
 		expect(state.relations[1]).toEqual({
 			id: 2, capacity: 'public-office', capacityApplied: 'public-office', skipAnonymization: true, context: 'De wethouder',

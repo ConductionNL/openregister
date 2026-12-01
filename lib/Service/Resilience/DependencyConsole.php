@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
  * Both are reached only through `OperationsDependenciesController`, whose
  * methods carry no `#[NoAdminRequired]`, so a non-administrator never gets here.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 class DependencyConsole implements DependencyConsoleInterface {
 
@@ -68,7 +68,7 @@ class DependencyConsole implements DependencyConsoleInterface {
 	 *
 	 * @return array{dependencies: list<array<string, mixed>>, pressure: array<string, mixed>, shared: bool}
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function overview(): array {
 		$breaker      = $this->breakers->breaker();
@@ -100,7 +100,7 @@ class DependencyConsole implements DependencyConsoleInterface {
 	 *
 	 * @return array<string, mixed>|null The breaker's state after the reset, or null for an unknown key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function reset(string $key): ?array {
 		$breaker = $this->breakers->breaker();

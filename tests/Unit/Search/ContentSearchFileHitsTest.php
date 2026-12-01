@@ -78,6 +78,13 @@ final class ContentSearchFileHitsTest extends TestCase {
 	private array $objectQueries = [];
 
 	/**
+	 * The file routes the provider asked the registry for.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $fileRouteAsks = [];
+
+	/**
 	 * The object with this uuid in this schema and register.
 	 *
 	 * @param string $uuid     The uuid.
@@ -105,10 +112,18 @@ final class ContentSearchFileHitsTest extends TestCase {
 	 * @param array<string, ObjectEntity> $readable    Uuid => object the caller may read.
 	 * @param list<ObjectEntity>          $objectHits  What the object arm answers.
 	 * @param bool                        $withFileArm Whether the file arm is wired.
+	 * @param array<int, string>          $fileRoutes  File id => the route the owning app registered for it.
 	 *
 	 * @return ObjectsProvider The provider.
 	 */
-	private function provider(array $chunks, array $owners, array $readable, array $objectHits=[], bool $withFileArm=true): ObjectsProvider {
+	private function provider(
+		array $chunks,
+		array $owners,
+		array $readable,
+		array $objectHits=[],
+		bool $withFileArm=true,
+		array $fileRoutes=[]
+	): ObjectsProvider {
 		$objectService = $this->createMock(ObjectOperationsInterface::class);
 		$objectService->method('searchObjectsPaginated')->willReturnCallback(
 			function (array $query) use ($objectHits): array {
@@ -132,6 +147,12 @@ final class ContentSearchFileHitsTest extends TestCase {
 				'/apps/dossiq/zaken/'.$result->getUuid(),
 				'icon-object'
 			)
+		);
+		$formatter->method('fileUrl')->willReturnCallback(
+			function (array|ObjectEntity $owner, int $fileId) use ($fileRoutes): ?string {
+				$this->fileRouteAsks[] = [$owner->getUuid(), $fileId];
+				return ($fileRoutes[$fileId] ?? null);
+			}
 		);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
@@ -345,4 +366,26 @@ final class ContentSearchFileHitsTest extends TestCase {
 
 		return $picked;
 	}//end sorted()
+	/**
+	 * A file hit opens the route the owning app registered for its files.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles(): void {
+		$provider = $this->provider(
+			chunks: [self::chunk(fileId: 70, text: 'de waterschapsheffing'), self::chunk(fileId: 71, text: 'waterschapsheffing bijlage')],
+			owners: [70 => 'zaak-1', 71 => 'zaak-2'],
+			readable: ['zaak-1' => self::object(uuid: 'zaak-1'), 'zaak-2' => self::object(uuid: 'zaak-2')],
+			fileRoutes: [70 => '/apps/filinq/my-documents?file=70']
+		);
+
+		$entries = $this->entries(provider: $provider, filters: ['term' => 'waterschapsheffing']);
+
+		$this->assertCount(expectedCount: 2, haystack: $entries);
+		$this->assertSame(expected: '/apps/filinq/my-documents?file=70', actual: $entries[0]['resourceUrl']);
+		$this->assertSame(expected: '/apps/dossiq/zaken/zaak-2', actual: $entries[1]['resourceUrl']);
+		$this->assertSame(expected: [['zaak-1', 70], ['zaak-2', 71]], actual: $this->fileRouteAsks);
+	}//end testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles()
 }//end class

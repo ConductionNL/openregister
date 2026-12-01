@@ -92,7 +92,7 @@ describe('LlmConfiguration.retryConnection', () => {
 		expect(loadingDuring).toBe(true)
 		expect(settingsStore.getChatStats).toHaveBeenCalledTimes(1)
 		expect(settingsStore.getExtractionStats).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/settings/database')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/settings/database')
 		expect(ctx.llmError).toBe(false)
 		expect(ctx.llmConnectionStatus).toBe('Connected ✓')
 		expect(ctx.loadingStats).toBe(false)

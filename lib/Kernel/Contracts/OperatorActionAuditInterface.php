@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Writes one audit trail entry for an action the current user took on the
  * platform itself (not on an object), such as resetting a breaker.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 interface OperatorActionAuditInterface {
 
@@ -38,7 +38,7 @@ interface OperatorActionAuditInterface {
 	 *
 	 * @throws \Throwable When the entry cannot be written.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function record(string $action, array $changed): void;
 }//end interface

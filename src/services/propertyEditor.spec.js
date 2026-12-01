@@ -10,7 +10,7 @@ import {
 } from './propertyEditor.js'
 
 describe('editorFor per field type (capability-rows-verified-a)', () => {
-	// @spec openspec/changes/capability-rows-verified-a/specs/objects-crud/spec.md
+	// @spec openspec/specs/objects-crud/spec.md
 	it('gives a date, a time and a date-time string a date picker', () => {
 		expect(editorFor({ type: 'string', format: 'date' })).toBe('date')
 		expect(editorFor({ type: 'string', format: 'time' })).toBe('date')

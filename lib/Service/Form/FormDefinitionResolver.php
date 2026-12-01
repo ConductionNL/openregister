@@ -131,7 +131,7 @@ class FormDefinitionResolver implements FormDefinitionResolverInterface {
 	 *
 	 * @return string The audience.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	private function audienceOf(array $body): string {
 		if (array_key_exists('access', $body) === true) {

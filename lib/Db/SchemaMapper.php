@@ -345,6 +345,34 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end find()
 
 	/**
+	 * Load the schemas with the given ids in one query, for find() without the organisation filter.
+	 *
+	 * Each one is remembered under its id only, for find($id, _multitenancy:
+	 * false): the same entity find() would have loaded by that id (the stored row, its composition resolved).
+	 * A uuid or slug lookup still runs its own query.
+	 *
+	 * @param array<int, int|string> $ids The ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
+	 */
+	public function preloadUnfiltered(array $ids): void {
+		$missing = $this->findCache->idsNotHeldUnfiltered(ids: $ids);
+		if (count($missing) < 2) {
+			return;
+		}
+
+		foreach (array_chunk($missing, self::MAX_IN_LIST_SIZE) as $chunk) {
+			$this->readTrace()->record(method: 'findMultipleOptimized');
+			foreach ($this->schemasWithIds(ids: $chunk) as $schema) {
+				$resolved = $this->composition()->resolve(schema: $schema);
+				$this->findCache->remember(entity: $resolved, multitenancy: false, identifiers: [$resolved->getId()]);
+			}
+		}
+	}//end preloadUnfiltered()
+
+	/**
 	 * Read a schema from the database and remember it for this request.
 	 *
 	 * @param SchemaLookup $lookup The lookup.
@@ -780,6 +808,49 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end findBySlugInIds()
 
 	/**
+	 * Resolve a schema by a slug it answered to before a rename, scoped to a set of schema ids.
+	 *
+	 * The register-scoped counterpart of the former-slug fallback in
+	 * {@see findBySlug()}. Callers ask it only after {@see findInIds()} or
+	 * {@see findBySlugInIds()} found no schema carrying the slug now, so a
+	 * current slug always wins over a former one. The LIKE narrows the rows;
+	 * the exact match is made on the decoded list.
+	 *
+	 * @param string $slug      The slug the schema used to have.
+	 * @param int[]  $schemaIds The candidate schema ids (a register's schemas list).
+	 *
+	 * @return Schema|null The renamed schema within the id set, or null.
+	 *
+	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 */
+	public function findByFormerSlugInIds(string $slug, array $schemaIds): ?Schema {
+		$ids = self::positiveIds(candidates: $schemaIds);
+		if ($ids === [] || trim($slug) === '') {
+			return null;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_schemas')
+			->where(
+				$qb->expr()->like(
+					'former_slugs',
+					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($slug)) . '%', IQueryBuilder::PARAM_STR)
+				)
+			)
+			->andWhere($this->idIn(qb: $qb, ids: $ids))
+			->orderBy('id', 'ASC');
+
+		foreach ($this->fetchSchemas(qb: $qb) as $schema) {
+			if (in_array($slug, ($schema->getFormerSlugs() ?? []), true) === true) {
+				return $schema;
+			}
+		}
+
+		return null;
+	}//end findByFormerSlugInIds()
+
+	/**
 	 * The columns an identifier lookup selects.
 	 *
 	 * With a row cache only the probe columns; the stored row then comes from
@@ -1119,10 +1190,19 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 				$qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY))
 			);
 
-		$result = $qb->executeQuery();
-		$rows   = [];
-		$misses = [];
+		$result   = $qb->executeQuery();
+		$rows     = [];
+		$entities = [];
+		$misses   = [];
 		while (($probe = $result->fetch()) !== false) {
+			// The probe's row order is kept: every id gets its slot here.
+			$rows[$probe['id']] = null;
+			$entity = $this->rowCache->entity(probe: $probe);
+			if ($entity !== null) {
+				$entities[$probe['id']] = $entity;
+				continue;
+			}
+
 			$rows[$probe['id']] = $this->rowCache->get(probe: $probe);
 			if ($rows[$probe['id']] === null) {
 				$misses[] = (int)$probe['id'];
@@ -1137,8 +1217,14 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$schemas = [];
 		foreach ($rows as $id => $row) {
+			if (isset($entities[$id]) === true) {
+				$schemas[$id] = $entities[$id];
+				continue;
+			}
+
 			if ($row !== null) {
 				$schemas[$id] = Schema::fromRow($row);
+				$this->rowCache->keepEntity(row: $row, entity: $schemas[$id]);
 			}
 		}
 
@@ -1482,7 +1568,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @throws ScopedPropertyException When a scope is not the caller's, or is full.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function assertScopedPropertiesAreGoverned(Entity $entity): void {
 		if (($entity instanceof Schema) === false) {
@@ -1730,6 +1816,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			SchemaDeclarationOrder::CLASSIFICATION => static fn () => $access->checkClassification(schema: $schema),
 			SchemaDeclarationOrder::BREAK_GLASS => static fn () => $access->checkBreakGlass(schema: $schema),
 			SchemaDeclarationOrder::CONFIDENTIALITY => static fn () => $access->checkConfidentiality(schema: $schema),
+			SchemaDeclarationOrder::ORGANISATION => static fn () => $access->checkOrganisation(schema: $schema),
 		];
 	}//end accessSteps()
 
@@ -1989,7 +2076,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return list<array{family: string, schema: string, messages: list<string>}> The ignored annotations.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function discardedAnnotations(): array {
 		return $this->discarded?->all() ?? [];

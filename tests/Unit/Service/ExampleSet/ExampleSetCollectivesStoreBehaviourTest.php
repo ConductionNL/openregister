@@ -26,8 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\CollectivePageText;
 use OCA\OpenRegister\Service\ExampleSet\CollectiveSeat;
 use OCA\OpenRegister\Service\ExampleSet\CollectiveTeam;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesStore;
 use OCP\App\IAppManager;
+use OCP\Files\Config\IMountProviderCollection;
+use OCP\Files\Config\IUserMountCache;
+use OCP\Files\Mount\IMountManager;
+use OCP\Files\Mount\IMountPoint;
+use OCP\IUser;
+use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,14 +53,18 @@ class ExampleSetCollectivesStoreBehaviourTest extends TestCase {
 	/** @var array<string, object> Services by id. */
 	private array $services = [];
 
+	/** @var IUserManager&MockObject */
+	private IUserManager $users;
+
 	protected function setUp(): void {
 		$this->container  = $this->createMock(ContainerInterface::class);
 		$this->appManager = $this->createMock(IAppManager::class);
+		$this->users      = $this->createMock(IUserManager::class);
 		$this->container->method('get')->willReturnCallback(fn (string $id): object => $this->services[$id]);
 	}//end setUp()
 
 	private function store(): ExampleSetCollectivesStore {
-		return new ExampleSetCollectivesStore(new \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach(container: $this->container, apps: $this->appManager, users: $this->createMock(\OCP\IUserManager::class)));
+		return new ExampleSetCollectivesStore(new ExampleSetAppReach(container: $this->container, apps: $this->appManager, users: $this->users));
 	}//end store()
 
 	/**
@@ -183,6 +194,93 @@ class ExampleSetCollectivesStoreBehaviourTest extends TestCase {
 
 		$this->assertSame(['id' => 77, 'created' => true], $this->store()->collectiveOf(new CollectiveTeam('admin', []), 'Demo'));
 		$this->assertSame([['find', 'admin', 'Demo'], ['create', 'admin', 'nl', 'Demo']], $service->calls);
+	}
+
+	/**
+	 * A mount point stand-in at this path.
+	 *
+	 * @param string $path     The mount point.
+	 * @param string $provider The provider class that built it.
+	 *
+	 * @return IMountPoint&MockObject
+	 */
+	private function mountAt(string $path, string $provider='OCA\\Collectives\\Mount\\MountProvider'): IMountPoint {
+		$mount = $this->createMock(IMountPoint::class);
+		$mount->method('getMountPoint')->willReturn($path);
+		$mount->method('getMountProvider')->willReturn($provider);
+		return $mount;
+	}//end mountAt()
+
+	/**
+	 * The owner's mounts as the providers answer them, and the mounts this process already has.
+	 *
+	 * @param IMountPoint[] $provided The mounts the providers build for the owner.
+	 * @param string[]      $present  The mount points already set up.
+	 *
+	 * @return IMountManager&MockObject
+	 */
+	private function mounts(array $provided, array $present): IMountManager {
+		$this->users->method('get')->with('pieter')->willReturn($this->createMock(IUser::class));
+		$providers = $this->createMock(IMountProviderCollection::class);
+		$providers->method('getMountsForUser')->willReturn($provided);
+		$manager = $this->createMock(IMountManager::class);
+		$manager->method('find')->willReturnCallback(function (string $path) use ($present): ?IMountPoint {
+			if (in_array($path, $present, true) === true) {
+				return $this->mountAt($path);
+			}
+
+			return null;
+		});
+		$this->services[IMountProviderCollection::class] = $providers;
+		$this->services[IMountManager::class]            = $manager;
+		$this->services[IUserMountCache::class]          = $this->createMock(IUserMountCache::class);
+		return $manager;
+	}//end mounts()
+
+	public function testACreatedCollectiveIsMountedForItsOwnerAtOnce(): void {
+		$this->collectives(existing: null);
+		$root    = $this->mountAt('/pieter/files/.Collectives/');
+		$demo    = $this->mountAt('/pieter/files/.Collectives/Demo/');
+		$home    = $this->mountAt('/pieter/');
+		$manager = $this->mounts(provided: [$home, $root, $demo], present: ['/pieter/']);
+
+		$added = [];
+		$manager->method('addMount')->willReturnCallback(function (IMountPoint $mount) use (&$added): void {
+			$added[] = $mount->getMountPoint();
+		});
+
+		$this->store()->collectiveOf(new CollectiveTeam('pieter', []), 'Demo');
+
+		$this->assertSame(['/pieter/files/.Collectives/', '/pieter/files/.Collectives/Demo/'], $added);
+	}
+
+	public function testTheMountCacheLearnsTheNewMountsOfTheirProvidersOnly(): void {
+		$this->collectives(existing: null);
+		$root   = $this->mountAt('/pieter/files/.Collectives/');
+		$demo   = $this->mountAt('/pieter/files/.Collectives/Demo/');
+		$shared = $this->mountAt('/pieter/files/Shared/', 'OCA\\Files_Sharing\\MountProvider');
+		$this->mounts(provided: [$root, $demo, $shared], present: []);
+		$classes = ['OCA\\Collectives\\Mount\\MountProvider', 'OCA\\Files_Sharing\\MountProvider'];
+		$this->services[IUserMountCache::class]->expects($this->once())->method('registerMounts')
+			->with($this->isInstanceOf(IUser::class), [$root, $demo, $shared], $classes);
+
+		$this->store()->collectiveOf(new CollectiveTeam('pieter', []), 'Demo');
+	}
+
+	public function testAFoundCollectiveLeavesTheMountsAlone(): void {
+		$this->collectives(existing: self::entity(id: 12));
+		$manager = $this->mounts(provided: [$this->mountAt('/pieter/files/.Collectives/')], present: []);
+		$manager->expects($this->never())->method('addMount');
+
+		$this->store()->collectiveOf(new CollectiveTeam('pieter', []), 'Demo');
+	}
+
+	public function testAnUnknownOwnerMountsNothing(): void {
+		$this->collectives(existing: null);
+		$this->users->method('get')->willReturn(null);
+
+		$this->assertSame(['id' => 77, 'created' => true], $this->store()->collectiveOf(new CollectiveTeam('nobody', []), 'Demo'));
+		$this->assertArrayNotHasKey(IMountManager::class, $this->services);
 	}
 
 	public function testAPageWithTheSameTitleIsReused(): void {

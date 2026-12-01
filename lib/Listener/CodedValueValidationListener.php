@@ -139,7 +139,7 @@ class CodedValueValidationListener implements IEventListener, ObjectSaveCheck {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $existing is part of the ObjectSaveCheck signature.
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array {
 		try {

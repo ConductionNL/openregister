@@ -41,7 +41,7 @@ interface FlowRunContextInterface extends CurrentFlowRunInterface {
 	 *
 	 * @return array{run: string, node: string, step: int}|null The innermost frame, or null outside any run.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function current(): ?array;
 }//end interface

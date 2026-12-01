@@ -104,9 +104,9 @@ import { pageShellComponents } from '../pageShell.js'
  */
 function fetchAgentsToolsAndViews() {
 	return Promise.all([
-		axios.get(generateUrl('/apps/openregister/api/agents')),
-		axios.get(generateUrl('/apps/openregister/api/agents/tools')),
-		axios.get(generateUrl('/apps/openregister/api/views')),
+		axios.get(generateUrl('/apps/openregister/api/v1/agents')),
+		axios.get(generateUrl('/apps/openregister/api/v1/agents/tools')),
+		axios.get(generateUrl('/apps/openregister/api/v1/views')),
 	])
 }
 

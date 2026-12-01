@@ -86,7 +86,7 @@ export default {
 			this.objects = []
 			const failure = await fetchFileTab(
 				this,
-				'/apps/openregister/api/files/{fileId}/objects',
+				'/apps/openregister/api/v1/files/{fileId}/objects',
 				(data) => {
 					this.objects = data || []
 				},

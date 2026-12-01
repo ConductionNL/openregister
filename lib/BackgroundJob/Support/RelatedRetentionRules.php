@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\RetentionServiceInterface;
 /**
  * What knows which schemas depend on a source record and recalculates their retention.
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 final class RelatedRetentionRules {
 	/**
@@ -39,7 +39,7 @@ final class RelatedRetentionRules {
 	 * @param ArchiveReferenceReaderInterface $calculator Reads the reference a dependant holds.
 	 * @param RetentionServiceInterface   $retention  Recalculates one record.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function __construct(
 		public readonly DependantRetentionIndexInterface $index,

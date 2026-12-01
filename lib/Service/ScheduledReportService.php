@@ -1441,7 +1441,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function recordRun(ScheduledReportRun $run): void {
 		if ($this->exportRuns === null) {
@@ -1496,7 +1496,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return int|null Seconds, or null to keep the file.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
 	 */
 	private function retentionFor(ScheduledReport $report): ?int {
 		if ($report->getProfileId() === null || $this->profileService === null) {

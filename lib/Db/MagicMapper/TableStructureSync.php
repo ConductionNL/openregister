@@ -52,7 +52,7 @@ final class TableStructureSync {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Optional: only MariaDB and MySQL differ
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function __construct(
 		public readonly string $tableName,
@@ -72,7 +72,7 @@ final class TableStructureSync {
 	 * @return MagicColumnSql
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function columnSql(): MagicColumnSql {
 		return new MagicColumnSql(isPostgres: $this->isPostgres, jsonAsText: $this->jsonAsText, orderedJsonAsText: $this->orderedJsonAsText);

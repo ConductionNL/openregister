@@ -12,7 +12,8 @@
             "destructionListRegister": null,
             "destructionListSchema": null,
             "archivalRegister": null,
-            "destructionCopyLocation": null
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -29,7 +30,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -68,7 +70,8 @@
             "destructionListRegister": null,
             "destructionListSchema": null,
             "archivalRegister": null,
-            "destructionCopyLocation": null
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -83,7 +86,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -122,7 +126,8 @@
             "destructionListRegister": null,
             "destructionListSchema": null,
             "archivalRegister": null,
-            "destructionCopyLocation": null
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -137,7 +142,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -176,7 +182,8 @@
             "destructionListRegister": null,
             "destructionListSchema": null,
             "archivalRegister": null,
-            "destructionCopyLocation": null
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -191,7 +198,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -230,7 +238,8 @@
             "destructionListRegister": null,
             "destructionListSchema": null,
             "archivalRegister": null,
-            "destructionCopyLocation": null
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -245,7 +254,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -284,7 +294,8 @@
             "destructionListRegister": null,
             "destructionListSchema": null,
             "archivalRegister": null,
-            "destructionCopyLocation": null
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": []
     },
@@ -301,7 +312,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": []
     },
@@ -340,7 +352,8 @@
             "destructionListRegister": null,
             "destructionListSchema": null,
             "archivalRegister": null,
-            "destructionCopyLocation": null
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": [
             [
@@ -352,7 +365,7 @@
             [
                 "setValueString",
                 "archival",
-                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null,\"destructionCopyLocation\":null}",
+                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null,\"destructionCopyLocation\":null,\"destructionCopyEncryption\":\"off\"}",
                 false
             ],
             [
@@ -376,7 +389,8 @@
             "destructionListRegister": null,
             "destructionListSchema": null,
             "archivalRegister": null,
-            "destructionCopyLocation": null
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": [
             [
@@ -388,7 +402,7 @@
             [
                 "setValueString",
                 "archival",
-                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null,\"destructionCopyLocation\":null}",
+                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null,\"destructionCopyLocation\":null,\"destructionCopyEncryption\":\"off\"}",
                 false
             ],
             [
@@ -412,7 +426,8 @@
             "destructionListRegister": null,
             "destructionListSchema": null,
             "archivalRegister": null,
-            "destructionCopyLocation": null
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": [
             [
@@ -424,7 +439,7 @@
             [
                 "setValueString",
                 "archival",
-                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null,\"destructionCopyLocation\":null}",
+                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":30,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":null,\"destructionCopyLocation\":null,\"destructionCopyEncryption\":\"off\"}",
                 false
             ],
             [
@@ -448,7 +463,8 @@
             "destructionListRegister": null,
             "destructionListSchema": null,
             "archivalRegister": "ar",
-            "destructionCopyLocation": null
+            "destructionCopyLocation": null,
+            "destructionCopyEncryption": "off"
         },
         "writes": [
             [
@@ -460,7 +476,7 @@
             [
                 "setValueString",
                 "archival",
-                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":2,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":\"ar\",\"destructionCopyLocation\":null}",
+                "{\"destructionCheckInterval\":86400,\"notificationLeadDays\":2,\"reviewReminderFrequency\":\"P7D\",\"defaultExtensionPeriod\":\"P1Y\",\"destructionBatchSize\":50,\"selectielijstRegister\":null,\"selectielijstSchema\":null,\"selectielijstVersion\":null,\"destructionListRegister\":null,\"destructionListSchema\":null,\"archivalRegister\":\"ar\",\"destructionCopyLocation\":null,\"destructionCopyEncryption\":\"off\"}",
                 false
             ],
             [
@@ -482,7 +498,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": [
             [
@@ -494,7 +511,7 @@
             [
                 "setValueString",
                 "objectManagement",
-                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true}",
+                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true,\"objectExtractionMode\":\"background\"}",
                 false
             ],
             [
@@ -516,7 +533,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": [
             [
@@ -528,7 +546,7 @@
             [
                 "setValueString",
                 "objectManagement",
-                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true}",
+                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true,\"objectExtractionMode\":\"background\"}",
                 false
             ],
             [
@@ -550,7 +568,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 25,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": [
             [
@@ -562,7 +581,7 @@
             [
                 "setValueString",
                 "objectManagement",
-                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true}",
+                "{\"vectorizationEnabled\":false,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":25,\"autoRetry\":true,\"objectExtractionMode\":\"background\"}",
                 false
             ],
             [
@@ -586,7 +605,8 @@
             "includeRelations": true,
             "maxNestingDepth": 10,
             "batchSize": 3,
-            "autoRetry": true
+            "autoRetry": true,
+            "objectExtractionMode": "background"
         },
         "writes": [
             [
@@ -598,7 +618,7 @@
             [
                 "setValueString",
                 "objectManagement",
-                "{\"vectorizationEnabled\":true,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[\"a\"],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":3,\"autoRetry\":true}",
+                "{\"vectorizationEnabled\":true,\"vectorizeOnCreate\":true,\"vectorizeOnUpdate\":false,\"vectorizeAllViews\":true,\"enabledViews\":[\"a\"],\"includeMetadata\":true,\"includeRelations\":true,\"maxNestingDepth\":10,\"batchSize\":3,\"autoRetry\":true,\"objectExtractionMode\":\"background\"}",
                 false
             ],
             [

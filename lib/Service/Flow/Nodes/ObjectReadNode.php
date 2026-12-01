@@ -196,6 +196,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @spec openspec/changes/flow-node-config-forms/tasks.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function configForm(): array {
 		return [
@@ -205,7 +206,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 				'type' => 'select',
 				'help' => $this->presentation->l10n->t('The register the objects are read from.'),
 				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/registers',
+				'optionsFrom' => '/apps/openregister/api/v1/registers',
 			],
 			[
 				'key' => 'schema',
@@ -216,7 +217,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 						. 'placeholders such as {{uuid}} are filled in from each item, and one that comes out empty fails the step.'
 				),
 				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/schemas',
+				'optionsFrom' => '/apps/openregister/api/v1/schemas',
 			],
 			[
 				'key' => 'fanOut',

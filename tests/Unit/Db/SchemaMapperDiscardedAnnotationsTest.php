@@ -216,7 +216,7 @@ use ReflectionMethod;
  * A schema save that ignores advisory annotations lists them, one entry per family,
  * still logs each one, and still saves (aggregation-dialect-repair, Fix 4).
  *
- * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+ * @spec openspec/specs/annotation-validation-surfacing/spec.md
  */
 final class SchemaMapperDiscardedAnnotationsTest extends TestCase {
 

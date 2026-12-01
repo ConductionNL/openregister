@@ -35,10 +35,9 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * regex, Presidio, OpenAnonymiser, LLM and hybrid alike. Where the backend
  * already returned an entity for an overlapping span, the backend's entity is
  * kept and the set's dropped, so a backend keeps its type and confidence. The
- * one exception is the generic regex PHONE pattern, which matches any run of
- * digits, including the `12` of `12-GBK-3`: a span a set proved with its
- * validator (a BSN by the elfproef, a plate by its sidecode) is not a phone
- * number, so under the regex method that PHONE gives way.
+ * one exception is the generic regex PHONE pattern: a span a set proved with
+ * its validator (a BSN by the elfproef, a plate by its sidecode) is not a phone
+ * number, so under the regex method an overlapping PHONE gives way.
  *
  * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
  */

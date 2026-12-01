@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * {@see self::DEVIATION_PREFIX} and carries the reason; any other starts with
  * {@see self::VIOLATION_PREFIX}.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 final class NlGovFindings {
 
@@ -68,7 +68,7 @@ final class NlGovFindings {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function add(string $ruleId, string $path, string $message): void {
 		$reason = (new NlGovRuleCatalogue())->deviationOf(ruleId: $ruleId);
@@ -92,7 +92,7 @@ final class NlGovFindings {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function addViolation(string $ruleId, string $path, string $message): void {
 		$this->write(ruleId: $ruleId, path: $path, message: self::VIOLATION_PREFIX.$ruleId.': '.$message);

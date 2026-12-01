@@ -49,11 +49,17 @@ use Throwable;
  * 4. A referenced object whose register or schema is shared master data, held by its
  *    organisation and shared with the saving organisation (or a parent), is admitted
  *    (SharedMasterDataService::holdersForResource(), REQ-SLE-001).
- * 5. Everything else is refused, and so is every organisation-owned object when the
- *    saving object has no organisation of its own: an org-less object has no tenant
- *    from which to claim another tenant's rows.
+ * 5. A referenced object owned by the Default Organisation is admitted from any
+ *    organisation, and from an org-less saver: an app's shipped configuration (a case
+ *    type, a status type) is stamped with the organisation that imported it, the
+ *    Default Organisation on a fresh install, and is configuration, not tenant data
+ *    (decision 30 Nov 2026, as openregister#11297 did for register slugs).
+ * 6. Everything else is refused, and so is every other organisation-owned object when
+ *    the saving object has no organisation of its own: an org-less object has no
+ *    tenant from which to claim another tenant's rows.
  *
  * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md#requirement-reference-reads-admit-the-default-organisations-shipped-configuration
  */
 class ReferenceTenantGuard {
 	/**
@@ -130,7 +136,12 @@ class ReferenceTenantGuard {
 			return true;
 		}
 
-		// Rule 5, second half: an org-less saver claims no tenant's rows.
+		// Rule 5: the Default Organisation's rows are shipped configuration.
+		if ($this->isDefaultOrganisation(organisation: (string)$referenced->getOrganisation()) === true) {
+			return true;
+		}
+
+		// Rule 6, second half: an org-less saver claims no tenant's rows.
 		$saving = (string)$savingOrganisation;
 		if ($saving === '') {
 			return $this->refuse(savingOrganisation: '', referenced: $referenced);
@@ -142,6 +153,31 @@ class ReferenceTenantGuard {
 
 		return $this->refuse(savingOrganisation: $saving, referenced: $referenced);
 	}//end admits()
+
+	/**
+	 * Whether an organisation is the configured Default Organisation.
+	 *
+	 * A configuration that cannot be read admits nothing extra: a lookup
+	 * failure may cost a reference, never widen one.
+	 *
+	 * @param string $organisation The referenced object's organisation UUID.
+	 *
+	 * @return bool True when it is the Default Organisation.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-reference-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	private function isDefaultOrganisation(string $organisation): bool {
+		try {
+			$default = $this->organisations->getDefaultOrganisationFromConfig();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				sprintf('Calculation reference guard: default organisation unreadable: %s', $e->getMessage())
+			);
+			return false;
+		}
+
+		return is_string($default) === true && $default !== '' && $default === $organisation;
+	}//end isDefaultOrganisation()
 
 	/**
 	 * Rules 2 to 4 for an organisation-owned reference and a saver with an

@@ -24,7 +24,7 @@ const RECORD_KEYS = ['@self', 'id', 'uuid']
 export async function fetchRecordTemplates({ register, schema }) {
 	if (!register || !schema) return []
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/record-templates'), {
+		const response = await axios.get(generateUrl('/apps/openregister/api/v1/record-templates'), {
 			params: { register, schema },
 		})
 		const results = response?.data?.results
@@ -206,7 +206,7 @@ export function templateSharing(visibility, group = '') {
  */
 export async function saveRecordTemplate(template) {
 	try {
-		const response = await axios.post(generateUrl('/apps/openregister/api/record-templates'), template)
+		const response = await axios.post(generateUrl('/apps/openregister/api/v1/record-templates'), template)
 		return response?.data
 	} catch (e) {
 		const message = e?.response?.data?.message || e?.response?.data?.error || e?.message

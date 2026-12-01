@@ -104,6 +104,7 @@ class IntegrationRegistrarTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				['event' => 'OCA\OpenRegister\Event\ObjectWriteRequestEvent', 'listener' => 'OCA\OpenRegister\Listener\WebhookRequestInterceptionListener'],
+				['event' => 'OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent', 'listener' => 'OCA\OpenRegister\Listener\SourceFetcherRegistrationListener'],
 				['event' => 'OCP\User\Events\BeforeUserDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener'],
 				['event' => 'OCP\User\Events\UserChangedEvent', 'listener' => 'OCA\OpenRegister\Listener\OwnedWebhooksEndWithOwnerListener'],
 				['event' => 'OCP\Calendar\Events\CalendarObjectCreatedEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectChangedListener'],
@@ -147,7 +148,7 @@ class IntegrationRegistrarTest extends TestCase {
 	}//end testEveryFactoryBuildsItsService()
 
 	/**
-	 * boot() adds every built-in provider in order and logs and skips one that fails to resolve.
+	 * boot() installs a loader that adds every built-in provider in order and logs and skips one that fails to resolve.
 	 *
 	 * @return void
 	 */
@@ -179,8 +180,17 @@ class IntegrationRegistrarTest extends TestCase {
 
 		$registry->expects($this->exactly(26))->method('addProvider')->with($provider);
 		$logger->expects($this->once())->method('warning');
+		$loader = null;
+		$registry->method('setBuiltinLoader')->willReturnCallback(
+			static function (callable $installed) use (&$loader): void {
+				$loader = $installed;
+			}
+		);
 
 		IntegrationRegistrar::boot(server: $server);
+		$this->assertSame(expected: [], actual: $asked, message: 'boot() resolves no provider.');
+		$this->assertIsCallable(actual: $loader);
+		$loader();
 
 		$this->assertCount(expectedCount: 27, haystack: $asked);
 		$this->assertSame(expected: 'OCA\OpenRegister\Service\Integration\BuiltinProviders\FilesProvider', actual: $asked[0]);
@@ -248,6 +258,12 @@ class IntegrationRegistrarTest extends TestCase {
 				[\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class, $registry],
 				[\OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider::class, $provider],
 			]
+		);
+		// The provider is added by the loader bootObjectSources() installs, on the registry's first read.
+		$registry->expects($this->once())->method('addLoader')->willReturnCallback(
+			static function (callable $loader) use ($registry): void {
+				$loader($registry);
+			}
 		);
 
 		IntegrationRegistrar::bootObjectSources(server: $server);

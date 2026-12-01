@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Reads a matrix user's own values from a person schema.
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
  */
 class DepartmentMatrixPersonValues {
 
@@ -134,7 +134,7 @@ class DepartmentMatrixPersonValues {
 	 *
 	 * @return string[] The values, or none when the source is not a person source.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
 	 */
 	public function valuesFor(?array $source, ?string $userId): array {
 		$schemaRef = trim((string)($source['schema'] ?? ''));
@@ -261,7 +261,7 @@ class DepartmentMatrixPersonValues {
 	 *
 	 * @return string[] The values, unique and non-empty.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
 	 */
 	public static function collect(array $persons, string $property, string $match, string $userId): array {
 		return self::valuesOf(rows: self::matching(persons: $persons, who: new PersonMatch(field: $match, userId: $userId)), property: $property);

@@ -524,7 +524,7 @@ export default {
 				}
 				try {
 					const response = await axios.get(
-						generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register: registerId, schema: def.$ref }),
+						generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}', { register: registerId, schema: def.$ref }),
 						{ params },
 					)
 					const objects = Array.isArray(response.data?.results) ? response.data.results : []

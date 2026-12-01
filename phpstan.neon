@@ -69,6 +69,11 @@ parameters:
         -
             message: '#static method (set|is)IncognitoMode\(\) on an unknown class OC_User#'
             path: lib/Service/ObjectService.php
+        # TagCaller lifts incognito for the one createTag() call it makes as the
+        # file account for a caller without a user, for the same reason.
+        -
+            message: '#static method (set|is)IncognitoMode\(\) on an unknown class OC_User#'
+            path: lib/Files/Service/File/TagCaller.php
         # The shared base already ignores `unknown class OCA\DAV\...` (server-
         # internal, not in nextcloud/ocp). A constructor-promoted parameter of
         # that type is reported with a different spelling, `has invalid type`,

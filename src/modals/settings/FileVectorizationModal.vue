@@ -289,7 +289,7 @@ export default {
 		async loadFileTypes() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/files/types'),
+					generateUrl('/apps/openregister/api/v1/files/types'),
 				)
 				if (response.data.success) {
 					this.fileTypes = response.data.data
@@ -330,7 +330,7 @@ export default {
 		 */
 		async requestBatch() {
 			const response = await axios.post(
-				generateUrl('/apps/openregister/api/files/vectorize/batch'),
+				generateUrl('/apps/openregister/api/v1/files/vectorize/batch'),
 				this.vectorizeParams(),
 			)
 			if (!response.data.success) {

@@ -51,7 +51,7 @@ interface AuditFlowAttributionInterface {
 	 *
 	 * @return AuditTrail[] The rows this run caused.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function findByRun(string $runUuid, int $limit = 1000): array;
 }//end interface

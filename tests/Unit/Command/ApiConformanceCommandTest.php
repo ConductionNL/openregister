@@ -33,7 +33,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * The occ command prints one line per rule, or the report as JSON.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 #[CoversClass(ApiConformanceCommand::class)]
 #[UsesClass(NlGovConformanceReport::class)]

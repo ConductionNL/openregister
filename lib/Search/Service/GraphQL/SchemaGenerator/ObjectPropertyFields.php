@@ -90,7 +90,7 @@ class ObjectPropertyFields {
 	 *
 	 * @return array<string, mixed> The field
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function withheldField(int $withheld): array {
 		return [

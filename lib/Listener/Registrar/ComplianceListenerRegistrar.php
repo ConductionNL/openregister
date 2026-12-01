@@ -26,6 +26,9 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Event\OrganisationCreatedEvent;
+use OCA\OpenRegister\Event\OrganisationDeletedEvent;
+use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterUpdatedEvent;
@@ -69,7 +72,7 @@ final class ComplianceListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
 	public static function authorizationAudit(IRegistrationContext $context): void {
 		$context->registerEventListener(SchemaUpdatedEvent::class, SchemaAuthorizationAuditListener::class);
@@ -84,6 +87,9 @@ final class ComplianceListenerRegistrar {
 			RegisterCreatedEvent::class,
 			RegisterUpdatedEvent::class,
 			RegisterDeletedEvent::class,
+			OrganisationCreatedEvent::class,
+			OrganisationUpdatedEvent::class,
+			OrganisationDeletedEvent::class,
 		];
 		foreach ($entityEvents as $entityEvent) {
 			$context->registerEventListener($entityEvent, EntityEditAuditListener::class);

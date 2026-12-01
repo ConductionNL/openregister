@@ -286,6 +286,16 @@ entry SHALL NOT fail the change.
 the organisation's administrator (its owner), before anything is written, with a message saying members can read the
 organisation. A Nextcloud administrator and the organisation's administrator SHALL be able to change its name and
 description.
+They SHALL also be able to set its identity facet (ADR-022 §3): `summary`, `oin`, `tooi`, `rsin`, `kvk`, `legalName`,
+`pki`, `image` and `contactEmail`. A key that is present is written trimmed, `null` or a blank value clears it, a key
+that is absent is left alone and a non-scalar value is skipped. DiWoo publishing needs the organisation's TOOI URI,
+which before this the update ignored (b-opencatalogi, 28 November 2026).
+
+#### Scenario: The organisation's administrator sets the TOOI URI
+
+- **GIVEN** Marieke, the owner of "Gemeente Waterland"
+- **WHEN** she sends `PATCH /api/organisations/{uuid}` with `tooi: "https://identifier.overheid.nl/tooi/id/gemeente/gm0852"`
+- **THEN** the answer is 200 and the organisation carries that TOOI URI, its other identifiers unchanged
 
 #### Scenario: A member renames the organisation
 

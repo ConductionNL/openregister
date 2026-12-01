@@ -1,7 +1,7 @@
 {
     "info": {
         "name": "OpenRegister: public export",
-        "description": "openspec/changes/export-open-formats-and-public-download, task 2.2. An anonymous caller downloads a schema whose export grant names `public` as CSV, TSV and XML with the paging headers, is refused with 401 `not-public` on a schema readable by the public but exportable only by an editor, and with 406 for `format=pdf`. A signed-in export is not paged. `00 setup` creates a register, both schemas and one object in each as the admin; `99 teardown` deletes them.",
+        "description": "openspec/changes/archive/2026-11-30-export-open-formats-and-public-download, task 2.2. An anonymous caller downloads a schema whose export grant names `public` as CSV, TSV and XML with the paging headers, is refused with 401 `not-public` on a schema readable by the public but exportable only by an editor, and with 406 for `format=pdf`. A signed-in export is not paged. `00 setup` creates a register, both schemas and one object in each as the admin; `99 teardown` deletes them.",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "auth": {

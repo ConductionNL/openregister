@@ -85,7 +85,7 @@ export const relationTab = {
 		 */
 		objectApiUrl(path, extra = {}) {
 			return generateUrl(
-				'/apps/openregister/api/objects/{register}/{schema}/{id}' + path,
+				'/apps/openregister/api/v1/objects/{register}/{schema}/{id}' + path,
 				{
 					register: this.register,
 					schema: this.schema,

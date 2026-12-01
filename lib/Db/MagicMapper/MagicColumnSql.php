@@ -73,7 +73,7 @@ final class MagicColumnSql {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Optional so the many callers that only quote identifiers need not name it
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-put-preserve-key-order/tasks.md
 	 */
 	public function __construct(
 		private readonly bool $isPostgres,
@@ -94,7 +94,7 @@ final class MagicColumnSql {
 	 *
 	 * @return bool True when order-preserving JSON must be stored as checked text.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public static function reordersJsonKeys(AbstractPlatform $platform): bool {
 		return $platform instanceof AbstractMySQLPlatform && ($platform instanceof MariaDBPlatform) === false;
@@ -126,7 +126,7 @@ final class MagicColumnSql {
 	 * @return string The SQL type.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function type(string $type, array $column): string {
 		if ($this->storesAsText(type: $type) === true) {
@@ -154,7 +154,7 @@ final class MagicColumnSql {
 	 * @return string The check, or an empty string.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function check(string $type, string $name): string {
 		if ($this->storesAsText(type: $type) === false) {
@@ -171,7 +171,7 @@ final class MagicColumnSql {
 	 *
 	 * @return bool True for every JSON type on MariaDB, and for order-preserving JSON on MySQL.
 	 *
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function storesAsText(string $type): bool {
 		if ($this->jsonAsText === true && in_array($type, self::JSON_TYPES, true) === true) {

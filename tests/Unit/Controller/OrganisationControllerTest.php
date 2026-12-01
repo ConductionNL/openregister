@@ -717,6 +717,49 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame(3000, $org->getRequestQuota());
 	}
 
+	public function testUpdateSetsTheIdentityFacet(): void {
+		$org = $this->createRealOrganisation();
+		$org->setKvk('12345678');
+		$org->setRsin('001234567');
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn([
+			'tooi' => ' https://identifier.overheid.nl/tooi/id/gemeente/gm9999 ',
+			'oin' => '00000001001234567000',
+			'legalName' => 'Gemeente Zuiddrecht',
+			'contactEmail' => 'woo@zuiddrecht.example',
+			'kvk' => null,
+			'pki' => ['not', 'a', 'string'],
+		]);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$result = $this->controller->patch('uuid-1');
+
+		$this->assertSame(Http::STATUS_OK, $result->getStatus());
+		$this->assertSame('https://identifier.overheid.nl/tooi/id/gemeente/gm9999', $org->getTooi());
+		$this->assertSame('00000001001234567000', $org->getOin());
+		$this->assertSame('Gemeente Zuiddrecht', $org->getLegalName());
+		$this->assertSame('woo@zuiddrecht.example', $org->getContactEmail());
+		$this->assertNull($org->getKvk(), 'null clears an identifier');
+		$this->assertSame('001234567', $org->getRsin(), 'an absent key is left alone');
+		$this->assertNull($org->getPki(), 'a non-scalar value is skipped');
+	}
+
+	public function testUpdateClearsAnIdentifierSentEmpty(): void {
+		$org = $this->createRealOrganisation();
+		$org->setTooi('https://identifier.overheid.nl/tooi/id/gemeente/gm9999');
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn(['tooi' => '  ']);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$this->controller->update('uuid-1');
+
+		$this->assertNull($org->getTooi());
+	}
+
 	public function testUpdateSuccessWithArrayFields(): void {
 		$org = $this->createRealOrganisation();
 

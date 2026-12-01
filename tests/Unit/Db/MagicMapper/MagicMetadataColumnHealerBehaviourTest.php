@@ -148,10 +148,20 @@ class MagicMetadataColumnHealerBehaviourTest extends TestCase {
 		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn(null);
 		$cache->expects($this->once())->method('remove')->with($this->stringStartsWith('meta_fail_'));
-		$cache->expects($this->once())->method('set')->with($this->stringStartsWith('meta_ok_'), true, MagicMetadataColumnHealer::HEALTHY_TTL);
+		$sets = [];
+		$cache->expects($this->exactly(2))->method('set')->willReturnCallback(
+			static function (string $key, mixed $value, int $ttl) use (&$sets): bool {
+				$sets[] = [$key, $value, $ttl];
+				return true;
+			}
+		);
 
 		$this->assertSame([], $this->healer($cache)->ensure(self::TABLE));
 		$this->assertSame([], $this->statements);
+		$this->assertStringStartsWith('meta_ok_', $sets[0][0]);
+		$this->assertSame([true, MagicMetadataColumnHealer::HEALTHY_TTL], [$sets[0][1], $sets[0][2]]);
+		$this->assertStringStartsWith('meta_ok_map_', $sets[1][0], 'the table also goes into the healthy-table map');
+		$this->assertSame([self::TABLE], array_keys($sets[1][1]));
 	}//end testACompleteTableIsRememberedAsHealthyInTheCache()
 
 	public function testInsideAMySqlTransactionTheMissingColumnsAreSkippedNotAdded(): void {

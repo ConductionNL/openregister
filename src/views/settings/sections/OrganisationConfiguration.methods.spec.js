@@ -88,9 +88,9 @@ describe('OrganisationConfiguration state', () => {
 describe('OrganisationConfiguration loads', () => {
 	it('loads the organisations, then selects the stored default and keeps it as the original', async () => {
 		answer({
-			'/gen/apps/openregister/api/organisations': { results: ORGS },
-			'/gen/apps/openregister/api/settings/organisation': { organisation: { default_organisation: 'u2', auto_create_default_organisation: false } },
-			'/gen/apps/openregister/api/organisations/statistics': { total: 2, active: 1, totalMembers: 5, avgMembers: 2.5 },
+			'/gen/apps/openregister/api/v1/organisations': { results: ORGS },
+			'/gen/apps/openregister/api/v1/settings/organisation': { organisation: { default_organisation: 'u2', auto_create_default_organisation: false } },
+			'/gen/apps/openregister/api/v1/organisations/statistics': { total: 2, active: 1, totalMembers: 5, avgMembers: 2.5 },
 		})
 		const state = section()
 		await state.loadOrganisations()
@@ -106,7 +106,7 @@ describe('OrganisationConfiguration loads', () => {
 	})
 
 	it('keeps auto-create on unless the setting is explicitly false, and selects nothing unknown', async () => {
-		answer({ '/gen/apps/openregister/api/settings/organisation': { organisation: { default_organisation: 'gone' } } })
+		answer({ '/gen/apps/openregister/api/v1/settings/organisation': { organisation: { default_organisation: 'gone' } } })
 		const state = section({ organisations: ORGS, autoCreateDefault: false })
 		await state.loadSettings()
 		expect(state.autoCreateDefault).toBe(true)
@@ -114,19 +114,19 @@ describe('OrganisationConfiguration loads', () => {
 	})
 
 	it('zeroes missing statistics', async () => {
-		answer({ '/gen/apps/openregister/api/organisations/statistics': {} })
+		answer({ '/gen/apps/openregister/api/v1/organisations/statistics': {} })
 		const state = section()
 		await state.loadStatistics()
 		expect(state.stats).toEqual({ totalOrganisations: 0, activeOrganisations: 0, totalMembers: 0, averageMembersPerOrg: 0 })
 	})
 
 	it('keeps the list without results, and shows an error when the organisations fail to load', async () => {
-		answer({ '/gen/apps/openregister/api/organisations': {} })
+		answer({ '/gen/apps/openregister/api/v1/organisations': {} })
 		const state = section({ organisations: ['kept'] })
 		await state.loadOrganisations()
 		expect(state.organisations).toEqual(['kept'])
 		expect(state.saveError).toBeNull()
-		answer({ '/gen/apps/openregister/api/organisations': new Error('down') })
+		answer({ '/gen/apps/openregister/api/v1/organisations': new Error('down') })
 		await state.loadOrganisations()
 		expect(state.saveError).toBe('this.t:Failed to load organisations')
 		expect(state.loadingOrganisations).toBe(false)
@@ -134,8 +134,8 @@ describe('OrganisationConfiguration loads', () => {
 
 	it('only logs failed settings and statistics loads', async () => {
 		answer({
-			'/gen/apps/openregister/api/settings/organisation': new Error('a'),
-			'/gen/apps/openregister/api/organisations/statistics': new Error('b'),
+			'/gen/apps/openregister/api/v1/settings/organisation': new Error('a'),
+			'/gen/apps/openregister/api/v1/organisations/statistics': new Error('b'),
 		})
 		const state = section()
 		await state.loadSettings()
@@ -150,9 +150,9 @@ describe('OrganisationConfiguration loads', () => {
 		await state.refreshData()
 		expect([state.saveSuccess, state.saveError]).toEqual([false, null])
 		expect(axios.get.mock.calls.map(([url]) => url).sort()).toEqual([
-			'/gen/apps/openregister/api/organisations',
-			'/gen/apps/openregister/api/organisations/statistics',
-			'/gen/apps/openregister/api/settings/organisation',
+			'/gen/apps/openregister/api/v1/organisations',
+			'/gen/apps/openregister/api/v1/organisations/statistics',
+			'/gen/apps/openregister/api/v1/settings/organisation',
 		])
 	})
 })
@@ -163,7 +163,7 @@ describe('OrganisationConfiguration save and reset', () => {
 		axios.put.mockResolvedValue({})
 		const state = section({ selectedDefaultOrganisation: { uuid: 'u2' }, autoCreateDefault: false })
 		await state.saveSettings()
-		expect(axios.put).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/organisation', {
+		expect(axios.put).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/organisation', {
 			default_organisation: 'u2',
 			auto_create_default_organisation: false,
 		})

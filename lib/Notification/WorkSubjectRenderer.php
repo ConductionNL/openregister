@@ -166,7 +166,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
 	 */
 	private function viewAlertCrossed(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();

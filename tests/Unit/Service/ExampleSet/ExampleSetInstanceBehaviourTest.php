@@ -25,12 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use RuntimeException;
 
 /**
  * Behaviour of the instance-level organisations and values an example set uses.
@@ -43,14 +45,224 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 	/** @var IConfig&MockObject */
 	private IConfig $config;
 
+	/**
+	 * What the organisation service answers as the default organisation.
+	 *
+	 * @var Organisation|RuntimeException
+	 */
+	private Organisation|RuntimeException $default;
+
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(OrganisationMapperInterface::class);
-		$this->config = $this->createMock(IConfig::class);
+		$this->mapper  = $this->createMock(OrganisationMapperInterface::class);
+		$this->config  = $this->createMock(IConfig::class);
+		$this->default = self::organisation('default-uuid', 'Default Organisation', 'default', ['admin']);
 	}//end setUp()
+
+	private function defaultOrganisation(): Organisation {
+		if ($this->default instanceof RuntimeException) {
+			throw $this->default;
+		}
+
+		return $this->default;
+	}//end defaultOrganisation()
+
+	/**
+	 * The mapper creates a missing organisation as new-uuid.
+	 *
+	 * @return void
+	 */
+	private function insertsAsNew(): void {
+		$this->mapper->method('findBySlug')->willThrowException(new DoesNotExistException('none'));
+		$this->mapper->method('insert')->willReturnCallback(
+			static function (Organisation $organisation): Organisation {
+				$saved = clone $organisation;
+				$saved->setUuid('new-uuid');
+				return $saved;
+			}
+		);
+	}//end insertsAsNew()
+
+	/**
+	 * The members of a new organisation join the default organisation, so it stays their active one.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testMembersOfANewOrganisationJoinTheDefaultOrganisation(): void {
+		$this->insertsAsNew();
+		$updated = null;
+		$this->mapper->expects($this->once())->method('update')->willReturnCallback(
+			static function (Organisation $organisation) use (&$updated): Organisation {
+				$updated = $organisation;
+				return $organisation;
+			}
+		);
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['marieke', 'pieter']]));
+
+		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
+		$this->assertSame('default-uuid', $updated->getUuid());
+		$this->assertSame(['admin', 'marieke', 'pieter'], array_values($updated->getUsers()));
+	}
+
+	/**
+	 * Members already in the default organisation write nothing more.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testMembersAlreadyInTheDefaultOrganisationWriteNothing(): void {
+		$this->insertsAsNew();
+		$this->default = self::organisation('default-uuid', 'Default Organisation', 'default', ['pieter']);
+		$this->mapper->expects($this->never())->method('update');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]));
+
+		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
+	}
+
+	/**
+	 * A new organisation without members leaves the default organisation alone.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testANewOrganisationWithoutMembersLeavesTheDefaultAlone(): void {
+		$this->insertsAsNew();
+		$this->default = new RuntimeException('must not be asked');
+		$this->mapper->expects($this->never())->method('update');
+
+		$result = $this->instance()->ensure(self::declared());
+
+		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
+	}
+
+	/**
+	 * A default organisation that cannot be read is reported, with the uuid of the organisation that was created.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testAFailedJoinIsReportedWithTheCreatedOrganisation(): void {
+		$this->insertsAsNew();
+		$this->default = new RuntimeException('no default');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]));
+
+		$this->assertSame(
+			['uuid' => 'new-uuid', 'created' => true, 'error' => 'its members could not join the default organisation: no default'],
+			$result
+		);
+	}
+
+	/**
+	 * The set's own organisation becomes the active organisation of each member who has none stored; a member who
+	 * chose one keeps it.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testTheSetsOwnOrganisationBecomesTheActiveOneOfMembersWithoutOne(): void {
+		$this->insertsAsNew();
+		$this->config->method('getUserValue')->willReturnMap(
+			[
+				['pieter', 'openregister', 'active_organisation', '', ''],
+				['marieke', 'openregister', 'active_organisation', '', 'chosen-uuid'],
+			]
+		);
+		$this->config->expects($this->once())->method('setUserValue')
+			->with('pieter', 'openregister', 'active_organisation', 'new-uuid');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['marieke', 'pieter']]), [], true);
+
+		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
+	}
+
+	/**
+	 * Any other new organisation leaves its members' active organisation alone.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testAnotherNewOrganisationStoresNoActiveOrganisation(): void {
+		$this->insertsAsNew();
+		$this->config->expects($this->never())->method('getUserValue');
+		$this->config->expects($this->never())->method('setUserValue');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]));
+
+		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
+	}
+
+	/**
+	 * An organisation that is already there stores no active organisation, even when it is the set's own.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testAnExistingOwnOrganisationStoresNoActiveOrganisation(): void {
+		$this->mapper->method('findBySlug')->willReturn(self::organisation('kept-uuid', 'Gemeente', 'gemeente', ['pieter']));
+		$this->config->expects($this->never())->method('setUserValue');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], true);
+
+		$this->assertSame(['uuid' => 'kept-uuid', 'created' => false, 'error' => ''], $result);
+	}
+
+	/**
+	 * A failed write of the active organisation is reported with the created organisation.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testAFailedActiveOrganisationWriteIsReported(): void {
+		$this->insertsAsNew();
+		$this->config->method('getUserValue')->willReturn('');
+		$this->config->method('setUserValue')->willThrowException(new RuntimeException('preferences down'));
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], true);
+
+		$this->assertSame(
+			['uuid' => 'new-uuid', 'created' => true, 'error' => "it could not become its members' active organisation: preferences down"],
+			$result
+		);
+	}
+
+	/**
+	 * When the members could not join the default organisation, no active organisation is stored.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 *
+	 * @return void
+	 */
+	public function testAFailedJoinStoresNoActiveOrganisation(): void {
+		$this->insertsAsNew();
+		$this->default = new RuntimeException('no default');
+		$this->config->expects($this->never())->method('setUserValue');
+
+		$result = $this->instance()->ensure(self::declared(['members' => ['pieter']]), [], true);
+
+		$this->assertSame('its members could not join the default organisation: no default', $result['error']);
+	}
 
 	private function instance(): ExampleSetInstance {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(OrganisationMapperInterface::class)->willReturn($this->mapper);
+		$service   = $this->createMock(DefaultOrganisationInterface::class);
+		$service->method('ensureDefaultOrganisation')->willReturnCallback(fn (): Organisation => $this->defaultOrganisation());
+		$container->method('get')->willReturnMap(
+			[
+				[DefaultOrganisationInterface::class, $service],
+				[OrganisationMapperInterface::class, $this->mapper],
+			]
+		);
 		return new ExampleSetInstance($container, $this->config);
 	}//end instance()
 

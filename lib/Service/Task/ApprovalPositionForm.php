@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Service\Task;
  * schema. Only the spelling changes here; {@see TaskFormReader} parses and
  * judges the record, so a chain and a flow cannot drift into two dialects.
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  */
 final class ApprovalPositionForm {
 
@@ -51,7 +51,7 @@ final class ApprovalPositionForm {
 	 *
 	 * @return array<string, mixed>|null The record, or null.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public static function record(mixed $declared, int $schemaId): ?array {
 		$record = self::declaration(declared: $declared, schemaId: $schemaId);
@@ -70,7 +70,7 @@ final class ApprovalPositionForm {
 	 *
 	 * @return array{kind: string|null, schema: string, action: string|null, fields: mixed, formId: mixed, requireChecklist: bool}|null The record.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public static function declaration(mixed $declared, int $schemaId): ?array {
 		if (is_array($declared) === false || $declared === []) {

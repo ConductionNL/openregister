@@ -658,7 +658,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/webhook-url-from-object-field/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
 	 */
 	private function isWebhookUrlMissing(mixed $hook): bool {
 		if (is_array($hook) === true && array_key_exists('urlField', $hook) === true && empty($hook['url']) === true) {

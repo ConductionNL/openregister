@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Search, Integrations) reach them through this port, so none of them names a
  * Platform class.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 interface DependencyBreakerInterface {
 
@@ -41,7 +41,7 @@ interface DependencyBreakerInterface {
 	 *
 	 * @throws DependencyRefusalInterface While the breaker is open.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function allow(string $key): void;
 
@@ -58,7 +58,7 @@ interface DependencyBreakerInterface {
 	 * @throws DependencyRefusalInterface While the breaker is open.
 	 * @throws \Throwable What the call threw.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function call(string $key, callable $call): mixed;
 
@@ -69,7 +69,7 @@ interface DependencyBreakerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function recordSuccess(string $key): void;
 
@@ -81,7 +81,7 @@ interface DependencyBreakerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function recordFailure(string $key, ?int $retryAfter = null): void;
 
@@ -90,7 +90,7 @@ interface DependencyBreakerInterface {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function llmKey(): string;
 
@@ -101,7 +101,7 @@ interface DependencyBreakerInterface {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function webhookKey(string $host): string;
 
@@ -112,7 +112,7 @@ interface DependencyBreakerInterface {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function sourceKey(string|int $sourceId): string;
 }//end interface

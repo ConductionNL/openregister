@@ -77,7 +77,7 @@ interface ExtendedFieldTypeValidatorInterface {
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function validateCalendarRange(mixed $value, FormattedProperty $property): ?string;
 
@@ -89,7 +89,7 @@ interface ExtendedFieldTypeValidatorInterface {
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function validateImageUrl(mixed $value, string $propertyName): ?string;
 

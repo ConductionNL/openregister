@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/flow-object-attribution/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\AuditCanonicalV1
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  *
- * @spec openspec/changes/flow-object-attribution/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md
  */
 class RechainAuditTrailPreVerifyTest extends TestCase {
 

@@ -47,4 +47,38 @@ final class HybridSearchRequest {
 		public readonly array $weights = ['keyword' => 0.5, 'vector' => 0.5],
 	) {
 	}//end __construct()
+
+	/**
+	 * Filters on the vector side (entity_type, entity_id), as on a semantic search.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $filters = [];
+
+	/**
+	 * This search with filters on its vector side.
+	 *
+	 * @param array<string, mixed> $filters The filters (entity_type, entity_id); empty for none.
+	 *
+	 * @return self A copy carrying the filters.
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	public function withFilters(array $filters): self {
+		$copy = clone $this;
+		$copy->filters = $filters;
+
+		return $copy;
+	}//end withFilters()
+
+	/**
+	 * The filters on the vector side; empty for none.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	public function filters(): array {
+		return $this->filters;
+	}//end filters()
 }//end class

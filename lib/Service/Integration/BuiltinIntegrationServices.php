@@ -174,8 +174,9 @@ final class BuiltinIntegrationServices {
 		],
 		// @spec openspec/specs/integration-registry/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\KvkProvider::class => [
-			'routing' => self::CONNECTOR_ROUTING,
-			'logger'  => \Psr\Log\LoggerInterface::class,
+			'routing'      => self::CONNECTOR_ROUTING,
+			'logger'       => \Psr\Log\LoggerInterface::class,
+			'mockRegister' => [\OCA\OpenRegister\Service\Integration\Providers\KvkMockRegister::class, ['container' => self::CONTAINER]],
 		],
 		// @spec openspec/specs/integration-registry/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider::class => [

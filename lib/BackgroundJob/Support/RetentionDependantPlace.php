@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Schema;
  * the property holding that reference, and the register and schema they are
  * stored in.
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 final class RetentionDependantPlace {
 	/**

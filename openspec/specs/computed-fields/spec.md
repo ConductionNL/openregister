@@ -563,23 +563,34 @@ When a schema declares an `x-openregister-calculations` configuration block, the
 - This listener consumes the JSON-AST `x-openregister-calculations` annotation (archived change `2026-04-29-calculations-annotation`), which is the declarative sibling of the `computed.expression` form covered by the main spec's "Save-Time Evaluation" requirement. Both materialise derived values at save time.
 
 ### Requirement: JSON-AST calculation expressions MUST be evaluated by a pure-function evaluator
+OpenRegister MUST provide a JSON-AST derivation engine, distinct from the Twig-based
+`ComputedFieldHandler`. `CalculationEvaluator::evaluate(array $object, mixed $expression)` MUST
+accept a bare scalar (resolved through `PlaceholderResolver`) or a single-key `{ "<op>": <args> }`
+array, dispatching on the key. An alias MUST be accepted identically to its symbol form at
+validation and at evaluation. The evaluator MUST be side-effect-free, and a malformed expression
+MUST raise an `EvaluationException`, never return a silent default.
 
-OpenRegister MUST provide a second derivation engine, distinct from the Twig-based
-`ComputedFieldHandler`, that evaluates calculations expressed as a single-key JSON
-expression AST. `CalculationEvaluator::evaluate(array $object, mixed $expression)`
-MUST accept either a bare scalar literal (resolved through the shared
-`PlaceholderResolver`) or a single-key array of the form `{ "<op>": <args> }`, and MUST
-dispatch on the operator key. The recognised v1 vocabulary is: `prop`, `lit`, `concat`,
-`if`, `not`, `and`, `or`, the arithmetic operators `+ - * / %`, the comparison operators
-`eq ne lt lte gt gte`, and the date operators `now`, `diffDays`, `formatDate`, `dateDiff`.
-The evaluator MUST be side-effect-free: no I/O, no database access. Any malformed
-expression, unknown operator, non-numeric arithmetic operand, zero divisor, or unknown
-`dateDiff` unit MUST raise an `EvaluationException` rather than returning a silent default.
+#### Scenario: The recognised v1 vocabulary
+- **GIVEN** an expression whose operator key is one of `prop`, `lit`, `concat`, `if`, `not`, `and`, `or`, `+ - * / %`, the aliases `add` (`+`), `sub` (`-`), `mul` (`*`), `div` (`/`), `eq ne lt lte gt gte`, `now`, `diffDays`, `formatDate` or `dateDiff`
+- **WHEN** it is validated and then evaluated
+- **THEN** both MUST accept it, and the validator and the evaluator MUST NOT disagree on which operator names are valid
+- **AND** any other key, a non-numeric arithmetic operand, a zero divisor or an unknown `dateDiff` unit MUST raise an `EvaluationException`
+- **AND** evaluation MUST perform no I/O and no database access
 
 #### Scenario: Single-key dispatch on a known operator
 - **GIVEN** the expression `{ "+": [{ "prop": "aantal" }, 1] }` and an object `{ "aantal": 4 }`
 - **WHEN** `evaluate()` is called
 - **THEN** the result MUST be `5`
+
+#### Scenario: The mul alias dispatches identically to the * operator
+- **GIVEN** the expression `{ "mul": [{ "prop": "aantal" }, 3] }` and an object `{ "aantal": 4 }`
+- **WHEN** `evaluate()` is called
+- **THEN** the result MUST be `12`, identical to `{ "*": [{ "prop": "aantal" }, 3] }`
+
+#### Scenario: add/sub/div aliases dispatch identically to their symbol forms
+- **GIVEN** the expressions `{ "add": [2, 3] }`, `{ "sub": [5, 2] }`, `{ "div": [10, 2] }`
+- **WHEN** each is evaluated
+- **THEN** the results MUST be `5`, `3`, `5` respectively, identical to `+`/`-`/`/`
 
 #### Scenario: Bare scalar resolves through the placeholder resolver
 - **GIVEN** the expression is the string `"$now"` (a placeholder, not an array)
@@ -601,7 +612,7 @@ expression, unknown operator, non-numeric arithmetic operand, zero divisor, or u
 - **GIVEN** the expression `{ "/": [{ "prop": "a" }, { "prop": "b" }] }`
 - **WHEN** `b` resolves to `0`
 - **THEN** an `EvaluationException` MUST be raised requiring non-zero numeric operands
-- **AND** when any operand of `+ - * %` is non-numeric an `EvaluationException` MUST be raised
+- **AND** when any operand of `+ - * %` (or their aliases) is non-numeric an `EvaluationException` MUST be raised
 
 #### Scenario: Comparison normalises ISO-date operands before ordering
 - **GIVEN** the expression `{ "lt": [{ "prop": "start" }, { "prop": "end" }] }` with ISO-8601 date strings
@@ -1096,6 +1107,139 @@ A materialised aggregate-reference SHALL be resolved as the system, whoever save
 - **WHEN** it is recomputed under occ, where there is no session user
 - **THEN** the count is resolved instead of refused with "You do not have permission to aggregate"
 - @e2e exclude {resolution path; covered by RematerialiseWritesCalculatedValuesTest}
+
+### Requirement: A materialised calculation's declared name MUST also be a declared schema property
+`CalculationAnnotationValidator::validate()` MUST reject a materialised calculation (`materialise: true`) whose name is not a declared
+schema property, with a `calculation-output-not-in-properties` error naming the calculation and the
+property to add. `MagicMapper` writes only declared properties, so without this check the value is
+computed and then silently dropped at save.
+
+#### Scenario: A calculation whose name has no matching property is rejected
+- **GIVEN** a schema declares `x-openregister-calculations: { "total": { "type": "number",
+  "expression": {...} } }` and `properties` does NOT contain a `total` key
+- **WHEN** the schema is saved
+- **THEN** validation MUST fail with a `calculation-output-not-in-properties` error naming `total`
+
+#### Scenario: A calculation whose name matches a declared property validates
+- **GIVEN** the same calculation as above, and `properties` DOES contain a `total` key (type
+  `number`, matching the calculation's declared `type`)
+- **WHEN** the schema is saved
+- **THEN** validation MUST succeed and the calculated value MUST be persisted on save
+
+#### Scenario: A previously-silently-dropped calculation output is now caught at save time
+- **GIVEN** a schema whose calculation `total` was previously validating successfully while its
+  output was silently dropped by `MagicMapper` (no matching property)
+- **WHEN** the schema is re-saved after this fix
+- **THEN** the save MUST surface the `calculation-output-not-in-properties` error instead of
+  succeeding silently, so the author is prompted to add the missing property
+
+### Requirement: Scalar function operators in the calculation evaluator
+The `CalculationEvaluator` JSON-AST interpreter SHALL support seven additional pure per-object scalar operators — `max`, `min`, `coalesce`, `abs`, `round`, `year`, and `monthsElapsed` — dispatched from `evaluate()` alongside the existing operator vocabulary. Each operator SHALL evaluate its operands as sub-expressions through `evaluate()`, SHALL raise `EvaluationException` on malformed arity or wrong-typed (non-null) operands, and SHALL return `null` for unparseable date inputs (matching the existing `diffDays` / `formatDate` convention). These operators MUST be additive: no existing operator's name, arity, or behaviour changes. The operators SHALL NOT perform cross-object folding (summing or looking up values on OTHER objects); cross-object reduction remains the responsibility of `x-openregister-aggregations`.
+
+#### Scenario: max returns the largest numeric operand
+- **WHEN** an expression `{ "max": [ { "prop": "a" }, { "prop": "b" }, 5 ] }` is evaluated against an object where `a = 3` and `b = 9`
+- **THEN** the result MUST be `9`
+
+#### Scenario: max skips null operands and returns null when all operands are null
+- **WHEN** `{ "max": [ { "prop": "missing1" }, { "prop": "missing2" } ] }` is evaluated and both properties are absent
+- **THEN** the result MUST be `null`
+- **AND** when at least one operand is present, only the present operands MUST be considered
+
+#### Scenario: min returns the smallest numeric operand
+- **WHEN** `{ "min": [ 10, { "prop": "a" }, 4 ] }` is evaluated against an object where `a = 7`
+- **THEN** the result MUST be `4`
+
+#### Scenario: non-numeric operand to max raises an evaluation error
+- **WHEN** `{ "max": [ 1, "abc" ] }` is evaluated and `"abc"` is a non-null non-numeric value
+- **THEN** an `EvaluationException` MUST be raised
+
+#### Scenario: coalesce returns the first non-null operand
+- **WHEN** `{ "coalesce": [ { "prop": "missing" }, { "prop": "fallback" } ] }` is evaluated against an object where `missing` is absent and `fallback = "x"`
+- **THEN** the result MUST be `"x"`
+
+#### Scenario: coalesce returns null when every operand is null
+- **WHEN** `{ "coalesce": [ { "prop": "a" }, { "prop": "b" } ] }` is evaluated and both are absent
+- **THEN** the result MUST be `null`
+
+#### Scenario: abs returns the absolute value
+- **WHEN** `{ "abs": [ { "prop": "variance" } ] }` is evaluated against an object where `variance = -12.5`
+- **THEN** the result MUST be `12.5`
+- **AND** a null operand MUST yield `null`
+
+#### Scenario: round honours an optional precision operand
+- **WHEN** `{ "round": [ { "prop": "amount" }, 2 ] }` is evaluated against an object where `amount = 3.14159`
+- **THEN** the result MUST be `3.14`
+- **AND** `{ "round": [ 3.6 ] }` (no precision) MUST return `4`
+- **AND** a non-integer precision operand MUST raise an `EvaluationException`
+
+#### Scenario: year extracts the four-digit year from a date
+- **WHEN** `{ "year": [ { "prop": "@self.created" } ] }` is evaluated and `@self.created` is the ISO date `2026-06-20T10:00:00+00:00`
+- **THEN** the result MUST be the integer `2026`
+- **AND** an unparseable or absent date operand MUST yield `null`
+
+#### Scenario: monthsElapsed returns whole calendar months between two dates
+- **WHEN** `{ "monthsElapsed": [ "2026-06-20", "2026-01-20" ] }` is evaluated
+- **THEN** the result MUST be the integer `5`
+- **AND** a partial trailing month MUST be floored (e.g. `2026-06-19` vs `2026-01-20` MUST yield `4`)
+- **AND** when the later operand precedes the earlier operand the result MUST be negative
+- **AND** an unparseable operand MUST yield `null`
+- **AND** fewer than two operands MUST raise an `EvaluationException`
+
+### Requirement: A sequence may count separately per value of a property
+
+`x-openregister-generated` MAY carry `partitionBy`, the name of one property
+of the object. Schema save SHALL refuse a `partitionBy` that is not a plain
+property name. On create, the system SHALL draw the number from a counter
+keyed by the sequence name, the value of that property and the period, so
+each value numbers from one in each period. An object whose `partitionBy`
+property is empty, or holds a list or an object, SHALL draw from the
+sequence's unpartitioned counter. A supplied value SHALL advance the counter
+of its own partition.
+
+#### Scenario: two units each start at one
+
+- **GIVEN** schema `registration` whose `registrationNumber` declares sequence `post`, format `{year}-{seq:5}`, `resetOn: year`, `partitionBy: unit`
+- **WHEN** a registration of unit `Finance`, one of unit `Housing` and another of unit `Finance` are created in 2026
+- **THEN** they are numbered `2026-00001`, `2026-00001` and `2026-00002`
+- @e2e exclude {pinned by the unit test GeneratedIdentifierPartitionTest; the live check is written with filinq's post register}
+
+#### Scenario: an object without a unit keeps the shared counter
+
+- **GIVEN** the same schema
+- **WHEN** a registration without `unit` is created
+- **THEN** it is numbered from the counter `post` had before `partitionBy` was declared
+- @e2e exclude {pinned by the unit test GeneratedIdentifierPartitionTest}
+
+#### Scenario: a path is refused
+
+- **GIVEN** a schema declaring `partitionBy: unit.name`
+- **WHEN** it is saved
+- **THEN** the save is refused naming `partitionBy`
+- @e2e exclude {schema-save validation, pinned by the unit test GeneratedIdentifierPartitionTest}
+
+### Requirement: Reference reads admit the Default Organisation's shipped configuration
+
+A `relatedObject` or `lookup` reference resolved during a save MUST admit a referenced object owned
+by the configured Default Organisation, whatever organisation the saving object is in, because an
+app's shipped configuration is stamped with the organisation that imported it. Objects owned by any
+other organisation MUST stay refused unless an existing tenant rule (same organisation, parent
+organisation, shared master data) admits them.
+
+#### Scenario: A case in another organisation reads a shipped case type
+- **GIVEN** a case type owned by the Default Organisation
+- **AND** a case saved in organisation `zuiddrecht` whose lifecycle initial state reads `caseType.initialStatus`
+- **WHEN** the reference is resolved
+- **THEN** the case type MUST be admitted and its `initialStatus` read
+
+#### Scenario: Another organisation's row stays refused
+- **GIVEN** a referenced object owned by an organisation that is neither the Default Organisation nor in the saving organisation's scope
+- **WHEN** the reference is resolved
+- **THEN** it MUST resolve to `null` and the refusal MUST be logged
+
+#### Scenario: No Default Organisation configured
+- **GIVEN** no Default Organisation in the app configuration, or a configuration that cannot be read
+- **WHEN** a reference is resolved
+- **THEN** no object MUST be admitted beyond the existing tenant rules
 
 ## Current Implementation Status
 - **Implemented:**

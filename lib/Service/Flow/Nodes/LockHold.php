@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IUser;
  * The holder is the run's acting identity, so a lock is always attributable;
  * the run uuid is what a later unlock step or the run's end releases by.
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
  */
 final class LockHold {
 
@@ -44,7 +44,7 @@ final class LockHold {
 	 * @param string $process  What the lock is for, shown to anyone whose write is refused.
 	 * @param int    $duration How long the lock survives if the run never releases it, in seconds.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
 	 */
 	public function __construct(
 		public readonly IUser $owner,

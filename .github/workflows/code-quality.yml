@@ -467,7 +467,7 @@ jobs:
       #
       # The frontend coverage ratchet runs in the `frontend-coverage` job below,
       # not here: a frontend-checks leg cannot upload the report it produces.
-      frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "format", "check:schema-l10n", "test:newman-route-ratchet"]'
+      frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "test:l10n:browser-en", "format", "check:schema-l10n", "test:newman-route-ratchet"]'
       # ── Cost controls (see ConductionNL/.github#596, #599) ───────────────
       #
       # The fleet's CI was not slow, it was QUEUED. A Code Quality run does
@@ -505,7 +505,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

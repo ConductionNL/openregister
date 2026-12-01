@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * The update role of SaveObjectInterface, for callers that write a new state
  * of a stored object through the save path (a revert).
  *
- * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
 interface SaveObjectUpdaterInterface {
 

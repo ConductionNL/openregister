@@ -34,7 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
  * @category Service
  * @package  OCA\OpenRegister\Service\Bag
  *
- * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+ * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
  */
 final class BagAddressLookup {
 
@@ -63,7 +63,7 @@ final class BagAddressLookup {
 	 *
 	 * @param ObjectOperationsInterface $objects Reads the bag register.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
@@ -82,7 +82,7 @@ final class BagAddressLookup {
 	 *
 	 * @throws InvalidArgumentException When the postcode or number is not one.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public function find(string $postcode, string $number, ?string $letter=null, ?string $addition=null): array {
 		$postcode = self::normalisePostcode(postcode: $postcode);
@@ -121,7 +121,7 @@ final class BagAddressLookup {
 	 *
 	 * @throws InvalidArgumentException When it is not a Dutch postcode.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function normalisePostcode(string $postcode): string {
 		$normalised = strtoupper((string) preg_replace('/\s+/', '', $postcode));
@@ -141,7 +141,7 @@ final class BagAddressLookup {
 	 *
 	 * @throws InvalidArgumentException When it is not a house number.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function normaliseNumber(string $number): int {
 		$number = trim($number);
@@ -161,7 +161,7 @@ final class BagAddressLookup {
 	 *
 	 * @throws InvalidArgumentException When it is not one letter.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function normaliseLetter(?string $letter): ?string {
 		$letter = strtoupper(trim((string) $letter));
@@ -185,7 +185,7 @@ final class BagAddressLookup {
 	 *
 	 * @throws InvalidArgumentException When it is longer than four characters or not alphanumeric.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function normaliseAddition(?string $addition): ?string {
 		$addition = strtoupper(trim((string) $addition));

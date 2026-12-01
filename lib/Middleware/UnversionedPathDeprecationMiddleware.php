@@ -29,13 +29,15 @@ use OCP\AppFramework\Middleware;
 use OCP\IRequest;
 
 /**
- * Adds the RFC 9745 `Deprecation` header and a `Link` to the successor path
- * to responses on a deprecated unversioned API path. It only decorates: the
- * path keeps answering exactly as before.
+ * Adds the RFC 9745 `Deprecation` header, a `Link` to the successor path and
+ * the RFC 8594 `Sunset` date to responses on a deprecated unversioned API
+ * path. It only decorates: the path keeps answering exactly as before.
  *
  * Registered after ApiVersionMiddleware, so it runs before it in
  * afterController and a deprecated contract version's own headers win.
- * A response the controller already marked deprecated keeps its own headers.
+ * A response the controller already marked deprecated keeps its own
+ * `Deprecation` and `Link`; it still gets the `Sunset`, because the
+ * unversioned path itself retires, unless the controller set one.
  *
  * @spec openspec/specs/openapi-generation/spec.md
  */
@@ -60,7 +62,7 @@ class UnversionedPathDeprecationMiddleware extends Middleware {
 	 * @param string   $methodName The method that ran.
 	 * @param Response $response   The response.
 	 *
-	 * @return Response The same response, with the deprecation headers when the path is deprecated.
+	 * @return Response The same response, with the deprecation and sunset headers when the path is deprecated.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The Middleware contract fixes this signature.
 	 *
@@ -73,7 +75,15 @@ class UnversionedPathDeprecationMiddleware extends Middleware {
 		}
 
 		$successor = ApiPathAliases::successorOf(path: $path);
-		if ($successor === null || $this->isAlreadyDeprecated(response: $response) === true) {
+		if ($successor === null) {
+			return $response;
+		}
+
+		if ($this->hasHeader(response: $response, name: 'sunset') === false) {
+			$response->addHeader('Sunset', ApiPathAliases::SUNSET);
+		}
+
+		if ($this->isAlreadyDeprecated(response: $response) === true) {
 			return $response;
 		}
 
@@ -91,10 +101,23 @@ class UnversionedPathDeprecationMiddleware extends Middleware {
 	 * @return bool True when the response carries a `Deprecation` or `Link` header.
 	 */
 	private function isAlreadyDeprecated(Response $response): bool {
+		return $this->hasHeader(response: $response, name: 'deprecation') === true
+			|| $this->hasHeader(response: $response, name: 'link') === true;
+	}//end isAlreadyDeprecated()
+
+	/**
+	 * Whether the response carries a header, compared without case.
+	 *
+	 * @param Response $response The response.
+	 * @param string   $name     The header name, in lower case.
+	 *
+	 * @return bool True when the header is set.
+	 */
+	private function hasHeader(Response $response, string $name): bool {
 		$names = array_map('strtolower', array_keys($response->getHeaders()));
 
-		return in_array('deprecation', $names, true) === true || in_array('link', $names, true) === true;
-	}//end isAlreadyDeprecated()
+		return in_array($name, $names, true) === true;
+	}//end hasHeader()
 
 	/**
 	 * The front controller that precedes the path info in the request URI, such as `/index.php`.

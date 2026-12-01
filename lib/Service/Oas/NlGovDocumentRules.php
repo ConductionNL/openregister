@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * A finding of a rule the catalogue declares a deviation for says so, with
  * the reason, so it is never mistaken for an unknown failure or for a pass.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 final class NlGovDocumentRules {
 
@@ -57,7 +57,7 @@ final class NlGovDocumentRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function check(array $oas): void {
 		$this->checkUriVersion(oas: $oas);
@@ -82,7 +82,7 @@ final class NlGovDocumentRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	private function checkUriVersion(array $oas): void {
 		$url = ($oas['servers'][0]['url'] ?? null);
@@ -104,7 +104,7 @@ final class NlGovDocumentRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	private function checkPathName(string $pathName): void {
 		if ($pathName !== '/' && str_ends_with($pathName, '/') === true) {
@@ -139,7 +139,7 @@ final class NlGovDocumentRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	private function checkQueryKeys(array $oas, string $pathName, array $pathItem): void {
 		$parameters = ['paths.'.$pathName.'.parameters' => ($pathItem['parameters'] ?? [])];
@@ -174,7 +174,7 @@ final class NlGovDocumentRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	private function checkQueryKey(string $name, string $path): void {
 		$base = explode('[', $name, 2)[0];
@@ -199,7 +199,7 @@ final class NlGovDocumentRules {
 	 *
 	 * @return array<string, mixed> The parameter, or an empty array when it does not resolve.
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	private function resolveParameter(array $oas, mixed $parameter): array {
 		if (is_array($parameter) === false) {

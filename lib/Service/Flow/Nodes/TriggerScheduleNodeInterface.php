@@ -27,9 +27,22 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 /**
  * The TriggerScheduleNode node, typed for callers outside the Service component.
  *
- * Its only outside caller hands it to {@see \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::registerNode()},
- * which takes an IFlowNode, so the contract adds nothing to IFlowNode. Binding it
- * in ContractBindings lets that caller resolve the node without naming the class.
+ * The flow node registration listener hands it to {@see \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::registerNode()},
+ * which takes an IFlowNode. {@see \OCA\OpenRegister\Service\Flow\FlowTriggerValidator} also asks it
+ * to validate a disabled flow's trigger, where an empty `runAs` is accepted.
  */
 interface TriggerScheduleNodeInterface extends IFlowNode {
+	/**
+	 * Refuse the config of a schedule trigger on a disabled flow.
+	 *
+	 * As {@see IFlowNode::validateConfig()}, but an empty `runAs` is accepted:
+	 * a disabled flow never fires, and enabling it validates in full.
+	 *
+	 * @param array $config The node configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When the config is refused.
+	 */
+	public function validateConfigWhileDisabled(array $config): void;
 }//end interface

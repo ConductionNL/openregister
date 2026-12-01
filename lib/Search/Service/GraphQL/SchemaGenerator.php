@@ -141,7 +141,7 @@ class SchemaGenerator {
 	 *
 	 * @return SchemaCaller The caller
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function caller(): SchemaCaller {
 		return new SchemaCaller(session: $this->userSession, propertyRbac: $this->propertyRbac);

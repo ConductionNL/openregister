@@ -360,7 +360,7 @@ class ChatStreamController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	private function refuseMissingRight(ChatStreamTurn $turn): void {
 		$missingRight = $this->chatService->missingRightIn(conversationId: $turn->conversation->getId(), userId: $turn->userId);

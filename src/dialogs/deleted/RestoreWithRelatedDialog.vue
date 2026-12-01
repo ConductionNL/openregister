@@ -72,7 +72,7 @@
  * only counted, and a plan with any of them cannot be confirmed: the server
  * refuses the whole act, so the button says so before the click does.
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 import { translate as t } from '@nextcloud/l10n'
 import { NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
@@ -84,7 +84,7 @@ import { deletedStore } from '../../store/store.js'
  * The plan's classes in the order the dialog shows them, with their headings.
  *
  * @return {Array<{key: string, label: string}>} The classes shown as groups.
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 export function restoreGroupHeadings() {
 	return [
@@ -104,7 +104,7 @@ export function restoreGroupHeadings() {
  *
  * @param {object|null} plan The restore preview answer
  * @return {Array<{key: string, label: string, items: Array<object>}>} The groups with items
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 export function restoreGroups(plan) {
 	if (!plan) {
@@ -123,7 +123,7 @@ export function restoreGroups(plan) {
  *
  * @param {object} item A plan item
  * @return {string} The label
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 export function restoreItemLabel(item) {
 	const parts = [item.schema || '?']
@@ -200,7 +200,7 @@ export default {
 		 * Read the plan for the object.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+		 * @spec openspec/specs/deletion-audit-trail/spec.md
 		 */
 		async load() {
 			this.plan = null
@@ -222,7 +222,7 @@ export default {
 		 * Restore the object with its related records, then hand the counts to the parent.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+		 * @spec openspec/specs/deletion-audit-trail/spec.md
 		 */
 		async restore() {
 			if (!this.canRestore) {

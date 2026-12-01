@@ -1730,7 +1730,7 @@ class ConfigurationController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with publish result
 	 *
-	 * @spec openspec/changes/capability-rows-verified-b/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function publishToGitLab(int $id): JSONResponse {
 		// Authorization: like publishToGitHub, this writes with the shared

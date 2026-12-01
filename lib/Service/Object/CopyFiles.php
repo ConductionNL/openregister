@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Copies an object's attached files onto its copy, one outcome per file.
  *
- * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
  */
 class CopyFiles implements ObjectFileCopierInterface {
 
@@ -77,7 +77,7 @@ class CopyFiles implements ObjectFileCopierInterface {
 	 *
 	 * @return list<array{id: string, title: string, outcome: string, reason: string|null}> One outcome per file, in the source's order.
 	 *
-	 * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	public function copy(ObjectEntityInterface $source, ObjectEntityInterface $copy): array {
 		if ($source instanceof ObjectEntity === false || $copy instanceof ObjectEntity === false) {

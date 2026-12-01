@@ -167,6 +167,7 @@ final class TaskVtodoRenderer {
 	 * @param Task $task The task.
 	 *
 	 * @return void
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private static function addObjectLink(Component $vtodo, Task $task): void {
 		$objectUuid = trim((string)$task->getObjectUuid());
@@ -177,7 +178,7 @@ final class TaskVtodoRenderer {
 		$vtodo->add('X-OPENREGISTER-REGISTER', (string)$task->getRegisterId());
 		$vtodo->add('X-OPENREGISTER-SCHEMA', (string)$task->getSchemaId());
 		$vtodo->add('X-OPENREGISTER-OBJECT', $objectUuid);
-		$href = sprintf('/apps/openregister/api/objects/%d/%d/%s', $task->getRegisterId(), $task->getSchemaId(), $objectUuid);
+		$href = sprintf('/apps/openregister/api/v1/objects/%d/%d/%s', $task->getRegisterId(), $task->getSchemaId(), $objectUuid);
 		$vtodo->add('LINK', $href, self::linkParameters(title: (string)($vtodo->select('SUMMARY')[0] ?? '')));
 	}//end addObjectLink()
 

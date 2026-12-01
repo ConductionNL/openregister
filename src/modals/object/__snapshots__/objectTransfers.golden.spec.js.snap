@@ -207,7 +207,7 @@ exports[`MigrationObject::performMigration (golden) records the migrated migrati
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/migrate",
+      "/index.php/apps/openregister/api/v1/migrate",
       {
         "body": "{"sourceRegister":1,"sourceSchema":2,"targetRegister":3,"targetSchema":4,"objects":["a","b"],"mapping":{"title":"name"}}",
         "headers": {
@@ -238,7 +238,7 @@ exports[`MigrationObject::performMigration (golden) records the okNoBody migrati
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/migrate",
+      "/index.php/apps/openregister/api/v1/migrate",
       {
         "body": "{"sourceRegister":1,"sourceSchema":2,"targetRegister":3,"targetSchema":4,"objects":["a","b"],"mapping":{"title":"name"}}",
         "headers": {
@@ -264,7 +264,7 @@ exports[`MigrationObject::performMigration (golden) records the refused migratio
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/migrate",
+      "/index.php/apps/openregister/api/v1/migrate",
       {
         "body": "{"sourceRegister":1,"sourceSchema":2,"targetRegister":3,"targetSchema":4,"objects":["a","b"],"mapping":{"title":"name"}}",
         "headers": {
@@ -300,7 +300,7 @@ exports[`MigrationObject::performMigration (golden) records the refusedNoBody mi
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/migrate",
+      "/index.php/apps/openregister/api/v1/migrate",
       {
         "body": "{"sourceRegister":1,"sourceSchema":2,"targetRegister":3,"targetSchema":4,"objects":["a","b"],"mapping":{"title":"name"}}",
         "headers": {
@@ -336,7 +336,7 @@ exports[`MigrationObject::performMigration (golden) records the thrown migration
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/migrate",
+      "/index.php/apps/openregister/api/v1/migrate",
       {
         "body": "{"sourceRegister":1,"sourceSchema":2,"targetRegister":3,"targetSchema":4,"objects":["a","b"],"mapping":{"title":"name"}}",
         "headers": {

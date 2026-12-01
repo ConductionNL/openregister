@@ -273,7 +273,7 @@ export default {
 		async list(params) {
 			const schemaId = this.schema?.id ?? this.schema?.slug
 			const { data } = await axios.get(
-				generateUrl('/apps/openregister/api/objects/{register}/{schema}', { register: this.register, schema: schemaId }),
+				generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}', { register: this.register, schema: schemaId }),
 				{ params },
 			)
 			const results = Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : [])

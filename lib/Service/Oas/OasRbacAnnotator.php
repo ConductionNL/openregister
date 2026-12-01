@@ -318,7 +318,7 @@ class OasRbacAnnotator {
 	 *
 	 * @return bool Whether it may be described.
 	 *
-	 * @spec openspec/changes/schema-shape-exposure/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function mayDescribe(object $schema, string $property): bool {
 		if (($schema instanceof Schema) === false) {

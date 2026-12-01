@@ -152,7 +152,7 @@ export default {
 			this.error = false
 			this.errorMessage = ''
 			try {
-				const url = generateUrl('/apps/openregister/api/files/{fileId}/thread', { fileId: this.fileId })
+				const url = generateUrl('/apps/openregister/api/v1/files/{fileId}/thread', { fileId: this.fileId })
 				const response = await axios.get(url)
 				this.thread = Array.isArray(response.data?.thread) ? response.data.thread : []
 				this.position = Number.isInteger(response.data?.position) ? response.data.position : null

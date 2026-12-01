@@ -355,4 +355,71 @@ class ReadStateServiceGuardsTest extends TestCase {
 		$this->assertTrue($service->isUnreadForCaller('uuid-1'));
 
 	}//end testCleanupDropsTheMemo()
+
+	/**
+	 * A primed page answers from one query, exactly, without the whole seen set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function testAPrimedPageAnswersWithoutTheWholeSeenSet(): void {
+		$this->mapper->expects($this->once())->method('unreadAmong')->with('anna', ['a', 'b', 'c'])->willReturn(['b']);
+		$this->mapper->expects($this->never())->method('uuidsForUser');
+
+		$service = $this->serviceAs('anna');
+		$service->primeUnreadMarkers(['a', 'b', 'c', 'a', '']);
+
+		$this->assertSame([false, true, false], [$service->isUnreadForCaller('a'), $service->isUnreadForCaller('b'), $service->isUnreadForCaller('c')]);
+	}//end testAPrimedPageAnswersWithoutTheWholeSeenSet()
+
+	/**
+	 * A second prime asks only for uuids not primed yet; an unprimed uuid uses the seen set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function testAPrimeAsksOnlyNewUuidsAndOthersUseTheSeenSet(): void {
+		$this->mapper->expects($this->exactly(2))->method('unreadAmong')
+			->willReturnCallback(fn (string $uid, array $uuids): array => $uuids);
+		$this->mapper->expects($this->once())->method('uuidsForUser')->with('anna')->willReturn(['z']);
+
+		$service = $this->serviceAs('anna');
+		$service->primeUnreadMarkers(['a', 'b']);
+		$service->primeUnreadMarkers(['b', 'c']);
+		$service->primeUnreadMarkers(['a', 'c']);
+
+		$this->assertTrue($service->isUnreadForCaller('c'));
+		$this->assertFalse($service->isUnreadForCaller('z'));
+	}//end testAPrimeAsksOnlyNewUuidsAndOthersUseTheSeenSet()
+
+	/**
+	 * An anonymous caller primes nothing; a failed prime logs and falls back; a write forgets the prime.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function testAnonymousFailedAndForgottenPrimesFallBackToTheSeenSet(): void {
+		$this->mapper->expects($this->never())->method('unreadAmong');
+		$this->serviceAs(null)->primeUnreadMarkers(['a']);
+
+		$this->setUp();
+		$this->mapper->method('unreadAmong')->willThrowException(new \RuntimeException('gone'));
+		$this->mapper->expects($this->once())->method('uuidsForUser')->willReturn(['a']);
+		$this->logger->expects($this->once())->method('warning')->with('[ReadStateService] read state for a page failed for "anna": gone');
+		$failing = $this->serviceAs('anna');
+		$failing->primeUnreadMarkers(['a']);
+		$this->assertFalse($failing->isUnreadForCaller('a'));
+
+		$this->setUp();
+		$this->mapper->method('unreadAmong')->willReturn([]);
+		$this->mapper->expects($this->once())->method('uuidsForUser')->willReturn([]);
+		$forgetting = $this->serviceAs('anna');
+		$forgetting->primeUnreadMarkers(['a']);
+		$this->assertFalse($forgetting->isUnreadForCaller('a'));
+		$forgetting->forgetMemo();
+		$this->assertTrue($forgetting->isUnreadForCaller('a'));
+	}//end testAnonymousFailedAndForgottenPrimesFallBackToTheSeenSet()
 }//end class

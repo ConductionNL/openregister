@@ -141,6 +141,14 @@ class ContentSearchHandler {
 	private array $matchedFileIds = [];
 
 	/**
+	 * The archive member a chunk-found owner was found through, by owner uuid,
+	 * for a hit in a member of a zip attachment.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $matchedMembers = [];
+
+	/**
 	 * Constructor for ContentSearchHandler.
 	 *
 	 * @param ChunkMapperInterface $chunkMapper Chunk store mapper (keyword search over body text).
@@ -209,6 +217,7 @@ class ContentSearchHandler {
 		}
 
 		$resolved = $this->ownersInScope(query: $widening->query, candidates: $candidates);
+		$resolved = $this->ownersPassingFilters(widening: $widening, owners: $resolved, _rbac: $_rbac, _multitenancy: $_multitenancy);
 
 		// Owners the metadata arm matches too are already in its total; the
 		// rest is the chunk arm. See the docblock for why this is asked of the
@@ -340,7 +349,72 @@ class ContentSearchHandler {
 	private function metadataArmOverlap(ContentSearchWidening $widening, array $owners, bool $_rbac, bool $_multitenancy): array {
 		$probe = $this->probeQuery(query: $widening->query);
 
-		$overlap = [];
+		return $this->ownersTheProbeMatches(probe: $probe, owners: $owners, widening: $widening, _rbac: $_rbac, _multitenancy: $_multitenancy);
+	}//end metadataArmOverlap()
+
+	/**
+	 * The resolved owners that also satisfy the caller's property filters.
+	 *
+	 * The chunk arm finds owners by their text alone; `ownersInScope()` keeps
+	 * them to the requested register and schema, but a filter on a property
+	 * (`portal=a`, `status=published`, an `@self` filter) never reached them.
+	 * A caller that scopes a search by property therefore got rows outside that
+	 * scope as soon as the objects were text-indexed: measured on 1 Dec 2026
+	 * with portaliq's public content search, `portal=open-tilburg&status=published`
+	 * with `_content_search=true` answered the published page of another portal
+	 * and, for an admin, a draft.
+	 *
+	 * Asked of the metadata arm itself, the same way as the overlap: the
+	 * caller's query without the term and without paging, restricted to these
+	 * owners, one probe per table. A query without property filters skips the
+	 * probe, so an unfiltered search is unchanged.
+	 *
+	 * @param ContentSearchWidening       $widening      The query and the caller's organisation for the tenancy filter.
+	 * @param array<string, ObjectEntity> $owners        The resolved chunk owners, keyed by uuid.
+	 * @param bool                        $_rbac         Whether RBAC applied to the metadata arm.
+	 * @param bool                        $_multitenancy Whether multitenancy applied to the metadata arm.
+	 *
+	 * @return array<string, ObjectEntity> The owners that pass the filters, keyed by uuid, in hit order.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC/multitenancy flags mirror the
+	 *   established QueryHandler/MagicMapper API pattern.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	private function ownersPassingFilters(ContentSearchWidening $widening, array $owners, bool $_rbac, bool $_multitenancy): array {
+		$probe = $this->probeQuery(query: $widening->query);
+		unset($probe['_search']);
+		if ($owners === [] || self::hasPropertyFilters(probe: $probe) === false) {
+			return $owners;
+		}
+
+		$passing = $this->ownersTheProbeMatches(probe: $probe, owners: $owners, widening: $widening, _rbac: $_rbac, _multitenancy: $_multitenancy);
+
+		return array_intersect_key($owners, $passing);
+	}//end ownersPassingFilters()
+
+	/**
+	 * Which owners a probe matches, asked of the metadata arm one table at a
+	 * time with the probe restricted to that table's owners (`_ids`).
+	 *
+	 * @param array                       $probe         The probe template (see probeQuery()).
+	 * @param array<string, ObjectEntity> $owners        The resolved chunk owners, keyed by uuid.
+	 * @param ContentSearchWidening       $widening      The caller's organisation for the tenancy filter.
+	 * @param bool                        $_rbac         Whether RBAC applies.
+	 * @param bool                        $_multitenancy Whether multitenancy applies.
+	 *
+	 * @psalm-param   array<string, mixed> $probe
+	 * @phpstan-param array<string, mixed> $probe
+	 *
+	 * @return array<string, true> The uuids the probe matches, as a set.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC/multitenancy flags mirror the
+	 *   established QueryHandler/MagicMapper API pattern.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	private function ownersTheProbeMatches(array $probe, array $owners, ContentSearchWidening $widening, bool $_rbac, bool $_multitenancy): array {
+		$matchedUuids = [];
 		foreach ($this->groupOwnersByTable(owners: $owners) as $group) {
 			$tableProbe = self::tableProbe(probe: $probe, group: $group);
 			$matched    = $this->objectMapper->searchObjectsPaginated(
@@ -351,11 +425,41 @@ class ContentSearchHandler {
 				_multitenancy: $_multitenancy
 			);
 
-			$overlap += self::uuidSet(rows: ($matched['results'] ?? []));
+			$matchedUuids += self::uuidSet(rows: ($matched['results'] ?? []));
 		}
 
-		return $overlap;
-	}//end metadataArmOverlap()
+		return $matchedUuids;
+	}//end ownersTheProbeMatches()
+
+	/**
+	 * Whether a probe carries a filter on a property or on `@self`: any key
+	 * that is not an underscore option.
+	 *
+	 * @param array $probe The probe template.
+	 *
+	 * @psalm-param   array<string, mixed> $probe
+	 * @phpstan-param array<string, mixed> $probe
+	 *
+	 * @return bool True when the probe filters.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	private static function hasPropertyFilters(array $probe): bool {
+		foreach ($probe as $key => $value) {
+			if (is_string($key) === false || $key === '' || $key[0] === '_') {
+				continue;
+			}
+
+			// `@self` without anything left after the scope keys is no filter.
+			if ($key === '@self' && (is_array($value) === false || $value === [])) {
+				continue;
+			}
+
+			return true;
+		}
+
+		return false;
+	}//end hasPropertyFilters()
 
 	/**
 	 * The probe template aimed at one table's owners.
@@ -515,12 +619,14 @@ class ContentSearchHandler {
 	}//end resolveCandidates()
 
 	/**
-	 * Remember which file a chunk-found owner was found through.
+	 * Remember which file, and which archive member, a chunk-found owner was found through.
 	 *
 	 * @param array             $hit   The chunk hit.
 	 * @param ObjectEntity|null $owner The resolved owner, null when it could not be resolved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function rememberMatchedFile(array $hit, ?ObjectEntity $owner): void {
 		$uuid = $owner?->getUuid();
@@ -529,6 +635,10 @@ class ContentSearchHandler {
 		}
 
 		$this->matchedFileIds[$uuid] = (int)($hit['entity_id'] ?? 0);
+		$member = ($hit['metadata']['member'] ?? null);
+		if (is_string($member) === true && $member !== '') {
+			$this->matchedMembers[$uuid] = $member;
+		}
 	}//end rememberMatchedFile()
 
 	/**
@@ -536,13 +646,16 @@ class ContentSearchHandler {
 	 *
 	 * The name only: no text from the file reaches the row. A row found
 	 * through the object's own text, or a file whose name cannot be read,
-	 * gets nothing.
+	 * gets nothing. Beside the name go the file's id (`matchedFileId`) and,
+	 * when the matching text is in a member of a zip attachment, that
+	 * member's path inside the archive (`matchedMember`).
 	 *
 	 * @param ObjectEntity[] $rows The chunk-only rows of this page.
 	 *
 	 * @return ObjectEntity[] The same rows.
 	 *
 	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/design.md
+	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function withMatchedFiles(array $rows): array {
 		foreach ($rows as $row) {
@@ -563,6 +676,8 @@ class ContentSearchHandler {
 
 			if (is_string($name) === true && $name !== '') {
 				$row->setMatchedFile($name);
+				$row->setMatchedFileId($fileId);
+				$row->setMatchedMember($this->matchedMembers[(string)$row->getUuid()] ?? null);
 			}
 		}
 

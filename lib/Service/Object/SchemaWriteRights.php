@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaWriteRightsInterface;
 /**
  * Asks the permission check for `update` on a schema, scoped to a register.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 final class SchemaWriteRights implements SchemaWriteRightsInterface {
 
@@ -53,7 +53,7 @@ final class SchemaWriteRights implements SchemaWriteRightsInterface {
 	 *
 	 * @return bool True when the caller may update objects of the schema.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function mayUpdate(SchemaInterface $schema, string $register): bool {
 		if ($schema instanceof Schema === false) {

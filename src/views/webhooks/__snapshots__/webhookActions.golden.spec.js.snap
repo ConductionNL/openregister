@@ -18,7 +18,7 @@ exports[`WebhookLogsIndex.loadLogs loads the logs of a failure 1`] = `
   "seen": [
     [
       [
-        "/apps/openregister/api/webhooks/logs",
+        "/apps/openregister/api/v1/webhooks/logs",
         {
           "params": {
             "limit": 20,
@@ -51,7 +51,7 @@ exports[`WebhookLogsIndex.loadLogs loads the logs of all webhooks 1`] = `
   "seen": [
     [
       [
-        "/apps/openregister/api/webhooks/logs",
+        "/apps/openregister/api/v1/webhooks/logs",
         {
           "params": {
             "limit": 20,
@@ -79,7 +79,7 @@ exports[`WebhookLogsIndex.loadLogs loads the logs of an empty answer 1`] = `
   "seen": [
     [
       [
-        "/apps/openregister/api/webhooks/logs",
+        "/apps/openregister/api/v1/webhooks/logs",
         {
           "params": {
             "limit": 20,
@@ -111,7 +111,7 @@ exports[`WebhookLogsIndex.loadLogs loads the logs of one webhook 1`] = `
   "seen": [
     [
       [
-        "/apps/openregister/api/webhooks/logs",
+        "/apps/openregister/api/v1/webhooks/logs",
         {
           "params": {
             "limit": 20,
@@ -134,7 +134,7 @@ exports[`WebhooksIndex.testWebhook reports a bare failure and reloads the list 1
   "order": [
     [
       "post",
-      "/apps/openregister/api/webhooks/7/test",
+      "/apps/openregister/api/v1/webhooks/7/test",
     ],
     [
       "showError",
@@ -151,7 +151,7 @@ exports[`WebhooksIndex.testWebhook reports a delivered test and reloads the list
   "order": [
     [
       "post",
-      "/apps/openregister/api/webhooks/7/test",
+      "/apps/openregister/api/v1/webhooks/7/test",
     ],
     [
       "showSuccess",
@@ -170,7 +170,7 @@ exports[`WebhooksIndex.testWebhook reports a failure with a message and reloads 
   "order": [
     [
       "post",
-      "/apps/openregister/api/webhooks/7/test",
+      "/apps/openregister/api/v1/webhooks/7/test",
     ],
     [
       "showError",
@@ -189,7 +189,7 @@ exports[`WebhooksIndex.testWebhook reports a failure with an error and reloads t
   "order": [
     [
       "post",
-      "/apps/openregister/api/webhooks/7/test",
+      "/apps/openregister/api/v1/webhooks/7/test",
     ],
     [
       "showError",
@@ -206,7 +206,7 @@ exports[`WebhooksIndex.testWebhook reports a refused test with a message and rel
   "order": [
     [
       "post",
-      "/apps/openregister/api/webhooks/7/test",
+      "/apps/openregister/api/v1/webhooks/7/test",
     ],
     [
       "showError",
@@ -223,7 +223,7 @@ exports[`WebhooksIndex.testWebhook reports a refused test with an error and relo
   "order": [
     [
       "post",
-      "/apps/openregister/api/webhooks/7/test",
+      "/apps/openregister/api/v1/webhooks/7/test",
     ],
     [
       "showError",
@@ -240,7 +240,7 @@ exports[`WebhooksIndex.testWebhook reports a refused test without words and relo
   "order": [
     [
       "post",
-      "/apps/openregister/api/webhooks/7/test",
+      "/apps/openregister/api/v1/webhooks/7/test",
     ],
     [
       "showError",
@@ -257,7 +257,7 @@ exports[`WebhooksIndex.testWebhook reports an answer without data and reloads th
   "order": [
     [
       "post",
-      "/apps/openregister/api/webhooks/7/test",
+      "/apps/openregister/api/v1/webhooks/7/test",
     ],
     [
       "showError",

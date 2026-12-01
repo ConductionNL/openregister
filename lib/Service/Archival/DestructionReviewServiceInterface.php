@@ -54,7 +54,7 @@ interface DestructionReviewServiceInterface {
 	 * The entry is withheld from destruction; the anonymisation itself runs
 	 * through the schema's declared profile, never as a destruction.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public const ANSWER_ANONYMISE = 'anonymise';
 

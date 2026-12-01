@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\Migration\IOutput;
 /**
  * Add the alert and its state to saved views.
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
  */
 class Version1Date20260918233000 extends TargetedMigrationStep {
 
@@ -58,7 +58,7 @@ class Version1Date20260918233000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper The changed schema.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
 		/*

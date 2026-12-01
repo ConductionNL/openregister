@@ -97,7 +97,7 @@ final class ExtendedFieldCheck {
 	 *
 	 * @return string|null The error
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	private function errorFor(string $name, array $declared): ?string {
 		$value = ($this->object[$name] ?? null);

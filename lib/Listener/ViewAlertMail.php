@@ -27,7 +27,7 @@ use OCP\L10N\IFactory;
 /**
  * The email channel of a view alert, in each recipient's own language.
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
  */
 final readonly class ViewAlertMail {
 	/**

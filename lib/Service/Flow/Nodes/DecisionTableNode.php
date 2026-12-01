@@ -155,6 +155,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-node-describes-its-own-form-and-writes-an-optional-evaluation-record
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function configForm(): array {
 		return [
@@ -170,7 +171,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 				'key' => 'tableRef',
 				'label' => $this->l10n->t('Stored decision table'),
 				'type' => 'select',
-				'optionsFrom' => '/apps/openregister/api/objects/'.DecisionTableStore::REGISTER.'/'.DecisionTableStore::SCHEMA,
+				'optionsFrom' => '/apps/openregister/api/v1/objects/'.DecisionTableStore::REGISTER.'/'.DecisionTableStore::SCHEMA,
 				'help' => $this->l10n->t('A table from the decision-tables register. Use this or an inline table, not both.'),
 			],
 			[

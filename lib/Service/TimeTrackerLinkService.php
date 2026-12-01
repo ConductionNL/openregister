@@ -338,7 +338,8 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	private function clientColumns(NewClient $client, string $uuid): array {
 		$now = (new DateTime())->format('Y-m-d\TH:i:sP');
 
-		return ['name' => $client->name, 'user_id' => $client->uid, 'uuid' => $uuid, 'created' => $now, 'changed' => $now, 'commit' => ''];
+		// TimeManager lists rows by status != 'deleted', which a NULL status never passes: '' is its own "live".
+		return ['name' => $client->name, 'user_id' => $client->uid, 'uuid' => $uuid, 'created' => $now, 'changed' => $now, 'commit' => '', 'status' => ''];
 	}//end clientColumns()
 
 	/**

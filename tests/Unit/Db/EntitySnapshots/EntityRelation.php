@@ -36,7 +36,12 @@ return array (
     'capacityConfirmedAt' => 'datetime',
     'personMatch' => 'string',
     'uncertain' => 'boolean',
+    'policyMatch' => 'string',
+    'archiveMember' => 'string',
     'createdAt' => 'datetime',
+    'redactionDecision' => 'string',
+    'decidedBy' => 'string',
+    'decidedAt' => 'datetime',
   ),
   'empty' => 
   array (
@@ -69,7 +74,12 @@ return array (
     'capacityConfirmedAt' => NULL,
     'personMatch' => NULL,
     'uncertain' => NULL,
+    'policyMatch' => NULL,
+    'archiveMember' => NULL,
     'createdAt' => NULL,
+    'redactionDecision' => 'undecided',
+    'decidedBy' => NULL,
+    'decidedAt' => NULL,
   ),
   'filled' => 
   array (
@@ -108,7 +118,12 @@ return array (
     'capacityConfirmedAt' => '2026-01-02T03:04:05+00:00',
     'personMatch' => 'personMatch-v',
     'uncertain' => true,
+    'policyMatch' => 'policyMatch-v',
+    'archiveMember' => 'archiveMember-v',
     'createdAt' => '2026-01-02T03:04:05+00:00',
+    'redactionDecision' => 'redactionDecision-v',
+    'decidedBy' => 'decidedBy-v',
+    'decidedAt' => '2026-01-02T03:04:05+00:00',
   ),
   'filledUpdated' => 
   array (
@@ -141,7 +156,12 @@ return array (
     26 => 'capacityConfirmedAt',
     27 => 'personMatch',
     28 => 'uncertain',
-    29 => 'createdAt',
+    29 => 'policyMatch',
+    30 => 'archiveMember',
+    31 => 'createdAt',
+    32 => 'redactionDecision',
+    33 => 'decidedBy',
+    34 => 'decidedAt',
   ),
   'refused' => 
   array (

@@ -442,7 +442,7 @@ export default {
 		async testWebhook(webhookId) {
 			try {
 				const response = await axios.post(
-					generateUrl(`/apps/openregister/api/webhooks/${webhookId}/test`),
+					generateUrl(`/apps/openregister/api/v1/webhooks/${webhookId}/test`),
 				)
 				showTestResult(response.data)
 				// Always refresh webhook list to show updated statistics (last triggered, success rate).

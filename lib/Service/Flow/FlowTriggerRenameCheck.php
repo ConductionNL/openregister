@@ -38,7 +38,7 @@ use Throwable;
  * refused for that: the warning names each flow and step so the maker can
  * update the trigger.
  *
- * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+ * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
  */
 class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 
@@ -74,7 +74,7 @@ class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 	 *
 	 * @return list<array{flow: string, step: string, field: string, renamedTo: string, message: string}>
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function warningsFor(Schema $schema, SchemaChangeSet $changeSet): array {
 		$renames = self::renamesOf(changeSet: $changeSet);

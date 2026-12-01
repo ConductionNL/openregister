@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/audit-seal-backlog-repair/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\Migration\IOutput;
  * Written once: a marker that is already there is left alone, so re-running the
  * step never reclassifies rows.
  *
- * @spec openspec/changes/audit-seal-backlog-repair/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
  */
 class Version1Date20261124193002 extends TargetedMigrationStep {
 
@@ -71,7 +71,7 @@ class Version1Date20261124193002 extends TargetedMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-verification-shall-distinguish-legacy-unsealed-rows-from-unsealed-rows-written-after-the-cutover
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-verification-shall-distinguish-legacy-unsealed-rows-from-unsealed-rows-written-after-the-cutover
 	 */
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$recorded = $this->appConfig->getValueInt('openregister', self::CUTOVER_KEY, 0);

@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
+use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
 use OCA\OpenRegister\Middleware\UnversionedPathDeprecationMiddleware;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -65,7 +66,20 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 			expected: '</index.php/apps/openregister/api/v1/objects/a/b/c/files-multipart>; rel="successor-version"',
 			actual: $headers['Link']
 		);
+		$this->assertSame(expected: 'Mon, 01 Mar 2027 00:00:00 GMT', actual: $headers['Sunset']);
 	}//end testAnUnversionedPathIsDeprecated()
+
+	/**
+	 * The sunset is a valid RFC 8594 HTTP-date for 1 March 2027.
+	 *
+	 * @return void
+	 */
+	public function testTheSunsetIsTheFirstOfMarch2027(): void {
+		$sunset = \DateTimeImmutable::createFromFormat(format: \DateTimeInterface::RFC7231, datetime: ApiPathAliases::SUNSET);
+
+		$this->assertNotFalse(condition: $sunset);
+		$this->assertSame(expected: '2027-03-01T00:00:00+00:00', actual: $sunset->format(format: \DateTimeInterface::ATOM));
+	}//end testTheSunsetIsTheFirstOfMarch2027()
 
 	/**
 	 * A versioned path, a protocol path and a page are not marked.
@@ -74,7 +88,9 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 	 */
 	public function testOtherPathsAreNotMarked(): void {
 		foreach (['/apps/openregister/api/v1/objects/a/b', '/apps/openregister/api/mcp', '/apps/openregister/registers', ''] as $path) {
-			$this->assertArrayNotHasKey(key: 'Deprecation', array: $this->headersFor(path: $path), message: $path);
+			$headers = $this->headersFor(path: $path);
+			$this->assertArrayNotHasKey(key: 'Deprecation', array: $headers, message: $path);
+			$this->assertArrayNotHasKey(key: 'Sunset', array: $headers, message: $path);
 		}
 	}//end testOtherPathsAreNotMarked()
 
@@ -92,5 +108,21 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 
 		$this->assertSame(expected: 'true', actual: $headers['Deprecation']);
 		$this->assertSame(expected: '</apps/openregister/api/objects/a/b/c/watch>; rel="successor-version"', actual: $headers['Link']);
+		$this->assertSame(expected: 'Mon, 01 Mar 2027 00:00:00 GMT', actual: $headers['Sunset']);
 	}//end testAControllerSetSuccessorIsKept()
+
+	/**
+	 * A sunset the controller set itself is kept.
+	 *
+	 * @return void
+	 */
+	public function testAControllerSetSunsetIsKept(): void {
+		$response = new JSONResponse(data: ['ok' => true]);
+		$response->addHeader('Sunset', 'Fri, 01 Jan 2027 00:00:00 GMT');
+
+		$headers = $this->headersFor(path: '/apps/openregister/api/objects/a/b', response: $response);
+
+		$this->assertSame(expected: 'Fri, 01 Jan 2027 00:00:00 GMT', actual: $headers['Sunset']);
+		$this->assertSame(expected: '@1794441600', actual: $headers['Deprecation']);
+	}//end testAControllerSetSunsetIsKept()
 }//end class

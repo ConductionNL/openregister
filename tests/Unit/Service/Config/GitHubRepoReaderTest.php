@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Config\BrokerIdentity;
 use OCA\OpenRegister\Service\Config\BundleSigner;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
+use OCA\OpenRegister\Service\Config\GitHubApiBase;
 use OCA\OpenRegister\Service\Config\GitHubArchiveExtractor;
 use OCA\OpenRegister\Service\Config\GitHubRepoRead;
 use OCA\OpenRegister\Service\Config\GitHubRepoReader;
@@ -49,6 +50,7 @@ use RuntimeException;
 #[CoversClass(FederatedConfigService::class)]
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
+#[UsesClass(GitHubApiBase::class)]
 final class GitHubRepoReaderTest extends TestCase {
 
 	/**
@@ -170,6 +172,28 @@ final class GitHubRepoReaderTest extends TestCase {
 		self::assertSame(['files' => ['hermiq-skill.md' => '# S'], 'truncated' => false, 'source' => 'archive'], $service->fetchPackage(repo: 'acme/skill', paths: ['hermiq-skill.md']));
 		$this->expectException(RuntimeException::class);
 		$service->fetchPackage(repo: 'not-a-repo');
+	}
+
+	/**
+	 * The service's reader reads a package anonymously from the configured API base.
+	 *
+	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 */
+	public function testTheServiceReadsAPackageFromTheConfiguredApiBase(): void {
+		$tarball   = self::tarball(['root/larpinq-skill.json' => '{}']);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === GitHubApiBase::CONFIG_KEY ? 'http://store-fixtures.test:8089' : $default)
+		);
+		$service = new FederatedConfigService(
+			$this->transport(broker: null, anonymous: ['http://store-fixtures.test:8089/repos/acme/skill/tarball/HEAD' => [200, $tarball]]),
+			$this->createMock(ShareableConfigTypeRegistry::class),
+			$appConfig,
+			$this->createMock(LoggerInterface::class)
+		);
+
+		self::assertSame(['files' => ['larpinq-skill.json' => '{}'], 'truncated' => false, 'source' => 'archive'], $service->fetchPackage(repo: 'acme/skill', paths: ['larpinq-skill.json']));
+		self::assertSame(['http://store-fixtures.test:8089/repos/acme/skill/tarball/HEAD'], $this->anonymous);
 	}
 
 	/**

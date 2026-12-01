@@ -165,6 +165,7 @@ use OCA\OpenRegister\Service\Object\SearchTrailRecorder;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Object\BulkCacheInvalidator;
+use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\Object\DraftSubject;
 use OCA\OpenRegister\Service\Object\ObjectCacheInvalidator;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -975,6 +976,47 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end runForOrganisation()
 
     /**
+     * Run a callable acting for one organisation, as the named app, without a Nextcloud user.
+     *
+     * Like runForOrganisation(), with one addition: inside the callable a create that
+     * the `public` rules refuse is also decided by the schema's rules for the
+     * principal `app:<appId>`. A destination app grants that principal on its own
+     * schema (`"create": ["app:portaliq"]`) to accept another app's writes into a
+     * schema that is closed to the public; withdrawing the grant closes the door.
+     *
+     * Only create is admitted this way. Reads, updates and deletes are decided
+     * exactly as in runForOrganisation(): the session user, an API token's grant
+     * and the system scope do not apply, and the organisation filter always does.
+     * The system scope is never used, so the boundary of runAsSystem() (ADR-099)
+     * is unchanged.
+     *
+     * @param string   $appId            The Nextcloud app id that acts.
+     * @param string   $organisationUuid The organisation to act for.
+     * @param callable $operation        The operation to run.
+     *
+     * @return mixed Whatever the callable returns.
+     *
+     * @throws InvalidArgumentException When the app id is invalid, or the organisation does not exist or is not active.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is the static scope helper.
+     *
+     * @spec openspec/specs/rbac-scopes/spec.md
+     */
+    public function runForOrganisationAsApp(string $appId, string $organisationUuid, callable $operation)
+    {
+        if (AppPrincipalContext::isValidAppId(appId: $appId) === false) {
+            throw new InvalidArgumentException(
+                message: 'Cannot act as app "'.$appId.'": it is not a valid app id.'
+            );
+        }
+
+        return $this->runForOrganisation(
+            organisationUuid: $organisationUuid,
+            operation: static fn () => AppPrincipalContext::run($appId, $operation)
+        );
+    }//end runForOrganisationAsApp()
+
+    /**
      * Set the current register context.
      *
      * @param Register|string|int $register The register object or its ID/UUID
@@ -1490,7 +1532,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws \OCP\AppFramework\Db\DoesNotExistException When the object to update does not exist.
      *
-     * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+     * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
      */
     public function validateObject(
         array $object,
@@ -2289,6 +2331,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $value = ($config['filters'][$key] ?? null);
         if (is_array($value) === true || empty($value) === true) {
+            // Consuming apps scope a findAll() under `@self` (pipelinq's POS
+            // line lookups); without this read it ran unscoped and matched nothing.
+            $value = ($config['filters']['@self'][$key] ?? null);
+        }
+
+        if (is_array($value) === true || empty($value) === true) {
             return null;
         }
 
@@ -2962,11 +3010,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $this->bulkCacheInvalidator ??= new BulkCacheInvalidator(
             cacheHandler: $this->cacheHandler,
-            logger: $this->logger
+            logger: $this->logger,
+            facetVersions: $this->facetCacheVersions()
         );
 
         return $this->bulkCacheInvalidator;
     }//end bulkCacheInvalidator()
+
+    /**
+     * The facet freshness counter, or null when the container cannot give one.
+     *
+     * @return FacetCacheVersionInterface|null
+     *
+     * @spec openspec/specs/faceting-configuration/spec.md#requirement-an-object-write-must-invalidate-the-facet-response-derived-from-it
+     */
+    private function facetCacheVersions(): ?FacetCacheVersionInterface
+    {
+        try {
+            return $this->container->get(FacetCacheVersionInterface::class);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }//end facetCacheVersions()
 
     /**
      * Set register and schema context from parameters.
@@ -3791,7 +3856,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // are for business properties only.
         $candidate = array_diff_key($object, ['@self' => true]);
 
-        $readOnly  = $this->readOnlyViolations(candidate: $candidate, existingData: $existingData);
+        $readOnly  = $this->readOnlyViolations(candidate: $candidate, existingData: $existingData, uuid: $uuid);
         $immutable = $this->immutableViolations(candidate: $candidate, existingData: $existingData);
         if ($readOnly === [] && $immutable === []) {
             return;
@@ -3827,14 +3892,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * The readOnly properties an update would change.
      *
-     * @param array $candidate    The incoming business properties.
-     * @param array $existingData The stored business properties.
+     * A field an engine stamps on this object inside a {@see ReadOnlyStamp} is
+     * not a violation; every other readOnly field still is.
+     *
+     * @param array       $candidate    The incoming business properties.
+     * @param array       $existingData The stored business properties.
+     * @param string|null $uuid         The object being updated.
      *
      * @return array The violations.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+     * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
      */
-    private function readOnlyViolations(array $candidate, array $existingData): array
+    private function readOnlyViolations(array $candidate, array $existingData, ?string $uuid=null): array
     {
         // `readOnly` means a client may not write the field; a trusted system
         // operation is what stamps it, so it is not refused there. `immutable`
@@ -3843,9 +3913,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return [];
         }
 
-        return $this->validateHandler->validateReadOnlyConstraints(
+        $violations = $this->validateHandler->validateReadOnlyConstraints(
             check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData),
             schema: $this->currentSchema
+        );
+
+        return array_values(
+            array_filter(
+                $violations,
+                static fn (array $violation): bool => ReadOnlyStamp::allows(uuid: $uuid, property: (string)($violation['property'] ?? '')) === false
+            )
         );
     }//end readOnlyViolations()
 
@@ -5226,14 +5303,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * callers (the controller layer, OpenCatalogi, softwarecatalog) get a
      * one-method-call upgrade path.
      *
-     * Multi-tenancy honours the same `_multitenancy` flag every other
-     * lookup uses — when true (default), slug resolution and the
-     * downstream object search are both scoped to the caller's
-     * organisation. A slug that exists in another organisation but not
-     * the caller's MUST throw `DoesNotExistException` (the mappers do
-     * this via the standard organisation filter).
+     * Multi-tenancy: the objects are scoped by the same `_multitenancy`
+     * flag every other lookup uses. The register slug is looked up in the
+     * caller's organisation first, and only when that organisation has no
+     * register with the slug, across organisations: an app's register is
+     * configuration stamped with the organisation that imported it (the
+     * Default Organisation on a fresh install), and slugs are unique per
+     * organisation, so the caller's own register always wins over an older
+     * foreign one with the same slug.
      *
-     * @param RegisterSchemaSlugs $target        The register and schema slugs (both must exist in caller's org).
+     * @param RegisterSchemaSlugs $target        The register and schema slugs.
      * @param array               $filters       Additional filters merged into the @self block.
      *                                           Direct keys like 'status' are merged at the top
      *                                           level.
@@ -5246,9 +5325,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return \OCA\OpenRegister\Db\ObjectEntity[]|int Same shape as searchObjects.
      *
-     * @throws OcpDoesNotExistException If either slug fails to resolve in the caller's
-     *                                  organisation. The exception message identifies
-     *                                  which slug (register vs schema) failed.
+     * @throws OcpDoesNotExistException If either slug fails to resolve. The exception
+     *                                  message identifies which slug (register vs
+     *                                  schema) failed.
      * @throws \OCP\DB\Exception        If a database error occurs.
      *
      * @psalm-return int<0, max>|list<\OCA\OpenRegister\Db\ObjectEntity>
@@ -5285,17 +5364,47 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return Register The register.
      *
-     * @throws OcpDoesNotExistException When the slug is missing or belongs to a foreign organisation.
+     * @throws OcpDoesNotExistException When the slug is missing.
      *
      * @spec openspec/specs/zoeken-filteren/spec.md
      */
     private function registerForSlugSearch(string $slug, AccessFlags $access): Register
     {
-        // Resolve register slug → numeric ID via the existing mapper find()
-        // which already accepts slug strings and applies the standard
-        // organisation filter. Throws DoesNotExistException if the slug is
-        // missing or belongs to a foreign organisation — same contract as
-        // every other lookup in OR.
+        // The caller's own register first: slugs are unique per organisation,
+        // and find() takes the oldest row, so an unscoped lookup alone could
+        // resolve an older foreign register with the same slug.
+        $register = $this->findRegisterBySlug(slug: $slug, access: $access);
+        if ($register !== null || $access->multitenancy === false) {
+            return $register ?? throw new OcpDoesNotExistException(
+                'searchObjectsBySlug: register slug not found: '.$slug
+            );
+        }
+
+        // Then across organisations. The register is configuration, not
+        // tenant data: an app's register is stamped with the organisation
+        // that was active when it was imported (the Default Organisation on
+        // a fresh install), so a scoped lookup alone refused every slug search
+        // by a user of any other organisation, while the same search by
+        // numeric ID went through. The objects stay scoped: the caller's
+        // multitenancy flag still reaches searchObjects().
+        return $this->findRegisterBySlug(
+            slug: $slug,
+            access: new AccessFlags(rbac: $access->rbac, multitenancy: false)
+        ) ?? throw new OcpDoesNotExistException('searchObjectsBySlug: register slug not found: '.$slug);
+    }//end registerForSlugSearch()
+
+    /**
+     * Find a register by slug under the given access flags, or null.
+     *
+     * @param string      $slug   The register slug.
+     * @param AccessFlags $access Whether RBAC and multitenancy apply.
+     *
+     * @return Register|null The register, or null when none matches.
+     *
+     * @spec openspec/specs/zoeken-filteren/spec.md
+     */
+    private function findRegisterBySlug(string $slug, AccessFlags $access): ?Register
+    {
         try {
             return $this->registerMapper->find(
                 id: $slug,
@@ -5303,11 +5412,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 _multitenancy: $access->multitenancy
             );
         } catch (OcpDoesNotExistException $e) {
-            throw new OcpDoesNotExistException(
-                'searchObjectsBySlug: register slug not found in caller organisation: '.$slug
-            );
+            return null;
         }
-    }//end registerForSlugSearch()
+    }//end findRegisterBySlug()
 
     /**
      * Find the schema of a slug search inside its register.
@@ -6423,7 +6530,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Carries the streaming save's dry-run mode through.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-     * @spec openspec/changes/widget-record-import/tasks.md
+     * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
      */
     private function streamIntoTarget(iterable $objects, ObjectFindTarget $target, bool $dryRun=false): BatchOperationStatus
     {
@@ -6442,7 +6549,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Carries the streaming save's dry-run mode through.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-     * @spec openspec/changes/widget-record-import/tasks.md
+     * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
      */
     private function streamIntoContext(iterable $objects, bool $dryRun=false): BatchOperationStatus
     {

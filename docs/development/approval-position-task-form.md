@@ -37,4 +37,4 @@ An `approvers` entry of `x-openregister-approval-chains` can declare the form it
 
 A position without `form` creates the same task as before.
 
-Spec: `openspec/changes/approval-position-task-form`.
+Spec: `openspec/changes/archive/2026-11-30-approval-position-task-form`.

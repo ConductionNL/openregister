@@ -19,7 +19,7 @@ import SubjectAccessLinks from '../../components/access-links/SubjectAccessLinks
  * Share a saved view by link: the access links over one view, so someone
  * without an account can read the rows that view selects.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 export default {
 	name: 'ViewAccessLinksModal',
@@ -37,7 +37,7 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {string} The id the link names the view by.
 		 */
 		viewId() {

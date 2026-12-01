@@ -122,7 +122,7 @@ final class DeletionAttribution {
 	 *
 	 * @return DateTimeImmutable|null The window's end, or null when no window is administered.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
 	 */
 	public function recoveryWindowEnd(?\OCA\OpenRegister\Db\Schema $schema): ?DateTimeImmutable {
 		if ($this->windowService === null) {

@@ -13,7 +13,7 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
-const BASE = '/apps/openregister/api'
+const BASE = '/apps/openregister/api/v1'
 
 /**
  * The published vocabulary: the kinds, the verdicts and the actions.

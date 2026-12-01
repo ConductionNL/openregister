@@ -52,7 +52,7 @@ use Throwable;
  * reference pays for the extra object read, and only for the values that
  * changed, because the caller already skipped unchanged ones.
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
  */
 final class ReferenceFilterGuard {
 
@@ -75,7 +75,7 @@ final class ReferenceFilterGuard {
 	 *
 	 * @throws ReferenceValidationException When the value is outside the filter.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
 	 */
 	public function assertMatches(ReferencePropertyRun $run): void {
 		$declaration = ReferenceFilterDeclaration::fromProperty(property: $run->property, path: $run->propertyName);

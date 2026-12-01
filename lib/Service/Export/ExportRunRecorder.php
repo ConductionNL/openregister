@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -115,7 +115,7 @@ class ExportRunRecorder {
 	 *
 	 * @return ExportRun The recorded run.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function record(
 		ExportRunOrigin $origin,
@@ -174,7 +174,7 @@ class ExportRunRecorder {
 	 *
 	 * @throws InvalidArgumentException When the file carries no id to key the run on.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-produced-export-is-recorded-as-a-run
 	 */
 	public function recordAppended(
 		ExportRunOrigin $origin,
@@ -221,7 +221,7 @@ class ExportRunRecorder {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's scope, answered by
 	 *     ExportRightService, as in listFor().
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function openForDownload(string $uuid, string $callerUid, bool $seesEveryRun): array {
 		$missing = ['status' => 404, 'error' => 'No export with this id.'];
@@ -295,7 +295,7 @@ class ExportRunRecorder {
 	 *     switch: it decides whose runs are in scope, which is the one question this method
 	 *     answers. Two methods would give the scope rule two places to be wrong in.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function listFor(?string $actor, bool $isAdmin=false, array $filters=[], int $limit=50, int $offset=0): array {
 		$viewer = new ExportRunViewer(actor: $actor, seesEveryRun: $isAdmin);
@@ -310,7 +310,7 @@ class ExportRunRecorder {
 	 *
 	 * @return array<int, array<string, mixed>> The runs, each saying whether it has expired.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function listVisible(ExportRunViewer $viewer, ListQuery $query): array {
 		$actor = $viewer->actor;
@@ -352,7 +352,7 @@ class ExportRunRecorder {
 	 *
 	 * @return ExportRun|null The run, or null when there is no such run.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function countDownload(string $uuid): ?ExportRun {
 		try {
@@ -378,7 +378,7 @@ class ExportRunRecorder {
 	 *
 	 * @return int How many runs were swept.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function sweep(?int $limit = null): int {
 		$batch = ($limit ?? self::SWEEP_BATCH);

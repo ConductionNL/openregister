@@ -1,0 +1,101 @@
+<?php
+
+/**
+ * FourEyesSettingTest
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Settings
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+ */
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
+
+use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCP\IAppConfig;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The four-eyes setting is off unless an administrator stored `true`, and a save that does not name it keeps it.
+ *
+ * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ */
+final class FourEyesSettingTest extends TestCase {
+
+	/**
+	 * A handler over the given stored anonymisation settings, recording what a save stores.
+	 *
+	 * @param array<string, mixed>|null $anonymisation The stored `anonymisation` block; null stores nothing.
+	 * @param string|null               $saved         Receives the JSON a save stores.
+	 *
+	 * @return FileSettingsHandler
+	 */
+	private function handler(?array $anonymisation, ?string &$saved = null): FileSettingsHandler {
+		$stored = '';
+		if ($anonymisation !== null) {
+			$stored = (string) json_encode(['anonymisation' => $anonymisation]);
+		}
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use ($stored): string {
+				if ($key === 'fileManagement') {
+					return $stored;
+				}
+
+				return $default;
+			}
+		);
+		$appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$saved): bool {
+				if ($key === 'fileManagement') {
+					$saved = $value;
+				}
+
+				return true;
+			}
+		);
+
+		return new FileSettingsHandler($appConfig);
+	}//end handler()
+
+	public function testOnlyTrueSwitchesFourEyesOn(): void {
+		$this->assertFalse($this->handler(anonymisation: null)->fourEyes());
+		$this->assertFalse($this->handler(anonymisation: ['fourEyes' => 'true'])->fourEyes());
+		$this->assertFalse($this->handler(anonymisation: ['fourEyes' => 1])->fourEyes());
+		$this->assertFalse($this->handler(anonymisation: ['fourEyes' => false])->fourEyes());
+		$this->assertTrue($this->handler(anonymisation: ['fourEyes' => true])->fourEyes());
+	}//end testOnlyTrueSwitchesFourEyesOn()
+
+	public function testASaveThatDoesNotNameFourEyesKeepsIt(): void {
+		$saved = null;
+		$this->handler(anonymisation: ['fourEyes' => true, 'confidenceThreshold' => 0.5], saved: $saved)
+			->updateFileSettingsOnly(fileData: ['anonymisation' => ['confidenceThreshold' => 0.7]]);
+
+		$this->assertIsString($saved);
+		$this->assertTrue(json_decode($saved, true)['anonymisation']['fourEyes']);
+	}//end testASaveThatDoesNotNameFourEyesKeepsIt()
+
+	public function testASubmittedFourEyesIsStoredAsABoolean(): void {
+		$saved = null;
+		$this->handler(anonymisation: null, saved: $saved)
+			->updateFileSettingsOnly(fileData: ['anonymisation' => ['fourEyes' => 'yes', 'confidenceThreshold' => 0.5]]);
+
+		$this->assertIsString($saved);
+		$this->assertFalse(json_decode($saved, true)['anonymisation']['fourEyes']);
+	}//end testASubmittedFourEyesIsStoredAsABoolean()
+}//end class

@@ -53,6 +53,9 @@
 			</NcActions>
 		</template>
 
+		<!-- Whether uploads are scanned for malware, and the fix when they cannot be -->
+		<MalwareScanStatus />
+
 		<!-- Where the bytes of managed files live (read-only) -->
 		<DocumentStoreStatus />
 
@@ -172,7 +175,7 @@
 				<!-- First row: File size, chunking strategy, batch size -->
 				<div class="settings-group">
 					<div class="setting-item">
-						<label for="max-file-size">Maximum File Size (MB)</label>
+						<label for="max-file-size">Text Extraction Ceiling (MB)</label>
 						<input
 							id="max-file-size"
 							v-model.number="fileSettings.maxFileSize"
@@ -181,7 +184,7 @@
 							max="500"
 							@change="saveSettings" />
 						<p class="setting-description">
-							Maximum file size for text extraction (1-500 MB)
+							Files larger than this are not opened for text extraction (1-500 MB); they stay findable by name and metadata
 						</p>
 					</div>
 
@@ -308,6 +311,21 @@
 					<p class="setting-description">
 						Detect personal data (names, emails, phone numbers, IBAN,
 						BSN) in extracted text for GDPR compliance.
+					</p>
+				</div>
+
+				<!-- Review gate: anonymised output waits for a person's check -->
+				<div class="setting-item">
+					<NcCheckboxRadioSwitch
+						:modelValue="fileSettings.requireReview === true"
+						:disabled="fileSettings.requireReview === null"
+						type="switch"
+						data-testid="require-review-switch"
+						@update:modelValue="setRequireReview">
+						{{ t('openregister', 'Require a review before anonymised output is written') }}
+					</NcCheckboxRadioSwitch>
+					<p class="setting-description" data-testid="require-review-note">
+						{{ t('openregister', 'When on, an anonymised copy is only made once every detection is decided and the document is marked as checked. Unattended pipelines, such as the Woo pipeline of OpenCatalogi, then wait for officers to decide.') }}
 					</p>
 				</div>
 
@@ -879,6 +897,7 @@ import AnonymisationPipelineList from './AnonymisationPipelineList.vue'
 import ConnectionTestIcon from './ConnectionTestIcon.vue'
 import DocumentStoreStatus from './DocumentStoreStatus.vue'
 import LabeledSelect from './LabeledSelect.vue'
+import MalwareScanStatus from './MalwareScanStatus.vue'
 import OpenAnonymiserHint from './OpenAnonymiserHint.vue'
 import SettingsTextField from './SettingsTextField.vue'
 import { freshState } from '../../../services/initialState.js'
@@ -942,9 +961,40 @@ const SELECT_SETTINGS = [
 	['entityRecognitionMethod', 'entityRecognitionMethods', 0],
 ]
 
+// Bytes per MB: the ceiling is stored in bytes and shown in MB.
+const MEBIBYTE = 1048576
+
+/**
+ * The text extraction ceiling in MB, from the stored `textExtraction.maxBytes`,
+ * else the legacy `maxFileSizeMB`, else 100.
+ *
+ * @param {object} settings The stored file settings.
+ * @return {number} The ceiling in MB
+ * @spec openspec/changes/large-file-handling/tasks.md#task-1-5
+ */
+function ceilingMegabytes(settings) {
+	const maxBytes = Number(settings?.textExtraction?.maxBytes)
+	if (maxBytes > 0) {
+		return Math.round((maxBytes / MEBIBYTE) * 100) / 100
+	}
+	const legacy = Number(settings?.maxFileSizeMB)
+	return legacy > 0 ? legacy : 100
+}
+
+/**
+ * The text extraction settings to save: the ceiling in bytes.
+ *
+ * @param {number} megabytes The ceiling the form holds, in MB; anything but a positive number saves 100.
+ * @return {object} The `textExtraction` settings
+ * @spec openspec/changes/large-file-handling/tasks.md#task-1-5
+ */
+function ceilingField(megabytes) {
+	const value = Number(megabytes)
+	return { maxBytes: Math.round((value > 0 ? value : 100) * MEBIBYTE) }
+}
+
 // The plain file settings and the value each takes when the stored one is empty.
 const PLAIN_SETTING_DEFAULTS = [
-	['maxFileSize', 100],
 	['chunkSize', 1000],
 	['chunkOverlap', 200],
 	['chunkingStrategy', 'RECURSIVE_CHARACTER'],
@@ -999,8 +1049,35 @@ function applyPlainSettings(fileSettings, settings) {
 	for (const [field, fallback] of PLAIN_SETTING_DEFAULTS) {
 		fileSettings[field] = settings[field] || fallback
 	}
+	fileSettings.maxFileSize = ceilingMegabytes(settings)
 	fileSettings.openAnonymiserPasswordSet =
 		settings.openAnonymiserPasswordSet === true
+}
+
+/**
+ * Take over whether anonymised output waits for a person's check.
+ *
+ * @param {object} fileSettings The form's settings.
+ * @param {object} settings The stored file settings.
+ * @return {void}
+ */
+function applyRequireReview(fileSettings, settings) {
+	if (settings.anonymisation && typeof settings.anonymisation === 'object') {
+		fileSettings.requireReview = settings.anonymisation.requireReview === true
+	}
+}
+
+/**
+ * The review setting to save: only once the stored one was loaded, so a save
+ * before the load cannot switch the gate off.
+ *
+ * @param {object} settings The form state
+ * @return {object} The settings
+ */
+function anonymisationFields(settings) {
+	return typeof settings.requireReview === 'boolean'
+		? { anonymisation: { requireReview: settings.requireReview } }
+		: {}
 }
 
 /**
@@ -1059,7 +1136,7 @@ function extractionFields(settings) {
 		textExtractor: settings.textExtractor?.id || 'llphant',
 		extractionMode: settings.extractionMode?.id || 'background',
 		includeInSearch: settings.includeInSearch,
-		maxFileSize: settings.maxFileSize,
+		textExtraction: ceilingField(settings.maxFileSize),
 		chunkSize: settings.chunkSize,
 		chunkOverlap: settings.chunkOverlap,
 		chunkingStrategy: settings.chunkingStrategy,
@@ -1199,6 +1276,8 @@ const INITIAL_STATE = {
 		openAnonymiserPasswordSet: false,
 		// Enabled jurisdiction pattern set codes; null until loaded.
 		entityPatternSets: null,
+		// null until the stored setting is loaded; see anonymisationFields().
+		requireReview: null,
 	},
 
 	// A newly typed OpenAnonymiser password, sent once and then cleared.
@@ -1364,6 +1443,7 @@ export default {
 		AnonymisationPipelineList,
 		ConnectionTestIcon,
 		DocumentStoreStatus,
+		MalwareScanStatus,
 		DotsVertical,
 		LabeledSelect,
 		OpenAnonymiserHint,
@@ -1550,15 +1630,24 @@ export default {
 	},
 
 	/**
-	 * Load settings and extraction stats on mount.
+	 * Load the section: settings, extraction stats and the backend state are
+	 * read side by side (they were four requests in a row); the state is
+	 * applied after the settings, because it resolves the recognition method
+	 * the settings set.
 	 *
-	 * @spec exclude UI plumbing — lifecycle hook delegating to loaders.
+	 * @spec openspec/specs/platform-administration-modals/spec.md
 	 * @return {Promise<void>}
 	 */
 	async mounted() {
-		await this.loadSettings()
-		await this.loadExtractionStats()
-		await this.loadBackendState()
+		const backendState = Promise.resolve()
+			.then(() => this.settingsStore.getAnonymisationBackendState())
+			.catch((error) => {
+				// eslint-disable-next-line no-console
+				console.error('Failed to load anonymisation backend state:', error)
+				return null
+			})
+		await Promise.all([this.loadSettings(), this.loadExtractionStats()])
+		await this.loadBackendState(backendState)
 	},
 
 	methods: {
@@ -1655,18 +1744,36 @@ export default {
 		 */
 		async loadSettings() {
 			try {
+				// The object settings are their own read: send it beside this one.
+				const objectSettings = this.loadObjectSettings()
 				const settings = await this.settingsStore.getFileSettings()
 				if (settings) {
 					applySelectedOptions(this, settings)
 					applyPlainSettings(this.fileSettings, settings)
 					applyEnabledFileTypes(this.fileTypes, settings)
 					applyPatternSets(this.fileSettings, settings)
+					applyRequireReview(this.fileSettings, settings)
 				}
-				// Load object settings
-				await this.loadObjectSettings()
+				await objectSettings
 			} catch (error) {
 				console.error('Failed to load file settings:', error)
 			}
+		},
+
+		/**
+		 * Switch the review gate and save it.
+		 *
+		 * The switch shows `requireReview === true` and stays disabled while the
+		 * stored value is still null (not loaded): a switch needs a boolean, and
+		 * the null keeps a save before the load from turning the gate off.
+		 *
+		 * @spec exclude UI plumbing — the review gate switch handler.
+		 * @param {boolean} value The new state.
+		 * @return {Promise<void>}
+		 */
+		async setRequireReview(value) {
+			this.fileSettings.requireReview = value === true
+			await this.saveSettings()
 		},
 
 		/**
@@ -1695,11 +1802,12 @@ export default {
 		 * Load the resolved anonymisation backend state and capture any ExApp hint.
 		 *
 		 * @spec exclude UI plumbing — admin-settings load hydrating backend status.
+		 * @param {Promise<object|null>|null} pending A read already sent (on mount), else one is sent now.
 		 * @return {Promise<void>}
 		 */
-		async loadBackendState() {
+		async loadBackendState(pending = null) {
 			try {
-				const state = await this.settingsStore.getAnonymisationBackendState()
+				const state = await (pending ?? this.settingsStore.getAnonymisationBackendState())
 				this.backendState = state
 				this.openAnonymiserError = null
 				if (state) {
@@ -1884,6 +1992,7 @@ export default {
 				...recognitionFields(this.fileSettings),
 				...openAnonymiserFields(this.fileSettings),
 				...patternSetFields(this.fileSettings),
+				...anonymisationFields(this.fileSettings),
 				enabledFileTypes: this.fileTypes
 					.filter((ft) => ft.enabled)
 					.map((ft) => ft.extension),

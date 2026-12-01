@@ -216,7 +216,7 @@ class ScopesController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-rbac-department-role-matrix/tasks.md
 	 */
 	public function matrixPreview(string $id, string $user = ''): JSONResponse {
 		$caller = $this->userSession->getUser();

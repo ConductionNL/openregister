@@ -40,7 +40,7 @@ interface AuditProcessContextInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function stampFlowFrame(AuditTrail $auditTrail): void;
 
@@ -60,7 +60,7 @@ interface AuditProcessContextInterface {
 	 *
 	 * @return string|null The kind, or null for an ordinary write.
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
 	 */
 	public function transitionKindFor(string $uuid): ?string;
 }//end interface

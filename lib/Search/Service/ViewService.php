@@ -395,7 +395,7 @@ class ViewService {
 	 *
 	 * @throws InvalidArgumentException When the declared alert does not read.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	private function applyAlert(View $view, ?array $alert): void {
 		if ($alert === null) {
@@ -504,7 +504,7 @@ class ViewService {
 	 *
 	 * @throws InvalidArgumentException If the presentation cannot render
 	 *
-	 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
 	 */
 	private function validateGalleryPresentation(PresentationCheck $check): void {
 		$this->assertRequiredField(check: $check, path: 'gallery.titleField');
@@ -537,7 +537,7 @@ class ViewService {
 	 *
 	 * @throws InvalidArgumentException If cardFields is not a list of the schema's properties
 	 *
-	 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
 	 */
 	private function assertGalleryCardFields(PresentationCheck $check): void {
 		$this->assertOptionalPropertyList(check: $check, path: 'gallery.cardFields');
@@ -610,7 +610,7 @@ class ViewService {
 	 *
 	 * @return bool True when it can be a gallery cover.
 	 *
-	 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
 	 */
 	private static function isFileOrImageProperty(mixed $property): bool {
 		if (is_array($property) === false) {

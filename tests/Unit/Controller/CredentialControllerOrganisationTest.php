@@ -240,7 +240,7 @@ class CredentialControllerOrganisationTest extends TestCase {
 	 *
 	 * Fails on the old code: there was no such endpoint.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	public function testOrganisationsListsWhatTheCallerMayManageWithTheActiveOneFlagged(): void {
 		$active = new Organisation();
@@ -281,7 +281,7 @@ class CredentialControllerOrganisationTest extends TestCase {
 	 * Fails on the old code: the `organisation` param was ignored and the active
 	 * organisation's credential came back instead.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	public function testIndexOrganisationListsTheChosenOrganisation(): void {
 		$active = new Organisation();
@@ -308,7 +308,7 @@ class CredentialControllerOrganisationTest extends TestCase {
 	/**
 	 * Listing an organisation the caller has no access to is refused, never trusted.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	public function testIndexOrganisationRefusesAnOrganisationTheCallerCannotSee(): void {
 		$this->orgService->method('userHasAccessToOrganisation')->with('org-foreign', 'member-uid')->willReturn(false);

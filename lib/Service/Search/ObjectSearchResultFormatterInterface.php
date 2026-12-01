@@ -46,4 +46,16 @@ interface ObjectSearchResultFormatterInterface {
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function format(array|ObjectEntity $result, ?string $term): SearchResultEntry;
+
+	/**
+	 * Where a file attached to this object opens: its owning app's file route, or null for the object's own link.
+	 *
+	 * @param array|ObjectEntity $owner  The object the file is attached to.
+	 * @param int                $fileId The file id.
+	 *
+	 * @return string|null The URL, or null.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function fileUrl(array|ObjectEntity $owner, int $fileId): ?string;
 }//end interface

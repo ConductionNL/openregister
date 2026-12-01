@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config\Types;
 
+use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
@@ -135,22 +136,57 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 * Uses the generic JSON import (idempotent, slug-matched) so a set spanning
 	 * several registers/schemas/objects/views installs as one unit.
 	 *
+	 * The importer refuses an import without a Configuration entity (it tracks
+	 * what the import created on it), so the installed set gets one of its own,
+	 * named after the bundle, before the import runs. `sourceType` is `store`:
+	 * not a remote source, so the hourly update check leaves it alone.
+	 *
 	 * @param array $bundle A configuration bundle produced by this type.
 	 *
 	 * @return array The import result.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 * @spec openspec/changes/configset-install-tracks-a-configuration/specs/federated-config-sharing/spec.md
 	 */
 	public function deserialise(array $bundle): array {
 		$this->crossingGuard->assertAllowed(bundle: $bundle);
 
+		$version = (string)($bundle['info']['version'] ?? '1.0.0');
+
 		return $this->configService->importFromJson(
 			data: $bundle,
-			version: (string)($bundle['info']['version'] ?? '1.0.0'),
+			configuration: $this->installedConfiguration(bundle: $bundle, version: $version),
+			version: $version,
 			force: false
 		);
 
 	}//end deserialise()
+
+	/**
+	 * Create the Configuration an installed set is tracked on.
+	 *
+	 * @param array  $bundle  The bundle being installed.
+	 * @param string $version The bundle's version.
+	 *
+	 * @return Configuration The inserted configuration.
+	 *
+	 * @spec openspec/changes/configset-install-tracks-a-configuration/specs/federated-config-sharing/spec.md
+	 */
+	private function installedConfiguration(array $bundle, string $version): Configuration {
+		return $this->configurationMapper->createFromArray(
+			[
+				'title' => (string)($bundle['info']['title'] ?? 'Installed configuration set'),
+				'description' => (string)($bundle['info']['description'] ?? ''),
+				'version' => $version,
+				'sourceType' => 'store',
+				'app' => (string)($bundle['x-openregister']['app'] ?? 'openregister'),
+				'registers' => [],
+				'schemas' => [],
+				'objects' => [],
+			]
+		);
+
+	}//end installedConfiguration()
 
 	/**
 	 * Resolve the Configuration a selection points at.

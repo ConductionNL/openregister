@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dbal-source-resolution-system-context/specs/dbal-source-resolution-system-context/spec.md
+ * @spec openspec/specs/dbal-source-resolution-system-context/spec.md
  */
 
 declare(strict_types=1);

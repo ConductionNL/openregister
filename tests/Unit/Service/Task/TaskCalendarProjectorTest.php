@@ -172,7 +172,7 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertStringContainsString('X-OPENREGISTER-REGISTER:8', $ics);
 		$this->assertStringContainsString('X-OPENREGISTER-OBJECT:obj-42', $ics);
 		$this->assertMatchesRegularExpression(
-			'#LINK;LINKREL=related;LABEL="?Approve the permit"?;VALUE=URI:/apps/openregister/api/objects/8/18/obj-42#',
+			'#LINK;LINKREL=related;LABEL="?Approve the permit"?;VALUE=URI:/apps/openregister/api/v1/objects/8/18/obj-42#',
 			$ics
 		);
 		// The assignee is an identity, never prose.

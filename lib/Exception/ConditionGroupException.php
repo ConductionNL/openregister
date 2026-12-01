@@ -28,7 +28,7 @@ use Exception;
  * Carries the message and the node path of the row that failed, so a caller
  * can point at the offending part of the tree rather than the whole parameter.
  *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class ConditionGroupException extends Exception {
 
@@ -55,7 +55,7 @@ class ConditionGroupException extends Exception {
 	 *
 	 * @return string The path, such as `$.children[1].children[0]`.
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function getPath(): string {
 		return $this->path;
@@ -66,7 +66,7 @@ class ConditionGroupException extends Exception {
 	 *
 	 * @return array{error: string, path: string} The body.
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function toResponseBody(): array {
 		return ['error' => $this->getMessage(), 'path' => $this->path];

@@ -103,7 +103,7 @@ export async function checkConfigurationVersion(configuration) {
  */
 function requestVersionCheck(id) {
 	return axios.post(
-		generateUrl(`/apps/openregister/api/configurations/${id}/check-version`),
+		generateUrl(`/apps/openregister/api/v1/configurations/${id}/check-version`),
 	)
 }
 

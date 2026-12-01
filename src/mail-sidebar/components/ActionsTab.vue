@@ -157,7 +157,7 @@ import { itemName } from '../sentenceName.js'
  * @return {Promise<object>} The axios response.
  */
 function fetchRegisters() {
-	return axios.get(generateUrl('/apps/openregister/api/registers'), {
+	return axios.get(generateUrl('/apps/openregister/api/v1/registers'), {
 		params: { _limit: 500 },
 	})
 }
@@ -382,7 +382,7 @@ export default {
 		 */
 		objectsUrl(register, schema) {
 			return generateUrl(
-				'/apps/openregister/api/objects/{register}/{schema}',
+				'/apps/openregister/api/v1/objects/{register}/{schema}',
 				{
 					register: register.id,
 					schema: schema.id,
@@ -487,7 +487,7 @@ export default {
 			const all = []
 			for (let page = 1; page <= 10; page++) {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/schemas'),
+					generateUrl('/apps/openregister/api/v1/schemas'),
 					{
 						params: { _limit: limit, _page: page },
 						timeout: 15000,
@@ -704,7 +704,7 @@ export default {
 
 			await axios.post(
 				generateUrl(
-					'/apps/openregister/api/objects/{register}/{schema}/{uuid}/emails',
+					'/apps/openregister/api/v1/objects/{register}/{schema}/{uuid}/emails',
 					{ register: register.id, schema: schema.id, uuid: objectUuid },
 				),
 				{ mailAccountId: this.accountId, messageId: String(this.messageId) },
@@ -725,7 +725,7 @@ export default {
 			this.linking[schema.id] = obj
 			try {
 				const url = generateUrl(
-					'/apps/openregister/api/objects/{uuid}/_linked/mail',
+					'/apps/openregister/api/v1/objects/{uuid}/_linked/mail',
 					{
 						uuid: objectUuid,
 					},

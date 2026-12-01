@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Merge;
  * the field back exactly when it still holds `after` and report an edit when
  * it does not (design D-2).
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 final readonly class ReferenceMove {
 
@@ -57,7 +57,7 @@ final readonly class ReferenceMove {
 	 *
 	 * @return array{object: string, path: string, before: mixed, after: mixed}
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	public function toSnapshot(): array {
 		return ['object' => $this->objectUuid, 'path' => $this->path, 'before' => $this->before, 'after' => $this->after];
