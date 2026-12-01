@@ -31,3 +31,4 @@
 - 2026-12-01T09:06Z nextcloud-vue #2625 MERGED (faf0e33f): sideColumn keyed by id in mergeManifestDelta (id-less delta arrays replace). NEXT: when npm release > 2.278.0 contains 737e10fb (#2623 pickers) and faf0e33f (#2625): pipelinq PR lock bump + kvk delta sideColumn call-person title Ondernemer, side-cm-client title Onderneming with kvkNumber/vestiging/SBI/bezoekadres fields.
 - 2026-12-01T09:06Z progress: nextcloud-vue Release queued for faf0e33f; preparing pipelinq lock bump + kvk sideColumn delta.
 - 2026-12-01T09:07Z progress: branch feat/kvk-call-side-cards ready locally (delta sideColumn Ondernemer/Onderneming, vitest+PHPUnit), waiting for nextcloud-vue release of faf0e33f to bump the lock.
+- 2026-12-01T09:12Z run skipped: another PQ run is active (progress line 09:07Z, lease held; its branch feat/kvk-call-side-cards is local to it). No lease taken.
