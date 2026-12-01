@@ -17,3 +17,4 @@ RUNNING 2026-12-01T07:26Z
 - 2026-12-01T07:26Z run 5: MERGED thematiq #2414 corners (9bb6f03) and design-system #1293 kvk header board (03e453f). Starting item 4 thematiq header on feat/kvk-header.
 - 2026-12-01T07:26Z run 3: #2414 (KVK corners) MERGED 9bb6f03. Next: item 4 header (next run).
 - 2026-12-01T07:27Z run 5: building thematiq feat/kvk-header (divider right of the label in wordmark mode, pinned apps as text tabs in kvk.css).
+- 2026-12-01T07:35Z run 5: item 4 part 1 #2420 (wordmark draws no inner divider: logo, label, divider as #1293; kvk.css pins as text tabs with active #e6f2f5/petrol/magenta foot) verified (vitest 2492/2492, lint clean, harness) and MERGED 228cf3b. Next run: item 4 part 2 (75px height, labelled magenta create button, square search, role under name, orange bell badge), then item 5 app menu. Lease released.
