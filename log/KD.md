@@ -87,3 +87,4 @@ RUNNING 2026-12-01T11:30:07Z
 - 2026-12-01T11:56Z run 17: launchpad#2934 OPEN (kcc lists pager:false, data + PHPUnit assertion), merging after 12:00 (release pause). kvk-demo#8 local commit: probe '.grid-stack-item:has(.lp-title-widget)' + THEMATIQ_REF 41ab91c (#2472); pushing with the launchpad pin.
 - 2026-12-01T12:07Z run 17: launchpad#2934 MERGED (adc76a5, kcc lists pager:false); nextcloud-vue 2.283.0 on npm (has #2629 rowMark + #2632 pager); launchpad#2938 MERGED (e7af792): lock 2.283.0, npm ci + build green. kvk-demo#8 f11cd3f: merged main (#15 per-part chrome), LAUNCHPAD_REF e7af792, THEMATIQ_REF 41ab91c, probe on the title widget's grid cell. Image run measures row marks + no pager.
 - 2026-12-01T12:11Z run 18: run 17 holds the lease (RUNNING 11:30, progress line 12:07, no end line); ending at once to avoid duplicate work.
+- 2026-12-01T12:20Z run 17: lease refresh; kvk-demo#8 image run 46643017039 in progress.
