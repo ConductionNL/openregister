@@ -5466,3 +5466,6 @@
 2026-12-01T23:07:09Z b-integriq ended at once (no merge, no build, no lease taken, no PR touched): integriq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); no task held (no open cloud/b-integriq-* PR). Open PRs unchanged since 23:04Z run.
 2026-12-01T23:07:50Z b-opencatalogi ended at once (no merge, no build, no lease taken, no PR touched): opencatalogi is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET), and overlap guard: cloud/b-opencatalogi-perf-upload-tags-on-open #3503 updated 22:57:39Z (<20 min), so another session of this lane may still hold it (perf PRs #3503/#3502 left to it).
 2026-12-01T23:07:43Z b-decidiq ended at once (no merge, no build, no lease taken, no PR touched): decidiq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); no task held (no open cloud/b-decidiq-* PR). Open PRs unchanged: #2625/#1305/#1293 release = coordinator, #1304 dev->beta, dependabot #2623/#1908/#1296 left for in-focus lanes.
+2026-12-01T23:08:16Z perf-K2 merged openregister#11565: OR Search trails 807 -> 744 ms, JS unchanged (16 -> 12 requests)
+2026-12-01T23:08:16Z perf-K2 merged openregister#11566: OR Deleted 872 -> 740 ms, JS unchanged (4 read waves -> 2)
+2026-12-01T23:08:16Z perf-K2 merged openregister#11567: OR Organisations 848 -> 793 ms, JS unchanged (3 read waves -> 1)
