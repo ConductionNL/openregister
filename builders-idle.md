@@ -4944,3 +4944,4 @@
 2026-12-01T14:54:54Z live-portaliq-1 ended without work: portaliq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); no lease taken, no Nextcloud started, no PR touched
 2026-12-01T14:56:22Z b-portaliq ended at once (nothing built, no lease taken, no PR touched): portaliq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); this run held no task. Open PRs unchanged (help-development-reds #3214-#3232; release #3234/#2651/#1365 = coordinator).
 2026-12-01T14:57:19Z perf-K2 READY openregister#11552: extended OR list read 108.9 -> 91.1 ms TTFB, 85 -> 45 SELECTs (integrator merges)
+2026-12-01T14:58:13Z b-shillinq ended at once (nothing built, no lease taken, no PR touched): shillinq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); this run held no task. Open PRs unchanged: #3581 dependabot, #2191 colleague dompurify, #3579/#1596/#1585 release = coordinator, #1595 release merge.
