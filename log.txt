@@ -6938,3 +6938,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-01T10:50:14Z integrator-20261201T081221-e4e147dc MERGED-TREE 7d7aa193d0: 1 PRs, main now e62d5c21a6 = tested tree
 2026-12-01T10:59:37Z session-20261201T105905-2854aa2d cloud worker run end (worker-06 taken and released): task_claim returned 1, no claimable rows; foreground sleep-and-retry blocked in this harness; DEMO FOCUS winds down out-of-focus work. Ending.
+2026-12-01T11:18:27Z or-builder-1 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease held, none taken; OR main e62d5c21a: new demo changes kvk-groenwerk-bv-address and example-set-objects-in-the-set-organisation are fully ticked (archive only), generated-identifier C41.8 is a hand-over with PR #10619 open; other demo tasks as in the 09:19Z line. No PR opened.
