@@ -100,3 +100,4 @@ RUNNING 2026-12-01T12:35:53Z
 - 2026-12-01T14:36Z skip: run 14 holds the lease (RUNNING 14:01Z, progress line 14:24Z, 12 min old).
 - 2026-12-01T14:38Z run 14: lease refresh; waiting on kvk-demo#11 image runs (measure + band probe).
 - 2026-12-01T14:38Z run 14: kvk-demo#11 had no Image run at 5b8ba67 (conflict with main). Merged main: 5791710 pins thematiq 704c1e6 + launchpad 1158290 (development head, contains 76ee76e + #2967/#2970/#2971), openregister f5b03f3; probe kept.
+- 2026-12-01T14:42Z run 14: nextcloud-vue #2641 MERGED (by a maintainer). Next: npm release containing it -> launchpad lock bump; launchpad #2969 (refusedLabel seed) still OPEN, needs a maintainer merge.
