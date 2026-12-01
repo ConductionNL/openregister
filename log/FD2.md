@@ -4,3 +4,4 @@ RUNNING 2026-12-01T17:47:42Z
 NEEDS-COORDINATOR: merge thematiq#2614 (squash, title ending [skip ci]); this run's merge call was refused by the session permission check (not worked around). Then pin THEMATIQ_REF to the merge commit in frankendesk. Next for FD2: Sidebar, AppMenu, SignIn/SignInDark against design-system main 7783270 once a Header report lands. Lease released.
 MEASURE-REQUEST frankendesk THEMATIQ_REF=c6b242d boards=Header,Sidebar,AppMenu,SignIn,SignInDark
 RUNNING 2026-12-01T18:06:45Z
+2026-12-01T18:07:04Z thematiq#2614 MERGED (94e775c, squash, [skip ci]). Next: frankendesk THEMATIQ_REF pin, then Sidebar/AppMenu/SignIn.
