@@ -64,3 +64,4 @@ RUNNING 2026-12-01T21:37:15Z
 NEEDS-COORDINATOR: (1) run PHPUnit/phpcs on dossiq#7715 locally, then merge dossiq#7715 and pipelinq#4527 (squash, titles ending [skip ci]); (2) nextcloud-vue npm release carrying c1691a3 + 300f45c + 304d740, then FD3 bumps dossiq's lock in #7711; (3) the pending MEASURE-REQUEST frankendesk (21:19:55Z) stands. Next run needs one of those three events. Lease released.
 RUNNING 2026-12-01T22:07:03Z
 2026-12-01T22:07:14Z idle: dossiq#7715 and pipelinq#4527 still OPEN (unverified by PHPUnit, not merged per local-green rule), no nextcloud-vue release (npm latest 2.284.1), no MEASURED frankendesk newer than 20261201-1841. NEEDS-COORDINATOR from 21:49:28Z stands; next run needs one of those three events. Lease released.
+RUNNING 2026-12-01T22:17:22Z
