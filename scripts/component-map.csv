@@ -5353,3 +5353,5 @@ Service/RedactionPolicy/DetectionPolicy.php,,Service,,,,,Configuration
 Service/RedactionPolicy/AlwaysMatchOverride.php,,Service,,,,,Configuration
 Kernel/Contracts/DetectionPolicyInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AlwaysMatchOverrideInterface.php,,Kernel,,,,,Kernel
+Listener/MailMessageLinksListener.php,,Listener,,,,,Integrations
+Service/EmailLinkReconciler.php,,Service,,,,,Integrations
