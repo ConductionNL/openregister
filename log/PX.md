@@ -11,3 +11,4 @@ RUNNING 2026-12-01T07:04:48Z
 - 2026-12-01 07:27 UTC: zuiddrecht #15 run 46596266238 green, all 9 boards measured; baseline committed (5de67ef): AppMenu 8/7, DqHeader 0/0, DqSidebar 1/0, LpDepartment 15/7, LpIntranet1440 20/8, LpManagement1440 22/8, LpStart 17/5, LpToday 29/11, NcLogin 2/7. Waiting for gated run (checks run-to-run stability), then merge
 RUNNING 2026-12-01T07:34:04Z
 - 2026-12-01 07:34 UTC: run 3: waiting on zuiddrecht #15 gated run 46598510589 and kvk-demo main run 46598000076; READMEs checked in both
+RUNNING 2026-12-01T07:34:26Z
