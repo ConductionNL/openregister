@@ -1,0 +1,7 @@
+# live-launchpad-1 run c, 1 Dec 2026 ~20:15Z-21:00Z. Own rig: NC 34.0.6 (latest-34 tarball) + PostgreSQL 16, php -S :8095 (8 workers, pcov off, router; :8080 is refused by the suite's shared-instance guard), OR main 66ab92a5, launchpad development 0c9898a4, tests/e2e/seed.sh + tests/integration/seed.sh.
+# New since run b: only app commit b26139ed (#3006 title-date-line-parts).
+title-date-line-parts (#3006, no e2e yet): NEW spec launchpad#3008 tests/e2e/title-date-line-parts.spec.ts (REQ-TTL-013 three scenarios + REQ-TTL-014 context per language), live 2/2. MERGE PLEASE queued (permission check refused the merge).
+Regression for #3006: dashboard-title-widget + lpvandaag-start-page + demo-seed-boards + dashboard-language-content-ui: 18 passed, 0 failed.
+kvk seed LIVE CHECK (text half of the open compdiff task, compdiff stays lane PX's): kvk/LpTeamLead ('Mijn team', ruud.hofstede) on Mon 30 Nov 2026: nl 'maandag 30 november 2026 · team registratie Utrecht · week 49' (the board's line), en 'Monday, 30 November 2026 · registration team Utrecht · week 49'. Rig note: demo:load --seed kvk-boards needs its 5 accounts and 2 groups created first.
+Newman on 0c9898a4 (collection changed by #2991, last live run was 29 Nov): 185 requests, 256 assertions, 0 failed.
+# Totals run c: 20 e2e passed, 0 failed; Newman 256/256; no app red, no spec red.
