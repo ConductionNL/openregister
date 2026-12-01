@@ -87,3 +87,4 @@ RUNNING 2026-12-01T12:59:52Z
 - 2026-12-01T13:02Z run 18 ends (lease released): next event = kvk-demo#9 Image run 46652022650 at 3832339 (launchpad d5035ca: #2951 text cards, #2952 team strip; thematiq 1d69c38; attention probe from b516df4). Next run: read kvk-LpStart + the attention probe. Open question for it: Vandaag eerst firstRowInsetLeft 21 vs 81 although the seed has layout 'list' + whenField deadline (board 46px when column + 12px gap puts the title at 81; live 21 suggests the list layout or the when column is not rendered). Then gapBelowTitle (board 25: Vandaag eerst 33, Agenda 20, Werkvoorraad 22).
 - 2026-12-01T13:12Z run 16: progress, waiting for #9 Image run at c4600b7.
 - 2026-12-01T13:16Z note: run 19 found run 16 active (lease RUNNING 12:59:52Z, progress 13:12Z, <45 min); ends now without work.
+RUNNING 2026-12-01T12:59:52Z
