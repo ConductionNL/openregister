@@ -172,8 +172,11 @@ describe('main entry', () => {
 			const rendered = vue.createApp.mock.calls[0][0].render()
 			expect(rendered.component).toEqual({ name: 'App' })
 			expect(rendered.props.manifest).toBe(lib.buildManifest.mock.results[0].value)
-			expect(rendered.props.registry).toEqual({ Dashboard: { kind: 'page' } })
-			expect(rendered.props.customComponents).toEqual({ AddIntegration: 'x' })
+			expect(rendered.props.registry).toEqual({
+				Dashboard: { kind: 'page' },
+				AddIntegration: { kind: 'handler', handler: 'x' },
+			})
+			expect(rendered.props).not.toHaveProperty('customComponents')
 			expect(rendered.props.pageTypes).toEqual({ index: 'IndexType' })
 			expect(Object.isExtensible(rendered.props.pageTypes)).toBe(true)
 		})
@@ -194,7 +197,8 @@ describe('main entry', () => {
 			expect(byPath['/flow-tasks/:uuid']).toMatchObject({ name: 'flow-task-detail', props: true })
 			expect(byPath['/flow-runs/:uuid']).toMatchObject({ name: 'flow-run-detail', props: true })
 			expect(byPath['/flows/:id/overview']).toMatchObject({ name: 'flow-overview', props: true })
-			expect(routerOpts.routes).toHaveLength(6)
+			expect(byPath['/flows/:id/progress']).toMatchObject({ name: 'flow-progress', props: true })
+			expect(routerOpts.routes).toHaveLength(7)
 		})
 
 		it('lazily loads each deep-link view', async () => {

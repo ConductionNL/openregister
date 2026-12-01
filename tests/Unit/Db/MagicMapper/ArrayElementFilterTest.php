@@ -107,6 +107,28 @@ class ArrayElementFilterTest extends TestCase {
 	}//end testAnEmptyBlockRefuses()
 
 	/**
+	 * Every malformed block is the refusal the API answers with HTTP 400, never a 500.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedBlockIsTheRefusalTheApiAnswersWith400(): void {
+		$malformed = [
+			'not a map'               => ['_element' => 'x'],
+			'empty map'               => ['_element' => []],
+			'property without fields' => ['_element' => ['properties' => 'x']],
+			'numbered non-map block'  => ['_element' => ['properties' => ['x']]],
+		];
+		foreach ($malformed as $case => $query) {
+			try {
+				(new ArrayElementFilter())->blocks(query: $query);
+				$this->fail(message: $case . ' was not refused');
+			} catch (RelatedRowFilterNotSupportedException $e) {
+				$this->assertStringContainsString(needle: '_element', haystack: $e->getMessage(), message: $case);
+			}
+		}
+	}//end testAMalformedBlockIsTheRefusalTheApiAnswersWith400()
+
+	/**
 	 * PostgreSQL: one EXISTS over json_array_elements, every field on the same element.
 	 *
 	 * @return void

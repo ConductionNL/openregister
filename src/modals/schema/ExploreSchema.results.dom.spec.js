@@ -353,7 +353,7 @@ describe('ExploreSchema selection footer', () => {
 			await flushPromises()
 			expect(global.fetch).toHaveBeenCalledTimes(1)
 			expect(global.fetch.mock.calls[0][0]).toBe(
-				'/index.php/apps/openregister/api/schemas/7/update-from-exploration',
+				'/index.php/apps/openregister/api/v1/schemas/7/update-from-exploration',
 			)
 			expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({
 				properties: {

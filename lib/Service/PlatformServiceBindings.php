@@ -64,6 +64,7 @@ final class PlatformServiceBindings {
 		CallerRateLimiterInterface::class            => CallerRateLimiter::class,
 		ChatProxyHandlerInterface::class             => ChatProxyHandler::class,
 		LanguageServiceInterface::class              => LanguageService::class,
+		\OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface::class => \OCA\OpenRegister\Middleware\Support\MiddlewareReplay::class,
 		OutboundBreakerInterface::class              => OutboundBreaker::class,
 		\OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface::class => \OCA\OpenRegister\Service\Resilience\DependencyBreaker::class,
 		\OCA\OpenRegister\Kernel\Contracts\DependencyConsoleInterface::class => \OCA\OpenRegister\Service\Resilience\DependencyConsole::class,

@@ -12,7 +12,9 @@ reviewed_date: 2026-02-28
 The Deep Link Registry enables consuming Nextcloud apps (Procest, Pipelinq, OpenCatalogi, etc.) to claim ownership of specific OpenRegister (register, schema) combinations by registering URL templates at boot time. When Nextcloud's unified search returns objects belonging to a claimed combination, results link directly to the consuming app's detail view instead of OpenRegister's generic object view. This decouples object storage (OpenRegister) from object presentation (consuming apps), allowing each app to own its user experience while sharing a common data layer.
 
 The registry is event-driven and in-memory only: OpenRegister dispatches a `DeepLinkRegistrationEvent` during `Application::boot()`, consuming apps listen and call `register()`, and the resulting mappings are used by `ObjectsProvider` (the unified search provider) to resolve URLs and icons for the current request cycle.
+
 ## Requirements
+
 ### Requirement: Apps SHALL register deep link patterns via boot-time events
 
 Consuming Nextcloud apps SHALL be able to register URL patterns for OpenRegister schema/register combinations via the `DeepLinkRegistryService`. A registration maps a (register, schema) pair to a URL template and optional icon, so that OpenRegister can generate URLs pointing to the consuming app's detail view instead of its own. Registration is event-driven: OpenRegister dispatches a `DeepLinkRegistrationEvent` during its `Application::boot()` phase. Consuming apps listen for this event and call `register()` on the provided `DeepLinkRegistryService` (or use the convenience `register()` method on the event itself). The event MUST expose the wrapped registry service via `getRegistry()` so listeners can interact with the registry directly.
@@ -374,6 +376,71 @@ returning the registration's `displayName`, falling back to its
 - GIVEN a consuming app's listener calls the event's `register()` with the pre-extension argument list
 - WHEN OpenRegister dispatches `DeepLinkRegistrationEvent` during boot
 - THEN the registration succeeds with `displayName = null` and no deprecation or error
+
+### Requirement: The instance publishes a capability block, with one block per claiming app (REQ-PCA-001)
+
+The system SHALL publish a capability block carrying the app version, the
+API versions served with their status, the registered deep link patterns,
+the limits an integrator needs, and which platform integrations are
+enabled. Each app that claims a (register, schema) pair SHALL appear as
+its own nested block carrying its id, display name and enabled
+integrations.
+
+#### Scenario: a client learns the limits before it tries
+
+- **GIVEN** an instance with an upload limit and two API versions
+- **WHEN** a client reads the platform capabilities
+- **THEN** both versions with their status and the upload limit are present
+
+#### Scenario: a leaf app is discoverable by its own name
+
+- **GIVEN** an app claiming a register and schema
+- **WHEN** the capabilities are read
+- **THEN** a block named for that app is present
+- @e2e exclude {needs a leaf app that registers deep links; the hermetic CI instance runs OpenRegister alone, so PlatformCapabilityTest covers it}
+
+### Requirement: The capability block names no register and no secret, and agrees with the API answer (REQ-PCA-002)
+
+The capability block SHALL carry no register name, no schema name and no
+secret value. The versions and limits it publishes SHALL be read from the
+same source as the API capabilities endpoint, so the two answers cannot
+differ.
+
+#### Scenario: capabilities are not an enumeration of the data model
+
+- **GIVEN** an instance holding many registers
+- **WHEN** the capability block is read
+- **THEN** no register or schema name appears in it
+
+#### Scenario: one source, one answer
+
+- **GIVEN** an upload limit
+- **WHEN** the capability block and the API capabilities endpoint are both read
+- **THEN** they report the same value
+
+### Requirement: A search hit's deep link can name the object's own properties
+
+When the unified search formats a hit, the object data handed to the deep-link registry MUST include the object's own declared scalar properties, URL-encoded, so a template can name one (for example `/apps/dossiq/cases/{case}`). `@self` metadata and the resolved `uuid`, `register` and `schema` MUST win over an own property of the same name. Keys starting with `_` (attached by the pipeline, not declared by the schema), non-scalar values, booleans, and empty or blank strings MUST NOT be passed, so a property that holds nothing leaves its placeholder unfilled instead of being filled with nothing. When the resolved link still contains an unfilled `{placeholder}`, the hit MUST link to OpenRegister's own object page instead.
+
+#### Scenario: A case-owned record opens its case
+- **GIVEN** an app registered `/apps/dossiq/cases/{case}` for schema `caseDocument`
+- **WHEN** a search hit is a `caseDocument` whose `case` is `c-1`
+- **THEN** the hit's URL is `/apps/dossiq/cases/c-1`
+
+#### Scenario: An own property cannot spoof the uuid
+- **GIVEN** an object with an own property `uuid: "spoofed"` and `@self.id: "u1"`
+- **WHEN** the hit is formatted
+- **THEN** `{uuid}` resolves to `u1`
+
+#### Scenario: A value cannot walk out of the path
+- **GIVEN** an object whose `case` is `../settings`
+- **WHEN** the hit is formatted
+- **THEN** `{case}` resolves to `..%2Fsettings`
+
+#### Scenario: An unfilled placeholder falls back
+- **GIVEN** the `{case}` template and an object with no `case`, or one whose `case` is `""` or blank
+- **WHEN** the hit is formatted
+- **THEN** the hit's URL is OpenRegister's `openregister.objects.show` route for the object
 
 ## Current Implementation Status
 

@@ -57,7 +57,7 @@ final class AuditProcessContext implements AuditProcessContextInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function stampFlowFrame(AuditTrail $auditTrail): void {
 		(new AuditFlowAttribution(db: $this->db, container: $this->container))->apply(auditTrail: $auditTrail);
@@ -85,7 +85,7 @@ final class AuditProcessContext implements AuditProcessContextInterface {
 	 *
 	 * @return string|null The kind, or null.
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
 	 */
 	public function transitionKindFor(string $uuid): ?string {
 		if ($uuid === '') {

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\ICacheFactory;
  * user and a token the client chooses, so one user cannot read another's
  * progress, and they expire on their own when an import never finishes.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 class ImportProgress {
 
@@ -84,7 +84,7 @@ class ImportProgress {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public static function key(string $userId, string $token): ?string {
 		if ($userId === '' || preg_match(self::TOKEN_PATTERN, $token) !== 1) {
@@ -103,7 +103,7 @@ class ImportProgress {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function report(string $key, int $rows, bool $done = false): void {
 		$this->cache?->set($key, ['rows' => $rows, 'done' => $done], self::TTL);
@@ -116,7 +116,7 @@ class ImportProgress {
 	 *
 	 * @return array{rows: int, done: bool}|null
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function read(string $key): ?array {
 		$entry = $this->cache?->get($key);

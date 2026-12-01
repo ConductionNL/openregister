@@ -65,6 +65,9 @@ final class AnnotationVocabulary {
 		// having declared nothing — the same or#460/#462-class silent drop the
 		// entries around this one record.
 		'x-openregister-card',
+		// The property naming the team that owns an object, which puts the
+		// schema's objects on that team's Nextcloud page (platform-team-resources).
+		'x-openregister-team-resources',
 		// What a unified-search result of this schema's objects shows: its
 		// title property, subline property and ordering date property
 		// (platform-search-provider). Absent from this list setConfiguration()
@@ -171,6 +174,18 @@ final class AnnotationVocabulary {
 		// key earlier. The two comments above record the same bug twice.
 		'x-openregister-action',
 		'x-openregister-approval-chains',
+		// Which of the object's own properties names the organisation its rights
+		// are scoped to: `{"fromProperty": "organization"}`. Read by
+		// OrganisationFromProperty on every save, and refused at save by
+		// AccessDeclarationChecks::checkOrganisation().
+		//
+		// ⚠️ Absent from this list setConfiguration() DROPS it, and the loss is
+		// the quiet, security-shaped one: every object would keep taking the
+		// caller's active organisation, so a record naming unit A would still have
+		// its rights follow unit B while the schema's author reads a 200 and
+		// believes the two were tied together. The comments above this list record
+		// the same shape of loss six times over.
+		'x-openregister-organisation',
 		// What makes an object unread again, and which sub-resources badge a
 		// tab (`object-read-state`). Read by SubstantiveChangeEvaluator. Absent
 		// from this list the key would be silently dropped, every schema would
@@ -320,6 +335,12 @@ final class AnnotationVocabulary {
 		// setConfiguration() would drop it and every take would be refused as
 		// undeclared while its author read a 200.
 		Schema::BREAK_GLASS_ANNOTATION,
+		// Whether reading this schema's objects requires a verified second
+		// factor (REQ-IHC-003). Read by SecondFactorReadGate on the find and
+		// list paths. Absent from this list setConfiguration() would drop it
+		// and the schema would read with a single factor while its author
+		// read a 200.
+		Schema::SECOND_FACTOR_ANNOTATION,
 	];
 
 

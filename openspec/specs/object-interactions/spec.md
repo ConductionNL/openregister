@@ -848,6 +848,56 @@ When a create or update sets the property a schema marks `x-openregister-role: a
 - **THEN** no follow is written
 - @e2e exclude {asserted by AssigneeFollowListenerTest::testAValueThatIsNotAUserIsSkipped}
 
+### Requirement: A list renders each extended object once
+
+When a list read extends a reference (`_extend[]=caseType`), the system SHALL
+render an extended object that has nothing further to extend once per list
+answer and give every row that rendering, so a list of N rows pointing at one
+object does not render that object N times. The answer SHALL be the same as
+when each row rendered it. An extend that reaches further into the extended
+object (`caseType.status`, `all`) SHALL still render per row.
+
+#### Scenario: 100 cases of one case type
+
+- **GIVEN** 100 cases that all reference the same case type
+- **WHEN** a client reads `GET /api/objects/{register}/case?_limit=100&_extend[]=caseType`
+- **THEN** every case carries the full case type
+- **AND** the case type was rendered once for that answer
+
+#### Scenario: A further extend still follows each row
+
+- **GIVEN** cases whose status references a next status
+- **WHEN** a client reads the list with `_extend[]=status&_extend[]=status.next`
+- **THEN** each row's status is rendered for that row
+
+### Requirement: A note can reply to another note on the same record
+
+`POST /api/objects/{register}/{schema}/{id}/notes` SHALL accept an optional
+`parentId` naming a note on the same object that the caller may see, and SHALL
+store the reply as a Nextcloud comment with that parent. A parent on another
+object, a missing parent, or a parent the caller may not see SHALL be refused
+with 422. Every note returned SHALL carry `parentId`, null for a top-level
+note, and `replyCount`.
+
+#### Scenario: a colleague answers a question on a case
+
+- **GIVEN** a case handler who can read case `Z-2026-014`, with a note "Is the permit attached?" from a colleague
+- **WHEN** the handler calls `POST /api/objects/zaken/zaak/{id}/notes` with `message: "Yes, see the files tab"` and the note's id as `parentId`
+- **THEN** the answer carries the new note with that `parentId`
+- **AND** `GET .../notes` returns the question with `replyCount` 1 and the reply with the question's id as `parentId`
+
+#### Scenario: a reply cannot point at another record's note
+
+- **GIVEN** a note on case `Z-2026-015`
+- **WHEN** the handler posts a reply on case `Z-2026-014` with that note's id as `parentId`
+- **THEN** the answer is 422 with "The note you reply to is not on this record."
+
+#### Scenario: replies outlive a deleted question
+
+- **GIVEN** the question and its reply from the first scenario
+- **WHEN** the colleague deletes the question
+- **THEN** the reply is still listed, with `parentDeleted` true
+
 ## Non-Functional Requirements
 
 - **Performance**: Task listing MUST complete within 2 seconds for objects with up to 50 tasks. Note listing MUST complete within 1 second for objects with up to 200 notes. File listing MUST complete within 1 second.

@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * Owner and administrator pass, as they do for every authored rule.
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
  */
 final class ConfidentialityReadGate {
 
@@ -74,7 +74,7 @@ final class ConfidentialityReadGate {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-schema-with-no-confidentiality-annotation-is-unaffected
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-schema-with-no-confidentiality-annotation-is-unaffected
 	 */
 	public static function declares(Schema $schema): bool {
 		return (($schema->getConfiguration() ?? [])[ConfidentialityAnnotationValidator::ANNOTATION] ?? null) !== null;
@@ -89,7 +89,7 @@ final class ConfidentialityReadGate {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ConfidentialityRule is built by its named constructor.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-schema-with-no-confidentiality-annotation-is-unaffected
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-schema-with-no-confidentiality-annotation-is-unaffected
 	 */
 	public static function ruleFor(Schema $schema): ?ConfidentialityRule {
 		if (self::declares(schema: $schema) === false) {
@@ -110,7 +110,7 @@ final class ConfidentialityReadGate {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public static function logFailClosed(LoggerInterface $logger, Schema $schema, ConfidentialityRule $rule): void {
 		if ($rule->failsClosed() === false) {
@@ -137,13 +137,23 @@ final class ConfidentialityReadGate {
 	 * @param array<string, mixed> $envelope The object as conditions read it (its data plus `@self`).
 	 * @param string|null          $userId   The caller, null when anonymous.
 	 * @param array<int, string>   $groups   The caller's groups.
-	 * @param string|null          $owner    The object's owner.
+	 * @param string|null          $owner         The object's owner.
+	 * @param bool|null            $administrator Nextcloud's administrator verdict for the caller, or null to read the groups.
 	 *
 	 * @return bool True when the read is refused.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
-	public function refuses(Schema $schema, string $action, array $envelope, ?string $userId, array $groups, ?string $owner): bool {
+	public function refuses(
+		Schema $schema,
+		string $action,
+		array $envelope,
+		?string $userId,
+		array $groups,
+		?string $owner,
+		?bool $administrator=null
+	): bool {
 		if ($action !== self::READ) {
 			return false;
 		}
@@ -154,7 +164,10 @@ final class ConfidentialityReadGate {
 		}
 
 		// The bypasses every authored rule has: the administrator and the owner.
-		if (in_array('admin', $groups, true) === true || ($userId !== null && $owner === $userId)) {
+		// A verdict from Nextcloud wins over the group list, so an `admin` member
+		// outside `allowed_admin_ranges` is not let past here.
+		$isAdministrator = ($administrator ?? in_array('admin', $groups, true));
+		if ($isAdministrator === true || ($userId !== null && $owner === $userId)) {
 			return false;
 		}
 

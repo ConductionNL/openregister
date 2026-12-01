@@ -488,7 +488,7 @@ class MagicFacetHandler {
 	 * @throws InvalidArgumentException When the configuration or a name is unusable.
 	 * @throws \OCP\DB\Exception If a database error occurs.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function addTableReferenceFacets(TermsFacetTable $table, FacetResults $run, mixed $references): void {
 		if ($references === null) {
@@ -1691,7 +1691,7 @@ class MagicFacetHandler {
 	 *
 	 * @return bool Whether the facet may be offered.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */

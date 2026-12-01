@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use Exception;
 use OCA\OpenRegister\Db\ObjectHandling;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -78,12 +79,15 @@ final class MagicTableIndexer {
 	 * @param LoggerInterface  $logger Receives the outcome.
 	 * @param MagicPgTrgmProbe $trgm   Says whether trigram indexes can be made.
 	 * @param MagicUnaccentProbe|null $unaccent Says whether the folded expression exists; asked of the connection when null.
+	 * @param string|null      $textSearchConfig The text search configuration `_search` stems with on
+	 *                                           PostgreSQL, or null for no stemmed-match index.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly MagicPgTrgmProbe $trgm,
 		?MagicUnaccentProbe $unaccent = null,
+		private readonly ?string $textSearchConfig = null,
 	) {
 		$this->unaccent = $unaccent;
 	}//end __construct()
@@ -229,7 +233,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	private function createCompositeIndexes(MagicTableIndexRun $run, Schema $schema): void {
 		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
@@ -261,7 +265,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return list<list<string>> The property names of each index, in order.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function compositeIndexColumns(Schema $schema): array {
 		$declared   = (($schema->getConfiguration() ?? [])[Schema::INDEXES_ANNOTATION] ?? []);
@@ -323,7 +327,44 @@ final class MagicTableIndexer {
 				quotedColumn: '_name'
 			);
 		}
+
+		$this->createStemmedMetadataIndex(run: $run);
 	}//end createPostgresIndexes()
+
+	/**
+	 * Create the functional GIN index the stemmed `_search` arm reads on name, description and summary.
+	 *
+	 * Same expression as MagicSearchHandler writes, so the planner can use it.
+	 * A failure (an older table without one of the columns) never fails table creation.
+	 *
+	 * @param MagicTableIndexRun $run The index-creation pass.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration::metadataIndexSql() is a pure SQL builder.
+	 *
+	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 */
+	private function createStemmedMetadataIndex(MagicTableIndexRun $run): void {
+		if ($this->textSearchConfig === null) {
+			return;
+		}
+
+		try {
+			$this->db->executeStatement(
+				TextSearchConfiguration::metadataIndexSql(
+					config: $this->textSearchConfig,
+					tableName: $run->tableName,
+					fullTableName: $run->fullTableName
+				)
+			);
+		} catch (Exception $e) {
+			$this->logger->debug(
+				message: '[MagicMapper] Skipped the stemmed metadata index',
+				context: ['tableName' => $run->tableName, 'error' => $e->getMessage()]
+			);
+		}
+	}//end createStemmedMetadataIndex()
 
 	/**
 	 * Whether trigram indexes on folded text can be made: PostgreSQL with
@@ -613,7 +654,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	private function wantsSortIndex(array $propertyConfig): bool {
 		return ($propertyConfig['indexed'] ?? false) === true && ($propertyConfig['facetable'] ?? false) !== true;
@@ -653,7 +694,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return array<int, string> The names dropped.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	public function dropUnasked(MagicTableIndexRun $run, Schema $schema, array $existing): array {
 		$run->isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
@@ -713,7 +754,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return array<int, array{name: string, property: string|null, column: string|null, kind: string, flag: string|null}> By name.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 	 */
 	public function describe(MagicTableIndexRun $run, Schema $schema, array $existing): array {
 		$known = [];

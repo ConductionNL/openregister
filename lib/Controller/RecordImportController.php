@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use OCP\IUserSession;
  * moves the uploaded file and the user's decisions into the import services; it
  * parses nothing itself.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 class RecordImportController extends Controller {
 
@@ -73,7 +73,7 @@ class RecordImportController extends Controller {
 	 * @param ImportProgress          $progress    Where a running import reports the rows it has read.
 	 * @param IUserSession            $userSession The signed-in administrator, who owns the progress entry.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function __construct(
 		string $appName,
@@ -101,7 +101,7 @@ class RecordImportController extends Controller {
 	 *
 	 * @return JSONResponse 200 with format, columns, properties, mapped and unmatched; 400 or 404 otherwise.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function mapping(string $register, string $schema): JSONResponse {
 		$target = $this->target(register: $register, schema: $schema);
@@ -142,7 +142,7 @@ class RecordImportController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the status; 422 while a column is undecided; 400 or 404 otherwise.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function import(string $register, string $schema): JSONResponse {
 		return $this->run(register: $register, schema: $schema, dryRun: false);
@@ -161,7 +161,7 @@ class RecordImportController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the report; 422 while a column is undecided; 400 or 404 otherwise.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function dryRun(string $register, string $schema): JSONResponse {
 		return $this->run(register: $register, schema: $schema, dryRun: true);
@@ -178,7 +178,7 @@ class RecordImportController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `rows` and `done`; 404 while nothing has been reported; 400 for an invalid token.
 	 *
-	 * @spec openspec/changes/widget-record-import/tasks.md#5.2
+	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
 	 */
 	public function progress(string $token): JSONResponse {
 		$key = ImportProgress::key(userId: $this->userId(), token: $token);
@@ -205,7 +205,7 @@ class RecordImportController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The two actions name the mode.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private function run(string $register, string $schema, bool $dryRun): JSONResponse {
 		$target = $this->target(register: $register, schema: $schema);

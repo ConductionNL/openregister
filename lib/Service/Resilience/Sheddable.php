@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Attribute;
  *
  * The set is code, reviewed with the code; `SheddableRoutesTest` lists it.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 #[Attribute(Attribute::TARGET_METHOD)]
 final class Sheddable {

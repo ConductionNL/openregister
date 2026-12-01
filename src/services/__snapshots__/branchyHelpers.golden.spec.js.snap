@@ -888,7 +888,7 @@ exports[`branchy helpers golden updates file metadata 1`] = `
 {
   "calls": [
     [
-      "/index.php/apps/openregister/api/objects/1/2/o/files/9",
+      "/index.php/apps/openregister/api/v1/objects/1/2/o/files/9",
       {
         "body": "{}",
         "headers": {
@@ -899,7 +899,7 @@ exports[`branchy helpers golden updates file metadata 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/objects/1/2/o/files/9",
+      "/index.php/apps/openregister/api/v1/objects/1/2/o/files/9",
       {
         "body": "{"description":"d"}",
         "headers": {
@@ -910,7 +910,7 @@ exports[`branchy helpers golden updates file metadata 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/objects/1/2/o/files/9",
+      "/index.php/apps/openregister/api/v1/objects/1/2/o/files/9",
       {
         "body": "{"category":"c","labels":["a"]}",
         "headers": {
@@ -921,7 +921,7 @@ exports[`branchy helpers golden updates file metadata 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/objects/1/2/o/files/9",
+      "/index.php/apps/openregister/api/v1/objects/1/2/o/files/9",
       {
         "body": "{"category":"","labels":[]}",
         "headers": {
@@ -932,7 +932,7 @@ exports[`branchy helpers golden updates file metadata 1`] = `
       },
     ],
     [
-      "/index.php/apps/openregister/api/objects/1/2/o/files/9",
+      "/index.php/apps/openregister/api/v1/objects/1/2/o/files/9",
       {
         "body": "{"description":"d","category":"c"}",
         "headers": {

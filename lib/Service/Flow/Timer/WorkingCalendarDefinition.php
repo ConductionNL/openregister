@@ -250,7 +250,7 @@ final class WorkingCalendarDefinition {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function declaresTimezone(): bool {
 		return self::isBlank(value: ($this->raw['timezone'] ?? null)) === false;

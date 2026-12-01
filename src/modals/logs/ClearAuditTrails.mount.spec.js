@@ -192,7 +192,7 @@ describe('ClearAuditTrails mounted', () => {
 
 		const [url, init] = global.fetch.mock.calls[0]
 		expect(url).toBe(
-			'/index.php/apps/openregister/api/audit-trails?action=delete&onlyWithChanges=true&schema=5%2C6&custom=7',
+			'/index.php/apps/openregister/api/v1/audit-trails?action=delete&onlyWithChanges=true&schema=5%2C6&custom=7',
 		)
 		expect(init.method).toBe('DELETE')
 		expect(init.headers['Content-Type']).toBe('application/json')

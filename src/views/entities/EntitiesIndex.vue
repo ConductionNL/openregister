@@ -432,7 +432,7 @@ export default {
 			this.loading = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/entities'),
+					generateUrl('/apps/openregister/api/v1/entities'),
 					{ params: this.entityListParams() },
 				)
 

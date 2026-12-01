@@ -396,6 +396,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Controller\\NotificationRuleReachController": {
+			"class": "OCA\\OpenRegister\\Notifications\\Controller\\NotificationRuleReachController",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Controller\\NotificationSubscriptionsController": {
 			"class": "OCA\\OpenRegister\\Notifications\\Controller\\NotificationSubscriptionsController",
 			"eager": false,
@@ -1008,6 +1013,11 @@
 		},
 		"OCA\\OpenRegister\\Controller\\AggregationController": {
 			"class": "OCA\\OpenRegister\\Search\\Controller\\AggregationController",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Controller\\ReportTemplateController": {
+			"class": "OCA\\OpenRegister\\Search\\Controller\\ReportTemplateController",
 			"eager": false,
 			"service": true
 		},

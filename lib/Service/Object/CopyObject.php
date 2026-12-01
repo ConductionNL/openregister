@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * Copies the links a caller chose onto a copy and reports each one.
  *
- * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
  */
 class CopyObject {
 
@@ -113,7 +113,7 @@ class CopyObject {
 	 * @param SchemaMapperInterface         $schemas     The schema of a referring object.
 	 * @param LoggerInterface               $logger      Logger.
 	 *
-	 * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	public function __construct(
 		private readonly ObjectRelationMapperInterface $relations,
@@ -130,7 +130,7 @@ class CopyObject {
 	 *
 	 * @return array<int, string> The unknown ones, empty when all are known.
 	 *
-	 * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	public static function unknownKinds(array $include): array {
 		$unknown = [];
@@ -158,7 +158,7 @@ class CopyObject {
 	 *
 	 * @return array{relationRows: list<array<string, mixed>>, incoming: list<array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	public function links(ObjectEntity $source, ObjectEntity $copy, array $include, ObjectOperationsInterface $objects): array {
 		$links = ['relationRows' => [], 'incoming' => []];
@@ -185,7 +185,7 @@ class CopyObject {
 	 *
 	 * @return list<array<string, mixed>> One outcome per row.
 	 *
-	 * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	public function relationRows(ObjectEntity $source, ObjectEntity $copy, ObjectOperationsInterface $objects): array {
 		$outcomes = [];
@@ -216,7 +216,7 @@ class CopyObject {
 	 *
 	 * @return list<array<string, mixed>> One outcome per referring object.
 	 *
-	 * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	public function incoming(ObjectEntity $source, ObjectEntity $copy, ObjectOperationsInterface $objects): array {
 		$sourceUuid = (string) $source->getUuid();

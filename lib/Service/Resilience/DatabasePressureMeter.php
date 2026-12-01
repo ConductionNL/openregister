@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * else in a local one (per worker). A cache that throws never reads as
  * pressure: the meter fails open, so it cannot take the API down.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 class DatabasePressureMeter {
 
@@ -109,7 +109,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function record(float $seconds, bool $databaseError): void {
 		$this->count(part: 'requests');
@@ -133,7 +133,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function recordOutcome(float $seconds, ?Throwable $error): void {
 		$databaseError = false;
@@ -155,7 +155,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return bool True to refuse it.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function sheds(object $controller, string $methodName): bool {
 		try {
@@ -172,7 +172,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return bool True when on.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function enabled(): bool {
 		try {
@@ -188,7 +188,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return bool True to refuse sheddable routes.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function underPressure(): bool {
 		if ($this->enabled() === false) {
@@ -203,7 +203,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return array{requests: int, slow: int, errors: int, underPressure: bool, enabled: bool, shared: bool}
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function state(): array {
 		$counts  = $this->window();

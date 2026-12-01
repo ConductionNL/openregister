@@ -61,7 +61,7 @@ const NOTES = {
 const FILES = { id: 7, title: 'Files', configuration: { linkedTypes: ['file'] } }
 const BARE = { id: 8, title: 'Bare' }
 const REGISTER = { id: 2, schemas: [5, 6] }
-const LEADS_OBJECTS = '/index.php/apps/openregister/api/objects/2/5'
+const LEADS_OBJECTS = '/index.php/apps/openregister/api/v1/objects/2/5'
 const BODY_URL = '/index.php/apps/mail/api/messages/42/body'
 
 let objects
@@ -75,10 +75,10 @@ let envelope
  */
 function serve(schemas = [LEADS, NOTES, FILES, BARE]) {
 	axios.get.mockImplementation((url) => {
-		if (url.endsWith('/api/schemas')) {
+		if (url.endsWith('/api/v1/schemas')) {
 			return Promise.resolve({ data: { results: schemas } })
 		}
-		if (url.endsWith('/api/registers')) {
+		if (url.endsWith('/api/v1/registers')) {
 			return Promise.resolve({ data: [REGISTER] })
 		}
 		if (url === BODY_URL) {
@@ -150,7 +150,7 @@ describe('ActionsTab schemas', () => {
 		const full = Array.from({ length: 500 }, (_, i) => ({ id: 1000 + i }))
 		let page = 0
 		axios.get.mockImplementation((url, config) => {
-			if (url.endsWith('/api/schemas')) {
+			if (url.endsWith('/api/v1/schemas')) {
 				page = config.params._page
 				return Promise.resolve({ data: page === 1 ? full : [NOTES] })
 			}
@@ -158,7 +158,7 @@ describe('ActionsTab schemas', () => {
 		})
 		const wrapper = await mountTab()
 		const schemaCalls = axios.get.mock.calls.filter(([u]) =>
-			u.endsWith('/api/schemas'),
+			u.endsWith('/api/v1/schemas'),
 		)
 		expect(schemaCalls.map(([, c]) => c.params)).toEqual([
 			{ _limit: 500, _page: 1 },
@@ -269,11 +269,11 @@ describe('ActionsTab connect', () => {
 		await wrapper.find('.or-action-result').trigger('click')
 		await flushPromises()
 		expect(axios.post).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/objects/u1/_linked/mail',
+			'/index.php/apps/openregister/api/v1/objects/u1/_linked/mail',
 			{ id: '1/42' },
 		)
 		expect(axios.post).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/objects/2/5/u1/emails',
+			'/index.php/apps/openregister/api/v1/objects/2/5/u1/emails',
 			{ mailAccountId: 1, messageId: '42' },
 		)
 		expect(showSuccess).toHaveBeenCalledWith('Connected to Acme')
@@ -415,7 +415,7 @@ describe('ActionsTab create from email', () => {
 			{ timeout: 15000 },
 		])
 		expect(axios.post.mock.calls[1]).toEqual([
-			'/index.php/apps/openregister/api/objects/new1/_linked/mail',
+			'/index.php/apps/openregister/api/v1/objects/new1/_linked/mail',
 			{ id: '1/42' },
 		])
 		expect(wrapper.vm.createDialog.show).toBe(false)
@@ -499,5 +499,42 @@ describe('ActionsTab found values and names', () => {
 		const mark = wrapper.find('.or-object-row__mark')
 		expect(mark.exists()).toBe(true)
 		expect(mark.text().toLowerCase()).toBe('acm')
+	})
+})
+
+describe('ActionsTab create through an app\'s own dialog', () => {
+	afterEach(() => {
+		delete window.OCA
+	})
+
+	it('opens the dialog the schema\'s app offers with the filled template, and connects what it created', async () => {
+		const open = jest.fn(() => Promise.resolve({ id: 'new-1', title: 'From the app' }))
+		window.OCA = { OpenRegister: { mailCreateDialogs: [{ register: REGISTER.id, schema: LEADS.id, open }] } }
+		const wrapper = await mountTab()
+		const link = jest.spyOn(wrapper.vm, 'linkObject').mockResolvedValue()
+		await wrapper.find('.or-action-create').trigger('click')
+		await flushPromises()
+		expect(open).toHaveBeenCalledTimes(1)
+		const context = open.mock.calls[0][0]
+		expect(context.initialData.title).toBe('Re: Offer')
+		expect(context.schema).toEqual(LEADS)
+		expect(context.mail).toEqual({ accountId: 1, messageId: 42 })
+		expect(wrapper.findComponent({ name: 'CreateConnectedObjectDialog' }).props('show')).toBe(false)
+		expect(link).toHaveBeenCalledWith(LEADS, { id: 'new-1', title: 'From the app' })
+		expect(wrapper.vm.creating[LEADS.id]).toBe(false)
+	})
+
+	it('connects nothing when the app\'s dialog is cancelled, and reports one that fails', async () => {
+		const open = jest.fn().mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('broken'))
+		window.OCA = { OpenRegister: { mailCreateDialogs: [{ register: REGISTER.id, schema: LEADS.id, open }] } }
+		const wrapper = await mountTab()
+		const link = jest.spyOn(wrapper.vm, 'linkObject').mockResolvedValue()
+		await wrapper.find('.or-action-create').trigger('click')
+		await flushPromises()
+		expect(link).not.toHaveBeenCalled()
+		await wrapper.find('.or-action-create').trigger('click')
+		await flushPromises()
+		expect(showError).toHaveBeenCalledWith('Failed to create leads from email')
+		expect(link).not.toHaveBeenCalled()
 	})
 })

@@ -55,7 +55,7 @@ jest.mock('@nextcloud/vue', () => {
 	return { __esModule: true, NcButton: button, NcSelect: select, NcCheckboxRadioSwitch: toggle, NcAvatar: avatar }
 })
 
-const URL = '/index.php/apps/openregister/api/user/me/avatar'
+const URL = '/index.php/apps/openregister/api/v1/user/me/avatar'
 
 describe('AvatarSection', () => {
 	beforeEach(() => jest.clearAllMocks())

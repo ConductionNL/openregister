@@ -47,7 +47,7 @@ describe('AnonymisationPipelineList', () => {
 
 		await vm.load()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/admin/anonymisation/pipeline')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/admin/anonymisation/pipeline')
 		expect(vm.steps).toEqual(steps)
 		expect(vm.error).toBe(false)
 		expect(vm.loading).toBe(false)

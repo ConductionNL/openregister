@@ -48,4 +48,18 @@ interface ObjectUnreadMarkerInterface {
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
 	public function isUnreadForCaller(string $objectUuid): bool;
+
+	/**
+	 * Ask whether the caller has seen these objects in one go, so isUnreadForCaller() answers them from memory.
+	 *
+	 * A list render primes its page once, then asks isUnreadForCaller() per row as
+	 * before. The answers hold until the next read-state write in the request.
+	 *
+	 * @param list<string> $objectUuids The objects' uuids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function primeUnreadMarkers(array $objectUuids): void;
 }//end interface

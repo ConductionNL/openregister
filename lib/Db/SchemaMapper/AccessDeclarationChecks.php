@@ -24,6 +24,7 @@ use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator;
+use OCA\OpenRegister\Service\Organisation\OrganisationAnnotation;
 use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator;
@@ -97,7 +98,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the matrix cannot be compiled.
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function checkDepartmentMatrix(Schema $schema): void {
 		$authorization = $schema->getAuthorization();
@@ -185,6 +186,40 @@ final class AccessDeclarationChecks {
 	}//end checkClassification()
 
 	/**
+	 * Refuse an `x-openregister-organisation` declaration that cannot resolve.
+	 *
+	 * REFUSES, it does not warn. A declaration naming a property the schema
+	 * does not have, or one that cannot hold an organisation, resolves nothing
+	 * on every save, so every object of the schema keeps taking the caller's
+	 * active organisation — which is the disagreement the annotation exists to
+	 * remove, wearing the appearance of a saved setting.
+	 *
+	 * Validated at the mapper because this is the one choke point the create,
+	 * update and file-upload paths all pass through.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the declaration names no usable property.
+	 *
+	 * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 */
+	public function checkOrganisation(Schema $schema): void {
+		$annotation = new SchemaAnnotation(schema: $schema, key: OrganisationAnnotation::ANNOTATION);
+		if ($annotation->isWritten() === false) {
+			return;
+		}
+
+		$annotation->faults()->refuseWith(
+			messages: OrganisationAnnotation::refusals(
+				declaration: $annotation->value(),
+				properties: ($schema->getProperties() ?? [])
+			)
+		);
+	}//end checkOrganisation()
+
+	/**
 	 * Refuse a broken `x-openregister-break-glass` declaration at save.
 	 *
 	 * THIS ONE THROWS: a malformed declaration offers no emergency access at
@@ -223,7 +258,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
 	 */
 	public function checkConfidentiality(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ConfidentialityAnnotationValidator::ANNOTATION);

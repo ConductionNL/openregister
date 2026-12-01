@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
  * restored since, is `already`; a reference someone has set to another value
  * since is `changed`. Neither is touched.
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 class CascadeRestoreService {
 	public const CLASS_RESTORE   = 'restore';
@@ -134,7 +134,7 @@ class CascadeRestoreService {
 	 *
 	 * @throws CascadeRestoreRefusedException 409 when the cascade is over {@see self::MAX_ROWS}.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function preview(ObjectEntity $root, ?DateTimeImmutable $now=null): CascadeRestorePlan {
 		$rootUuid = (string)$root->getUuid();
@@ -180,7 +180,7 @@ class CascadeRestoreService {
 	 * @throws CascadeRestoreRefusedException 403 when one object may not be restored, 409 over the cap.
 	 * @throws Throwable When a write fails; nothing is kept.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function restore(ObjectEntity $root, bool $cascade=true): CascadeRestoreResult {
 		if ($cascade === false) {
@@ -236,6 +236,10 @@ class CascadeRestoreService {
 	/**
 	 * The objects the rows name, found in one batched lookup across the magic tables, keyed by uuid.
 	 *
+	 * The lookup reads every stored column: the plain batched lookup fills only the name, register, schema and data,
+	 * so each dependant would read as never deleted and be classed `already`, and a cascade restore would bring
+	 * none of them back.
+	 *
 	 * @param list<AuditRecordInterface> $rows     The cascade evidence.
 	 * @param string           $rootUuid The root, which is not looked up again.
 	 *
@@ -255,7 +259,7 @@ class CascadeRestoreService {
 		}
 
 		$found = [];
-		foreach ($this->objects->findMultipleAcrossAllMagicTables(uuids: array_keys($uuids), includeDeleted: true) as $object) {
+		foreach ($this->objects->findStoredAcrossAllMagicTables(uuids: array_keys($uuids), includeDeleted: true) as $object) {
 			$found[(string)$object->getUuid()] = $object;
 		}
 
@@ -419,7 +423,7 @@ class CascadeRestoreService {
 	 *
 	 * @return bool True when both deletions belong to one act; true as well when either moment is unrecorded.
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public static function deletedWith(ObjectEntity $object, ObjectEntity $root): bool {
 		$dependantAt = self::deletedAt(object: $object);

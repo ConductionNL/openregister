@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ class ExpiredObjectSweepJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	protected function run($argument): void {
 		if ($this->sweeper->isEnabled() === false) {

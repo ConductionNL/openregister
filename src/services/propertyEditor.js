@@ -62,7 +62,7 @@ const EDITOR_RULES = [
  * @param {Array<string>} languages The register's languages.
  * @return {string}
  * @spec openspec/specs/objects-crud/spec.md#requirement-req-rfce-001-the-record-form-gives-each-declared-field-its-own-editor
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 export function editorFor(property, languages = []) {
 	if (!property) return 'text'

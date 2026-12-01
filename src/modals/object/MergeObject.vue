@@ -956,7 +956,7 @@ export default {
 		 */
 		async fetchMergeCandidates() {
 			const response = await fetch(
-				`/index.php/apps/openregister/api/objects/${registerStore.registerItem.id}/${schemaStore.schemaItem.id}?_search=${this.searchTerm}`,
+				`/index.php/apps/openregister/api/v1/objects/${registerStore.registerItem.id}/${schemaStore.schemaItem.id}?_search=${this.searchTerm}`,
 			)
 			const data = await response.json()
 
@@ -1351,7 +1351,7 @@ export default {
 			const schema = schemaStore.schemaItem?.id
 			const objectId = this.sourceObject?.['@self']?.id
 			if (register && schema && objectId) {
-				return `/index.php/apps/openregister/api/objects/${register}/${schema}/${objectId}/used`
+				return `/index.php/apps/openregister/api/v1/objects/${register}/${schema}/${objectId}/used`
 			}
 			return ''
 		},

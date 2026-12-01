@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+ * @spec openspec/specs/organisation-special-rights/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
  * Never throws: an organisation that cannot be written must not abort an app
  * upgrade.
  *
- * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+ * @spec openspec/specs/organisation-special-rights/spec.md
  */
 class OpenSpecialRightsToEveryone implements IRepairStep {
 
@@ -82,7 +82,7 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function getName(): string {
 		return 'Keep every user able to use agents and language models now that special rights are enforced';
@@ -95,7 +95,7 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueBool('openregister', self::DONE_KEY, false) === true) {

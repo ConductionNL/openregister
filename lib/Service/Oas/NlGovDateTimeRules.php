@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * not written in that format. A `date` whose example or default carries a time
  * fails /core/date-time/date-omit-time-portion instead.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 final class NlGovDateTimeRules {
 
@@ -79,7 +79,7 @@ final class NlGovDateTimeRules {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function check(array $oas): void {
 		$schemas = ($oas['components']['schemas'] ?? null);

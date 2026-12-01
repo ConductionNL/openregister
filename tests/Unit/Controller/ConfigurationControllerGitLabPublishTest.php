@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * administrator writes the exported configuration to a project, branch and
  * path, and the configuration records that GitLab file as its source.
  *
- * @spec openspec/changes/capability-rows-verified-b/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class ConfigurationControllerGitLabPublishTest extends TestCase {
 

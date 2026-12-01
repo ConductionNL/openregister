@@ -12,7 +12,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://OpenRegister.app
  *
- * @spec openspec/changes/aggregation-dialect-repair/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md
  */
 
 declare(strict_types=1);

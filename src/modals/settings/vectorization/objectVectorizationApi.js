@@ -8,7 +8,7 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
-const SETTINGS_URL = '/apps/openregister/api/settings/objects/vectorize'
+const SETTINGS_URL = '/apps/openregister/api/v1/settings/objects/vectorize'
 
 /**
  * The stored object vectorization settings, as the endpoint answers them.
@@ -28,7 +28,7 @@ export async function readVectorizeSettings() {
  */
 export async function readViews() {
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/views'))
+		const response = await axios.get(generateUrl('/apps/openregister/api/v1/views'))
 		return response.data.results || []
 	} catch (error) {
 		console.error('Failed to load views:', error)
@@ -44,7 +44,7 @@ export async function readViews() {
  */
 export async function countObjects(params) {
 	const response = await axios.get(
-		generateUrl('/apps/openregister/api/objects/vectorize/stats'),
+		generateUrl('/apps/openregister/api/v1/objects/vectorize/stats'),
 		{ params },
 	)
 	return response.data.total_objects || 0
@@ -58,7 +58,7 @@ export async function countObjects(params) {
  */
 export function vectorizeObjects(batch) {
 	return axios.post(
-		generateUrl('/apps/openregister/api/objects/vectorize/batch'),
+		generateUrl('/apps/openregister/api/v1/objects/vectorize/batch'),
 		batch,
 	)
 }

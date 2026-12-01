@@ -38,7 +38,7 @@ exports[`OrganisationConfiguration loads a failure 1`] = `
 {
   "calls": [
     [
-      "/gen/apps/openregister/api/organisations/statistics",
+      "/gen/apps/openregister/api/v1/organisations/statistics",
     ],
   ],
   "logged": [
@@ -54,7 +54,7 @@ exports[`OrganisationConfiguration loads empty statistics 1`] = `
 {
   "calls": [
     [
-      "/gen/apps/openregister/api/organisations/statistics",
+      "/gen/apps/openregister/api/v1/organisations/statistics",
     ],
   ],
   "logged": [],
@@ -71,7 +71,7 @@ exports[`OrganisationConfiguration loads full statistics 1`] = `
 {
   "calls": [
     [
-      "/gen/apps/openregister/api/organisations/statistics",
+      "/gen/apps/openregister/api/v1/organisations/statistics",
     ],
   ],
   "logged": [],
@@ -88,7 +88,7 @@ exports[`OrganisationConfiguration loads no answer body 1`] = `
 {
   "calls": [
     [
-      "/gen/apps/openregister/api/organisations/statistics",
+      "/gen/apps/openregister/api/v1/organisations/statistics",
     ],
   ],
   "logged": [],
@@ -125,7 +125,7 @@ exports[`OrganisationConfiguration loads the organisations from a failure 1`] = 
   "seen": [
     [
       [
-        "/gen/apps/openregister/api/organisations",
+        "/gen/apps/openregister/api/v1/organisations",
       ],
       true,
     ],
@@ -165,7 +165,7 @@ exports[`OrganisationConfiguration loads the organisations from a list 1`] = `
   "seen": [
     [
       [
-        "/gen/apps/openregister/api/organisations",
+        "/gen/apps/openregister/api/v1/organisations",
       ],
       true,
     ],
@@ -198,7 +198,7 @@ exports[`OrganisationConfiguration loads the organisations from an answer withou
   "seen": [
     [
       [
-        "/gen/apps/openregister/api/organisations",
+        "/gen/apps/openregister/api/v1/organisations",
       ],
       true,
     ],
@@ -210,7 +210,7 @@ exports[`OrganisationConfiguration loads the settings with a default before any 
 {
   "calls": [
     [
-      "/gen/apps/openregister/api/settings/organisation",
+      "/gen/apps/openregister/api/v1/settings/organisation",
     ],
   ],
   "data": {
@@ -237,7 +237,7 @@ exports[`OrganisationConfiguration loads the settings with a default that is lis
 {
   "calls": [
     [
-      "/gen/apps/openregister/api/settings/organisation",
+      "/gen/apps/openregister/api/v1/settings/organisation",
     ],
   ],
   "data": {
@@ -283,7 +283,7 @@ exports[`OrganisationConfiguration loads the settings with a default that is not
 {
   "calls": [
     [
-      "/gen/apps/openregister/api/settings/organisation",
+      "/gen/apps/openregister/api/v1/settings/organisation",
     ],
   ],
   "data": {
@@ -319,7 +319,7 @@ exports[`OrganisationConfiguration loads the settings with no default 1`] = `
 {
   "calls": [
     [
-      "/gen/apps/openregister/api/settings/organisation",
+      "/gen/apps/openregister/api/v1/settings/organisation",
     ],
   ],
   "data": {
@@ -355,7 +355,7 @@ exports[`OrganisationConfiguration loads the settings with no settings at all 1`
 {
   "calls": [
     [
-      "/gen/apps/openregister/api/settings/organisation",
+      "/gen/apps/openregister/api/v1/settings/organisation",
     ],
   ],
   "data": {
@@ -473,7 +473,7 @@ exports[`OrganisationConfiguration saves a selected default and hides the succes
   "seen": [
     [
       [
-        "/gen/apps/openregister/api/settings/organisation",
+        "/gen/apps/openregister/api/v1/settings/organisation",
         {
           "auto_create_default_organisation": false,
           "default_organisation": "o1",
@@ -511,7 +511,7 @@ exports[`OrganisationConfiguration saves no default and hides the success after 
   "seen": [
     [
       [
-        "/gen/apps/openregister/api/settings/organisation",
+        "/gen/apps/openregister/api/v1/settings/organisation",
         {
           "auto_create_default_organisation": true,
           "default_organisation": null,

@@ -52,7 +52,7 @@ class SelectielijstResolverGoldenTest extends TestCase {
 		$objectMapper->method('findAllListed')->willReturnCallback(
 			static function (MagicListRequest $request) use ($rows): array {
 				$filters = $request->query->filters;
-				$category = ($filters['object->categorie'] ?? null);
+				$category = ($filters['categorie'] ?? null);
 				if ($category === 'boom') {
 					throw new Exception('store down');
 				}

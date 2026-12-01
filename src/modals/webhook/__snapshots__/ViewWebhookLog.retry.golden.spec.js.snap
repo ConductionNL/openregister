@@ -5,7 +5,7 @@ exports[`ViewWebhookLog.retryWebhook (golden) retries, answering delivered 1`] =
   "log": [
     [
       "post",
-      "/index.php/apps/openregister/api/webhooks/logs/4/retry",
+      "/index.php/apps/openregister/api/v1/webhooks/logs/4/retry",
     ],
     [
       "showSuccess",
@@ -27,7 +27,7 @@ exports[`ViewWebhookLog.retryWebhook (golden) retries, answering failedPlain 1`]
   "log": [
     [
       "post",
-      "/index.php/apps/openregister/api/webhooks/logs/4/retry",
+      "/index.php/apps/openregister/api/v1/webhooks/logs/4/retry",
     ],
     [
       "showError",
@@ -43,7 +43,7 @@ exports[`ViewWebhookLog.retryWebhook (golden) retries, answering failedWithError
   "log": [
     [
       "post",
-      "/index.php/apps/openregister/api/webhooks/logs/4/retry",
+      "/index.php/apps/openregister/api/v1/webhooks/logs/4/retry",
     ],
     [
       "showError",
@@ -59,7 +59,7 @@ exports[`ViewWebhookLog.retryWebhook (golden) retries, answering failedWithMessa
   "log": [
     [
       "post",
-      "/index.php/apps/openregister/api/webhooks/logs/4/retry",
+      "/index.php/apps/openregister/api/v1/webhooks/logs/4/retry",
     ],
     [
       "showError",
@@ -75,7 +75,7 @@ exports[`ViewWebhookLog.retryWebhook (golden) retries, answering noData 1`] = `
   "log": [
     [
       "post",
-      "/index.php/apps/openregister/api/webhooks/logs/4/retry",
+      "/index.php/apps/openregister/api/v1/webhooks/logs/4/retry",
     ],
     [
       "showError",
@@ -91,7 +91,7 @@ exports[`ViewWebhookLog.retryWebhook (golden) retries, answering thrownPlain 1`]
   "log": [
     [
       "post",
-      "/index.php/apps/openregister/api/webhooks/logs/4/retry",
+      "/index.php/apps/openregister/api/v1/webhooks/logs/4/retry",
     ],
     [
       "showError",
@@ -107,7 +107,7 @@ exports[`ViewWebhookLog.retryWebhook (golden) retries, answering thrownWithError
   "log": [
     [
       "post",
-      "/index.php/apps/openregister/api/webhooks/logs/4/retry",
+      "/index.php/apps/openregister/api/v1/webhooks/logs/4/retry",
     ],
     [
       "showError",
@@ -123,7 +123,7 @@ exports[`ViewWebhookLog.retryWebhook (golden) retries, answering thrownWithMessa
   "log": [
     [
       "post",
-      "/index.php/apps/openregister/api/webhooks/logs/4/retry",
+      "/index.php/apps/openregister/api/v1/webhooks/logs/4/retry",
     ],
     [
       "showError",

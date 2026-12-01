@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * The attach picker's route.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 #[CoversClass(AttachTargetsController::class)]
 class AttachTargetsControllerTest extends TestCase {

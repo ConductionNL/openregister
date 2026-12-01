@@ -360,7 +360,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		$subjectKey = $this->canonicalSubject(trigger: $event->trigger);
 
 		foreach ($notifications as $name => $spec) {
-			if (is_array($spec) === false) {
+			if (is_array($spec) === false || self::reminderAllows(spec: $spec, name: (string)$name, context: $event->context) === false) {
 				continue;
 			}
 
@@ -376,6 +376,31 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 	}//end fireRules()
+
+	/**
+	 * Whether a rule takes part in this dispatch, as far as reminders go.
+	 *
+	 * A reminder's sends are counted and stopped by the scheduled sweep, so a
+	 * rule with a `reminder` block fires only from its own reminder dispatch,
+	 * and a reminder dispatch fires only the rule it names. Without that, any
+	 * other scheduled rule on the schema would send the reminder past its
+	 * count and its stop condition.
+	 *
+	 * @param array<string, mixed> $spec    The rule.
+	 * @param string               $name    The rule's key.
+	 * @param array<string, mixed> $context The dispatch context.
+	 *
+	 * @return boolean True when the rule may fire.
+	 *
+	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 */
+	private static function reminderAllows(array $spec, string $name, array $context): bool {
+		if (array_key_exists('reminderSequence', $context) === true) {
+			return $name === (string)($context['notificationName'] ?? '');
+		}
+
+		return is_array($spec['reminder'] ?? null) === false;
+	}//end reminderAllows()
 
 	/**
 	 * Fire one rule and leave its automation run record: one per evaluation,
@@ -450,6 +475,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return void
 	 *
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	private function fireRule(RuleFiring $firing, string $trigger): void {
 		if ($this->ruleApplies(firing: $firing, trigger: $trigger) === false) {
@@ -488,9 +514,15 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				);
 			}
 
+			if ($addressesReached > 0) {
+				$this->reachRecorder->reachedSomebody(ruleId: $firing->ruleId);
+			}
+
 			return;
 		}
 
+		// It reached somebody, so it no longer reads as unstaffed on the settings page.
+		$this->reachRecorder->reachedSomebody(ruleId: $firing->ruleId);
 		$this->resolveRuleDelivery(firing: $firing);
 		$this->dispatchBroadcasts(firing: $firing);
 
@@ -1870,7 +1902,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return string|null Why the call did not land, or null when it did.
 	 *
-	 * @spec openspec/changes/webhook-url-from-object-field/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
 	 */
 	private function postWebhook(array $hook, RuleFiring $firing): ?string {
 		$url = $this->webhookUrl(hook: $hook, firing: $firing);
@@ -1905,7 +1937,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return string The URL (the object's value trimmed); '' when there is none.
 	 *
-	 * @spec openspec/changes/webhook-url-from-object-field/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
 	 */
 	private function webhookUrl(array $hook, RuleFiring $firing): string {
 		$field = $this->webhookUrlField(hook: $hook);

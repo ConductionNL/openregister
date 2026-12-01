@@ -32,6 +32,21 @@ use OCP\AppFramework\Db\Entity;
 interface SchemaMapperInterface {
 
 	/**
+	 * Load the schemas with the given ids in one query, for find() without the organisation filter.
+	 *
+	 * A caller about to call find($id, _multitenancy: false) for many ids asks
+	 * this first; each of those finds is then answered from the request's find
+	 * cache. Ids already cached, unknown ids and fewer than two ids read nothing.
+	 *
+	 * @param array<int, int|string> $ids The ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
+	 */
+	public function preloadUnfiltered(array $ids): void;
+
+	/**
 	 * Finds a schema by id, with optional extension for statistics
 	 *
 	 * This method automatically resolves schema extensions. If the schema has
@@ -117,6 +132,21 @@ interface SchemaMapperInterface {
 	 *                     none of the register's schemas carry this slug.
 	 */
 	public function findBySlugInIds(string $slug, array $schemaIds): ?Schema;
+
+	/**
+	 * Resolve a schema by a slug it answered to before a rename, scoped to a set of schema ids.
+	 *
+	 * Asked only after no schema in the set carries the slug now, so a current
+	 * slug always wins over a former one.
+	 *
+	 * @param string $slug      The slug the schema used to have.
+	 * @param int[]  $schemaIds The candidate schema ids (a register's schemas list).
+	 *
+	 * @return Schema|null The renamed schema within the id set, or null.
+	 *
+	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 */
+	public function findByFormerSlugInIds(string $slug, array $schemaIds): ?Schema;
 
 	/**
 	 * Resolve a schema identifier (numeric id, uuid, or slug) within a set of schema ids.
@@ -338,7 +368,7 @@ interface SchemaMapperInterface {
 	 *
 	 * @return list<array{family: string, schema: string, messages: list<string>}> The ignored annotations.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function discardedAnnotations(): array;
 

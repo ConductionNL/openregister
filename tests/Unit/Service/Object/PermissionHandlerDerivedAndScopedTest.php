@@ -441,4 +441,28 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 			'a derived admin group bypassed the rules'
 		);
 	}//end testADerivedAdminGroupIsNotAnAdministratorBypass()
+	/**
+	 * A derivation can never make somebody an app principal.
+	 *
+	 * `app:<id>` is the principal ObjectService::runForOrganisationAsApp() acts
+	 * as; a claim that derived it would let a signed-in person write where only
+	 * that app may.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function testADerivedAppPrincipalIsNotHeld(): void {
+		$store = $this->storeAnswering([['groups' => ['app:portaliq'], 'role' => null, 'scopedTo' => null, 'until' => null]]);
+
+		$handler = $this->handlerFor(userId: 'ana', groups: ['gasten'], derived: $store);
+
+		$this->assertFalse(
+			$handler->hasPermission(
+				ask: (new PermissionAsk(schema: $this->schemaWith(['create' => ['app:portaliq']]), action: 'create'))
+					->askedBy(userId: 'ana', objectOwner: null)
+			),
+			'a derived app principal was matched'
+		);
+	}//end testADerivedAppPrincipalIsNotHeld()
 }//end class

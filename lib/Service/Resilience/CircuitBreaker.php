@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * lets every call through and logs at warning: a broken cache must never take
  * the API down (hydra ADR-102).
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 class CircuitBreaker {
 
@@ -94,7 +94,7 @@ class CircuitBreaker {
 	 *
 	 * @return list<string> The keys.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function knownKeys(): array {
 		try {
@@ -167,7 +167,7 @@ class CircuitBreaker {
 	 *
 	 * @throws DependencyUnavailableException While the breaker is open, or another caller holds the probe.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function allow(string $key): void {
 		$openUntil = $this->read(key: $key, part: 'open');
@@ -200,7 +200,7 @@ class CircuitBreaker {
 	 * @throws DependencyUnavailableException While the breaker is open.
 	 * @throws Throwable What the call threw.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function call(string $key, callable $call): mixed {
 		$this->allow(key: $key);
@@ -223,7 +223,7 @@ class CircuitBreaker {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function recordSuccess(string $key): void {
 		if ($this->read(key: $key, part: 'open') !== null) {
@@ -242,7 +242,7 @@ class CircuitBreaker {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function recordFailure(string $key, ?int $retryAfter = null): void {
 		if ($this->read(key: $key, part: 'open') !== null) {
@@ -266,7 +266,7 @@ class CircuitBreaker {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function reset(string $key): void {
 		$wasOpen = ($this->read(key: $key, part: 'open') !== null);
@@ -297,7 +297,7 @@ class CircuitBreaker {
 	 *
 	 * @return array{key: string, dependency: string, state: string, calls: int, failures: int, openedAt: int|null, nextProbeAt: int|null, shared: bool}
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function state(string $key): array {
 		$openUntil = $this->read(key: $key, part: 'open');

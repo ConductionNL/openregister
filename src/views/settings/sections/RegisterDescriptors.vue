@@ -316,7 +316,7 @@ export default {
 			this.error = ''
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/register-descriptors'),
+					generateUrl('/apps/openregister/api/v1/register-descriptors'),
 				)
 				this.showInventory(response.data)
 			} catch (e) {
@@ -456,7 +456,7 @@ export default {
 		 */
 		importUrl(row) {
 			return generateUrl(
-				`/apps/openregister/api/register-descriptors/${row.appId}/${row.slug}/import`,
+				`/apps/openregister/api/v1/register-descriptors/${row.appId}/${row.slug}/import`,
 			)
 		},
 

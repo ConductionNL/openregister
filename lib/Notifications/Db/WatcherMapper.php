@@ -230,6 +230,34 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	}//end countForObject()
 
 	/**
+	 * How many users watch each of these objects, in one grouped query per 1000 uuids.
+	 *
+	 * Uses the object_uuid index, so it reads only the page's rows, where
+	 * countsByObject() groups the whole table.
+	 *
+	 * @param list<string> $objectUuids The watched objects' uuids.
+	 *
+	 * @return array<string, int> Object uuid to watcher count; an object nobody watches is absent.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function countsForObjects(array $objectUuids): array {
+		$counts = [];
+		foreach (array_chunk(array_values(array_unique($objectUuids)), 1000) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('object_uuid')
+				->selectAlias($qb->createFunction('COUNT(*)'), 'watcher_count')
+				->from($this->getTableName())
+				->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
+				->groupBy('object_uuid');
+
+			$counts += $this->mapByObject(qb: $qb, value: static fn (array $row): int => (int)($row['watcher_count'] ?? 0));
+		}
+
+		return $counts;
+	}//end countsForObjects()
+
+	/**
 	 * Subscribe a user to an object, idempotently, and set its notify switch.
 	 *
 	 * The unique index on (user_id, object_uuid) is the authority: a second

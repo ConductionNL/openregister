@@ -509,7 +509,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/brp-family-members-lookup/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-brp-family-members-lookup/tasks.md
 	 */
 	private function runsOnMock(): bool {
 		try {

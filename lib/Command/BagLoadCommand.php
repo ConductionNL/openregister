@@ -33,7 +33,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * Without --source the app config `bag_bulk_url` names the extract.
  *
- * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+ * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
  */
 class BagLoadCommand extends Command {
 
@@ -61,7 +61,7 @@ class BagLoadCommand extends Command {
 	 * @param ContainerInterface $container Resolves the loader on execute.
 	 * @param IAppConfig         $appConfig Holds the default source.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -75,7 +75,7 @@ class BagLoadCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	protected function configure(): void {
 		$this->setName(name: self::NAME)
@@ -96,7 +96,7 @@ class BagLoadCommand extends Command {
 	 *
 	 * @return int 0 on a load, 1 when the source cannot be read.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$source = trim((string) ($input->getOption('source') ?? ''));

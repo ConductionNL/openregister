@@ -79,7 +79,7 @@ class MagicColumnSqlTypesTest extends TestCase {
 	}//end testOnlyMariaDbChecksAJsonColumn()
 
 	/**
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testOrderedJsonOnMysqlIsTextThatMustHoldJson(): void {
 		$mysql = new MagicColumnSql(false, false, true);
@@ -92,7 +92,7 @@ class MagicColumnSqlTypesTest extends TestCase {
 	}//end testOrderedJsonOnMysqlIsTextThatMustHoldJson()
 
 	/**
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testOnlyMysqlReordersJsonKeys(): void {
 		$this->assertTrue(MagicColumnSql::reordersJsonKeys(new MySQLPlatform()));

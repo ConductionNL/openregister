@@ -118,7 +118,7 @@ class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface {
 	 *
 	 * @var array<string, bool>
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private const LIST_QUERY = ['where' => true];
 
@@ -145,7 +145,7 @@ class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface {
 	 * @return array<string, mixed> The versions, the limits, the contract links and what a list query accepts.
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function publicCapabilities(): array {
 		$contracts = $this->contractPaths();

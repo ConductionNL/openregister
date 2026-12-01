@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * validation and the audit trail all apply. A refusal of any kind leaves the
  * object as it was and answers false; nothing is forced (design D-1).
  *
- * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+ * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
  */
 final class SavePathReferenceWriter implements ReferenceWriterInterface {
 
@@ -60,7 +60,7 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 	 *
 	 * @return bool True when the move was written.
 	 *
-	 * @spec openspec/changes/mdm-merge-relinks-every-reference/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
 	public function write(ReferenceMove $move, string $actor): bool {
 		try {

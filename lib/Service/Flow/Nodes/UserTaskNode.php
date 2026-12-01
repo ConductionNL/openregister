@@ -913,6 +913,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	private function formSchemaFields(): array {
 		return [
@@ -920,7 +921,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 				'key' => 'formSchema',
 				'label' => $this->l10n->t('Subject schema'),
 				'type' => 'select',
-				'optionsFrom' => '/apps/openregister/api/schemas',
+				'optionsFrom' => '/apps/openregister/api/v1/schemas',
 				'help' => $this->l10n->t('The schema the fields belong to. Required for a field form.'),
 			],
 		];

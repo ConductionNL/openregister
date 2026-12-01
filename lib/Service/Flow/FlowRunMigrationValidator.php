@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Db\FlowRun;
 /**
  * Answers whether a run's marking fits a target version, and where it lands.
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md
+ * @spec openspec/specs/flow-definition-versioning/spec.md
  */
 class FlowRunMigrationValidator {
 
@@ -75,7 +75,7 @@ class FlowRunMigrationValidator {
 	 *
 	 * @return array{ok: bool, marking: array<string, int>, unmapped: array<int, string>, reason: string}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function validate(FlowRun $run, FlowRunMigration $migration): array {
 		$targetVersion = $migration->targetVersion;
@@ -135,7 +135,7 @@ class FlowRunMigrationValidator {
 	 *
 	 * @return array{ok: bool, marking: array<string, int>, unmapped: array<int, string>, reason: string}
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function refusal(string $reason, array $unmapped = []): array {
 		return [
@@ -154,7 +154,7 @@ class FlowRunMigrationValidator {
 	 *
 	 * @return string The reason, naming the places.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function unmappedReason(int $targetVersion, array $unmapped): string {
 		$unmappedPronoun = 'them';
@@ -175,7 +175,7 @@ class FlowRunMigrationValidator {
 	 *
 	 * @return array{marking: array<string, int>, unmapped: array<int, string>} The remapped marking.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function remapMarking(FlowRun $run, FlowRunMarkingRemap $remap): array {
 		$remapped = ['marking' => [], 'unmapped' => []];
@@ -228,7 +228,7 @@ class FlowRunMigrationValidator {
 	 *
 	 * @return bool True on a mismatch of two known kinds.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function kindsClash(array $source, array $target): bool {
 		$from = $this->kindOf(node: $source);
@@ -261,7 +261,7 @@ class FlowRunMigrationValidator {
 	 *
 	 * @return array<int|string, mixed>|null The nodes.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function graphNodesOf(string $flowId, int $version): ?array {
 		$found = $this->versions->versionOf(flowUuid: $flowId, number: $version);
@@ -289,7 +289,7 @@ class FlowRunMigrationValidator {
 	 *
 	 * @return array<string, array<string, mixed>> The nodes by id; junk and blank ids are skipped.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function keyNodes(array $nodes): array {
 		$keyed = [];
@@ -315,7 +315,7 @@ class FlowRunMigrationValidator {
 	 *
 	 * @return string The id, possibly empty.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	private function nodeIdOf(int|string $key, array $node): string {
 		$fallbackId = '';

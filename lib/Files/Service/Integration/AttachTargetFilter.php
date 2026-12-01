@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ namespace OCA\OpenRegister\Files\Service\Integration;
 /**
  * Narrows the attach picker's targets to what the caller may write.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class AttachTargetFilter {
 
@@ -78,7 +78,7 @@ class AttachTargetFilter {
 	 *
 	 * @return array<int,array<string,mixed>> The offerable schemas, in the declared order when one was given.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function offerableSchemas(array $candidates, ?array $declared = null): array {
 		$offerable = $this->offerableBySchema(candidates: $candidates);
@@ -113,7 +113,7 @@ class AttachTargetFilter {
 	 *
 	 * @return array<string,array<string,mixed>> The offerable schemas, keyed by slug.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function offerableBySchema(array $candidates): array {
 		$offerable = [];
@@ -155,7 +155,7 @@ class AttachTargetFilter {
 	 *
 	 * @return string The refusal, or '' when the attach may proceed.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function whyRefused(array $node, array $target): string {
 		if (($node['readable'] ?? false) !== true) {
@@ -188,7 +188,7 @@ class AttachTargetFilter {
 	 *
 	 * @return array<int,array<string,mixed>> The results, at most {@see self::MAX_RESULTS}.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function searchResults(array $hits, array $offerable): array {
 		$results = [];

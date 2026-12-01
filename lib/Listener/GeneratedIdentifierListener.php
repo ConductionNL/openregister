@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Service\Object\ObjectEventGateInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader;
+use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IConfig;
@@ -315,7 +316,9 @@ class GeneratedIdentifierListener implements IEventListener {
 	 */
 	private function freeze(ObjectUpdatingEvent $event): void {
 		$old = $event->getOldObject();
-		if ($old === null) {
+		// The audited identifier scheme migration is the one writer that may
+		// change an issued value; it keeps the old one as a foreign identifier.
+		if ($old === null || IdentityRewriteScope::isActive() === true) {
 			return;
 		}
 
@@ -449,7 +452,7 @@ class GeneratedIdentifierListener implements IEventListener {
 	 * @return string The scope key.
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
-	 * @spec openspec/changes/generated-identifier-partition/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
 	private function scopeKey(GeneratedIdentifierDeclarationInterface $declaration, string $period, string $partition=''): string {
 		if ($partition === '') {
@@ -481,7 +484,7 @@ class GeneratedIdentifierListener implements IEventListener {
 	 *
 	 * @return string The partition value.
 	 *
-	 * @spec openspec/changes/generated-identifier-partition/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
 	private function partitionOf(GeneratedIdentifierDeclarationInterface $declaration, array $data): string {
 		$property = $declaration->getPartitionBy();

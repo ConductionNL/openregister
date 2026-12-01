@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/capability-rows-stated-requirements/specs/runtime-schema-api/spec.md#requirement-a-schema-can-be-downloaded-as-a-standard-json-schema-document
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-schema-can-be-downloaded-as-a-standard-json-schema-document
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Db;

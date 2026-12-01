@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 
 declare(strict_types=1);
@@ -70,7 +70,7 @@ class ExpiredObjectSweeper {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function isEnabled(): bool {
 		return $this->appConfig->getValueBool('openregister', self::CONFIG_ENABLED, true);
@@ -81,7 +81,7 @@ class ExpiredObjectSweeper {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function batchSize(): int {
 		return max(1, $this->appConfig->getValueInt('openregister', self::CONFIG_BATCH, self::DEFAULT_BATCH));
@@ -97,7 +97,7 @@ class ExpiredObjectSweeper {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function sweep(DateTimeImmutable $now, bool $dryRun=false): array {
 		$reports = [];

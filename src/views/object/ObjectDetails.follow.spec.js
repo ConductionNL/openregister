@@ -14,6 +14,7 @@ import { fetchRecordCan, sendReadState } from './recordFollow.js'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `t:${text}` }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
+jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => mockModule('CnTasksTab'))
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )

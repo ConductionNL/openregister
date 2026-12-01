@@ -1,7 +1,7 @@
 /**
  * The schema index read: its URL and the defaults for a field the server left out.
  *
- * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -20,7 +20,7 @@ describe('fetchSchemaIndexes', () => {
 		axios.get.mockResolvedValue({ data: { results, textSearchIndex: true } })
 
 		expect(await fetchSchemaIndexes(12)).toEqual({ results, textSearchIndex: true })
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/schemas/12/indexes')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/schemas/12/indexes')
 	})
 
 	it('reads a missing list as none and a missing flag as no text-search index', async () => {

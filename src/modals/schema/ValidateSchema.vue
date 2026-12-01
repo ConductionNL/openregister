@@ -336,7 +336,7 @@ export default {
 			try {
 				// Call the new direct validation API
 				const response = await postJson(
-					`/index.php/apps/openregister/api/bulk/schema/${schemaStore.schemaItem.id}/validate`,
+					`/index.php/apps/openregister/api/v1/bulk/schema/${schemaStore.schemaItem.id}/validate`,
 				)
 				this.validationResults = await bulkResultOf(response, 'Validation')
 			} catch (err) {

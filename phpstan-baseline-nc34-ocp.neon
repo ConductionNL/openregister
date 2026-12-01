@@ -124,9 +124,4 @@ parameters:
 		-
 			message: "#^Parameter \\$renderAs of class OCP\\\\AppFramework\\\\Http\\\\TemplateResponse constructor expects ''\\|'base'\\|'error'\\|'guest'\\|'public'\\|'user', 'admin' given\\.$#"
 			count: 1
-			path: lib/Settings/IntegrationsAdminSettings.php
-
-		-
-			message: "#^Parameter \\$renderAs of class OCP\\\\AppFramework\\\\Http\\\\TemplateResponse constructor expects ''\\|'base'\\|'error'\\|'guest'\\|'public'\\|'user', 'admin' given\\.$#"
-			count: 1
 			path: lib/Settings/OpenRegisterAdmin.php

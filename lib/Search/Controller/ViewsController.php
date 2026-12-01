@@ -105,31 +105,6 @@ class ViewsController extends Controller {
 	}//end __construct()
 
 	/**
-	 * The view behind an id, resolved as the caller's own.
-	 *
-	 * `ViewService::find()` takes the owner and refuses anything else with a
-	 * `DoesNotExistException`, which every endpoint here answers as a 404.
-	 * That is the per-object predicate for a view: a caller who does not own
-	 * it gets the same answer as one asking for a view that does not exist,
-	 * so no endpoint can be used to discover which view ids exist.
-	 *
-	 * Named rather than inlined at five call sites, so the predicate is one
-	 * thing a reader can find and one thing a change has to go through.
-	 *
-	 * @param string $id     The view id.
-	 * @param string $userId The caller.
-	 *
-	 * @return View The view.
-	 *
-	 * @throws DoesNotExistException When the view is not this caller's.
-	 *
-	 * @spec openspec/specs/saved-search-views/spec.md
-	 */
-	private function requireOwnedView(string $id, string $userId): View {
-		return $this->viewService->find(id: $id, owner: $userId);
-	}//end requireOwnedView()
-
-	/**
 	 * The view behind an id when it reaches this caller (owned, shared with a
 	 * group, public, or admin); anything else is the 404 of a missing view.
 	 *
@@ -143,10 +118,16 @@ class ViewsController extends Controller {
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	private function requireReachableView(string $id, string $userId): View {
-		$view = $this->viewService->findById(id: $id);
-		if ($this->viewers->reaches(view: $view->jsonSerialize(), reach: $this->viewers->reachOf(userId: $userId)) === false) {
+		$view  = $this->viewService->findById(id: $id);
+		$reach = $this->viewers->reachOf(userId: $userId);
+		if ($this->viewers->reaches(view: $view->jsonSerialize(), reach: $reach) === false) {
 			throw new DoesNotExistException('View not found or access denied');
 		}
+
+		// The access the caller holds, as each row of the list carries it
+		// (`@self.access`), so a member opening a view shared with them
+		// read-only is told so.
+		$view->setAccess($this->viewers->accessOf(view: $view->jsonSerialize(), reach: $reach));
 
 		return $view;
 	}//end requireReachableView()
@@ -397,7 +378,10 @@ class ViewsController extends Controller {
 				return $this->unauthenticated();
 			}
 
-			$view = $this->requireOwnedView(id: $id, userId: $userId);
+			// A view shared with the caller's group (or public) is read by
+			// them as the list already lists it; only writes stay with
+			// whoever the view reaches for writing.
+			$view = $this->requireReachableView(id: $id, userId: $userId);
 
 			return new JSONResponse(
 				data: [
@@ -499,15 +483,20 @@ class ViewsController extends Controller {
 	/**
 	 * Update an existing view
 	 *
-	 * @param string $id The view ID
+	 * A body that carries the view's own `id` (a read sent back as it came) is
+	 * accepted: the view written is always the one the URL names.
+	 *
+	 * @param int|string $id The view ID (a body `id` merges over the route's).
 	 *
 	 * @NoAdminRequired
 	 *
 	 * @return JSONResponse JSON response with updated view or error
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-8
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
 	 */
-	public function update(string $id): JSONResponse {
+	public function update(int|string $id): JSONResponse {
+		$id = $this->routeId(given: $id);
 		try {
 			return $this->updateView(id: $id);
 		} catch (DoesNotExistException $e) {
@@ -583,6 +572,32 @@ class ViewsController extends Controller {
 	}//end saveUpdate()
 
 	/**
+	 * The view id as the URL gave it.
+	 *
+	 * Nextcloud hands a controller argument the merged request parameter, and a
+	 * JSON body merges over the route's. A view read sent back as its own write
+	 * carries the stored integer `id`, which would otherwise fail the argument's
+	 * type before any check ran, and a body naming another view's id would move
+	 * the write onto that view.
+	 *
+	 * @param int|string $given The value the controller was handed.
+	 *
+	 * @return string The URL's id, or the given one when the request has no route parameters.
+	 *
+	 * @psalm-suppress NoInterfaceProperties `urlParams` is a documented read-only property of IRequest.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
+	 */
+	private function routeId(int|string $given): string {
+		$routed = $this->request->urlParams ?? null;
+		if (is_array($routed) === true && is_string($routed['id'] ?? null) === true && $routed['id'] !== '') {
+			return $routed['id'];
+		}
+
+		return (string) $given;
+	}//end routeId()
+
+	/**
 	 * The 401 answer for a request without a session user.
 	 *
 	 * @return JSONResponse The 401 response.
@@ -597,7 +612,7 @@ class ViewsController extends Controller {
 	 * Updates only the fields provided in the request.
 	 * This is different from PUT (update) which requires all fields.
 	 *
-	 * @param string $id View ID.
+	 * @param int|string $id View ID (a body `id` merges over the route's).
 	 *
 	 * @NoAdminRequired
 	 *
@@ -606,8 +621,10 @@ class ViewsController extends Controller {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-8
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
 	 */
-	public function patch(string $id): JSONResponse {
+	public function patch(int|string $id): JSONResponse {
+		$id = $this->routeId(given: $id);
 		try {
 			return $this->patchView(id: $id);
 		} catch (DoesNotExistException $e) {
@@ -753,7 +770,7 @@ class ViewsController extends Controller {
 				return $this->unauthenticated();
 			}
 
-			$view = $this->requireOwnedView(id: $id, userId: $userId);
+			$view = $this->requireReachableView(id: $id, userId: $userId);
 			$board = $this->viewPresentationService->getKanbanBoard(
 				view: $view,
 				requestParams: $this->request->getParams()
@@ -829,7 +846,7 @@ class ViewsController extends Controller {
 		}
 
 		return $this->calendarObjectsOf(
-			view: $this->requireOwnedView(id: $id, userId: $userId),
+			view: $this->requireReachableView(id: $id, userId: $userId),
 			range: new CalendarRange(start: $rangeStart, end: $rangeEnd)
 		);
 	}//end calendarRangeFor()

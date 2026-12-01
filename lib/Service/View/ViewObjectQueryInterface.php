@@ -42,7 +42,7 @@ interface ViewObjectQueryInterface {
 	 *
 	 * @return array<string, mixed>|null The search query; null when the view's filters exclude each other.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
 	 */
 	public function forView(array $viewQuery): ?array;
 }//end interface

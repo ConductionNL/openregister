@@ -113,7 +113,7 @@ export default {
 				send: () =>
 					axios.post(
 						generateUrl(
-							'/apps/openregister/api/settings/file-vectorization',
+							'/apps/openregister/api/v1/settings/file-vectorization',
 						),
 						this.config,
 					),

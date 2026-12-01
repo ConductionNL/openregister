@@ -79,7 +79,7 @@ describe('checkTokenAvailability', () => {
 
 		await ctx.checkTokenAvailability()
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/settings/api-tokens')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/settings/api-tokens')
 		expect(ctx.hasGithubToken).toBe(true)
 		expect(ctx.hasGitlabToken).toBe(false)
 	})

@@ -15,7 +15,7 @@ describe('record PDF export', () => {
 	})
 
 	it('addresses the record PDF endpoint, escaping each part', () => {
-		expect(recordPdfUrl(ADDRESS)).toBe('/index.php/apps/openregister/api/objects/zaken/zaak/uuid%2F42/pdf')
+		expect(recordPdfUrl(ADDRESS)).toBe('/index.php/apps/openregister/api/v1/objects/zaken/zaak/uuid%2F42/pdf')
 	})
 
 	it('saves the PDF under the name the server gave', async () => {

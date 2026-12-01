@@ -44,7 +44,7 @@ jest.mock('./ExtractNowButton.vue', () => ({
 	render: () => null,
 }))
 
-const STATUS_URL = '/index.php/apps/openregister/api/files/9/extraction-status'
+const STATUS_URL = '/index.php/apps/openregister/api/v1/files/9/extraction-status'
 
 /**
  * Answer the status request with the given status.
@@ -184,7 +184,7 @@ describe('ExtractionTab', () => {
 		expect(button.props('extracting')).toBe(true)
 		await flushPromises()
 		expect(axios.post).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/files/9/extract',
+			'/index.php/apps/openregister/api/v1/files/9/extract',
 		)
 		expect(axios.get).toHaveBeenCalledTimes(2)
 		expect(wrapper.find('.extraction-tab__badge--status').text()).toBe('Completed')
@@ -224,7 +224,7 @@ describe('ExtractionTab', () => {
 		await wrapper.setProps({ fileId: 10 })
 		await flushPromises()
 		expect(axios.get).toHaveBeenLastCalledWith(
-			'/index.php/apps/openregister/api/files/10/extraction-status',
+			'/index.php/apps/openregister/api/v1/files/10/extraction-status',
 		)
 	})
 })

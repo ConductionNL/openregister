@@ -16,6 +16,7 @@ import { objectStore } from '../../store/store.js'
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `t:${text}` }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
+jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => mockModule('CnTasksTab'))
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )
@@ -170,7 +171,7 @@ describe('ObjectDetails Tasks tab', () => {
 
 		await wrapper.vm.countOpenTasks()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/flow-tasks', {
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/flow-tasks', {
 			params: { objectUuid: 'abc-123', scope: 'all', isTerminal: 'false', limit: 1 },
 		})
 		expect(wrapper.vm.openTaskCount).toBe(5)

@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Kernel\Contracts\Compliance\ConnectionStatusReporterInterface extends it;
  * load shedding (Platform) reports breaker transitions through this one.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 interface ConnectionStatusReportInterface {
 
@@ -39,7 +39,7 @@ interface ConnectionStatusReportInterface {
 	 *
 	 * @return bool Whether it was recorded.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function report(string $key, string $status, string $message = ''): bool;
 }//end interface

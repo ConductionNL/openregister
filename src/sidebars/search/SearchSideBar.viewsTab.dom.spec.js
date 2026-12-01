@@ -336,7 +336,7 @@ describe('search sidebar views tab', () => {
 		await button(wrapper.find('.viewRow'), 'Remove from favorites').trigger('click')
 		await new Promise((resolve) => setTimeout(resolve, 0))
 
-		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/openregister/api/views/7', {
+		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/openregister/api/v1/views/7', {
 			method: 'PATCH',
 			headers: { 'Content-Type': 'application/json', requesttoken: 'tok' },
 			body: JSON.stringify({ favoredBy: ['other'] }),

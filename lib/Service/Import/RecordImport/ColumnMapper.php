@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Import\RecordImport;
  * refuses while any column is neither mapped nor explicitly ignored, and
  * never picks an identifying column on the user's behalf.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 class ColumnMapper {
 
@@ -43,7 +43,7 @@ class ColumnMapper {
 	 *
 	 * @return array{mapped: array<string, string>, unmatched: list<string>} Column => property, and the columns without one.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function propose(array $columns, array $properties): array {
 		$mapped = [];
@@ -101,7 +101,7 @@ class ColumnMapper {
 	 *
 	 * @throws UnconfirmedMappingException While a column is undecided, or a decision names no property of the schema.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function confirm(array $columns, array $properties, array $decisions, ?string $identifier = null): ConfirmedMapping {
 		$undecided = array_values(array_filter($columns, static fn (string $column): bool => array_key_exists($column, $decisions) === false));

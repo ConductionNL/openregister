@@ -26,7 +26,7 @@ use OCA\OpenRegister\Service\Rbac\ViewerReachCheckInterface;
 /**
  * Who a view alert reaches: the resolved recipients, re-checked against who may still read the view.
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
  */
 final readonly class ViewAlertAudience {
 	/**

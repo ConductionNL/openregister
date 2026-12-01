@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+ * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
  */
 
 declare(strict_types=1);

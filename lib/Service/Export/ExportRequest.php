@@ -78,7 +78,7 @@ final class ExportRequest {
 	 *
 	 * @return ExportPage|null
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function page(): ?ExportPage {
 		return $this->page;
@@ -91,7 +91,7 @@ final class ExportRequest {
 	 *
 	 * @return self A copy; this request is unchanged.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function withPage(ExportPage $page): self {
 		$copy       = clone $this;
@@ -105,7 +105,7 @@ final class ExportRequest {
 	 *
 	 * @return self A copy; this request is unchanged.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function forThePublic(): self {
 		$copy         = clone $this;
@@ -119,7 +119,7 @@ final class ExportRequest {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function isForThePublic(): bool {
 		return $this->public;

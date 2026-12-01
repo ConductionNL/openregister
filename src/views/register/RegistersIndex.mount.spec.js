@@ -257,7 +257,7 @@ describe('RegistersIndex mounted', () => {
 		await wrapper.findAll('x-action-items button')[1].trigger('click')
 
 		expect(open).toHaveBeenCalledWith(
-			`https://redocly.github.io/redoc/?url=${encodeURIComponent(`${window.location.origin}/apps/openregister/api/registers/oas`)}`,
+			`https://redocly.github.io/redoc/?url=${encodeURIComponent(`${window.location.origin}/apps/openregister/api/v1/registers/oas`)}`,
 			'_blank',
 		)
 		open.mockRestore()
@@ -271,7 +271,7 @@ describe('RegistersIndex mounted', () => {
 		await flushPromises()
 
 		expect(axios.post).toHaveBeenCalledWith(
-			`${window.location.origin}/index.php/apps/openregister/api/settings/cache/warmup-names`,
+			`${window.location.origin}/index.php/apps/openregister/api/v1/settings/cache/warmup-names`,
 			{},
 			expect.any(Object),
 		)

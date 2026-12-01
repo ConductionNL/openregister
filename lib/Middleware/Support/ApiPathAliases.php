@@ -51,6 +51,14 @@ final class ApiPathAliases {
 	public const DEPRECATED_SINCE = '@1794441600';
 
 	/**
+	 * The moment the unversioned paths stop answering, as an RFC 8594 `Sunset`
+	 * HTTP-date (perf-K2 decision (a), 28 November 2026: 1 March 2027).
+	 *
+	 * @var string
+	 */
+	public const SUNSET = 'Mon, 01 Mar 2027 00:00:00 GMT';
+
+	/**
 	 * Paths whose name changed, as a pattern over the old path and its replacement.
 	 *
 	 * @var array<string, string>

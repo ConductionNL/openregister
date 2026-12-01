@@ -624,7 +624,7 @@ test.describe('retention — the admin settings section persists a change', () =
 	// warn about. Give the browser leg room the API legs do not need.
 	test.describe.configure({ timeout: 180_000 })
 
-	const ADMIN_SETTINGS = '/index.php/settings/admin/openregister'
+	const ADMIN_SETTINGS = '/index.php/settings/admin/openregister#retention'
 	const FIELD = '#retention-object-archive'
 
 	/**

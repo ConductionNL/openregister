@@ -261,7 +261,7 @@ export default {
 		async loadWebhooks() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/webhooks'),
+					generateUrl('/apps/openregister/api/v1/webhooks'),
 				)
 				this.webhooksList = response.data.results || []
 			} catch (error) {
@@ -279,7 +279,7 @@ export default {
 			this.loading = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/webhooks/logs'),
+					generateUrl('/apps/openregister/api/v1/webhooks/logs'),
 					{ params: this.logParams() },
 				)
 				this.logsList = response.data.results || []

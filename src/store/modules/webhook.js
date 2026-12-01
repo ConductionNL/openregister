@@ -15,8 +15,8 @@ import { itemRequest } from './itemRequest.js'
 function sendWebhook(webhookItem) {
 	const { id, ...body } = webhookItem
 	return id
-		? axios.put(generateUrl(`/apps/openregister/api/webhooks/${id}`), body)
-		: axios.post(generateUrl('/apps/openregister/api/webhooks'), body)
+		? axios.put(generateUrl(`/apps/openregister/api/v1/webhooks/${id}`), body)
+		: axios.post(generateUrl('/apps/openregister/api/v1/webhooks'), body)
 }
 
 export const useWebhookStore = defineStore('webhook', {
@@ -66,7 +66,7 @@ export const useWebhookStore = defineStore('webhook', {
 				log: (error) => console.error('Error fetching webhooks:', error),
 				run: async () => {
 					const response = await axios.get(
-						generateUrl('/apps/openregister/api/webhooks'),
+						generateUrl('/apps/openregister/api/v1/webhooks'),
 					)
 					const data = response.data.results || []
 					this.setWebhookList(data)
@@ -119,7 +119,7 @@ export const useWebhookStore = defineStore('webhook', {
 				log: (error) => console.error('Error deleting webhook:', error),
 				run: async () => {
 					const response = await axios.delete(
-						generateUrl(`/apps/openregister/api/webhooks/${webhookId}`),
+						generateUrl(`/apps/openregister/api/v1/webhooks/${webhookId}`),
 					)
 					await this.refreshWebhookList(true)
 					this.setWebhookItem(null)
@@ -146,7 +146,7 @@ export const useWebhookStore = defineStore('webhook', {
 				log: (error) => console.error('Error toggling webhook:', error),
 				run: async () => {
 					const response = await axios.put(
-						generateUrl(`/apps/openregister/api/webhooks/${webhook.id}`),
+						generateUrl(`/apps/openregister/api/v1/webhooks/${webhook.id}`),
 						{ enabled: !webhook.enabled },
 					)
 					await this.refreshWebhookList(true)

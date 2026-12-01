@@ -84,7 +84,7 @@ async function loadListContext(register, schema) {
  */
 function linkedObjectUrl(params) {
 	const { register, schema, id } = params
-	return `/index.php/apps/openregister/api/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}/${encodeURIComponent(id)}`
+	return `/index.php/apps/openregister/api/v1/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}/${encodeURIComponent(id)}`
 		+ '?_extend=@self.can'
 }
 

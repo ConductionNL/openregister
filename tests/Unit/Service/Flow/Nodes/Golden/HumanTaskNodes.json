@@ -209,7 +209,7 @@
                     "key": "formSchema",
                     "label": "Subject schema",
                     "type": "select",
-                    "optionsFrom": "/apps/openregister/api/schemas",
+                    "optionsFrom": "/apps/openregister/api/v1/schemas",
                     "help": "The schema the fields belong to. Required for a field form."
                 },
                 {

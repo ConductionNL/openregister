@@ -7,7 +7,7 @@
  * geoSearch: the records list's search parameters and a drawn area go to
  * objects#geoSearch as one body, `geometry.within` beside the filters.
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 
 import { geoSearchBody, searchWithinArea } from './geoSearch.js'
@@ -53,7 +53,7 @@ describe('searchWithinArea', () => {
 
 		expect(results).toEqual([{ id: 'a' }])
 		const [url, init] = global.fetch.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/objects/reg/sch/geo-search')
+		expect(url).toBe('/apps/openregister/api/v1/objects/reg/sch/geo-search')
 		expect(init.method).toBe('POST')
 		expect(init.headers).toEqual({ 'Content-Type': 'application/json', requesttoken: 'tok' })
 		expect(JSON.parse(init.body)).toEqual({ _search: 'x', geometry: { within: AREA }, property: 'location' })

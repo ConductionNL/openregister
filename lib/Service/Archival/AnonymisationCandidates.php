@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -92,7 +92,7 @@ final class AnonymisationCandidates {
 	 *
 	 * @return string|null One of the REFUSAL_* reasons, or null.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-30-anonymising-as-an-archival-outcome/tasks.md#task-2.3
 	 */
 	public function refusalOf(ObjectEntity $object, Schema $schema, string $today): ?string {
 		$retention = ($object->getRetention() ?? []);
@@ -130,7 +130,7 @@ final class AnonymisationCandidates {
 	 * @return array<string, mixed>|null The candidate (uuid, payload, annotation, profileName,
 	 *                                   marker, hasLegalHold, holdReason), or null.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-30-anonymising-as-an-archival-outcome/tasks.md#task-2.3
 	 */
 	public function candidateOf(ObjectEntity $object, Schema $schema, string $today): ?array {
 		if ($this->refusalOf(object: $object, schema: $schema, today: $today) !== null) {

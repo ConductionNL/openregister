@@ -164,6 +164,11 @@ final class SchemaDeclarationOrder {
 	public const SEARCH_RESULT = 230;
 
 	/**
+	 * The team-resources declaration (Platform).
+	 */
+	public const TEAM_RESOURCES = 235;
+
+	/**
 	 * The retention annotation.
 	 */
 	public const RETENTION = 240;
@@ -232,6 +237,11 @@ final class SchemaDeclarationOrder {
 	 * The confidentiality.
 	 */
 	public const CONFIDENTIALITY = 360;
+
+	/**
+	 * The organisation an object's rights follow (object-organisation-from-a-property).
+	 */
+	public const ORGANISATION = 365;
 
 	/**
 	 * The reversible bulk actions (Processes).

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\CauseFrame;
+use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\WriteCause;
 use Throwable;
 
@@ -185,7 +186,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		] + $run->base;
 		$run->refusals = array_merge(
 			$run->refusals,
-			$this->checkChanges(run: $run, context: $context),
+			$this->checkChanges(run: $run, context: ($context + ['planned' => $run->planned])),
 			$this->checkAppConfig(fragment: $fragment, context: $context),
 			$this->checkUserPreferences(run: $run, context: ($context + ['views' => $this->objects->values->viewsOf(fragment: $fragment, record: null)])),
 			$engineRows->check(write: new ExampleSetFragmentWrite(fragment: $fragment, context: $context, values: $this->objects->values), users: $run->users)
@@ -388,10 +389,13 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @param ExampleSetCheckRun   $run     The check: the fragment, the account ids the set creates (valid for a
 	 *                                      `user` format), and the counts of changes per register and schema.
-	 * @param array<string, mixed> $context `cast`, `objects` and `today`.
+	 * @param array<string, mixed> $context `cast`, `objects`, `today`, and `planned`: the objects the set
+	 *                                      declares up to here, so a change may name an object an earlier
+	 *                                      fragment of the same install writes.
 	 *
 	 * @return array<int, string> Refusals.
 	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-field-a-schema-keeps-as-json-text-is-sent-as-text-req-exs-012
 	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
 	 */
@@ -545,11 +549,14 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 
 		$made     = ['id' => '', 'error' => $resolved['refusal']];
 		if ($resolved['refusal'] === '') {
-			$made = $this->objects->store->create(
-				register: $object['register'],
-				schema: $object['schema'],
-				data: $resolved['sent'],
-				owner: $resolved['owner']
+			$made = $this->forSetOrganisation(
+				run: $run,
+				write: fn (): array => $this->objects->store->create(
+					register: $object['register'],
+					schema: $object['schema'],
+					data: $resolved['sent'],
+					owner: $resolved['owner']
+				)
 			);
 		}
 
@@ -563,6 +570,42 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$run->record['objects'][$name] = ['register' => $object['register'], 'schema' => $object['schema'], 'id' => $made['id']];
 		$this->recordCreated(run: $run, created: new ExampleSetResolvedObject(object: $object, resolved: $resolved));
 	}//end createObject()
+
+	/**
+	 * The organisation a set's objects belong to: the one whose slug is the set's id (Gemeente Zuiddrecht for the
+	 * set `zuiddrecht`), or '' when the instance has none, so the object keeps the default organisation as before.
+	 *
+	 * @param ExampleSetInstallRun $run The install.
+	 *
+	 * @return string The organisation's uuid, or ''.
+	 *
+	 * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
+	 */
+	private function setOrganisation(ExampleSetInstallRun $run): string {
+		return (string) ($run->base['organisations'][$run->set()] ?? '');
+	}//end setOrganisation()
+
+	/**
+	 * Run a write acting for the set's organisation, so OpenRegister stamps that organisation on the new row; without
+	 * one the write runs as before.
+	 *
+	 * @param ExampleSetInstallRun                     $run   The install.
+	 * @param callable(): array{id: string, error: string} $write The write.
+	 *
+	 * @return array{id: string, error: string} What the write answered.
+	 *
+	 * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, opened statically by design.
+	 */
+	private function forSetOrganisation(ExampleSetInstallRun $run, callable $write): array {
+		$organisation = $this->setOrganisation(run: $run);
+		if ($organisation === '') {
+			return $write();
+		}
+
+		return OrganisationContext::run($organisation, $write);
+	}//end forSetOrganisation()
 
 	/**
 	 * Record a just-written object: the references it was written with, what was sent, its files, and the row as
@@ -1272,7 +1315,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @return string `raised` when the key was written, `kept` otherwise.
 	 *
-	 * @spec openspec/changes/example-set-recorded-floor/specs/example-sets/spec.md#requirement-a-recorded-app-config-entry-follows-a-floor-declared-later
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-recorded-app-config-entry-follows-a-floor-declared-later
 	 */
 	private function raiseRecordedFloor(ExampleSetInstallRun $run, ExampleSetConfigValue $floor): string {
 		$name   = $floor->app.'/'.$floor->key;

@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Symfony\Component\Uid\UuidV4;
 /**
  * Redacts one record's stored diffs, records the act and re-seals the chain.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
  */
 final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 
@@ -91,7 +91,7 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function name(): string {
 		return 'the audit trail';
@@ -106,7 +106,7 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @throws RuntimeException When a redacted diff would still hold a removed value.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function prepare(AnonymisationPlan $plan): void {
 		$this->redacted = [];
@@ -237,7 +237,7 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @throws \Throwable When a write or the re-seal fails; the run then reports the act unfinished.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function apply(AnonymisationPlan $plan): void {
 		foreach ($this->redacted as $id => $diff) {
@@ -256,7 +256,7 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @return AuditTrail The entry, not yet inserted.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function actEntry(AnonymisationPlan $plan): AuditTrail {
 		$changed = $this->redaction->entryFor(plan: $plan);

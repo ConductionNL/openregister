@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ interface AnonymisationTarget {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function name(): string;
 
@@ -56,7 +56,7 @@ interface AnonymisationTarget {
 	 *
 	 * @throws \Throwable When this target cannot be reached.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function prepare(AnonymisationPlan $plan): void;
 
@@ -69,7 +69,7 @@ interface AnonymisationTarget {
 	 *
 	 * @throws \Throwable When the write fails despite preparation.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function apply(AnonymisationPlan $plan): void;
 }//end interface

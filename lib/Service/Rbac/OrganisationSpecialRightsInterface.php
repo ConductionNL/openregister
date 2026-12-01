@@ -152,7 +152,7 @@ interface OrganisationSpecialRightsInterface {
 	 *
 	 * @return bool True when the caller may.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function mayUse(string $right, string $userId, ?string $organisationUuid): bool;
 
@@ -165,7 +165,7 @@ interface OrganisationSpecialRightsInterface {
 	 *
 	 * @throws \InvalidArgumentException When the right may not be given to everybody.
 	 *
-	 * @spec openspec/changes/enforce-organisation-special-rights/specs/organisation-special-rights/spec.md
+	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function openToEveryoneInEveryOrganisation(string $right): array;
 }//end interface

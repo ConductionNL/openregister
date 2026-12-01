@@ -16,7 +16,9 @@ import {
 			'registerSchemaCard--managed': isManagedByExternalConfig,
 			'registerSchemaCard--local': isManagedByLocalConfig,
 			'registerSchemaCard--in-use': type === 'schema' && hasObjects,
-		}">
+		}"
+		@pointerenter="prepareRowActions"
+		@focusin="prepareRowActions">
 		<!-- Card Header -->
 		<div class="cardHeader">
 			<div class="cardHeaderTitleRow">
@@ -30,7 +32,26 @@ import {
 						<span class="cardTitleText">{{ item.title }}</span>
 					</h2>
 				</div>
-				<NcActions :primary="true" :menuName="t('openregister', 'Actions')">
+				<!-- The header menu mounts with the row menus, once the card is
+					pointed at or focused: until then a button drawn like the
+					menu's own primary trigger stands in. -->
+				<div
+					v-if="!rowActionsReady"
+					class="headerActionsStandIn">
+					<NcButton
+						variant="primary"
+						aria-haspopup="menu"
+						@click="openHeaderActions">
+						<template #icon>
+							<DotsHorizontal :size="20" />
+						</template>
+						{{ t('openregister', 'Actions') }}
+					</NcButton>
+				</div>
+				<NcActions
+					v-else
+					:primary="true"
+					:menuName="t('openregister', 'Actions')">
 					<template #icon>
 						<DotsHorizontal :size="20" />
 					</template>
@@ -226,8 +247,21 @@ import {
 									{{ schema.stats?.objects?.total || 0 }}
 								</span>
 							</td>
-							<td class="tableColumnActions">
-								<NcActions :primary="false">
+							<td class="tableColumnActions" :data-schema-row="schema.id">
+								<!-- The row menus mount once the card is pointed at or
+									focused: until then a plain trigger stands in, so the
+									list renders without one action menu per schema row. -->
+								<span v-if="!rowActionsReady" class="rowActionsTriggerBox">
+									<button
+										type="button"
+										class="rowActionsTrigger"
+										:aria-label="t('openregister', 'Actions')"
+										aria-haspopup="menu"
+										@click="openRowActions(schema.id)">
+										<DotsHorizontal :size="20" />
+									</button>
+								</span>
+								<NcActions v-else :primary="false">
 									<template #icon>
 										<DotsHorizontal :size="20" />
 									</template>
@@ -502,7 +536,7 @@ const COLUMN_CHANGES = [
  * @return {string} The URL
  */
 function apiUrl(path) {
-	return `${window.location.origin}/index.php/apps/openregister/api/${path}`
+	return `${window.location.origin}/index.php/apps/openregister/api/v1/${path}`
 }
 
 /**
@@ -1055,6 +1089,7 @@ export default {
 			itemsExpanded: false,
 			descriptionExpanded: false,
 			showEditRegisterDialog: false,
+			rowActionsReady: false,
 		}
 	},
 
@@ -1172,6 +1207,75 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Mount the card's action menus: the header menu and the schema rows'
+		 * menus. Until the card is pointed at or focused, stand-in triggers
+		 * are drawn, so the Registers and Schemas lists render without an
+		 * action menu per card and per schema row. When keyboard focus
+		 * entered the card on a stand-in, the stand-in is replaced, so focus
+		 * moves on to the real trigger in its place.
+		 *
+		 * @param {Event} [event] The pointerenter or focusin event
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-30-register-card-row-actions-on-demand/tasks.md#task-1.1
+		 * @spec openspec/changes/register-card-header-actions-on-demand/tasks.md#task-1.1
+		 */
+		async prepareRowActions(event) {
+			if (this.rowActionsReady) {
+				return
+			}
+			this.rowActionsReady = true
+			const target = event?.type === 'focusin' ? event.target : null
+			const inHeader = Boolean(target?.closest?.('.headerActionsStandIn'))
+			const row = target?.closest?.('[data-schema-row]')?.dataset.schemaRow
+			if (!inHeader && row === undefined) {
+				return
+			}
+			await this.$nextTick()
+			const cell = inHeader
+				? this.$el.querySelector('.cardHeaderTitleRow')
+				: [...this.$el.querySelectorAll('[data-schema-row]')].find(
+					(td) => td.dataset.schemaRow === row,
+				)
+			cell?.querySelector('button')?.focus()
+		},
+
+		/**
+		 * A stand-in trigger was activated without the card being pointed at
+		 * or focused first (assistive technology, a scripted click): mount the
+		 * menus and open the one of this row.
+		 *
+		 * @param {number|string} schemaId The row's schema id
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-30-register-card-row-actions-on-demand/tasks.md#task-1.2
+		 */
+		async openRowActions(schemaId) {
+			this.rowActionsReady = true
+			await this.$nextTick()
+			const cell = [...this.$el.querySelectorAll('[data-schema-row]')].find(
+				(td) => td.dataset.schemaRow === String(schemaId),
+			)
+			const trigger = cell?.querySelector('button')
+			trigger?.click()
+			trigger?.focus()
+		},
+
+		/**
+		 * The header stand-in was activated without the card being pointed at
+		 * or focused first (assistive technology, a scripted click): mount the
+		 * menus and open and focus the header menu.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/register-card-header-actions-on-demand/tasks.md#task-1.2
+		 */
+		async openHeaderActions() {
+			this.rowActionsReady = true
+			await this.$nextTick()
+			const trigger = this.$el.querySelector('.cardHeaderTitleRow button')
+			trigger?.click()
+			trigger?.focus()
+		},
+
 		// Common methods
 		/**
 		 * Open a register modal for this card's register.
@@ -1510,6 +1614,47 @@ function allObjectsDeletionPrompt(counts) {
 
 <style lang="scss" scoped>
 @use '../../styles/common.scss' as *;
+
+// The stand-in for a schema row's action menu, drawn like the menu's own
+// tertiary icon trigger (an inline-block box around a flex button) so
+// nothing moves when the menu mounts.
+.rowActionsTriggerBox {
+	display: inline-block;
+}
+
+// The header menu's stand-in: the menu's own root box (an inline-block
+// around its primary NcButton trigger), so nothing moves when it mounts.
+.headerActionsStandIn {
+	position: relative;
+	display: inline-block;
+}
+
+.rowActionsTrigger {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--default-clickable-area);
+	height: var(--default-clickable-area);
+	min-height: var(--default-clickable-area);
+	// Core's global button rule adds a margin; the menu's trigger has none.
+	margin: 0 !important;
+	padding: 1px 0 0;
+	border: none;
+	border-radius: var(--border-radius-element, calc(var(--default-clickable-area) / 2));
+	background-color: transparent;
+	color: var(--color-main-text);
+	cursor: pointer;
+
+	&:hover {
+		background-color: var(--color-background-hover);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--color-main-text);
+		box-shadow: 0 0 0 4px var(--color-main-background);
+	}
+}
 
 .registerSchemaCard {
 	background: var(--color-main-background);

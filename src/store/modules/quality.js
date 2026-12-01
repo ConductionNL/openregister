@@ -29,7 +29,7 @@ import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { failureText as errorText, whileLoading } from './loadingState.js'
 
-const API_BASE = generateUrl('/apps/openregister/api')
+const API_BASE = generateUrl('/apps/openregister/api/v1')
 
 /**
  * Read one page of a (register, schema)-scoped listing into the store.

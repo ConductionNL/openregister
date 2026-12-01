@@ -8,7 +8,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { Organisation } from '../../entities/index.js'
 import { useOrganisationStore } from './organisation.js'
 
-const BASE = '/index.php/apps/openregister/api/organisations'
+const BASE = '/index.php/apps/openregister/api/v1/organisations'
 
 /**
  * Build a fetch Response stand-in.

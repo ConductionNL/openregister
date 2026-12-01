@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { withRequestToken } from '../../services/requestToken.js'
 
-const apiEndpoint = '/index.php/apps/openregister/api/endpoints'
+const apiEndpoint = '/index.php/apps/openregister/api/v1/endpoints'
 
 type TEndpointItem = Record<string, unknown>
 
