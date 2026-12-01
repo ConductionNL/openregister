@@ -18,3 +18,4 @@
 - 2026-12-01T07:53Z (c) PR pipelinq #4501 OPEN: routing-suggestions section visibleWhen ticketType neq interaction + panel quiet on 403; openspec routing-suggestions-not-on-calls; vitest 5836 green, check:manifest OK. Run 2 END: #4500 and #4501 await merge (merge call refused by this session's permission classifier; not retried). NEXT RUN: if #4500/#4501 are merged, continue (b) call header (headerActions Doorverbinden/Terugbelverzoek/Contactmoment afronden on interaction tickets, full list in delta since headerActions arrays are replaced), Gesprek fields, side cards; else try merging them first.
 - 2026-12-01T07:59Z pipelinq #4500 MERGED (by a maintainer). #4501 still open.
 - 2026-12-01T07:59Z pipelinq #4501 MERGED (by a maintainer). Both run-2 PRs merged; next run starts at (b) call header.
+- RUNNING 2026-12-01T08:11Z
