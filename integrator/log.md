@@ -351,3 +351,4 @@
 2026-12-01T22:21:17Z GREEN prs=11571 main=a2538b2481 integrator-cloud (merge via per-PR fallback; main now a1f3dd2d92)
 2026-12-01T22:21:21Z RED prs=11568,11569,11570,11571 main=a2538b2481 integrator-cloud (all 244 jest suites: Cannot find module @vue/server-renderer; blame #11570 vue-3.5.46, its lockfile nests @vue/server-renderer under vue/node_modules; tree rebuilt without it, #11568 and #11569 then AUTOPARK sbom: package-lock.json without sbom.cdx.json; #11570 back as single tree)
 2026-12-01T22:26:09Z RED prs=11570 main=a1f3dd2d92 integrator-cloud (alone: all jest suites fail, Cannot find module @vue/server-renderer from @vue/test-utils; lockfile nests it under vue/node_modules; failed-solo)
+2026-12-01T22:35:51Z GREEN prs=11579,11580,11581,11582 main=a1f3dd2d92 integrator-cloud (merge via per-PR fallback; main now 890838cf26)
