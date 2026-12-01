@@ -39,3 +39,4 @@ RUNNING 2026-12-01T09:52:30Z
 RUNNING 2026-12-01T09:52:30Z
 - 2026-12-01T10:20Z run 7 ends: overlapped run 9 (lease 09:52Z); my work is in thematiq #2435 (be7932d) and draft kvk-demo#9, which run 9 now drives. No further action from run 7.
 RUNNING 2026-12-01T10:32:16Z
+- 2026-12-01T10:37Z run 11: cause of LpStart pageHeader flags found by the probe: the compulsory title widget (REQ-TTL-002) renders a 28px grey greeting above my header band. launchpad branch feat/title-widget-figures pushed: title widget content.figures (CnHeaderWidget figure shape, live counts via resolveTileCount), registratie band moved onto the title (greeting heading, sentence, 4 figures), header widget removed. vitest targeted 20/20, npm run lint green. PR next.
