@@ -59,7 +59,7 @@ use Throwable;
  *    tenant from which to claim another tenant's rows.
  *
  * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
- * @spec openspec/changes/references-read-shipped-configuration/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md#requirement-reference-reads-admit-the-default-organisations-shipped-configuration
  */
 class ReferenceTenantGuard {
 	/**
@@ -164,7 +164,7 @@ class ReferenceTenantGuard {
 	 *
 	 * @return bool True when it is the Default Organisation.
 	 *
-	 * @spec openspec/changes/references-read-shipped-configuration/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-reference-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function isDefaultOrganisation(string $organisation): bool {
 		try {
