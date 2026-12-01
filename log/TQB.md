@@ -8,3 +8,4 @@ RUNNING 2026-12-01T07:54:02Z
 - 2026-12-01T07:55Z run 1: item 8a kvk login copy (config) on feat/kvk-login-copy, waiting on composer for the css-injection golden. 8b (two-column login + side panel, generic) next.
 RUNNING 2026-12-01T07:55:28Z
 - 2026-12-01T08:02Z run 2: headings: vitest 2501/2501, eslint+stylelint clean; composer install for PHP checks running.
+- 2026-12-01T08:03Z run 2: headings PR #2425 body updated (on-surface ink for board-look title, captions body face added per run 1's note); composer --prefer-source running for check:strict.
