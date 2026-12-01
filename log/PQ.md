@@ -25,3 +25,4 @@
 - RUNNING 2026-12-01T08:42Z
 - 2026-12-01T08:42Z pipelinq #4504 MERGED (378a1ad4). Next: item 1 rest (Gesprek form, Snel toevoegen chips, side cards).
 - 2026-12-01T08:42Z pipelinq #4504 MERGED (by a maintainer). Next run starts at item 1 rest: Gesprek form, Snel toevoegen chips, side cards.
+- 2026-12-01T08:44Z item 1 Gesprek: simple-profile TicketDetail already has Caller/Client/Running cases/Earlier contacts side cards and quick-add; plan nextcloud-vue record-notes content.pickers (selects saved on change) then kvk delta Gesprek panel (Onderwerp, Tweede onderwerp, Vraag, Antwoord).
