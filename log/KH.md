@@ -98,3 +98,4 @@ RUNNING 2026-12-01T16:08:18Z
 RUNNING 2026-12-01T16:12:31Z
 - 2026-12-01T16:12Z run 12: unchanged since run 11 (3 min ago): npm latest @conduction/nextcloud-vue still 2.284.1 (no release with main 0669554), no LOCAL-MEASURE.md, no reports/kvk. Waiting on NEEDS-COORDINATOR release. Lease released.
 RUNNING 2026-12-01T16:30:58Z
+- 2026-12-01T16:31Z run 13: unchanged: npm latest @conduction/nextcloud-vue still 2.284.1 (new 2.275.0-beta.1 is the beta branch, gitHead 1cfbbcf, not main 0669554); no LOCAL-MEASURE.md, no reports/kvk. Event needed: npm release of nextcloud-vue main >= 0669554 (NEEDS-COORDINATOR from run 10 stands). Lease released.
