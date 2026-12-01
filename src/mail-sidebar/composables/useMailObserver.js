@@ -143,7 +143,7 @@ export function resetMailboxAccounts() {
  *
  * @param {object} options Options.
  * @param {number} [options.debounceMs] Debounce delay in milliseconds.
- * @param {Function} [options.onChange] Callback when accountId/messageId change.
+ * @param {(ids: object) => void} [options.onChange] Callback when accountId/messageId change.
  * @return {object} Reactive state with accountId, messageId, and isMessageView.
  */
 export function useMailObserver(options = {}) {
