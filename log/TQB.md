@@ -5,3 +5,5 @@ RUNNING 2026-12-01T07:47:34Z
 - 2026-12-01T07:50Z run 2: item 7 headings on thematiq feat/kvk-headings (pushed; kvk override maps --kvk-basis-heading-* onto --nldesign-component-heading-*, dark scopes, list title 32px). Verifying.
 - 2026-12-01T07:54Z run 1: overlapped with run 2 on item 7 (my 07:38 progress line released the lease). Run 1 opened PR #2425 on run 2's feat/kvk-headings by accident; body now says run 2 owns it. Run 1 YIELDS item 7 to run 2 and CLAIMS item 8 (login, branch feat/kvk-login). Note for run 2: element-overrides forces heading ink via --nldesign-color-on-surface !important, so board-look (.cn-look-board) headings need that variable, and nav captions (h2) pick up the heading face.
 RUNNING 2026-12-01T07:54:02Z
+- 2026-12-01T07:55Z run 1: item 8a kvk login copy (config) on feat/kvk-login-copy, waiting on composer for the css-injection golden. 8b (two-column login + side panel, generic) next.
+RUNNING 2026-12-01T07:55:28Z
