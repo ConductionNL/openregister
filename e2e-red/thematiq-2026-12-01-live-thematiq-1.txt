@@ -1,0 +1,6 @@
+live-thematiq-1, 1 Dec 2026 ~11:35-13:05Z. Sandbox: NC 34.0.6 (latest-34 tarball), sqlite, php -S :8080 (8 workers, pcov off, router), no OpenRegister, Playwright 1.65.1 (chromium-headless-shell 1255 installed).
+APP RED FIXED: tq-done FOLLOW-UP (stock 'nextcloud' set -> admin panels fetch css/tokens/dark/nextcloud.css, 404 on every Theming settings load, perf priming load pending). thematiq#2478: dark panel read(), layout panel drawDarkVersion(), set panel load() skip the dark file for the stock set; vitest 2568/2568, diff-check GREEN, verified live (stock: 0 dark requests/errors on #dark #layout #set/nextcloud; zuiddrecht still 200). Merge refused by permission check -> COORDINATOR-QUEUE.
+Full Playwright on development 8db89bc4 (1 worker, 49.8 min): 653 passed, 3 failed, 22 skipped.
+- APP (fixed by #2478): performance budget Theming settings 'never became usable; still pending dark/nextcloud.css'. Rerun on the #2478 branch: measured, no pending request; over budget on php -S (sandbox, api/token-sets 2.3 s) -> not counted.
+- SANDBOX: performance budget Files (2276 ms vs 2246 target on php -S; passed on rerun), prometheus-metrics health (no OpenRegister).
+No new app reds from the 53 commits since 9c31129.
