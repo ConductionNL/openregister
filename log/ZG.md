@@ -6,3 +6,4 @@ RUNNING 2026-12-01T10:33:09Z
 2026-12-01T10:39:25Z cause (with coordinator NOTE): marieke/hanneke/communicatie land on the organisation Vandaag start page, so the guard measures that page against LpDepartment/LpManagement/LpIntranet; #2872 (brand tiles, no apps bar) and the reader's-language work changed that page. Fix: launchpad fix/zuiddrecht-role-start (b8df677) defaultFor on the three role dashboards in zuiddrecht-boards.json; measuring on zuiddrecht #23 (thematiq development).
 RUNNING 2026-12-01T10:48:26Z
 2026-12-01T10:50:26Z progress: runs of #19-#23 queued/building; local phpunit not possible (composer cannot download from github.com in the cloud)
+RUNNING 2026-12-01T10:50:40Z (run from 10:33 owns zuiddrecht #19-#23 and launchpad fix/zuiddrecht-role-start; a parallel run should end)
