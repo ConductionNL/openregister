@@ -82,3 +82,4 @@ RUNNING 2026-12-01T12:35:53Z
 - RUNNING 2026-12-01T13:18Z
 - 2026-12-01T13:20Z run 13: launchpad #2960 MERGED (21f9955): teamleider 'Termijnen in gevaar' allowCreate false (extra 'Toevoegen' button in run 46646216698). Extra 'Meer' is LaunchpadMoreMenu page chrome (shared with LpStart, not teamleider config). Waiting on kvk-demo run 46654071029 compdiff.
 - 2026-12-01T13:20Z run 13: lease refresh; run 46654071029 still building.
+- 2026-12-01T13:24Z run 13: lease refresh; run 46654071029 still in Build the apps.
