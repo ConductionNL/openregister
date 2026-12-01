@@ -114,3 +114,4 @@ MEASURE-REQUEST kvk boards=LpStart
 - 2026-12-01T15:32Z run 27: nothing to do now (no MEASURED kvk line / reports/kvk for LpStart yet; MEASURE-REQUEST of 15:04 stands). Next event: the coordinator's LpStart measurement of kvk-demo main 9f0da9e.
 - 2026-12-01T16:02Z run 28: nothing to do now (no MEASURED kvk line / reports/kvk for LpStart yet; MEASURE-REQUEST of 15:04 stands). Next event: the coordinator's LpStart measurement of kvk-demo main 9f0da9e.
 - 2026-12-01T16:14Z run 29: nothing to do now (no MEASURED kvk line / reports/kvk for LpStart yet; MEASURE-REQUEST of 15:04 stands). Next event: the coordinator's LpStart measurement of kvk-demo main 9f0da9e.
+- 2026-12-01T16:33Z run 30: nothing to do now (no MEASURED kvk line / reports/kvk for LpStart yet; MEASURE-REQUEST of 15:04 stands). Next event: the coordinator's LpStart measurement of kvk-demo main 9f0da9e.
