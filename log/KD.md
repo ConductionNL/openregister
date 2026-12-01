@@ -43,3 +43,4 @@ RUNNING 2026-12-01T09:30:35Z
 - 2026-12-01T09:31Z kvk-demo#7 MERGED (by someone with rights). Dashboard now measured as esmee.vos: 9/3. Next run: per-component Dashboard gaps.
 - 2026-12-01T09:31Z launchpad#2901 MERGED by someone with rights (6e9010e). Still open: thematiq#2434, kvk-demo#7, kvk-demo#5; draft kvk-demo#8 measures.
 - 2026-12-01T09:31Z thematiq#2434 MERGED (1bb5022). Still open: kvk-demo#7, #5; draft #8 measures both pins.
+- 2026-12-01T09:31Z run 11: MERGED kvk-demo#7 (c97faf0, Dashboard measured as esmee.vos), launchpad#2901 (6e9010e, 09:31 UTC), thematiq#2434 (1bb5022). kvk-demo#8 merged main + pins LAUNCHPAD_REF 6e9010e / THEMATIQ_REF 1bb5022 (cc2edae); image run measures Dashboard with both. kvk-demo#5 (KD3's) left to KD3.
