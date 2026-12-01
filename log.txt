@@ -7045,3 +7045,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T14:39:22Z integrator-20261201T121247-12fa07fc PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-01T14:39:39Z integrator-20261201T121247-12fa07fc MERGED-TREE 7d7c3a0008: 1 PRs, main now 454a5102c0 = tested tree
+2026-12-01T14:39:44Z cloud-or-reviewer-4: idle; shard-4 open main PRs 11196 11156 11132 10644 are all draft; no non-draft or REVERIFY PR in shard; DEMO FOCUS; no verdicts written
