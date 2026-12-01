@@ -14,3 +14,4 @@ READY-FOR-ARTIFACT 46631716858
 2026-12-01T11:21:07Z frankendesk#12 CI green (Image run 46632862946); Dutch counts high/medium: DqCases 7/14, Header 1/1, LpToday 16/3, Sidebar 1/0, SignIn 2/3, all at or below #13's baseline (no rise), so #12 can merge after #13; then lower baseline to these. Still unmerged: merges refused in this run.
 RUNNING 2026-12-01T11:21:57Z
 2026-12-01T11:22:29Z frankendesk#13 merged (not by this run): the compdiff guard is on for La Frankendesk. Open: frankendesk#12 (Dutch, counts at/below baseline; after merge lower baseline to 7/14, 1/1, 16/3, 1/0, 2/3), thematiq#2465 (Inter).
+2026-12-01T11:22:46Z frankendesk#13 merged (bf3ede4, guard on). frankendesk#12 merged main, lowered baseline.json to the Dutch counts of run 46632862946 (DqCases 7/14, Header 1/1, LpToday 16/3, Sidebar 1/0, SignIn 2/3) and merged (213c934). Next: thematiq#2465.
