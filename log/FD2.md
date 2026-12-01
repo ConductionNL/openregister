@@ -26,3 +26,4 @@ Remaining Sidebar differences that are config/route, not the set: labels (Werkvo
 Next FD2: AppMenu (35 high): live draws list rows (40px violet icon ground, 68px tiles, 10px corners); board draws bordered cards 4 per row (132.8px, 1px edge, 4px corners, 44px white/light-violet icon ground with 26px outline glyph, name 15px/500, descriptions centred). Needs a generic app-menu tile-style option (cards) with today's rows as default, set in the frankendesk set.
 MEASURE-REQUEST frankendesk boards=Header,Sidebar,AppMenu,SignIn,SignInDark (frankendesk main 4bd4dad pins: THEMATIQ_REF=37da56f5e5ebf5823c77da6226ea4fe93151b7c2)
 2026-12-01T19:37:16Z run ends. Lease released.
+RUNNING 2026-12-01T20:06:33Z
