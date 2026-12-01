@@ -113,3 +113,4 @@ RUNNING 2026-12-01T12:35:53Z
 - 2026-12-01T15:39Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 9a7b2d4 (launchpad #2974).
 - 2026-12-01T15:45Z run 14: kvk-demo run 46676475760 (launchpad 722ccd5): band still missing; probe: CnHeaderWidget sets width/height 100% and content display:flex INLINE, so #2974 now uses !important (7a7e85e). kvk-demo#11 754532e pins it. LpTeamLead otherwise unchanged: 7 high/2 medium, all cards 0 flags.
 - 2026-12-01T15:52Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 9a7b2d4 (launchpad #2974).
+- 2026-12-01T16:05Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 754532e (launchpad #2974 with !important).
