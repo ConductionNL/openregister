@@ -118,7 +118,7 @@
     "dompurify": "^3.5.0",
     "graphiql": "^6.0.1",
     "graphql": "^16.15.0",
-    "gridstack": "^13.2.0",
+    "gridstack": "^14.1.1",
     "leaflet": "^1.9.4",
     "leaflet-draw": "^1.0.4",
     "marked": "^18.1.1",
