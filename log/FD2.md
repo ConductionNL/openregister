@@ -34,3 +34,6 @@ MEASURE-REQUEST frankendesk FRANKENDESK=feat/menu-as-boards (frankendesk#35 head
 Next FD2: read the AppMenu/Header report of that measurement; expected left: muted-grey colour flags (PX mapping, explained above), Header pins Docs/Agenda (apps not installed / seed), Sidebar labels (dossiq config).
 2026-12-01T20:24:44Z run ends. Lease released.
 RUNNING 2026-12-01T20:26:31Z
+2026-12-01T20:26:48Z frankendesk#35 MERGED (b8b2a0d, squash, [skip ci]): seed menu.showCreateRow/showCreateButton/showContactsMenu=false, menu.hidden=["dashboard"], THEMATIQ_REF=d847cfa (thematiq#2620/#2622/#2623).
+MEASURE-REQUEST frankendesk FRANKENDESK=b8b2a0dfc5276bc8fa7b8b8c6902f13246381d9d (main: THEMATIQ_REF=d847cfa56060c2610cc6f0ad6c2ec4b960124a04) boards=Header,Sidebar,AppMenu,SignIn,SignInDark (replaces the feat/menu-as-boards request)
+2026-12-01T20:26:48Z nothing more to build without a measurement: static review of AppMenu/Header/Sidebar was done in the previous run. Event needed: MEASURED frankendesk for b8b2a0d. Lease released.
