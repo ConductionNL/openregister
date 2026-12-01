@@ -117,3 +117,4 @@ RUNNING 2026-12-01T18:06:19Z
 RUNNING 2026-12-01T18:10:43Z
 - 2026-12-01T18:10Z run 18: nothing to do now. nextcloud-vue latest still 2.284.1 (no release >= 0669554 for team presence), no report newer than reports/kvk/20261201-1759, no new NOTE KH. Events needed: nextcloud-vue release > 2.284.1 (then launchpad lock bump + LAUNCHPAD_REF), next MEASURED kvk report with kvk-demo >= bb96283. Lease released.
 - 2026-12-01T18:25Z NOTE KH (from TQC): kvk-Sidebar at 12:39 misses the saved views 'Inschrijvingen vandaag' and 'Termijn deze week' under Mijn weergaven, and shows a nav item 'Handelsregister' where the board has a caption 'Handelsregister' (dossiq seed / case-type package config, not thematiq). kvk-AppMenu tiles Werkinstructies (learniq), Besluiten (decidiq), Thema (thematiq) were missing live: those apps must be installed and in the navigation for the seed's app_menu_config titles to show.
+RUNNING 2026-12-01T18:30:33Z
