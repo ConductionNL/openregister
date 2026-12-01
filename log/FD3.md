@@ -59,3 +59,4 @@ NEEDS-COORDINATOR: (1) merge dossiq#7715 then pipelinq#4527 (squash, titles endi
 MEASURE-REQUEST frankendesk FRANKENDESK_REF=4c4cb04 OPENREGISTER_REF=b6c4dd7f78ad4349a1866fe055a65b7c564ba4e7 DOSSIQ_REF=feat/organisation-without-registry-entry PIPELINQ_REF=feat/frankendesk-freiburg-master-entity boards=DqCases,DqCase,PqOrganisation
 2026-12-01T21:19:55Z Next run: after the merges, NOTE FD the merge commits; then DqCases/DqCase/PqOrganisation flags from the next MEASURED report. Lease released.
 RUNNING 2026-12-01T21:37:15Z
+2026-12-01T21:46:03Z progress: dossiq#7715/pipelinq#4527 still open; retrying composer install for PHPUnit (first attempt: 500 s, partial vendor). RUNNING lease refresh.
