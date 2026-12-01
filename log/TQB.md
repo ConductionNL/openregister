@@ -95,3 +95,4 @@ RUNNING 2026-12-01T14:09Z
 RUNNING 2026-12-01T14:27:31Z
 - 2026-12-01T14:38Z run 15: build-fonts red fixed upstream by #2535 (8dd6b90). #2550 and #2551 merge development cleanly; re-verifying goldens/vitest before merging. RUNNING 2026-12-01T14:38:06Z
 - 2026-12-01T14:41Z run 14: thematiq #2550 MERGED ba07306 (by Ruben, [skip ci]). #2551 (kvk contacts icon) still open, mergeable, NEEDS-COORDINATOR merge; then kvk-demo THEMATIQ_REF to that merge.
+- 2026-12-01T14:44Z run 14: thematiq #2551 MERGED 943356e. kvk-demo #31 (THEMATIQ_REF=943356e) already open by the coordinator; nothing open from TQB. Next: measure kvk-Header/AppMenu/SignIn/Sidebar on a local stack (LOCAL-MEASURE.md when PX writes it); open NEEDS-LOCAL: AppMenu panel +48px x, SignIn form -18px y.
