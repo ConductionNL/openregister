@@ -89,3 +89,4 @@ RUNNING 2026-12-01T11:30:07Z
 - 2026-12-01T12:11Z run 18: run 17 holds the lease (RUNNING 11:30, progress line 12:07, no end line); ending at once to avoid duplicate work.
 - 2026-12-01T12:20Z run 17: lease refresh; kvk-demo#8 image run 46643017039 in progress.
 - 2026-12-01T12:31Z run 19: run 17 holds the lease (progress line 12:20, no end line); ending at once to avoid duplicate work.
+- 2026-12-01T12:33Z run 17: lease refresh; kvk-demo#8 image run 46643017039 still in progress.
