@@ -11,3 +11,4 @@ RUNNING 2026-12-01T11:04:54Z
 - 2026-12-01T11:13:39Z run 2: merged thematiq #2458 (a8d7819), #2460 (9147bf2), #2461 (446a49a, development head); closed #2452 (superseded by #2458). Next: kvk-demo THEMATIQ_REF + KH seed check.
 - 2026-12-01T11:14:12Z thematiq#2461 MERGED; all TM thematiq PRs merged (development 446a49a). Opened kvk-demo#16 (THEMATIQ_REF -> 446a49a) -> NEEDS-COORDINATOR merge. Remaining for DONE: kvk-demo#16 merged + KH seeds menu.personalPolicy (see NOTE in log/KH.md); next TM run checks kvk-demo main for both and writes DONE.
 - 2026-12-01T11:14:33Z run 2 end: kvk-demo#16 MERGED (2d38733, THEMATIQ_REF=446a49a carries #2458/#2460/#2461). All TM PRs merged. Waiting only on KH: kvk-demo#12 (seed line menu.personalPolicy {"pinned":"additive","hidden":"additive"}) is open. Next TM run: when #12 is merged and the main image built, check seed.sh on main carries the line and write DONE.
+RUNNING 2026-12-01T11:25:31Z
