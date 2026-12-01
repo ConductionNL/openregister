@@ -6,3 +6,4 @@ RUNNING 2026-12-01T06:55:18Z
 2026-12-01T07:18:42Z dossiq#7682: conflict met development (alleen $comment) opgelost en gepusht 673d3d28. Wacht op CI en merge door Ruben.
 RUNNING 2026-12-01T07:23:47Z
 2026-12-01T07:24:25Z openregister#11540 gemerged (c33b0ee615b903328abbcb95c90d0b546c02a8e9); kvk-demo#4 pint OPENREGISTER_REF daarop.
+2026-12-01T07:24:47Z kvk-demo#4: conflict met main (#2 compdiff verplaatste de thematiq-ARG) opgelost; thematiq-bump nu in de build-stage.
