@@ -28,3 +28,4 @@ RUNNING 2026-12-01T10:30:26Z
 RUNNING 2026-12-01T11:04:32Z
 - 2026-12-01 11:05 UTC: run 5: zuiddrecht #24 run.sh now prints each board's report in the job log (c55bd48; earlier zuiddrecht run 46629844052 gave counts only: AppMenu 35 board/53 live, DqSidebar paired 3 of 18). Waiting on kvk-demo run 46632731667 and the new zuiddrecht run
 - 2026-12-01 11:18 UTC: kvk run 46632731667 (high/medium): Header 15/0, Sidebar 21/0, AppMenu 44/0, SignIn 9/4, Dashboard 13/2 (as sanne), LpStart 14/3, LpTeamLead 12/4. Real gaps reported: no pinned app links, no user role, Handelsregister as nav item, KvK menu tiles absent (menu policy). Fixed app menu panel choice; remeasuring
+- 2026-12-01 11:20 UTC: run 5 yields to the still-active run 4 (it pushed bced47a, the same app menu panel fix I made; mine dropped). Run 5 added only zuiddrecht #24 c55bd48 (board reports in the job log). Run 5 ends
