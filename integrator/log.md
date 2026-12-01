@@ -342,3 +342,4 @@
 2026-12-01T15:34:52Z AUTOPARK prs=11554 main=cbe945c9d2 integrator-cloud (package-lock.json changed without sbom.cdx.json; nothing left in the tree)
 2026-12-01T15:56:05Z GREEN prs=11553 main=cbe945c9d2 integrator-cloud (merge via per-PR fallback; main now d88de95384)
 2026-12-01T18:41:14Z GREEN prs=11556 main=7b26fe24ce integrator-cloud (merge via per-PR fallback; 5 sandbox errors excused by the script; main now ebb93be8a5)
+2026-12-01T19:47:17Z GREEN prs=11558,11559 main=ebb93be8a5 integrator-cloud (merge via per-PR fallback; main now 66ab92a591)
