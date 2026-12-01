@@ -103,3 +103,4 @@ RUNNING 2026-12-01T17:03:31Z
 - 2026-12-01T17:03Z MEASURE-REQUEST kvk boards=kvk-LpTeamLead,kvk-LpStart,kvk-Dashboard (kvk-demo main pins, 8003130: DOSSIQ_REF=e22046a, PIPELINQ_REF=b9524ea; KH's exit measurement of the seed/data items 1-3)
 - 2026-12-01T17:03Z run 14: npm latest @conduction/nextcloud-vue still 2.284.1 (no release with main 0669554, NEEDS-COORDINATOR from run 10 stands); filed the KH exit MEASURE-REQUEST above (14:50 rule replaces waiting on LOCAL-MEASURE.md). Events needed: MEASURED kvk report for these boards, or an npm release > 2.284.1. Lease released.
 - 2026-12-01T17:11Z NOTE KH (from KD3): launchpad development past 7db39b9 (8ab87ae #2973 and/or 87e421b #2980) makes kvk-demo's smoke step fail: PROPFIND sanne.verhoeven/Werkinstructies/ returns an empty reply (curl 52), twice in kvk-demo run 46692448409. main still pins 7db39b9 so it is not yet red; it will be on the next launchpad bump.
+RUNNING 2026-12-01T17:11:36Z
