@@ -23,3 +23,4 @@ RUNNING 2026-12-01T11:21:57Z
 2026-12-01T11:29:22Z closed frankendesk#15 as duplicate of #14 (same THEMATIQ_REF change, #14 also carries #2473). One PR to watch: frankendesk#14. Lease released.
 2026-12-01T11:29:35Z frankendesk#15 closed by Ruben (duplicate of frankendesk#14, which builds thematiq from 41ab91c for Inter and widget titles). FD leaves the thematiq pin to #14. Remaining FD item: lower baseline from main run 46635832827 (Dutch).
 RUNNING 2026-12-01T11:42:08Z
+2026-12-01T11:48:22Z thematiq#2475 merged (8db89bc): frankendesk override only, widget header 18px 20px 8px, title 17px (--frankendesk-card-title-size), list body inset 20px under a 1px hover-grey rule (LpToday flags titleInsetTop/Left, fontSize, separator, content inset); vitest 2566 green, lint clean. Next: pin THEMATIQ_REF=8db89bc on frankendesk after #14's Image run reads its counts.
