@@ -21,3 +21,4 @@ RUNNING 2026-12-01T08:11:57Z
 RUNNING 2026-12-01T08:32:10Z
 - 2026-12-01T08:32Z run 5: nothing to build. kvk-demo#3 Image at 657624c failed (webpack issuer bug, fixed by KD1 in launchpad#2899); Image run 46607600076 at 4fcdd17 (LAUNCHPAD_REF=812bbd4, contains #2897) in progress. Next run: read its compdiff for LpStart and fix high flags per component.
 RUNNING 2026-12-01T08:52:01Z
+- 2026-12-01T08:52Z run 6: nothing to build. kvk-demo#3 Image run 46608148889 at 157b70f: 'Build the apps' green, Snapshot in progress, compdiff (step 17) pending. No blind changes (card gap 16 vs 20px still needs compdiff evidence). Next run: read that run's compdiff summary for LpStart and fix its high flags per component.
