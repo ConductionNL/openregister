@@ -19,3 +19,4 @@
 - 2026-12-01T07:59Z pipelinq #4500 MERGED (by a maintainer). #4501 still open.
 - 2026-12-01T07:59Z pipelinq #4501 MERGED (by a maintainer). Both run-2 PRs merged; next run starts at (b) call header.
 - RUNNING 2026-12-01T08:11Z
+- 2026-12-01T08:15Z (b) branch pipelinq feat/kvk-call-header-actions pushed: kvk manifest_delta TicketDetail quickActions (Doorverbinden, Terugbelverzoek) + primaryActionByStage in_progress Contactmoment afronden (transition close), config only; testing
