@@ -27,3 +27,4 @@ RUNNING 2026-12-01T08:50:59Z
 - 2026-12-01T09:19Z run 3: 9a thematiq #2432 MERGED 1cfcaee (LoginGrid, aside->grid, js/vendor/loginGrid.js CnWidgetGrid host=public, harness geometry identical to the aside; PHPUnit Login* 27 OK, vitest 2526/2526; inherited reds: mail golden, OC\Memcache, root-unwritable). Now 9b (#feat/login-widgets) and 9c (feat/login-grid-editor), both drafted.
 - 2026-12-01T09:21Z run 3: 9b thematiq #2433 MERGED 21e1da0 (login-text/notice/links/image/contact, LoginWidgetProps+LoginWidgetWindow, markdown->vnodes, narrow screens show 9b widgets; PHPUnit 6 new OK, vitest 13/13, harness 1440+390 no errors). Next: 9c editor PR from feat/login-grid-editor.
 - RUNNING 2026-12-01T09:27Z
+- 2026-12-01T09:27Z run 4: run 3 last logged 09:21 with 9c next (feat/login-grid-editor, no PR yet); to avoid overlap run 4 CLAIMS 9d (per-set default login layouts, branch feat/login-grid-defaults) and leaves 9c to run 3. If 9c has no PR by 10:00, the next run takes it.
