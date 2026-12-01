@@ -131,3 +131,4 @@ RUNNING 2026-12-01T18:03:17Z
 - 2026-12-01T18:09Z run 34: NEEDS-COORDINATOR merge (squash, title + [skip ci]; this session's permission check DENIED the merge API for all three): nextcloud-vue #2648, nextcloud-vue #2649, launchpad #2995.
 - 2026-12-01T18:09Z run 34 ends (lease released). Next events: npm release > 2.284.1 containing #2647 (+ #2648/#2649 once merged) -> bump launchpad lock, undraft + merge #2988, then a launchpad seed PR for the team strip: people layout 'avatars', highlightUsers ['ruud.hofstede'], cssVars --cn-people-avatars-bg #e6f2f5-token / -fg #00526e-token, -me-bg primary, -highlight-bg kvk highlight.
 RUNNING 2026-12-01T18:12:43Z
+- 2026-12-01T18:13Z run 34 follow-up: nextcloud-vue #2648 MERGED (CnPeopleWidget avatars layout); its NEEDS-COORDINATOR is cleared. Still open: nextcloud-vue #2649, launchpad #2995.
