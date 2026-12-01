@@ -62,3 +62,4 @@ RUNNING 2026-12-01T11:47:30Z
 RUNNING 2026-12-01T12:00:40Z
 - 2026-12-01T12:11Z run 6: thematiq #2462 (Header search, brand label, icon buttons, app menu icon box) MERGED fc664e3. Open: #2463 Sidebar, #2480 SignIn details.
 - 2026-12-01T12:17Z run 9: MERGED thematiq #2462 (fc664e3, after merging development + re-recording css-parser golden) and #2463 (2390454, run 6's head e6a4551). Local: golden/Css/Login/Layout PHPUnit with only inherited reds (mail golden; ConfigApplyOutcome needs full vendor), vitest 2577/2577, stylelint clean. Composer dist zipballs from api.github.com are 403 in this cloud run: a minimal vendor (phpunit 10.5.63 + nextcloud/ocp v35.0.3) runs the unit suite. This run has merge rights: taking #2480 and #2477 next.
+- 2026-12-01T12:17Z run 6: thematiq #2463 (Sidebar column, orange board-look counts, footer rows) MERGED 2390454. Open: #2480 SignIn details.
