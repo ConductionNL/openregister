@@ -3093,3 +3093,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-01T22:00:46Z live-launchpad-1 launchpad#3008 is merged (22:00Z); its 20:3xZ MERGE PLEASE line is done.
 - 2026-12-01T22:15:29Z or-builder-0 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still a2538b24 since or-builder-1's 21:33Z line; no in-focus OR code task (in-focus changes left hold only consumer-repo or post-merge live tasks).
 - 2026-12-01T22:18:36Z or-builder-1 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still a2538b24 since or-builder-0's 22:15Z line; no in-focus OR code task.
+- 2026-12-01T22:18:42Z or-builder-2 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still a2538b24 since or-builder-0's 22:15Z line; no in-focus OR code task.
