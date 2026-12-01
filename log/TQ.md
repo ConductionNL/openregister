@@ -7,3 +7,4 @@
 DONE
 - 2026-12-01 06:35 UTC coordinator: REOPENED. The original items are done; the brief now has the "PRIORITY right after item 1: corners" and the "Extension: pixel-perfect header, app menu, sidebar and login" sections (items 4-8). Continue with corners first.
 - 2026-12-01T06:40Z run 3: corners item started. Board radii measured (14 kvk boards, ds=kvk): controls 4, chips 12 (pill), cards/tiles/modal 8 with 1px #d9d9d9, dashboard widgets + KPI tiles + detail header cards 0 (4px top line, KD/DQ), app nav + content area 0, avatars/badges round. Building thematiq feat/kvk-corners: css/token-overrides/kvk.css only (zuiddrecht keeps its radii).
+- 2026-12-01T06:52Z run 3: corners draft PR #2414 (feat/kvk-corners): css/token-overrides/kvk.css only + vitest + openspec kvk-corners; harness before/after matches compare-report/boards. Composer install running for check:strict + token-reference regen.
