@@ -272,7 +272,8 @@
         "cacheKeys": [
             "seven-slug:1",
             "7:1",
-            "uuid-seven:1"
+            "uuid-seven:1",
+            "7:0"
         ],
         "queries": [
             "#1 select(*)",
@@ -307,7 +308,8 @@
         "cacheKeys": [
             "seven-slug:1",
             "7:1",
-            "uuid-seven:1"
+            "uuid-seven:1",
+            "7:0"
         ],
         "queries": [
             "#1 select(*)",
@@ -386,7 +388,8 @@
         "cacheKeys": [
             "uuid-seven:1",
             "7:1",
-            "seven-slug:1"
+            "seven-slug:1",
+            "7:0"
         ],
         "queries": [
             "#1 select(*)",
@@ -421,7 +424,8 @@
         "cacheKeys": [
             "uuid-seven:1",
             "7:1",
-            "seven-slug:1"
+            "seven-slug:1",
+            "7:0"
         ],
         "queries": [
             "#1 select(*)",
@@ -503,7 +507,8 @@
             "7abc:1",
             "7:1",
             "uuid-seven:1",
-            "seven-slug:1"
+            "seven-slug:1",
+            "7:0"
         ],
         "queries": [
             "#1 select(*)",
@@ -539,7 +544,8 @@
             "7abc:1",
             "7:1",
             "uuid-seven:1",
-            "seven-slug:1"
+            "seven-slug:1",
+            "7:0"
         ],
         "queries": [
             "#1 select(*)",

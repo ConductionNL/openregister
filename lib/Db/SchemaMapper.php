@@ -388,8 +388,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$this->warnAboutAmbiguousIdentifier(id: $lookup->id, rows: $rows);
 
-		// Resolve schema composition if present (allOf, oneOf, anyOf).
-		$schema = $this->composition()->resolve(schema: Schema::fromRow($rows[0]));
+		// Resolve schema composition if present (allOf, oneOf, anyOf), once per id per request.
+		$schema = ($this->heldUnfiltered(row: $rows[0]) ?? $this->composition()->resolve(schema: Schema::fromRow($rows[0])));
 
 		// BUG-DB-10: guard against a null uuid and slug; the map skips nulls.
 		$this->findCache->remember(
@@ -405,6 +405,10 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		if ($lookup->multitenancy === true && is_numeric($lookup->id) === true && (int)$lookup->id === $schema->getId()) {
 			$this->findCache->remember(entity: $schema, multitenancy: false, identifiers: [$lookup->id]);
 		}
+
+		// Whatever the lookup, the row with this id is what an unfiltered find of
+		// that id resolves to, so later picks of the row take this schema.
+		$this->rememberUnfilteredById(schema: $schema);
 
 		return $schema;
 	}//end loadAndCache()
@@ -894,13 +898,96 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return null;
 		}
 
+		$held = $this->heldUnfiltered(row: $probe);
+		if ($held !== null) {
+			return $held;
+		}
+
 		$row = $this->storedRowOf(probe: $probe);
 		if ($row === null) {
 			return null;
 		}
 
-		return $this->composition()->resolve(schema: Schema::fromRow($row));
+		return $this->hydratedOnce(row: $row);
 	}//end firstStoredResolved()
+
+	/**
+	 * The schema this request already hydrated for a row's id, if any.
+	 *
+	 * Whatever lookup picked the row (an identifier, a slug inside a register's
+	 * schema list, an id under the organisation filter), the row with that id is
+	 * the one find($id, _multitenancy: false) resolves to, because an exact id
+	 * always wins. So the hydrated schema held under that key serves every later
+	 * pick of the same row in this request.
+	 *
+	 * @param array<string, mixed> $row A probe row or a stored row; only its id is read.
+	 *
+	 * @return Schema|null The held schema, or null when none is held for that id.
+	 *
+	 * @spec openspec/changes/schema-hydrated-once-per-request/specs/upgrade-performance/spec.md#requirement-a-schema-row-is-hydrated-once-per-request
+	 */
+	private function heldUnfiltered(array $row): ?Schema {
+		$rowId = ($row['id'] ?? null);
+		if (is_numeric($rowId) === false || (int)$rowId <= 0) {
+			return null;
+		}
+
+		$held = $this->findCache->get(identifier: (int)$rowId, multitenancy: false);
+		if ($held instanceof Schema && $held->getId() === (int)$rowId) {
+			return $held;
+		}
+
+		return null;
+	}//end heldUnfiltered()
+
+	/**
+	 * A stored row as a resolved schema, hydrated at most once per id in this request.
+	 *
+	 * Schema::fromRow plus composition is most of what a schema lookup costs, and
+	 * one object read used to pay it up to three times for the same row: once for
+	 * the register-scoped resolution of the request's schema, once for the render
+	 * and once for the column map of each row's table. The result is remembered
+	 * under the row's id for unfiltered lookups only (see heldUnfiltered()); a
+	 * filtered or scoped lookup still runs its own query to decide which row it
+	 * names, and only then reuses the hydrated schema.
+	 *
+	 * @param array<string, mixed> $row The full stored row.
+	 *
+	 * @return Schema The schema with its composition resolved.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Schema::fromRow is a standard entity factory pattern
+	 *
+	 * @spec openspec/changes/schema-hydrated-once-per-request/specs/upgrade-performance/spec.md#requirement-a-schema-row-is-hydrated-once-per-request
+	 */
+	private function hydratedOnce(array $row): Schema {
+		$held = $this->heldUnfiltered(row: $row);
+		if ($held !== null) {
+			return $held;
+		}
+
+		$schema = $this->composition()->resolve(schema: Schema::fromRow($row));
+		$this->rememberUnfilteredById(schema: $schema);
+
+		return $schema;
+	}//end hydratedOnce()
+
+	/**
+	 * Remember a built schema under its own id for unfiltered lookups, unless one is held there.
+	 *
+	 * @param Schema $schema The schema built from its stored row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-hydrated-once-per-request/specs/upgrade-performance/spec.md#requirement-a-schema-row-is-hydrated-once-per-request
+	 */
+	private function rememberUnfilteredById(Schema $schema): void {
+		$schemaId = $schema->getId();
+		if ($schemaId === null || $this->findCache->get(identifier: $schemaId, multitenancy: false) !== null) {
+			return;
+		}
+
+		$this->findCache->remember(entity: $schema, multitenancy: false, identifiers: [$schemaId]);
+	}//end rememberUnfilteredById()
 
 	/**
 	 * The match of the id column against a list.
