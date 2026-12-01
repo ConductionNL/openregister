@@ -33,3 +33,4 @@ NEEDS-COORDINATOR: merge frankendesk#35 (squash, title ending [skip ci]): seed m
 MEASURE-REQUEST frankendesk FRANKENDESK=feat/menu-as-boards (frankendesk#35 head: THEMATIQ_REF=d847cfa56060c2610cc6f0ad6c2ec4b960124a04) boards=Header,Sidebar,AppMenu,SignIn,SignInDark
 Next FD2: read the AppMenu/Header report of that measurement; expected left: muted-grey colour flags (PX mapping, explained above), Header pins Docs/Agenda (apps not installed / seed), Sidebar labels (dossiq config).
 2026-12-01T20:24:44Z run ends. Lease released.
+RUNNING 2026-12-01T20:26:31Z
