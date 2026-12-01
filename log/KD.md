@@ -30,3 +30,4 @@ RUNNING 2026-12-01T08:29:59Z
 - 2026-12-01T08:34Z kvk-demo#3: merged main (#4 seed: KvK case types, news, werkinstructies, OIDC, Mail); kept launchpad demo:load before the API steps, LAUNCHPAD_REF 812bbd4. CI running.
 RUNNING 2026-12-01T08:50:23Z
 - 2026-12-01T08:50Z run 9: kvk-demo#3 at 157b70f: 'Build the apps' GREEN (launchpad 812bbd4 webpack fix works); snapshot/smoke/compdiff in progress. Waiting this run.
+- 2026-12-01T08:56Z (run 3 session, woken by PR events) compdiff at 4fcdd17 (launchpad 812bbd4, seed created Vandaag 10 / Mijn team 7 / Dashboard 6 widgets): Dashboard 13/5 (live 20 comps, 8 extra), LpStart 17/6 (live 20 of 23, 5 missing, 7 extra), LpTeamLead 12/5 (live 9 of 14, 4 missing). Detail only in artifact compdiff-kvk (blob host blocked in cloud sessions). This session stops watching #3; the hourly runs own it.
