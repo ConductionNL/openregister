@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Kernel\Contracts\ActingHumanRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -102,6 +103,7 @@ class TokenAttribution implements TokenAttributionInterface {
 	 */
 	public function apply(AuditTrail $auditTrail): void {
 		$this->applyActorVia(auditTrail: $auditTrail);
+		$this->applyActingHuman(auditTrail: $auditTrail);
 
 		$identity = $this->attributableIdentity();
 		if ($identity === null) {
@@ -144,6 +146,29 @@ class TokenAttribution implements TokenAttributionInterface {
 
 		$rows->mergeIntoSummary(auditTrail: $auditTrail, entries: ['actorVia' => $tokenId]);
 	}//end applyActorVia()
+
+	/**
+	 * Stamp the verified acting human of a machine write onto the row, inside the sealed summary.
+	 *
+	 * Only a pair {@see \OCA\OpenRegister\Service\Authorization\ActingHumanGuard} verified against a live delegation is
+	 * ever held, so a row naming an acting user always names one who consented. Runs after
+	 * applyActorVia(): the guard's `actorVia` is the credential it verified the delegation for.
+	 *
+	 * @param AuditTrail $auditTrail The row being built.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 */
+	private function applyActingHuman(AuditTrail $auditTrail): void {
+		$context = (new AuditRowAttribution())->requestContext(container: $this->container, class: ActingHumanRecordInterface::class);
+		$pair    = $context?->toArray();
+		if ($pair === null) {
+			return;
+		}
+
+		(new AuditRowAttribution())->mergeIntoSummary(auditTrail: $auditTrail, entries: $pair);
+	}//end applyActingHuman()
 
 	/**
 	 * The calling token, when the request-scoped context resolves it and it can be attributed.

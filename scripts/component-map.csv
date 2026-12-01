@@ -5287,6 +5287,13 @@ Controller/ObjectTransferController.php,,Controller,,,,,Core
 Service/Organisation/ObjectGraphTransfer.php,,Service,,,,,Core
 Service/Organisation/ObjectGraphTransferRefusal.php,,Service,,,,,Core
 Search/Service/Aggregation/TimeseriesDateRangeFilter.php,,Search,,,,,Search
+Service/Authorization/ActingHumanGuard.php,,Service,,,,,Core
+Service/Authorization/ActingHumanGuardInterface.php,,Service,,,,,Core
+Service/Authorization/ActingHumanContext.php,,Service,,,,,Core
+Exception/ActingHumanRefusedException.php,,Exception,,,,,Core
+Service/Flow/IFlowNodeRuntime.php,,Service,Flows,Flows/Service/Flow/IFlowNodeRuntime.php,0,,Processes
+Kernel/Contracts/CallingTokenInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/ActingHumanRecordInterface.php,,Kernel,,,,,Kernel
 Service/Operations/IndexReconciliationProbes.php,,Service,,,,,Configuration
 Service/Operations/PublishedDigestProbes.php,,Service,,,,,Configuration
 Service/Operations/IndexReconciliationReport.php,,Service,,,,,Configuration
@@ -5300,7 +5307,6 @@ Service/Audit/AuditSealBacklogCursorInterface.php,,Service,,,,,Compliance
 Service/Audit/AuditSealBacklogInterface.php,,Service,,,,,Compliance
 Service/Audit/AuditSealBacklogService.php,,Service,,,,,Compliance
 Service/Audit/AuditSealWindowInterface.php,,Service,,,,,Compliance
-Service/Flow/IFlowNodeRuntime.php,,Service,Flows,Flows/Service/Flow/IFlowNodeRuntime.php,0,,Processes
 Notifications/Service/Notification/RuleReachLedger.php,176,Notifications,Notifications,Notifications/Service/Notification/RuleReachLedger.php,0,,Notifications
 Notifications/Controller/NotificationRuleReachController.php,63,Notifications,Notifications,Notifications/Controller/NotificationRuleReachController.php,0,,Notifications
 Service/Audit/ReadRuleResolver.php,,Service,Core,,0,,Core
