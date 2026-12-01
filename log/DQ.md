@@ -7,3 +7,4 @@
 - TODO next runs: item 3 werkvoorraad table (columns Onderneming/KVK-nummer/Stap, tabs Open/Termijn deze week/Wacht op ondernemer/Afgesloten) as config; item 1 header card (orange top line etc., likely nextcloud-vue option); item 4 Zaaktypen nav grouped by package; item 5 company page sections (Vestigingen/Functionarissen/UBO's); item 6 Alle zaken first-load spinner.
 - 2026-12-01T07:00Z #7677: CodeQL 'Analyze (actions)' red = repo config (default setup vs advanced workflow), red on development too; commented on PR. Merge still waits on its PHP unit CI job.
 - 2026-12-01T07:16Z dossiq #7677 (setup status preload, item 6 part 1) MERGED by someone else. Remaining items: 1, 3, 4, 5, 6 spinner (see TODO line).
+RUNNING 2026-12-01T07:18Z
