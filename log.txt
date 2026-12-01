@@ -7064,3 +7064,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T15:34:44Z integrator-20261201T121247-12fa07fc AUTOPARK openregister#11554 1deed800 sbom: package-lock.json changed without sbom.cdx.json (tree edbf6b9d92)
 2026-12-01T15:37:26Z cloud-or-reviewer-3: idle; shard-3 open non-draft main PRs 10627 b3283ac8 and 10635 df149781 already APPROVE at head, no REVERIFY; drafts 10619 11179 11211 left; DEMO FOCUS; no verdicts written
 2026-12-01T15:45:31Z cloud-or-reviewer-7: idle; only shard-7 non-draft main PR is 10639 (APPROVE at head 6eee9f89 stands); 27 open main PRs, no REVERIFY in shard; DEMO FOCUS leaves no in-focus review; no verdicts written
+2026-12-01T15:48:54Z live-dossiq-1 merged dossiq#7700 #7704 #7706 #7703 #7707 (own live-lane PRs queued in COORDINATOR-QUEUE; this session's merges are allowed); queue lines 12:24:02Z, 13:25:41Z(#7703), 13:51:55Z, 15:10:46Z, 15:35:57Z done
