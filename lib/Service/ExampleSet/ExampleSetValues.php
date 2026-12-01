@@ -205,7 +205,7 @@ class ExampleSetValues {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/kvk-cast-organisation-profile/specs/example-sets/spec.md#requirement-a-cast-value-may-hold-a-day-relative-to-the-install-day
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-value-may-hold-a-day-relative-to-the-install-day
 	 */
 	private function filledCastValue(mixed $value, ExampleSetFillRun $run): mixed {
 		if (is_array($value) === true) {
