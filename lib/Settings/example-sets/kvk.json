@@ -108,7 +108,14 @@
 				"groups": [
 					"medewerkers",
 					"registratie"
-				]
+				],
+				"roles": [
+					"Registratiemedewerker"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig, balie 2"
+				}
 			},
 			{
 				"key": "yusuf",
@@ -124,7 +131,14 @@
 				"groups": [
 					"medewerkers",
 					"registratie"
-				]
+				],
+				"roles": [
+					"Registratiemedewerker"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "iris",
@@ -140,7 +154,14 @@
 				"groups": [
 					"medewerkers",
 					"ubo"
-				]
+				],
+				"roles": [
+					"Medewerker UBO-register"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "marco",
@@ -156,7 +177,14 @@
 				"groups": [
 					"medewerkers",
 					"kwaliteit"
-				]
+				],
+				"roles": [
+					"Medewerker kwaliteit Handelsregister"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "petra",
@@ -172,7 +200,15 @@
 				"groups": [
 					"medewerkers",
 					"handhaving"
-				]
+				],
+				"roles": [
+					"Medewerker handhaving Handelsregister"
+				],
+				"status": {
+					"status": "online",
+					"message": "Thuis",
+					"icon": "🏠"
+				}
 			},
 			{
 				"key": "thomas",
@@ -188,7 +224,20 @@
 				"groups": [
 					"medewerkers",
 					"juridisch"
-				]
+				],
+				"roles": [
+					"Juridisch medewerker"
+				],
+				"status": {
+					"status": "away",
+					"message": "Verlof"
+				},
+				"absence": {
+					"fromDay": -4,
+					"untilDay": 1,
+					"status": "Verlof",
+					"message": "Met verlof"
+				}
 			},
 			{
 				"key": "noor",
@@ -204,7 +253,14 @@
 				"groups": [
 					"medewerkers",
 					"afscherming"
-				]
+				],
+				"roles": [
+					"Medewerker afscherming en privacy"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "ruud",
@@ -221,7 +277,14 @@
 					"medewerkers",
 					"registratie",
 					"kcc"
-				]
+				],
+				"roles": [
+					"Teamleider registratie"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "lotte",
@@ -237,7 +300,14 @@
 				"groups": [
 					"medewerkers",
 					"deponeringen"
-				]
+				],
+				"roles": [
+					"Medewerker deponeringen"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "esmee",
@@ -253,6 +323,9 @@
 				"groups": [
 					"medewerkers",
 					"kcc"
+				],
+				"roles": [
+					"Klantadviseur"
 				]
 			},
 			{
@@ -269,6 +342,9 @@
 				"groups": [
 					"medewerkers",
 					"kcc"
+				],
+				"roles": [
+					"Klantadviseur"
 				]
 			},
 			{
