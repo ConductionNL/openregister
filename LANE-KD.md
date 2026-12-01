@@ -23,3 +23,14 @@ Rules: BUILD-BRIEF.md; merge on local green (authorised). Log in log/KD.md; DONE
    and the weather in ONE row, 3 grid rows high. Change that row as a whole: tiles wider, greeting narrower, everything on
    the 52 + 16 px grid, and adjust launchpad's `ArrangeStartPageTop` repair step so existing start pages follow too.
 3. Launchpad merges pause between :45 and :59 UTC every hour (release window): do not merge launchpad PRs then.
+
+## Extension (Ruben, 1 Dec 06:40 UTC): the dashboards pixel-perfect
+Read BUILD-BRIEF "Pixel-perfect rule" and compare-report.json (Dashboard, LpStart, LpTeamLead). Make the role start pages for
+the kvk story match kvk/Dashboard, kvk/LpStart (registratiemedewerker) and kvk/LpTeamLead (team lead) pixel for pixel: greeting
+band with figures, "Vandaag eerst", "Mijn werkvoorraad" (Dossiq cases of the user), "Vragen van het KCC" (Pipelinq), agenda,
+news, "Snel naar" tiles, werkinstructies, team strip; for the team lead the KPI tiles, work per person, lead time per case type
+against a norm, "Termijnen in gevaar", team presence (use G9's widgets: nextcloud-vue #2587-#2589, launchpad #2852). Widget
+style for the kvk set as launchpad/thematiq set options: 4px orange top line, square corners, petrol title with icon, flat
+cards (Zuiddrecht keeps its own). Assign per group from the cast, installed with the kvk example set. Measure with PX's
+compdiff job; done = no high flags on the three boards and Zuiddrecht's LpToday baseline not exceeded (except your intended
+LpToday change, which updates its board and baseline in the same go).

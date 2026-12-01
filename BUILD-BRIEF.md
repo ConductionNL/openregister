@@ -68,3 +68,15 @@ Kill processes by PID only, never pkill by name. Never rm -rf your cwd (`cd <sta
 
 ## Report
 Your PR bodies carry what is generic, how KVK configures it (exact config), what was verified and what not.
+
+## Pixel-perfect rule (Ruben, 1 Dec 2026)
+The dashboards, the main navigation (header bar) and the navigation modal (app menu) must match their KvK boards pixel for
+pixel, WITHOUT harming the pixel-perfectness of Zuiddrecht on the same stack. So:
+- Everything KvK-specific is a setting of the kvk token set / its layout block / launchpad config for the kvk story. A
+  change to shared thematiq/launchpad/nextcloud-vue code must be neutral for the zuiddrecht set (and the other sets).
+- The measure is design-system's `scripts/screens/compdiff` (read its README): per component, live page vs board, with
+  `--ds kvk` for KvK and `--ds zuiddrecht` for Zuiddrecht. Lane PX wires it into the Actions of ConductionNL/kvk-demo and
+  ConductionNL/zuiddrecht. A KvK change is done when its boards show no high flags; it may never raise Zuiddrecht's flag
+  counts above PX's recorded baseline. To measure a branch, open a draft PR on kvk-demo / zuiddrecht that pins your branch
+  (the repos pin app refs, see their workflows) and read the PX job's report artifact once at the end.
+- The current gaps per board: compare-report.json on this branch (measured 1 Dec 06:30 UTC on a local KvK instance).

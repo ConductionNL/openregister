@@ -1,0 +1,756 @@
+[
+  {
+    "board": "Header",
+    "demoUrl": "http://localhost:8392/apps/dossiq/cases",
+    "score": "close",
+    "matches": [
+      "white bar, 1px #d9d9d9 bottom border",
+      "6px gradient band #aa418c to #ff9300 on top (header::after)",
+      "app label under org line",
+      "app-grid button, bell, contacts icon, avatar + name",
+      "Roboto, #343434 text, primary #00526e"
+    ],
+    "differences": [
+      {
+        "what": "header logo",
+        "board": "KVK wordmark 88x24 at x=24",
+        "demo": "theming logoheader element renders 0x0; only text \"Kamer van Koophandel / <app>\"",
+        "severity": "high",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "pinned apps",
+        "board": "text tabs Intranet, Dossiq, Pipelinq, Agenda, Mail; active tab #e6f2f5 bg + petrol text + underline",
+        "demo": "40x40 icon-only tiles for Agenda, Dossiq, Pipelinq; no Intranet (Launchpad), no Mail (app disabled); no active marker",
+        "severity": "high",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "org line",
+        "board": "\"KVK\" above app name",
+        "demo": "\"Kamer van Koophandel\" above app name",
+        "severity": "low",
+        "fixIn": "config"
+      },
+      {
+        "what": "create button",
+        "board": "magenta labelled \"Nieuwe zaak\" / \"Nieuw contactmoment\" (#aa418c, 140x40, radius 4)",
+        "demo": "round 44px \"+\" (Snel toevoegen) in light petrol",
+        "severity": "medium",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "search",
+        "board": "white field 268px, 1px border, square, context placeholder \"Zoek op KVK-nummer, naam...\"",
+        "demo": "560px grey pill (radius 22) \"Zoek zaken, documenten of contacten\"",
+        "severity": "medium",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "user block",
+        "board": "name + role (\"Registratiemedewerker\"), navy avatar",
+        "demo": "name only, pale avatar",
+        "severity": "low",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "bell",
+        "board": "orange count badge",
+        "demo": "red dot",
+        "severity": "low",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "height",
+        "board": "75px",
+        "demo": "68px",
+        "severity": "low",
+        "fixIn": "thematiq"
+      }
+    ]
+  },
+  {
+    "board": "Sidebar",
+    "demoUrl": "http://localhost:8392/apps/dossiq/cases?savedView=default:team-queue",
+    "score": "partial",
+    "matches": [
+      "primary create button on top",
+      "Dashboard / Mijn werk / Werkvoorraad block",
+      "caps section labels",
+      "Alle zaken, Werkbord, Taken",
+      "Relaties section",
+      "Mijn weergaven section",
+      "help link at bottom"
+    ],
+    "differences": [
+      {
+        "what": "create button colour",
+        "board": "#aa418c magenta, radius 4, 42px, inset 14px",
+        "demo": "#154273 (Rijkshuisstijl blue), radius 8, 34px, full width",
+        "severity": "high",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "active item",
+        "board": "#e6f2f5 bg, petrol #00526e text, 3px left accent",
+        "demo": "petrol at 16% alpha, #343434 text, left accent",
+        "severity": "medium",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "width",
+        "board": "264px, flush left",
+        "demo": "300px inside 8px rounded frame",
+        "severity": "low",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "count badges",
+        "board": "orange round badges (7, 42) on Mijn werk and Werkvoorraad",
+        "demo": "red badge on Mijn werk only (5); Werkvoorraad no count",
+        "severity": "medium",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "section labels and items",
+        "board": "HANDELSREGISTER (Alle zaken, Werkbord, Taken, Zaaktypen); RELATIES: Ondernemingen, Personen",
+        "demo": "ZAKEN (adds Objecten, no Zaaktypen); RELATIES: Contacten, Organisaties",
+        "severity": "medium",
+        "fixIn": "config"
+      },
+      {
+        "what": "saved views",
+        "board": "\"Inschrijvingen vandaag\", \"Termijn deze week\"",
+        "demo": "empty: \"Zet een weergave in het menu via Filters\"",
+        "severity": "medium",
+        "fixIn": "data"
+      }
+    ]
+  },
+  {
+    "board": "AppMenu",
+    "demoUrl": "http://localhost:8392/apps/dossiq/ (Apps-menu openen)",
+    "score": "partial",
+    "matches": [
+      "popover under the grid button, ~720px wide",
+      "\"Apps\" title",
+      "drag-to-pin hint",
+      "settings link at bottom"
+    ],
+    "differences": [
+      {
+        "what": "tiles",
+        "board": "bordered 170x112 cards, orange line icon, name + one-line purpose (\"zaken Handelsregister\")",
+        "demo": "borderless round-icon list items, name only",
+        "severity": "high",
+        "fixIn": "nextcloud-vue"
+      },
+      {
+        "what": "app set",
+        "board": "Intranet, Dossiq, Pipelinq, Bestanden, Agenda, Mail, Talk, Werkinstructies, Besluiten, Thema, Contacten (11)",
+        "demo": "Launchpad, Bestanden, Foto's, Activiteit, Agenda, Pipelinq, Register, Office + Meer",
+        "severity": "medium",
+        "fixIn": "config"
+      },
+      {
+        "what": "external systems",
+        "board": "KVK-SYSTEMEN section: Handelsregister, Mijn KVK, UBO-register, Deponeringen (new tab)",
+        "demo": "absent; instead a NIEUW MAKEN section (Nieuw document, Meer)",
+        "severity": "medium",
+        "fixIn": "config"
+      },
+      {
+        "what": "current app",
+        "board": "Dossiq tile highlighted petrol",
+        "demo": "Dossiq not listed (it is the current app)",
+        "severity": "low",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "names",
+        "board": "Intranet",
+        "demo": "Launchpad; OpenRegister shown as \"Register\" to staff",
+        "severity": "low",
+        "fixIn": "config"
+      }
+    ]
+  },
+  {
+    "board": "SignIn",
+    "demoUrl": "http://localhost:8392/login",
+    "score": "partial",
+    "matches": [
+      "KVK wordmark logo",
+      "gradient band (on the card top)",
+      "labels above fields, inputs 44px radius 4px with 1px #949494 border",
+      "magenta #aa418c submit, radius 4, 46px",
+      "Roboto",
+      "\"Wachtwoord vergeten?\" link, remember-me"
+    ],
+    "differences": [
+      {
+        "what": "layout",
+        "board": "two columns: white left panel with form at x=72, light petrol right panel with 2 KPI cards (1.248 inschrijvingen, 1,6 dag) and petrol \"Werkplek\" block, KVK watermark",
+        "demo": "single centred 422px white card on #efefef",
+        "severity": "high",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "band position",
+        "board": "6px full-width band at the top of the page",
+        "demo": "band on top edge of the card only",
+        "severity": "medium",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "card radius",
+        "board": "no card (panel)",
+        "demo": "16px card radius",
+        "severity": "low",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "heading",
+        "board": "\"Inloggen op de werkplek\", Ciutadella 40px #00526e + intro sentence",
+        "demo": "\"Inloggen bij Kamer van Koophandel\", Roboto 24px #343434, no intro",
+        "severity": "medium",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "SSO",
+        "board": "magenta \"Inloggen met je KVK-account\" + \"of\" divider; local login is the outlined secondary",
+        "demo": "no SSO; local login is the filled primary",
+        "severity": "medium",
+        "fixIn": "config"
+      },
+      {
+        "what": "footer",
+        "board": "\"KVK · werkplek op Nextcloud · Storing en onderhoud\"",
+        "demo": "\"Kamer van Koophandel – een veilige plek voor al je gegevens\"",
+        "severity": "low",
+        "fixIn": "config"
+      }
+    ]
+  },
+  {
+    "board": "Dashboard",
+    "demoUrl": "http://localhost:8392/apps/launchpad/start",
+    "score": "partial",
+    "matches": [
+      "greeting \"Goedemorgen, Sanne\" with date",
+      "widget grid of white cards",
+      "agenda widget",
+      "mail widget slot",
+      "recent files (\"Verder waar je was\")"
+    ],
+    "differences": [
+      {
+        "what": "header logo",
+        "board": "KVK wordmark 88x24 at x=24",
+        "demo": "theming logoheader element renders 0x0; only text \"Kamer van Koophandel / <app>\"",
+        "severity": "high",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "hero",
+        "board": "plain heading on page: date line, Ciutadella 40px petrol greeting, summary sentence of own work",
+        "demo": "page title \"Vandaag\" + admin description, then a dark petrol banner 791x188 with greeting, plus Conduction/Sendent/Nextcloud logo tiles and an unconfigured weather tile",
+        "severity": "high",
+        "fixIn": "launchpad"
+      },
+      {
+        "what": "widget style",
+        "board": "4px #ff9300 top border, radius 0, icon + petrol Ciutadella title + link right",
+        "demo": "radius 12-16, no top accent, Roboto #343434 titles",
+        "severity": "high",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "work widgets",
+        "board": "Mijn werk (4 cases with action chips), Vragen van het KCC (pipelinq), Nieuws van KVK, Postbus, Recente bestanden",
+        "demo": "\"Vandaag eerst: Niets vraagt nu uw aandacht\" though sanne has 5 open cases; no Dossiq or Pipelinq widget; Ongelezen mail \"No items available\" (mail disabled)",
+        "severity": "high",
+        "fixIn": "launchpad"
+      },
+      {
+        "what": "agenda data",
+        "board": "09:30 weekstart, 11:00 Fenna Roelofs, 14:00 Sem de Bruijn, 15:30 UBO",
+        "demo": "\"Geen afspraken vandaag\"",
+        "severity": "medium",
+        "fixIn": "data"
+      },
+      {
+        "what": "recent files",
+        "board": "Inschrijfformulier Bakkerij De Gouden Korst.pdf etc.",
+        "demo": "NC skeleton files (Templates credits.md, Birdie.jpg, Photos)",
+        "severity": "medium",
+        "fixIn": "data"
+      },
+      {
+        "what": "colleague finder",
+        "board": "-",
+        "demo": "lists service accounts \"admin\" and \"openregister\"",
+        "severity": "low",
+        "fixIn": "config"
+      },
+      {
+        "what": "page title",
+        "board": "Dashboard / \"Widgets aanpassen\" button",
+        "demo": "\"Vandaag\" / \"Meer\" menu, untranslated \"No items available\"",
+        "severity": "low",
+        "fixIn": "launchpad"
+      }
+    ]
+  },
+  {
+    "board": "LpStart",
+    "demoUrl": "http://localhost:8392/apps/launchpad/start (sanne)",
+    "score": "partial",
+    "matches": [
+      "greeting + date",
+      "agenda card",
+      "news section exists (\"Nieuws en collega's\")"
+    ],
+    "differences": [
+      {
+        "what": "role dashboard",
+        "board": "registratiemedewerker start: light-petrol hero with 4 KPI tiles (7 zaken, 1 afspraak, 2 termijnen, 3 KCC), Vandaag eerst, Mijn werkvoorraad, Agenda, Snel naar, Nieuws, Werkinstructies",
+        "demo": "no role dashboard: same organisation \"Vandaag\" page as everyone (launchpad API: 0 dashboards)",
+        "severity": "high",
+        "fixIn": "launchpad"
+      },
+      {
+        "what": "Vandaag eerst",
+        "board": "4 items (afspraak 11:00, terugbellen Tim Bos, 3 dec termijn, werkinstructie)",
+        "demo": "\"Niets vraagt nu uw aandacht\"",
+        "severity": "high",
+        "fixIn": "launchpad"
+      },
+      {
+        "what": "Mijn werkvoorraad widget",
+        "board": "4 Dossiq cases with coloured left bars",
+        "demo": "absent",
+        "severity": "high",
+        "fixIn": "launchpad"
+      },
+      {
+        "what": "Snel naar / Werkinstructies",
+        "board": "8 shortcut tiles; 3 instructions",
+        "demo": "absent",
+        "severity": "medium",
+        "fixIn": "data"
+      },
+      {
+        "what": "news",
+        "board": "3 KVK items",
+        "demo": "\"Geen aankondigingen\"",
+        "severity": "medium",
+        "fixIn": "data"
+      },
+      {
+        "what": "header active tab",
+        "board": "\"Intranet\" tab active",
+        "demo": "Launchpad not pinned",
+        "severity": "medium",
+        "fixIn": "thematiq"
+      }
+    ]
+  },
+  {
+    "board": "LpTeamLead",
+    "demoUrl": "http://localhost:8392/apps/launchpad/start (ruud.hofstede)",
+    "score": "missing",
+    "matches": [
+      "greeting \"Goedemorgen, Ruud\""
+    ],
+    "differences": [
+      {
+        "what": "team lead dashboard",
+        "board": "5 KPI tiles (42 open, 3,4 doorlooptijd, 6 termijnen, 5 wacht, 9 afspraken), werkvoorraad per medewerker bars, doorlooptijd per zaaktype, Termijnen in gevaar table, Team vandaag presence, agenda",
+        "demo": "identical generic \"Vandaag\" page as sanne; none of the team views exist",
+        "severity": "high",
+        "fixIn": "launchpad"
+      },
+      {
+        "what": "team data visibility",
+        "board": "42 open team cases",
+        "demo": "sanne sees 9 cases via the API; team aggregates not available",
+        "severity": "high",
+        "fixIn": "dossiq"
+      }
+    ]
+  },
+  {
+    "board": "DqWorkQueue",
+    "demoUrl": "http://localhost:8392/apps/dossiq/cases",
+    "score": "partial",
+    "matches": [
+      "title + subtitle count line",
+      "Downloaden/Acties + magenta \"Nieuwe zaak\" top right",
+      "preset tabs (Alles, Mijn zaken, Termijn deze week)",
+      "search field + filter",
+      "table with checkboxes, case title + HR number, status, behandelaar avatar, termijn",
+      "KvK case titles and HR-2026-0nnn numbers"
+    ],
+    "differences": [
+      {
+        "what": "title",
+        "board": "\"Werkvoorraad Handelsregister\", Ciutadella 32px #00526e, breadcrumb \"Dossiq · Handelsregister\"",
+        "demo": "\"Alle zaken\", Roboto 28px #343434, no breadcrumb",
+        "severity": "medium",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "Werkvoorraad route",
+        "board": "team queue table with 42 rows",
+        "demo": "\"Werkvoorraad\" route is an unassigned-queue dashboard: \"Er wacht niets. Elke open zaak heeft iemand\" + per-casetype table",
+        "severity": "high",
+        "fixIn": "dossiq"
+      },
+      {
+        "what": "volume",
+        "board": "42 open (318 closed), 13+ rows across 8 handlers",
+        "demo": "6 rows (sanne's team only); demo set has 17 HR cases",
+        "severity": "high",
+        "fixIn": "data"
+      },
+      {
+        "what": "columns",
+        "board": "Zaak, Onderneming, KVK-nummer, Stap (with step progress bar), Status (coloured dot), Termijn (red/orange), Behandelaar",
+        "demo": "Zaak, Type, Status, Behandelaar, Team, Termijn, Acties; no Onderneming/KVK-nummer, no step bar",
+        "severity": "high",
+        "fixIn": "dossiq"
+      },
+      {
+        "what": "filters",
+        "board": "segmented Mijn zaken/Team registratie/Alles + dropdowns Zaaktype, Stap, Behandelaar, Kanaal",
+        "demo": "pill presets + Filter button + bulk-action bar always visible",
+        "severity": "medium",
+        "fixIn": "nextcloud-vue"
+      },
+      {
+        "what": "buttons",
+        "board": "radius 4, 40px; table card radius 8",
+        "demo": "radius 8; header pills radius 19",
+        "severity": "low",
+        "fixIn": "thematiq"
+      },
+      {
+        "what": "first load",
+        "board": "-",
+        "demo": "list spinner stayed >20 s on first visit; loaded after reload",
+        "severity": "medium",
+        "fixIn": "dossiq"
+      }
+    ]
+  },
+  {
+    "board": "DqCaseSoleProprietorship",
+    "demoUrl": "http://localhost:8392/apps/dossiq/cases/6f72da2e-9e3f-4087-85be-1412816c4bf0",
+    "score": "partial",
+    "matches": [
+      "HR-2026-0412 Bakkerij De Gouden Korst, Fenna Roelofs, handler Sanne",
+      "casetype chip + status chip",
+      "step progress bar across the top",
+      "termijn card on the right",
+      "aanvrager card",
+      "primary magenta action"
+    ],
+    "differences": [
+      {
+        "what": "header card",
+        "board": "white card with 4px orange top, chips, \"stap 4 van 5\", Ciutadella 30px petrol company name, opgave line, actions Aanvulling vragen / Weigeren (Hrb 5) / Inschrijving bevestigen",
+        "demo": "h1 \"Inschrijving eenmanszaak Bakkerij De Gouden Korst\" Roboto 28px on page; generic actions Bericht/Document/Contact vastleggen/Bewerken/Meer; \"Volgende stap\" in a Wat-nu box",
+        "severity": "high",
+        "fixIn": "dossiq"
+      },
+      {
+        "what": "steps",
+        "board": "5 KVK steps (Ontvangst, Controle identiteit, Beoordeling, Inschrijving, Bevestiging) with date/explanation per step",
+        "demo": "7 statuses (Ontvangen, Afspraak gepland, Identiteit vastgesteld, In behandeling, Wacht op aanvulling, Beoordeling, Ingeschreven), current one red",
+        "severity": "medium",
+        "fixIn": "config"
+      },
+      {
+        "what": "Inschrijving block",
+        "board": "KVK-nummer 90412736, vestigingsnummer, € 85,15 fee tiles",
+        "demo": "absent; warning \"Vereist veld ontbreekt: datumInschrijving / Identiteitsbewijs\"",
+        "severity": "high",
+        "fixIn": "data"
+      },
+      {
+        "what": "Opgave + Beoordeling checklist (Hrb 4/5, BRP, BAG, Hrw 20)",
+        "board": "full opgave grid and 6 green checks",
+        "demo": "generic Zaakgegevens (impact, urgentie, vertrouwelijkheid, archiefstatus) + empty Locaties map, Zaakplan, Flows, Uren",
+        "severity": "high",
+        "fixIn": "config"
+      },
+      {
+        "what": "termijn",
+        "board": "Hrw 20 window bar \"24 nov tot 8 dec\", in green",
+        "demo": "\"50 dagen, beslissen uiterlijk 20 januari 2027\" (8 weken generic)",
+        "severity": "medium",
+        "fixIn": "config"
+      },
+      {
+        "what": "Betrokkenen / documents",
+        "board": "Fenna (Eigenaar), Sanne (Behandelaar); 3 documents",
+        "demo": "aanvrager only; Bestanden 0",
+        "severity": "medium",
+        "fixIn": "data"
+      },
+      {
+        "what": "breadcrumb",
+        "board": "Werkvoorraad / Bakkerij De Gouden Korst / HR-2026-0412",
+        "demo": "\"Alle zaken / HR-2026-0412\" under the title",
+        "severity": "low",
+        "fixIn": "dossiq"
+      }
+    ]
+  },
+  {
+    "board": "DqCaseAnnualAccounts",
+    "demoUrl": "http://localhost:8392/apps/dossiq/cases/f4082d8a-e2bf-40d0-9261-62fe21612cfb (lotte.degraaf)",
+    "score": "partial",
+    "matches": [
+      "HR-2026-0349 Kwakkel Advies B.V., boekjaar 2025, handler Lotte de Graaf",
+      "status \"Te laat\"",
+      "explanatory verzoek text about OM signal"
+    ],
+    "differences": [
+      {
+        "what": "steps",
+        "board": "Termijn bewaken, Deponering, Te laat gesignaleerd, Signaal aan het OM, Afgesloten",
+        "demo": "Wacht op deponering, Te laat, Ontvangen, Afgehandeld",
+        "severity": "medium",
+        "fixIn": "config"
+      },
+      {
+        "what": "next step copy",
+        "board": "\"Signaal aan het OM verzenden\"; explicit \"geen besluit van KVK, geen bezwaar\"",
+        "demo": "\"Wat nu? Stap 2: te laat ... Daarna: naar stap 3, besluit\" (implies a besluit that does not exist)",
+        "severity": "high",
+        "fixIn": "config"
+      },
+      {
+        "what": "Boekjaar en termijn + termijnberekening (BW2 394/210)",
+        "board": "grid + 5 computed checks",
+        "demo": "absent; generic Zaakgegevens, uiterste beslisdatum 1 jan 2027",
+        "severity": "high",
+        "fixIn": "config"
+      },
+      {
+        "what": "header/actions",
+        "board": "orange-top header card, Herinnering sturen / Deponering registreren / Signaal aan het OM",
+        "demo": "generic header + Volgende stap",
+        "severity": "high",
+        "fixIn": "dossiq"
+      },
+      {
+        "what": "documents",
+        "board": "termijnberekening.pdf, herinnering.pdf; related case Ontbinding HR-2026-0405",
+        "demo": "Bestanden 0, nothing linked",
+        "severity": "medium",
+        "fixIn": "data"
+      }
+    ]
+  },
+  {
+    "board": "DqCaseTypes",
+    "demoUrl": "http://localhost:8392/apps/dossiq/settings/case-types",
+    "score": "partial",
+    "matches": [
+      "table of case types with versions and status",
+      "\"Nieuw zaaktype\" action",
+      "KPI-style counters"
+    ],
+    "differences": [
+      {
+        "what": "content",
+        "board": "21 KVK case types grouped per package (handelsregister-inschrijving P01-P05, handelsregister-mutaties, ...) with steps, termijn, kosten, besluit/bezwaar columns",
+        "demo": "52 types, mostly municipal and English demo types (Environmental permit, Grant application, Wmo-melding, Leverancier...), KVK types buried",
+        "severity": "high",
+        "fixIn": "data"
+      },
+      {
+        "what": "location",
+        "board": "main nav \"Zaaktypen\" under HANDELSREGISTER, title \"Zaaktypen Handelsregister\"",
+        "demo": "under Geavanceerd/settings, title \"Zaaktypen · Instellingen\"",
+        "severity": "medium",
+        "fixIn": "dossiq"
+      },
+      {
+        "what": "package grouping",
+        "board": "package header cards with version + \"Pakket bewerken\"; \"Pakket importeren\"",
+        "demo": "flat list; columns Domein/Doorlooptijd/Versie/Status",
+        "severity": "medium",
+        "fixIn": "dossiq"
+      }
+    ]
+  },
+  {
+    "board": "DqCompany",
+    "demoUrl": "http://localhost:8392/apps/dossiq/organisations/e3d32cdc-80dd-497f-8950-6da8a2a2e9e8",
+    "score": "partial",
+    "matches": [
+      "Groenwerk Van Dijk B.V., KVK 90733105, BV chip",
+      "tabs Overzicht/Zaken/Contactmomenten/Documenten",
+      "Nieuwe zaak + edit actions"
+    ],
+    "differences": [
+      {
+        "what": "address data",
+        "board": "Veenbloemweg 5, 3812 ZX Amersfoort; opgericht 9 nov 2026; SBI 81301; 6 personen",
+        "demo": "Polderweg 5, 8021 PD Zwolle; no oprichting/SBI/personen",
+        "severity": "high",
+        "fixIn": "data"
+      },
+      {
+        "what": "cases",
+        "board": "Zaken 4 (UBO-opgave 0399, Uitschrijving vof 0401, Inschrijving 0398, Voortzetting 0397)",
+        "demo": "Zaken 0, \"Nog geen zaken voor dit contact\" although HR-2026-0378/0379/0399 exist",
+        "severity": "high",
+        "fixIn": "data"
+      },
+      {
+        "what": "HR sections",
+        "board": "Vestigingen, Functionarissen (Gerrit, Mila), UBO's, Signalen",
+        "demo": "absent; Contactpersonen 0, Tickets, Hoofdcontact empty",
+        "severity": "high",
+        "fixIn": "dossiq"
+      },
+      {
+        "what": "header card",
+        "board": "orange-top card with building icon, Actief dot, \"voortzetting van ... VOF\", KVK + vestigingsnummer + bezoekadres; actions Uittreksel / Wijziging doorgeven / Nieuwe zaak",
+        "demo": "plain h1 + Contact vastleggen / Nieuwe zaak / Bewerken / Meer",
+        "severity": "medium",
+        "fixIn": "dossiq"
+      },
+      {
+        "what": "naming",
+        "board": "\"Ondernemingen\" breadcrumb + nav",
+        "demo": "\"Organisaties\"; list subtitle says \"18 organisaties in Zuiddrecht\"",
+        "severity": "medium",
+        "fixIn": "config"
+      }
+    ]
+  },
+  {
+    "board": "PqCompany",
+    "demoUrl": "http://localhost:8392/apps/pipelinq/clients/b330738c-653d-478a-9a3c-7b2fc1b7197e",
+    "score": "partial",
+    "matches": [
+      "Groenwerk Van Dijk B.V., KVK 90733105",
+      "tabs incl. Contactmomenten 3, Contactpersonen 2",
+      "3 contact moments with KC numbers and real copy",
+      "tickets list (KC-2026-2218, 2160, 2108)"
+    ],
+    "differences": [
+      {
+        "what": "address/data",
+        "board": "Veenbloemweg 5, Amersfoort; KVK core data block",
+        "demo": "Polderweg 5, 8021PD Zwolle; rechtsvorm \"bv\"",
+        "severity": "high",
+        "fixIn": "data"
+      },
+      {
+        "what": "HR sections",
+        "board": "same Kerngegevens/Vestigingen/Functionarissen/UBO blocks as Dossiq",
+        "demo": "CRM layout: KPI row (openstaande zaken, leads), Klantkamer, webformulierinzendingen",
+        "severity": "high",
+        "fixIn": "pipelinq"
+      },
+      {
+        "what": "Zaken",
+        "board": "4 cases from Dossiq, link \"Alle zaken in Dossiq\"",
+        "demo": "\"Alle 0 zaken\", while KPI says Openstaande zaken 1",
+        "severity": "high",
+        "fixIn": "pipelinq"
+      },
+      {
+        "what": "ticket numbers",
+        "board": "one KC number per contact",
+        "demo": "ticket KC-2026-2218 vs contact moment ticket KC-2026-2219 for the same call",
+        "severity": "low",
+        "fixIn": "data"
+      },
+      {
+        "what": "walkthrough",
+        "board": "-",
+        "demo": "\"Welkom bij Pipelinq\" walkthrough overlay blocks the page for esmee.vos on first visit",
+        "severity": "medium",
+        "fixIn": "config"
+      }
+    ]
+  },
+  {
+    "board": "PqContactMoment",
+    "demoUrl": "http://localhost:8392/apps/pipelinq/tickets/7c148d6d-7487-41b0-bd59-fcbe678b87b6",
+    "score": "partial",
+    "matches": [
+      "KC-2026-2231, telefoon inkomend, 30 nov 09:14, Esmée Vos, Klusbedrijf Tim Bos",
+      "linked verzoek \"Deregistratie: brief ontvangen\"",
+      "notes textarea + outcome",
+      "klant card on the right",
+      "magenta primary action"
+    ],
+    "differences": [
+      {
+        "what": "header",
+        "board": "phone icon, \"In gesprek · 04:12\" live chip, h1 \"Tim Bos, Klusbedrijf Tim Bos\", recognition line; Doorverbinden / Terugbelverzoek / Contactmoment afronden",
+        "demo": "long h1 \"Telefoongesprek met Tim Bos over ...\", Contact vastleggen / Bewerken / Meer; closing hidden under Meer",
+        "severity": "high",
+        "fixIn": "pipelinq"
+      },
+      {
+        "what": "Gesprek form",
+        "board": "Onderwerp + Tweede onderwerp selects, Vraag and Antwoord prefilled, Snel toevoegen chips (Notitie op zaak HR-2026-0388, Taak voor Petra, Verzoek afschermen)",
+        "demo": "empty Gespreksnotities textarea + uitkomst select",
+        "severity": "high",
+        "fixIn": "pipelinq"
+      },
+      {
+        "what": "Kennisbank suggestions",
+        "board": "4 articles matched to the topics",
+        "demo": "absent; \"Voorgestelde collega's: Laden van suggesties mislukt\"",
+        "severity": "high",
+        "fixIn": "pipelinq"
+      },
+      {
+        "what": "Ondernemer card",
+        "board": "Tim Bos as person, Geverifieerd, phone (herkend), email, BRP woonadres",
+        "demo": "organisation \"Klusbedrijf Tim Bos\", Voorkeur e-mail only",
+        "severity": "medium",
+        "fixIn": "data"
+      },
+      {
+        "what": "Onderneming card + lopende zaken in Dossiq",
+        "board": "KVK 90390827, vestiging, SBI, zaak HR-2026-0388",
+        "demo": "\"Niet bij een zaak opgeslagen\"",
+        "severity": "medium",
+        "fixIn": "pipelinq"
+      },
+      {
+        "what": "duration format",
+        "board": "04:12",
+        "demo": "raw ISO \"PT4M12S\" (twice)",
+        "severity": "medium",
+        "fixIn": "pipelinq"
+      },
+      {
+        "what": "nav labels",
+        "board": "Mijn verzoeken 4, Wachtrij KCC 11, Verzoeken, Mail en berichten, Kennisbank, Ondernemers/Ondernemingen",
+        "demo": "Mijn werk 5 (grey badge), Wachtrij, Vragen en meldingen, Afspraken, Inwoners en bedrijven/Organisaties; admin items incl. \"Gemeenten\"",
+        "severity": "medium",
+        "fixIn": "config"
+      },
+      {
+        "what": "create button",
+        "board": "\"Nieuw contactmoment\" magenta",
+        "demo": "\"Nieuw verzoek\" #154273",
+        "severity": "medium",
+        "fixIn": "thematiq"
+      }
+    ]
+  }
+]

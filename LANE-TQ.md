@@ -24,3 +24,22 @@ Thematiq's final done check is coming up tonight: item 1 (amp scoping) first, me
 merge it soon. When merged, add ONE line to COORDINATOR-QUEUE.md on the `sig-pipeline/state` branch of ConductionNL/openregister
 (`git clone -q --depth 1 -b sig-pipeline/state ...`, append, `git pull --rebase`, push): "FOR apps-extra-aa: thematiq #<n>
 (amphp scoped, Mail can run next to thematiq) merged <sha>; #<n2> bar logo, #<n3> login logo/radius" (fill in what exists).
+
+## Extension (Ruben, 1 Dec 06:40 UTC): pixel-perfect header, app menu, sidebar and login for KvK
+After items 1-3 (keep item 1 first). Read BUILD-BRIEF "Pixel-perfect rule" and compare-report.json (Header, AppMenu, Sidebar,
+SignIn entries). Make, as kvk-set options/tokens (other sets unchanged), these match their boards (design-system main,
+screens-src/kvk/Header, AppMenu, Sidebar, SignIn, all with ds=kvk):
+4. Header: 75px, wordmark 88x24 at x=24 + divider + org line + app name; pinned apps as TEXT tabs (Intranet, Dossiq, Pipelinq,
+   Agenda, Mail) with the active tab #e6f2f5 + petrol text + underline; a labelled magenta create button; square white search
+   field; bell, contacts, avatar with name and role as drawn.
+5. App menu modal ("nav modal"): bordered app cards with a purpose line, sections as drawn incl. an external-links section
+   (KVK-SYSTEMEN, fed from thematiq's admin `externalApps`), create row and "Menu-instellingen" as on the board.
+6. Sidebar (Dossiq/Pipelinq app navigation, via thematiq tokens): primary create button magenta #aa418c (now #154273 from the
+   NL DS layer), active item #e6f2f5 with petrol text and a straight left accent, orange count badges, section labels in caps.
+7. Global for the kvk set: headings Ciutadella-or-fallback in #00526e, buttons radius 4px, content area flat (no 16px rounded
+   frame) when the set says so.
+8. Login (kvk/SignIn): two columns (form left; right panel with figures and the "Werkplek" block as drawn), the band at the page
+   top, heading "Inloggen op de werkplek" + intro line from set config, outlined magenta login button, fields 44px radius 4.
+   The "Inloggen met je KVK-account" button appears when an OIDC provider is configured (lane KX configures Keycloak).
+Measure with PX's compdiff job (draft kvk-demo PR pinning your thematiq branch). Done = no high flags on those four kvk boards,
+and Zuiddrecht's baseline not exceeded. Small PRs per item, merge on green.
