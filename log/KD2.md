@@ -110,3 +110,4 @@ RUNNING 2026-12-01T15:03:54Z
 - 2026-12-01T15:04Z run 25: MEASURE-REQUEST kvk launchpad=7db39b9 boards=LpStart (kvk-demo main 9f0da9e pins; checks #2971 ground inset + #2972 badge 'nieuw')
 MEASURE-REQUEST kvk boards=LpStart
 - 2026-12-01T15:04Z run 25 ends (lease released). Code read: ground wrapper is borderless + flush + header padding-inline 0, links root padding 0 (#2971), so no launchpad/nextcloud-vue padding explains the remaining ~15px Werkinstructies offset; it needs the coordinator's measurement (MEASURE-REQUEST above, kvk-demo main 9f0da9e). Next event: MEASURED kvk ... line / reports/kvk/ for LpStart.
+- 2026-12-01T15:14Z run 26: nothing to do now (no MEASURED kvk line / reports/kvk for LpStart yet; MEASURE-REQUEST of 15:04 stands). Next event: the coordinator's LpStart measurement of kvk-demo main 9f0da9e.
