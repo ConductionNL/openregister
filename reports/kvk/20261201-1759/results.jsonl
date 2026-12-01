@@ -1,0 +1,7 @@
+{"board":"kvk-Header","boardComponents":20,"liveComponents":39,"paired":18,"missingOnLive":2,"extraOnLive":0,"flaggedComponents":6,"ms":21805}
+{"board":"kvk-Sidebar","boardComponents":18,"liveComponents":18,"paired":17,"missingOnLive":1,"extraOnLive":1,"flaggedComponents":2,"ms":16136}
+{"board":"kvk-AppMenu","boardComponents":21,"liveComponents":19,"paired":17,"missingOnLive":4,"extraOnLive":2,"flaggedComponents":0,"ms":26489}
+{"board":"kvk-SignIn","boardComponents":6,"liveComponents":6,"paired":6,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":8993}
+{"board":"kvk-Dashboard","boardComponents":7,"liveComponents":19,"paired":3,"missingOnLive":1,"extraOnLive":10,"flaggedComponents":3,"ms":14073}
+{"board":"kvk-LpStart","boardComponents":23,"liveComponents":19,"paired":6,"missingOnLive":4,"extraOnLive":7,"flaggedComponents":3,"ms":14734}
+{"board":"kvk-LpTeamLead","boardComponents":14,"liveComponents":9,"paired":6,"missingOnLive":5,"extraOnLive":2,"flaggedComponents":0,"ms":17268}

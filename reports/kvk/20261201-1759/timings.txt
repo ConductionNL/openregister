@@ -1,0 +1,15 @@
+disk free /mnt/c: 21 GB (before)
+checkout        5 s
+start          41 s
+smoke           8 s
+compdiff      128 s
+teardown        3 s
+disk free /mnt/c: 21 GB (after)
+
+# Build phases of the same pins, run 20261201-1726 (images reused here with REUSE_IMAGES=1):
+disk free /mnt/c: 20 GB (before)
+build-apps   1246 s
+disk free /mnt/c: 21 GB (after apps build)
+snapshot      615 s
+build-images   76 s
+disk free /mnt/c: 21 GB (after image build)
