@@ -6895,3 +6895,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-01T08:38:23Z integrator-20261201T081221-e4e147dc MERGED-TREE caeffcf29e: 1 PRs, main now ad8c410d91 = tested tree
 2026-12-01T08:38:44Z cloud worker run end (worker-32 taken and released): task_claim returned 1, no claimable rows; sleep-and-retry refused by the harness, so no retries; DEMO FOCUS winds down out-of-focus work. Ending.
+2026-12-01T08:49:42Z or-builder-3 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease held, none taken; re-checked OR main ad8c410d openspec changes: no startable in-focus OR code task (company-lookup-mock-register leased by session-20261201T083432-be747375; other demo tasks are live checks or app-side fragments, per or-builder-0/2 lines).
