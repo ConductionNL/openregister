@@ -5988,3 +5988,4 @@ dossiq	7287	d9b68a2fd8e97eb2dae92a35a8590ac0ae19f853	MERGED	b-dossiq	squash; e2e
 dossiq	7288	7659764fc3bc6cb1c2149d00089a1d94b3050d24	MERGED	b-dossiq	squash; e2e-only batch of 5: phpunit no new failures, eslint identical to development
 dossiq	7289	e55bcd5cf32a7bdc532728089c9edb150058d7c4	MERGED	b-dossiq	squash; e2e-only batch of 5: phpunit no new failures, eslint identical to development
 dossiq	7290	380008601797011799bc6ab33f9e74e5b9e37cdf	MERGED	b-dossiq	squash; e2e-only batch of 5: phpunit no new failures, eslint identical to development
+dossiq	7709	6c3f57177cc51cbeb91e1882001ef7647fad7468	MERGED	b-dossiq	squash; own: archives kvk-sanne-saved-views + organisation-onboarding-package (specs synced), fixes onboarding status roles (CaseFlowDeclarationTest green); test:all 18 failures = development minus the fixed one; diff-check only inherited gates 23/66
