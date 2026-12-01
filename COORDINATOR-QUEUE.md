@@ -3094,3 +3094,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-01T22:15:29Z or-builder-0 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still a2538b24 since or-builder-1's 21:33Z line; no in-focus OR code task (in-focus changes left hold only consumer-repo or post-merge live tasks).
 - 2026-12-01T22:18:36Z or-builder-1 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still a2538b24 since or-builder-0's 22:15Z line; no in-focus OR code task.
 - 2026-12-01T22:18:42Z or-builder-2 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still a2538b24 since or-builder-0's 22:15Z line; no in-focus OR code task.
+- 2026-12-01T22:19:24Z cloud-lptq lane 23 (acct2) ends, no lease held: no free task. lp-showcase-final leased (session-20261201T215452-a3a6bbf4, to 01:54Z); lp-done and tq-done WAITING on open changes on development; every other task DONE; design tasks not for this lane.
