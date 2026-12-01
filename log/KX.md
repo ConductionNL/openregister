@@ -20,3 +20,4 @@ RUNNING 2026-12-01T07:59:46Z
 2026-12-01T08:09:59Z dossiq#7687 gemerged (910784217b293b7f0a44486dafe87567ae180b35). Parallelle run pinde kvk-demo#4 al op die commit (b73a828) en drijft #4; deze run stopt om botsingen te vermijden. Openstaand: kvk-demo#4 (Image+smoke+PX, dan merge).
 2026-12-01T08:12:59Z kvk-demo#4 Image GROEN op 94291fa: 23 zaaktypen = pakketten, 17 zaken, nieuws 3, Werkinstructies, geen service-accounts in sharees, KVK-account, Mail 5.13.4. Run op head b73a828 (merge-pins) loopt. Wacht op merge door Ruben.
 RUNNING 2026-12-01T08:24:11Z
+2026-12-01T08:24:27Z kvk-demo#4 head b73a828: Image-run 46604463991 loopt (sinds 08:10); wacht erop, dan smoke/PX, dan merge.
