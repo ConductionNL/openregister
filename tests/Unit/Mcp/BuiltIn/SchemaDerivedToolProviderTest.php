@@ -573,7 +573,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-output-schema-payload/specs/mcp-tool-derivation/spec.md
+	 * @spec openspec/specs/mcp-tool-derivation/spec.md
 	 */
 	public function testSearchOutputSchemaCarriesTheEnvelopeOnly(): void {
 		$props = [];
@@ -622,7 +622,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-output-schema-payload/specs/mcp-tool-derivation/spec.md
+	 * @spec openspec/specs/mcp-tool-derivation/spec.md
 	 */
 	public function testGetOutputSchemaIsABareObject(): void {
 		$schema = $this->mockSchema(
@@ -652,7 +652,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-output-schema-payload/specs/mcp-tool-derivation/spec.md
+	 * @spec openspec/specs/mcp-tool-derivation/spec.md
 	 */
 	public function testDerivedToolPayloadStaysWithinBudget(): void {
 		$props = [];

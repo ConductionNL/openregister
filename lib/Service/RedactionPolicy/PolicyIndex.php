@@ -93,6 +93,27 @@ final class PolicyIndex {
 	}//end fromObjects()
 
 	/**
+	 * The rule with this uuid in either list, whatever request it is scoped to; null when it is not active.
+	 *
+	 * @param string $uuid The rule's uuid.
+	 *
+	 * @return TermRule|null
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.3
+	 */
+	public function find(string $uuid): ?TermRule {
+		foreach ($this->byList as $rules) {
+			foreach ($rules as $rule) {
+				if ($rule->uuid === $uuid) {
+					return $rule;
+				}
+			}
+		}
+
+		return null;
+	}//end find()
+
+	/**
 	 * The rules of a list that apply to a call for this request, in uuid order.
 	 *
 	 * @param string      $list       always or never.

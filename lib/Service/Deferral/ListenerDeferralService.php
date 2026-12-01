@@ -397,7 +397,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @return CauseFrame|null The cause and its run.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private static function causeNow(): ?CauseFrame {
 		$current = WriteCause::current();
@@ -420,7 +420,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @return array<int, array{cause: CauseFrame|null, entries: array<int, array<string, mixed>>}> The segments.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private static function causeSegments(array $entries, array $causes): array {
 		$segments = [];

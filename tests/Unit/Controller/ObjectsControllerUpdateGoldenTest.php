@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\ObjectTarget;
 use OCA\OpenRegister\Controller\Support\ObjectUpdate;
@@ -86,6 +87,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * @uses   \OCA\OpenRegister\Exception\CustomValidationException
  * @uses   \OCA\OpenRegister\Exception\DuplicateBlockedException
  * @uses   \OCA\OpenRegister\Exception\FolderAccessDeniedException
+ * @uses   \OCA\OpenRegister\Exception\SourcedObjectNotFoundException
  * @uses   \OCA\OpenRegister\Exception\HookStoppedException
  * @uses   \OCA\OpenRegister\Exception\LockedException
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
@@ -117,6 +119,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  */
 class ObjectsControllerUpdateGoldenTest extends TestCase {
+	use AdminFollowsGroups;
+
 	private const FIXTURE = __DIR__ . '/fixtures/objects-update-golden.json';
 
 	/** @var array<string, mixed>|null */
@@ -158,6 +162,7 @@ class ObjectsControllerUpdateGoldenTest extends TestCase {
 			'append only' => ['appendOnly'],
 			'external write' => ['dbal'],
 			'object state' => ['state'],
+			'a sourced record the caller may not write' => ['sourcedNotFound'],
 			'anything else' => ['other'],
 		];
 	}
@@ -244,6 +249,7 @@ class ObjectsControllerUpdateGoldenTest extends TestCase {
 			'appendOnly' => new AppendOnlyException('sch', 'create'),
 			'dbal' => new DbalWriteException('external', 418),
 			'state' => new ObjectStateWriteException('frozen'),
+			'sourcedNotFound' => new \OCA\OpenRegister\Exception\SourcedObjectNotFoundException('Organisation "o1" does not exist.'),
 			'other' => new RuntimeException('no'),
 		};
 	}
@@ -300,6 +306,7 @@ class ObjectsControllerUpdateGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(($setup['anonymous'] ?? false) ? null : $user);
 		$groups = $this->createMock(IGroupManager::class);
+		$this->adminFollowsGroups(groupManager: $groups);
 		$groups->method('getUserGroupIds')->willReturn((($setup['admin'] ?? false) === true) ? ['admin'] : ['staff']);
 
 		$container = $this->createMock(ContainerInterface::class);

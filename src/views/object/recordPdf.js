@@ -17,7 +17,7 @@
  */
 export function recordPdfUrl(address) {
 	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
-	return `/index.php/apps/openregister/api/objects/${parts.join('/')}/pdf`
+	return `/index.php/apps/openregister/api/v1/objects/${parts.join('/')}/pdf`
 }
 
 /**

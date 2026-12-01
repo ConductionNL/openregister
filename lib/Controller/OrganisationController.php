@@ -45,6 +45,8 @@ use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\TenantUsage\UsageRange;
 use OCA\OpenRegister\Db\TenantUsageMapperInterface;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
+use OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException;
+use OCA\OpenRegister\Service\Organisation\PromotionServiceInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\OrganisationUsageServiceInterface;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
@@ -82,6 +84,23 @@ use Psr\Log\LoggerInterface;
  */
 class OrganisationController extends Controller {
 	use HandlesExceptionsTrait;
+
+	/**
+	 * The identity facet an update may set (ADR-022 §3), as entity properties.
+	 *
+	 * @var array<int, string>
+	 */
+	private const IDENTITY_FIELDS = [
+		'summary',
+		'oin',
+		'tooi',
+		'rsin',
+		'kvk',
+		'legalName',
+		'pki',
+		'image',
+		'contactEmail',
+	];
 
 	/**
 	 * The refusal of a join or leave for another user, by operation.
@@ -194,6 +213,13 @@ class OrganisationController extends Controller {
 	private readonly ?OrganisationEditAuditorInterface $lifecycleAuditor;
 
 	/**
+	 * Promotes configuration to the next OTAP environment. Null only in legacy fixtures.
+	 *
+	 * @var ?PromotionServiceInterface
+	 */
+	private readonly ?PromotionServiceInterface $promotion;
+
+	/**
 	 * OrganisationController constructor
 	 *
 	 * @param IRequest $request HTTP request
@@ -207,6 +233,7 @@ class OrganisationController extends Controller {
 		$this->usageService = $services->domain->usageService;
 		$this->lifecycleAuditor = $services->auditing->lifecycleAuditor;
 		$this->grantAuditor = $services->domain->grantAuditor;
+		$this->promotion = $services->domain->promotion;
 		$this->organisationService = $services->domain->organisationService;
 		$this->organisationMapper = $services->mappers->organisationMapper;
 		$this->logger = $services->session->logger;
@@ -839,6 +866,7 @@ class OrganisationController extends Controller {
 			$this->handleSlugUpdate(organisation: $organisation, data: $data);
 			$this->handleActiveFieldUpdate(organisation: $organisation, data: $data);
 			$this->applySimpleFieldUpdates(organisation: $organisation, data: $data);
+			$this->applyIdentityFieldUpdates(organisation: $organisation, data: $data);
 			$this->applyArrayFieldUpdates(organisation: $organisation, data: $data);
 
 			// Handle parent update with validation (may return early on error).
@@ -1235,6 +1263,45 @@ class OrganisationController extends Controller {
 	}//end applySimpleFieldUpdates()
 
 	/**
+	 * Apply identity facet updates: the statutory identifiers and contact details.
+	 *
+	 * The same facet the organisation object projection writes (ADR-022 §3), so
+	 * an administrator can set them through this endpoint too: DiWoo publishing
+	 * needs the organisation's TOOI URI, and before this the update ignored it
+	 * (b-opencatalogi, 28 November 2026). A key that is present is written, null
+	 * clears it, a non-scalar value is skipped.
+	 *
+	 * @param object               $organisation Organisation entity.
+	 * @param array<string, mixed> $data         Request data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 */
+	private function applyIdentityFieldUpdates(object $organisation, array $data): void {
+		foreach (self::IDENTITY_FIELDS as $field) {
+			if (array_key_exists($field, $data) === false) {
+				continue;
+			}
+
+			$value = $data[$field];
+			if ($value !== null && is_scalar($value) === false) {
+				continue;
+			}
+
+			if ($value !== null) {
+				$value = trim((string)$value);
+			}
+
+			if ($value === '') {
+				$value = null;
+			}
+
+			$organisation->{'set'.ucfirst($field)}($value);
+		}
+	}//end applyIdentityFieldUpdates()
+
+	/**
 	 * Apply array field updates
 	 *
 	 * Updates array fields (groups, authorization) if provided and valid.
@@ -1542,6 +1609,43 @@ class OrganisationController extends Controller {
 
 		return Http::STATUS_INTERNAL_SERVER_ERROR;
 	}//end lifecycleStatus()
+
+	/**
+	 * Promote this organisation's configuration to a later OTAP environment.
+	 *
+	 * Admin only: the administrator check runs before either organisation is
+	 * looked up, so a refused caller learns nothing about them. The package
+	 * lands in the target as a draft set; nothing goes live until that set is
+	 * approved and deployed.
+	 *
+	 * @param string      $uuid               The organisation promoted from.
+	 * @param string|null $targetOrganisation The organisation promoted to.
+	 *
+	 * @return JSONResponse 201 with the landed set, 400 against the OTAP order or without a target, 403, 404 or 409.
+	 *
+	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 */
+	public function promote(string $uuid, ?string $targetOrganisation = null): JSONResponse {
+		if ($this->isCurrentUserAdmin() === false) {
+			return new JSONResponse(data: ['error' => 'Only administrators can promote configuration'], statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		if ($this->promotion === null) {
+			return new JSONResponse(data: ['error' => 'Configuration promotion is not available'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		if ($targetOrganisation === null || trim($targetOrganisation) === '') {
+			return new JSONResponse(data: ['error' => 'targetOrganisation is required'], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		try {
+			$result = $this->promotion->promote(sourceUuid: $uuid, targetUuid: trim($targetOrganisation));
+		} catch (PromotionRefusedException $exception) {
+			return new JSONResponse(data: $exception->toResponseBody(), statusCode: $exception->statusCode);
+		}
+
+		return new JSONResponse(data: $result, statusCode: Http::STATUS_CREATED);
+	}//end promote()
 
 	/**
 	 * Get usage data for an organisation.

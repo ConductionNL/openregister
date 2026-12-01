@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

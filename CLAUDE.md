@@ -104,6 +104,11 @@ finished locale one key short, which parity treats as fatal — procedure in
 
 ## Gotchas
 
+- **`l10n/en.mjs` is generated** (`npm run l10n:browser-en`, gate `test:l10n:browser-en`): the
+  browser catalogue for English readers, `en.js` without its identity entries. Nextcloud
+  loads `<file>.mjs` before `<file>.js`, so every page skips the ~330 KB `en.js`; the tooling
+  lists `*.js` only and keeps reading `en.js`. Regenerate it after changing a non-identity
+  English value.
 - **`clean:l10n` is a dry run on purpose.** It removes keys from all 37 files, and some
   candidates are live UI prose nobody has wrapped yet. Cross-check against
   `find:unwrapped`, then remove by hand, matching the whole quoted literal.

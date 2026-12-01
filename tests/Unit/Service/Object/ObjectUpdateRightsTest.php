@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\CauseFrame
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class ObjectUpdateRightsTest extends TestCase {
 

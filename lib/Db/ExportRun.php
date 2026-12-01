@@ -43,7 +43,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -272,7 +272,7 @@ class ExportRun extends Entity implements JsonSerializable {
 	 *
 	 * @return bool True when the retention has passed.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function isExpiredAt(DateTime $now): bool {
 		if ($this->expiresAt === null) {
@@ -287,7 +287,7 @@ class ExportRun extends Entity implements JsonSerializable {
 	 *
 	 * @return bool True when no retention was declared for it.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function isKept(): bool {
 		return $this->expiresAt === null;

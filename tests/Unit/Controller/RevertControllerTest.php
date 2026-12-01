@@ -147,7 +147,7 @@ class RevertControllerTest extends TestCase {
 	 * A restored version the current schema refuses answers 422 with the
 	 * validation errors, naming the field.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testRevertReturns422WhenRestoredDataFailsTheSchema(): void {
 		$this->request->method('getParams')->willReturn(['version' => '1.0.1']);
@@ -169,7 +169,7 @@ class RevertControllerTest extends TestCase {
 	/**
 	 * With the object service at hand, the 422 carries the errors in the shape an edit gets them.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testThe422CarriesTheErrorsAsAnEditGetsThem(): void {
 		$objects = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
@@ -204,7 +204,7 @@ class RevertControllerTest extends TestCase {
 	 * fixed sentence, and a 500 names a request id the log entry holding the
 	 * exception names too.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testNoAnswerCarriesExceptionText(): void {
 		$frozen = new ObjectEntity();

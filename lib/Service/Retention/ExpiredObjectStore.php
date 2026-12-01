@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return array<int, array{register: Register, schema: Schema}>
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function optedInTables(): array {
 		$tables = [];
@@ -95,7 +95,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return array<int, ObjectEntity>
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function expired(Register $register, Schema $schema, DateTimeImmutable $now, int $limit): array {
 		$qb = $this->expiredQuery(register: $register, schema: $schema, now: $now);
@@ -124,7 +124,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function countExpired(Register $register, Schema $schema, DateTimeImmutable $now): int {
 		$qb = $this->expiredQuery(register: $register, schema: $schema, now: $now);
@@ -145,7 +145,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return bool Whether it was deleted.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function delete(Register $register, Schema $schema, ObjectEntity $object): bool {
 		$this->objects->setRegister(register: $register);
@@ -167,7 +167,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function anonymise(Register $register, Schema $schema, ObjectEntity $object, array $data): void {
 		$this->removeFiles(object: $object);
@@ -187,7 +187,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function audit(ObjectEntity $object, string $action, array $context): void {
 		$this->sources->audit->createAuditTrailEntry(object: $object, action: $action, context: $context, actorId: self::ACTOR, actorName: self::ACTOR);

@@ -105,7 +105,7 @@ class LockAuthorization {
 	 *
 	 * @return bool True if the caller may unlock this object.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-an-administrator-may-break-a-lock-and-the-break-is-recorded
 	 */
 	public function mayUnlock(ObjectEntity $object, ?string $runUuid = null): bool {
 		$user = $this->userSession->getUser();

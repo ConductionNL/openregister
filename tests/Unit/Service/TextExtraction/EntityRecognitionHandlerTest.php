@@ -917,6 +917,37 @@ class EntityRecognitionHandlerTest extends TestCase {
 		$this->assertTrue($found, 'Expected PHONE entity to be detected');
 	}
 
+	/**
+	 * @return array<string, array{string, array<int, string>}>
+	 */
+	public static function phoneTexts(): array {
+		return [
+			'a Dutch mobile keeps its 06 prefix' => ['Bel 06-12345678 vandaag.', ['06-12345678']],
+			'a Dutch landline with spaces' => ['Bel 010 123 4567.', ['010 123 4567']],
+			'an international number with (0)' => ['Tel: +31 (0)20 123 4567', ['+31 (0)20 123 4567']],
+			'a 00-prefixed international number' => ['tel. 0031 6 12345678', ['0031 6 12345678']],
+			'a 3-3-4 number' => ['Call (555) 123-4567 now', ['(555) 123-4567']],
+			'a written date is no phone' => ['Besloten op 3 november 2026 om 10:00.', []],
+			'a PDF creation date is no phone' => ['CreationDate D:20261128103000', []],
+			'an amount is no phone' => ['Het college trekt 186000 euro uit.', []],
+			'a numeric date is no phone' => ['28-11-2026 en 2026-11-28', []],
+			'a case number is no phone' => ['zaak MZ-ZDR-2026-0412', []],
+		];
+	}//end phoneTexts()
+
+	/**
+	 * @param string             $text     The text.
+	 * @param array<int, string> $expected The phone numbers it holds.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('phoneTexts')]
+	public function testTheRegexPhoneMatchesWholeNumbersOnly(string $text, array $expected): void {
+		$entities = $this->invokePrivateMethod('detectWithRegex', [
+			new EntityDetectionQuery($text, [EntityRecognitionHandler::ENTITY_TYPE_PHONE], 0.0),
+		]);
+
+		$this->assertSame($expected, array_values(array_map(fn (array $e): string => $e['value'], $entities)));
+	}//end testTheRegexPhoneMatchesWholeNumbersOnly()
+
 	public function testDetectWithRegexReturnsEmptyForCleanText(): void {
 		$entities = $this->invokePrivateMethod('detectWithRegex', [
 			new EntityDetectionQuery('This is a clean text with no PII.', null, 0.5),

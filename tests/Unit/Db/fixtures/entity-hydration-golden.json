@@ -165,7 +165,10 @@
                 "flowStep": 7,
                 "purpose": "text-purpose",
                 "consumer": "text-consumer",
-                "triggerObject": "text-triggerObject"
+                "triggerObject": "text-triggerObject",
+                "ruleDigest": "text-ruleDigest",
+                "ruleVersion": "text-ruleVersion",
+                "category": "text-category"
             },
             "updated": [
                 "id",
@@ -206,7 +209,10 @@
                 "flowStep",
                 "purpose",
                 "consumer",
-                "triggerObject"
+                "triggerObject",
+                "ruleDigest",
+                "ruleVersion",
+                "category"
             ]
         },
         "filled json": {
@@ -256,7 +262,10 @@
                 "flowStep": 7,
                 "purpose": "text-purpose",
                 "consumer": "text-consumer",
-                "triggerObject": "text-triggerObject"
+                "triggerObject": "text-triggerObject",
+                "ruleDigest": "text-ruleDigest",
+                "ruleVersion": "text-ruleVersion",
+                "category": "text-category"
             },
             "updated": [
                 "id",
@@ -299,7 +308,10 @@
                 "flowStep",
                 "purpose",
                 "consumer",
-                "triggerObject"
+                "triggerObject",
+                "ruleDigest",
+                "ruleVersion",
+                "category"
             ]
         }
     },
@@ -897,7 +909,8 @@
     },
     "SyncRecord": {
         "jsonFields": [
-            "rawData"
+            "rawData",
+            "resolutions"
         ],
         "empty json": {
             "returnsSelf": true,
@@ -914,6 +927,11 @@
                 "errorMessage": "text-errorMessage",
                 "attempts": 7,
                 "organisation": "text-organisation",
+                "conflictReason": "text-conflictReason",
+                "tombstoned": true,
+                "tombstonedAt": "2026-02-03T04:05:06+00:00",
+                "lastAppliedAt": "2026-02-03T04:05:06+00:00",
+                "resolutions": null,
                 "updated": "2026-02-03T04:05:06+00:00",
                 "created": "2026-02-03T04:05:06+00:00"
             },
@@ -929,6 +947,10 @@
                 "errorMessage",
                 "attempts",
                 "organisation",
+                "conflictReason",
+                "tombstoned",
+                "tombstonedAt",
+                "lastAppliedAt",
                 "updated",
                 "created"
             ]
@@ -950,6 +972,13 @@
                 "errorMessage": "text-errorMessage",
                 "attempts": 7,
                 "organisation": "text-organisation",
+                "conflictReason": "text-conflictReason",
+                "tombstoned": true,
+                "tombstonedAt": "2026-02-03T04:05:06+00:00",
+                "lastAppliedAt": "2026-02-03T04:05:06+00:00",
+                "resolutions": {
+                    "k": "v"
+                },
                 "updated": "2026-02-03T04:05:06+00:00",
                 "created": "2026-02-03T04:05:06+00:00"
             },
@@ -966,6 +995,11 @@
                 "errorMessage",
                 "attempts",
                 "organisation",
+                "conflictReason",
+                "tombstoned",
+                "tombstonedAt",
+                "lastAppliedAt",
+                "resolutions",
                 "updated",
                 "created"
             ]
@@ -1868,7 +1902,11 @@
     },
     "Source": {
         "jsonFields": [
-            "authConfig"
+            "authConfig",
+            "config",
+            "protectedFields",
+            "provenance",
+            "conflictRules"
         ]
     }
 }

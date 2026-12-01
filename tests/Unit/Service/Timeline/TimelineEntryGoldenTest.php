@@ -255,7 +255,7 @@ class TimelineEntryGoldenTest extends TestCase {
 
 	private function writeService(TimelineEntryService $entries, ?callable $failing = null): TimelineWriteService {
 		$notes = $this->createMock(NoteService::class);
-		$notes->method('createNote')->willReturnCallback(
+		$notes->method('createEntryNote')->willReturnCallback(
 			function (NoteDraft $draft): array {
 				$this->log[] = 'note '.json_encode([$draft->objectUuid, $draft->message, $draft->visibility]);
 				return ['id' => 41];

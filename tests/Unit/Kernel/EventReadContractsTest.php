@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The events hand listeners the same objects as before, read through Kernel contracts.
  *
- * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
  */
 final class EventReadContractsTest extends TestCase {
 

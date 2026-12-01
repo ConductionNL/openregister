@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The attach picker's targets.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class AttachTargetFilterTest extends TestCase {
 

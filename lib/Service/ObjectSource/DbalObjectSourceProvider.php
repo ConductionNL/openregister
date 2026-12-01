@@ -671,7 +671,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return SourceInterface|null The source, or null when not found / not a database source.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 * @spec openspec/changes/dbal-source-resolution-system-context/specs/dbal-source-resolution-system-context/spec.md
+	 * @spec openspec/specs/dbal-source-resolution-system-context/spec.md
 	 */
 	private function resolveSource(array $config): ?SourceInterface {
 		$sourceId = (string)($config['sourceId'] ?? '');
@@ -719,7 +719,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @throws DependencyRefusalInterface While the source's breaker is open.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function connect(SourceInterface $source): Connection {
 		$breaker = $this->breakers;
@@ -749,7 +749,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function countOutcome(Connection $connection, bool $failed): void {
 		$breaker = $this->breakers;
@@ -956,7 +956,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @return mixed What the read returned.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function readOf(Connection $connection, array $config, callable $read): mixed {
 		if ($this->isQueryBacked(config: $config) === false) {

@@ -306,7 +306,7 @@ function isLonLat(vertex) {
  * The geo types a schema property can declare, by `format` or by `type`. The
  * same list as GeoJsonGeometryValidator::GEO_TYPES on the server.
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export const GEO_TYPES = Object.freeze([
 	'geo:point',
@@ -324,7 +324,7 @@ export const GEO_TYPES = Object.freeze([
  *
  * @param {object|null} property The property definition.
  * @return {boolean} True for a geometry property.
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function isGeoProperty(property) {
 	if (property === null || typeof property !== 'object' || Array.isArray(property)) {
@@ -340,7 +340,7 @@ export function isGeoProperty(property) {
  *
  * @param {object|null} schema The schema (with `properties`).
  * @return {string|null} The property name.
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function geoPropertyOf(schema) {
 	const properties = schema && typeof schema === 'object' ? schema.properties : null
@@ -357,7 +357,7 @@ export function geoPropertyOf(schema) {
  *
  * @param {object} layer A base layer descriptor from BASE_LAYERS.
  * @return {string} The `{z}/{x}/{y}` template.
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function tileUrl(layer) {
 	if (!layer || typeof layer.url !== 'string') {
@@ -375,7 +375,7 @@ export function tileUrl(layer) {
  *
  * @param {object} layer A drawn Leaflet layer (with `toGeoJSON()`).
  * @return {object|null} The Polygon or MultiPolygon, or null for another shape.
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function drawnArea(layer) {
 	const feature = layer && typeof layer.toGeoJSON === 'function' ? layer.toGeoJSON() : null

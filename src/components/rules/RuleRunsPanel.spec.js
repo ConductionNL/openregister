@@ -56,7 +56,7 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-const URL = '/index.php/apps/openregister/api/rules/deadline/runs'
+const URL = '/index.php/apps/openregister/api/v1/rules/deadline/runs'
 const RUNS = [
 	{
 		ranAt: '2026-01-01 10:00',
@@ -169,7 +169,7 @@ describe('RuleRunsPanel', () => {
 		await wrapper.setProps({ ruleId: 'other' })
 		await flushPromises()
 		expect(axios.get).toHaveBeenLastCalledWith(
-			'/index.php/apps/openregister/api/rules/other/runs',
+			'/index.php/apps/openregister/api/v1/rules/other/runs',
 			{ params: {} },
 		)
 	})

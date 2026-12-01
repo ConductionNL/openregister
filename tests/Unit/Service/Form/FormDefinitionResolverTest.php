@@ -114,7 +114,7 @@ class FormDefinitionResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public function testAccessDecidesTheAudience(): void {
 		$destination = ['register' => 'meldingen', 'schema' => 'melding'];

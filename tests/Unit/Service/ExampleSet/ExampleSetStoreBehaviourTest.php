@@ -549,6 +549,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	public function testAFailedLookupIsAnErrorOrNullNeverAnAbsentRow(): void {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('setRegister')->willThrowException(new RuntimeException('no such register'));
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => $operation());
 		$objects->method('find')->willThrowException(new RuntimeException('db down'));
 		$objects->expects($this->never())->method('saveObject');
 		$store = $this->store(services: [ObjectOperationsInterface::class => $objects]);

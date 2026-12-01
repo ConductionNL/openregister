@@ -4,7 +4,7 @@ import { loadNextcloudGroupsInto } from '../../services/groupSearch.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions } from './listState.js'
 
-const ORGANISATIONS = '/index.php/apps/openregister/api/organisations'
+const ORGANISATIONS = '/index.php/apps/openregister/api/v1/organisations'
 
 /**
  * Whether an organisation is the one a uuid or id names.
@@ -266,7 +266,7 @@ export const useOrganisationStore = defineStore('organisation', {
 		 */
 		/* istanbul ignore next */ // ignore this for Jest until moved into a service
 		async refreshOrganisationList() {
-			const endpoint = '/index.php/apps/openregister/api/organisations'
+			const endpoint = '/index.php/apps/openregister/api/v1/organisations'
 			const response = await fetch(endpoint, {
 				method: 'GET',
 			})
@@ -409,7 +409,7 @@ export const useOrganisationStore = defineStore('organisation', {
 			const uuid = organisationItem.uuid || organisationItem.id
 
 			const response = await fetch(
-				`/index.php/apps/openregister/api/organisations/${uuid}`,
+				`/index.php/apps/openregister/api/v1/organisations/${uuid}`,
 				withRequestToken({
 					method: 'DELETE',
 				}),

@@ -26,7 +26,7 @@ jest.mock('@nextcloud/router', () => ({
 	generateUrl: jest.fn((path) => `/index.php${path}`),
 }))
 
-const BASE = '/index.php/apps/openregister/api/schemas'
+const BASE = '/index.php/apps/openregister/api/v1/schemas'
 
 /**
  * Build a fetch Response stand-in.

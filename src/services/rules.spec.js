@@ -26,7 +26,7 @@ jest.mock('@nextcloud/router', () => ({
 		'/index.php' + path.replace(/{(\w+)}/g, (m, k) => encodeURIComponent(params[k]))),
 }))
 
-const API = '/index.php/apps/openregister/api'
+const API = '/index.php/apps/openregister/api/v1'
 
 describe('rules service', () => {
 	beforeEach(() => {

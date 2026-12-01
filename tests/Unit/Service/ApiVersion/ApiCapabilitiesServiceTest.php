@@ -82,7 +82,7 @@ class ApiCapabilitiesServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function testTheAnswerSaysAListQueryTakesAConditionTree(): void {
 		$this->assertSame(['where' => true], $this->service()->publicCapabilities()['listQuery']);

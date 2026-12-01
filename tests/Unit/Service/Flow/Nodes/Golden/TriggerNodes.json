@@ -140,7 +140,7 @@
                     "type": "select",
                     "help": "Which change starts the flow. This trigger fires on an object being created, updated or deleted. There is no \"any\" choice on purpose: a trigger names exactly one event, register and schema, so the flows an object change starts can be found without opening every flow.",
                     "required": true,
-                    "optionsFrom": "/apps/openregister/api/flow/event-catalog"
+                    "optionsFrom": "/apps/openregister/api/v1/flow/event-catalog"
                 },
                 {
                     "key": "register",
@@ -148,7 +148,7 @@
                     "type": "select",
                     "help": "There is no \"any\" choice on purpose: a trigger names exactly one event, register and schema, so the flows an object change starts can be found without opening every flow.",
                     "required": true,
-                    "optionsFrom": "/apps/openregister/api/registers"
+                    "optionsFrom": "/apps/openregister/api/v1/registers"
                 },
                 {
                     "key": "schema",
@@ -156,7 +156,7 @@
                     "type": "select",
                     "help": "Which objects of the register the flow is about. To narrow further, set a scope (one property and one value) in the JSON pane.",
                     "required": true,
-                    "optionsFrom": "/apps/openregister/api/schemas"
+                    "optionsFrom": "/apps/openregister/api/v1/schemas"
                 }
             ]
         },

@@ -79,6 +79,7 @@ use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Exception\SourcedObjectNotFoundException;
 use RuntimeException;
 use Throwable;
 
@@ -192,6 +193,8 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @param string               $id      The object id.
 	 *
 	 * @return ObjectEntity|null The virtual object, or null when absent or denied.
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	private function findOrganisation(SourcedObjectBinding $binding, string $id): ?ObjectEntity {
 		try {
@@ -205,7 +208,15 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 			return null;
 		}
 
-		return $this->toObjectEntity(binding: $binding, organisation: $organisation);
+		// The reader's rights on this one record, as `@self.can`: only an
+		// administrator of the organisation may write it (REQ-ORP-105), so a
+		// detail page offers Edit to them alone. One record, one check; the
+		// list path does not pay it per row.
+		$entity   = $this->toObjectEntity(binding: $binding, organisation: $organisation);
+		$mayWrite = $this->mayWrite(organisation: $organisation);
+		$entity->setCan(['update' => $mayWrite, 'manage' => $mayWrite]);
+
+		return $entity;
 	}//end findOrganisation()
 
 	/**
@@ -335,15 +346,18 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @return Organisation The organisation the acting user may write.
 	 *
-	 * @throws RuntimeException When the organisation is absent, merged or not writable.
+	 * @throws SourcedObjectNotFoundException When the organisation is absent or not administered by the acting user.
+	 * @throws RuntimeException              When the organisation was merged away.
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id is the interface's name.
+	 *
+	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	private function writableOrganisation(string $id): Organisation {
 		try {
 			$organisation = $this->organisationMapper->findByUuid(uuid: $id);
 		} catch (Throwable $e) {
-			throw new RuntimeException(sprintf('Organisation "%s" does not exist.', $id), 0, $e);
+			throw new SourcedObjectNotFoundException(message: sprintf('Organisation "%s" does not exist.', $id), code: 0, previous: $e);
 		}
 
 		// NOT `findByUuidFollowingMerge()`, which the read side uses. Following a
@@ -362,7 +376,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 			$this->logger->info(
 				'[ObjectSource:organisation-source] write on organisation ' . $id . ' refused: acting user is not its administrator'
 			);
-			throw new RuntimeException(sprintf('Organisation "%s" does not exist.', $id));
+			throw new SourcedObjectNotFoundException(message: sprintf('Organisation "%s" does not exist.', $id));
 		}
 
 		return $organisation;

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+ * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IDBConnection;
 /**
  * Builds the derived-copy targets of one record.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+ * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
  */
 class AnonymisationDerivedCopies {
 
@@ -63,7 +63,7 @@ class AnonymisationDerivedCopies {
 	 *
 	 * @return list<AnonymisationTarget> The targets.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function targetsFor(?int $objectId): array {
 		$targets = [new StateHistoryAnonymisationTarget(history: $this->history)];

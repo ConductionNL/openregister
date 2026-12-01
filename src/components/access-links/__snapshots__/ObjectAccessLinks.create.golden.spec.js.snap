@@ -24,7 +24,7 @@ exports[`ObjectAccessLinks.create (golden) mints a link 1`] = `
   },
   "posted": [
     [
-      "/apps/openregister/api/access-links",
+      "/apps/openregister/api/v1/access-links",
       {
         "capabilities": [
           "read",
@@ -68,7 +68,7 @@ exports[`ObjectAccessLinks.create (golden) shows a failure 1`] = `
   },
   "posted": [
     [
-      "/apps/openregister/api/access-links",
+      "/apps/openregister/api/v1/access-links",
       {
         "capabilities": [
           "read",
@@ -112,7 +112,7 @@ exports[`ObjectAccessLinks.create (golden) shows a refusal 1`] = `
   },
   "posted": [
     [
-      "/apps/openregister/api/access-links",
+      "/apps/openregister/api/v1/access-links",
       {
         "capabilities": [
           "read",

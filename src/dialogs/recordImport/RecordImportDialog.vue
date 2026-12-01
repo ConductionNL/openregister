@@ -6,7 +6,7 @@
   dialog reads no rows itself. The mapping is the server's proposal, and the
   import stays disabled while any column is neither mapped nor ignored.
 
-  @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+  @spec openspec/specs/widget-record-import/spec.md
 
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -263,7 +263,7 @@ export default {
 	},
 
 	/**
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
+	 * @spec openspec/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
 	 */
 	mounted() {
 		this.loadProposal()
@@ -277,7 +277,7 @@ export default {
 		 * Ask the server for the proposed mapping of the handed-over file.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
+		 * @spec openspec/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
 		 */
 		async loadProposal() {
 			if (!this.handoff) {
@@ -296,7 +296,7 @@ export default {
 		 *
 		 * @param {boolean} dryRun Whether nothing is written.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-a-dry-run-must-report-outcomes-without-writing
+		 * @spec openspec/specs/widget-record-import/spec.md#requirement-a-dry-run-must-report-outcomes-without-writing
 		 */
 		async run(dryRun) {
 			if (!this.canRun) {
@@ -332,7 +332,7 @@ export default {
 		 *
 		 * @param {(onProgress: (fraction: number) => void) => Promise<void>} work Receives the upload-progress callback.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/widget-record-import/tasks.md
+		 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
 		 */
 		async request(work) {
 			this.busy = true
@@ -354,7 +354,7 @@ export default {
 		 * The decisions as the server takes them: column => property, or null to ignore.
 		 *
 		 * @return {object} The decisions.
-		 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
+		 * @spec openspec/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
 		 */
 		confirmedDecisions() {
 			const confirmed = {}
@@ -385,7 +385,7 @@ export default {
 		 *
 		 * @param {string} column The column.
 		 * @param {string} value The property, IGNORE, or '' for undecided.
-		 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
+		 * @spec openspec/specs/widget-record-import/spec.md#requirement-column-mapping-must-be-confirmed-never-inferred-silently
 		 */
 		setDecision(column, value) {
 			let decision = value
@@ -418,7 +418,7 @@ export default {
 		/**
 		 * Save the failed rows as a CSV to correct and import again.
 		 *
-		 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-failed-rows-must-be-exportable-in-the-inputs-shape
+		 * @spec openspec/specs/widget-record-import/spec.md#requirement-failed-rows-must-be-exportable-in-the-inputs-shape
 		 */
 		downloadFailedRows() {
 			const file = this.failedFile
@@ -439,7 +439,7 @@ export default {
 		/**
 		 * Close the dialog and drop the handed-over file.
 		 *
-		 * @spec openspec/changes/widget-record-import/tasks.md
+		 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
 		 */
 		close() {
 			if (this.busy) {

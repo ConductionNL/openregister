@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Service\Schemas;
  * operators compare as numbers, or as moments when both sides are dates, and
  * `empty`/`notEmpty` take no `value`.
  *
- * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class RequiredWhenDeclaration {
 
@@ -116,7 +116,7 @@ final class RequiredWhenDeclaration {
 	 *
 	 * @throws PropertyVocabularyException When a condition cannot be evaluated.
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function fromProperty(array $property, string $path=''): ?self {
 		$raw = ($property[self::ANNOTATION] ?? null);
@@ -146,7 +146,7 @@ final class RequiredWhenDeclaration {
 	 *
 	 * @throws PropertyVocabularyException When a condition names an undeclared field or the property itself.
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function assertFieldsDeclared(array $declared, string $property, string $path): void {
 		foreach ($this->conditions as $condition) {
@@ -168,7 +168,7 @@ final class RequiredWhenDeclaration {
 	 *
 	 * @return bool True when the property is required for this object.
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function holds(array $data): bool {
 		foreach ($this->conditions as $condition) {
@@ -186,7 +186,7 @@ final class RequiredWhenDeclaration {
 	 *
 	 * @return string The conditions, joined with "and".
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function describe(): string {
 		$parts = [];
@@ -209,7 +209,7 @@ final class RequiredWhenDeclaration {
 	 *
 	 * @return bool True when the value is empty.
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function isEmpty(mixed $value): bool {
 		return $value === null || $value === '' || $value === [];

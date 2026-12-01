@@ -43,7 +43,7 @@ const SCHEMA = {
 	},
 }
 const REGISTER = { id: 2, schemas: [5] }
-const OBJECTS = '/index.php/apps/openregister/api/objects/2/5'
+const OBJECTS = '/index.php/apps/openregister/api/v1/objects/2/5'
 
 /**
  * Answer the list requests the tab makes on creation and the object lists.
@@ -53,10 +53,10 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/2/5'
  */
 function serve(objectsResponse) {
 	axios.get.mockImplementation((url) => {
-		if (url.endsWith('/api/schemas')) {
+		if (url.endsWith('/api/v1/schemas')) {
 			return Promise.resolve({ data: { results: [SCHEMA] } })
 		}
-		if (url.endsWith('/api/registers')) {
+		if (url.endsWith('/api/v1/registers')) {
 			return Promise.resolve({ data: { results: [REGISTER] } })
 		}
 		return Promise.resolve({ data: objectsResponse })

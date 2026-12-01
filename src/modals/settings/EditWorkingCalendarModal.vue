@@ -270,6 +270,11 @@
 					</li>
 				</ul>
 			</section>
+
+			<TermDiagnosticPanel
+				:key="(calendar && calendar.slug) || 'new'"
+				:definitionOf="toDefinition"
+				:initialSla="initialSla" />
 		</div>
 
 		<template #actions>
@@ -299,6 +304,7 @@ import Calendar from 'vue-material-design-icons/Calendar.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import SaveButton from '../../components/shared/SaveButton.vue'
 import CalendarRowButton from './CalendarRowButton.vue'
+import TermDiagnosticPanel from './TermDiagnosticPanel.vue'
 
 /**
  * Edits one working calendar and previews what its rules mean in a year.
@@ -432,6 +438,7 @@ export default {
 		NcSelect,
 		NcTextField,
 		SaveButton,
+		TermDiagnosticPanel,
 	},
 
 	props: {
@@ -441,6 +448,14 @@ export default {
 		},
 
 		calendar: {
+			type: Object,
+			default: null,
+		},
+
+		/**
+		 * A term the "Try a date" panel starts from, e.g. from a deep link.
+		 */
+		initialSla: {
 			type: Object,
 			default: null,
 		},
@@ -477,7 +492,7 @@ export default {
 		 *
 		 * @return {Array<string>} IANA zone names.
 		 *
-		 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md#requirement-a-working-calendar-counts-its-days-in-a-named-time-zone
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-counts-its-days-in-a-named-time-zone
 		 */
 		timeZoneOptions() {
 			const zones = availableTimeZones()
@@ -982,7 +997,7 @@ export default {
 			try {
 				const response = await axios.post(
 					generateUrl(
-						'/apps/openregister/api/flow-timers/calendars/preview',
+						'/apps/openregister/api/v1/flow-timers/calendars/preview',
 					),
 					{
 						calendar: this.toDefinition(),
@@ -1011,7 +1026,7 @@ export default {
 			this.error = ''
 
 			const base = generateUrl(
-				'/apps/openregister/api/objects/flow-timers/working-calendar',
+				'/apps/openregister/api/v1/objects/flow-timers/working-calendar',
 			)
 
 			try {

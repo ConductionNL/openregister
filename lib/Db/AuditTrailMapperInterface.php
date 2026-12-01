@@ -223,9 +223,22 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return AuditTrail The created (or merged) audit trail
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function recordChange(AuditedChange $change): AuditTrail;
+
+	/**
+	 * Record a read of one object, naming the read rule that granted it when one did.
+	 *
+	 * @param ObjectEntity $object      The object read.
+	 * @param string|null  $ruleDigest  The SHA-256 of the granting rule's canonical JSON, or null.
+	 * @param string|null  $ruleVersion The schema version that rule belonged to, or null.
+	 *
+	 * @return AuditTrail The `read` entry.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 */
+	public function recordRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail;
 
 	/**
 	 * Build (but do not persist) an audit trail entity for object changes.
@@ -369,6 +382,27 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	public function statisticsTotals(AuditTrail\AuditStatisticsScope $scope): array;
 
 	/**
+	 * Totals per register and schema for the given registers, in one grouped read.
+	 *
+	 * @param int[] $registerIds The register ids.
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>> Stored register value => stored schema value ('' when none) => totals.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 */
+	public function statisticsTotalsPerPair(array $registerIds): array;
+
+	/**
+	 * The audit totals of every stored register/schema pair in one grouped read,
+	 * keyed by stored register value, then stored schema value ('' for none).
+	 *
+	 * @return array<int|string, array<int|string, array{total: int, size: int}>>|null Null when the read fails.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-1
+	 */
+	public function statisticsTotalsOfEveryPair(): ?array;
+
+	/**
 	 * Updates an entity in the database
 	 *
 	 * @param AuditTrail $entity The entity to update
@@ -487,7 +521,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return int The number of entries this run tombstoned.
 	 *
-	 * @spec openspec/changes/audit-trail-purge-by-age/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-deletes-audit-trail-entries-past-the-configured-retention
 	 */
 	public function purgeExpiredLogs(): int;
 
@@ -524,6 +558,22 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function findObjectActions(string $objectUuid, AuditTrail\ActionLookupOptions $options): array;
+
+	/**
+	 * The entries a delete wrote for the objects it acted on, by the uuid of the object that triggered it.
+	 *
+	 * Reads the indexed `trigger_object` column, so the dependants of one
+	 * delete are one indexed lookup rather than a scan of the `changed` JSON.
+	 * Purged rows are left out: their evidence is gone.
+	 *
+	 * @param string                         $triggerObject The uuid of the object whose delete cascaded.
+	 * @param AuditTrail\ActionLookupOptions $options       The actions to return (every action when empty) and the row cap.
+	 *
+	 * @return array<int, AuditTrail> The matching rows, oldest first.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	public function findTriggeredActions(string $triggerObject, AuditTrail\ActionLookupOptions $options): array;
 
 	/**
 	 * Destruction entries created since a moment, oldest first, one page.
@@ -649,7 +699,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return AuditTrail The created audit trail entry
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 */

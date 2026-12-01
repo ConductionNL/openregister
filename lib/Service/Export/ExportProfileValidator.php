@@ -176,7 +176,7 @@ class ExportProfileValidator {
 	 *
 	 * @throws InvalidArgumentException When the retention is not such a number.
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
 	 */
 	private function validateRetention(array $data): void {
 		$retention = ($data['retentionDays'] ?? null);

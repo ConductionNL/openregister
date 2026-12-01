@@ -2,7 +2,7 @@
  * Sharing the active saved view by link: only its owner is offered the
  * action, and the dialog names the view by its id.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

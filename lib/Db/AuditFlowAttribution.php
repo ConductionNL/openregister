@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
  *
  * @template-extends QBMapper<AuditTrail>
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 class AuditFlowAttribution extends QBMapper implements AuditFlowAttributionInterface {
 
@@ -81,7 +81,7 @@ class AuditFlowAttribution extends QBMapper implements AuditFlowAttributionInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function apply(AuditTrail $auditTrail): void {
 		$frame = $this->currentFrame();
@@ -126,7 +126,7 @@ class AuditFlowAttribution extends QBMapper implements AuditFlowAttributionInter
 	 *
 	 * @return AuditTrail[] The rows this run caused.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
 	public function findByRun(string $runUuid, int $limit = 1000): array {
 		$qb = $this->db->getQueryBuilder();

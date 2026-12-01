@@ -974,6 +974,37 @@ class SourcesControllerTest extends TestCase {
 		$this->assertSame(404, $result->getStatus());
 	}
 
+	public function testTypesListsTheRegisteredTypesForAnAdmin(): void {
+		$types = [
+			['type' => 'rest-api', 'displayName' => 'REST API', 'application' => 'openregister', 'configSchema' => []],
+			['type' => 'opencatalogi.dcat-jsonld', 'displayName' => 'DCAT', 'application' => 'opencatalogi', 'configSchema' => ['type' => 'object']],
+		];
+		$registry = $this->createMock(SourceFetcherRegistry::class);
+		$registry->method('types')->willReturn($types);
+		$controller = $this->buildSyncController(
+			isAdmin: true,
+			fetcherRegistry: $registry,
+			pipeline: $this->createMock(HarvestPipelineService::class)
+		);
+
+		$result = $controller->types();
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(['results' => $types], $result->getData());
+	}
+
+	public function testTypesIsRefusedForANonAdmin(): void {
+		$registry = $this->createMock(SourceFetcherRegistry::class);
+		$registry->expects($this->never())->method('types');
+		$controller = $this->buildSyncController(
+			isAdmin: false,
+			fetcherRegistry: $registry,
+			pipeline: $this->createMock(HarvestPipelineService::class)
+		);
+
+		$this->assertSame(403, $controller->types()->getStatus());
+	}
+
 	// -------------------------------------------------------------------------
 	// queryPreview() — dbal-query-schema-guarded-and-previewed (design D-3)
 	// -------------------------------------------------------------------------
@@ -994,7 +1025,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * A join previews its columns and at most 50 rows.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewAnswersColumnsAndRows(): void {
 		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
@@ -1013,7 +1044,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * A non-administrator is refused before the source is read.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewRequiresAdmin(): void {
 		$controller = $this->buildController(isAdmin: false);
@@ -1025,7 +1056,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * Another organisation's source is not found.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewOfAnotherOrganisationsSourceIs404(): void {
 		$this->sourceMapper->method('find')->willThrowException(new DoesNotExistException('other organisation'));
@@ -1037,7 +1068,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * A data-changing statement is a 400 naming the rule, and nothing is written.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewRefusesAStatementThatIsNotARead(): void {
 		$source = $this->sqliteDatabaseSource();
@@ -1055,7 +1086,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * A database error answers a fixed sentence and its class, never the database's message.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewKeepsTheDatabaseMessageOut(): void {
 		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
@@ -1070,7 +1101,7 @@ class SourcesControllerTest extends TestCase {
 	/**
 	 * A source that is not a database source is refused.
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testQueryPreviewRejectsANonDatabaseSource(): void {
 		$source = new Source();

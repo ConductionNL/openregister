@@ -81,7 +81,7 @@ describe('ReferencedByTab', () => {
 		axios.get.mockResolvedValue({ data: { groups: GROUPS, total: 4 } })
 		const wrapper = await mountTab()
 		expect(axios.get).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/objects/1/2/obj-1/referenced-by',
+			'/index.php/apps/openregister/api/v1/objects/1/2/obj-1/referenced-by',
 		)
 		const headings = wrapper.findAll('.referenced-by-tab__heading').map((h) => h.text())
 		expect(headings).toEqual(['Besluit 3', 'notitie 1'])
@@ -124,7 +124,7 @@ describe('ReferencedByTab', () => {
 		await flushPromises()
 		expect(wrapper.findComponent({ name: 'TabErrorState' }).exists()).toBe(false)
 		expect(axios.get).toHaveBeenLastCalledWith(
-			'/index.php/apps/openregister/api/objects/1/2/obj-2/referenced-by',
+			'/index.php/apps/openregister/api/v1/objects/1/2/obj-2/referenced-by',
 		)
 	})
 

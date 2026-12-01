@@ -341,6 +341,8 @@ class A26NotificationMappersGoldenTest extends TestCase {
 			'watcher countsByObject'         => [$watchers, 'countsByObject', [10], [self::ROWS_TWO], false],
 			'watcher countForObject'         => [$watchers, 'countForObject', ['o-1'], [[self::COUNT_ROW]], false],
 			'watcher countForObject none'    => [$watchers, 'countForObject', ['o-1'], [[]], false],
+			'watcher countsForObjects'       => [$watchers, 'countsForObjects', [['o-1', 'o-2', 'o-1']], [self::ROWS_TWO], false],
+			'watcher countsForObjects none'  => [$watchers, 'countsForObjects', [[]], [], false],
 			'watcher subscribe existing'     => [$watchers, 'subscribe', [self::follow('alice', 'o-1')], [[self::ROW]], false],
 			'watcher subscribe mute'         => [$watchers, 'subscribe', [self::follow('alice', 'o-1'), false], [[self::ROW]], false],
 			'watcher subscribe insert'       => [$watchers, 'subscribe', [self::follow('alice', 'o-1', 'reg', 'sch'), null], [[]], false],

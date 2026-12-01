@@ -347,7 +347,8 @@ list is readable without a second request per row. This is the capability
 which is not listable, not countable and not poolable.
 
 The query SHALL support filtering by state, by `is_terminal`, by derived
-overdue, by priority, and by anchor; and SHALL support sorting by `due_at`,
+overdue, by priority, by anchor, and by a search term (`_search`) that every
+listed task's title or description holds; and SHALL support sorting by `due_at`,
 priority and creation time. It SHALL be paginated, and its result SHALL
 carry a total so a badge count does not require fetching every row.
 
@@ -358,6 +359,12 @@ used, because it silently drops rows that the current page did not contain.
 The inbox SHALL return only tasks the caller may see: assignee, candidate
 pool member, requester, watcher, or administrator. Visibility SHALL be
 enforced in the query, not by filtering a wider result afterwards.
+
+#### Scenario: The inbox narrows to a search term
+
+- **GIVEN** tasks titled "Check bouwtekeningen", "Check constructie" and "Check situatie" in the caller's inbox
+- **WHEN** they request their inbox with `_search=bouwtekeningen`
+- **THEN** only the task whose title or description holds "bouwtekeningen" SHALL be listed, filtered in the datastore, with the total counting only that task
 
 #### Scenario: One request lists my work with case context
 
@@ -645,3 +652,130 @@ SHALL warn with their count and leave the table unchanged.
 - **WHEN** the upgrade runs
 - **THEN** it warns with the count and adds no index
 - @e2e exclude {migration path, covered by the migration unit test}
+
+### Requirement: A task may wait on another task, and waits out of sight
+
+A task SHALL accept an OPTIONAL `blockedBy` on create: the uuid of the task
+it waits on. `blockedBy` SHALL be returned on every task read.
+
+Every task read SHALL carry `blocked`: true while the named blocker exists and
+is not terminal, false otherwise. `blocked` SHALL be derived on read and SHALL
+NOT be stored. A create that carries `blocked`, or a state of `blocked`, SHALL
+be refused.
+
+A create SHALL be refused when `blockedBy` names the task itself, names no
+existing task, or closes a loop of blockers. A caller who is not an administrator
+SHALL be refused a blocker they may not read in the words of one that does not exist,
+so `blockedBy` is no way to probe for a task.
+
+An inbox read SHALL leave out every blocked task, in its results and in its
+total. A read anchored to an object or a run SHALL still list blocked tasks,
+carrying `blocked` and `blockedBy`. A read with `includeBlocked=true` SHALL
+list them in any scope.
+
+The portal list of an external task SHALL leave out a blocked task, in its results
+and in its total, and a portal party SHALL NOT be able to read or complete one by its
+uuid: it answers like a task that does not exist, until the blocker is terminal.
+
+When a blocker reaches a terminal state, every open task it blocked SHALL be
+released with no person acting: it SHALL get an audit entry `released` naming
+the blocker, it SHALL be announced again to the projections, and it SHALL
+return to the inbox.
+
+#### Scenario: A blocked task stays out of the due list
+@e2e exclude unit; TaskBlockedByTest covers the predicate, the flag and the total
+
+- **GIVEN** a task assigned to Anna, blocked by an open task
+- **WHEN** Anna opens her inbox
+- **THEN** the blocked task SHALL NOT be listed
+- **AND** the total SHALL NOT count it
+
+#### Scenario: The case shows what waits and on what
+@e2e exclude unit; TaskBlockedByTest covers the anchored read
+
+- **GIVEN** the same pair, both anchored to one case
+- **WHEN** the case's tasks are read
+- **THEN** the blocked task SHALL be listed with `blocked` true and `blockedBy` naming the blocker
+
+#### Scenario: Closing the blocker releases the task
+@e2e exclude unit; TaskBlockerReleaseListenerTest covers the release, TaskBlockedByTest the flag
+
+- **GIVEN** the same pair
+- **WHEN** the blocking task is completed
+- **THEN** the blocked task SHALL get an audit entry `released`
+- **AND** its next read SHALL carry `blocked` false
+- **AND** it SHALL be back in Anna's inbox without anybody editing it
+
+#### Scenario: The blocked state cannot be set by hand
+@e2e exclude unit; TaskBlockedByTest
+
+- **GIVEN** a task with no blocker
+- **WHEN** a create sets `blocked` to true, or its state to `blocked`
+- **THEN** the create SHALL be refused
+
+#### Scenario: A task cannot wait on itself or on a loop
+@e2e exclude unit; TaskBlockedByTest
+
+- **GIVEN** task A blocked by task B
+- **WHEN** a task is created blocked by itself, by a uuid no task has, or as B's blocker with A's chain leading back to it
+- **THEN** the create SHALL be refused
+
+#### Scenario: A blocked portal task waits out of sight in the portal too
+@e2e exclude unit; TaskMapperExternalTest covers the predicate, PortalTaskServiceTest the read and the completion
+
+- **GIVEN** an external task assigned to a party, blocked by an open task
+- **WHEN** the party lists their portal tasks, reads it by its uuid, or tries to complete it
+- **THEN** it SHALL NOT be listed or counted, and reading or completing it SHALL answer as for a task that does not exist
+- **AND** once the blocker is completed the task SHALL be listed and completable again
+
+#### Scenario: A blocker the caller may not read is refused like a missing one
+@e2e exclude unit; TaskBlockedByCreateTest
+
+- **GIVEN** a task of another organisation that the caller may not read
+- **WHEN** the caller creates a task blocked by it
+- **THEN** the create SHALL be refused with the same message as for a uuid no task has
+
+### Requirement: A consuming app reads the tasks on its object
+
+OpenRegister SHALL publish `ObjectTaskReaderInterface::tasksOnObject(objectUuid)`
+in `OCA\OpenRegister\Contract`, answering every task on that object, open and
+finished, oldest first, as `ObjectTaskRecord` values carrying the task's uuid,
+title, workflow step, state, whether it is finished, its outcome, its current
+assignee, who finished it, the original performer of a delegated task
+(`onBehalfOf`), the mandate the delegation relied on, and when it was finished
+and created. The read SHALL apply no rights of its own (its caller checks the
+object), and an object without tasks, or a blank uuid, SHALL answer an empty
+list.
+
+#### Scenario: An app exports a delegated approval
+
+- **GIVEN** purchase order `po-040` whose team lead step Karin decided on behalf of Jan under the mandate "Absence of the team lead, mandate 2026-07"
+- **WHEN** the app asks `tasksOnObject("po-040")`
+- **THEN** the record of that step has `decidedBy` karin, `onBehalfOf` jan and that mandate, and the facility manager step decided directly by Pieter has no `onBehalfOf`
+
+#### Scenario: An open step has no decision yet
+
+- **GIVEN** an open step held by Lars
+- **THEN** its record is not terminal, names Lars as assignee and has no `decidedBy`, `decidedAt` or outcome
+
+### Requirement: The task subject context carries the subject's identifier
+
+A task row's `subject` SHALL carry `identifier`, the subject object's own `identifier` property when that is a
+non-empty string or number, and null otherwise. It SHALL be read in the same batch as the subject's title.
+
+#### Scenario: A case task
+
+- **GIVEN** a task on a case whose `identifier` is "2026-0074"
+- **WHEN** the inbox lists the task
+- **THEN** its `subject.identifier` is "2026-0074"
+
+### Requirement: A single task read carries its subject context
+
+`GET /api/flow-tasks/{uuid}` and the responses of the task verbs SHALL carry the same `subject` context as the task's
+inbox row.
+
+#### Scenario: A task page
+
+- **GIVEN** a task on case 2026-0074
+- **WHEN** the task page reads `GET /api/flow-tasks/{uuid}`
+- **THEN** the response's `subject.identifier` is "2026-0074"

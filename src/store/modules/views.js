@@ -69,7 +69,7 @@ const SEARCH_STATE = [
 	{ key: 'columns', field: 'columns', setter: 'setColumns', empty: () => ({}) },
 ]
 
-const VIEWS_API = '/index.php/apps/openregister/api/views'
+const VIEWS_API = '/index.php/apps/openregister/api/v1/views'
 
 /**
  * Run one request of the store: loading is on while it runs, and a failure

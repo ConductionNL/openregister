@@ -277,7 +277,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function validateCalendarRange(mixed $value, FormattedProperty $property): ?string {
 		return (new CalendarRangeValue())->validate(value: $value, property: $property);
@@ -291,7 +291,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function validateImageUrl(mixed $value, string $propertyName): ?string {
 		return (new ImageUrlValue())->validate(value: $value, propertyName: $propertyName);

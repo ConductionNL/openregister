@@ -411,7 +411,7 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @throws Throwable The breaker's refusal while it is open, or what the transport threw.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function guarded(string $uri, array $options, callable $send): IResponse {
 		$dependency = self::dependencyOf(uri: $uri, options: $options);

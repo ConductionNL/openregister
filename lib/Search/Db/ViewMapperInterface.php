@@ -50,7 +50,7 @@ interface ViewMapperInterface extends ViewFinderInterface {
 	 *
 	 * @psalm-return array<int, View>
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */
 	public function findWithAlerts(int $limit): array;
 

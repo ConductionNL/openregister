@@ -56,7 +56,8 @@ class PartyAnnotationValidator {
 		return array_merge(
 			$this->validateKind(annotation: $annotation),
 			(new PartyPropertyFields(declared: self::declaredProperties(schema: $schema)))->errors(annotation: $annotation),
-			$this->validateMaxDepth(annotation: $annotation)
+			$this->validateMaxDepth(annotation: $annotation),
+			$this->validateProfile(annotation: $annotation, schema: $schema)
 		);
 	}//end validate()
 
@@ -138,4 +139,38 @@ class PartyAnnotationValidator {
 
 		return [];
 	}//end validateMaxDepth()
+
+	/**
+	 * A declared profile must be one OpenRegister ships, and the schema must
+	 * carry its properties with their types.
+	 *
+	 * @param array<string, mixed> $annotation The annotation.
+	 * @param array<string, mixed> $schema     Shape with `properties`.
+	 *
+	 * @return array<int, array{code: string, message: string}> Errors.
+	 *
+	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 */
+	private function validateProfile(array $annotation, array $schema): array {
+		if (array_key_exists('profile', $annotation) === false) {
+			return [];
+		}
+
+		$name    = $annotation['profile'];
+		$profile = null;
+		if (is_string($name) === true) {
+			$profile = (new PartyProfiles())->find(name: trim($name));
+		}
+
+		if ($profile === null) {
+			return [
+				[
+					'code' => 'party.unknown-profile',
+					'message' => sprintf('x-openregister-party "profile" names %s, which is not a profile OpenRegister ships.', json_encode($name)),
+				],
+			];
+		}
+
+		return $profile->departures(declared: (array) ($schema['properties'] ?? []));
+	}//end validateProfile()
 }//end class

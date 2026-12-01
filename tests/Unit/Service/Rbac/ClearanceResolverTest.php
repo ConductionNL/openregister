@@ -70,4 +70,21 @@ final class ClearanceResolverTest extends TestCase {
 		$logger->expects($this->never())->method('warning');
 		$this->assertSame('zeer_geheim', (new ClearanceResolver($logger))->forAdministrator(self::scale()));
 	}
+
+	public function testOnABindingScaleAnAdministratorResolvesFromTheirGroups(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('"beheer"'));
+		$resolver = new ClearanceResolver($logger);
+		$binding  = self::scale([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups', 'default' => 'intern']);
+
+		$this->assertSame('geheim', $resolver->forAdministrator($binding, ['admin', 'recherche'], 'beheer'));
+		$this->assertSame('intern', $resolver->forAdministrator($binding, ['admin'], 'beheer'));
+	}
+
+	public function testAnUnknownAdministratorClearanceValueKeepsTheTopLevel(): void {
+		$resolver = new ClearanceResolver($this->createMock(LoggerInterface::class));
+
+		$this->assertSame('zeer_geheim', $resolver->forAdministrator(self::scale([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'top']), ['admin']));
+		$this->assertSame('zeer_geheim', $resolver->forAdministrator(self::scale([ClassificationScale::ADMINISTRATOR_CLEARANCE => 'everyone']), ['admin']));
+	}
 }

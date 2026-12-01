@@ -95,7 +95,7 @@ final class MagicTableDdl {
 	 * @param string           $tableName The table name, without prefix.
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function __construct(
 		public readonly AbstractPlatform $platform,

@@ -108,7 +108,7 @@ describe('EditSchemaProperty computed-value section (DOM)', () => {
 	it('renders the stored declaration with the loaded operator catalogue', async () => {
 		const wrapper = await open({ type: 'string', calculation: { type: 'integer', expression: { concat: ['a'] } } })
 		expect(wrapper.find('[data-testid="property-calculation"]').exists()).toBe(true)
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/schemas/calculation-operators')
+		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/schemas/calculation-operators')
 		expect(part(wrapper, 'NcSelect', 'property-calculation-type').props('modelValue').value).toBe('integer')
 		expect(part(wrapper, 'NcSelect', 'property-calculation-operators').props('options')).toEqual([
 			{ value: 'concat', label: 'concat (text): Join strings' },
@@ -142,7 +142,7 @@ describe('EditSchemaProperty computed-value section (DOM)', () => {
 		const wrapper = await open({ type: 'string', calculation: { type: 'integer', expression: { var: 'a' } } })
 		await part(wrapper, 'NcButton', 'property-calculation-try').vm.$emit('click')
 		await flushPromises()
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/schemas/calculation-evaluate', {
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/schemas/calculation-evaluate', {
 			calculation: { type: 'integer', expression: { var: 'a' } },
 			object: {},
 		})

@@ -12,7 +12,7 @@
  *
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+ * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

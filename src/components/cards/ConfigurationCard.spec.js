@@ -205,7 +205,7 @@ describe('ConfigurationCard discovered', () => {
 		const wrapper = mountCard(DISCOVERED)
 		await flushPromises()
 		expect(global.fetch).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/configurations?app=pipelinq',
+			'/index.php/apps/openregister/api/v1/configurations?app=pipelinq',
 			expect.objectContaining({ method: 'GET' }),
 		)
 		expect(badges(wrapper)).toEqual(['pipelinq', 'Discovered'])
@@ -293,7 +293,7 @@ describe('ConfigurationCard discovered', () => {
 		await wrapper.setProps({ configuration: { ...DISCOVERED, config: { app: 'shillinq' } } })
 		await flushPromises()
 		expect(global.fetch).toHaveBeenLastCalledWith(
-			'/index.php/apps/openregister/api/configurations?app=shillinq',
+			'/index.php/apps/openregister/api/v1/configurations?app=shillinq',
 			expect.anything(),
 		)
 		wrapper.vm.checkingImportStatus = true

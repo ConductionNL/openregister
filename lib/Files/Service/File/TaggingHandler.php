@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Files\Service\File;
 use Exception;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
-use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
@@ -85,13 +84,13 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 * @param ISystemTagManager $systemTagManager System tag manager.
 	 * @param ISystemTagObjectMapper $systemTagMapper System tag object mapper.
 	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param IUserSession $userSession The caller whose tag rights Nextcloud decides.
+	 * @param TagCaller $caller The caller whose tag rights Nextcloud decides, and who creates a tag for a caller without a user.
 	 */
 	public function __construct(
 		private readonly ISystemTagManager $systemTagManager,
 		private readonly ISystemTagObjectMapper $systemTagMapper,
 		private readonly LoggerInterface $logger,
-		private readonly IUserSession $userSession,
+		private readonly TagCaller $caller,
 	) {
 		$this->colours = new TagColour(systemTagManager: $systemTagManager, logger: $logger);
 	}//end __construct()
@@ -263,15 +262,13 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 * @param string $tagName Tag name.
 	 *
 	 * @return ISystemTag The new tag.
+	 *
+	 * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
 	 */
 	private function createNamedTag(string $tagName): ISystemTag {
 		$userFacing = str_starts_with($tagName, self::OBJECT_TAG_PREFIX) === false;
 
-		return $this->systemTagManager->createTag(
-			tagName: $tagName,
-			userVisible: $userFacing,
-			userAssignable: $userFacing
-		);
+		return $this->caller->createTag(tagName: $tagName, visible: $userFacing, assignable: $userFacing);
 	}//end createNamedTag()
 
 	/**
@@ -497,7 +494,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @return bool True when the tag is on the object.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function hasObjectTag(string $objectUuid, string $tagName): bool {
 		return in_array($tagName, $this->tagNamesOf(objectId: $objectUuid, objectType: self::OBJECT_TAG_TYPE), true);
@@ -518,10 +515,10 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @throws NotAuthorizedException When Nextcloud does not let the caller assign it.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/proposal.md
+	 * @spec openspec/changes/archive/2026-11-30-flow-tag-object-step/proposal.md
 	 */
 	private function assertMayAssign(ISystemTag $tag): void {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->user();
 		if ($user === null) {
 			return;
 		}

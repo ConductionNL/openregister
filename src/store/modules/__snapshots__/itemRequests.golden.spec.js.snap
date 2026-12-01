@@ -18,7 +18,7 @@ exports[`item request actions golden application.deleteApplication([{"id":"a1"}]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -57,7 +57,7 @@ exports[`item request actions golden application.deleteApplication([{"id":"a1"}]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -66,7 +66,7 @@ exports[`item request actions golden application.deleteApplication([{"id":"a1"}]
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -146,7 +146,7 @@ exports[`item request actions golden application.deleteApplication([{"id":"a1"}]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -155,7 +155,7 @@ exports[`item request actions golden application.deleteApplication([{"id":"a1"}]
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -195,7 +195,7 @@ exports[`item request actions golden application.deleteApplication([{"id":"a1"}]
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "headers": {
           "requesttoken": "test-request-token",
@@ -349,7 +349,7 @@ exports[`item request actions golden application.getApplication(["a1"]): network
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "method": "GET",
       },
@@ -391,7 +391,7 @@ exports[`item request actions golden application.getApplication(["a1"]): ok 1`] 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "method": "GET",
       },
@@ -461,7 +461,7 @@ exports[`item request actions golden application.getApplication(["a1"]): ok with
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "method": "GET",
       },
@@ -534,7 +534,7 @@ exports[`item request actions golden application.getApplication(["a1"]): refused
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "method": "GET",
       },
@@ -574,7 +574,7 @@ exports[`item request actions golden application.refreshApplicationList(["",fals
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -615,7 +615,7 @@ exports[`item request actions golden application.refreshApplicationList(["",fals
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -691,7 +691,7 @@ exports[`item request actions golden application.refreshApplicationList(["",fals
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -731,7 +731,7 @@ exports[`item request actions golden application.refreshApplicationList(["",fals
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -771,7 +771,7 @@ exports[`item request actions golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -812,7 +812,7 @@ exports[`item request actions golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -888,7 +888,7 @@ exports[`item request actions golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -928,7 +928,7 @@ exports[`item request actions golden application.refreshApplicationList(["find m
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications?_search=find%20me",
+      "/index.php/apps/openregister/api/v1/applications?_search=find%20me",
       {
         "method": "GET",
       },
@@ -968,7 +968,7 @@ exports[`item request actions golden application.refreshApplicationList([]): net
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1009,7 +1009,7 @@ exports[`item request actions golden application.refreshApplicationList([]): ok 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1085,7 +1085,7 @@ exports[`item request actions golden application.refreshApplicationList([]): ok 
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1125,7 +1125,7 @@ exports[`item request actions golden application.refreshApplicationList([]): ref
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1165,7 +1165,7 @@ exports[`item request actions golden application.saveApplication([{"id":"a1","na
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "body": "{"name":"App","active":true}",
         "headers": {
@@ -1241,7 +1241,7 @@ exports[`item request actions golden application.saveApplication([{"id":"a1","na
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "body": "{"name":"App","active":true}",
         "headers": {
@@ -1252,7 +1252,7 @@ exports[`item request actions golden application.saveApplication([{"id":"a1","na
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1366,7 +1366,7 @@ exports[`item request actions golden application.saveApplication([{"id":"a1","na
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "body": "{"name":"App","active":true}",
         "headers": {
@@ -1377,7 +1377,7 @@ exports[`item request actions golden application.saveApplication([{"id":"a1","na
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1451,7 +1451,7 @@ exports[`item request actions golden application.saveApplication([{"id":"a1","na
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications/a1",
+      "/index.php/apps/openregister/api/v1/applications/a1",
       {
         "body": "{"name":"App","active":true}",
         "headers": {
@@ -1496,7 +1496,7 @@ exports[`item request actions golden application.saveApplication([{"name":"New"}
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"name":"New"}",
         "headers": {
@@ -1572,7 +1572,7 @@ exports[`item request actions golden application.saveApplication([{"name":"New"}
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"name":"New"}",
         "headers": {
@@ -1583,7 +1583,7 @@ exports[`item request actions golden application.saveApplication([{"name":"New"}
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1697,7 +1697,7 @@ exports[`item request actions golden application.saveApplication([{"name":"New"}
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"name":"New"}",
         "headers": {
@@ -1708,7 +1708,7 @@ exports[`item request actions golden application.saveApplication([{"name":"New"}
       },
     ],
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "method": "GET",
       },
@@ -1782,7 +1782,7 @@ exports[`item request actions golden application.saveApplication([{"name":"New"}
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/applications",
+      "/index.php/apps/openregister/api/v1/applications",
       {
         "body": "{"name":"New"}",
         "headers": {
@@ -1939,7 +1939,7 @@ exports[`item request actions golden webhook.deleteWebhook(["w1"]): network fail
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
     ],
   ],
   "state": {
@@ -1965,10 +1965,10 @@ exports[`item request actions golden webhook.deleteWebhook(["w1"]): ok 1`] = `
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
     ],
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -1998,10 +1998,10 @@ exports[`item request actions golden webhook.deleteWebhook(["w1"]): ok without r
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
     ],
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2031,7 +2031,7 @@ exports[`item request actions golden webhook.deleteWebhook(["w1"]): refused 1`] 
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
     ],
   ],
   "state": {
@@ -2145,7 +2145,7 @@ exports[`item request actions golden webhook.refreshWebhookList([]): network fai
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2176,7 +2176,7 @@ exports[`item request actions golden webhook.refreshWebhookList([]): ok 1`] = `
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2207,7 +2207,7 @@ exports[`item request actions golden webhook.refreshWebhookList([]): ok without 
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2237,7 +2237,7 @@ exports[`item request actions golden webhook.refreshWebhookList([]): refused 1`]
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2267,7 +2267,7 @@ exports[`item request actions golden webhook.refreshWebhookList([true]): network
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2298,7 +2298,7 @@ exports[`item request actions golden webhook.refreshWebhookList([true]): ok 1`] 
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2329,7 +2329,7 @@ exports[`item request actions golden webhook.refreshWebhookList([true]): ok with
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2359,7 +2359,7 @@ exports[`item request actions golden webhook.refreshWebhookList([true]): refused
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2389,7 +2389,7 @@ exports[`item request actions golden webhook.saveWebhook([{"id":"w1","name":"Hoo
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
       {
         "name": "Hook",
       },
@@ -2427,13 +2427,13 @@ exports[`item request actions golden webhook.saveWebhook([{"id":"w1","name":"Hoo
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
       {
         "name": "Hook",
       },
     ],
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2474,13 +2474,13 @@ exports[`item request actions golden webhook.saveWebhook([{"id":"w1","name":"Hoo
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
       {
         "name": "Hook",
       },
     ],
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2512,7 +2512,7 @@ exports[`item request actions golden webhook.saveWebhook([{"id":"w1","name":"Hoo
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
       {
         "name": "Hook",
       },
@@ -2545,7 +2545,7 @@ exports[`item request actions golden webhook.saveWebhook([{"name":"New"}]): netw
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
       {
         "name": "New",
       },
@@ -2583,13 +2583,13 @@ exports[`item request actions golden webhook.saveWebhook([{"name":"New"}]): ok 1
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
       {
         "name": "New",
       },
     ],
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2630,13 +2630,13 @@ exports[`item request actions golden webhook.saveWebhook([{"name":"New"}]): ok w
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
       {
         "name": "New",
       },
     ],
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2668,7 +2668,7 @@ exports[`item request actions golden webhook.saveWebhook([{"name":"New"}]): refu
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
       {
         "name": "New",
       },
@@ -2785,7 +2785,7 @@ exports[`item request actions golden webhook.toggleWebhookEnabled([{"id":"w1","e
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
       {
         "enabled": false,
       },
@@ -2814,13 +2814,13 @@ exports[`item request actions golden webhook.toggleWebhookEnabled([{"id":"w1","e
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
       {
         "enabled": false,
       },
     ],
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2850,13 +2850,13 @@ exports[`item request actions golden webhook.toggleWebhookEnabled([{"id":"w1","e
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
       {
         "enabled": false,
       },
     ],
     [
-      "url:/apps/openregister/api/webhooks",
+      "url:/apps/openregister/api/v1/webhooks",
     ],
   ],
   "state": {
@@ -2886,7 +2886,7 @@ exports[`item request actions golden webhook.toggleWebhookEnabled([{"id":"w1","e
   },
   "requests": [
     [
-      "url:/apps/openregister/api/webhooks/w1",
+      "url:/apps/openregister/api/v1/webhooks/w1",
       {
         "enabled": false,
       },

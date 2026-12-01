@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * module rule is `manual`, and a response rule is `not-probed` until a probe
  * has looked at a live response.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 final class NlGovConformanceReport {
 
@@ -59,7 +59,7 @@ final class NlGovConformanceReport {
 	 *
 	 * @return array{ruleset: string, generatedAt: string, probedAt: string|null, rules: list<array<string, mixed>>, counts: array<string, int>}
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function build(OasValidationReport $report, ?array $probe, string $generatedAt): array {
 		$found  = $this->findingsByRule(report: $report);

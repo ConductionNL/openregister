@@ -43,7 +43,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use OCA\OpenRegister\Db\AuditTrail;
 /**
  * Canonicalises an audit row the way the v1 chain did.
  *
- * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 final class AuditCanonicalV1 {
 	/**
@@ -111,7 +111,7 @@ final class AuditCanonicalV1 {
 	 *
 	 * @return string SHA-256 of the v1 seed.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public static function genesisHash(): string {
 		return hash('sha256', self::GENESIS_SEED);
@@ -127,7 +127,7 @@ final class AuditCanonicalV1 {
 	 *
 	 * @return string The v1 canonical JSON.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public static function canonicalJson(AuditTrail $entry): string {
 		$serialized = $entry->jsonSerialize();
@@ -154,7 +154,7 @@ final class AuditCanonicalV1 {
 	 *
 	 * @return string The expected v1 hash.
 	 *
-	 * @spec openspec/changes/flow-object-attribution/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public static function computeHash(AuditTrail $entry, string $previousHash): string {
 		return hash('sha256', ($previousHash . self::canonicalJson(entry: $entry)));

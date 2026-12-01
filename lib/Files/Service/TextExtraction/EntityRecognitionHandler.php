@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
+use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use DateTime;
 use Exception;
@@ -35,6 +36,12 @@ use OCA\OpenRegister\Exception\AnalyzeRequestRejectedException;
 use OCA\OpenRegister\Exception\TextDisclosureNotRecordedException;
 use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
+use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
+use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
+use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
+use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
+use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
+use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
@@ -67,6 +74,14 @@ use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
  * @spec openspec/specs/text-extraction/spec.md#requirement-file-and-object-chunk-extraction-lifecycle
  */
 class EntityRecognitionHandler implements TextEntityDetectorInterface {
+
+	/**
+	 * The longest archive member path a relation keeps (the `archive_member` column's length).
+	 *
+	 * @var integer
+	 */
+	private const MEMBER_LENGTH = 1024;
+
 	/**
 	 * Entity type constants.
 	 */
@@ -148,6 +163,9 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @param LoggerInterface           $logger       Logger.
 	 * @param RedactionSettingsInterface|null $fileSettings The organisation's detection threshold (REQ-ADI-007).
 	 * @param JurisdictionPatternSets   $patternSets The jurisdiction pattern sets and their merge.
+	 * @param OfficialsDirectory|null   $officials   The register of officials a person's capacity is read from (REQ-DKP-001).
+	 * @param PersonRegisterMatcher|null $personRegisters The persons and place registers a person is matched against (REQ-DKP-003).
+	 * @param DetectionPolicyInterface|null $policy      The always and never-redact lists applied after every method (REQ-RPD-001).
 	 */
 	public function __construct(
 		private readonly EntityRecognitionStores $stores,
@@ -155,6 +173,9 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?RedactionSettingsInterface $fileSettings=null,
 		private readonly JurisdictionPatternSets $patternSets=new JurisdictionPatternSets(),
+		private readonly ?OfficialsDirectory $officials=null,
+		private readonly ?PersonRegisterMatcher $personRegisters=null,
+		private readonly ?DetectionPolicyInterface $policy=null,
 	) {
 	}//end __construct()
 
@@ -409,6 +430,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			),
 			method: $scan->method
 		);
+		$detectedEntities = $this->applyPolicy(detectedEntities: $detectedEntities, text: $scan->text, options: $options);
 
 		if (empty($detectedEntities) === true) {
 			return self::NO_ENTITIES;
@@ -416,6 +438,52 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 
 		return $this->storeDetectedEntities(detectedEntities: $detectedEntities, scan: $scan);
 	}//end detectAndStore()
+
+	/**
+	 * Apply the term lists to a method's detections: the always terms it missed are added, every match is attached.
+	 *
+	 * Runs after every detection method, so no method can skip the lists. A
+	 * failed read of the lists propagates: detection without the lists would
+	 * release what an always rule protects.
+	 *
+	 * @param array                $detectedEntities The method's detections.
+	 * @param string               $text             The chunk's text.
+	 * @param array<string, mixed> $options          Processing options; `policyContext.requestRef` scopes request rules.
+	 *
+	 * @return array The detections with the policy applied.
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+	 */
+	private function applyPolicy(array $detectedEntities, string $text, array $options): array {
+		if ($this->policy === null) {
+			return $detectedEntities;
+		}
+
+		return $this->policy->apply(detected: $detectedEntities, text: $text, requestRef: self::requestRef(options: $options));
+	}//end applyPolicy()
+
+	/**
+	 * The request a call is made for: `policyContext.requestRef` (or `policy_context.requestRef`), null for none.
+	 *
+	 * @param array<string, mixed> $options Processing options.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 */
+	private static function requestRef(array $options): ?string {
+		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
+		if (is_array($context) === false) {
+			return null;
+		}
+
+		$requestRef = trim((string) ($context['requestRef'] ?? ''));
+		if ($requestRef === '') {
+			return null;
+		}
+
+		return $requestRef;
+	}//end requestRef()
 
 	/**
 	 * Store detected entities and create chunk-entity relations.
@@ -426,16 +494,20 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @param array           $detectedEntities Array of detected entity data from detection methods.
 	 * @param ChunkEntityScan $scan             The chunk, its text, the method and the context window.
 	 *
-	 * @return array{entities_found: int, relations_created: int, entities: array} Storage results.
+	 * @return array{entities_found: int, relations_created: int, entities: array, person_register: array} Storage results.
 	 */
 	private function storeDetectedEntities(array $detectedEntities, ChunkEntityScan $scan): array {
 		$entitiesFound = 0;
 		$relationsCreated = 0;
 		$storedEntities = [];
+		$capacity = $this->capacityRun(detectedEntities: $detectedEntities);
+		$registers = $this->personRegisterRun(detectedEntities: $detectedEntities);
 
 		foreach ($detectedEntities as $detected) {
+			// REQ-DKP-003: matched against the registers before it is stored, whatever method detected it.
+			$detected = $registers->apply(detected: $detected);
 			try {
-				$storedEntities[] = $this->storeDetectedEntity(detected: $detected, scan: $scan);
+				$storedEntities[] = $this->storeDetectedEntity(detected: $detected, scan: $scan, capacity: $capacity);
 				$entitiesFound++;
 				$relationsCreated++;
 			} catch (Exception $e) {
@@ -453,24 +525,84 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			}//end try
 		}//end foreach
 
+		$this->logPersonRegisterRun(run: $registers, scan: $scan);
+
 		return [
 			'entities_found' => $entitiesFound,
 			'relations_created' => $relationsCreated,
 			'entities' => $storedEntities,
+			'person_register' => $registers->summary(),
 		];
 	}//end storeDetectedEntities()
+
+	/**
+	 * The persons and place registers for one batch of detections, read once;
+	 * a run that changes nothing when no person was detected or no register is configured.
+	 *
+	 * @param array $detectedEntities The detected entities.
+	 *
+	 * @return PersonRegisterRun
+	 *
+	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.3
+	 */
+	private function personRegisterRun(array $detectedEntities): PersonRegisterRun {
+		if ($this->personRegisters === null || $this->fileSettings === null || $this->hasPerson(detectedEntities: $detectedEntities) === false) {
+			return PersonRegisterRun::notConfigured();
+		}
+
+		return $this->personRegisters->run(
+			personRegister: $this->fileSettings->personRegister(),
+			boost: $this->fileSettings->personRegisterBoost(),
+			placeRegister: $this->fileSettings->placeRegister()
+		);
+	}//end personRegisterRun()
+
+	/**
+	 * Record a run's persons register, purpose and number of lookups (REQ-DKP-003).
+	 *
+	 * @param PersonRegisterRun $run  The run.
+	 * @param ChunkEntityScan   $scan The chunk scanned.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.3
+	 */
+	private function logPersonRegisterRun(PersonRegisterRun $run, ChunkEntityScan $scan): void {
+		$this->logger->info(
+			message: '[EntityRecognitionHandler] Persons register lookup',
+			context: ['chunk_id' => $scan->chunk->getId(), 'method' => $scan->method] + $run->summary()
+		);
+	}//end logPersonRegisterRun()
+
+	/**
+	 * Whether a batch of detections holds a PERSON.
+	 *
+	 * @param array $detectedEntities The detected entities.
+	 *
+	 * @return boolean
+	 */
+	private function hasPerson(array $detectedEntities): bool {
+		foreach ($detectedEntities as $detected) {
+			if (($detected['type'] ?? null) === self::ENTITY_TYPE_PERSON) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasPerson()
 
 	/**
 	 * Store one detected entity and the relation linking it to the chunk.
 	 *
 	 * @param array           $detected One detected entity.
 	 * @param ChunkEntityScan $scan     The chunk, its text, the method and the context window.
+	 * @param array|null      $capacity The capacity policy and officials (capacityRun()), null when no person was detected.
 	 *
 	 * @return array{type: mixed, value: mixed, confidence: mixed} The stored entity summary.
 	 *
 	 * @throws Exception When the entity or the relation cannot be stored.
 	 */
-	private function storeDetectedEntity(array $detected, ChunkEntityScan $scan): array {
+	private function storeDetectedEntity(array $detected, ChunkEntityScan $scan, ?array $capacity=null): array {
 		$chunk = $scan->chunk;
 
 		// Find or create entity.
@@ -487,10 +619,23 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$context = $this->extractContext(detected: $detected, scan: $scan);
 		$relation->setContext($this->sanitizeUtf8(value: $context));
 		$relation->setCreatedAt(new DateTime());
+		$this->suggestCapacity(relation: $relation, detected: $detected, context: $context, capacity: $capacity);
+		$relation->setPersonMatch($detected['personMatch']['source'] ?? null);
+		if (($detected['uncertain'] ?? false) === true) {
+			$relation->setUncertain(true);
+		}
+
+		$this->presetFromPolicy(relation: $relation, detected: $detected);
 
 		$this->setRelationSource(relation: $relation, chunk: $chunk);
+		$relation->setArchiveMember(self::memberOf(chunk: $chunk));
 
-		$this->stores->entityRelationMapper->insert($relation);
+		// A re-extract carries the existing relations onto the new chunks
+		// (ChunkRelationCarryOver): the same finding at the same place is not
+		// stored a second time.
+		if ($this->alreadyStored(relation: $relation) === false) {
+			$this->stores->entityRelationMapper->insert($relation);
+		}
 
 		return [
 			'type' => $detected['type'],
@@ -498,6 +643,160 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			'confidence' => $detected['confidence'],
 		];
 	}//end storeDetectedEntity()
+
+	/**
+	 * Pre-set a relation from the term rule its detection matched: the decision, the rule and the grounds.
+	 *
+	 * An always match is pre-set to redact, a never-only match to release
+	 * (`skipAnonymization` follows the decision, as a reviewer's PATCH sets it).
+	 * The lowest-uuid rule of the winning list is recorded as `policyMatch`;
+	 * every matching rule is logged. The rule's grounds fill `bases` only when
+	 * the relation holds none, so a reviewer's grounds are never overwritten.
+	 * A detection without a match is left exactly as before.
+	 *
+	 * @param EntityRelation       $relation The relation being built.
+	 * @param array<string, mixed> $detected The detection, with `policyMatch` when a rule matched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+	 */
+	private function presetFromPolicy(EntityRelation $relation, array $detected): void {
+		$match = ($detected['policyMatch'] ?? null);
+		if (is_array($match) === false || (string) ($match['rule'] ?? '') === '') {
+			return;
+		}
+
+		$decision = EntityRelation::DECISION_REDACT;
+		if (($match['decision'] ?? null) === EntityRelation::DECISION_RELEASE) {
+			$decision = EntityRelation::DECISION_RELEASE;
+		}
+
+		$relation->setRedactionDecision($decision);
+		$relation->setSkipAnonymization($decision === EntityRelation::DECISION_RELEASE);
+		$relation->setPolicyMatch((string) $match['rule']);
+		$bases = array_values(array_map('strval', (array) ($match['bases'] ?? [])));
+		if (empty($relation->getBases()) === true && $bases !== []) {
+			$relation->setBases($bases);
+		}
+
+		$this->logger->info(
+			message: '[EntityRecognitionHandler] Term rule matched a detection',
+			context: [
+				'type' => ($detected['type'] ?? null),
+				'decision' => $decision,
+				'policyMatch' => $match['rule'],
+				'matchedRules' => ($match['matched'] ?? []),
+			]
+		);
+	}//end presetFromPolicy()
+
+	/**
+	 * Whether this finding is already stored on the file at this chunk and position.
+	 *
+	 * @param EntityRelation $relation The relation about to be stored.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
+	 */
+	private function alreadyStored(EntityRelation $relation): bool {
+		$fileId = $relation->getFileId();
+		if ($fileId === null) {
+			return false;
+		}
+
+		return $this->stores->entityRelationMapper->existsForFileAtPosition(
+			fileId: (int) $fileId,
+			mention: new EntityMention(
+				entityId: (int) $relation->getEntityId(),
+				chunkId: (int) $relation->getChunkId(),
+				positionStart: (int) $relation->getPositionStart(),
+				positionEnd: (int) $relation->getPositionEnd()
+			)
+		);
+	}//end alreadyStored()
+
+	/**
+	 * The capacity policy and the officials for one batch of detections, read once; null when no person was detected.
+	 *
+	 * @param array $detectedEntities The detected entities.
+	 *
+	 * @return array{policy: CapacityPolicy, officials: list<array<string, string>>}|null
+	 *
+	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1.3
+	 */
+	private function capacityRun(array $detectedEntities): ?array {
+		if ($this->hasPerson(detectedEntities: $detectedEntities) === false) {
+			return null;
+		}
+
+		$policy = CapacityPolicy::fromStored(stored: null);
+		$source = null;
+		if ($this->fileSettings !== null) {
+			$policy = $this->fileSettings->capacityPolicy();
+			$source = $this->fileSettings->officialsSource();
+		}
+
+		$officials = [];
+		if ($this->officials !== null) {
+			$officials = $this->officials->officials(source: $source);
+		}
+
+		return ['policy' => $policy, 'officials' => $officials];
+	}//end capacityRun()
+
+	/**
+	 * Put the suggested capacity and its source on a PERSON relation (REQ-DKP-001).
+	 *
+	 * The suggestion never sets skipAnonymization: an unconfirmed suggestion is
+	 * anonymised like any other occurrence until a reviewer confirms it (REQ-DKP-002).
+	 *
+	 * @param EntityRelation $relation The relation being built.
+	 * @param array          $detected The detected entity.
+	 * @param string         $context  The text around the occurrence.
+	 * @param array|null     $capacity The capacity policy and officials (capacityRun()), null when no person was detected.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1.3
+	 */
+	private function suggestCapacity(EntityRelation $relation, array $detected, string $context, ?array $capacity): void {
+		if ($capacity === null || ($detected['type'] ?? null) !== self::ENTITY_TYPE_PERSON) {
+			return;
+		}
+
+		$suggestion = (new CapacitySuggester())->suggest(
+			name: (string) ($detected['value'] ?? ''),
+			context: $context,
+			officials: $capacity['officials'],
+			policy: $capacity['policy']
+		);
+		$relation->setCapacity($suggestion['capacity']);
+		$relation->setCapacitySource($suggestion['capacitySource']);
+	}//end suggestCapacity()
+
+	/**
+	 * The archive member path a chunk belongs to, cut to the stored length; null outside an archive.
+	 *
+	 * Archive extraction writes each member's chunks under the archive file with
+	 * `positionReference.member`, so detection over the archive runs member by
+	 * member and each relation names the member its chunk came from.
+	 *
+	 * @param Chunk $chunk The chunk the entity was found in.
+	 *
+	 * @return string|null The member path, or null.
+	 *
+	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 */
+	private static function memberOf(Chunk $chunk): ?string {
+		$member = ($chunk->getPositionReference()['member'] ?? null);
+		if (is_string($member) === false || $member === '') {
+			return null;
+		}
+
+		return mb_substr($member, 0, self::MEMBER_LENGTH);
+	}//end memberOf()
 
 	/**
 	 * Set the source references on a relation from the chunk's source type.
@@ -722,7 +1021,17 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			],
 			[
 				'type' => self::ENTITY_TYPE_PHONE,
-				'pattern' => '/\+?[1-9]\d{1,14}|\+?31\s?[0-9]{9}|\d{3}[-.\s]?\d{3}[-.\s]?\d{4}/',
+				// A phone number, not any run of digits: an international number
+				// (+ or 00, a country code, 7-13 digits, an optional (0)), a Dutch
+				// national one (0 and nine more digits) or a 3-3-4 number with
+				// separators, each standing alone. The old `\+?[1-9]\d{1,14}` read
+				// every year and amount as a phone (a PDF's CreationDate then
+				// failed redaction) and cut '06-12345678' to '12345678'.
+				'pattern' => '/(?<![\w+])(?:'
+					.'(?:\+|00)[1-9]\d{0,2}(?:[\s.-]?\(0\))?(?:[\s.-]?\d){6,12}'
+					.'|0(?:[\s.-]?\d){9}'
+					.'|\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}'
+					.')(?!\w)/',
 				'category' => self::CATEGORY_PERSONAL_DATA,
 				'confidence' => 0.7,
 			],

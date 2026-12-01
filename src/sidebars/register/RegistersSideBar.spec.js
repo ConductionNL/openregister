@@ -37,15 +37,21 @@ jest.mock('../../store/store.js', () => ({
 		getSystemTotals: null,
 		getOrphanedItems: null,
 		preload: jest.fn(),
+		preloadRegisters: jest.fn(),
 		setDateRange: jest.fn(),
 	},
 	navigationStore: { sidebarState: { registers: true }, setSidebarState: jest.fn() },
 	objectStore: {},
-	registerStore: {},
+	registerStore: { registerList: [] },
 	schemaStore: {},
 }))
 
-const { dashboardStore, navigationStore } = jest.requireMock('../../store/store.js')
+const { dashboardStore, navigationStore, registerStore } = jest.requireMock('../../store/store.js')
+// What the sidebar module asked for when it was imported (before beforeEach clears the mocks).
+const loadedAtImport = {
+	preloadRegisters: dashboardStore.preloadRegisters.mock.calls.length,
+	preload: dashboardStore.preload.mock.calls.length,
+}
 
 /**
  * Stand-ins for the sidebar, its tab and the stats block.
@@ -110,6 +116,7 @@ beforeEach(() => {
 	jest.clearAllMocks()
 	dashboardStore.loading = false
 	dashboardStore.registers = []
+	registerStore.registerList = []
 	dashboardStore.getSystemTotals = null
 	dashboardStore.getOrphanedItems = null
 	navigationStore.sidebarState = { registers: true }
@@ -139,6 +146,32 @@ describe('RegistersSideBar sections', () => {
 			{ title: 'Logs', count: 1, countLabel: 'log', variant: undefined, breakdown: { size: '100 B' } },
 			{ title: 'Files', count: 0, countLabel: 'files', variant: undefined, breakdown: null },
 		])
+	})
+
+	// openspec/changes/archive/2026-11-30-dashboard-totals-only-read task 2.2
+	it('counts the registers and schemas from the register list when the dashboard holds only the totals', async () => {
+		registerStore.registerList = [
+			{ title: 'Persons', schemas: [{ id: 1 }, { id: 2 }, { id: 3 }] },
+			{ title: 'Cases', schemas: [4] },
+			{ title: 'Parks' },
+		]
+		dashboardStore.getSystemTotals = { stats: { objects: { total: 5 } } }
+		const wrapper = await mountSidebar()
+
+		expect(blocks(wrapper, 'Register Totals').slice(0, 3).map(({ title, count }) => [title, count])).toEqual([
+			['Registers', 3],
+			['Schemas', 4],
+			['Objects', 5],
+		])
+	})
+
+	it('prefers the dashboard register entries over the register list when they are loaded', async () => {
+		dashboardStore.registers = [{ title: 'Persons', schemas: [{ id: 1 }] }, { title: 'System Totals' }]
+		registerStore.registerList = [{ title: 'A' }, { title: 'B' }, { title: 'C' }]
+		dashboardStore.getSystemTotals = { stats: {} }
+		const wrapper = await mountSidebar()
+
+		expect(blocks(wrapper, 'Register Totals').slice(0, 2).map(({ count }) => count)).toEqual([1, 1])
 	})
 
 	it('renders the orphaned items as warnings', async () => {
@@ -177,6 +210,19 @@ describe('RegistersSideBar sections', () => {
 
 		expect(wrapper.findAll('section').map((section) => section.text())).toEqual(['loading', 'loading'])
 		expect(wrapper.findAllComponents({ name: 'CnStatsBlock' })).toHaveLength(0)
+	})
+})
+
+describe('RegistersSideBar loading', () => {
+	it('loads nothing at import, so other pages do not send the dashboard read', () => {
+		expect(loadedAtImport).toEqual({ preloadRegisters: 0, preload: 0 })
+	})
+
+	it('loads only the register list when it mounts, not the dashboard charts and statistics', async () => {
+		await mountSidebar()
+
+		expect(dashboardStore.preloadRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.preload).not.toHaveBeenCalled()
 	})
 })
 

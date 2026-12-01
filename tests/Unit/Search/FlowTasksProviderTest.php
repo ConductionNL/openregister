@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\TaskInboxDueWindow
  * @uses   \OCA\OpenRegister\Service\Task\TaskInboxPage
  *
- * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
  */
 class FlowTasksProviderTest extends TestCase {
 

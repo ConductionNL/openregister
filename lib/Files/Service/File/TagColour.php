@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * an administrator coloured. Best effort: a refused update is logged and the
  * tag is still used.
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class TagColour {
 	/**
@@ -59,7 +59,7 @@ final class TagColour {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function applyIfUncoloured(ISystemTag $tag, ?string $color): void {
 		if ($color === null || $color === '' || (string)$tag->getColor() !== '') {

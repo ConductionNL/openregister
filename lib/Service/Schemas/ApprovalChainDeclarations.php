@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Schemas;
  * schema API uses it to decide whether a body has approval-position forms for
  * the Processes check to judge, so that check is only built when there is work.
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  */
 final class ApprovalChainDeclarations {
 
@@ -50,7 +50,7 @@ final class ApprovalChainDeclarations {
 	 *
 	 * @return bool True when at least one `approvers` entry carries `form`.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public static function declaresForms(array $data): bool {
 		foreach (self::chainsOf(data: $data) as $chain) {
@@ -71,7 +71,7 @@ final class ApprovalChainDeclarations {
 	 *
 	 * @return array<int|string, array<string, mixed>> The chains that are maps.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public static function chainsOf(array $data): array {
 		$chains = (((array)($data['configuration'] ?? []))[self::CHAINS_KEY] ?? null);

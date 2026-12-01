@@ -162,7 +162,7 @@ import { schemaStore } from '../../store/store.js'
  * shows the scopes the matrix compiles to for a chosen user.
  *
  * @visual exclude {Admin grid; the e2e grid and preview step is still to be added to tests/e2e/ci/rbac-department-role-matrix.spec.ts.}
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 export default {
 	name: 'SchemaRightsTab',
@@ -202,7 +202,7 @@ export default {
 		/**
 		 * Whether the schema already declares a matrix field.
 		 *
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 * @return {boolean}
 		 */
 		declared() {
@@ -213,7 +213,7 @@ export default {
 		/**
 		 * Whether the matrix field declares its values as an enum.
 		 *
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 * @return {boolean}
 		 */
 		hasEnum() {
@@ -223,7 +223,7 @@ export default {
 		/**
 		 * The schema's property names, for choosing the matrix field.
 		 *
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 * @return {string[]}
 		 */
 		propertyNames() {
@@ -233,7 +233,7 @@ export default {
 		/**
 		 * The previewed scopes, one line per action and group.
 		 *
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 * @return {Array<{action: string, group: string, condition: string}>}
 		 */
 		previewScopes() {
@@ -266,7 +266,7 @@ export default {
 		 *
 		 * @param {string} action The action.
 		 * @return {string} The label.
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		actionLabel(action) {
 			const labels = {
@@ -285,7 +285,7 @@ export default {
 		 * @param {string} group The role group.
 		 * @param {string} action The action.
 		 * @return {boolean}
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		isGranted(value, group, action) {
 			return (this.grid.cells[cellKey(value, group)] ?? []).includes(action)
@@ -298,7 +298,7 @@ export default {
 		 * @param {string} group The role group.
 		 * @param {string} action The action.
 		 * @param {boolean} granted Whether it is granted now.
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		toggle(value, group, action, granted) {
 			const key = cellKey(value, group)
@@ -312,7 +312,7 @@ export default {
 		/**
 		 * Add a field value row.
 		 *
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		addValue() {
 			const value = this.newValue.trim()
@@ -325,7 +325,7 @@ export default {
 		/**
 		 * Add a role group column.
 		 *
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		addGroup() {
 			const group = this.newGroup.trim()
@@ -338,7 +338,7 @@ export default {
 		/**
 		 * Save the matrix, and only the matrix.
 		 *
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 * @return {Promise<void>}
 		 */
 		async save() {
@@ -369,7 +369,7 @@ export default {
 		 * Look up users for the preview picker.
 		 *
 		 * @param {string} search The search text.
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 * @return {Promise<void>}
 		 */
 		async findUsers(search) {
@@ -386,7 +386,7 @@ export default {
 		/**
 		 * Load the scopes the matrix compiles to for the chosen user.
 		 *
-		 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+		 * @spec openspec/specs/rbac-scopes/spec.md
 		 * @return {Promise<void>}
 		 */
 		async loadPreview() {

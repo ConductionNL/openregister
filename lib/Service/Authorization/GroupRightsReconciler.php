@@ -41,6 +41,9 @@ use Throwable;
  * never read or written. An app whose rights were never stored (imported
  * before this existed) is left alone until its next import stores them.
  *
+ * The rules an app declares at runtime (RuntimeGroupRightsInterface, REQ-RPG-001)
+ * count as declared beside its configuration's, for the groups it declares only.
+ *
  * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
  */
 class GroupRightsReconciler {
@@ -66,12 +69,14 @@ class GroupRightsReconciler {
 	 * @param DeclaredGroupRights     $rights     Reads the group a rule names.
 	 * @param IEventDispatcher        $dispatcher Carries the administrative audit rows.
 	 * @param LoggerInterface         $logger     PSR logger.
+	 * @param RuntimeGroupRights      $runtime    The rules apps declare at runtime (REQ-RPG-001).
 	 */
 	public function __construct(
 		private readonly GroupDeclarationSources $sources,
 		private readonly DeclaredGroupRights $rights,
 		private readonly IEventDispatcher $dispatcher,
 		private readonly LoggerInterface $logger,
+		private readonly RuntimeGroupRights $runtime,
 	) {
 	}//end __construct()
 
@@ -314,9 +319,14 @@ class GroupRightsReconciler {
 				continue;
 			}
 
+			$managed = array_values(array_filter($groups, 'is_string'));
 			$declarations[$appId] = [
-				'groups' => array_values(array_filter($groups, 'is_string')),
-				'rights' => ['schemas' => ($rights['schemas'] ?? []), 'registers' => ($rights['registers'] ?? [])],
+				'groups' => $managed,
+				'rights' => $this->runtime->addTo(
+					appId: $appId,
+					rights: ['schemas' => ($rights['schemas'] ?? []), 'registers' => ($rights['registers'] ?? [])],
+					managed: $managed
+				),
 			];
 		}//end foreach
 

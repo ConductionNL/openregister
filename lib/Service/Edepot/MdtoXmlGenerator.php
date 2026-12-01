@@ -581,7 +581,7 @@ class MdtoXmlGenerator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	private function addContainment(InformatieobjectRun $run): void {
 		if ($this->containment === null) {
@@ -617,7 +617,7 @@ class MdtoXmlGenerator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
 	 */
 	private function addParties(InformatieobjectRun $run): void {
 		foreach ($this->sources->sourceReader->parties(object: $run->object) as $party) {

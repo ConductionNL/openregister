@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md
+ * @spec openspec/specs/confidentiality-classification/spec.md
  */
 
 declare(strict_types=1);

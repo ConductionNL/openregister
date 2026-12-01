@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use UnexpectedValueException;
 /**
  * The operation, tag, target, colour and create rule of a tag step.
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class TagStepConfig {
 	/**
@@ -64,7 +64,7 @@ final class TagStepConfig {
 	 *
 	 * @throws UnexpectedValueException When the configuration cannot be run.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function validate(array $config): void {
 		if (in_array(($config['operation'] ?? null), self::OPERATIONS, true) === false) {
@@ -93,7 +93,7 @@ final class TagStepConfig {
 	 *
 	 * @throws UnexpectedValueException When the colour is not six hex digits.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function colour(array $config): ?string {
 		$color = ($config['color'] ?? null);
@@ -117,7 +117,7 @@ final class TagStepConfig {
 	 *
 	 * @return bool True unless `createIfMissing` is off.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function mayCreate(array $config): bool {
 		return in_array(($config['createIfMissing'] ?? true), self::OFF, true) === false;

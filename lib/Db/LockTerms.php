@@ -25,7 +25,7 @@ use DateTime;
  *
  * A run uuid that is blank after trimming takes the user lock, exactly as a missing one does.
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
  */
 final class LockTerms {
 
@@ -51,7 +51,7 @@ final class LockTerms {
 	 *
 	 * @return array{kind: string, runUuid: ?string, user: string, process: ?string, created: string, duration: ?int}
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	public function payloadFor(string $userId, DateTime $now): array {
 		[$kind, $runUuid] = $this->holder();

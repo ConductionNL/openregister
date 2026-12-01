@@ -86,7 +86,7 @@ export default {
 			this.loading = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/settings/edepot'),
+					generateUrl('/apps/openregister/api/v1/settings/edepot'),
 				)
 				this.fingerprint = response.data?.hostKeyFingerprint || ''
 			} catch {
@@ -109,7 +109,7 @@ export default {
 			try {
 				const fingerprint = this.fingerprint.trim()
 				await axios.patch(
-					generateUrl('/apps/openregister/api/settings/edepot'),
+					generateUrl('/apps/openregister/api/v1/settings/edepot'),
 					{ hostKeyFingerprint: fingerprint },
 				)
 				this.fingerprint = fingerprint

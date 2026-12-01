@@ -108,6 +108,12 @@
 				</NcButton>
 			</form>
 
+			<LinkJourneyForm
+				v-if="may('edit') && body.link.journey"
+				:anchor="anchor"
+				:password="password"
+				@saved="open" />
+
 			<form
 				v-if="may('upload')"
 				class="access-link-page__upload"
@@ -144,6 +150,7 @@ import {
 	NcPasswordField,
 	NcTextArea,
 } from '@nextcloud/vue'
+import LinkJourneyForm from '../../components/access-links/LinkJourneyForm.vue'
 import { refusalMessage } from '../../components/access-links/refusalMessage.js'
 import {
 	fileAsBase64,
@@ -157,11 +164,12 @@ import {
  * opens, its public comments, and a comment box and upload field when the
  * link allows them. Replaces the raw JSON the link used to answer with.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 export default {
 	name: 'AccessLinkPage',
 	components: {
+		LinkJourneyForm,
 		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
@@ -193,7 +201,7 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {Array<{key: string, value: string}>} The record's readable fields.
 		 */
 		fields() {
@@ -209,7 +217,7 @@ export default {
 		t,
 		n,
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {Promise<void>}
 		 */
 		async open() {
@@ -257,7 +265,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @param {string} capability The capability.
 		 * @return {boolean} Whether the link declares it.
 		 */
@@ -266,7 +274,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {Promise<void>}
 		 */
 		async comment() {
@@ -282,7 +290,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {Promise<void>}
 		 */
 		async upload() {

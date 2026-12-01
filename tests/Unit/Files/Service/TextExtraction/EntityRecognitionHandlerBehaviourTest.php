@@ -342,10 +342,16 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 	}//end testAPhoneMatchInsideAValidBsnIsDroppedButOtherPhonesStay()
 
 	public function testWithoutAValidBsnThePhoneMatchIsKept(): void {
-		$entities = $this->detect(EntityRecognitionHandler::METHOD_REGEX, 'nummer 111222334', ['SSN', 'PHONE']);
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_REGEX, 'nummer 0612345678', ['SSN', 'PHONE']);
 
 		$this->assertSame(['PHONE'], $this->types($entities));
 	}//end testWithoutAValidBsnThePhoneMatchIsKept()
+
+	public function testANineDigitRunThatFailsTheElfproefIsNeitherABsnNorAPhone(): void {
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_REGEX, 'nummer 111222334', ['SSN', 'PHONE']);
+
+		$this->assertSame([], $this->types($entities));
+	}//end testANineDigitRunThatFailsTheElfproefIsNeitherABsnNorAPhone()
 	/**
 	 * Store one regex e-mail hit from an object chunk, with the given container.
 	 *

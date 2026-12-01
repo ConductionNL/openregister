@@ -43,7 +43,7 @@ use InvalidArgumentException;
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+ * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
  */
 class InvalidNoteParentException extends InvalidArgumentException {
 

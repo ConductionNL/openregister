@@ -249,7 +249,7 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
  * @return {Promise<object>} The response; its data is the verification
  */
 function requestVerification() {
-	return axios.get(generateUrl('/apps/openregister/api/audit-trails/verify'))
+	return axios.get(generateUrl('/apps/openregister/api/v1/audit-trails/verify'))
 }
 
 export default {
@@ -329,7 +329,7 @@ export default {
 		async loadStatus() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/audit-trails/integrity'),
+					generateUrl('/apps/openregister/api/v1/audit-trails/integrity'),
 				)
 				this.status = response.data
 			} catch (error) {

@@ -59,6 +59,7 @@ use OCA\OpenRegister\Files\Service\File\RegisterFolderProvisionerInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Archival\SelectionListSeeder;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
@@ -152,7 +153,9 @@ class ImportHandler {
 	/**
 	 * Per schema id, the uuid of every seed object this seed pass stored or found, by its slug.
 	 *
-	 * @var array<string, array<string, string>>
+	 * Keys are int when the id or slug is numeric: PHP turns a numeric-string key into an int.
+	 *
+	 * @var array<int|string, array<int|string, string>>
 	 */
 	private array $seedObjectUuids = [];
 
@@ -245,7 +248,7 @@ class ImportHandler {
 	 *
 	 * @var ShippedRegisterBaseline
 	 */
-	private ShippedRegisterBaseline $shippedRegisterBaseline;
+	private ShippedRegisterBaseline $registerBaseline;
 
 	/**
 	 * Creates and updates the Configuration of an app import.
@@ -349,6 +352,13 @@ class ImportHandler {
 	 * @var SelectionListSeeder|null
 	 */
 	private ?SelectionListSeeder $selectionListSeeder = null;
+
+	/**
+	 * Writes the processing activities a configuration declares as drafts; optional, set by the factory.
+	 *
+	 * @var ProcessingCatalogueSeederInterface|null
+	 */
+	private ?ProcessingCatalogueSeederInterface $catalogueSeeder = null;
 
 	/**
 	 * The shipped version of each seed object, built on first use from the app config.
@@ -461,7 +471,7 @@ class ImportHandler {
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
 		$this->duplicates = new ImportDuplicates(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, logger: $logger);
 		$this->shippedBaseline = new ShippedSchemaBaseline(guard: $schemaSteps->shippedGuard, logger: $logger);
-		$this->shippedRegisterBaseline = new ShippedRegisterBaseline(guard: $schemaSteps->shippedGuard);
+		$this->registerBaseline = new ShippedRegisterBaseline(guard: $schemaSteps->shippedGuard);
 		$this->appConfigurations = new AppConfigurationRecord(configurationMapper: $this->configurationMapper, logger: $logger);
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
@@ -661,6 +671,22 @@ class ImportHandler {
 	public function setSelectionListSeeder(?SelectionListSeeder $selectionListSeeder): void {
 		$this->selectionListSeeder = $selectionListSeeder;
 	}//end setSelectionListSeeder()
+
+	/**
+	 * Set the processing catalogue seeder.
+	 *
+	 * Optional: when null, the activities a configuration declares in
+	 * `x-openregister-processing` are not written to the record of processing.
+	 *
+	 * @param ProcessingCatalogueSeederInterface|null $catalogueSeeder The seeder.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
+	 */
+	public function setProcessingCatalogueSeeder(?ProcessingCatalogueSeederInterface $catalogueSeeder): void {
+		$this->catalogueSeeder = $catalogueSeeder;
+	}//end setProcessingCatalogueSeeder()
 
 	/**
 	 * Lazily resolve the dependency-free RBAC group collector.
@@ -969,7 +995,7 @@ class ImportHandler {
 			$existingRegister = $this->findRegisterForImport(data: $data, options: $options);
 			if ($existingRegister === null) {
 				$created = $this->createImportedRegister(data: $data, options: $options);
-				$this->shippedRegisterBaseline->record(data: $data, options: $options);
+				$this->registerBaseline->record(data: $data, options: $options);
 
 				return $created;
 			}
@@ -1028,7 +1054,7 @@ class ImportHandler {
 			$existingRegister = $this->registerMapper->updateFromArray(id: $existingRegister->getId(), object: $data);
 			$this->stampImportProvenance(register: $existingRegister, options: $options);
 			$updated = $this->registerMapper->update($existingRegister);
-			$this->shippedRegisterBaseline->record(data: $data, options: $options);
+			$this->registerBaseline->record(data: $data, options: $options);
 
 			return $updated;
 		} catch (Exception $e) {
@@ -1395,10 +1421,16 @@ class ImportHandler {
 	 * and scoping to the register's list alone made every later import create
 	 * a twin (dossiq, 29 Sep: 17 slugs twice).
 	 *
+	 * A schema of the register renamed since answers to its former slug, after
+	 * the current slugs, so an app update that still ships the old slug updates
+	 * the renamed schema and creates nothing.
+	 *
 	 * @param ImportedSchemaLookup $lookup            The schema data and the importing application id.
 	 * @param array                $registerSchemaIds Pre-import schema ids of the target register(s).
 	 *
 	 * @return Schema|null The schema already in scope, or null (create a new one).
+	 *
+	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md
 	 */
 	private function resolveSchemaWithinRegisterScope(ImportedSchemaLookup $lookup, array $registerSchemaIds): ?Schema {
 		$data = $lookup->data;
@@ -1406,6 +1438,13 @@ class ImportHandler {
 		$existingSchema = $this->schemaMapper->findBySlugInIds(slug: $data['slug'], schemaIds: $registerSchemaIds);
 		if ($existingSchema !== null) {
 			return $existingSchema;
+		}
+
+		// A schema renamed since the app last shipped it answers to its former
+		// slug, so the update finds it instead of creating the old one again.
+		$renamed = $this->schemaMapper->findByFormerSlugInIds(slug: (string)$data['slug'], schemaIds: $registerSchemaIds);
+		if ($renamed !== null) {
+			return $renamed;
 		}
 
 		$orphan = $this->findOwnUnlinkedSchema(slug: (string)$data['slug'], appId: $appId);
@@ -2149,7 +2188,7 @@ class ImportHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	private function noteDiscardedAnnotations(Schema $schema): void {
 		$this->discardedAnnotations[(string)$schema->getSlug()] = $this->schemaMapper->discardedAnnotations();
@@ -2622,10 +2661,10 @@ class ImportHandler {
 		// app/register own this slug" (how a foreign same-slug schema gets silently reused).
 		$run->slugToSchemaIds = $this->computeRegisterScopedSchemaIds(data: $run->data);
 
-		$this->importSchemaComponents(run: $run);
-		$this->importRegisterComponents(run: $run);
+		$this->importSchemasAndRegisters(run: $run);
 		$this->importMappingComponents(run: $run);
 		$this->seedSelectionLists(run: $run);
+		$this->seedProcessingCatalogue(run: $run);
 
 		// Resolve `@ref:<slug>` seed-reference tokens to concrete target UUIDs
 		// before the import loop: the referenced schema properties are
@@ -2634,6 +2673,61 @@ class ImportHandler {
 		$run->data = $this->resolveSeedReferenceTokens(data: $run->data, appId: $run->appId);
 		$this->importListedObjects(run: $run);
 	}//end importComponents()
+
+	/**
+	 * Import the schemas and registers, or, for demo data onto installed registers, use theirs.
+	 *
+	 * A `type: mock` configuration whose registers all exist fills the app's
+	 * own schemas: it creates no schema and leaves the registers as they are.
+	 *
+	 * @param ImportRun $run The import.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function importSchemasAndRegisters(ImportRun $run): void {
+		$mock = new MockImportTarget(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper);
+		$target = $mock->resolve(data: $run->data);
+		if ($target === null) {
+			$this->importSchemaComponents(run: $run);
+			$this->importRegisterComponents(run: $run);
+			return;
+		}
+
+		$this->useMockImportTarget(run: $run, target: $target);
+		$without = $mock->withoutObjectsOf(data: $run->data, missing: $target['missing']);
+		$run->data = $without['data'];
+		$run->result['skipped']['objects'] += $without['removed'];
+	}//end importSchemasAndRegisters()
+
+	/**
+	 * Point the import maps at the installed registers and schemas a mock configuration fills.
+	 *
+	 * @param ImportRun $run    The import.
+	 * @param array     $target What {@see MockImportTarget::resolve()} found: registers, schemas and missing slugs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function useMockImportTarget(ImportRun $run, array $target): void {
+		foreach ($target['registers'] as $slug => $register) {
+			$this->registersMap[$slug] = $register;
+		}
+
+		foreach ($target['schemas'] as $slug => $schema) {
+			$this->schemasMap[$slug] = $schema;
+		}
+
+		foreach ($target['missing'] as $slug) {
+			$run->result['skipped']['schemas']++;
+			$this->logger->warning(
+				message: "[ImportHandler] Demo data names schema '{$slug}', which its register does not hold; not created, and its objects are not imported",
+				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $run->appId, 'schemaSlug' => $slug]
+			);
+		}
+	}//end useMockImportTarget()
 
 	/**
 	 * Import the schemas of a configuration in two passes.
@@ -3218,6 +3312,33 @@ class ImportHandler {
 	}//end seedSelectionLists()
 
 	/**
+	 * Write the processing activities the configuration declares to the record of processing, as drafts.
+	 *
+	 * An activity whose code the record already holds is left as it is. A
+	 * failure is counted in the result and never stops the import.
+	 *
+	 * @param ImportRun $run The import.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
+	 */
+	private function seedProcessingCatalogue(ImportRun $run): void {
+		if ($this->catalogueSeeder === null) {
+			return;
+		}
+
+		try {
+			$run->result['processingActivities'] = $this->catalogueSeeder->seed(data: $run->data);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'[ImportHandler] the declared processing activities could not be seeded',
+				['app' => $run->appId, 'error' => $e->getMessage()]
+			);
+		}
+	}//end seedProcessingCatalogue()
+
+	/**
 	 * Import the objects a configuration lists, retrying each failure once after the rest.
 	 *
 	 * An object may name another that comes later in the list, and a listener
@@ -3365,7 +3486,7 @@ class ImportHandler {
 	 * @return string The identity, '' when it has none.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
-	 * @spec openspec/changes/config-import-seed-objects
+	 * @spec openspec/specs/import-resilient-per-entity-and-no-user-context/spec.md#requirement-top-level-objects-array-is-an-accepted-seed-object-source
 	 */
 	private function seedIdentity(array $seedSelf): string {
 		$seedKey = (string)($seedSelf['uuid'] ?? $seedSelf['id'] ?? '');
@@ -6047,7 +6168,7 @@ class ImportHandler {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-30-a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
 	 */
 	private function storeSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$object->identifier = ($object->data['uuid']
@@ -6167,7 +6288,7 @@ class ImportHandler {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-30-a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
 	 */
 	private function insertSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$createdObject = ($this->routingMapper ?? $this->objectEntityMapper)->insert($this->newSeedEntity(object: $object));
@@ -6220,7 +6341,8 @@ class ImportHandler {
 		$objectEntity->setUuid($object->data['uuid'] ?? \Symfony\Component\Uid\Uuid::v4()->toRfc4122());
 		$objectEntity->setSchema($object->schema->getId());
 		$objectEntity->setRegister($object->registerId);
-		$objectEntity->setObject($this->withSeedReferencesResolved(object: $object, data: $this->withoutSeedMetadataKeys(objectData: $object->data, schema: $object->schema)));
+		$seedData = $this->withoutSeedMetadataKeys(objectData: $object->data, schema: $object->schema);
+		$objectEntity->setObject($this->withSeedReferencesResolved(object: $object, data: $seedData));
 		$this->applySeedSlug(entity: $objectEntity, object: $object);
 		$now = new DateTime();
 		$objectEntity->setCreated($now);
@@ -6239,7 +6361,7 @@ class ImportHandler {
 	 *
 	 * @return array<string, mixed> The data.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function withSeedReferencesResolved(SeedDataObject $object, array $data): array {
 		$resolver = new SeedReferenceResolver(
@@ -6259,7 +6381,7 @@ class ImportHandler {
 	 *
 	 * @return string|null The uuid.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function seedReferenceUuid(SeedDataObject $object, string $target, string $slug): ?string {
 		$schema = $this->seedReferenceSchema(target: $target, register: $object->register);
@@ -6296,7 +6418,7 @@ class ImportHandler {
 	 *
 	 * @return Schema|null The schema, or null when there is none.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function seedReferenceSchema(string $target, ?Register $register = null): ?Schema {
 		if (($this->schemasMap[$target] ?? null) !== null) {
@@ -6318,7 +6440,7 @@ class ImportHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function noteSeedObjectUuid(SeedDataObject $object, string $uuid): void {
 		if ($object->schema === null || $uuid === '' || is_scalar($object->slug) === false) {

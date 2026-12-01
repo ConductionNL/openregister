@@ -43,7 +43,13 @@ class ExampleSetValuesTest extends TestCase {
 		parent::setUp();
 		$this->values  = new ExampleSetValues();
 		$this->context = [
-			'cast'    => ['sanne' => ['bsn' => '999994001', 'address' => ['number' => 14, 'street' => 'Lindelaan']]],
+			'cast'    => [
+				'sanne' => ['bsn' => '999994001', 'address' => ['number' => 14, 'street' => 'Lindelaan']],
+				'firm'  => [
+					'officers' => [['name' => 'Sanne', 'since' => '{{date:-21}}', 'houseNumber' => 14]],
+					'loop'     => ['{{cast:sanne.bsn}}'],
+				],
+			],
 			'objects' => ['case-1' => ['id' => 'abc', 'identifier' => 'Z-1']],
 			'files'   => ['dossier-1' => [20525, 20526]],
 			'lookups' => ['caseType' => 'type-uuid'],
@@ -77,6 +83,10 @@ class ExampleSetValuesTest extends TestCase {
 			'organisation'              => ['{{organisation:zuiddrecht}}', 'org-uuid'],
 			'instance'                  => ['{{instance:baseUrl}}/x', 'https://cloud.example.test/x'],
 			'a file id keeps its type'  => ['{{file:dossier-1.1}}', 20526],
+			'a cast list fills its days' => [
+				'{{cast:firm.officers}}',
+				[['name' => 'Sanne', 'since' => '2026-09-22', 'houseNumber' => 14]],
+			],
 		];
 	}
 
@@ -157,6 +167,19 @@ class ExampleSetValuesTest extends TestCase {
 
 		$this->assertSame([$placeholder], $gaps);
 		$this->assertSame('a '.$placeholder, $filled['x']);
+	}
+
+	/**
+	 * A cast value that quotes the cast again is a gap and stays as written, so a fill never loops.
+	 *
+	 * @return void
+	 */
+	public function testACastValueNeverQuotesTheCast(): void {
+		$gaps   = [];
+		$filled = $this->values->fill(value: '{{cast:firm.loop}}', scope: new ExampleSetFillScope(context: $this->context, gaps: $gaps));
+
+		$this->assertSame(['{{cast:sanne.bsn}}'], $filled);
+		$this->assertSame(['{{cast:sanne.bsn}}'], $gaps);
 	}
 
 	public function testAPlannedObjectStandsInForAFieldTheRegisterMakes(): void {

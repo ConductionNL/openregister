@@ -854,7 +854,7 @@ export default {
 			this.loadingMappings = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/mappings'),
+					generateUrl('/apps/openregister/api/v1/mappings'),
 					{ params: { _limit: 500 } },
 				)
 				const rows = response.data?.results || []
@@ -1057,7 +1057,7 @@ export default {
 			this.loadingEvents = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/webhooks/events'),
+					generateUrl('/apps/openregister/api/v1/webhooks/events'),
 				)
 
 				if (response.data.events) {
@@ -1193,7 +1193,7 @@ function previewFailedText() {
  * @return {Promise<object>} The axios response
  */
 function requestPreview(webhookItem, selectedEvent) {
-	return axios.post(generateUrl('/apps/openregister/api/webhooks/preview'), {
+	return axios.post(generateUrl('/apps/openregister/api/v1/webhooks/preview'), {
 		mapping: webhookItem.mapping ?? null,
 		configuration: webhookItem.configuration || {},
 		event: selectedEvent || undefined,

@@ -193,7 +193,7 @@ exports[`translation requests golden fetchByObject(["o/2"]): empty 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/translations/object/o%2F2",
+      "url:/apps/openregister/api/v1/translations/object/o%2F2",
       {
         "params": {},
       },
@@ -250,7 +250,7 @@ exports[`translation requests golden fetchByObject(["o/2"]): full 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/translations/object/o%2F2",
+      "url:/apps/openregister/api/v1/translations/object/o%2F2",
       {
         "params": {},
       },
@@ -320,7 +320,7 @@ exports[`translation requests golden fetchByObject(["o/2"]): rejected 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/translations/object/o%2F2",
+      "url:/apps/openregister/api/v1/translations/object/o%2F2",
       {
         "params": {},
       },
@@ -378,7 +378,7 @@ exports[`translation requests golden fetchByObject(["o/2"]): rejected without me
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/translations/object/o%2F2",
+      "url:/apps/openregister/api/v1/translations/object/o%2F2",
       {
         "params": {},
       },
@@ -431,7 +431,7 @@ exports[`translation requests golden fetchByObject(["o1","s1"]): empty 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/translations/object/o1",
+      "url:/apps/openregister/api/v1/translations/object/o1",
       {
         "params": {
           "schema": "s1",
@@ -468,7 +468,7 @@ exports[`translation requests golden fetchByObject(["o1","s1"]): full 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/translations/object/o1",
+      "url:/apps/openregister/api/v1/translations/object/o1",
       {
         "params": {
           "schema": "s1",
@@ -518,7 +518,7 @@ exports[`translation requests golden fetchByObject(["o1","s1"]): rejected 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/translations/object/o1",
+      "url:/apps/openregister/api/v1/translations/object/o1",
       {
         "params": {
           "schema": "s1",
@@ -578,7 +578,7 @@ exports[`translation requests golden fetchByObject(["o1","s1"]): rejected withou
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/translations/object/o1",
+      "url:/apps/openregister/api/v1/translations/object/o1",
       {
         "params": {
           "schema": "s1",
@@ -633,7 +633,7 @@ exports[`translation requests golden setStatus(["missing","title","nl","approved
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/missing/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/missing/title/nl/status",
       {
         "status": "approved",
       },
@@ -686,7 +686,7 @@ exports[`translation requests golden setStatus(["missing","title","nl","approved
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/missing/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/missing/title/nl/status",
       {
         "status": "approved",
       },
@@ -744,7 +744,7 @@ exports[`translation requests golden setStatus(["missing","title","nl","approved
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/missing/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/missing/title/nl/status",
       {
         "status": "approved",
       },
@@ -802,7 +802,7 @@ exports[`translation requests golden setStatus(["missing","title","nl","approved
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/missing/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/missing/title/nl/status",
       {
         "status": "approved",
       },
@@ -1035,7 +1035,7 @@ exports[`translation requests golden setStatus(["o1","title","nl","human_reviewe
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/o1/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/o1/title/nl/status",
       {
         "status": "human_reviewed",
       },
@@ -1088,7 +1088,7 @@ exports[`translation requests golden setStatus(["o1","title","nl","human_reviewe
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/o1/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/o1/title/nl/status",
       {
         "status": "human_reviewed",
       },
@@ -1146,7 +1146,7 @@ exports[`translation requests golden setStatus(["o1","title","nl","human_reviewe
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/o1/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/o1/title/nl/status",
       {
         "status": "human_reviewed",
       },
@@ -1204,7 +1204,7 @@ exports[`translation requests golden setStatus(["o1","title","nl","human_reviewe
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/o1/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/o1/title/nl/status",
       {
         "status": "human_reviewed",
       },
@@ -1257,7 +1257,7 @@ exports[`translation requests golden setStatus(["o2","title","nl","human_reviewe
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/o2/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/o2/title/nl/status",
       {
         "status": "human_reviewed",
       },
@@ -1310,7 +1310,7 @@ exports[`translation requests golden setStatus(["o2","title","nl","human_reviewe
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/o2/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/o2/title/nl/status",
       {
         "status": "human_reviewed",
       },
@@ -1368,7 +1368,7 @@ exports[`translation requests golden setStatus(["o2","title","nl","human_reviewe
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/o2/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/o2/title/nl/status",
       {
         "status": "human_reviewed",
       },
@@ -1426,7 +1426,7 @@ exports[`translation requests golden setStatus(["o2","title","nl","human_reviewe
   "requests": [
     [
       "post",
-      "url:/apps/openregister/api/translations/object/o2/title/nl/status",
+      "url:/apps/openregister/api/v1/translations/object/o2/title/nl/status",
       {
         "status": "human_reviewed",
       },

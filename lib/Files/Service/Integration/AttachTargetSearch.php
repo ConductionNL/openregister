@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Collects the picker's candidates and searches the offerable ones.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class AttachTargetSearch {
 
@@ -64,7 +64,7 @@ class AttachTargetSearch {
 	 * @param LoggerInterface            $logger         The logger.
 	 * @param AttachTargetFilter|null    $filter         The offer rule.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registerMapper,
@@ -85,7 +85,7 @@ class AttachTargetSearch {
 	 *
 	 * @return array{targets: array<int,array<string,mixed>>, results: array<int,array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
 	 */
 	public function find(string $search, ?array $declared = null): array {
 		$candidates = $this->candidates();

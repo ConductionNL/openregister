@@ -279,7 +279,7 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	 * @return array<string, mixed> The established facts, keyed in the abstract English vocabulary.
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-a-schema-may-declare-the-archival-facts-mdto-asks-for
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	private function declaredFacts(array $annotation, array $row): array {
 		$level = ($annotation['aggregationLevel'] ?? null);

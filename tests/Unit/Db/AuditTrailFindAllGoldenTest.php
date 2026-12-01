@@ -105,6 +105,8 @@ class AuditTrailFindAllGoldenTest extends TestCase {
 
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
+		// A MySQL platform: the changed search builds platform-specific SQL.
+		$db->method('getDatabasePlatform')->willReturn(new \Doctrine\DBAL\Platforms\MySQLPlatform());
 		$db->method('escapeLikeParameter')->willReturnCallback(fn (string $value): string => addcslashes($value, '%_\\'));
 
 		$mapper = new AuditTrailMapper(

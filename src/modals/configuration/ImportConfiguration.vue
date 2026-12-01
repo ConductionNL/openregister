@@ -572,7 +572,7 @@ export default {
 		async checkTokenAvailability() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/settings/api-tokens'),
+					generateUrl('/apps/openregister/api/v1/settings/api-tokens'),
 				)
 				// Check if tokens exist and are not empty strings
 				// The backend returns masked tokens, so we just check if they exist
@@ -1082,7 +1082,7 @@ function uploadFormData(file) {
  */
 function postUploadedConfiguration(formData) {
 	return axios.post(
-		generateUrl('/apps/openregister/api/configurations/import'),
+		generateUrl('/apps/openregister/api/v1/configurations/import'),
 		formData,
 		{
 			headers: {
