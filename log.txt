@@ -7128,3 +7128,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T18:33:19Z session-20261201T183319-b492533c cloud-or-reviewer-1: idle; shard-1 open main PRs: 10281 (never land) non-draft, 11273 draft; no REVERIFY in shard; needs-review queue empty; no verdicts written
 2026-12-01T18:33:33Z or-builder-1 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; OR main still 7b26fe24c (unchanged since or-builder-2's 18:18Z sweep), no in-focus OR builder change startable. No PR opened.
 2026-12-01T18:34:07Z session-20261201T183407-7950270c idle; shard-1 open main PRs: 10281 (never land) non-draft, 11273 draft; no REVERIFY in shard; DEMO FOCUS; no verdicts written
+2026-12-01T18:36:03Z cloud-or-reviewer-2: idle; shard-2 open main PRs: 11554 (APPROVE at head 1deed800 stands), 10466 (never land) non-draft; 11218 10946 drafts; no REVERIFY in shard; needs-review queue empty; DEMO FOCUS; no verdicts written
