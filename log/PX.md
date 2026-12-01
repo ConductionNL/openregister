@@ -16,3 +16,4 @@ RUNNING 2026-12-01T07:34:26Z
 - 2026-12-01 07:52 UTC: run 3 yields: the 07:43 run is finishing (zuiddrecht main run 46600640163 in progress); run 3 pushed nothing to the repos
 RUNNING 2026-12-01T08:05:25Z
 - 2026-12-01 08:08 UTC: zuiddrecht main run 46600640163: pixel gate vs baseline green + reports uploaded (only the Nextcloud image push still running, outside PX scope). kvk-demo main run 46598010868 green incl. pixel step. Both repos measure on main; Zuiddrecht baseline committed. DONE
+- 2026-12-01 08:10 UTC: main runs green with the pixel step and image push: kvk-demo 46598000076 (1b7cf86, report only), zuiddrecht 46600640163 (11e3cf2, gated on .github/compdiff/baseline.json, no board above baseline). Known limits: DqHeader/DqSidebar and kvk-Sidebar measure few components (nav lists not recognised as components by compdiff), so they guard weakly. Lanes measure a branch by setting <APP>_REF in image.yml env in a draft PR (README "Pixelmeting"). DONE
