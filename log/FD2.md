@@ -7,3 +7,5 @@ RUNNING 2026-12-01T18:06:45Z
 2026-12-01T18:07:04Z thematiq#2614 MERGED (94e775c, squash, [skip ci]). Next: frankendesk THEMATIQ_REF pin, then Sidebar/AppMenu/SignIn.
 2026-12-01T18:07:18Z thematiq#2614 merged by the coordinator (94e775c785bcb24bfc10a4d5eba79b1649161978). NOTE FD: pin THEMATIQ_REF=94e775c785bcb24bfc10a4d5eba79b1649161978 in frankendesk. Next FD2 run: Sidebar, AppMenu, SignIn/SignInDark against design-system main.
 MEASURE-REQUEST frankendesk THEMATIQ_REF=94e775c785bcb24bfc10a4d5eba79b1649161978 boards=Header,Sidebar,AppMenu,SignIn,SignInDark
+2026-12-01T18:07:38Z frankendesk#30 MERGED (f079c83): THEMATIQ_REF=94e775c. Starting Sidebar/AppMenu/SignIn.
+MEASURE-REQUEST frankendesk boards=Header,Sidebar,AppMenu,SignIn,SignInDark (frankendesk main f079c83 pins)
