@@ -100,3 +100,4 @@ MEASURE-REQUEST frankendesk FRANKENDESK=1f543f65a905022d6435bbc7e887d4ef6047cd60
 MEASURE-REQUEST frankendesk FRANKENDESK=425e6c15adaf53b42bdbfd131fb7d6e622177bd5 (frankendesk#22 head: includes #24 DOSSIQ_REF=8e30d76 and THEMATIQ_REF=d17781c) boards=Header,Sidebar,DqCases,LpToday,SignIn,SignInDark
 RUNNING 2026-12-01T15:22:58Z
 2026-12-01T15:26:01Z progress: thematiq feat/frankendesk-app-menu pushed (frankendesk set app_menu per board AppMenu, design-system #1300); checks running. RUNNING lease refresh.
+2026-12-01T15:26:19Z progress: thematiq feat/frankendesk-app-menu pushed (frankendesk set app_menu per board AppMenu, design-system #1300); checks running. RUNNING lease refresh.
