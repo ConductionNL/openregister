@@ -42,3 +42,4 @@ RUNNING 2026-12-01T09:10:22Z
 RUNNING 2026-12-01T09:30:35Z
 - 2026-12-01T09:31Z kvk-demo#7 MERGED (by someone with rights). Dashboard now measured as esmee.vos: 9/3. Next run: per-component Dashboard gaps.
 - 2026-12-01T09:31Z launchpad#2901 MERGED by someone with rights (6e9010e). Still open: thematiq#2434, kvk-demo#7, kvk-demo#5; draft kvk-demo#8 measures.
+- 2026-12-01T09:31Z thematiq#2434 MERGED (1bb5022). Still open: kvk-demo#7, #5; draft #8 measures both pins.
