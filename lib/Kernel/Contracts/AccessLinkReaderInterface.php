@@ -40,7 +40,7 @@ interface AccessLinkReaderInterface {
 	 *
 	 * @return ObjectEntityInterface|null The object, or null.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	public function subjectObject(AccessLinkInterface $link): ?ObjectEntityInterface;
 
@@ -52,7 +52,7 @@ interface AccessLinkReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The body, or null when there is nothing to serve.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	public function read(AccessLinkInterface $link, ?ObjectEntityInterface $object = null): ?array;
 
@@ -68,7 +68,7 @@ interface AccessLinkReaderInterface {
 	 *
 	 * @return \OCP\Files\File|null The file, or null.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	public function file(AccessLinkInterface $link, ?ObjectEntityInterface $object = null): ?\OCP\Files\File;
 

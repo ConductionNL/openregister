@@ -53,7 +53,7 @@ interface AccessLinkInterface {
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public const SUBJECT_OBJECT_DRAFT = 'object-draft';
 
@@ -62,7 +62,7 @@ interface AccessLinkInterface {
 	 *
 	 * @return string|null The subject type.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function getSubjectType(): ?string;
 
@@ -71,7 +71,7 @@ interface AccessLinkInterface {
 	 *
 	 * @return string|null The subject id.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function getSubjectId(): ?string;
 
@@ -80,7 +80,7 @@ interface AccessLinkInterface {
 	 *
 	 * @return string|null The user id, or null when unknown.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function getCreatedBy(): ?string;
 }//end interface

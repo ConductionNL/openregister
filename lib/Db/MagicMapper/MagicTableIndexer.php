@@ -233,7 +233,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	private function createCompositeIndexes(MagicTableIndexRun $run, Schema $schema): void {
 		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
@@ -265,7 +265,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return list<list<string>> The property names of each index, in order.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	public static function compositeIndexColumns(Schema $schema): array {
 		$declared   = (($schema->getConfiguration() ?? [])[Schema::INDEXES_ANNOTATION] ?? []);
@@ -654,7 +654,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	private function wantsSortIndex(array $propertyConfig): bool {
 		return ($propertyConfig['indexed'] ?? false) === true && ($propertyConfig['facetable'] ?? false) !== true;
@@ -694,7 +694,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return array<int, string> The names dropped.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/tasks.md#1-backend
+	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
 	public function dropUnasked(MagicTableIndexRun $run, Schema $schema, array $existing): array {
 		$run->isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
@@ -754,7 +754,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return array<int, array{name: string, property: string|null, column: string|null, kind: string, flag: string|null}> By name.
 	 *
-	 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 	 */
 	public function describe(MagicTableIndexRun $run, Schema $schema, array $existing): array {
 		$known = [];

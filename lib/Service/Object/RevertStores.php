@@ -37,7 +37,7 @@ final class RevertStores {
 	 * @param ObjectValidatorInterface   $validateHandler    Schema validator of the save path.
 	 * @param SaveObjectUpdaterInterface $saveObject         The save path; a revert is written as its update.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function __construct(
 		public readonly AuditTrailMapperInterface $auditTrailMapper,

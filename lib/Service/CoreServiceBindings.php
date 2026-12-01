@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
@@ -187,6 +188,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use OCA\OpenRegister\Service\Object\SchemaUriResolverInterface;
 use OCA\OpenRegister\Service\Object\TransitionAuthorizationInterface;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
@@ -392,6 +394,7 @@ final class CoreServiceBindings {
 		DerivedTranslationsInterface::class => TranslationStatusService::class,
 		RequestLanguagesInterface::class => LanguageService::class,
 		TranslationCompletenessInterface::class => TranslationStatusService::class,
+		TranslationCompletenessBatchInterface::class => TranslationStatusService::class,
 		EntityEventsInterface::class => EntityEventPublisher::class,
 		ObjectMergerInterface::class => MergeService::class,
 		ObjectNameCacheInterface::class => CacheHandler::class,
@@ -501,6 +504,7 @@ final class CoreServiceBindings {
 		SaveObjectUpdaterInterface::class => SaveObject::class,
 		SaveObjectWriterInterface::class => SaveObject::class,
 		SchemaTypeConverterInterface::class => SchemaTypeConverter::class,
+		StringTypedValuesRestorerInterface::class => SchemaTypeConverter::class,
 		SchemaUriResolverInterface::class => ValidateObject::class,
 		TransitionAuthorizationInterface::class => PermissionHandler::class,
 		TranslationHandlerInterface::class => TranslationHandler::class,
@@ -612,6 +616,8 @@ final class CoreServiceBindings {
 		FilterPlaceholdersInterface::class => PlaceholderResolver::class,
 		PropertySearchProfileInterface::class => PropertySearchProfile::class,
 		\OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface::class => SemanticProviderCatalogue::class,
+		\OCA\OpenRegister\Contract\IdentifierMatchInterface::class
+			=> \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService::class,
 		\OCA\OpenRegister\Service\Operations\ReindexSelectionServiceInterface::class
 			=> \OCA\OpenRegister\Service\Operations\ReindexSelectionService::class,
 	];

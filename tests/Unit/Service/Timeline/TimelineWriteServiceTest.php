@@ -101,7 +101,7 @@ class TimelineWriteServiceTest extends TestCase {
 		$this->mentions = $this->createMock(EntryMentionService::class);
 		$this->blocks = $this->createMock(TextBlockService::class);
 
-		$this->notes->method('createNote')->willReturn(['id' => 41, 'message' => 'x', 'visibility' => 'internal']);
+		$this->notes->method('createEntryNote')->willReturn(['id' => 41, 'message' => 'x', 'visibility' => 'internal']);
 
 		$this->service = new TimelineWriteService(
 			$this->notes,
@@ -129,7 +129,7 @@ class TimelineWriteServiceTest extends TestCase {
 
 	public function testAWriteLeavesANoteARecordItsReferencesAndItsMentions(): void {
 		$this->recordsAs('entry-a');
-		$this->notes->expects($this->once())->method('createNote');
+		$this->notes->expects($this->once())->method('createEntryNote');
 		$this->references->expects($this->once())->method('record')
 			->with(new ReferenceSource('entry-a', 'case-1', 'zie Z-2026-0044 en @jurist'));
 		$this->mentions->expects($this->once())->method('apply');
@@ -156,7 +156,7 @@ class TimelineWriteServiceTest extends TestCase {
 	}
 
 	public function testAPayloadWithNeitherMessageNorTextBlockIsRefused(): void {
-		$this->notes->expects($this->never())->method('createNote');
+		$this->notes->expects($this->never())->method('createEntryNote');
 
 		$this->expectException(TimelineValidationException::class);
 		$this->service->write($this->object(), []);
@@ -173,7 +173,7 @@ class TimelineWriteServiceTest extends TestCase {
 				)
 			)
 			->willReturn('Uw aanvraag Z-2026-0044 is ontvangen.');
-		$this->notes->expects($this->once())->method('createNote')
+		$this->notes->expects($this->once())->method('createEntryNote')
 			->with(new NoteDraft(objectUuid: 'case-1', message: 'Uw aanvraag Z-2026-0044 is ontvangen.', visibility: null))
 			->willReturn(['id' => 41]);
 

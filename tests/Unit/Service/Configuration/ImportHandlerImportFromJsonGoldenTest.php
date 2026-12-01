@@ -214,7 +214,7 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function testDiscardedAnnotationsReachTheImportResult(): void {
 		$this->discardedBySlug = [

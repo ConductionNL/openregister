@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+ * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IDBConnection;
 /**
  * Drops the semantic search vectors of one record.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+ * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
  */
 final class VectorAnonymisationTarget implements AnonymisationTarget {
 
@@ -63,7 +63,7 @@ final class VectorAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function name(): string {
 		return 'the semantic search vectors';
@@ -76,7 +76,7 @@ final class VectorAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function prepare(AnonymisationPlan $plan): void {
 		$qb = $this->db->getQueryBuilder();
@@ -95,7 +95,7 @@ final class VectorAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function apply(AnonymisationPlan $plan): void {
 		$qb = $this->db->getQueryBuilder();

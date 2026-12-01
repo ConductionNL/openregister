@@ -12,7 +12,7 @@
  * reports changes and the host decides), so the host keeps one positions map,
  * feeds it back through {@link toCanvasNodes} and persists it on drag end.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  */
 import { layoutFlowNodes } from '@conduction/nextcloud-vue'
 
@@ -44,7 +44,7 @@ export const SVG_LINE_HEIGHT = 18
  * key is reduced the same way here: a key the server would rewrite is a key
  * the next read would not find.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  * @param {string|number} registerId The register id, uuid or slug.
  * @return {string} The preference key.
  */
@@ -57,7 +57,7 @@ export function modelLayoutKey(registerId) {
 /**
  * Read a stored positions value; anything unreadable is no positions.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  * @param {string|null} value The stored JSON.
  * @return {Object<string, {x: number, y: number}>} Positions by node id.
  */
@@ -111,7 +111,7 @@ export function cardinalityMarker(edge) {
  * Canvas nodes: one per schema, one stand-in per broken link, laid out left to
  * right on first open, with every saved position winning over the layout.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  * @param {{nodes: Array<object>, edges: Array<object>}} model The register model.
  * @param {Object<string, {x: number, y: number}>} positions Saved positions by node id.
  * @return {Array<object>} Nodes in Vue Flow's shape.
@@ -159,7 +159,7 @@ export function toCanvasNodes(model, positions = {}) {
 /**
  * Canvas edges: one per link, a broken one ending at its stand-in node.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  * @param {{edges: Array<object>}} model The register model.
  * @return {Array<object>} Edges in Vue Flow's shape.
  */
@@ -187,7 +187,7 @@ export function toCanvasEdges(model) {
  * `to` is null for a broken link and for a schema the reader may not open;
  * `toState` says which, so the view can name it.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  * @param {{nodes: Array<object>, edges: Array<object>}} model The register model.
  * @return {Array<object>} The rows.
  */
@@ -228,7 +228,7 @@ export function edgeRows(model) {
  * Every position frame moves the box (the canvas never does), and the map is
  * worth saving only when a drag ended: `save` is true then.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  * @param {Object<string, {x: number, y: number}>} positions The current positions.
  * @param {Array<object>} changes Vue Flow's node changes.
  * @return {{positions: Object<string, {x: number, y: number}>, save: boolean}} The new map, and whether to persist it.
@@ -286,7 +286,7 @@ function boxHeight(node) {
  * lines. Colours are fixed (black on white) because a downloaded file has no
  * theme to read CSS variables from.
  *
- * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+ * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  * @param {Array<object>} nodes Canvas nodes, with positions.
  * @param {Array<object>} edges Canvas edges.
  * @param {{hidden: string, dangling: string}} labels The names of a schema the reader cannot open and of a broken link.

@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -91,7 +91,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testALiteralRowCompilesToAConditionalScope(): void {
 		$compiled = $this->compiler->compile(
@@ -116,7 +116,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testSelfResolvesToTheCallersOwnValues(): void {
 		$compiled = $this->compiler->compile(
@@ -141,7 +141,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testARowThatResolvesToNothingIsDroppedWhole(): void {
 		$compiled = $this->compiler->compile(
@@ -159,7 +159,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testTwoOwnValuesBecomeOneRule(): void {
 		$compiled = $this->compiler->compile(
@@ -181,7 +181,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testRowsSharingAGroupMerge(): void {
 		$compiled = $this->compiler->compile(
@@ -211,7 +211,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testARowCompilesOncePerAction(): void {
 		$compiled = $this->compiler->compile(
@@ -234,7 +234,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testHandleFallsBackToUpdate(): void {
 		$compiled = $this->compiler->compile(
@@ -262,7 +262,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUnknownActionCompilesToNothing(): void {
 		$compiled = $this->compiler->compile(
@@ -280,7 +280,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testMergeAddsBesideTheExistingRules(): void {
 		$merged = $this->compiler->merge(
@@ -308,7 +308,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testTheDeclarationIsStrippedFromTheEffectiveBlock(): void {
 		$merged = $this->compiler->merge(
@@ -327,7 +327,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testNothingCompiledChangesNothing(): void {
 		$block = ['read' => ['admin']];
@@ -340,7 +340,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testOwnValuesComeFromTheGroupPrefix(): void {
 		$values = $this->compiler->valuesFromGroups(
@@ -358,7 +358,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testNoPrefixYieldsNoValues(): void {
 		$this->assertSame([], $this->compiler->valuesFromGroups(source: null, userGroups: ['dept:VTH']));
@@ -411,7 +411,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAMatrixOnAMissingFieldIsRefused(): void {
 		$findings = $this->validator->validate(
@@ -435,7 +435,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAValidMatrixAndNoMatrixBothPass(): void {
 		$properties = ['department' => ['type' => 'string']];
@@ -465,7 +465,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-department-role-matrix/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testTheShapeOfTheDeclarationIsChecked(): void {
 		$properties = ['department' => ['type' => 'string']];

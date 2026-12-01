@@ -87,7 +87,7 @@ final class FacetResults {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function putReferenceField(string $property, string $field, array $facet, float $start): void {
 		$this->facets['_ref'][$property][$field] = $facet;

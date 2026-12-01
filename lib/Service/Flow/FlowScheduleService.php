@@ -129,7 +129,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 * @return array<string, DateTimeInterface> The next run per flow uuid; a flow
 	 *                                          whose cron cannot be read is left out.
 	 *
-	 * @spec openspec/changes/flow-schedule-next-run-read/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
 	 */
 	public function nextRuns(DateTimeInterface $now): array {
 		try {

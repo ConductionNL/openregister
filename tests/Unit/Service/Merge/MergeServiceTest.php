@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Merge\MergeService;
 use OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
 use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
@@ -194,9 +195,17 @@ class MergeServiceTest extends TestCase {
 		$savedOperation->setObject(['mergedIntoUuid' => 'into-uuid', 'mergedFromUuids' => ['from-uuid'], 'reversible' => true]);
 
 		$saveCalls = [];
+		$stamps    = [];
 		$this->objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$saveCalls, $savedFrom, $savedInto, $savedOperation) {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$saveCalls, &$stamps, $savedFrom, $savedInto, $savedOperation) {
 				$saveCalls[] = $object;
+				$uuid        = (string)$options->uuid;
+				$stamps[]    = [
+					$uuid,
+					ReadOnlyStamp::allows(uuid: $uuid, property: 'status'),
+					ReadOnlyStamp::allows(uuid: $uuid, property: 'goldenRecord'),
+					ReadOnlyStamp::allows(uuid: $uuid, property: 'sources'),
+				];
 				if ($object instanceof ObjectEntity && $object->getUuid() === 'from-uuid') {
 					return $savedFrom;
 				}
@@ -227,6 +236,18 @@ class MergeServiceTest extends TestCase {
 
 		// 3 saves: from (status flip), into (relink+recompute+status), mergeOperation.
 		$this->assertCount(3, $saveCalls);
+
+		// The engine stamps its own fields (readOnly or not) as the merging user:
+		// the loser only its status, the survivor its status and golden record,
+		// never a business field like `sources`; the operation row nothing.
+		$this->assertSame(
+			[
+				['from-uuid', true, false, false],
+				['into-uuid', true, true, false],
+				['', false, false, false],
+			],
+			$stamps
+		);
 	}//end testExecuteMergeRelinksRecomputesLogsAndDispatches()
 
 	public function testExecuteMergeRejectsSelfMerge(): void {
@@ -323,7 +344,19 @@ class MergeServiceTest extends TestCase {
 			]
 		);
 
-		$this->objectService->method('saveObject')->willReturn($savedOperation);
+		$this->schemaMapper->method('find')->willReturn($this->schemaWithConfig());
+
+		$restoredStatus = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$restoredStatus, $savedOperation) {
+				$uuid = (string)$options->uuid;
+				if ($uuid !== 'op-uuid') {
+					$restoredStatus[$uuid] = ReadOnlyStamp::allows(uuid: $uuid, property: 'status');
+				}
+
+				return $savedOperation;
+			}
+		);
 
 		$this->eventDispatcher->expects($this->once())
 			->method('dispatchTyped')
@@ -334,6 +367,9 @@ class MergeServiceTest extends TestCase {
 			}));
 
 		$result = $this->service->reverseMerge('op-uuid', 'bob');
+
+		// The reversal puts the engine's status back on both records.
+		$this->assertSame(['from-uuid' => true, 'into-uuid' => true], $restoredStatus);
 
 		$this->assertFalse($result['reversible']);
 		$this->assertSame('bob', $result['reversedBy']);

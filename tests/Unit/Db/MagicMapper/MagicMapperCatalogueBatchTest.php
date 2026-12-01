@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/union-catalogue-one-read/specs/upgrade-performance/spec.md#requirement-a-search-across-many-magic-tables-reads-their-catalogue-in-one-query
+ * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-many-magic-tables-reads-their-catalogue-in-one-query
  */
 
 declare(strict_types=1);

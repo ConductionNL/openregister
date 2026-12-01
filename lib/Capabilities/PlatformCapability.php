@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
+ * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
 /**
  * The platform capability block, with one nested block per claiming app.
  *
- * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
+ * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
  */
 class PlatformCapability implements IPublicCapability {
 
@@ -82,9 +82,11 @@ class PlatformCapability implements IPublicCapability {
 	 *
 	 * @return array<string, array<string, array<string, mixed>>>
 	 *
-	 * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
-	 * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-capability-block-names-no-register-and-no-secret-and-agrees-with-the-api-answer-req-pca-002
-	 * @spec openspec/changes/callers-use-the-versioned-api/specs/openapi-generation/spec.md
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-capability-block-names-no-register-and-no-secret-and-agrees-with-the-api-answer-req-pca-002
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 */
 	public function getCapabilities(): array {
 		$api  = $this->apiCapabilities->publicCapabilities();
@@ -104,6 +106,10 @@ class PlatformCapability implements IPublicCapability {
 					'apiPath' => ApiPathAliases::VERSION_PREFIX,
 					'apiVersions' => $api['apiVersions'],
 					'limits' => $api['limits'],
+					// Clients send the aggregation reads of one page together (POST /api/objects/aggregations/batch).
+					'aggregationBatch' => true,
+					// Clients send the object list reads of one page together (POST /api/objects/reads).
+					'objectReadBatch' => true,
 					'deepLinks' => array_values(array_unique($patterns)),
 					'integrations' => PlatformIntegrations::switches(),
 					'apps' => $apps,
@@ -138,7 +144,7 @@ class PlatformCapability implements IPublicCapability {
 	 *
 	 * @return array<string, array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>}>
 	 *
-	 * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
 	 */
 	private function appBlocks(array $registrations): array {
 		$apps = [];
@@ -181,7 +187,7 @@ class PlatformCapability implements IPublicCapability {
 	 *
 	 * @return bool True when the pattern must stay out of the block.
 	 *
-	 * @spec openspec/changes/platform-capability/specs/deep-link-registry/spec.md#requirement-the-capability-block-names-no-register-and-no-secret-and-agrees-with-the-api-answer-req-pca-002
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-capability-block-names-no-register-and-no-secret-and-agrees-with-the-api-answer-req-pca-002
 	 */
 	private function namesTheDataModel(DeepLinkRegistration $registration): bool {
 		$template = trim($registration->urlTemplate);

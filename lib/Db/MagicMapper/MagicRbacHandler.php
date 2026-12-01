@@ -857,8 +857,13 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return;
 		}
 
-		// Admin users bypass all RBAC checks, and so does the userless system.
+		// Admin users bypass all RBAC checks, and so does the userless system;
+		// a scale that binds administrators still narrows an administrator.
 		if ($call->callerIsAdmin() === true || $this->isTrustedSystemCaller(user: $user) === true) {
+			if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
+				$this->applyClassification(call: $call);
+			}
+
 			return;
 		}
 
@@ -1086,7 +1091,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool False when nothing is admitted and the query was clamped to no rows.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	private function applyConfidentiality(RbacFilterCall $call): bool {
 		$term = $this->confidentialityTermSql(call: $call);
@@ -1116,7 +1121,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|false|null The term; false when nothing is admitted; null when the block does not apply.
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 */
 	private function confidentialityTermSql(RbacAccessCall $call): string|false|null {
 		if ($call->action !== ConfidentialityReadGate::READ) {
@@ -2428,7 +2433,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		}
 
 		if ($bypassed === true) {
-			return ['bypass' => true, 'conditions' => []];
+			return $this->bypassedConditions(call: $call);
 		}
 
 		$classification = $this->classificationTermSql(call: $call);
@@ -2485,6 +2490,102 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		return ['bypass' => false, 'conditions' => $this->conditionsSql(call: $call)];
 	}//end unclassifiedAccessConditions()
+
+	/**
+	 * Narrow a read that skips the schema's rules (`_rbac: false`) by classification, for an administrator on a
+	 * scale that binds administrators.
+	 *
+	 * An administrator's HTTP read carries `_rbac: false`, so {@see applyRbacFilters()} never runs for it; this
+	 * is the classification term alone, nothing past it. Any other caller, a scale that does not bind
+	 * administrators and the userless system context are left exactly as they were.
+	 *
+	 * @param RbacFilterCall $call The query, schema, action and table being read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function applyAdministratorClassification(RbacFilterCall $call): void {
+		$user = $this->identifyCaller(call: $call);
+		if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
+			$this->applyClassification(call: $call);
+		}
+	}//end applyAdministratorClassification()
+
+	/**
+	 * The raw-SQL form of {@see applyAdministratorClassification()}, for the union path.
+	 *
+	 * @param RbacAccessCall $call The call: schema, action and table being read.
+	 *
+	 * @return string|null The classification term, `1=0` when no level is admitted, null when nothing narrows.
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	public function administratorClassificationSql(RbacAccessCall $call): ?string {
+		$user = $this->identifyCaller(call: $call);
+		if ($this->classificationBindsAdministrator(call: $call, user: $user) === false) {
+			return null;
+		}
+
+		$term = $this->classificationTermSql(call: $call);
+		if ($term === false) {
+			return '1=0';
+		}
+
+		return $term;
+	}//end administratorClassificationSql()
+
+	/**
+	 * The raw-SQL conditions of a caller who skips the SQL filter.
+	 *
+	 * The bypass, except for an administrator on a scale that binds
+	 * administrators: then the classification term alone, nothing past it.
+	 *
+	 * @param RbacAccessCall $call The call, its caller identified.
+	 *
+	 * @return array{bypass: bool, conditions: array<int, string>} The bypass flag and conditions.
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	private function bypassedConditions(RbacAccessCall $call): array {
+		if ($this->classificationBindsAdministrator(call: $call, user: $this->userSession->getUser()) === false) {
+			return ['bypass' => true, 'conditions' => []];
+		}
+
+		$classification = $this->classificationTermSql(call: $call);
+		if ($classification === null) {
+			return ['bypass' => true, 'conditions' => []];
+		}
+
+		if ($classification === false) {
+			return ['bypass' => false, 'conditions' => []];
+		}
+
+		return ['bypass' => false, 'conditions' => [$classification]];
+	}//end bypassedConditions()
+
+	/**
+	 * Whether an administrator's list is still narrowed by the schema's classification.
+	 *
+	 * Only a signed-in administrator on a scale declaring
+	 * `administratorClearance: groups`; the userless system and a system
+	 * operation are never narrowed, as the one-object check lets them through.
+	 *
+	 * @param RbacAccessCall $call The call, its caller identified.
+	 * @param IUser|null     $user The session user.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
+	 */
+	private function classificationBindsAdministrator(RbacAccessCall $call, ?IUser $user): bool {
+		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
+		if ($user === null || $call->callerIsAdmin() === false || SystemOperationContext::isActive() === true) {
+			return false;
+		}
+
+		return (new ClassificationListTerm(clearances: new ClearanceResolver(logger: $this->logger)))->bindsAdministrators(schema: $call->schema);
+	}//end classificationBindsAdministrator()
 
 	/**
 	 * Identify the caller, and say whether the raw-SQL filter lets it through unfiltered.

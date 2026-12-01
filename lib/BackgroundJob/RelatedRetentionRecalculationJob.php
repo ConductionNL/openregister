@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 * @param LoggerInterface           $logger  The logger
 	 * @param ObjectOperationsInterface $objects The object port, whose system scope the recalculation runs in
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -78,7 +78,7 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	protected function run($argument): void {
 		$uuid = '';
@@ -113,7 +113,7 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 *
 	 * @return int How many dependants got a new destruction date
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function recalculateDependantsOf(string $uuid): int {
 		return $this->objects->runAsSystem(fn (): int => $this->recalculateAsSystem(uuid: $uuid));

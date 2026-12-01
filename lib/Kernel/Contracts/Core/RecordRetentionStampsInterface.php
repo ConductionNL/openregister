@@ -100,7 +100,7 @@ interface RecordRetentionStampsInterface {
 	 * @return ObjectEntity The object with recalculated dates
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function recalculateActionDate(RecordUpdate $update): ObjectEntity;
 }//end interface

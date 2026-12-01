@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The derived-copy targets of an anonymisation type on Kernel ports; Core and Files bind them to the same stores as before.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+ * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
  */
 final class AnonymisationCopyPortsBindingTest extends TestCase {
 

@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 /**
  * The rules an access link reader applies: schema resolution, property RBAC and the public timeline.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 final class AccessLinkReaderFilters {
 	/**
@@ -39,7 +39,7 @@ final class AccessLinkReaderFilters {
 	 * @param PropertyRbacHandlerInterface $properties Strips write-only and unreadable properties.
 	 * @param PublicTimelineInterface      $timeline   Reads and projects the public half of the timeline.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function __construct(
 		public readonly SchemaMapperInterface $schemas,

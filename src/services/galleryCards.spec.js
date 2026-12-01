@@ -1,5 +1,5 @@
 /**
- * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-search-page-renders-a-gallery-view-as-cards
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

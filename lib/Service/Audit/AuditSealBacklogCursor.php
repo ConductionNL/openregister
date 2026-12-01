@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IDBConnection;
 /**
  * Reads where the unsealed audit rows are, by id.
  *
- * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
+ * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
  */
 class AuditSealBacklogCursor implements AuditSealBacklogCursorInterface {
 
@@ -61,7 +61,7 @@ class AuditSealBacklogCursor implements AuditSealBacklogCursorInterface {
 	 *
 	 * @return int The id.
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
 	public function lastLinkId(): int {
 		$qb = $this->db->getQueryBuilder();
@@ -86,7 +86,7 @@ class AuditSealBacklogCursor implements AuditSealBacklogCursorInterface {
 	 *
 	 * @return list<int> The ids, oldest first.
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
 	public function unsealedIdsAfter(int $afterId, int $limit): array {
 		if ($limit < 1) {
@@ -119,7 +119,7 @@ class AuditSealBacklogCursor implements AuditSealBacklogCursorInterface {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
 	public function countUnsealedBefore(int $beforeId): int {
 		$qb = $this->db->getQueryBuilder();

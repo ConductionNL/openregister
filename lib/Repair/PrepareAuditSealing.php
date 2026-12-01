@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Runs the post-schema steps of the audit seal migrations that a fresh install skips.
  *
- * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 class PrepareAuditSealing implements IRepairStep {
 
@@ -52,7 +52,7 @@ class PrepareAuditSealing implements IRepairStep {
 	 * @param Version1Date20261113210000 $unsealedIndex The step creating `idx_audit_unsealed`.
 	 * @param Version1Date20261124193002 $cutover       The step recording `audit_seal_cutover_id`.
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public function __construct(
 		private readonly Version1Date20261113210000 $unsealedIndex,
@@ -65,7 +65,7 @@ class PrepareAuditSealing implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public function getName(): string {
 		return 'Add the unsealed audit row index and record the audit seal cutover when they are missing';
@@ -78,7 +78,7 @@ class PrepareAuditSealing implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	public function run(IOutput $output): void {
 		$noSchema = static fn () => null;

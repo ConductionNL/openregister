@@ -219,7 +219,7 @@ class FlowWebhookSecrets {
 	 * @return string
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
-	 * @spec openspec/changes/server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public static function address(string $token): string {
 		return '/index.php/apps/openregister/api/v1/flows/hooks/' . $token;

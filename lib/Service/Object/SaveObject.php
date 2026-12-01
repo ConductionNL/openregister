@@ -123,6 +123,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Service\Organisation\OrganisationFromProperty;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Quality\UniqueHintChecker;
 use OCA\OpenRegister\Service\Quality\UniqueHintCandidate;
@@ -968,6 +969,24 @@ class SaveObject implements SaveObjectInterface {
 			$call->data = $write->data;
 		}
 	}//end storeCreatedFileProperties()
+
+	/**
+	 * The organisation resolver: `@self.organisation` from the property a schema names.
+	 *
+	 * Built here rather than injected: it needs nothing this pipeline does not
+	 * already hold, and the constructor is at its parameter budget.
+	 *
+	 * @return OrganisationFromProperty The resolver.
+	 *
+	 * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 */
+	private function organisationFromProperty(): OrganisationFromProperty {
+		return new OrganisationFromProperty(
+			organisations: $this->organisationService,
+			userSession: $this->userSession,
+			groupManager: $this->groupManager
+		);
+	}//end organisationFromProperty()
 
 	/**
 	 * The relation scanner of this save handler.
@@ -2452,7 +2471,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function readClientCauseAttempt(ObjectSaveCall $call): void {
 		$call->flags->clientCauseAttempt = (($call->selfData[WriteCause::CLIENT_ATTEMPT_KEY] ?? false) === true);
@@ -2469,7 +2488,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function noteClientCauseAttempt(ObjectSaveCall $call, ObjectEntity $object): void {
 		if ($call->flags->clientCauseAttempt === true) {
@@ -3557,7 +3576,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return string `unchanged` or `updated`.
 	 *
-	 * @spec openspec/changes/widget-record-import/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
 	 */
 	private static function previewUpdateOutcome(?array $prepared, ?array $stored): string {
 		if ($prepared === $stored) {
@@ -3842,6 +3861,12 @@ class SaveObject implements SaveObjectInterface {
 		// for the system-context contract (openregister#1617).
 		$this->applyOwnerAttribution(objectEntity: $objectEntity, flags: $flags);
 
+		// Take the organisation from the property the schema names, when it names
+		// one (object-organisation-from-a-property). Before the fallback below on
+		// purpose: for such a schema the property IS the organisation, and falling
+		// back to the caller's active one is the disagreement the annotation removes.
+		$this->organisationFromProperty()->apply(object: $objectEntity, schema: $schema, selfData: $selfData);
+
 		// Set organisation from active organisation if not already set.
 		// setSelfMetadata() (called above) only accepted a client-supplied @self.organisation
 		// value when the caller was admin or a verified member of that organisation (SB1 fix).
@@ -4083,6 +4108,10 @@ class SaveObject implements SaveObjectInterface {
 
 		// Hydrate name and description from schema configuration.
 		$this->hydrateObjectMetadata(entity: $existingObject, schema: $schema);
+
+		// The same organisation rule as on create: the property the schema names
+		// decides, so an update that moves the property moves the object's rights.
+		$this->organisationFromProperty()->apply(object: $existingObject, schema: $schema, selfData: $selfData);
 
 		// Extract Nc* property references and populate linked entity metadata columns.
 		$this->linkedEntityHandler->extractAndPopulate($existingObject, $schema);
@@ -4766,7 +4795,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return ObjectEntity The saved object, or in a dry run the prepared one.
 	 *
-	 * @spec openspec/changes/widget-record-import/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
 	 */
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->previewing = $run->dryRun;
@@ -5278,7 +5307,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return AuditTrail The audit row.
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function auditUpdate(ObjectUpdateRun $run, ObjectEntity $updatedEntity): AuditTrail {
 		return $this->auditTrailMapper->recordChange(

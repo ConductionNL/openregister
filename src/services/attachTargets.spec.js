@@ -4,7 +4,7 @@
  *
  * A consuming app's `fileActions.attachTargets`, read from its manifest.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
  */
 
 const mockGet = jest.fn()

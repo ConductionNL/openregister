@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -250,7 +250,7 @@ class TransitionEngineGraphMovesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md#requirement-side-moves-set-a-second-field-and-freeze-the-graph-while-set
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-side-moves-set-a-second-field-and-freeze-the-graph-while-set
 	 */
 	public function testTheSiblingsAreReadInTheCasesRegister(): void {
 		$this->wire(self::S2, self::suspension());
@@ -434,7 +434,7 @@ class TransitionEngineGraphMovesTest extends TestCase {
 	/**
 	 * The reopen is named while it saves, so the audit row records a reopen, and released after.
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
 	 */
 	public function testReopenIsDeclaredAsAReopenWhileItSaves(): void {
 		$this->wire(self::S3, ['reopen' => ['to' => 'first']]);

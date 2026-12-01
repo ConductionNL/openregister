@@ -383,7 +383,7 @@ class ImportHandlerMockImportTargetTest extends TestCase {
 	}//end demoPayload()
 
 	/**
-	 * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function testADemoImportCreatesNoSchemaAndLeavesTheRegisterAlone(): void {
 		$this->installThenImportDemo([]);
@@ -409,7 +409,7 @@ class ImportHandlerMockImportTargetTest extends TestCase {
 	}//end testADemoImportCreatesNoSchemaAndLeavesTheRegisterAlone()
 
 	/**
-	 * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function testASchemaTheRegisterDoesNotHoldIsReportedNotCreated(): void {
 		$result = $this->installThenImportDemo($this->demoPayload(['template', 'unknownThing']));
@@ -418,7 +418,7 @@ class ImportHandlerMockImportTargetTest extends TestCase {
 	}//end testASchemaTheRegisterDoesNotHoldIsReportedNotCreated()
 
 	/**
-	 * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function testADemoForANewRegisterStillCreatesItsOwn(): void {
 		$payload = $this->makePayload('petstore-demo', '1.0.0', ['pet']);

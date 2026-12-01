@@ -228,7 +228,7 @@ class SearchDictionaryProviderTest extends TestCase {
 	 * lookups, two concept lists) also counted the whole table, on every
 	 * cross-table search, for a total nobody read.
 	 *
-	 * @spec openspec/changes/dictionary-reads-without-count/specs/upgrade-performance/spec.md
+	 * @spec openspec/specs/upgrade-performance/spec.md
 	 *
 	 * @return void
 	 */

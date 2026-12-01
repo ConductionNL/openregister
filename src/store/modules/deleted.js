@@ -201,7 +201,7 @@ export const useDeletedStore = defineStore('deleted', {
 		 *
 		 * @param {string|number} id - The ID of the deleted object
 		 * @return {Promise<object>} The restore plan
-		 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+		 * @spec openspec/specs/deletion-audit-trail/spec.md
 		 */
 		async previewRestore(id) {
 			return requestJson(`${apiUrl}/deleted/${id}/restore-preview`, {

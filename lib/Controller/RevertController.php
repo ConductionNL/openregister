@@ -209,7 +209,7 @@ class RevertController extends Controller {
 	 *
 	 * @return JSONResponse The mapped response
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function refusal(\Exception $exception): JSONResponse {
 		if ($exception instanceof ValidationException) {
@@ -244,7 +244,7 @@ class RevertController extends Controller {
 	 *
 	 * @return JSONResponse The 422
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function validationRefusal(ValidationException $exception): JSONResponse {
 		if ($this->services->objectService !== null) {

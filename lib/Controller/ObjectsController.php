@@ -52,6 +52,10 @@ use OCA\OpenRegister\Controller\Support\RelationUrlStamper;
 use OCA\OpenRegister\Controller\Support\GeoServices;
 use OCA\OpenRegister\Controller\Support\ValidationWindow;
 use OCA\OpenRegister\Controller\Support\ObjectsControllerServices;
+use OCA\OpenRegister\Controller\Support\ObjectReadBatch;
+use OCA\OpenRegister\Controller\Support\ObjectReadControllers;
+use OCA\OpenRegister\Controller\Support\ObjectReadRateLimit;
+use OCA\OpenRegister\Controller\Support\ObjectReadResult;
 use OCA\OpenRegister\Controller\Support\MagicMappedTable;
 use OCA\OpenRegister\Controller\Support\ObjectsRouteScope;
 use OCA\OpenRegister\Controller\Support\ObjectsTableRead;
@@ -92,14 +96,17 @@ use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotFoundException;
+use OCA\OpenRegister\Exception\SourcedObjectNotFoundException;
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
 use OCA\OpenRegister\Exception\TranslationTargetConflictException;
+use OCA\OpenRegister\Exception\OrganisationFromPropertyException;
 use OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
 use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
+use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
 use OCA\OpenRegister\Service\Object\ObjectKeyResolver;
 use OCA\OpenRegister\Service\Object\ObjectMove;
@@ -119,6 +126,7 @@ use OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest;
 use OCA\OpenRegister\Service\Geo\GeocodeOptions;
 use OCA\OpenRegister\Service\Object\PaginationLinks;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
@@ -145,7 +153,9 @@ use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
+use OCA\OpenRegister\Service\Resilience\Sheddable;
 use OCP\IUserSession;
+use OCP\Security\RateLimiting\ILimiter;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -1565,7 +1575,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return array<string, mixed> The search query.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
 		$query = $objectService->buildSearchQuery(
@@ -1925,6 +1935,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	/**
 	 * The facets of a magic-table listing.
 	 *
+	 * Served from the facet response cache when the same caller asked the same
+	 * question since the last write to the scope (ListFacetCache): computing
+	 * them is one GROUP BY per facetable property.
+	 *
 	 * @param array $listing The listing scope, with its search query and mapper.
 	 *
 	 * @psalm-param array<string, mixed> $listing
@@ -1932,13 +1946,42 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return array The facets.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-multi-layered-facet-caching
 	 */
 	private function magicFacets(array $listing): array {
-		return $listing['magicMapper']->getSimpleFacetsFromRegisterSchemaTable(
+		$compute = static fn (): array => $listing['magicMapper']->getSimpleFacetsFromRegisterSchemaTable(
 			table: new RegisterSchema(register: $listing['resolved']['registerEntity'], schema: $listing['resolved']['schemaEntity']),
 			query: $listing['query']
 		);
+
+		$cache = $this->listFacetCache();
+		if ($cache === null) {
+			return $compute();
+		}
+
+		return $cache->facets(query: $listing['query'], organisation: $this->activeOrganisationUuid(), compute: $compute);
 	}//end magicFacets()
+
+	/**
+	 * The list facet cache, or null when the container cannot give one (the facets are then computed).
+	 *
+	 * @return ListFacetCache|null The cache.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-multi-layered-facet-caching
+	 */
+	private function listFacetCache(): ?ListFacetCache {
+		try {
+			$cache = $this->container->get(ListFacetCache::class);
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		if (($cache instanceof ListFacetCache) === false) {
+			return null;
+		}
+
+		return $cache;
+	}//end listFacetCache()
 
 	/**
 	 * Strip empty values from every row, serializing ObjectEntity rows first.
@@ -2022,7 +2065,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return array<string, mixed> The listing body.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
 	 */
 	private function withDraftKeys(array $result, array $listing, ObjectOperationsInterface $objectService): array {
 		$schemaEntity   = ($listing['resolved']['schemaEntity'] ?? null);
@@ -2047,6 +2090,42 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return $result;
 	}//end withDraftKeys()
+
+	/**
+	 * Several object list reads in one request: `POST /api/objects/reads`.
+	 *
+	 * Body `{reads: [{register, schema, query}]}`, where `query` is the query
+	 * string the read's GET (`GET /api/objects/{register}/{schema}?{query}`)
+	 * would send. Each read is answered by index() as the same caller, with
+	 * its exceptions shaped by OpenRegister's middlewares and counted against
+	 * index()'s own rate limit; the reply is `{results: [{status, data,
+	 * headers}]}` in the order asked. A read carrying a parameter the request
+	 * is read for below the controller comes back as a 422 marked
+	 * `batchable: false`, for the client to send as its GET.
+	 *
+	 * Not a public page: a caller without a session or app password sends its
+	 * reads one by one. A POST, so it keeps Nextcloud's request-token check.
+	 *
+	 * @return JSONResponse The results, or a 400 for a malformed batch.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @psalm-return JSONResponse<200|400, array<string, mixed>, array<never, never>>
+	 *
+	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 */
+	#[Sheddable]
+	public function reads(): JSONResponse {
+		$batch = new ObjectReadBatch(
+			request: $this->request,
+			controllers: new ObjectReadControllers(container: $this->container),
+			rateLimit: new ObjectReadRateLimit(limiter: $this->container->get(ILimiter::class), user: $this->userSession->getUser()),
+			replay: $this->container->get(ControllerMiddlewareReplayInterface::class),
+			results: new ObjectReadResult(logger: $this->logger)
+		);
+
+		return $batch->respond(reads: $this->request->getParam('reads'));
+	}//end reads()
 
 	/**
 	 * Batched object-count endpoint — POST /api/objects/counts.
@@ -2361,7 +2440,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @PublicPage
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-	 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 60, period: 60)]
@@ -3017,7 +3096,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @contract tests/e2e/ci/reference-options.spec.ts
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 600, period: 60)]
@@ -3041,7 +3120,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse The options, or why there are none.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function optionsFor(ReferenceOptionsAsk $ask, ObjectOperationsInterface $objectService): JSONResponse {
 		$schemaEntity = $this->optionsSchema(ask: $ask, objectService: $objectService);
@@ -3065,7 +3144,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return ObjectEntity|null The stored record.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function storedForOptions(ReferenceOptionsAsk $ask): ?ObjectEntity {
 		return WriteCause::asLookup(fn () => $this->objectService->find(
@@ -3082,7 +3161,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return Schema|JSONResponse The schema, or a 404.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function optionsSchema(ReferenceOptionsAsk $ask, ObjectOperationsInterface $objectService): Schema|JSONResponse {
 		try {
@@ -3400,7 +3479,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/records-draft-versions/design.md
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
 	private function draftShow(ObjectShow $show, ObjectReadOptions $read, ObjectEntity $object, string $version): JSONResponse {
 		$schema = ($show->resolved['schemaEntity'] ?? null);
@@ -3464,7 +3543,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse|null The object with `@self.movedTo`, a refusal at the new address, or null when it did not move from here.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	private function movedShow(ObjectShow $show, ObjectReadOptions $read): ?JSONResponse {
 		if ($this->followingMove === true) {
@@ -3537,7 +3616,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse|null The object with `@self.movedTo`, or null when it lives here or did not move from here.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	private function movedShowOfFound(ObjectShow $show, ObjectEntity $entity, ObjectReadOptions $read): ?JSONResponse {
 		if ($this->followingMove === true) {
@@ -3561,7 +3640,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse The answer, with `@self.movedTo` when it carries the object.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
 	private function withMovedTo(JSONResponse $response, array $movedTo): JSONResponse {
 		$data = $response->getData();
@@ -3889,7 +3968,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 300, period: 60)]
@@ -3935,7 +4014,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse|null 404 for an object the caller cannot read, 403 without the right, or null.
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	private function sampleRefusal(ObjectRef $ref, mixed $schemaEntity, bool $update): ?JSONResponse {
 		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
@@ -4244,12 +4323,41 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 				statusCode: PropertyWriteNotAuthorizedException::HTTP_STATUS
 			),
 			$e instanceof HookStoppedException && self::heldChangeAnswer(exception: $e) !== null => self::heldChangeAnswer(exception: $e),
-			$e instanceof HookStoppedException => new JSONResponse(data: ['error' => $e->getMessage(), 'errors' => $e->getErrors()], statusCode: 422),
+			$e instanceof HookStoppedException => self::hookWriteRefusal(exception: $e),
+			$e instanceof OrganisationFromPropertyException => new JSONResponse(data: $e->getBody(), statusCode: $e->getStatusCode()),
 			$e instanceof LockedException => $this->lockedResponse(exception: $e),
 			$e instanceof FolderAccessDeniedException => $this->folderAccessDeniedResponse(exception: $e),
+			$e instanceof SourcedObjectNotFoundException => new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND),
 			default => null,
 		};
 	}//end writeRefusal()
+
+	/**
+	 * The answer to a create or update a hook stopped: 422, or the client-error status the hook names.
+	 *
+	 * A guard may say why a write is refused with `errors.status`, as it can on
+	 * a delete ({@see self::hookDeleteRefusal()}): an identifier another object
+	 * already holds is a conflict (409), not a malformed body, and 422 would
+	 * tell the caller to fix a payload that has nothing wrong with it. Only a
+	 * whole number from 400 to 499 is taken, so a hook can never turn a refusal
+	 * into a success or a server error; anything else keeps the 422.
+	 *
+	 * @param HookStoppedException $exception The refusal.
+	 *
+	 * @return JSONResponse The refusal with its message and errors.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-write-a-hook-stops-answers-the-client-error-status-the-hook-names
+	 */
+	private static function hookWriteRefusal(HookStoppedException $exception): JSONResponse {
+		$errors = $exception->getErrors();
+		$status = ($errors['status'] ?? null);
+		$statusCode = 422;
+		if (is_int($status) === true && $status >= 400 && $status <= 499) {
+			$statusCode = $status;
+		}
+
+		return new JSONResponse(data: ['error' => $exception->getMessage(), 'errors' => $errors], statusCode: $statusCode);
+	}//end hookWriteRefusal()
 
 	/**
 	 * The answer to a write a change gate held: 202 with the pending change's
@@ -4362,7 +4470,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	private function releaseOwnLockAfterWrite(ObjectEntity $objectEntity): void {
 		if ($objectEntity->isLocked() === false) {
@@ -5742,7 +5850,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @psalm-suppress PossiblyUnusedMethod
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	#[NoAdminRequired]
 	public function move(string $register, string $schema, string $id): JSONResponse {
@@ -5788,7 +5896,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	#[NoAdminRequired]
 	public function copy(string $register, string $schema, string $id, ObjectOperationsInterface $objectService): JSONResponse {
@@ -5849,7 +5957,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse 201 with `{object, links}`, or the create's refusal.
 	 *
-	 * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	private function copyWithLinks(CopyRun $copy): JSONResponse {
 		$db = $this->container->get(\OCP\IDBConnection::class);
@@ -5956,7 +6064,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse|null 422 for an unknown link kind or an upsert key; null when the request may proceed.
 	 *
-	 * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	private function copyRequestRefusal(): ?JSONResponse {
 		$include = $this->request->getParam('include', []);
@@ -6118,7 +6226,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return bool True when both rights are held.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	private function mayMove(ObjectEntity $object, array $schemas): bool {
 		$permissions = $this->container->get(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
@@ -6148,7 +6256,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function noteClientSuppliedCause(ObjectEntity $object): void {
 		if ($this->requestNamesItsCause() === true) {
@@ -6168,7 +6276,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return array<string, mixed> The body to save.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function withClientCauseAttempt(array $object): array {
 		if ($this->requestNamesItsCause() === false) {
@@ -6190,7 +6298,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return boolean True when a cause key is in the request.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function requestNamesItsCause(): bool {
 		foreach (['cause', '_cause', 'causeRun', '_causeRun'] as $key) {
@@ -6971,7 +7079,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return string|null The executing run's uuid, or null.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
 	private function callerRunUuid(): ?string {
 		try {
@@ -7079,7 +7187,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse|null The 423 refusal, or null when the caller may write.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	private function lockRefusalResponse(ObjectEntity $existingObject): ?JSONResponse {
 		try {
@@ -7113,7 +7221,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse The 423 response naming the lock holder.
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	private function lockedResponse(LockedException $exception): JSONResponse {
 		return new JSONResponse(

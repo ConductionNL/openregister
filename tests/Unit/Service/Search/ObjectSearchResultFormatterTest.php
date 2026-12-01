@@ -565,4 +565,58 @@ class ObjectSearchResultFormatterTest extends TestCase {
 			'true' => [true],
 		];
 	}//end emptyOwnValues()
+	// --- File routes (file-hits-open-in-their-app) -------------------------
+
+	/**
+	 * A file attached to an object opens the route its owning app registered for files.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function testFileUrlIsTheOwningAppsFileRoute(): void {
+		$asked = [];
+		$this->deepLinkRegistry->method('resolveFileUrl')->willReturnCallback(
+			function (int $registerId, int $schemaId, array $fileData) use (&$asked): string {
+				$asked[] = [$registerId, $schemaId, $fileData];
+				return '/apps/filinq/my-documents?file='.$fileData['fileId'];
+			}
+		);
+
+		$url = $this->formatter->fileUrl(owner: ['@self' => ['id' => 'dos-1', 'register' => 3, 'schema' => 12]], fileId: 70);
+
+		$this->assertSame(expected: '/apps/filinq/my-documents?file=70', actual: $url);
+		$this->assertSame(
+			expected: [[3, 12, ['fileId' => 70, 'objectUuid' => 'dos-1', 'register' => 3, 'schema' => 12]]],
+			actual: $asked
+		);
+	}//end testFileUrlIsTheOwningAppsFileRoute()
+
+	/**
+	 * No route, an unfilled placeholder, a failing registry or an unknown file or object answer null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function testFileUrlIsNullWhenNoUsableRouteExists(): void {
+		$routes = ['7' => null, '8' => '/apps/x/{folder}/{fileId}', '9' => 'throw'];
+		$this->deepLinkRegistry->method('resolveFileUrl')->willReturnCallback(
+			static function (int $registerId, int $schemaId, array $fileData) use ($routes): ?string {
+				$route = $routes[(string) $fileData['fileId']];
+				if ($route === 'throw') {
+					throw new \RuntimeException('registry down');
+				}
+
+				return $route;
+			}
+		);
+		$owner = ['@self' => ['id' => 'dos-1', 'register' => 3, 'schema' => 12]];
+
+		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 7));
+		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 8));
+		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 9));
+		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 0));
+		$this->assertNull(actual: $this->formatter->fileUrl(owner: ['@self' => ['id' => 'dos-1']], fileId: 7));
+	}//end testFileUrlIsNullWhenNoUsableRouteExists()
 }//end class

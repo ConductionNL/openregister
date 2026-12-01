@@ -2,7 +2,7 @@
  * ObjectDetails — the lock notice reads the lock where the object API answers
  * it (`@self.locked`), and Unlock releases it through the object's own route.
  *
- * @spec openspec/changes/capability-rows-closing-round/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -13,6 +13,7 @@ import { objectStore } from '../../store/store.js'
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
+jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => mockModule('CnTasksTab'))
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )

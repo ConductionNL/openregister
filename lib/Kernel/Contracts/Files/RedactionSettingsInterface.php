@@ -57,6 +57,14 @@ interface RedactionSettingsInterface {
 	public const ORIGINAL_RETENTION_KEEP = 'keep';
 
 	/**
+	 * The anonymisation setting that keeps the person who checked a document
+	 * from also anonymising it (four eyes): a boolean, off when absent.
+	 *
+	 * @var string
+	 */
+	public const FOUR_EYES_KEY = 'fourEyes';
+
+	/**
 	 * The minimum confidence a detection needs, from the organisation's file settings.
 	 *
 	 * @return float A number between 0 and 1; the default when none is stored.
@@ -82,6 +90,15 @@ interface RedactionSettingsInterface {
 	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function requireReview(): bool;
+
+	/**
+	 * Whether the person who checked a document may not also anonymise it.
+	 *
+	 * @return bool True when a colleague must anonymise what someone checked.
+	 *
+	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 */
+	public function fourEyes(): bool;
 
 	/**
 	 * How long an unredacted original is kept after its redacted copy is

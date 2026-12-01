@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration;
  * and a chain each throw, naming the part. A dropped filter answers the
  * unfiltered set to a narrow question.
  *
- * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class ReferenceFilterParser {
 
@@ -87,7 +87,7 @@ final class ReferenceFilterParser {
 	 *
 	 * @throws InvalidArgumentException When a block is unusable.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function parse(array $query, Schema $schema): array {
 		$raw = ($query[self::KEY] ?? null);
@@ -123,7 +123,7 @@ final class ReferenceFilterParser {
 	 *
 	 * @throws InvalidArgumentException When the property or field is unusable.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function facetTarget(string $property, string $field, Schema $schema): Schema {
 		$path = sprintf('_facets[%s][%s]', self::KEY, $property);
@@ -149,7 +149,7 @@ final class ReferenceFilterParser {
 	 *
 	 * @return string|null The register id or slug, or null when the property names none.
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function registerOf(array $config): ?string {
 		foreach ([($config['register'] ?? null), ($config['items']['register'] ?? null)] as $register) {

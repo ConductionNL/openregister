@@ -658,9 +658,14 @@ import {
 	CnObjectAccessTab,
 	CnObjectMetadataWidget,
 	CnPagination,
-	CnTasksTab,
 	useIntegrationRegistry,
 } from '@conduction/nextcloud-vue'
+// The library's root entry does not export CnTasksTab (only CnObjectSidebar
+// from its folder), so a named import from '@conduction/nextcloud-vue' is
+// undefined and the Tasks tab rendered an empty <cntaskstab> element. Import
+// the component file directly, as App.vue does for CnObjectSidebar.
+// @spec openspec/changes/record-tasks-tab/tasks.md#task-2.2
+import CnTasksTab from '@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
@@ -918,7 +923,7 @@ export default {
 		 *
 		 * @return {Array<object>} The runs, newest first.
 		 *
-		 * @spec openspec/changes/flow-object-attribution/tasks.md#7-frontend
+		 * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
 		 */
 		flowRuns() {
 			return flowRunsOf(objectStore.auditTrails?.results)
@@ -955,7 +960,7 @@ export default {
 		 * bare `locked` key is read too for an item handed in flattened.
 		 *
 		 * @return {object|null} `{ user, process, expiration, ... }`, or null
-		 * @spec openspec/changes/capability-rows-closing-round/tasks.md
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
 		 */
 		lockInfo() {
 			const item = objectStore?.objectItem
@@ -1141,7 +1146,7 @@ export default {
 		 * Release the lock on the open record, and show it released.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-closing-round/tasks.md
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
 		 */
 		async unlockRecord() {
 			const ctx = this.relationContext

@@ -492,7 +492,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * The model of a readable register is the service's nodes and edges.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturnsTheRegistersNodesAndEdges(): void {
 		$register = $this->createRealRegister(1, 'Zaken');
@@ -510,7 +510,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A register the caller cannot read is a 404, and no model is built.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturns404WhenRegisterNotFound(): void {
 		$this->registerService->method('find')->willThrowException(new DoesNotExistException('Not found'));
@@ -526,7 +526,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A failure is a 500 that does not repeat the cause.
 	 *
-	 * @spec openspec/changes/modelling-schema-diagram/specs/schema-diagram/spec.md
+	 * @spec openspec/specs/schema-diagram/spec.md
 	 */
 	public function testModelReturns500WithoutTheCause(): void {
 		$this->registerService->method('find')->willReturn($this->createRealRegister(1, 'Zaken'));
@@ -1692,7 +1692,7 @@ class RegistersControllerTest extends TestCase {
 	 * exist cannot create it, so the import answers 404 naming the register and
 	 * both remedies, before any schema lookup or import runs.
 	 *
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
 	 */
 	public function testImportMissingRegisterPlainJsonListAdminAnswers404NamingTheRegister(): void {
 		$listPath = tempnam(sys_get_temp_dir(), 'list_test_') . '.json';
@@ -1734,7 +1734,7 @@ class RegistersControllerTest extends TestCase {
 	 * REQ-IMP-AC-02: the same plain list without a schema parameter is refused
 	 * for its missing register, not with the less helpful missing-schema 400.
 	 *
-	 * @spec openspec/changes/register-import-auto-create/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-clear-failure-when-auto-create-is-impossible-req-imp-ac-02
 	 */
 	public function testImportMissingRegisterPlainJsonListWithoutSchemaNamesTheRegister(): void {
 		$listPath = tempnam(sys_get_temp_dir(), 'list_test_') . '.json';
@@ -2424,7 +2424,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
 	 *
 	 * @return void
 	 */
@@ -2444,7 +2444,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
 	 *
 	 * @return void
 	 */
@@ -2462,7 +2462,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
 	 *
 	 * @return void
 	 */

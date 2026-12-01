@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+ * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\FlowTimer;
  * calendar; when the target names none it falls back to the unit or
  * instance calendar, exactly as a timer armed there would.
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+ * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
  */
 final class TimerCalendarSwitch {
 
@@ -59,7 +59,7 @@ final class TimerCalendarSwitch {
 	 *
 	 * @return self|null The switch; null when the timer's calendar was not named by its record type, or stays the same.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public static function forTimer(FlowTimer $timer, ?string $calendarSlug, string $recordType): ?self {
 		if (WorkingCalendarScope::ofTimer(timer: $timer)->namedBy !== WorkingCalendarScope::SCOPE_RECORD_TYPE) {
@@ -89,7 +89,7 @@ final class TimerCalendarSwitch {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
 	public function applyTo(FlowTimer $timer): void {
 		$timer->setCalendarSlug($this->calendarSlug);

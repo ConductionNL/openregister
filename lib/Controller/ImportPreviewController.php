@@ -366,7 +366,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return string|null|JSONResponse The original's uuid, null for a first load, or the refusal.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
 	 */
 	private function retriedRun(): string|null|JSONResponse {
 		$retryOf = $this->request->getParam('retryOf');
@@ -481,7 +481,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The CSV, or the refusal.
 	 *
-	 * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

@@ -64,7 +64,7 @@ class UiController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shell-reads-from-initial-state/specs/apphost-boilerplate/spec.md
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function __construct(
 		string $appName,
@@ -89,7 +89,7 @@ class UiController extends Controller {
 	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-1
-	 * @spec openspec/changes/shell-reads-from-initial-state/specs/apphost-boilerplate/spec.md
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	private function makeSpaResponse(): TemplateResponse {
 		try {

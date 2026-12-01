@@ -189,7 +189,7 @@ class FileTextController extends Controller {
 	 * @return JSONResponse JSON response with file text or error
 	 *
 	 * @spec openspec/specs/api-test-coverage/spec.md
-	 * @spec openspec/changes/search-file-text-and-vector-facade/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-29-search-file-text-and-vector-facade/tasks.md#task-1.1
 	 */
 	public function getFileText(int $fileId): JSONResponse {
 		// IDOR guard: the text of a file is its content, so it is served only

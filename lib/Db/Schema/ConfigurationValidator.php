@@ -163,7 +163,7 @@ final class ConfigurationValidator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dbal-query-schema-guarded-and-previewed/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function guardSourceQuery(mixed $source): void {
 		if (is_array($source) === false || ($source['provider'] ?? null) !== self::DATABASE_PROVIDER) {

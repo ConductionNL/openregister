@@ -60,7 +60,14 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 		'maxNestingDepth' => 10,
 		'batchSize' => 25,
 		'autoRetry' => true,
+		'objectExtractionMode' => 'background',
 	];
+
+	/**
+	 * The object text extraction modes the admin settings offer (FileConfiguration
+	 * extractionModes) plus 'none', which ObjectTextExtractionJob reads as off.
+	 */
+	private const OBJECT_EXTRACTION_MODES = ['none', 'immediate', 'background', 'cron', 'manual'];
 
 	/**
 	 * The retention settings returned when none are stored, and the default of every key on update.
@@ -131,7 +138,8 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	 *     vectorizeOnCreate: mixed|true, vectorizeOnUpdate: false|mixed,
 	 *     vectorizeAllViews: mixed|true, enabledViews: array<never, never>|mixed,
 	 *     includeMetadata: mixed|true, includeRelations: mixed|true,
-	 *     maxNestingDepth: 10|mixed, batchSize: 25|mixed, autoRetry: mixed|true}
+	 *     maxNestingDepth: 10|mixed, batchSize: 25|mixed, autoRetry: mixed|true,
+	 *     objectExtractionMode: 'background'|mixed}
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
@@ -180,14 +188,20 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	 *     vectorizeOnCreate: mixed|true, vectorizeOnUpdate: false|mixed,
 	 *     vectorizeAllViews: mixed|true, enabledViews: array<never, never>|mixed,
 	 *     includeMetadata: mixed|true, includeRelations: mixed|true,
-	 *     maxNestingDepth: 10|mixed, batchSize: 25|mixed, autoRetry: mixed|true}
+	 *     maxNestingDepth: 10|mixed, batchSize: 25|mixed, autoRetry: mixed|true,
+	 *     objectExtractionMode: 'background'|mixed}
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
 	public function updateObjectSettingsOnly(array $objectData): array {
 		$beforeChange = $this->changeRecorder?->snapshot(keys: ['objectManagement']);
 		try {
-			$objectConfig = $this->overDefaults(defaults: self::OBJECT_DEFAULTS, values: $objectData);
+			$defaults = $this->objectDefaultsKeepingMode();
+			$objectConfig = $this->overDefaults(defaults: $defaults, values: $objectData);
+			if (in_array($objectConfig['objectExtractionMode'], self::OBJECT_EXTRACTION_MODES, true) === false) {
+				$objectConfig['objectExtractionMode'] = $defaults['objectExtractionMode'];
+			}
+
 			$this->appConfig->setValueString(AppIdentity::APP_ID, 'objectManagement', json_encode($objectConfig));
 			$this->recordSettingsChange(before: $beforeChange, keys: ['objectManagement']);
 			return $objectConfig;
@@ -195,6 +209,29 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 			throw new RuntimeException('Failed to update Object Management settings: ' . $e->getMessage());
 		}
 	}//end updateObjectSettingsOnly()
+
+	/**
+	 * The object defaults, with the stored extraction mode as the mode's default.
+	 *
+	 * The vectorization modals save their own keys only, so a save without the
+	 * mode keeps the one the admin chose on the file configuration section.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectDefaultsKeepingMode(): array {
+		$defaults = self::OBJECT_DEFAULTS;
+		$stored = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'objectManagement', ''), true);
+		if (is_array($stored) === false) {
+			return $defaults;
+		}
+
+		$mode = $stored['objectExtractionMode'] ?? null;
+		if (in_array($mode, self::OBJECT_EXTRACTION_MODES, true) === true) {
+			$defaults['objectExtractionMode'] = $mode;
+		}
+
+		return $defaults;
+	}//end objectDefaultsKeepingMode()
 
 	/**
 	 * Get focused Retention settings only

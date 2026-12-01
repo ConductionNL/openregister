@@ -247,12 +247,17 @@ class ExampleSetPrerequisites {
 	 *
 	 * @return array<int, string> Refusals.
 	 *
-	 * @spec openspec/changes/cast-members-keep-the-default-organisation/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
 	private function ensureOrganisations(array $plan, array &$record): array {
 		$refusals = [];
 		foreach ((array) ($plan['organisations'] ?? []) as $declared) {
-			$made = $this->instance->ensure(declared: $declared, made: (array) ($record['organisations'] ?? []));
+			// The organisation named after the set holds the set's objects, so it becomes its members' active one.
+			$made = $this->instance->ensure(
+				declared: $declared,
+				made: (array) ($record['organisations'] ?? []),
+				active: (string) ($declared['slug'] ?? '') === (string) ($plan['set'] ?? '')
+			);
 			// One created is recorded even when completing it failed, so remove still deletes it.
 			if ($made['created'] === true) {
 				$record['organisations'][] = $made['uuid'];

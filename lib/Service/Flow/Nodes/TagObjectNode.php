@@ -33,7 +33,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ use UnexpectedValueException;
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate::render() is the stateless renderer every node uses.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy, TagObjectNodeInterface {
 
@@ -123,7 +123,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return string The node id.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function getId(): string {
 		return self::TYPE;
@@ -134,7 +134,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('Tag an object');
@@ -145,7 +145,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t('Put a tag on the object, or take it off. A tag can carry a colour.');
@@ -156,7 +156,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return string The icon path.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function getIcon(): string {
 		return $this->urls->imagePath('openregister', 'tag.svg');
@@ -169,7 +169,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return bool True when available.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
@@ -180,7 +180,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return array<int, string> The keys.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function configKeys(): array {
 		return ['operation', 'tag', 'color', 'uuid', 'createIfMissing'];
@@ -191,7 +191,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return array<int, array<string, mixed>> The fields.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function configForm(): array {
 		return [
@@ -242,7 +242,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @throws UnexpectedValueException When the configuration cannot be run.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function validateConfig(array $config): void {
 		$this->config->validate(config: $config);
@@ -258,7 +258,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 * @throws UnexpectedValueException When the configuration cannot be run.
 	 * @throws RuntimeException When the run has no identity, or a target cannot be tagged.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
@@ -327,7 +327,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return string The uuid, or an empty string.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md#requirement-a-flow-step-can-add-or-remove-a-tag-on-an-object
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-can-add-or-remove-a-tag-on-an-object
 	 */
 	private function targetOf(array $json, mixed $configured): string {
 		if (is_string($configured) === true && trim($configured) !== '') {
@@ -449,7 +449,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
@@ -460,7 +460,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @return string The palette category.
 	 *
-	 * @spec openspec/changes/flow-tag-object-step/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_OBJECTS;

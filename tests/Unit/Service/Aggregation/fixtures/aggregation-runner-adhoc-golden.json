@@ -2302,9 +2302,9 @@
     },
     "native-count": {
         "result": {
-            "value": 2,
-            "backend": "php-fallback",
-            "cached": false
+            "backend": "sqlite",
+            "cached": false,
+            "value": 4
         },
         "calls": [
             {
@@ -2331,10 +2331,13 @@
                 ]
             },
             {
-                "table": [
-                    "reg",
-                    "things",
-                    10000
+                "rowPredicate": true
+            },
+            {
+                "sql": "SELECT COUNT(*) AS agg FROM \"*PREFIX*oc_or_3_5\" WHERE (_deleted IS NULL OR _deleted = 'null' OR _deleted = '') AND (_archived IS NULL OR _archived = 'null' OR _archived = '') AND (_status IS NULL OR _status <> 'draft') AND \"_organisation\" IN (?) AND rbac_pred = 1 AND \"team\" = ?",
+                "bindings": [
+                    "__none__",
+                    "a"
                 ]
             },
             {
@@ -2353,9 +2356,9 @@
                         "cumulative": false
                     },
                     {
-                        "value": 2,
-                        "backend": "php-fallback",
-                        "cached": false
+                        "backend": "sqlite",
+                        "cached": false,
+                        "value": 4
                     }
                 ]
             }
@@ -2363,16 +2366,15 @@
     },
     "native-count-bypass": {
         "result": {
-            "value": 5,
-            "backend": "php-fallback",
-            "cached": false
+            "backend": "sqlite",
+            "cached": false,
+            "value": 4
         },
         "calls": [
             {
-                "table": [
-                    "reg",
-                    "things",
-                    10000
+                "sql": "SELECT COUNT(*) AS agg FROM \"*PREFIX*oc_or_3_5\" WHERE (_deleted IS NULL OR _deleted = 'null' OR _deleted = '') AND (_archived IS NULL OR _archived = 'null' OR _archived = '') AND (_status IS NULL OR _status <> 'draft') AND \"_organisation\" IN (?)",
+                "bindings": [
+                    "__none__"
                 ]
             }
         ]
@@ -2461,12 +2463,12 @@
     },
     "native-metrics-two": {
         "result": {
+            "backend": "sqlite",
+            "cached": false,
             "values": {
-                "count": 5,
-                "sum_amount": 51
-            },
-            "backend": "php-fallback",
-            "cached": false
+                "count": 4,
+                "sum_amount": 4
+            }
         },
         "calls": [
             {
@@ -2499,10 +2501,21 @@
                 ]
             },
             {
-                "table": [
-                    "reg",
-                    "things",
-                    10000
+                "rowPredicate": true
+            },
+            {
+                "sql": "SELECT COUNT(*) AS agg FROM \"*PREFIX*oc_or_3_5\" WHERE (_deleted IS NULL OR _deleted = 'null' OR _deleted = '') AND (_archived IS NULL OR _archived = 'null' OR _archived = '') AND (_status IS NULL OR _status <> 'draft') AND \"_organisation\" IN (?) AND rbac_pred = 1",
+                "bindings": [
+                    "__none__"
+                ]
+            },
+            {
+                "rowPredicate": true
+            },
+            {
+                "sql": "SELECT SUM(NULLIF(\"amount\", '') + 0) AS agg FROM \"*PREFIX*oc_or_3_5\" WHERE (_deleted IS NULL OR _deleted = 'null' OR _deleted = '') AND (_archived IS NULL OR _archived = 'null' OR _archived = '') AND (_status IS NULL OR _status <> 'draft') AND \"_organisation\" IN (?) AND rbac_pred = 1",
+                "bindings": [
+                    "__none__"
                 ]
             },
             {
@@ -2527,12 +2540,12 @@
                         "cumulative": false
                     },
                     {
+                        "backend": "sqlite",
+                        "cached": false,
                         "values": {
-                            "count": 5,
-                            "sum_amount": 51
-                        },
-                        "backend": "php-fallback",
-                        "cached": false
+                            "count": 4,
+                            "sum_amount": 4
+                        }
                     }
                 ]
             }

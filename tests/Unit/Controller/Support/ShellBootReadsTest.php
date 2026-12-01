@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/shell-reads-from-initial-state/specs/apphost-boilerplate/spec.md
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 
 declare(strict_types=1);

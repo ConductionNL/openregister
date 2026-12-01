@@ -262,7 +262,7 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 *
 	 * @return array<string, mixed> `['metadata' => ['form' => ...]]`, or nothing.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	private static function formOf(ChainPosition $position): array {
 		$form = ($position->snapshot['form'] ?? null);

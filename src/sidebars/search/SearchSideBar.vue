@@ -758,7 +758,7 @@ export default {
 		 * Whether the signed-in user owns the active view; only the owner may
 		 * share it by link.
 		 *
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {boolean}
 		 */
 		ownsActiveView() {

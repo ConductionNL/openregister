@@ -5,7 +5,7 @@
  * The Talk action "Save chat to object": how it reads the conversation, what
  * it hands the picker and what it reports.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
  */
 
 const mockGet = jest.fn()

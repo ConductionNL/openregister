@@ -5,7 +5,7 @@
  * The index list of a schema's tables, and whether this instance can build a
  * text-search index at all.
  *
- * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
  */
 
 import axios from '@nextcloud/axios'

@@ -53,7 +53,7 @@ class ImportFormsRegister extends AbstractRegisterImportStep {
 	 *
 	 * @var string
 	 */
-	protected const REGISTER_VERSION = '1.0.0';
+	protected const REGISTER_VERSION = '1.1.0';
 
 	/**
 	 * The register's name in output.

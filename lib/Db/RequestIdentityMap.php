@@ -97,7 +97,7 @@ final class RequestIdentityMap {
 	 *
 	 * @return array<int, int> The ids to read.
 	 *
-	 * @spec openspec/changes/union-catalogue-one-read/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
 	 */
 	public function idsNotHeldUnfiltered(array $ids): array {
 		$missing = [];

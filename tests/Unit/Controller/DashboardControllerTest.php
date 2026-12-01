@@ -65,7 +65,7 @@ class DashboardControllerTest extends TestCase {
 	 * The dashboard counts never cover more than the caller may read: a signed-in
 	 * non-admin is refused every count and chart, and nothing is aggregated for them.
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md#REQ-ADS-002
+	 * @spec openspec/specs/built-in-dashboards/spec.md#REQ-ADS-002
 	 */
 	public function testAnalyticsEndpointsRejectNonAdmin(): void {
 		$bob = $this->createMock(IUser::class);
@@ -135,6 +135,45 @@ class DashboardControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertArrayHasKey('registers', $data);
+	}
+
+	/**
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 */
+	public function testIndexHandsTheTotalsOnlyFlagToTheService(): void {
+		$this->request->method('getParams')->willReturn(['_totals' => '1', 'registerId' => 5]);
+		$this->dashboardService->expects($this->never())->method('getRegistersWithSchemas');
+		$this->dashboardService->expects($this->once())->method('getDashboardTotals')
+			->with(5, null)->willReturn([['id' => 'totals'], ['id' => 'orphaned']]);
+
+		$result = $this->controller->index();
+
+		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame(['registers' => [['id' => 'totals'], ['id' => 'orphaned']]], $result->getData());
+	}
+
+	/**
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 */
+	public function testIndexWithoutTheFlagAsksForTheFullAnswer(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$this->dashboardService->expects($this->never())->method('getDashboardTotals');
+		$this->dashboardService->expects($this->once())->method('getRegistersWithSchemas')
+			->with(null, null)->willReturn([]);
+
+		$this->controller->index();
+	}
+
+	/**
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
+	 */
+	public function testTotalsOnlyAcceptsTheUsualTruthyWords(): void {
+		foreach (['1', 'true', 'TRUE', 'yes', ' on '] as $yes) {
+			$this->assertTrue(DashboardController::isTotalsOnly($yes), $yes);
+		}
+		foreach (['', '0', 'false', 'no', 'totals'] as $no) {
+			$this->assertFalse(DashboardController::isTotalsOnly($no), $no);
+		}
 	}
 
 	public function testIndexException(): void {
@@ -268,7 +307,7 @@ class DashboardControllerTest extends TestCase {
 	 * One read answers every chart and statistics panel, each with the status
 	 * and body its own endpoint answers, and hands each its filters.
 	 *
-	 * @spec openspec/changes/dashboard-panels-in-one-read/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testGetPanelsAnswersEveryPanelLikeItsOwnEndpoint(): void {
 		$scope = new DashboardScope(registerId: 1, schemaId: 2);
@@ -308,7 +347,7 @@ class DashboardControllerTest extends TestCase {
 	/**
 	 * A failing panel answers its own 500 and leaves the other panels alone.
 	 *
-	 * @spec openspec/changes/dashboard-panels-in-one-read/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testGetPanelsKeepsAFailingPanelToItself(): void {
 		$this->dashboardService->method('getObjectsBySchemaChartData')->willThrowException(new \Exception('Chart error'));
@@ -325,7 +364,7 @@ class DashboardControllerTest extends TestCase {
 	/**
 	 * A date the audit chart cannot read fails that panel only.
 	 *
-	 * @spec openspec/changes/dashboard-panels-in-one-read/specs/built-in-dashboards/spec.md
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function testGetPanelsKeepsABadDateToTheAuditChart(): void {
 		$data = $this->controller->getPanels('not a date')->getData();

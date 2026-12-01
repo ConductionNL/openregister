@@ -23,7 +23,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<AccessLink>
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 
@@ -65,7 +65,7 @@ class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 	 *
 	 * @return AccessLink|null The link row, or null when no link carries that anchor.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	public function findByAnchor(string $anchor): ?AccessLink {
 		$qb = $this->db->getQueryBuilder();
@@ -83,7 +83,7 @@ class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 	 *
 	 * @return AccessLink|null The link row, or null when unknown.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function findByUuid(string $uuid): ?AccessLink {
 		$qb = $this->db->getQueryBuilder();
@@ -101,7 +101,7 @@ class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 	 *
 	 * @return AccessLink|null The link row, or null when unknown.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function findById(int $id): ?AccessLink {
 		$qb = $this->db->getQueryBuilder();
@@ -123,7 +123,7 @@ class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 	 *
 	 * @return array<int, AccessLink> The link rows.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function findByCreator(string $userId): array {
 		$qb = $this->db->getQueryBuilder();
@@ -143,7 +143,7 @@ class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 	 *
 	 * @return array<int, AccessLink> The link rows.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function findBySubject(string $subjectType, string $subjectId): array {
 		$qb = $this->db->getQueryBuilder();

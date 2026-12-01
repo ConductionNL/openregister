@@ -128,14 +128,14 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @return DeepLinkRegistration The registration to store.
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */
 	private function withEffectiveIcon(DeepLinkRegistration $registration): DeepLinkRegistration {
 		if ($registration->icon !== '') {
 			return $registration;
 		}
 
-		return new DeepLinkRegistration(
+		$withIcon = new DeepLinkRegistration(
 			appId: $registration->appId,
 			registerSlug: $registration->registerSlug,
 			schemaSlug: $registration->schemaSlug,
@@ -144,6 +144,8 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 			displayName: $registration->displayName,
 			taskUrlTemplate: $registration->taskUrlTemplate
 		);
+
+		return $withIcon->withFileUrlTemplate(fileUrlTemplate: $registration->fileUrlTemplate());
 	}//end withEffectiveIcon()
 
 	/**
@@ -300,12 +302,31 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @return string|null The URL, or null.
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function resolveTaskUrl(int $registerId, int $schemaId, array $taskData): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveTaskUrl(taskData: $taskData);
 	}//end resolveTaskUrl()
+
+	/**
+	 * The owning app's own route for a file attached to an object of this register and schema.
+	 *
+	 * Null when no app claimed the pair or the app that did registered no file route;
+	 * the caller then links the object the file is attached to.
+	 *
+	 * @param int                  $registerId The object's register id.
+	 * @param int                  $schemaId   The object's schema id.
+	 * @param array<string, mixed> $fileData   The file hit (fileId, objectUuid, register, schema).
+	 *
+	 * @return string|null The URL, or null.
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function resolveFileUrl(int $registerId, int $schemaId, array $fileData): ?string {
+		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
+		return $registration?->resolveFileUrl(fileData: $fileData);
+	}//end resolveFileUrl()
 
 	/**
 	 * Get the icon for a registered deep link, or null if no registration.

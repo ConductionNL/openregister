@@ -3070,7 +3070,7 @@ export default {
 		 *
 		 * @param {object|string|null} value The stored value.
 		 * @return {object|null}
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 */
 		geometryValueFor(value) {
 			if (typeof value === 'string') {

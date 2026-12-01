@@ -78,7 +78,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @var array<string, string>
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md
 	 */
 	public const ARITHMETIC_ALIASES = [
 		'add' => '+',

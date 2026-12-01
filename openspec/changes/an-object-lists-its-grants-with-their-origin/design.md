@@ -66,7 +66,11 @@ Link shares are left out. A link has no principal, and the access links an app m
 
 One principal can appear on more than one row, once per origin, because "via the case
 type" and "shared by Pieter" are two reasons and revoking one leaves the other. Rows with
-the same principal, origin, level and role are folded into one, with the verbs merged.
+the same principal, origin, level and role are folded into one, with the verbs merged. A
+`rule` row is one per principal: rules for the same principal at the object, schema and
+register level fold into one row carrying the widest level (register, then schema, then
+object) and the role of the entry at that level (decision 29 Nov 2026: a consumer's access
+card listed a group twice, once per level).
 
 ## D-3. Conditional rules are evaluated against the record
 

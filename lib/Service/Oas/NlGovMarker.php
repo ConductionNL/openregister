@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * are left out: a response rule's answer comes from a probe, which must not
  * change the document or its ETag.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 final class NlGovMarker {
 
@@ -58,7 +58,7 @@ final class NlGovMarker {
 	 *
 	 * @return array{version: string, pass: list<string>, fail: list<string>, deviation: list<string>, manual: list<string>}
 	 *
-	 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	public function forReport(OasValidationReport $report): array {
 		$found = $this->findingsByRule(report: $report);

@@ -215,7 +215,7 @@ class CredentialController extends Controller {
 	 * @return JSONResponse The organisation's credential metadata, or a static 403.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	private function indexOrganisation(string $uid): JSONResponse {
 		$organisations = $this->services->tokens->organisationService;

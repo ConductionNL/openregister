@@ -1217,7 +1217,7 @@ export default {
 		 *
 		 * @param {Event} [event] The pointerenter or focusin event
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/register-card-row-actions-on-demand/tasks.md#task-1.1
+		 * @spec openspec/changes/archive/2026-11-30-register-card-row-actions-on-demand/tasks.md#task-1.1
 		 * @spec openspec/changes/register-card-header-actions-on-demand/tasks.md#task-1.1
 		 */
 		async prepareRowActions(event) {
@@ -1247,7 +1247,7 @@ export default {
 		 *
 		 * @param {number|string} schemaId The row's schema id
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/register-card-row-actions-on-demand/tasks.md#task-1.2
+		 * @spec openspec/changes/archive/2026-11-30-register-card-row-actions-on-demand/tasks.md#task-1.2
 		 */
 		async openRowActions(schemaId) {
 			this.rowActionsReady = true

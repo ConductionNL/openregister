@@ -188,4 +188,44 @@ class DeepLinkRegistrationTest extends TestCase {
 
 		$this->assertNull($reg->resolveTaskUrl(taskData: ['uuid' => 'task-1']));
 	}
+	// -------------------------------------------------------------------------
+	// File route resolution (file-hits-open-in-their-app)
+	// -------------------------------------------------------------------------
+
+	/**
+	 * The file route fills its placeholders, URL-encoded, and leaves the registration it copies alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function testFileUrlTemplateFillsTheFilePlaceholdersEncoded(): void {
+		$base = new DeepLinkRegistration(appId: 'filinq', registerSlug: 'filinq', schemaSlug: 'dossier', urlTemplate: '/apps/filinq/dossiers/{uuid}');
+		$reg  = $base->withFileUrlTemplate(fileUrlTemplate: '/apps/filinq/r/{register}/s/{schema}/{objectUuid}/my-documents?file={fileId}');
+
+		$url = $reg->resolveFileUrl(fileData: ['fileId' => 70, 'objectUuid' => 'dos/1', 'register' => 3, 'schema' => 12]);
+
+		$this->assertSame(expected: '/apps/filinq/r/3/s/12/dos%2F1/my-documents?file=70', actual: $url);
+		$this->assertNull(actual: $base->fileUrlTemplate());
+		$this->assertSame(expected: '/apps/filinq/dossiers/{uuid}', actual: $reg->urlTemplate);
+	}//end testFileUrlTemplateFillsTheFilePlaceholdersEncoded()
+
+	/**
+	 * No route, a blank route or a file without an id resolve to null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function testNoBlankOrFilelessFileRouteResolvesToNull(): void {
+		$none  = new DeepLinkRegistration(appId: 'procest', registerSlug: 'main', schemaSlug: 'zaken', urlTemplate: '/apps/procest/#/cases/{uuid}');
+		$blank = $none->withFileUrlTemplate(fileUrlTemplate: ' ');
+		$set   = $none->withFileUrlTemplate(fileUrlTemplate: '/apps/procest/files/{fileId}');
+
+		$this->assertNull(actual: $none->resolveFileUrl(fileData: ['fileId' => 7]));
+		$this->assertNull(actual: $blank->resolveFileUrl(fileData: ['fileId' => 7]));
+		$this->assertNull(actual: $set->resolveFileUrl(fileData: ['fileId' => 0]));
+		$this->assertNull(actual: $set->resolveFileUrl(fileData: []));
+		$this->assertSame(expected: '/apps/procest/files/7', actual: $set->resolveFileUrl(fileData: ['fileId' => '7']));
+	}//end testNoBlankOrFilelessFileRouteResolvesToNull()
 }

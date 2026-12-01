@@ -175,7 +175,7 @@ class ScheduledReportServiceProfileRunTest extends TestCase {
 	 *
 	 * @dataProvider profileRetentions
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
 	 */
 	public function testTheRunCopiesTheProfilesRetention(?int $days, ?int $expected): void {
 		$this->mockOwnerFolder();

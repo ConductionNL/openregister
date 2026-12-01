@@ -243,6 +243,45 @@ class ProviderCatalogueTest extends TestCase {
 		$this->assertSame(['POST /v2/payments', 'POST /v2/payments/*/refunds'], $writes);
 	}//end testMollieWritesStayPaymentsAndRefunds()
 
+	/**
+	 * A connected Page's or Instagram Business account's own conversations can be read.
+	 * Before v1.14.0 the broker refused the social inbox read with "no allow-rule matches".
+	 */
+	public function testMetaGraphAllowsTheConversationsRead(): void {
+		$entry = $this->catalogue->get('meta-graph');
+		$this->assertIsArray($entry);
+
+		$allowed = false;
+		foreach ($entry['allowRules'] as $rule) {
+			$allowed = $allowed || ($rule['method'] === 'GET' && fnmatch($rule['pathPattern'], '/v21.0/104738291/conversations') === true);
+		}
+
+		$this->assertTrue($allowed, 'meta-graph must allow GET /v21.0/{page}/conversations');
+	}//end testMetaGraphAllowsTheConversationsRead()
+
+	/**
+	 * The conversations rule is a read only: meta-graph's writes stay the four publish calls,
+	 * and the messaging scopes are not asked for before Meta's App Review grants them.
+	 */
+	public function testMetaGraphConversationsAddsNoWriteAndNoScope(): void {
+		$entry = $this->catalogue->get('meta-graph');
+		$this->assertIsArray($entry);
+
+		$writes = [];
+		foreach ($entry['allowRules'] as $rule) {
+			if ($rule['method'] !== 'GET') {
+				$writes[] = $rule['method'] . ' ' . $rule['pathPattern'];
+			}
+		}
+
+		$this->assertSame(
+			['POST /v21.0/*/feed', 'POST /v21.0/*/photos', 'POST /v21.0/*/media', 'POST /v21.0/*/media_publish'],
+			$writes
+		);
+		$this->assertNotContains('pages_messaging', $entry['oauth2']['defaultScopes']);
+		$this->assertNotContains('instagram_manage_messages', $entry['oauth2']['defaultScopes']);
+	}//end testMetaGraphConversationsAddsNoWriteAndNoScope()
+
 	// -------------------------------------------------------------------------
 	// Security invariants. The allow-rules ARE the security control — they bound
 	// what any credential can ever do, and they cannot be widened at runtime. So

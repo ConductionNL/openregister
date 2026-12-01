@@ -550,7 +550,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return array{text: string, chunkCount: int, extractedAt: string|null}|null Null when the file has no text chunks.
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-29-search-file-text-and-vector-facade/tasks.md#task-1.1
 	 */
 	public function readExtractedText(int $fileId): ?array {
 		$text   = null;

@@ -121,7 +121,7 @@ class SelectielijstResolver {
 	 *
 	 * Split out from lookupSelectielijstEntry because `getObject()` drops the
 	 * `@self` envelope, and the envelope is where the row's own version and
-	 * update timestamp live. Gap B1 in openspec/changes/archival-conformance:
+	 * update timestamp live. Gap B1 in openspec/changes/archive/2026-11-30-archival-conformance:
 	 * without them a disposal decision can say WHICH list it came from but not
 	 * WHICH VERSION OF THAT LIST, and the same category carries different
 	 * retention periods across selectielijst revisions. Five years on, that is

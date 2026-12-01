@@ -37,6 +37,7 @@ use OCA\OpenRegister\Exception\TextDisclosureNotRecordedException;
 use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
+use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
 use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
@@ -164,6 +165,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @param JurisdictionPatternSets   $patternSets The jurisdiction pattern sets and their merge.
 	 * @param OfficialsDirectory|null   $officials   The register of officials a person's capacity is read from (REQ-DKP-001).
 	 * @param PersonRegisterMatcher|null $personRegisters The persons and place registers a person is matched against (REQ-DKP-003).
+	 * @param DetectionPolicyInterface|null $policy      The always and never-redact lists applied after every method (REQ-RPD-001).
 	 */
 	public function __construct(
 		private readonly EntityRecognitionStores $stores,
@@ -173,6 +175,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		private readonly JurisdictionPatternSets $patternSets=new JurisdictionPatternSets(),
 		private readonly ?OfficialsDirectory $officials=null,
 		private readonly ?PersonRegisterMatcher $personRegisters=null,
+		private readonly ?DetectionPolicyInterface $policy=null,
 	) {
 	}//end __construct()
 
@@ -427,6 +430,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			),
 			method: $scan->method
 		);
+		$detectedEntities = $this->applyPolicy(detectedEntities: $detectedEntities, text: $scan->text, options: $options);
 
 		if (empty($detectedEntities) === true) {
 			return self::NO_ENTITIES;
@@ -434,6 +438,52 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 
 		return $this->storeDetectedEntities(detectedEntities: $detectedEntities, scan: $scan);
 	}//end detectAndStore()
+
+	/**
+	 * Apply the term lists to a method's detections: the always terms it missed are added, every match is attached.
+	 *
+	 * Runs after every detection method, so no method can skip the lists. A
+	 * failed read of the lists propagates: detection without the lists would
+	 * release what an always rule protects.
+	 *
+	 * @param array                $detectedEntities The method's detections.
+	 * @param string               $text             The chunk's text.
+	 * @param array<string, mixed> $options          Processing options; `policyContext.requestRef` scopes request rules.
+	 *
+	 * @return array The detections with the policy applied.
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+	 */
+	private function applyPolicy(array $detectedEntities, string $text, array $options): array {
+		if ($this->policy === null) {
+			return $detectedEntities;
+		}
+
+		return $this->policy->apply(detected: $detectedEntities, text: $text, requestRef: self::requestRef(options: $options));
+	}//end applyPolicy()
+
+	/**
+	 * The request a call is made for: `policyContext.requestRef` (or `policy_context.requestRef`), null for none.
+	 *
+	 * @param array<string, mixed> $options Processing options.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 */
+	private static function requestRef(array $options): ?string {
+		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
+		if (is_array($context) === false) {
+			return null;
+		}
+
+		$requestRef = trim((string) ($context['requestRef'] ?? ''));
+		if ($requestRef === '') {
+			return null;
+		}
+
+		return $requestRef;
+	}//end requestRef()
 
 	/**
 	 * Store detected entities and create chunk-entity relations.
@@ -575,6 +625,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			$relation->setUncertain(true);
 		}
 
+		$this->presetFromPolicy(relation: $relation, detected: $detected);
+
 		$this->setRelationSource(relation: $relation, chunk: $chunk);
 		$relation->setArchiveMember(self::memberOf(chunk: $chunk));
 
@@ -591,6 +643,53 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			'confidence' => $detected['confidence'],
 		];
 	}//end storeDetectedEntity()
+
+	/**
+	 * Pre-set a relation from the term rule its detection matched: the decision, the rule and the grounds.
+	 *
+	 * An always match is pre-set to redact, a never-only match to release
+	 * (`skipAnonymization` follows the decision, as a reviewer's PATCH sets it).
+	 * The lowest-uuid rule of the winning list is recorded as `policyMatch`;
+	 * every matching rule is logged. The rule's grounds fill `bases` only when
+	 * the relation holds none, so a reviewer's grounds are never overwritten.
+	 * A detection without a match is left exactly as before.
+	 *
+	 * @param EntityRelation       $relation The relation being built.
+	 * @param array<string, mixed> $detected The detection, with `policyMatch` when a rule matched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+	 */
+	private function presetFromPolicy(EntityRelation $relation, array $detected): void {
+		$match = ($detected['policyMatch'] ?? null);
+		if (is_array($match) === false || (string) ($match['rule'] ?? '') === '') {
+			return;
+		}
+
+		$decision = EntityRelation::DECISION_REDACT;
+		if (($match['decision'] ?? null) === EntityRelation::DECISION_RELEASE) {
+			$decision = EntityRelation::DECISION_RELEASE;
+		}
+
+		$relation->setRedactionDecision($decision);
+		$relation->setSkipAnonymization($decision === EntityRelation::DECISION_RELEASE);
+		$relation->setPolicyMatch((string) $match['rule']);
+		$bases = array_values(array_map('strval', (array) ($match['bases'] ?? [])));
+		if (empty($relation->getBases()) === true && $bases !== []) {
+			$relation->setBases($bases);
+		}
+
+		$this->logger->info(
+			message: '[EntityRecognitionHandler] Term rule matched a detection',
+			context: [
+				'type' => ($detected['type'] ?? null),
+				'decision' => $decision,
+				'policyMatch' => $match['rule'],
+				'matchedRules' => ($match['matched'] ?? []),
+			]
+		);
+	}//end presetFromPolicy()
 
 	/**
 	 * Whether this finding is already stored on the file at this chunk and position.

@@ -26,7 +26,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\AppPrincipalContext
  *
- * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class AppPrincipalContextTest extends TestCase {
 

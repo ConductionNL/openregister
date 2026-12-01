@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use DateTimeImmutable;
 /**
  * The conversation, its messages, and who saved it when.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
  */
 final class ChatTranscriptRequest {
 	/**
@@ -38,7 +38,7 @@ final class ChatTranscriptRequest {
 	 * @param string                           $savedBy      Who saved it.
 	 * @param DateTimeImmutable                $savedAt      When.
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
 	 */
 	public function __construct(
 		public readonly string $conversation,
@@ -53,7 +53,7 @@ final class ChatTranscriptRequest {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
 	 */
 	public function title(): string {
 		$title = trim($this->conversation);

@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Archival;
 /**
  * The rules of one profile and the instance salt a pseudonym is derived with.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class SaltedProfile {
 	/**

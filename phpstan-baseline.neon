@@ -1049,11 +1049,6 @@ parameters:
 			path: lib/Service/UserService.php
 
 		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Settings\\\\IntegrationsAdminSettings\\:\\:\\$l10n is never read, only written\\.$#"
-			count: 1
-			path: lib/Settings/IntegrationsAdminSettings.php
-
-		-
 			message: "#^Property OCA\\\\OpenRegister\\\\Settings\\\\OpenRegisterAdmin\\:\\:\\$l is never read, only written\\.$#"
 			count: 1
 			path: lib/Settings/OpenRegisterAdmin.php

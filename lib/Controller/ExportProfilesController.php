@@ -313,7 +313,7 @@ class ExportProfilesController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-export-is-a-file-with-a-life/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function recordRun($profile, array $written): void {
 		try {

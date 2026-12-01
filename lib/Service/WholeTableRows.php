@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+ * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
  */
 
 namespace OCA\OpenRegister\Service;
@@ -38,7 +38,7 @@ use PDO;
 /**
  * Reads every row a whole-table delete is about to remove.
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+ * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
  */
 final class WholeTableRows {
 
@@ -83,7 +83,7 @@ final class WholeTableRows {
 	 * @throws ObjectStateWriteException When a row is frozen or archived.
 	 * @throws LockedException When a row is locked.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
 	public function assertNoneKept(Register $register, Schema $schema): void {
 		if ($this->mapper->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
@@ -138,7 +138,7 @@ final class WholeTableRows {
 	 *
 	 * @return int The number of rows a whole-table delete must not take unasked.
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
 	public function countKept(Register $register, Schema $schema): int {
 		if ($this->mapper->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
@@ -177,7 +177,7 @@ final class WholeTableRows {
 	 *
 	 * @return Generator<int, ObjectEntity>
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
 	public function all(Register $register, Schema $schema): Generator {
 		$filters = ['_includeDeleted' => true, '_rbac' => false, '_multitenancy' => false];

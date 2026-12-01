@@ -249,7 +249,7 @@ final class AuditActionStatistics {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/built-in-dashboards/spec.md#requirement-the-app-opens-on-a-dashboard-of-registers-counts-and-activity-req-ads-002
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-app-opens-on-a-dashboard-of-registers-counts-and-activity-req-ads-002
 	 */
 	private static function onOrBefore(IQueryBuilder $qb, ?DateTime $day): void {
 		if ($day !== null) {

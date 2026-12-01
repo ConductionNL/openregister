@@ -593,7 +593,7 @@ class ResponseGenerationHandler {
 	 *
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function runChat(array $request): array {
 		$chatWith = function () use ($request): array {

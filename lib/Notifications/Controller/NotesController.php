@@ -732,7 +732,7 @@ class NotesController extends Controller {
 	 *
 	 * @return int|null The parent id; 0 for an unusable id, which no note has.
 	 *
-	 * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
 	 */
 	private function parentIdOf(array $data): ?int {
 		$raw = ($data['parentId'] ?? null);

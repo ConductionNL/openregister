@@ -29,7 +29,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
  * draft versions and merge them over the live object. The link itself is the
  * principal: it was minted by someone who could see the draft.
  *
- * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+ * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
  */
 interface DraftPreviewInterface {
 
@@ -40,7 +40,7 @@ interface DraftPreviewInterface {
 	 *
 	 * @return array{objectUuid: string, key: string, name: string}|null The draft, or null when it is gone.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public function previewedDraft(string $draftUuid): ?array;
 
@@ -52,7 +52,7 @@ interface DraftPreviewInterface {
 	 *
 	 * @return ObjectEntityInterface|null The copy, or null when the draft is gone.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public function previewCopy(ObjectEntityInterface $object, string $draftUuid): ?ObjectEntityInterface;
 }//end interface

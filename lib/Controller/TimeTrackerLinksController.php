@@ -39,6 +39,7 @@ namespace OCA\OpenRegister\Controller;
 
 use Closure;
 use Exception;
+use OCA\OpenRegister\Controller\Support\TimeCaptureEndpoint;
 use OCA\OpenRegister\Controller\Support\TimeTrackerLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
 use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
@@ -78,6 +79,13 @@ class TimeTrackerLinksController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
+	 * Answers a time capture on a resolved object.
+	 *
+	 * @var TimeCaptureEndpoint
+	 */
+	private readonly TimeCaptureEndpoint $timeCapture;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                           $request  HTTP request.
@@ -90,6 +98,7 @@ class TimeTrackerLinksController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->linkService = $services->linkService;
 		$this->objectService = $services->objectService;
+		$this->timeCapture = new TimeCaptureEndpoint(request: $request, capture: $services->capture, idempotency: $services->idempotency);
 	}//end __construct()
 
 	/**
@@ -159,6 +168,35 @@ class TimeTrackerLinksController extends Controller {
 
 		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
 	}//end createAndLink()
+
+	/**
+	 * Book a captured stretch of work onto the object's task.
+	 *
+	 * Body: `{ start: ISO 8601, durationMinutes: 1-1440, note?: string, project?: string, idempotencyKey?: string }`;
+	 * the key may also come as the `Idempotency-Key` header. A repeated key with the same body answers the
+	 * first link again (`Idempotent-Replayed: true`) and writes nothing; the same key with another body is 409.
+	 *
+	 * @param string $register Register slug or id.
+	 * @param string $schema Schema slug or id.
+	 * @param string $id Object id.
+	 *
+	 * @return JSONResponse 201 with the time entry's link, or 400, 401, 404, 409, 501 or 503.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
+	 *
+	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 */
+	public function captureTime(string $register, string $schema, string $id): JSONResponse {
+		$action = fn (ObjectEntity $object): JSONResponse => $this->timeCapture->answer(
+			object: $object,
+			target: $this->linkTargetOf(object: $object),
+			table: $register . '/' . $schema
+		);
+
+		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
+	}//end captureTime()
 
 	/**
 	 * Unlink a TimeManager entry.

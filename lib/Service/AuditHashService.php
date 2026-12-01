@@ -429,7 +429,7 @@ class AuditHashService implements
 	 * @return int Number of rows sealed.
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-the-seal-pass-shall-never-re-hash-an-already-sealed-row
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-the-seal-pass-shall-never-re-hash-an-already-sealed-row
 	 */
 	public function sealRows(array $ids): int {
 		$ids = self::positiveIds(ids: $ids);
@@ -903,7 +903,7 @@ class AuditHashService implements
 	 * @throws \InvalidArgumentException When the id is not a row id.
 	 * @throws \RuntimeException         When the seal lock cannot be taken; nothing is re-sealed then.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function resealFrom(int $fromId): array {
 		if ($fromId < 1) {
@@ -1171,7 +1171,7 @@ class AuditHashService implements
 	 *
 	 * @return array<int, array<string, mixed>> The skeleton rows.
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function linksBetween(int $minId, int $maxId): array {
 		$qb = $this->db->getQueryBuilder();
@@ -1198,7 +1198,7 @@ class AuditHashService implements
 	 *
 	 * @return array<int, array<string, mixed>> The rows to chain.
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function withUnsealedPayloads(array $links): array {
 		$unsealed = [];
@@ -1688,7 +1688,7 @@ class AuditHashService implements
 	 *
 	 * @return ChainWalk
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-verification-shall-distinguish-legacy-unsealed-rows-from-unsealed-rows-written-after-the-cutover
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-verification-shall-distinguish-legacy-unsealed-rows-from-unsealed-rows-written-after-the-cutover
 	 */
 	private function countUnsealedRow(array $walk, int $id): array {
 		$cutover = $this->sealCutoverId();
@@ -1709,7 +1709,7 @@ class AuditHashService implements
 	 *
 	 * @return int|null
 	 *
-	 * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-verification-shall-distinguish-legacy-unsealed-rows-from-unsealed-rows-written-after-the-cutover
+	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-verification-shall-distinguish-legacy-unsealed-rows-from-unsealed-rows-written-after-the-cutover
 	 */
 	private function sealCutoverId(): ?int {
 		if ($this->sealCutover === false) {

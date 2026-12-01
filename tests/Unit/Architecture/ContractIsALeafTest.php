@@ -42,6 +42,7 @@ class ContractIsALeafTest extends TestCase {
 		'BulkSaveOptions.php',
 		'EmailLinkReaderInterface.php',
 		'FileTextReaderInterface.php',
+		'IdentifierMatchInterface.php',
 		'LockRequest.php',
 		'LockRunStep.php',
 		'ObjectDeletion.php',

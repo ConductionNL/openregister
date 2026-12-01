@@ -1434,7 +1434,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` is a named constructor on a value object.
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function assertRequiredWhenFieldsDeclared(array $properties): void {
 		$declared = array_map('strval', array_keys($properties));

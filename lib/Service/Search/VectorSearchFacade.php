@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-file-text-and-vector-facade
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * and schemas of those views; file rows are not in a register and are not
  * narrowed by it.
  *
- * @spec openspec/changes/search-file-text-and-vector-facade
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 class VectorSearchFacade {
 
@@ -77,7 +77,7 @@ class VectorSearchFacade {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function isAvailable(): bool {
 		try {
@@ -105,7 +105,7 @@ class VectorSearchFacade {
 	 *
 	 * @return string The model id, or '' when vector search is unavailable.
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function embeddingModelId(): string {
 		if ($this->isAvailable() === false) {
@@ -139,7 +139,7 @@ class VectorSearchFacade {
 	 *
 	 * @return array<int, array{entity_id: int|string, entity_type: string, chunk_text: string|null, similarity: float, metadata: array}>
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function searchSemantic(string $query, int $limit = 10, array $views = [], array $fileIds = []): array {
 		$limit = self::cappedLimit(limit: $limit);
@@ -171,7 +171,7 @@ class VectorSearchFacade {
 	 *
 	 * @return array<int, array{entity_id: int|string, entity_type: string, chunk_text: string|null, similarity: float, metadata: array}>
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function searchHybrid(string $query, int $limit = 10, array $views = [], array $fileIds = []): array {
 		$limit = self::cappedLimit(limit: $limit);
@@ -205,7 +205,7 @@ class VectorSearchFacade {
 	 *
 	 * @return array<int, array<int, float>>
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function embedTexts(array $texts): array {
 		$vectors = [];
@@ -255,7 +255,7 @@ class VectorSearchFacade {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	private static function fileFilters(array $fileIds): array {
 		if ($fileIds === []) {
@@ -279,7 +279,7 @@ class VectorSearchFacade {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/search-file-text-and-vector-facade
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	private static function inFiles(array $results, array $fileIds): array {
 		if ($fileIds === []) {

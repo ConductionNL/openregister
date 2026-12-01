@@ -22,11 +22,13 @@
   - Built: a Tasks tab on `ObjectDetails.vue` (shown once the record's register, schema and uuid are known) with `CnTasksTab source="flow-tasks"`. The library tab owns the list, the create form, the per-row `can` verbs and the empty state pointing at the Integrations tab.
   - Badge: the tab panel only mounts when opened, so the page asks `GET /api/flow-tasks?objectUuid=…&scope=all&isTerminal=false&limit=1` and shows `total` (the server decides which states are terminal); the tab's own `count` event refreshes it after a change. A failed count shows no badge rather than a wrong one.
   - Verify: `src/views/object/ObjectDetails.tasks.spec.js` (6) — the tab's source and record props, and the create body those props produce through the library's real `buildFlowTaskBody` (user and group), the badge, the count request.
-- [ ] 2.2 `tests/e2e/ci/record-tasks-tab.spec.ts`: create a task for another user with a due date, see it on the tab and in that user's `/flow-tasks` inbox; complete it as the assignee; a non-assignee sees no Complete.
+- [x] 2.2 `tests/e2e/ci/record-tasks-tab.spec.ts`: create a task for another user with a due date, see it on the tab and in that user's `/flow-tasks` inbox; complete it as the assignee; a non-assignee sees no Complete.
+  - 2026-11-29: written and run 3/3 on NC 34 + PostgreSQL 16 (requester and assignee driven by their own credentials, admin only builds the fixture). Writing it found that the tab shipped EMPTY: `@conduction/nextcloud-vue`'s entry does not export `CnTasksTab`, so `ObjectDetails.vue`'s named import was undefined and rendered a bare `<cntaskstab>` (webpack only warned; the unit specs mock the library with a proxy that answers every name). Fixed by importing the component file (`.../dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js`, as `App.vue` does for `CnObjectSidebar`), with `src/libraryImports.guard.spec.js` failing on any named import the library entry does not export (red on main, green here).
 
 ## 3. Close
 
 - [x] 3.1 `docs/`: "Put a task on a record".
   - Built: `docs/features/record-tasks.md`, linked from `docs/features/flows.md`.
 - [ ] 3.2 `@spec` tags; `openspec validate record-tasks-tab --strict`; set row `rec-tasks` to built once 2.2 passes.
+  - 2026-11-29: row `rec-tasks` set to built (2.2 passes). `openspec validate record-tasks-tab --strict` exits 1 on two warnings only ("Requirement text is very long (>500 characters)" for both ADDED requirements in specs/flow-tasks); splitting those requirements is left to the spec's author, so 3.2 stays open.
   - `@spec` tags are on the new methods. Left open: `openspec validate` is not installed in this environment, and the row moves to built only once 2.2 passes.

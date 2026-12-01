@@ -186,7 +186,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return array<string, array<int, DraftVersion>> The drafts per object uuid.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
 	 */
 	public function draftsOf(array $objectUuids): array {
 		if ($objectUuids === []) {
@@ -215,7 +215,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return array<int, DraftVersion> The visible drafts, in the order given.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
 	 */
 	public function visibleAmong(array $drafts, ?ObjectEntity $object, Schema $schema, ?string $caller): array {
 		if ($caller === null || $drafts === []) {
@@ -258,7 +258,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return DraftVersion|null The draft, or null when there is none or the caller may not see it.
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function find(ObjectEntity $object, Schema $schema, string $key, ?string $caller): ?DraftVersion {
 		$draft = $this->drafts->findByKey(objectUuid: (string)$object->getUuid(), key: $key);
@@ -280,7 +280,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
 	public function mayCreate(ObjectEntity $object, Schema $schema, ?string $caller): bool {
 		return $this->mayWrite(object: $object, schema: $schema, caller: $caller);
@@ -308,7 +308,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return ObjectEntity The copy.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public function mergedCopy(ObjectEntity $object, DraftVersion $draft): ObjectEntity {
 		$copy = clone $object;
@@ -327,7 +327,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return DraftVersion|null The draft, or null when it is gone.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public function heldByLink(string $uuid): ?DraftVersion {
 		$uuid = trim($uuid);
@@ -345,7 +345,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return array{objectUuid: string, key: string, name: string}|null The draft, or null when it is gone.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public function previewedDraft(string $draftUuid): ?array {
 		$draft = $this->heldByLink(uuid: $draftUuid);
@@ -368,7 +368,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return ObjectEntityInterface|null The copy, or null when the draft is gone or the object is not a stored one.
 	 *
-	 * @spec openspec/changes/records-draft-versions/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public function previewCopy(ObjectEntityInterface $object, string $draftUuid): ?ObjectEntityInterface {
 		$draft = $this->heldByLink(uuid: $draftUuid);
@@ -408,7 +408,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @throws InvalidArgumentException When the key is malformed or reserved.
 	 *
-	 * @spec openspec/changes/records-draft-versions/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/tasks.md
 	 */
 	public static function validKey(string $key): string {
 		if ($key === self::MAIN) {

@@ -117,7 +117,7 @@ final class ReferenceValidator {
 	 *
 	 * @return string|null `error`, `warn`, or null.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-reference-property-may-narrow-its-choices-with-a-query-over-the-record-req-fuc-003
 	 */
 	private static function strictnessOf(array $property): ?string {
 		$strictness = (new ReferenceStrictness())->forProperty(property: $property);

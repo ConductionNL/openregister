@@ -31,7 +31,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 #[CoversClass(MockImportTarget::class)]
 #[UsesClass(Register::class)]

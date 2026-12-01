@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use InvalidArgumentException;
+use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 
 /**
  * Reads `_element` blocks out of a query and writes their SQL.
@@ -62,7 +62,7 @@ class ArrayElementFilter {
 	 *
 	 * @return list<array{root: string, fields: array<string,mixed>}> One entry per block.
 	 *
-	 * @throws InvalidArgumentException When `_element` is not a map of property to block.
+	 * @throws RelatedRowFilterNotSupportedException When `_element` is not a map of property to block.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-filter-can-match-one-element-of-an-array-property
 	 */
@@ -110,12 +110,12 @@ class ArrayElementFilter {
 	 *
 	 * @return array<mixed> The map of property to block.
 	 *
-	 * @throws InvalidArgumentException When `_element` is not a non-empty map.
+	 * @throws RelatedRowFilterNotSupportedException When `_element` is not a non-empty map.
 	 */
 	private static function declared(array $query): array {
 		$declared = $query[self::KEY];
 		if (is_array($declared) === false || $declared === []) {
-			throw new InvalidArgumentException("'_element' must name an array property and the fields one of its elements carries.");
+			throw new RelatedRowFilterNotSupportedException(message: "'_element' must name an array property and the fields one of its elements carries.");
 		}
 
 		return $declared;
@@ -129,11 +129,11 @@ class ArrayElementFilter {
 	 *
 	 * @return list<array{root: string, fields: array<string,mixed>}> The blocks.
 	 *
-	 * @throws InvalidArgumentException When the block is not a non-empty map or list of maps.
+	 * @throws RelatedRowFilterNotSupportedException When the block is not a non-empty map or list of maps.
 	 */
 	private static function propertyBlocks(string $root, mixed $block): array {
 		if (is_array($block) === false || $block === []) {
-			throw new InvalidArgumentException("'_element[{$root}]' must name the fields one of its elements carries.");
+			throw new RelatedRowFilterNotSupportedException(message: "'_element[{$root}]' must name the fields one of its elements carries.");
 		}
 
 		return array_map(
@@ -199,7 +199,7 @@ class ArrayElementFilter {
 	 *
 	 * @return list<array<string,mixed>> The blocks.
 	 *
-	 * @throws InvalidArgumentException When a numbered block is not a map of fields.
+	 * @throws RelatedRowFilterNotSupportedException When a numbered block is not a map of fields.
 	 */
 	private static function numbered(array $block): array {
 		if (array_is_list($block) === false) {
@@ -208,7 +208,7 @@ class ArrayElementFilter {
 
 		foreach ($block as $index => $fields) {
 			if (self::isFieldMap(fields: $fields) === false) {
-				throw new InvalidArgumentException("'_element' block {$index} must name the fields one element carries.");
+				throw new RelatedRowFilterNotSupportedException(message: "'_element' block {$index} must name the fields one element carries.");
 			}
 		}
 

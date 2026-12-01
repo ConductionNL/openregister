@@ -145,7 +145,7 @@ final class EntriesClosedWritePathsTest extends TestCase {
 
 	public function testANoteToSeveralRecordsIsRefusedWholeWhenOneIsClosed(): void {
 		$notes = $this->createMock(NoteServiceInterface::class);
-		$notes->expects($this->never())->method('createNote');
+		$notes->expects($this->never())->method('createEntryNote');
 		$mapper = $this->createMock(TimelineEntryMapper::class);
 		$mapper->expects($this->never())->method('insert');
 		$writer = new TimelineWriteService(

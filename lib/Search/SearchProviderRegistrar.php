@@ -27,7 +27,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  *
  * Application::register() calls register() once.
  *
- * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
  */
 final class SearchProviderRegistrar {
 
@@ -38,9 +38,9 @@ final class SearchProviderRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public static function register(IRegistrationContext $context): void {
 		$context->registerSearchProvider(ObjectsProvider::class);

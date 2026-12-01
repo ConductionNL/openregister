@@ -159,7 +159,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the `audit` flag of GetObject::find()'s request.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
-	 * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function registerAuditRead(ObjectEntity $object, bool $audit = true): ?AuditTrail {
 		if ($audit === false || $this->isAuditTrailEnabled() === false) {

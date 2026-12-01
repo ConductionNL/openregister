@@ -8,7 +8,7 @@
  * Talk installs `OCA.Talk.registerMessageAction` with its own script, so the
  * registration waits for the page to have loaded.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
  */
 
 import { registerSaveChatAction } from './talk/saveChatAction.js'

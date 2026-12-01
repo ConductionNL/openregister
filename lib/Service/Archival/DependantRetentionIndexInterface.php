@@ -40,7 +40,7 @@ interface DependantRetentionIndexInterface {
 	 * @return list<array{schema: Schema, relation: string, property: string}> Each dependant schema,
 	 *         the property on it holding the reference, and the date property it reads on the source
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function dependantsOf(Schema $source): array;
 
@@ -52,7 +52,7 @@ interface DependantRetentionIndexInterface {
 	 *
 	 * @return list<string> The property names, without duplicates
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function watchedPropertiesOf(Schema $source): array;
 }//end interface

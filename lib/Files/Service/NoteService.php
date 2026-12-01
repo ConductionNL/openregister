@@ -53,6 +53,19 @@ use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
  * @package  OCA\OpenRegister\Service
  */
 class NoteService implements NoteServiceInterface {
+	/**
+	 * The actor type of a note written with nobody signed in (createEntryNote()).
+	 *
+	 * @var string
+	 */
+	public const SYSTEM_ACTOR_TYPE = 'openregister_system';
+
+	/**
+	 * The actor id of a note written with nobody signed in.
+	 *
+	 * @var string
+	 */
+	public const SYSTEM_ACTOR_ID = 'system';
 
 	/**
 	 * The objectType used for OpenRegister comments.
@@ -286,6 +299,25 @@ class NoteService implements NoteServiceInterface {
 	}//end createNote()
 
 	/**
+	 * Write the note that carries a timeline entry: as the session user, or as the system when nobody is signed in.
+	 *
+	 * @param NoteDraft $draft The object, the text and the visibility.
+	 *
+	 * @return array<string, mixed> The created note.
+	 *
+	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 */
+	public function createEntryNote(NoteDraft $draft): array {
+		$author = new NoteAuthor(type: self::SYSTEM_ACTOR_TYPE, id: self::SYSTEM_ACTOR_ID);
+		$user = $this->accounts->userSession->getUser();
+		if ($user !== null) {
+			$author = new NoteAuthor(type: 'users', id: $user->getUID());
+		}
+
+		return $this->postNote(draft: $draft, author: $author);
+	}//end createEntryNote()
+
+	/**
 	 * Write a note on an object under the given author.
 	 *
 	 * An access link is not an account, and the whole value of the audit trail
@@ -302,7 +334,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return array<string, mixed> The created note.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
 	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */

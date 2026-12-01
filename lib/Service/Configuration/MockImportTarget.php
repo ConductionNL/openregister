@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
  * among those registers' own schemas by slug. Nothing is created and nothing
  * is updated; a slug the registers do not hold is reported, not created.
  *
- * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class MockImportTarget
 {
@@ -67,7 +67,7 @@ final class MockImportTarget
 	 *
 	 * @return array{registers: array<string, Register>, schemas: array<string, Schema>, missing: list<string>}|null
 	 *
-	 * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function resolve(array $data): ?array {
 		if (($data['x-openregister']['type'] ?? null) !== 'mock') {
@@ -105,7 +105,7 @@ final class MockImportTarget
 	 *
 	 * @return array{data: array<string, mixed>, removed: int}
 	 *
-	 * @spec openspec/changes/a-demo-import-fills-the-apps-own-schemas/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function withoutObjectsOf(array $data, array $missing): array {
 		$removed = 0;

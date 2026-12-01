@@ -72,7 +72,7 @@ class RegisterSerializerWarmCacheTest extends TestCase {
 	/**
 	 * Schemas the caller already read for the page are not read again; only the rest are.
 	 *
-	 * @spec openspec/changes/registers-list-reads-once/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -95,7 +95,7 @@ class RegisterSerializerWarmCacheTest extends TestCase {
 	/**
 	 * When the caller read every schema, nothing is read.
 	 *
-	 * @spec openspec/changes/registers-list-reads-once/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-1
 	 *
 	 * @return void
 	 */

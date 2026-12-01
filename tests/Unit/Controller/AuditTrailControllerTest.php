@@ -94,7 +94,7 @@ class AuditTrailControllerTest extends TestCase {
 	/**
 	 * The audit page's register, schema and period reach the list query.
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	public function testIndexFiltersOnRegisterSchemaAndPeriod(): void {
 		$this->request->method('getParams')->willReturn([
@@ -124,7 +124,7 @@ class AuditTrailControllerTest extends TestCase {
 	/**
 	 * `from`/`to` name the period as well; a register or schema that is not an id is no filter.
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	public function testIndexReadsFromAndToAndIgnoresAScopeThatIsNotAnId(): void {
 		$this->request->method('getParams')->willReturn([
@@ -143,7 +143,7 @@ class AuditTrailControllerTest extends TestCase {
 	/**
 	 * A bound that is not a date is refused, not dropped: a dropped bound answers the whole trail.
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	public function testIndexRefusesAPeriodThatIsNotADate(): void {
 		$this->request->method('getParams')->willReturn([
@@ -900,7 +900,7 @@ class AuditTrailControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	public function testAnExportReadsThePagesDateRange(): void {
 		$this->request->method('getParams')->willReturn(['schema' => '46', 'action' => 'update', 'dateFrom' => '2026-11-25T00:00:00.000Z', 'dateTo' => '2026-11-26T23:00:00.000Z']);

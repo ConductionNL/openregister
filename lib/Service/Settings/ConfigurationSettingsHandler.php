@@ -545,7 +545,7 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/audit-read-events-visible-to/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 	 */
 	private function storeAuditSettings($audit): void {
 		if (is_array($audit) === false || is_array($audit['readEventsVisibleTo'] ?? null) === false) {

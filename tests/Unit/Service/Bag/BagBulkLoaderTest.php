@@ -166,7 +166,7 @@ final class BagBulkLoaderTest extends TestCase {
 	 * Nextcloud's query builder refuses a longer IN() list; it is still saved
 	 * as one chunk.
 	 *
-	 * @spec openspec/changes/bag-address-lookup-by-postcode/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 *
 	 * @return void
 	 */

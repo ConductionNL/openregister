@@ -8,7 +8,7 @@
  * Registered from the Files script entry (files-sidebar.js), so it exists on
  * every instance with OpenRegister enabled.
  *
- * @spec openspec/changes/files-leaf-save-to-object/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
  */
 
 import { Permission, registerFileAction } from '@nextcloud/files'

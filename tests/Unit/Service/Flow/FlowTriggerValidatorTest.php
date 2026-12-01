@@ -42,7 +42,12 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowTriggerValidator;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
+use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
+use OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode;
+use OCP\IL10N;
+use OCP\IURLGenerator;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -418,6 +423,71 @@ class FlowTriggerValidatorTest extends TestCase {
 		// Pair: testATriggersRefusalPropagates, one refusing trigger node.
 		$this->assertNull($refusal);
 		$this->assertSame([], $flow->getNodes(), 'validating an empty flow invented nodes');
+	}
+
+	/**
+	 * Register the real schedule trigger node; only `alice` is a user.
+	 *
+	 * @return void
+	 */
+	private function givenTheScheduleTrigger(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('imagePath')->willReturn('/icon.svg');
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturnCallback(
+			fn (string $uid): ?IUser => $uid === 'alice' ? $this->createMock(IUser::class) : null
+		);
+
+		$this->nodes['openregister.trigger-schedule'] = new TriggerScheduleNode(new FlowNodePresentation($l10n, $urls), $users);
+	}
+
+	/**
+	 * A DISABLED flow's schedule trigger saves without runAs; enabling it is refused.
+	 *
+	 * A published app's schedule flow cannot know a user of the instance it is
+	 * installed on, so it lands switched off. Switching it on is the moment an
+	 * administrator names the account, and the same save without one is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testADisabledFlowsScheduleTriggerSavesWithoutRunAsButCannotBeEnabled(): void {
+		$this->givenTheScheduleTrigger();
+		$nodes = [['id' => 't', 'type' => 'openregister.trigger-schedule', 'config' => ['cron' => '0 3 * * *']]];
+
+		$disabled = $this->flowWith($nodes);
+		$disabled->setEnabled(false);
+		$this->assertNull($this->refusalOf($this->validator(), $disabled));
+
+		$enabled = $this->flowWith($nodes);
+		$enabled->setEnabled(true);
+		$refusal = $this->refusalOf($this->validator(), $enabled);
+		$this->assertNotNull($refusal, 'an enabled schedule flow without runAs was accepted');
+		$this->assertStringContainsString('runAs', $refusal->getMessage());
+
+		$named = $this->flowWith([['id' => 't', 'type' => 'openregister.trigger-schedule', 'config' => ['cron' => '0 3 * * *', 'runAs' => 'alice']]]);
+		$named->setEnabled(true);
+		$this->assertNull($this->refusalOf($this->validator(savedBy: 'alice'), $named));
+	}
+
+	/**
+	 * A DISABLED flow's schedule trigger is still refused for a bad cron or an unknown runAs.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testADisabledFlowsScheduleTriggerIsOtherwiseStillChecked(): void {
+		$this->givenTheScheduleTrigger();
+
+		foreach ([['cron' => ''], ['cron' => '0 3 * * *', 'runAs' => 'ghost']] as $config) {
+			$flow = $this->flowWith([['id' => 't', 'type' => 'openregister.trigger-schedule', 'config' => $config]]);
+			$flow->setEnabled(false);
+			$this->assertNotNull($this->refusalOf($this->validator(), $flow), 'accepted: ' . json_encode($config));
+		}
 	}
 
 	/**

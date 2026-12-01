@@ -39,7 +39,7 @@ interface AccessLinkMapperInterface {
 	 *
 	 * @return AccessLink|null The link row, or null when no link carries that anchor.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	public function findByAnchor(string $anchor): ?AccessLink;
 
@@ -54,7 +54,7 @@ interface AccessLinkMapperInterface {
 	 *
 	 * @return array<int, AccessLink> The link rows.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function findByCreator(string $userId): array;
 
@@ -66,7 +66,7 @@ interface AccessLinkMapperInterface {
 	 *
 	 * @return array<int, AccessLink> The link rows.
 	 *
-	 * @spec openspec/changes/access-links-managed-per-subject/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
+	 * @spec openspec/specs/public-access-links/spec.md#requirement-whoever-may-publish-a-subject-sees-and-revokes-every-link-on-it-req-abl-005
 	 */
 	public function findBySubject(string $subjectType, string $subjectId): array;
 
@@ -77,7 +77,7 @@ interface AccessLinkMapperInterface {
 	 *
 	 * @return AccessLink|null The link row, or null when unknown.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function findById(int $id): ?AccessLink;
 

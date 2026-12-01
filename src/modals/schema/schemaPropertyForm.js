@@ -308,7 +308,7 @@ export function itemsTypeSelect() {
  * The geometry formats an object property can declare. The server validates a
  * value against them on save (GeoJsonGeometryValidator::declaredGeoType()).
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 export const GEO_FORMATS = Object.freeze([
 	'geo:point',
@@ -322,7 +322,7 @@ export const GEO_FORMATS = Object.freeze([
  * The label a functional administrator reads for each geometry format, so the
  * select names a shape instead of its `geo:` id.
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 const GEO_FORMAT_LABELS = Object.freeze({
 	'geo:point': () => t('openregister', 'Point'),
@@ -336,7 +336,7 @@ const GEO_FORMAT_LABELS = Object.freeze({
  * The geometry formats as select options: the stored `geo:` id with its
  * translated label. A format without a label shows under its id.
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  * @return {Array<{id: string, label: string}>} One option per geometry format
  */
 export function geoFormatOptions() {
@@ -352,7 +352,7 @@ export function geoFormatOptions() {
  * reduce to their id, so the property still stores `geo:point` and friends.
  *
  * @spec openspec/specs/entity-management-modals/spec.md
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  * @param {string} [type] The property type
  * @return {object}
  */
@@ -376,7 +376,7 @@ export function formatSelect(type = 'string') {
 /**
  * Whether a property type offers a format choice.
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  * @param {string} type The property type
  * @return {boolean}
  */

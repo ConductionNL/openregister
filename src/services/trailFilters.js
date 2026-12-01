@@ -63,7 +63,7 @@ export function addPresent(filters, pairs) {
  * @param {Date|string|null|undefined} value The date
  * @return {string|null|undefined} The ISO text, or the value unchanged
  *
- * @spec openspec/changes/audit-and-dashboard-screens-stated/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+ * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
  */
 export function isoDate(value) {
 	if (value instanceof Date) {

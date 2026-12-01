@@ -32,7 +32,7 @@ import { NcEmptyContent } from '@nextcloud/vue'
  * the public form submit route, which creates the record and answers with
  * nothing but its reference, so the visitor sees no other record.
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 export default {
 	name: 'PublicFormPage',

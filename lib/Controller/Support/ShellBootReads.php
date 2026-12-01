@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/shell-reads-from-initial-state/specs/apphost-boilerplate/spec.md
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IUserSession;
  * in-process, past its middleware, so for anyone else the key is left out
  * and the shell asks the endpoint as before.
  *
- * @spec openspec/changes/shell-reads-from-initial-state/specs/apphost-boilerplate/spec.md
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 final class ShellBootReads implements ShellBootReadsInterface {
 	/**
@@ -72,7 +72,7 @@ final class ShellBootReads implements ShellBootReadsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shell-reads-from-initial-state/specs/apphost-boilerplate/spec.md
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function provide(): void {
 		$user = $this->userSession->getUser();

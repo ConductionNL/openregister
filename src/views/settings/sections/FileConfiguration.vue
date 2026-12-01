@@ -317,10 +317,11 @@
 				<!-- Review gate: anonymised output waits for a person's check -->
 				<div class="setting-item">
 					<NcCheckboxRadioSwitch
-						v-model="fileSettings.requireReview"
+						:modelValue="fileSettings.requireReview === true"
+						:disabled="fileSettings.requireReview === null"
 						type="switch"
 						data-testid="require-review-switch"
-						@update:modelValue="saveSettings">
+						@update:modelValue="setRequireReview">
 						{{ t('openregister', 'Require a review before anonymised output is written') }}
 					</NcCheckboxRadioSwitch>
 					<p class="setting-description" data-testid="require-review-note">
@@ -1757,6 +1758,22 @@ export default {
 			} catch (error) {
 				console.error('Failed to load file settings:', error)
 			}
+		},
+
+		/**
+		 * Switch the review gate and save it.
+		 *
+		 * The switch shows `requireReview === true` and stays disabled while the
+		 * stored value is still null (not loaded): a switch needs a boolean, and
+		 * the null keeps a save before the load from turning the gate off.
+		 *
+		 * @spec exclude UI plumbing — the review gate switch handler.
+		 * @param {boolean} value The new state.
+		 * @return {Promise<void>}
+		 */
+		async setRequireReview(value) {
+			this.fileSettings.requireReview = value === true
+			await this.saveSettings()
 		},
 
 		/**

@@ -137,7 +137,7 @@ test.describe('a powerful flow step needs a right', () => {
 		test('and then the same flow saves', async ({ page }) => {
 			test.skip(ready === false, 'the provisioning API is absent, so the author group could not be made')
 
-			await page.goto('/index.php/settings/admin/openregister', { waitUntil: 'domcontentloaded' })
+			await page.goto('/index.php/settings/admin/openregister#access', { waitUntil: 'domcontentloaded' })
 			const row = page.locator('.action-rights__right').filter({ hasText: RIGHT })
 			await expect(row, 'the Action rights section does not list the e-mail step right').toBeVisible({ timeout: 30_000 })
 

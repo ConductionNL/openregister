@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * the only one a migration can act on, and anything else names another flow,
  * which {@see FlowRunMigrationService::migrateSubjectRuns()} refuses by name.
  *
- * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+ * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
  */
 final class SubjectRunsMigration {
 
@@ -40,7 +40,7 @@ final class SubjectRunsMigration {
 	 * @param string $targetDefinitionRef The target version, as a number, or a flow uuid.
 	 * @param string $actorUid            Who asked, recorded on the run.
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function __construct(
 		public readonly string $subjectUuid,
@@ -54,7 +54,7 @@ final class SubjectRunsMigration {
 	 *
 	 * @return FlowRunMigrationTarget
 	 *
-	 * @spec openspec/changes/migrate-run-between-versions/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated
 	 */
 	public function target(): FlowRunMigrationTarget {
 		return new FlowRunMigrationTarget(

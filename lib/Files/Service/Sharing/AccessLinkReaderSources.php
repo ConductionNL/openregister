@@ -32,7 +32,7 @@ use OCP\IUserManager;
 /**
  * What an access link reader reads: the object path, the subject parser and the file restrictions.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 final class AccessLinkReaderSources {
 	/**
@@ -46,7 +46,7 @@ final class AccessLinkReaderSources {
 	 * @param FileServiceInterface|null  $files        Lists the files in an object's folder, where an attached file lives;
 	 *                                                 without it a file link serves only files recorded on the object.
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objects,

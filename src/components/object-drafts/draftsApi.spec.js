@@ -5,7 +5,7 @@
  * The Drafts tab's calls: the versions routes, the schema's preview template,
  * the compare rows and the parsing of typed changes.
  *
- * @spec openspec/changes/records-draft-versions
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  */
 import axios from '@nextcloud/axios'
 import {

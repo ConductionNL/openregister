@@ -418,7 +418,7 @@ class WebhookService {
 	 * @return void
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
-	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	public function dispatch(WebhookEvent $event): void {
 		$eventName = $event->name;
@@ -506,7 +506,7 @@ class WebhookService {
 	 *
 	 * @orphaned-write-capability exclude Published for consuming apps; its first caller is OpenCatalogi's federation broadcast.
 	 *
-	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
 	 */
 	public function dispatchTo(Webhook $webhook, WebhookEvent $event, string $url): bool {
 		if ($webhook->deliversPerTarget() === false) {
@@ -688,7 +688,7 @@ class WebhookService {
 	 * @return string|null The `webhook:{host}` key.
 	 *
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function receiverBreakerKey(Webhook $webhook): ?string {
 		if ($this->breakers === null) {
@@ -714,7 +714,7 @@ class WebhookService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function countReceiverOutcome(?string $key, int $statusCode): void {
 		$breaker = $this->breakers;
@@ -743,7 +743,7 @@ class WebhookService {
 	 *
 	 * @return bool Always false: the delivery has not happened.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function deferDelivery(WebhookDeliveryAttempt $delivery, DependencyRefusalInterface $refusal): bool {
 		$log = $delivery->log;
@@ -929,7 +929,7 @@ class WebhookService {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Three payload format strategies
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-entity-must-support-an-optional-mapping-reference-for-payload-transformation
-	 * @spec openspec/changes/webhook-delivers-to-a-named-target/specs/webhook-payload-mapping/spec.md#requirement-a-webhook-may-send-the-event-payload-as-it-is-req-ptd-002
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-webhook-may-send-the-event-payload-as-it-is-req-ptd-002
 	 */
 	private function buildPayload(WebhookDelivery $delivery): array {
 		$webhook = $delivery->webhook;

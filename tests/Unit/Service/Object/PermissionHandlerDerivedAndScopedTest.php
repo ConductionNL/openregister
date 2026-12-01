@@ -450,7 +450,7 @@ class PermissionHandlerDerivedAndScopedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testADerivedAppPrincipalIsNotHeld(): void {
 		$store = $this->storeAnswering([['groups' => ['app:portaliq'], 'role' => null, 'scopedTo' => null, 'until' => null]]);

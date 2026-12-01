@@ -165,6 +165,7 @@ use OCA\OpenRegister\Service\Object\SearchTrailRecorder;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Object\BulkCacheInvalidator;
+use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\Object\DraftSubject;
 use OCA\OpenRegister\Service\Object\ObjectCacheInvalidator;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -999,7 +1000,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is the static scope helper.
      *
-     * @spec openspec/changes/app-principal-for-organisation-writes/specs/rbac-scopes/spec.md
+     * @spec openspec/specs/rbac-scopes/spec.md
      */
     public function runForOrganisationAsApp(string $appId, string $organisationUuid, callable $operation)
     {
@@ -1531,7 +1532,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws \OCP\AppFramework\Db\DoesNotExistException When the object to update does not exist.
      *
-     * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+     * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
      */
     public function validateObject(
         array $object,
@@ -3009,11 +3010,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $this->bulkCacheInvalidator ??= new BulkCacheInvalidator(
             cacheHandler: $this->cacheHandler,
-            logger: $this->logger
+            logger: $this->logger,
+            facetVersions: $this->facetCacheVersions()
         );
 
         return $this->bulkCacheInvalidator;
     }//end bulkCacheInvalidator()
+
+    /**
+     * The facet freshness counter, or null when the container cannot give one.
+     *
+     * @return FacetCacheVersionInterface|null
+     *
+     * @spec openspec/specs/faceting-configuration/spec.md#requirement-an-object-write-must-invalidate-the-facet-response-derived-from-it
+     */
+    private function facetCacheVersions(): ?FacetCacheVersionInterface
+    {
+        try {
+            return $this->container->get(FacetCacheVersionInterface::class);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }//end facetCacheVersions()
 
     /**
      * Set register and schema context from parameters.
@@ -3838,7 +3856,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // are for business properties only.
         $candidate = array_diff_key($object, ['@self' => true]);
 
-        $readOnly  = $this->readOnlyViolations(candidate: $candidate, existingData: $existingData);
+        $readOnly  = $this->readOnlyViolations(candidate: $candidate, existingData: $existingData, uuid: $uuid);
         $immutable = $this->immutableViolations(candidate: $candidate, existingData: $existingData);
         if ($readOnly === [] && $immutable === []) {
             return;
@@ -3874,14 +3892,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * The readOnly properties an update would change.
      *
-     * @param array $candidate    The incoming business properties.
-     * @param array $existingData The stored business properties.
+     * A field an engine stamps on this object inside a {@see ReadOnlyStamp} is
+     * not a violation; every other readOnly field still is.
+     *
+     * @param array       $candidate    The incoming business properties.
+     * @param array       $existingData The stored business properties.
+     * @param string|null $uuid         The object being updated.
      *
      * @return array The violations.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+     * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
      */
-    private function readOnlyViolations(array $candidate, array $existingData): array
+    private function readOnlyViolations(array $candidate, array $existingData, ?string $uuid=null): array
     {
         // `readOnly` means a client may not write the field; a trusted system
         // operation is what stamps it, so it is not refused there. `immutable`
@@ -3890,9 +3913,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return [];
         }
 
-        return $this->validateHandler->validateReadOnlyConstraints(
+        $violations = $this->validateHandler->validateReadOnlyConstraints(
             check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData),
             schema: $this->currentSchema
+        );
+
+        return array_values(
+            array_filter(
+                $violations,
+                static fn (array $violation): bool => ReadOnlyStamp::allows(uuid: $uuid, property: (string)($violation['property'] ?? '')) === false
+            )
         );
     }//end readOnlyViolations()
 
@@ -6500,7 +6530,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Carries the streaming save's dry-run mode through.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-     * @spec openspec/changes/widget-record-import/tasks.md
+     * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
      */
     private function streamIntoTarget(iterable $objects, ObjectFindTarget $target, bool $dryRun=false): BatchOperationStatus
     {
@@ -6519,7 +6549,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Carries the streaming save's dry-run mode through.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
-     * @spec openspec/changes/widget-record-import/tasks.md
+     * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
      */
     private function streamIntoContext(iterable $objects, bool $dryRun=false): BatchOperationStatus
     {

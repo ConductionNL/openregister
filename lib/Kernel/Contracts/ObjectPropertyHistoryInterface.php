@@ -38,7 +38,7 @@ interface ObjectPropertyHistoryInterface {
 	 *
 	 * @return int The number of intervals.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function countForObjectProperties(string $objectUuid, array $properties): int;
 
@@ -53,7 +53,7 @@ interface ObjectPropertyHistoryInterface {
 	 *
 	 * @return int Rows removed.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function deleteForObjectProperties(string $objectUuid, array $properties): int;
 }//end interface

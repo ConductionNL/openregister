@@ -38,6 +38,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
@@ -65,6 +66,13 @@ class PortalPropertyMiddlewareTest extends TestCase {
 	private ObjectOperationsInterface $objects;
 
 	/**
+	 * The container the middleware resolves the object service from.
+	 *
+	 * @var ContainerInterface&MockObject
+	 */
+	private ContainerInterface $container;
+
+	/**
 	 * Set up the object service double.
 	 *
 	 * @return void
@@ -74,6 +82,17 @@ class PortalPropertyMiddlewareTest extends TestCase {
 		$stored = new ObjectEntity();
 		$stored->setObject(self::STORED);
 		$this->objects->method('getObject')->willReturn($stored);
+
+		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->container->method('get')->willReturnCallback(
+			function (string $id): object {
+				if ($id !== ObjectOperationsInterface::class) {
+					throw new RuntimeException('unexpected ' . $id);
+				}
+
+				return $this->objects;
+			}
+		);
 	}//end setUp()
 
 	/**
@@ -102,7 +121,7 @@ class PortalPropertyMiddlewareTest extends TestCase {
 		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
-		return new PortalPropertyMiddleware(request: $request, schemas: $schemas, objects: $this->objects, policy: new PortalPropertyPolicy());
+		return new PortalPropertyMiddleware(request: $request, schemas: $schemas, container: $this->container, policy: new PortalPropertyPolicy());
 	}//end middleware()
 
 	/**
@@ -231,6 +250,40 @@ class PortalPropertyMiddlewareTest extends TestCase {
 		$this->expectException(exception: RuntimeException::class);
 		$middleware->afterException(controller: $this->objectsController(), methodName: 'patch', exception: new RuntimeException('boom'));
 	}//end testARefusalIsAnswered403AndOtherExceptionsPassThrough()
+
+	/**
+	 * The object service is resolved only for a portal write that names a stored object, and then once.
+	 *
+	 * Nextcloud builds this middleware for every OpenRegister request, so taking
+	 * the object service in the constructor made every request build its whole
+	 * graph. Reads, creates and calls without a portal subject must not reach it.
+	 *
+	 * @return void
+	 */
+	public function testTheObjectServiceIsResolvedOnlyForAPortalWriteOfAStoredObject(): void {
+		$resolved = 0;
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use (&$resolved): object {
+				$this->assertSame(expected: ObjectOperationsInterface::class, actual: $id);
+				$resolved++;
+				return $this->objects;
+			}
+		);
+		$this->container = $container;
+
+		$this->middleware(header: '', params: ['id' => 'case-1', 'subject' => 'changed by staff'])
+			->beforeController(controller: $this->objectsController(), methodName: 'patch');
+		$this->middleware(header: 'assertion', params: ['id' => 'case-1'])
+			->afterController(controller: $this->objectsController(), methodName: 'show', response: new JSONResponse(self::STORED));
+		$this->middleware(header: 'assertion', params: ['phone' => '0699999999'])
+			->beforeController(controller: $this->objectsController(), methodName: 'create');
+		$this->assertSame(expected: 0, actual: $resolved, message: 'no portal write of a stored object, so no object service');
+
+		$this->middleware(header: 'assertion', params: ['id' => 'case-1', 'phone' => '0699999999'])
+			->beforeController(controller: $this->objectsController(), methodName: 'patch');
+		$this->assertSame(expected: 1, actual: $resolved);
+	}//end testTheObjectServiceIsResolvedOnlyForAPortalWriteOfAStoredObject()
 
 	/**
 	 * Another controller is never touched, header or not.

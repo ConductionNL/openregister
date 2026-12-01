@@ -2,7 +2,7 @@
  * The schema indexes tab: one table per register, each index with the field
  * setting that asked for it, and the empty and unreadable states.
  *
- * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

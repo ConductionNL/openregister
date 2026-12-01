@@ -63,7 +63,7 @@ import { translate as t } from '@nextcloud/l10n'
  * records, so the view still works when tiles cannot load (REQ-GEO-003,
  * REQ-GEO-014).
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 import { NcButton, NcSelect } from '@nextcloud/vue'
 import { loadLeaflet } from '../../services/geo/leaflet.js'
@@ -195,7 +195,7 @@ export default {
 		 * Create the map, its base layer, the markers and the draw control.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		createMap() {
 			const L = this.leaflet
@@ -268,7 +268,7 @@ export default {
 		 *
 		 * @param {object} layer The drawn Leaflet layer.
 		 * @return {void}
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		onDrawn(layer) {
 			const area = drawnArea(layer)
@@ -287,7 +287,7 @@ export default {
 		 * The area was removed: show every record again.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 		 */
 		onCleared() {
 			this.hasArea = false

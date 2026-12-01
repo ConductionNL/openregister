@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-totals-read-from-a-covering-index/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-11-30-audit-totals-read-from-a-covering-index/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\Migration\IOutput;
 /**
  * Adds the (register, schema, size) index to the audit trail.
  *
- * @spec openspec/changes/audit-totals-read-from-a-covering-index/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-11-30-audit-totals-read-from-a-covering-index/tasks.md#task-1
  */
 class Version1Date20261129070000 extends TargetedMigrationStep {
 
@@ -67,7 +67,7 @@ class Version1Date20261129070000 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/audit-totals-read-from-a-covering-index/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-30-audit-totals-read-from-a-covering-index/tasks.md#task-1
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();

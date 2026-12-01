@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-collaboration-resources/specs/platform-collaboration-resources/spec.md
+ * @spec openspec/specs/platform-collaboration-resources/spec.md
  */
 
 declare(strict_types=1);
