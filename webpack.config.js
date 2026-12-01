@@ -4,6 +4,7 @@ const path = require('path')
 const TerserPlugin = require('terser-webpack-plugin')
 const { VueLoaderPlugin } = require('vue-loader')
 const LibraryStylesheetCopy = require('./scripts/library-stylesheet-copy.js')
+const PageChunksManifest = require('./scripts/page-chunks-manifest.js')
 
 const buildMode = process.env.NODE_ENV
 const isDev = buildMode === 'development'
@@ -423,6 +424,29 @@ webpackConfig.plugins = [new VueLoaderPlugin(), ...otherPlugins]
 // templates/index.php links, instead of the main bundle inserting it as text:
 // a linked sheet stays parsed between page loads.
 webpackConfig.plugins.push(new LibraryStylesheetCopy({ target: path.join(__dirname, 'css', 'nextcloud-vue.css') }))
+
+// js/openregister-page-chunks.json: route -> the lazy chunks of the view it
+// renders. templates/index.php carries the current route's chunks as script
+// tags ahead of the entry, so the view is installed before the app mounts and
+// paints in the entry's own task, instead of after Nextcloud core's
+// DOMContentLoaded work (scripts/page-chunks-manifest.js).
+webpackConfig.plugins.push(new PageChunksManifest({
+	registry: path.join(__dirname, 'src', 'registry.js'),
+	manifests: [
+		path.join(__dirname, 'src', 'manifest.json'),
+		...fs.readdirSync(path.join(__dirname, 'src', 'manifest.d'))
+			.filter((file) => file.endsWith('.json'))
+			.sort()
+			.map((file) => path.join(__dirname, 'src', 'manifest.d', file)),
+	],
+	entry: 'main',
+	filename: 'openregister-page-chunks.json',
+	// A view heavier than this (the Dashboard's charts, 1.1 MB; register
+	// detail, 1.6 MB) costs more parsing ahead of the entry than it saves:
+	// measured on the Dashboard, its total load got ~40 ms slower, while the
+	// index views (680-730 KB) painted their main region 60-105 ms earlier.
+	maxBytes: 900 * 1024,
+}))
 
 // Force @nextcloud/dialogs to resolve from this app's node_modules, preventing
 // a nested copy from a sibling checkout leaking in. v7 is exports-map-only, so
