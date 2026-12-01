@@ -149,3 +149,10 @@ from the demo repo's Dockerfile with the requested *_REF pins, starts it, seeds 
   PNGs) plus a line `MEASURED <demo> <time> reports/... <board high/medium list>` in your log. Read them there.
 - Until your report lands, keep building the next flag; do not wait idle. PX: stop trying to run the stack in the
   cloud; keep improving compdiff itself (design-system), the coordinator runs it.
+
+## Demo repos merge into ConductionNL/demo (Ruben, 1 Dec 2026 ~17:30, via apps-extra-24)
+kvk-demo, zuiddrecht and frankendesk become one public repo ConductionNL/demo after this round. From now on: land the
+PRs you already have open in those three repos ([skip ci]), and start NO new work there (no new PRs, no new branches).
+Work in the app repos (thematiq, launchpad, dossiq, pipelinq, openregister, nextcloud-vue, design-system) continues as
+normal. Pin changes for a demo: write `NOTE PIN <demo> <APP>_REF=<sha>` in your log; the coordinator carries them into
+the new repo. Write `QUIET <demo repos>` in your log once you have nothing open in them.
