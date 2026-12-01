@@ -121,3 +121,21 @@ Keep speed: this does NOT block anyone. Keep merging; just ship every visual cha
 old default. If you notice your change already leaked into another demo, make it an option in your next PR and write
 `NOTE ZG: <commit> now behind <option>` in log/ZG.md. ZG turns the changes that already leaked into options; it does
 not revert them and does not stop other lanes.
+
+## NO CI/CD FOR THIS WORK (Ruben, 1 Dec 2026 14:00) - overrides every earlier line about Image runs and CI
+GitHub Actions is reserved for RELEASES. This work must not start workflow runs. Verify in your own cloud box only.
+- Every commit you push ends its message with `[skip ci]` (GitHub then skips push and pull_request workflows for it).
+  Squash merges too: `gh pr merge <n> --admin --squash --subject "<title> [skip ci]"` (or the API with
+  commit_title "... [skip ci]"). Merging into development/main without [skip ci] starts release pipelines: never do that.
+- NO draft "measure"/"build" PRs or branches on kvk-demo, zuiddrecht or frankendesk to get an Image run. No
+  workflow_dispatch, no `gh run rerun`, no empty commits to trigger CI. Do not read CI as your verification.
+- Required checks will not report on [skip ci] commits: merge with --admin on LOCAL green (that is already the rule).
+  If a merge is refused, write NEEDS-COORDINATOR as before.
+- Verify locally in your cloud box: php -l, phpcs, phpstan, phpunit (touched classes; full suite once per PR), vitest,
+  eslint, stylelint, the app build (npm run build). For design-system boards: the scripts/screens build and unittest.
+- Pixel measurement: run compdiff in your own box against a stack you start there (lane PX writes the recipe to
+  LOCAL-MEASURE.md on this branch: Docker Hub images only, apps built from the refs, no ghcr/quay, password login).
+  Until LOCAL-MEASURE.md exists, verify visually by rendering the changed component/page in your box (vitest/storybook,
+  headless chromium on a built page) and measure later; do not fall back to CI.
+- Pins in kvk-demo/zuiddrecht/frankendesk Dockerfiles may still be updated by PR (with [skip ci]); the coordinator
+  builds images for releases.

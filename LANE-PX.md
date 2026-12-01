@@ -24,3 +24,12 @@ first-run app menu tour must be dismissed before the AppMenu shot, and measure e
 (Dashboard as sanne.verhoeven, not esmee.vos). Keep the Zuiddrecht baseline guard; rebaseline zuiddrecht only for
 newly measured components, in its own PR. DONE when those boards report real component counts on kvk-demo main.
 - (La Frankendesk wiring moved to lane FD, 1 Dec 10:55. PX: chrome measurement only.)
+
+## FIRST, before anything else (Ruben, 1 Dec 14:00): local measurement without CI
+Write LOCAL-MEASURE.md on this branch: how a lane starts the kvk-demo (and zuiddrecht, frankendesk) stack INSIDE its
+cloud box and runs compdiff against it. Constraints seen so far: ghcr.io blobs and quay.io are blocked from the cloud;
+Docker Hub may work. So: build the demo image locally from the repo's Dockerfile (base nextcloud from Docker Hub, apps
+built from the *_REF commits), skip Keycloak (password login), seed with snapshot/seed.sh, then run design-system's
+compdiff with --ds kvk|zuiddrecht|frankendesk. Measure how long it takes. If docker is not available in the box, find
+the next best way (php built-in server + sqlite, or a prebuilt tarball) and write that down. Test the recipe end to end
+once and log the counts. Commits [skip ci]. Then continue the chrome-measurement items.
