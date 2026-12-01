@@ -23,3 +23,4 @@ RUNNING 2026-12-01T12:34:44Z waiting on zuiddrecht measurement runs
 RUNNING 2026-12-01T12:36:01Z after PX #24: thematiq development is neutral (chrome = baseline). #25 left only LpManagement1440 medium 8>6: extra 'Read'+'Close notice' (maintenance notice the board does not draw for hanneke) and 'Retry' (KCC waiting time livetile fetches fictional kcc-api.zuiddrecht.nl). Added to #25: hanneke's pref_dismissed-notices holds the maintenance notice. Re-measuring #25.
 RUNNING 2026-12-01T12:48:52Z waiting on zuiddrecht measurement runs
 RUNNING 2026-12-01T12:57:34Z zuiddrecht #25 GREEN (run 46647727402) and MERGED (1fa5969): role boards 11/4, 11/4, 10/6, everything at or under baseline, thematiq 1cbb739 + launchpad 615d69f from development. Closed #26. Waiting for zuiddrecht main's Image run.
+RUNNING 2026-12-01T13:02:56Z waiting on zuiddrecht measurement runs
