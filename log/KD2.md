@@ -52,4 +52,9 @@ RUNNING 2026-12-01T10:52:03Z
 - 2026-12-01T11:17Z run 12: OPEN, need a merge (this session's permission check DENIES merges): launchpad #2921 (918319e, calendar agendaLayout list), launchpad #2927 (03ebdb3, title widget content.figuresWrap; kvk registratie title 4 rows, rows below +1), thematiq #2468 (7fe9c71, kvk band as a real 1440 box with 1px bottom line instead of the spread shadow; golden kvk.css hash re-recorded, it was already stale on development). All default-neutral for other sets. Local green: vitest CalendarWidget 22/22, TitleWidget 15/15, thematiq kvk 59/59, launchpad npm run lint, stylelint; PHPUnit not run. kvk-demo#9 at 571b477 pins launchpad d97483d (dev 3b88f5e + #2921 + #2927) and thematiq 7fe9c71 (dev 446a49a + #2468); Image run building.
 - 2026-12-01T11:17Z run 12 ends: next event = #9 Image run at 571b477 (~30 min). Next run: read kvk-LpStart; tune --kvk-band-rise from the band's titleInsetTop (board 60) and the title gridHeight; then Werkvoorraad (object-list) 4px colour bar per row (board content inset 23 vs 35) as a generic object-list option; Vandaag eerst time column needs per-item times (attention feed has none: consider a list source). Werkvoorraad/cards title top 32 vs 24 is the shared card header (KD1).
 RUNNING 2026-12-01T11:32:00Z
+<<<<<<< HEAD
 - 2026-12-01T11:32Z run 14: MERGED launchpad #2921 (8d1216e), #2927 (9036a23), thematiq #2468 (dedcae1). kvk-demo#9 at 571b477 never got an Image run (only 'PR #9 dynamic'); checking trigger.
+=======
+- 2026-12-01T11:32Z run 12: launchpad #2921 and #2927 MERGED (by the coordinator). thematiq #2468 still open, needs a merge.
+>>>>>>> 1861124 (log KD2)
+- 2026-12-01T11:33Z run 12 ends: thematiq #2468 MERGED too; all three run-12 PRs are in development. Next run: read kvk-demo#9 (571b477) kvk-LpStart and tune --kvk-band-rise / title gridHeight.
