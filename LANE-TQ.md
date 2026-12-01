@@ -43,3 +43,14 @@ screens-src/kvk/Header, AppMenu, Sidebar, SignIn, all with ds=kvk):
    The "Inloggen met je KVK-account" button appears when an OIDC provider is configured (lane KX configures Keycloak).
 Measure with PX's compdiff job (draft kvk-demo PR pinning your thematiq branch). Done = no high flags on those four kvk boards,
 and Zuiddrecht's baseline not exceeded. Small PRs per item, merge on green.
+
+## PRIORITY right after item 1 (Ruben, 1 Dec 06:45 UTC): corners
+"One of the things that stands out on all the pages is rounded corners versus straight corners." Measure every corner radius on
+the kvk boards per component kind (buttons/inputs/selects, chips/badges, cards, widget sections, detail-page header cards, the
+app content area, the app navigation, menus/popovers/modals, avatars) with compdiff or computed styles on the built boards
+(ds=kvk), and make the kvk set produce exactly those in Nextcloud and the Conduction apps: today buttons are 8px (board 4px),
+the whole content area sits in a 16px rounded frame (board: flat, square), widget sections and detail headers are rounded
+(board: square with a 4px orange top line), cards are 16px (board: 8px with 1px #d9d9d9). Do it through thematiq's radius
+tokens and Nextcloud's --border-radius-* / --border-radius-container* / --border-radius-element variables for the kvk set only
+(the design-system already has a generic `shape` option for square sets: thematiq can offer the same idea per set). Zuiddrecht
+and the other sets keep their radii exactly (PX baseline). This is the first pixel item: small PR, merge soon.
