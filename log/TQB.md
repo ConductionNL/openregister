@@ -77,3 +77,4 @@ RUNNING 2026-12-01T12:28:06Z
 RUNNING 2026-12-01T12:48:48Z
 - 2026-12-01T12:49Z run 11: closed kvk-demo #22 (redundant: main 64d7afb already pins THEMATIQ_REF=965ddb8 via #21). No thematiq PR of TQB open, no theming flag to fix without a fresh report. Waiting on event: kvk-demo Image run 46648257740 (main 64d7afb) to finish; next run reads its compdiff-kvk artifact for kvk-SignIn/Header/AppMenu/Sidebar and fixes the next theming flag (exit 0 high, <=2 medium). Lease released.
 - 2026-12-01T12:49Z run 6: kvk-demo #22 closed (main already pins THEMATIQ_REF=965ddb8 via #21, 64d7afb). Waiting on main Image run 46648257740 for the exit measurement.
+RUNNING 2026-12-01T13:08:44Z
