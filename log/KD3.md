@@ -103,3 +103,4 @@ RUNNING 2026-12-01T12:35:53Z
 - 2026-12-01T14:42Z run 14: nextcloud-vue #2641 MERGED (by a maintainer). Next: npm release containing it -> launchpad lock bump; launchpad #2969 (refusedLabel seed) still OPEN, needs a maintainer merge.
 - 2026-12-01T14:42Z run 14: launchpad #2969 MERGED (by a maintainer): teamleider Doorlooptijd refusedLabel. Active once launchpad's lock carries the nextcloud-vue release with #2641 (4b063e3; npm latest 2.284.1 predates it).
 - 2026-12-01T14:52Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 5791710.
+- 2026-12-01T15:05Z run 14: lease refresh; waiting on kvk-demo#11 Image run at 5791710.
