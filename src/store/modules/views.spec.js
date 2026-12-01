@@ -163,3 +163,41 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 	})
 
 })
+
+describe('Views Store — the list read on a page load', () => {
+	let store
+	let answers
+
+	beforeEach(() => {
+		setActivePinia(createPinia())
+		store = useViewsStore()
+		answers = []
+		global.fetch = jest.fn(() => new Promise((resolve) => {
+			answers.push((results) => resolve({ ok: true, json: async () => ({ results }) }))
+		}))
+	})
+
+	it('shares a list read in flight only when asked to, and reads anew once it answered', async () => {
+		const first = store.fetchViews()
+		const shared = store.fetchViews({ shareInFlight: true })
+		expect(global.fetch).toHaveBeenCalledTimes(1)
+		answers[0]([{ id: 1 }])
+		await Promise.all([first, shared])
+		expect(store.viewsList).toEqual([{ id: 1 }])
+
+		const fresh = store.fetchViews({ shareInFlight: true })
+		const notShared = store.fetchViews()
+		expect(global.fetch).toHaveBeenCalledTimes(3)
+		answers[1]([])
+		answers[2]([{ id: 2 }])
+		await Promise.all([fresh, notShared])
+	})
+
+	it('reads anew after a failed read', async () => {
+		jest.spyOn(console, 'error').mockImplementation(() => {})
+		global.fetch = jest.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValueOnce({ ok: true, json: async () => ({ results: [] }) })
+		await expect(store.fetchViews({ shareInFlight: true })).rejects.toThrow('down')
+		await store.fetchViews({ shareInFlight: true })
+		expect(global.fetch).toHaveBeenCalledTimes(2)
+	})
+})

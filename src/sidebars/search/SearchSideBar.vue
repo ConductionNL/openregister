@@ -1070,8 +1070,8 @@ export default {
 			this.activeViewName = viewsStore.activeView.name
 		}
 
-		// Load views
-		viewsStore.fetchViews().catch((error) => {
+		// Load views (the search page started this read already; share it)
+		viewsStore.fetchViews({ shareInFlight: true }).catch((error) => {
 			console.error('Error loading views:', error)
 		})
 

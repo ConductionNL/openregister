@@ -23,7 +23,7 @@ jest.mock('../../store/store.js', () => ({
 	objectStore: {},
 	registerStore: { registerList: [] },
 	schemaStore: { schemaList: [] },
-	viewsStore: {},
+	viewsStore: { fetchViews: jest.fn(() => Promise.resolve()) },
 }))
 // The inline cell editor has its own spec; here it only has to resolve.
 jest.mock('../../components/tables/EditableCell.vue', () => ({
@@ -233,5 +233,11 @@ describe('SearchIndex list handlers', () => {
 		const table = { activeViewId: 'v', presentationType: 'table', requestUpdateRights: jest.fn(), fetchKanbanBoard: jest.fn() }
 		SearchIndex.mounted.call(table)
 		expect(table.fetchKanbanBoard).not.toHaveBeenCalled()
+	})
+
+	it('starts the saved-views read on mount, shared with the sidebar', () => {
+		mockViewsStore.fetchViews.mockClear()
+		SearchIndex.mounted.call({ requestUpdateRights: jest.fn() })
+		expect(mockViewsStore.fetchViews).toHaveBeenCalledWith({ shareInFlight: true })
 	})
 })

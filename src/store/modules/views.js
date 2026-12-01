@@ -72,6 +72,15 @@ const SEARCH_STATE = [
 const VIEWS_API = '/index.php/apps/openregister/api/v1/views'
 
 /**
+ * The views list read that has not answered yet. The search page and its
+ * lazily loaded sidebar both read the list on load; the later one shares the
+ * earlier read while it runs (`shareInFlight`).
+ *
+ * @type {Promise<void>|null}
+ */
+let listReadInFlight = null
+
+/**
  * Run one request of the store: loading is on while it runs, and a failure
  * is logged, kept as the store error and thrown on.
  *
@@ -305,12 +314,18 @@ export const useViewsStore = defineStore('views', {
 		/**
 		 * Fetch all views from the API
 		 *
+		 * @param {{shareInFlight?: boolean}} [options] `shareInFlight`: answer
+		 *     with a list read that is still running instead of sending another
+		 *     (for a page load; a refresh after a change always reads anew).
 		 * @return {Promise<void>}
 		 *
-		 * @spec exclude Thin API passthrough — GET /api/views list; observable contract owned by zoeken-filteren.
+		 * @spec openspec/specs/saved-search-views/spec.md
 		 */
-		async fetchViews() {
-			return tracked(this, {
+		async fetchViews(options = {}) {
+			if (options.shareInFlight && listReadInFlight) {
+				return listReadInFlight
+			}
+			const read = tracked(this, {
 				failure: 'Error fetching views:',
 				run: async () => {
 					const data = await (
@@ -319,6 +334,14 @@ export const useViewsStore = defineStore('views', {
 					this.viewsList = data.results || []
 				},
 			})
+			listReadInFlight = read
+			const settle = () => {
+				if (listReadInFlight === read) {
+					listReadInFlight = null
+				}
+			}
+			read.then(settle, settle)
+			return read
 		},
 
 		/**

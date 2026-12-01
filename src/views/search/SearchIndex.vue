@@ -510,6 +510,9 @@ export default {
 	 * @spec exclude UI plumbing — fetch the kanban board on initial mount when a kanban view is already active (e.g. restored from route params)
 	 */
 	mounted() {
+		// The sidebar lists the saved views, but loads lazily after this page:
+		// start the read now so it goes out with the page's first requests.
+		viewsStore.fetchViews({ shareInFlight: true }).catch(() => {})
 		this.requestUpdateRights()
 		if (this.activeViewId && this.presentationType === 'kanban') {
 			this.fetchKanbanBoard()
