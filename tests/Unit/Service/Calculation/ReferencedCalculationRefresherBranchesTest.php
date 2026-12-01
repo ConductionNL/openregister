@@ -144,6 +144,23 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		$this->assertSame(0, $this->refresher()->refresh($this->caseType(['startableFlows' => [1]], ''), null));
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
+	 */
+	public function testASaveThatChangedNoFieldLoadsNoSchema(): void {
+		// A soft delete or lock writes metadata only; the data is what it was.
+		$this->schemas->expects($this->never())->method('find');
+		$this->schemas->expects($this->never())->method('findMultipleOptimized');
+		$this->registers->expects($this->never())->method('find');
+		$this->rows->expects($this->never())->method('findAllInRegisterSchemaTable');
+
+		$data = ['startableFlows' => [1]];
+		$refreshed = $this->refresher()->refresh(updated: $this->caseType(data: $data), old: $this->caseType(data: $data));
+		$this->assertSame(expected: 0, actual: $refreshed);
+	}
+
 	public function testAnUnresolvableSchemaOrRegisterRefreshesNothing(): void {
 		$this->schemaById['1'] = new RuntimeException('gone');
 		$this->rows->expects($this->never())->method('findAllInRegisterSchemaTable');
