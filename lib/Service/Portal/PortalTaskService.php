@@ -41,8 +41,8 @@ use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
-use OCA\OpenRegister\Service\File\MalwareScanRefusal;
-use OCA\OpenRegister\Service\File\UploadMalwareCheck;
+use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskCompleteViaAppException;
 use OCA\OpenRegister\Exception\TaskValidationException;
@@ -88,13 +88,13 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 * @param PortalTaskSources $sources The task service, the task rows, the inbox and the temporal projection.
 	 * @param FileWriterInterface $files Stores uploads onto the case object.
 	 * @param LoggerInterface $logger Diagnostics.
-	 * @param UploadMalwareCheck|null $malwareCheck Scans every upload before any is stored; without it uploads are refused.
+	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans every upload before any is stored; without it uploads are refused.
 	 */
 	public function __construct(
 		private readonly PortalTaskSources $sources,
 		private readonly FileWriterInterface $files,
 		private readonly LoggerInterface $logger,
-		private readonly ?UploadMalwareCheck $malwareCheck = null,
+		private readonly ?UploadMalwareCheckInterface $malwareCheck = null,
 	) {
 
 	}//end __construct()
@@ -491,7 +491,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 */
 	private function storeFiles(Task $task, array $files): array {
 		// REQ-UMS-001: every upload is scanned before any is stored, so a refused one leaves nothing behind.
-		$check = ($this->malwareCheck ?? throw MalwareScanRefusal::unavailable());
+		$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());
 		$scanned = [];
 		foreach ($files as $file) {
 			$content = $this->contentOf(file: $file);

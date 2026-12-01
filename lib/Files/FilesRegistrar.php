@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Files;
 
 use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
 use OCA\OpenRegister\Service\File\AntivirusScannerInterface;
+use OCA\OpenRegister\Service\File\UploadMalwareCheck;
+use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
@@ -114,6 +116,7 @@ final class FilesRegistrar
         FileSizeTotalsInterface::class            => FileMapper::class,
         FileOwnershipHandlerInterface::class      => FileOwnershipHandler::class,
         AntivirusScannerInterface::class          => AntivirusScannerAdapter::class,
+        UploadMalwareCheckInterface::class        => UploadMalwareCheck::class,
         FileReadRestrictionInterface::class       => FileRestrictionGuard::class,
         FileRestrictionGuardInterface::class      => FileRestrictionGuard::class,
         FileScopeInterface::class                 => FileScopeReader::class,

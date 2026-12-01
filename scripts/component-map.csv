@@ -1276,6 +1276,9 @@ Formats/UserFormat.php,25,Formats,Formats,Formats/UserFormat.php,0,,Kernel
 Formats/UuidFormat.php,25,Formats,Formats,Formats/UuidFormat.php,0,,Kernel
 Kernel/Contracts/AppContainerFinderInterface.php,7,Kernel,Kernel,Kernel/Contracts/AppContainerFinderInterface.php,0,,Kernel
 Kernel/Contracts/AppIdentity.php,6,Kernel,Kernel,Kernel/Contracts/AppIdentity.php,0,,Kernel
+Kernel/Contracts/UploadMalwareCheckInterface.php,84,Kernel,Kernel,Kernel/Contracts/UploadMalwareCheckInterface.php,0,,Kernel
+Kernel/Contracts/UploadRefusalInterface.php,53,Kernel,Kernel,Kernel/Contracts/UploadRefusalInterface.php,0,,Kernel
+Kernel/Contracts/UploadScanUnavailable.php,74,Kernel,Kernel,Kernel/Contracts/UploadScanUnavailable.php,0,,Kernel
 Kernel/Contracts/ObjectRoleOccupantsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SchemaWriteRightsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/RegisterSchemaPairsInterface.php,38,Kernel,Kernel,Kernel/Contracts/RegisterSchemaPairsInterface.php,0,,Kernel

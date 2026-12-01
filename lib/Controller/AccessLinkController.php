@@ -59,7 +59,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\File\MalwareScanRefusal;
+use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
 use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCA\OpenRegister\Service\Sharing\LinkFile;
@@ -365,9 +365,9 @@ class AccessLinkController extends Controller {
 	private function storeUpload(LinkAct $act, LinkFile $file): JSONResponse {
 		try {
 			$stored = $this->acts->upload(act: $act, file: $file);
-		} catch (MalwareScanRefusal $refusal) {
+		} catch (UploadRefusalInterface $refusal) {
 			// REQ-UMS-001: infected, or no scan could be made; nothing was stored.
-			return new JSONResponse($refusal->body, $refusal->status);
+			return new JSONResponse($refusal->body(), $refusal->status());
 		} catch (Throwable $failure) {
 			$this->logger->warning('[AccessLinkController] A link upload failed: ' . $failure->getMessage());
 
