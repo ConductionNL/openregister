@@ -21,3 +21,4 @@ RUNNING 2026-12-01T12:06:13Z PX #24 merged (new baseline AppMenu 23/0, LpManagem
 RUNNING 2026-12-01T12:20:40Z waiting on zuiddrecht measurement runs
 RUNNING 2026-12-01T12:34:44Z waiting on zuiddrecht measurement runs
 RUNNING 2026-12-01T12:36:01Z after PX #24: thematiq development is neutral (chrome = baseline). #25 left only LpManagement1440 medium 8>6: extra 'Read'+'Close notice' (maintenance notice the board does not draw for hanneke) and 'Retry' (KCC waiting time livetile fetches fictional kcc-api.zuiddrecht.nl). Added to #25: hanneke's pref_dismissed-notices holds the maintenance notice. Re-measuring #25.
+RUNNING 2026-12-01T12:48:52Z waiting on zuiddrecht measurement runs
