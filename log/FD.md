@@ -116,3 +116,4 @@ RUNNING 2026-12-01T16:03:05Z
 MEASURE-REQUEST frankendesk FRANKENDESK=da4bf855313491c9c09e75003b8b987c801a086e (frankendesk main: thematiq 625ea25, launchpad 87e421b, Dossiq 8e30d76) boards=Header,Sidebar,DqCases,LpToday,LpTeamLead,SignIn,SignInDark,AppMenu,DqCase,PqOrganisation
 RUNNING 2026-12-01T16:22:42Z
 2026-12-01T16:37:13Z progress: openregister feat/example-set-frankendesk pushed (cast frankendesk.json: Stadt Freiburg ORG-2026-0087, contacts Mathilde/Klaus/Anja/Rolf, staff ines adopted, jonas, sofia; OpenSpec change; FrankendeskCastTest). composer install running for PHPUnit. RUNNING lease refresh.
+2026-12-01T16:39:01Z progress: pipelinq feat/example-set-frankendesk pushed (6d32739: client Stadt Freiburg, 4 contacts, 4 interaction moments; OpenSpec; membership test row). Composer installs for PHPUnit running in both. Next: dossiq onboarding case-type package + case 2026-0412. RUNNING lease refresh.
