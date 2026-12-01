@@ -1,2 +1,10 @@
 created 2026-12-01T13:10:17Z by coordinator
 RUNNING 2026-12-01T13:12:01Z
+IMAGE: https://minbzk.github.io/mijn-bureau-infra/img/logos/europe_opensource.png (source file docs/static/img/logos/europe_opensource.png in MinBZK/mijn-bureau-infra, EUPL-1.2; 600x600 PNG, no SVG or larger original exists in the repo). Content: a baguette, a cheese and a pretzel with faces peeking over a grey laptop with an EU flag sticker, white sticker outline.
+- 2026-12-01T13:25Z coordinator, Ruben's instruction: "we need an svg and higher quality". CONVERT the PNG to SVG (vectorise THIS image; do not redraw it from scratch, do not change the characters):
+  1. Colour-trace it with vtracer (PyPI `vtracer`, visioncortex; pip install in your cloud box) in spline mode, tuned for flat cartoon art (colour precision ~6-8, filter_speckle ~4-8, layer_difference ~16, corner_threshold ~60, length_threshold ~4). Try 2-3 settings; optionally upscale the PNG 2-4x first (Pillow LANCZOS) for smoother curves.
+  2. Clean by hand where the trace is rough: merge near-identical colours to one palette, make the black outlines continuous and even, remove speckles and stray nodes, keep the white sticker outline as a separate path (so the background variant can drop it). Add <title>/<desc>, viewBox 0 0 600 600, SPDX comment crediting the source.
+  3. Verify by RENDERING, not by file size: render the SVG (cairosvg or rsvg-convert, or headless chromium) at 600px and 2400px; compare with the PNG at 600px side by side; fix visible differences (faces, cheese holes, EU stars: the 12 stars must be crisp, use real star shapes if the trace blurs them). Target < 150 KB.
+  4. Variants: full colour; tone-on-tone for the background (single hue from the frankendesk grey/ink tokens at low contrast, no sticker outline); optional dark-mode variant or hidden in dark.
+  5. Commit the original PNG next to the SVGs with SOURCE.md (URL, repo, commit cf83b3b, EUPL-1.2, "vectorised by Conduction from the 600px PNG").
+  Then step 4 of LANE-FX (grey ground background via thematiq page_watermark for the frankendesk set, and on the boards).
