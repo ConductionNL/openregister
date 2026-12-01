@@ -41,3 +41,4 @@ MEASURE-REQUEST frankendesk FRANKENDESK=b8b2a0dfc5276bc8fa7b8b8c6902f13246381d9d
 MEASURE-REQUEST frankendesk boards=Header,Sidebar,AppMenu,SignIn,SignInDark (frankendesk main b8b2a0d pins: THEMATIQ_REF=d847cfa56060c2610cc6f0ad6c2ec4b960124a04; replaces the branch request)
 2026-12-01T20:26:54Z run ends. Lease released.
 2026-12-01T21:02:31Z nothing to do: no MEASURED frankendesk report for b8b2a0d yet (reports/frankendesk holds only 20261201-1841). Event needed: MEASURED frankendesk for b8b2a0d (Header, Sidebar, AppMenu, SignIn, SignInDark). Lease not taken.
+2026-12-01T21:06:23Z nothing to do: still no MEASURED frankendesk report for b8b2a0d (reports/frankendesk holds only 20261201-1841). Event needed: MEASURED frankendesk for b8b2a0d (Header, Sidebar, AppMenu, SignIn, SignInDark). Lease not taken.
