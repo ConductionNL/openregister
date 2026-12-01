@@ -6,3 +6,4 @@
 - 2026-12-01T06:01Z B: launchpad #2876 MERGED at 06:00 (DemoSeedFolder: seeds are data/demo-seed files; seed "accounts": "existing"; data/demo-seed/kvk-boards.json + .en.json: registratie group page (LpStart), ruud.hofstede team-lead page from teamleider template (LpTeamLead), KCC group page (Dashboard)). check:strict green but inherited EgressGuard + psalm (PHP 8.3.6). For lane KS: after occ openregister:example-set:install kvk run occ launchpad:demo:load --seed kvk-boards. No nextcloud-vue change, no lock bump needed. Lane KD: A (#2872 + design-system #1289) and B (#2876) merged.
 DONE
 - 2026-12-01 06:35 UTC coordinator: REOPENED. A and B are done; the brief now has the "Extension: the dashboards pixel-perfect" section. Continue with it.
+- 2026-12-01T06:36Z run 3: extension (pixel-perfect dashboards) started; reading boards, compare-report, launchpad seed
