@@ -20,3 +20,4 @@ RUNNING 2026-12-01T08:11:57Z
 - 2026-12-01T08:12Z run 4: nothing to build yet. launchpad lock is already on nextcloud-vue 2.277.0 (#2897, 0633ec5); KD1's kvk-demo#3 now builds launchpad from source at 10ad836 (contains #2897), Image run 46604660727 at 657624c in progress. Next run: read that run's compdiff for LpStart (sanne.verhoeven should now get the registratie page) and fix its high flags per component.
 RUNNING 2026-12-01T08:32:10Z
 - 2026-12-01T08:32Z run 5: nothing to build. kvk-demo#3 Image at 657624c failed (webpack issuer bug, fixed by KD1 in launchpad#2899); Image run 46607600076 at 4fcdd17 (LAUNCHPAD_REF=812bbd4, contains #2897) in progress. Next run: read its compdiff for LpStart and fix high flags per component.
+RUNNING 2026-12-01T08:52:01Z
