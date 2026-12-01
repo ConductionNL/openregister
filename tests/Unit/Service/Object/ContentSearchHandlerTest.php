@@ -452,6 +452,80 @@ class ContentSearchHandlerTest extends TestCase {
 
 
 	/**
+	 * A chunk-found owner must pass the caller's property filters as well:
+	 * `portal=a&status=published` with `_content_search=true` answered another
+	 * portal's page and a draft (portaliq public search, 1 Dec 2026). The
+	 * filter probe is the query without the term, restricted to the owners;
+	 * only the owners it returns are appended and counted.
+	 *
+	 * @return void
+	 */
+	public function testAChunkOwnerOutsideThePropertyFiltersIsNotAppendedOrCounted(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '7', 'score' => 0.9, 'chunk_text' => 'a', 'chunk_index' => 0, 'metadata' => []],
+				['entity_type' => 'object', 'entity_id' => '8', 'score' => 0.8, 'chunk_text' => 'b', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+		$this->objectMapper->method('find')->willReturnCallback(
+			fn (int $id): ObjectEntity => $this->makeObject(id: $id)
+		);
+		$probes = [];
+		$this->objectMapper->method('searchObjectsPaginated')->willReturnCallback(
+			function (array $searchQuery) use (&$probes): array {
+				$probes[] = $searchQuery;
+				if (array_key_exists('_search', $searchQuery) === true) {
+					return ['results' => [], 'total' => 0];
+				}
+
+				// Only 7 is on portal a and published.
+				return ['results' => [$this->makeObject(id: 7)], 'total' => 1];
+			}
+		);
+
+		$query  = ['_search' => 'q', 'portal' => 'a', 'status' => 'published'];
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(query: $query, page: new MetadataArmPage(results: [], total: 0, limit: 20))
+		);
+
+		$uuids = array_map(static fn (ObjectEntity $o): string => $o->getUuid(), $result['results']);
+		$this->assertSame(expected: ['obj-uuid-7'], actual: $uuids);
+		$this->assertSame(expected: 1, actual: $result['total']);
+		$filterProbe = $probes[0];
+		$this->assertArrayNotHasKey(key: '_search', array: $filterProbe);
+		$this->assertSame(expected: 'a', actual: $filterProbe['portal']);
+		$this->assertSame(expected: 'published', actual: $filterProbe['status']);
+		$this->assertSame(expected: ['obj-uuid-7', 'obj-uuid-8'], actual: $filterProbe['_ids']);
+	}//end testAChunkOwnerOutsideThePropertyFiltersIsNotAppendedOrCounted()
+
+
+	/**
+	 * A query without property filters asks no filter probe: only the overlap
+	 * probe runs, as before.
+	 *
+	 * @return void
+	 */
+	public function testAQueryWithoutPropertyFiltersAsksNoFilterProbe(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '7', 'score' => 0.9, 'chunk_text' => 'a', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+		$this->objectMapper->method('find')->willReturn($this->makeObject(id: 7));
+		$this->objectMapper->expects($this->once())->method('searchObjectsPaginated')
+			->with($this->callback(callback: static fn (array $probe): bool => ($probe['_search'] ?? null) === 'q'))
+			->willReturn(['results' => [], 'total' => 0]);
+
+		$query  = ['_search' => 'q', '@self' => ['schema' => 1]];
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(query: $query, page: new MetadataArmPage(results: [], total: 0, limit: 20))
+		);
+
+		$this->assertSame(expected: 1, actual: $result['total']);
+	}//end testAQueryWithoutPropertyFiltersAsksNoFilterProbe()
+
+
+	/**
 	 * Owners from two tables mean two probes, each restricted to its own
 	 * owners; the overlap is the union of what they report.
 	 */
