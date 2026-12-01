@@ -97,3 +97,4 @@ RUNNING 2026-12-01T12:35:53Z
 - 2026-12-01T14:12Z run 14: kvk-demo#11 runs 46662606307/46663275967 FAILED in the image build: thematiq 40eff6f build:fonts refuses roboto-latin-500 (#2530 without licence table), fixed by thematiq #2535 (8dd6b90). #11 re-pinned THEMATIQ_REF 704c1e6 (5b8ba67, measure + band probe); new Image run measures. Any kvk-demo pin at thematiq f7391d5..40eff6f fails the same way.
 - 2026-12-01T14:16Z skip: run 14 holds the lease (RUNNING 14:01Z, progress line 14:12Z, 5 min old).
 - 2026-12-01T14:24Z run 14: lease refresh; waiting on kvk-demo#11 image runs (measure + band probe).
+- 2026-12-01T14:36Z skip: run 14 holds the lease (RUNNING 14:01Z, progress line 14:24Z, 12 min old).
