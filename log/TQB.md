@@ -18,3 +18,4 @@ RUNNING 2026-12-01T08:13:56Z
 RUNNING 2026-12-01T08:23:55Z
 - 2026-12-01T08:36Z run 1: #2429 MERGED 1fe653f (light-mode h1-h6 petrol: kvk :root names heading-1..6-color; #2425 had only the shared colour, which utrecht-bridge does not read). #2430 MERGED 96e6493 (kvk layout navigation_width 264). Lane TQB complete: item 6 #2419 + #2430, item 7 #2425 (run 2) + #2429, item 8 #2427 (copy) + #2428 (generic login.aside, two columns). Not done by this lane: compdiff measurement on kvk-demo (lane PX job); live check of user_oidc button and form chrome in the login column; SSO label shows once lane KX configures Keycloak.
 DONE
+- 2026-12-01T08:40Z coordinator: REOPENED for item 9 (login page as a widget grid owned by thematiq, see LANE-TQB.md). Start with the openspec change.
