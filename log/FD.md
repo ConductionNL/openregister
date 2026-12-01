@@ -101,3 +101,4 @@ MEASURE-REQUEST frankendesk FRANKENDESK=425e6c15adaf53b42bdbfd131fb7d6e622177bd5
 RUNNING 2026-12-01T15:22:58Z
 2026-12-01T15:26:01Z progress: thematiq feat/frankendesk-app-menu pushed (frankendesk set app_menu per board AppMenu, design-system #1300); checks running. RUNNING lease refresh.
 2026-12-01T15:26:19Z progress: thematiq feat/frankendesk-app-menu pushed (frankendesk set app_menu per board AppMenu, design-system #1300); checks running. RUNNING lease refresh.
+2026-12-01T15:27:23Z progress: frankendesk feat/frankendesk-app-menu (stacked on #22) seeds menu.externalApps (Keycloak, Personeelsportaal, Urenregistratie, Statuspagina; validated against AppMenuExternalApp::cleanList). thematiq composer install for PHPUnit still running. RUNNING lease refresh.
