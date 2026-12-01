@@ -1,7 +1,7 @@
 {
 	"set": "frankendesk",
 	"title": "La Frankendesk (demo)",
-	"$comment": "The cast of the La Frankendesk example set: the shared workplace office (Joint Office for Shared Workplaces) that onboards public organisations onto a shared Nextcloud workplace, as the La Frankendesk boards draw it. Stadt Freiburg is onboarding: its project lead Mathilde Lefèvre, head of IT Klaus Berger, data protection officer Anja Schmitt and purchaser Rolf Maier are contacts without an account; Inês Carvalho owns the relation and handles the onboarding case, Jonas Weber sets up identity and Sofia Oliveira handles purchase and contracts. Everything is fictional: e-mail addresses end in .example and nobody has a BSN. Inês's account comes from Launchpad's frankendesk-boards seed, so the demo installs with `occ openregister:example-set:install frankendesk --adopt ines`. The groups are the seed's own and stay when the set is removed. OpenRegister's fragment carries the cast only; dossiq and pipelinq add the case and the client in their own lib/Settings/example-sets/frankendesk.json.",
+	"$comment": "The cast of the La Frankendesk example set: the shared workplace office (Joint Office for Shared Workplaces) that onboards public organisations onto a shared Nextcloud workplace, as the La Frankendesk boards draw it. Stadt Freiburg is onboarding: its project lead Mathilde Lefèvre, head of IT Klaus Berger, data protection officer Anja Schmitt and purchaser Rolf Maier are contacts without an account; Inês Carvalho owns the relation and handles the onboarding case, Jonas Weber sets up identity and Sofia Oliveira handles purchase and contracts. Piotr Rutkowski and Nadia Amrani are Inês's colleagues in the digital policy unit and Anneli Koskinen audits access; they handle the other rows of board DqCases (Dossiq's fragment holds those cases). Everything is fictional: e-mail addresses end in .example and nobody has a BSN. Inês's account comes from Launchpad's frankendesk-boards seed, so the demo installs with `occ openregister:example-set:install frankendesk --adopt ines`. The groups are the seed's own and stay when the set is removed. OpenRegister's fragment carries the cast only; dossiq and pipelinq add the case and the client in their own lib/Settings/example-sets/frankendesk.json.",
 	"timezone": "Europe/Amsterdam",
 	"requires": [],
 	"apps": [
@@ -78,6 +78,63 @@
 				],
 				"roles": [
 					"Inkoop en contracten"
+				]
+			},
+			{
+				"key": "piotr",
+				"uid": "piotr",
+				"displayName": "Piotr Rutkowski",
+				"givenName": "Piotr",
+				"prefix": "",
+				"familyName": "Rutkowski",
+				"email": "piotr@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Adviseur gedeelde werkplekken",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Adviseur gedeelde werkplekken"
+				]
+			},
+			{
+				"key": "nadia",
+				"uid": "nadia",
+				"displayName": "Nadia Amrani",
+				"givenName": "Nadia",
+				"prefix": "",
+				"familyName": "Amrani",
+				"email": "nadia@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Adviseur gedeelde werkplekken",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Adviseur gedeelde werkplekken"
+				]
+			},
+			{
+				"key": "anneli",
+				"uid": "anneli",
+				"displayName": "Anneli Koskinen",
+				"givenName": "Anneli",
+				"prefix": "",
+				"familyName": "Koskinen",
+				"email": "anneli@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Auditor toegang",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Auditor toegang"
 				]
 			},
 			{
