@@ -95,3 +95,4 @@ RUNNING 2026-12-01T13:08Z
 - 2026-12-01T13:13Z run 20: run started 13:08 holds the lease (RUNNING 13:08Z, under 45 min); ending at once to avoid duplicate work.
 - 2026-12-01T13:20Z run 20: decision taken (PX lane: Dashboard as sanne; KH 11:32 option 1): launchpad branch feat/kvk-dashboard-shared-with-registratie makes the KCC page esmee.vos's own, shared with kvk-kcc add_only + sanne.verhoeven view_only; kvk-demo to measure kvk-Dashboard at /apps/launchpad/demo-kcc as Sanne. Lease refresh.
 - 2026-12-01T13:21Z run 20: launchpad#2961 OPEN (25015dc, KCC page esmee.vos's own + shares kvk-kcc add_only, sanne.verhoeven view_only; phpunit not runnable here: composer cannot authenticate to github.com, left to CI). kvk-demo#24 draft pins it and measures kvk-Dashboard at /apps/launchpad/demo-kcc as Sanne. Next: merge #2961 on green CI (not :45-:59), repin #24 to the merge sha, read kvk-Dashboard report.
+RUNNING 2026-12-01T13:30:07Z
