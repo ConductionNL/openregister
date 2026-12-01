@@ -5501,3 +5501,4 @@
 2026-12-01T23:39:41Z cloud-or-reviewer-4 ended at once (no review, no lease): shard-4 open non-draft base-main openregister PR is only #11572 (dependabot @types/node dev bump, head 204a4996), unchanged since 22:39Z, serves no demo; no REVERIFY in shard. DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET) keeps it out of scope.
 2026-12-01T23:40:12Z live-learniq-1 ended: learniq out of DEMO FOCUS (FINISH-ORDER.md 1 Dec), no lease or open PR held, no new task taken
 2026-12-01T23:41:04Z perf-K2 merged openregister#11584: OR register details 1230 -> 1014 ms, JS unchanged
+2026-12-01T23:45:55Z helper-launchpad-3 ended at once, nothing startable (no lease taken, no PR touched): launchpad development still 082f2af2 (#3014), open PRs unchanged since helper-launchpad-2 23:25Z (all open changes wait on kvk-demo/La Frankendesk/Zuiddrecht compdiffs (PX/KS), nextcloud-vue releases or Ruben's standard-navigation 1.3); DEMO FOCUS bars NEVER IDLE 2-4.
