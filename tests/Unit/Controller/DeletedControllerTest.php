@@ -123,11 +123,20 @@ class DeletedControllerTest extends TestCase {
 	}
 
 	public function testStatisticsSuccess(): void {
-		// totalDeleted now comes from the cross-table count (BUG-1 fix);
-		// deletedToday/deletedThisWeek still use countAll.
-		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(100);
-		$this->objectMapper->method('countAll')
-			->willReturnOnConsecutiveCalls(5, 20);
+		// All three come from the cross-table trash scan (BUG-1 fix): the total
+		// without a window, today and this week with a deletion window.
+		$calls = [];
+		$this->objectMapper->expects($this->never())->method('countAll');
+		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturnCallback(
+			static function (bool $_rbac = true, bool $_multitenancy = true, ?\OCA\OpenRegister\Db\MagicMapper\DeletedFilter $filter = null) use (&$calls): int {
+				$calls[] = $filter;
+				return match (count($calls)) {
+					1 => 100,
+					2 => 5,
+					default => 20,
+				};
+			}
+		);
 
 		$result = $this->controller->statistics();
 
@@ -136,6 +145,13 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals(100, $data['totalDeleted']);
 		$this->assertEquals(5, $data['deletedToday']);
 		$this->assertEquals(20, $data['deletedThisWeek']);
+
+		$this->assertNull($calls[0]);
+		$today = new \DateTimeImmutable('today');
+		$this->assertEquals($today, $calls[1]->deletedSince);
+		$this->assertEquals($today->modify('-7 days'), $calls[2]->deletedSince);
+		$this->assertNull($calls[1]->registerId);
+		$this->assertNull($calls[2]->schemaId);
 	}
 
 	public function testStatisticsException(): void {
