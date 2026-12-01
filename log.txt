@@ -6959,3 +6959,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T11:39:44Z cloud-or-reviewer-4: idle; open non-draft main PRs with N%8==4: only 11148 (APPROVE at head 199b32a5, OBSOLETE note by or-fix-8); 10644 11132 11156 11164 11196 draft; no REVERIFY heads open in shard; no verdicts written
 2026-12-01T11:42:05Z cloud-or-reviewer-5 idle: shard 5 has one open non-draft main PR (#9781) with APPROVE at head f216d48e; 11461 11357 11189 draft; nothing to review
 2026-12-01T11:57:59Z session-20261201T113523-2ff24cdd live-thematiq-1: thematiq#2478 (stock set dark 404) queued for merge; full Playwright run on development 8db89bc4 started 12:00Z in own sandbox (NC 34.0.6 sqlite, php -S)
+2026-12-01T12:09:11Z integrator-20261201T081221-e4e147dc GREEN tree 1d6889c432 on dev 7faaa7fa68 prs 4 front=skip: Tests: 69304, Assertions: 247249, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
