@@ -5500,3 +5500,4 @@
 2026-12-01T23:36:44Z helper-dossiq-2 ended at once (nothing built, no lease taken, no PR touched): DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); dossiq development still 40a7d0e7 (#7715), open PRs unchanged; no task held by this lane; in-focus dossiq tasks are lane FD's (#7711); NEVER IDLE 1-4 barred.
 2026-12-01T23:39:41Z cloud-or-reviewer-4 ended at once (no review, no lease): shard-4 open non-draft base-main openregister PR is only #11572 (dependabot @types/node dev bump, head 204a4996), unchanged since 22:39Z, serves no demo; no REVERIFY in shard. DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET) keeps it out of scope.
 2026-12-01T23:40:12Z live-learniq-1 ended: learniq out of DEMO FOCUS (FINISH-ORDER.md 1 Dec), no lease or open PR held, no new task taken
+2026-12-01T23:41:04Z perf-K2 merged openregister#11584: OR register details 1230 -> 1014 ms, JS unchanged
