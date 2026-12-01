@@ -153,7 +153,17 @@ describe('dashboard store — getters, date range and watchers', () => {
 		expect(registerCall[1]).toEqual({ params: { registerId: 5, schemaId: 8 } })
 	})
 
-	it('setupDashboardStoreWatchers refreshes everything on a scope change', async () => {
+	it('setupDashboardStoreWatchers reads nothing on a scope change while no view has loaded dashboard data', async () => {
+		scope.run(() => setupDashboardStoreWatchers())
+		useRegisterStore().registerItem = { id: 5 }
+		useSchemaStore().schemaItem = { id: 3 }
+		await settle()
+		expect(axios.get).not.toHaveBeenCalled()
+	})
+
+	it('setupDashboardStoreWatchers refreshes the loaded register list and panels on a scope change', async () => {
+		store.registers = [{ title: 'R0' }]
+		store.chartData.objectsByRegister = { key: 'old' }
 		scope.run(() => setupDashboardStoreWatchers())
 		await settle()
 		expect(axios.get).not.toHaveBeenCalled()
@@ -165,5 +175,20 @@ describe('dashboard store — getters, date range and watchers', () => {
 		expect(urls.filter((u) => u.endsWith('/dashboard/panels'))).toHaveLength(1)
 		expect(urls.filter((u) => u.includes('/dashboard/charts/') || u.includes('/dashboard/statistics/'))).toHaveLength(0)
 		expect(store.statisticsData.auditTrailStats).toEqual({ key: 'auditTrailStats' })
+		expect(store.registers).toEqual([{ title: 'R' }])
+	})
+
+	it('setupDashboardStoreWatchers refreshes only the part a view loaded', async () => {
+		store.statisticsData.auditTrailStats = { key: 'old' }
+		scope.run(() => setupDashboardStoreWatchers())
+		useRegisterStore().registerItem = { id: 5 }
+		await settle()
+		expect(requestedUrls()).toEqual(['url:/apps/openregister/api/v1/dashboard/panels'])
+
+		axios.get.mockClear()
+		store.$patch({ registers: [{ title: 'R0' }], chartData: { auditTrailActions: null, objectsByRegister: null, objectsBySchema: null, objectsBySize: null }, statisticsData: { auditTrailStats: null, actionDistribution: null, mostActiveObjects: null } })
+		useRegisterStore().registerItem = { id: 6 }
+		await settle()
+		expect(requestedUrls()).toEqual(['url:/apps/openregister/api/v1/dashboard'])
 	})
 })

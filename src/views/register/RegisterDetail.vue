@@ -1,6 +1,7 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import formatBytes from '../../services/formatBytes.js'
+import { hasLoadedPanels } from '../../store/modules/dashboardLoaded.js'
 import {
 	configurationStore,
 	dashboardStore,
@@ -422,6 +423,11 @@ export default {
 				// "Back to Registers" action, which beats a silent redirect.
 				console.error('Failed to fetch register details:', error)
 			}
+		} else if (!hasLoadedPanels(dashboardStore)) {
+			// The register list was loaded elsewhere, the charts were not: the
+			// app's dashboard watcher refreshes only loaded data, so load them
+			// (each chart read logs its own failure).
+			dashboardStore.fetchAllChartData()
 		}
 		// PROMOTE THE SEED TO THE REAL REGISTER once one resolves. The seed above
 		// holds whatever the route said, and a cross-app link says the SLUG,

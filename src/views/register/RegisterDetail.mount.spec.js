@@ -372,3 +372,25 @@ describe('RegisterDetail mounted', () => {
 		expect(wrapper.findAll('.card')).toHaveLength(2)
 	})
 })
+
+describe('RegisterDetail chart data on mount', () => {
+	afterEach(() => {
+		dashboardStore.chartData = {}
+		delete dashboardStore.statisticsData
+	})
+
+	it('loads the charts when the register is known but no chart is loaded yet', async () => {
+		dashboardStore.chartData = { auditTrailActions: null, objectsBySchema: null }
+		await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchRegisters).not.toHaveBeenCalled()
+	})
+
+	it('leaves loaded charts to the app\'s dashboard watcher', async () => {
+		dashboardStore.chartData = { auditTrailActions: { labels: [] }, objectsBySchema: null }
+		await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+	})
+})

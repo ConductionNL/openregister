@@ -2,6 +2,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { watch } from 'vue'
+import { hasLoadedPanels } from './dashboardLoaded.js'
 import { useRegisterStore } from './register.js'
 import { useSchemaStore } from './schema.js'
 
@@ -675,15 +676,25 @@ export function setupDashboardStoreWatchers() {
 	const registerStore = useRegisterStore()
 	const schemaStore = useSchemaStore()
 
-	// Watch for changes in the active register or schema and refresh dashboard data
+	// Watch for changes in the active register or schema and refresh the
+	// dashboard data a view has loaded. Only what is loaded: this watcher runs
+	// on every OpenRegister page, and a page that shows no dashboard data (an
+	// object, a register or schema list) read the dashboard and its panels on
+	// each register or schema it selected, while a view that loads its own
+	// data on mount (register or schema details) read it a second time.
 	watch(
 		[() => registerStore.registerItem?.id, () => schemaStore.schemaItem?.id],
 		() => {
-			// Fetch registers to update sidebar tables, using current store state
-			dashboardStore.fetchRegisters()
-			// Fetch every chart (dashboard charts) and statistics panel (audit
+			// The register list (sidebar tables), using current store state
+			if (dashboardStore.registers.length > 0) {
+				dashboardStore.fetchRegisters()
+			}
+			// Every chart (dashboard charts) and statistics panel (audit
 			// trail sidebar), in one request
-			dashboardStore.fetchAllPanels()
+			if (hasLoadedPanels(dashboardStore)) {
+				dashboardStore.fetchAllPanels()
+			}
 		},
 	)
 }
+
