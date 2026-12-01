@@ -14,3 +14,12 @@ Goal: an objective pixel/component measure the other lanes can use in the cloud 
    artifact. Make the pins easy to override (workflow_dispatch inputs or one env block).
 Respect launchpad's release window (no launchpad merges :45-:59) if you touch launchpad. Merge on green (authorised).
 Log in log/PX.md; DONE when both repos run the measurement on main and the Zuiddrecht baseline is committed.
+
+## Reopened 1 Dec 2026 10:30: measure the chrome properly
+compdiff barely measures kvk-Header (1 board component), kvk-Sidebar (0) and the app menu tiles, so their counts say
+nothing. Make compdiff detect and compare: header bar parts (logo, org/app label, pinned app links, search, create
+button, bell, contacts, avatar + name + role), sidebar parts (create button, nav items with active state and accent,
+section captions, badges), app menu tiles and sections. Generic (role-based detection), for every --ds. Also: the
+first-run app menu tour must be dismissed before the AppMenu shot, and measure each board as the user the board shows
+(Dashboard as sanne.verhoeven, not esmee.vos). Keep the Zuiddrecht baseline guard; rebaseline zuiddrecht only for
+newly measured components, in its own PR. DONE when those boards report real component counts on kvk-demo main.

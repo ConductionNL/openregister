@@ -34,5 +34,4 @@ RUNNING 2026-12-01T08:50:59Z
 RUNNING 2026-12-01T09:47:17Z
 - 2026-12-01T09:47Z run 5: kvk-demo #10 MERGED 4f255ed (THEMATIQ_REF=08bad14: login widget grid 9a-9d with kvk's SignIn default). Item 9 complete: 9a #2432, 9b #2433, 9c #2436, 9d #2438, built by kvk-demo. NEEDS-COORDINATOR: read the kvk-SignIn compdiff from kvk-demo's image run on main (expected: form 560px at start, two figure cards in a row, Werkplek under them, no high flags; zuiddrecht unaffected).
 DONE
-- 2026-12-01T09:48Z run 4: kvk-demo #10 MERGED (THEMATIQ_REF=08bad14 on main). Item 9 complete: 9a #2432, 9b #2433, 9c #2436, 9d #2438, kvk-demo builds them. Not done by this lane: reading the kvk-SignIn compdiff from kvk-demo main's Image run (expected no high flags; zuiddrecht unaffected, only kvk ships a grid).
-DONE
+- 2026-12-01T10:30Z coordinator: REOPENED for item 10 (login/header/app menu/sidebar pixel work, see LANE-TQB.md).

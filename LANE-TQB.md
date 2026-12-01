@@ -25,3 +25,17 @@ Build on #2428 (generic login.aside), spec first (openspec change in thematiq, e
 - nextcloud-vue changes go to main, get released to npm, then the thematiq lock is bumped (do not wait for a thematiq
   release: kvk-demo builds thematiq from a commit via THEMATIQ_REF; set it in kvk-demo's Dockerfile to the merged commit).
 Measure the KvK login with compdiff against kvk/SignIn. DONE when 9a-9d are merged and kvk-demo builds them.
+
+## Item 10: login, header, app menu and sidebar to the board, pixel-perfect (Ruben, 1 Dec 2026 10:30, reopens this lane)
+Read https://claude.ai/artifact/JQLoFyJSNWuu5bMasfgDKf and the compdiff reports (kvk-demo Image runs, artifact
+compdiff-kvk). Everything is thematiq CSS/config for the kvk set (generic options where needed), Zuiddrecht unchanged:
+- SignIn: KVK wordmark above the heading (login grid logo cell or option); "Inloggen met je KVK-account" magenta filled,
+  "Inloggen" magenta outline; figure cards and Werkplek block left-aligned, square (radius 0), padding as the board; KVK
+  watermark bottom right on the aside; "Inloggen met een apparaat" in the footer with "Storing en onderhoud" link;
+  "Onthoud mij" unticked by default if the board says so (core default: check the option).
+- Header: square search field (not the grey pill) with the create button beside it, never overlapping; role line under
+  the user name; app label sizes per the board. (Logo, "Kamer van Koophandel" and pinned apps are seed config: lane KH.)
+- App menu: tile one-line descriptions (config per app), the "KVK-systemen" external section layout, footer
+  "Appmenu instellen" + "11 apps, 4 systemen" count, hide "Nieuw maken" block and App Store tile when configured off.
+- Sidebar: compare against kvk/Sidebar visually and fix what differs.
+Exit: compdiff 0 high on kvk-SignIn, kvk-Header, kvk-AppMenu, kvk-Sidebar (see BUILD-BRIEF "Pixel-perfect exit").

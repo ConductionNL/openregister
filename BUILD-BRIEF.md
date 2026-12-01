@@ -98,3 +98,11 @@ releases it). If you find nothing to do, write one line and end within a minute.
   the coordinator checks it on the local stack.
 - A run that has nothing it can do RIGHT NOW writes why in one line, names the exact event it needs, and ends. Waiting on
   CI is not a reason to stop building the next item.
+
+## Pixel-perfect exit (Ruben, 1 Dec 2026 10:30)
+A board lane is DONE only when its board measures 0 high and at most 2 medium in compdiff on kvk-demo main, each
+remaining medium explained in the log (e.g. live data that differs from the board text), AND zuiddrecht's baseline
+guard stays green. Not when your PR list is merged. Board owners: SignIn/Header/AppMenu/Sidebar TQB, Dashboard KD,
+LpStart KD2, LpTeamLead KD3; demo seed and data KH; menu policy TM; the measuring tool PX. A difference caused by seed
+or data: write it as `NOTE KH: <what>` in log/KH.md, do not wait for it. After every image build, read your board's
+report and fix the next flag; repeat until the exit holds.
