@@ -16,3 +16,4 @@ RUNNING 2026-12-01T11:37:58Z waiting on zuiddrecht run 46636552514 (AppMenu deta
 RUNNING 2026-12-01T11:42:17Z launchpad #2924 MERGED (328a79d, CI was still queued; data-only, measured). AppMenu medium +2 = thematiq's apps-menu tour (Next, Close walkthrough) now in English for pieter; #23 adds pieter's tour as seen in the zuiddrecht seed (as launchpad walkthroughSeenVersion); run 46638962395
 RUNNING 2026-12-01T11:42:55Z zuiddrecht PR #25 open (seed language + pieter tour seen + thematiq/launchpad development pins 1cbb739/615d69f); waiting on its Image run and #23 run 46638962395
 RUNNING 2026-12-01T12:02:49Z waiting on zuiddrecht runs (#23 46638962395, #25)
+RUNNING 2026-12-01T12:03:22Z #25 run 46639095057: role boards under baseline; red only on chrome boards from design-system #1294 (PX #24 raises those). Waiting for #24, then merge main into #25.
