@@ -18,3 +18,4 @@ RUNNING 2026-12-01T12:05:00Z
 - 2026-12-01T12:05:14Z run 5: nothing to do now. kvk-demo main THEMATIQ_REF daa77e5 (contains 446a49a, all TM PRs); kvk-demo#12 (KH seed menu.personalPolicy, head 80dbfc3) still open, main seed.sh lacks the line. Event needed: #12 merged to main -> next TM run verifies snapshot/seed.sh on main and writes DONE.
 RUNNING 2026-12-01T12:25:48Z
 - 2026-12-01T12:26:15Z run 6: kvk-demo#12 MERGED (15942c8); main seed.sh:87 sets menu.personalPolicy {"pinned":"additive","hidden":"additive"}; main THEMATIQ_REF daa77e5 contains 446a49a. Main Image run 46643173130 failed in 'Build the apps' on a transient user_oidc/calendar release download (curl 618), not TM; re-ran failed jobs. Event needed: Image on kvk-demo main green -> next TM run writes DONE.
+RUNNING 2026-12-01T12:46:10Z
