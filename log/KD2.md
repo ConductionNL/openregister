@@ -102,3 +102,4 @@ RUNNING 2026-12-01T14:14:18Z
 RUNNING 2026-12-01T14:32:52Z
 - 2026-12-01T14:33Z run 23: launchpad #2971 MERGED (1158290, by the coordinator): ground links widget without its own inset; NEEDS-COORDINATOR above is cleared. Next: nextcloud-vue release with 0325d02 -> lock bump; re-measure Werkinstructies.
 RUNNING 2026-12-01T14:32:52Z
+- 2026-12-01T14:34Z run 24: took the lease. launchpad #2971 MERGED (1158290, ground links widget drops its 12px inset) via the merge API with [skip ci]. nextcloud-vue 2.284.1 (0325d02, badge translatable) published 14:25 per the Release log but npm is still processing it; launchpad lock bump next. Remaining Werkinstructies width gap: ground already sets borderless+flush (content padding 0), so the ~15px left offset is not wrapper padding; needs a measurement (no LOCAL-MEASURE.md yet).
