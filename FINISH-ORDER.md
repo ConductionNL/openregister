@@ -1,5 +1,7 @@
 DEMO FOCUS (Ruben 1 Dec 2026 ~06:35 CET, confirmed in the coordinator session; overrides CLOUD MAX, CLOUD ON OTHER APPS and SPARE CAPACITY): cloud lanes work ONLY on thematiq, launchpad, KvK (the kvk-demo lanes and stack), Zuiddrecht (ConductionNL/zuiddrecht and the Zuiddrecht example set) and La Frankendesk (ConductionNL/frankendesk and thematiq's frankendesk set). dossiq, pipelinq, openregister and nextcloud-vue work is in focus ONLY where it serves those demos (KvK case types, the Zuiddrecht/KvK example sets, widgets the boards use). Everything else winds down gently: a lane finishes the task it holds and opens its PR (or merges it on local green), then takes NO new task outside the focus; no new leases for out-of-focus work; a routine whose whole scope is outside the focus ends its run after its current task. Out of focus, for example: maintainability/method-decomposition slices, gate-119, perf work, opencatalogi, buildiq, shillinq, portaliq, integriq, learniq, humaniq, decidiq, keepiq, versioniq, hermiq, and dossiq/pipelinq/openregister work that no demo needs.
 
+Order within DEMO FOCUS (Ruben 1 Dec ~11:45Z, relayed by apps-extra-4a): in dossiq and openregister, work that serves thematiq and launchpad goes FIRST, ahead of the other in-focus dossiq/OpenRegister work; KvK, Zuiddrecht and La Frankendesk example-set work comes after it.
+
 # FINISH-ORDER.md: one app at a time, truly finished (Ruben, 24 Nov 2026 15:20 CET)
 
 Order: 1 thematiq, 2 launchpad, 3 dossiq, 4 pipelinq, 5 portaliq, then shillinq, learniq, planninq, then the rest.
