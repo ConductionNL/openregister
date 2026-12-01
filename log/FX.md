@@ -46,3 +46,4 @@ RUNNING 2026-12-01T14:12:30Z
 2026-12-01T14:17:37Z FX run E: design-system #1300 MERGED (a8a3de4, squash, [skip ci]). Now #1302.
 2026-12-01T16:35:00Z FX run A: design-system #1300 MERGED (squash). #1302 re-merged main, branch versions kept, all ten frankendesk boards rebuilt, i18n check 0 errors: READY-TO-MERGE #1302 60da621 (clean against main). Last PR of the lane; DONE once it lands.
 2026-12-01T16:35:00Z FX run A: design-system #1300 MERGED (squash). #1302 re-merged main, branch versions kept, all ten frankendesk boards rebuilt, i18n check 0 errors: READY-TO-MERGE #1302 60da621 (clean against main). Last PR of the lane; DONE once it lands.
+2026-12-01T16:35:00Z FX run A: design-system #1300 MERGED (squash). #1302 re-merged main, branch versions kept, all ten frankendesk boards rebuilt, i18n check 0 errors: READY-TO-MERGE #1302 60da621 (clean against main). Last PR of the lane; DONE once it lands.
