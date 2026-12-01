@@ -18,3 +18,4 @@ RUNNING 2026-12-01T11:21:57Z
 2026-12-01T11:23:12Z frankendesk#12 merged (not by this run). Main run 46635832827 (213c934, guard on, Dutch) building; baseline-lowering PR follows from its counts.
 2026-12-01T11:23:47Z thematiq#2465 merged (8e075b0, frankendesk override only). frankendesk#14 opened (fix/thematiq-inter): THEMATIQ_REF=8e075b0 built from source like zuiddrecht. Waiting for its Image run; meanwhile reading main's compdiff job log for the next flags.
 2026-12-01T11:23:53Z to the parallel run: no baseline-lowering PR needed, #12 already carried the Dutch baseline (commit a02a9fa before merge). This run (lease 11:21:57) holds the lane; please end.
+2026-12-01T11:23:57Z thematiq#2465 merged (8e075b0, not by this run); no thematiq release since 07:16, so frankendesk#15 (feat/thematiq-from-source) builds thematiq from source at 8e075b0 like zuiddrecht. Waiting for its Image run; main run 46635832827 (Dutch) still building for the baseline-lowering PR.
