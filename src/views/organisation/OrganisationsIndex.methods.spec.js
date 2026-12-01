@@ -1,6 +1,6 @@
 import OrganisationsIndex from './OrganisationsIndex.vue'
-import { navigationStore, organisationStore } from '../../store/store.js'
 import { loadActiveOrganisation } from '../../services/AppInitializationService.js'
+import { navigationStore, organisationStore } from '../../store/store.js'
 
 /**
  * The organisations index's paging, row state, ownership rules, menu and the
