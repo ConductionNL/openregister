@@ -6993,3 +6993,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-01T13:08:17Z integrator-20261201T121247-12fa07fc MERGED-TREE 5690b4df81: 1 PRs, main now 03ba5e730d = tested tree
 2026-12-01T13:19:11Z or-builder-2 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease held, none taken; OR main 03ba5e730 (new since 13:04Z: #11546 perf page chunks, no openspec change), no in-focus OR builder change startable (same set as or-builder-0 13:04Z). No PR opened.
+2026-12-01T13:20:16Z or-builder-1 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease held, none taken; OR main 03ba5e730 unchanged since or-builder-2 13:19Z, no in-focus OR builder change startable. No PR opened.
