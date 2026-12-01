@@ -126,7 +126,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vue": "^3.5.45",
-    "vue-codemirror6": "^1.7.0",
+    "vue-codemirror6": "^1.8.2",
     "vue-material-design-icons": "^5.4.0",
     "vue-router": "^5.3.1",
     "vue3-apexcharts": "~1.8.0",
