@@ -17,3 +17,6 @@ type / per story; no KVK names in code.
    and the company's cases listed (today "Zaken 0": fix the relation the cases use to the company).
 6. Runtime: Alle zaken spinner hung >20s on first load until a reload; `/apps/dossiq/api/setup/status` 403 for a normal user.
 Small PRs, tests, merge on local green (authorised). Log in log/DQ.md; DONE when all merged.
+
+## SPLIT (1 Dec 06:50 UTC): this lane (DQ) keeps items 1 and 2 (case pages). Lane DQB takes items 3-6 (work queue, case types in
+the nav, company page in Dossiq, runtime issues).

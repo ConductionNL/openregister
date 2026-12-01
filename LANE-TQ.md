@@ -54,3 +54,7 @@ the whole content area sits in a 16px rounded frame (board: flat, square), widge
 tokens and Nextcloud's --border-radius-* / --border-radius-container* / --border-radius-element variables for the kvk set only
 (the design-system already has a generic `shape` option for square sets: thematiq can offer the same idea per set). Zuiddrecht
 and the other sets keep their radii exactly (PX baseline). This is the first pixel item: small PR, merge soon.
+
+## SPLIT (1 Dec 06:50 UTC): TQ keeps corners (all radii, incl. buttons 4px and the flat content area from item 7) and items 4
+(header) and 5 (app menu). Lane TQB takes items 6 (sidebar), 7 MINUS radii (headings font/colour) and 8 (login). TQB rebases on
+your corner PR; land corners first.

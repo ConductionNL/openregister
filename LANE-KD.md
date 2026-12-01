@@ -34,3 +34,7 @@ style for the kvk set as launchpad/thematiq set options: 4px orange top line, sq
 cards (Zuiddrecht keeps its own). Assign per group from the cast, installed with the kvk example set. Measure with PX's
 compdiff job; done = no high flags on the three boards and Zuiddrecht's LpToday baseline not exceeded (except your intended
 LpToday change, which updates its board and baseline in the same go).
+
+## SPLIT (1 Dec 06:50 UTC): this lane (KD = KD1) keeps kvk/Dashboard and the shared widget style options for the kvk set (orange
+top line, square, petrol title, flat cards). Lane KD2 builds kvk/LpStart (registratiemedewerker), lane KD3 kvk/LpTeamLead (team
+lead). Land the widget style options first; KD2/KD3 merge development in and use them.

@@ -1,0 +1,6 @@
+# Lane KD3: kvk/LpTeamLead pixel-perfect (launchpad development; nextcloud-vue main for widget options)
+Split from lane KD (read LANE-KD.md fully: conditions from the launchpad coordinator, the extension, the split note). You build
+the team lead start page (ruud.hofstede, teamleider template from launchpad #2852 and G9's widgets nextcloud-vue #2587-#2589), matching kvk/LpTeamLead (design-system main, screens-src/kvk/, ds=kvk) pixel for pixel, as launchpad configuration for the kvk
+story installed with the kvk example set (launchpad #2876 started this: data/demo-seed/kvk-boards.json). Lane KD (KD1) owns the
+shared widget style options; merge development in to use them. Respect the launchpad merge pause :45-:59 UTC.
+Pixel rule and measuring: BUILD-BRIEF. Small PRs, merge on green. Log in log/KD3.md; DONE when the board has no high flags.

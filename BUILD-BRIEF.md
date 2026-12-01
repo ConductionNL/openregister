@@ -80,3 +80,9 @@ pixel, WITHOUT harming the pixel-perfectness of Zuiddrecht on the same stack. So
   counts above PX's recorded baseline. To measure a branch, open a draft PR on kvk-demo / zuiddrecht that pins your branch
   (the repos pin app refs, see their workflows) and read the PX job's report artifact once at the end.
 - The current gaps per board: compare-report.json on this branch (measured 1 Dec 06:30 UTC on a local KvK instance).
+
+## Lease (1 Dec 2026, routines now fire every 20 minutes)
+A run may overlap the previous one. FIRST thing after reading your log: if its last line is `RUNNING <ISO time>` younger than
+45 minutes, end at once (another run of your lane is working). Otherwise append `RUNNING <now ISO>` to your log, push it, then
+work. Push a progress line at least every 15 minutes (it also refreshes the lease) and finish with a normal log line (which
+releases it). If you find nothing to do, write one line and end within a minute.
