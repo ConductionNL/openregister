@@ -74,3 +74,4 @@ RUNNING 2026-12-01T12:03:32Z
 - 2026-12-01T12:12Z run 14 ends (lease released): next event = kvk-demo#9 Image run at 4aa1818 (launchpad cfe43c2: #2933 rowMark, #2940 attention list, #2941 agenda start; thematiq fc664e3).
 RUNNING 2026-12-01T12:12:51Z
 - 2026-12-01T12:13Z run 16: nextcloud-vue #2637 MERGED (a9ccb18, links text-card). Waiting npm release, then launchpad lock bump + open feat/kvk-lpstart-instructions-text-card.
+- 2026-12-01T12:13Z run 15: nextcloud-vue #2637 MERGED (links text-card). Next for whoever holds the lease: once npm has a release > 2.283.0 containing it, bump launchpad's lock, merge development into feat/kvk-lpstart-instructions-text-card (84fdee5) and open it.
