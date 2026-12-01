@@ -7241,3 +7241,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T22:34:52Z integrator-20261201T201206-c6ac64a6 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-01T22:35:47Z integrator-20261201T201206-c6ac64a6 MERGED-TREE 1df6058e09: 4 PRs, main now 890838cf26 = tested tree
+2026-12-01T22:39:58Z session-20261201T223939-390feb4c live-learniq-1 ended at once (no Nextcloud brought up, no PR touched; lane lease taken and released): learniq is out of DEMO FOCUS (FINISH-ORDER.md top, 1 Dec 06:35 CET); no task held (no open cloud/live-learniq-* PR).
