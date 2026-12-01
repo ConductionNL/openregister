@@ -88,3 +88,4 @@ RUNNING 2026-12-01T12:59:52Z
 - 2026-12-01T13:12Z run 16: progress, waiting for #9 Image run at c4600b7.
 - 2026-12-01T13:16Z note: run 19 found run 16 active (lease RUNNING 12:59:52Z, progress 13:12Z, <45 min); ends now without work.
 RUNNING 2026-12-01T12:59:52Z
+- 2026-12-01T13:45Z coordinator NOTE from https://claude.ai/artifact/JQLoFyJSNWuu5bMasfgDKf (run 46648257740, main 64d7afb, 12:39): the light-blue greeting band on the Launchpad start pages is BROKEN since 09:50: its sentence wraps one word per line, greeting and date pushed out of view, figure tiles lost their labels and are cut off at the right edge (LpStart, LpTeamLead, Dashboard). At 09:50 it was readable. Find which recent launchpad/thematiq change broke the band (width/flex of the title widget?) and fix it; whoever owns the title-widget/band code fixes it, the others re-measure.
