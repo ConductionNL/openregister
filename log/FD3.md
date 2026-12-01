@@ -65,3 +65,4 @@ NEEDS-COORDINATOR: (1) run PHPUnit/phpcs on dossiq#7715 locally, then merge doss
 RUNNING 2026-12-01T22:07:03Z
 2026-12-01T22:07:14Z idle: dossiq#7715 and pipelinq#4527 still OPEN (unverified by PHPUnit, not merged per local-green rule), no nextcloud-vue release (npm latest 2.284.1), no MEASURED frankendesk newer than 20261201-1841. NEEDS-COORDINATOR from 21:49:28Z stands; next run needs one of those three events. Lease released.
 RUNNING 2026-12-01T22:17:22Z
+2026-12-01T22:17:43Z idle: dossiq#7715 and pipelinq#4527 still OPEN (PHPUnit cannot run in this box; local-green rule), dossiq#7711 waits on a nextcloud-vue release (npm latest 2.284.1), no MEASURED frankendesk newer than 20261201-1841. NEEDS-COORDINATOR from 21:49:28Z stands; next run needs one of those three events. Lease released.
