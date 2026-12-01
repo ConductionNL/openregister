@@ -7257,3 +7257,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-01T23:11:12Z integrator-20261201T201206-c6ac64a6 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-01T23:11:36Z integrator-20261201T201206-c6ac64a6 MERGED-TREE 364e0423b3: 1 PRs, main now 779cd3c1e4 = tested tree
+2026-12-01T23:18:09Z or-builder-1 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; OR main 779cd3c1e (since 890838cf only dependabot #11575, no openspec change); in-focus OR changes still have no open OR code task. No PR opened.
