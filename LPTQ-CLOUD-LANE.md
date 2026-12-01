@@ -28,7 +28,7 @@ NAMES (30 Nov ~13:05 CET): boards have English names since design-system#1276; u
 - tq-tours: DONE 2026-11-30 nextcloud-vue#2570 (2.269.5), thematiq#2363.
 - lp-l10n: DONE 2026-11-30 launchpad#2800.
 - tq-e2e: DONE 2026-11-30 (no app red).
-- lp-e2e: launchpad's full Playwright suite against current development in your own sandbox; fix every red. Skip anything another task below owns.
+- lp-e2e: DONE 2026-12-01 launchpad#2922 #2937 #2947 #2949 #2953 #2955 #2957 (lane 23) #2968 #2987 (lane 22); full-suite confirmation on a clean rig: no app or spec red left, environment-only list in e2e-red/launchpad-2026-12-01-cloud-lptq-lp-e2e-run2.txt. WAS: launchpad's full Playwright suite against current development in your own sandbox; fix every red. Skip anything another task below owns.
 - board-refs-launchpad: DONE 2026-11-30 launchpad#2849. after: board-names-en. Rewrite launchpad's board references (specs, tests, comments, compdiff rows) to the English names from BOARD-ALIASES.json.
 - board-refs-thematiq: DONE 2026-11-30 thematiq#2382. after: board-names-en. The same for thematiq.
 - intranet-boards (design): DONE 2026-11-30 design-system#1270. Redraw LpIntranet, LpDemoGemeenteDuin, LpManagement (+1440) on LpTitelWidget's header, every card on the 52+16 grid, no reader language switch, no hidden-widgets line, compact news list drawn as the announcements widget's compact option (FINISH-ORDER 30 Nov ~10:00).

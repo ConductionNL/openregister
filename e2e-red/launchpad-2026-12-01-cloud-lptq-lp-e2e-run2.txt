@@ -1,0 +1,21 @@
+# cloud-lptq-lp-e2e run 2 (lane 22), 1 Dec 13:35Z-17:45Z. Full-suite confirmation on a clean rig.
+# Rig: NC 34 server git stable34 + Postgres 17 (npm @embedded-postgres/linux-x64; the Ubuntu archive answered 503, so no MariaDB; OpenRegister needs JSON columns, so not SQLite),
+#      APCu local cache, php -S (12 workers), OR main 758180ee, viewer + activity + recommendations stable34, launchpad development e2d468d7 (+ #2968), seed.sh only (no demo:load).
+#      Playwright run from the server dir (occ route); tests/performance/budget.json, lib/actions.seed.json and src/manifest.json symlinked there because the specs read them via cwd.
+# Pass A: 3 workers, whole suite: the config's 38-min globalTimeout stopped it at 1370/2652 (1278 passed, 92 red).
+# Pass B: the rest, 3 workers, --global-timeout=0: 764 passed, 68 red. Most reds in A+B are cross-worker noise (503s, dashboard quota, active-dashboard switches); the config runs workers: 1 like CI.
+# Pass C: the 112 red files serially (1209 tests): 1096 passed, 30 red.
+# Pass D: the 17 still-red files serially (201 tests): 147 passed, 6 red; then single-file reruns.
+# Merged this run: #2968 (APP: kiosk player draws Nextcloud's 8 px content frame; SPEC: kiosk cursor helper points inside the viewport),
+#                  #2987 (APP: news feeds follow the allowed websites mode, REQ-ASET-021; SPECS: admin-section-cards waits for the switch, links-widget-config lists 'Text card with arrow').
+# App/spec reds left: none.
+Environment / rig only (not app):
+integrations-page.spec.ts:178/195/203/221 | integriq not installed
+header-search-is-core.spec.ts:135 | Deck not installed
+iframe-embed-widget.spec.ts:737 | fixture on a host this sandbox cannot resolve -> blocked-private by design
+image-widget-clickthrough.spec.ts:73 | popup to example.com; sandbox has no outbound web
+admin-templates-resync.spec.ts:326, admin-templates-resync-async.spec.ts:215 | Notifications app: stable34 git needs its scoped vendor (php-scoper via vendor-bin, fails here); a half-built one 500s user deletes and shares, so it stayed off
+setup-wizard.spec.ts:977 | many groups left by earlier specs push group B below the dialog fold; drag fails (as run 1)
+performance.spec.ts | Workspace speed, known gap (lp-render-speed)
+Transient: C saw 401s for freshly created users (runtime-shell-canEdit, setup-wizard:631/770, wiki/work-packages, start-page, header-widget:234, image-widget-scenarios:892); all passed on rerun in D.
+Note (not a red): PHP notice 'Undefined array key 0 at QueryBuilder.php#967' ~200x from POST /api/dashboards/{uuid}/reactions: a groupBy() with no columns.
