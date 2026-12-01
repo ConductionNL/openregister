@@ -52,3 +52,4 @@ RUNNING 2026-12-01T12:02:20Z
   (5) Login: everything ~25px lower, shield icon on the login button missing, "Onthoud mij" ticked, eye icon in password, footer lacks Toegankelijkheid and Privacy links (TQB built these options for kvk: reuse them per set).
 2026-12-01T12:42:14Z frankendesk#17 Image run 46647138116 failed in the image build: GitHub returned HTTP 618 for the user_oidc v8.13.0 release download (not this PR's change); re-ran the failed job once. launchpad#2945 CI still pending.
 RUNNING 2026-12-01T12:43:19Z
+2026-12-01T12:55:37Z frankendesk#18 opened (ci/compdiff-dutch-locale): measure step sets ines lang nl + locale nl_NL (Today date read 'Tuesday, 1 December 2026' from default_locale en_GB; demo defaults unchanged). frankendesk#17 image re-run in progress; launchpad#2945 CI queued (composer cannot fetch GitHub dists here, so its CI is the phpunit check).
