@@ -18,7 +18,6 @@ NOT fail the export.
 - **WHEN** a case handler exports the `vergunning` list as PDF through `GET /api/objects/{register}/vergunning/export?format=pdf`
 - **THEN** every page of the file has the logo in the header and the footer line with the page number
 - **AND** the table header uses the profile's primary colour
-- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/export-pdf-house-style.spec.ts}
 
 #### Scenario: without thematiq nothing changes
 

@@ -18,7 +18,8 @@
 
 ## 3. Proof and docs
 
-- [ ] 3.1 Add `tests/e2e/ci/export-pdf-house-style.spec.ts` on a stack with thematiq: set a document logo and footer line, export a list as PDF, and assert the footer text in the file.
+- [x] 3.1 Add `tests/e2e/ci/export-pdf-house-style.spec.ts` on a stack with thematiq: set a document logo and footer line, export a list as PDF, and assert the footer text in the file.
+  - Sets a run-unique footer line and a PNG document logo through thematiq's Documents block routes, exports the list through `GET /api/objects/{register}/{schema}/export?type=pdf`, and asserts with `pdftotext` that every page carries the footer line and with `pdfimages` that the logo is embedded; a second test clears the line and asserts it is gone. Puts thematiq's footer line and logo back afterwards. Skips, naming the cause, without thematiq or without an office server (501). `tests/e2e/ci/office-stand-in/` is a test-only Nextcloud app that converts ODT to PDF with a local LibreOffice for stacks without Collabora. Green on NC 34.0.6 + PostgreSQL 16 + OpenRegister main + thematiq development (2 passed); red when `DocumentStyleReader::forUser()` returns null (mutation check).
 - [x] 3.2 Document the house style in PDF exports in `docs/`, naming thematiq's Documents block as the place to set it.
   - `docs/features/data-import-export.md`, "House Style in PDF Exports".
 
