@@ -16,3 +16,5 @@ RUNNING 2026-12-01T11:21:57Z
 2026-12-01T11:22:29Z frankendesk#13 merged (not by this run): the compdiff guard is on for La Frankendesk. Open: frankendesk#12 (Dutch, counts at/below baseline; after merge lower baseline to 7/14, 1/1, 16/3, 1/0, 2/3), thematiq#2465 (Inter).
 2026-12-01T11:22:46Z frankendesk#13 merged (bf3ede4, guard on). frankendesk#12 merged main, lowered baseline.json to the Dutch counts of run 46632862946 (DqCases 7/14, Header 1/1, LpToday 16/3, Sidebar 1/0, SignIn 2/3) and merged (213c934). Next: thematiq#2465.
 2026-12-01T11:23:12Z frankendesk#12 merged (not by this run). Main run 46635832827 (213c934, guard on, Dutch) building; baseline-lowering PR follows from its counts.
+2026-12-01T11:23:47Z thematiq#2465 merged (8e075b0, frankendesk override only). frankendesk#14 opened (fix/thematiq-inter): THEMATIQ_REF=8e075b0 built from source like zuiddrecht. Waiting for its Image run; meanwhile reading main's compdiff job log for the next flags.
+2026-12-01T11:23:53Z to the parallel run: no baseline-lowering PR needed, #12 already carried the Dutch baseline (commit a02a9fa before merge). This run (lease 11:21:57) holds the lane; please end.
