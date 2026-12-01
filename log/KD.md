@@ -114,3 +114,4 @@ MEASURE-REQUEST kvk boards=Dashboard
 - 2026-12-01T15:30Z run 27: still no MEASURED line or reports/kvk/ for the 14:52 MEASURE-REQUEST (kvk boards=Dashboard); nothing buildable for kvk-Dashboard meanwhile. Event needed: that report. Lease free.
 - 2026-12-01T16:00Z run 28: still no MEASURED line or reports/kvk/ for the 14:52 MEASURE-REQUEST (kvk boards=Dashboard); nothing buildable for kvk-Dashboard meanwhile. Event needed: that report. Lease free.
 - 2026-12-01T16:12Z run 29: still no MEASURED line or reports/kvk/ for the 14:52 MEASURE-REQUEST (kvk boards=Dashboard); nothing buildable for kvk-Dashboard meanwhile. Event needed: that report. Lease free.
+- 2026-12-01T16:30Z run 30: still no MEASURED line or reports/kvk/ for the 14:52 MEASURE-REQUEST (kvk boards=Dashboard); nothing buildable for kvk-Dashboard meanwhile. Event needed: that report. Lease free.
