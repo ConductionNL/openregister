@@ -1,0 +1,7 @@
+live-thematiq-1 (run i), 2 Dec 2026 ~11:45-12:40Z. Same sandbox as runs g/h (NC 34, sqlite, php -S :8080, no OpenRegister, no memcache, no php-imagick, Playwright 1.65.1).
+Regression sweep over #2632 (quick-add create button per set), #2633 (app-menu grouped app own tile, kvk Thema), #2635 (kvk watermark over look ground) on thematiq development 56aed8e3.
+Full Playwright (1 worker, --global-timeout 0): 658 passed, 3 failed, 16 skipped, 1 did not run (51.2 min). Same as runs e-h.
+- SANDBOX: performance budget Theming settings (no memcache).
+- SANDBOX: first-time-setup zuiddrecht favicon (no php-imagick).
+- SANDBOX: prometheus-metrics health (no OpenRegister).
+No new app reds.
