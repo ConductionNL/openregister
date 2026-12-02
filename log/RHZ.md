@@ -20,3 +20,5 @@ RUNNING 2026-12-02T14:37:02Z
 RUNNING 2026-12-02T14:48:06Z
 2026-12-02T14:51:50Z RHZ PR B thematiq in progress (branch feat/rijkshuisstijl-source-values): override layer, note, openspec change rijkshuisstijl-source-values and vitest written on the source values (lint 48x96, field edge lintblauw-500, subtle text cool-grey-700, corners 4px/2px, dark block from the dark ramps with the #000000 ground); deps installing, checks next
 RUNNING 2026-12-02T14:51:50Z
+2026-12-02T14:58:59Z RHZ OPENED thematiq#2655 (draft, feat/rijkshuisstijl-source-values): override layer on the source values, vitest 2682/2682, eslint, stylelint, audit green; composer still syncing for phpunit. PR A design-system started on feat/rijkshuisstijl-source-header: Header.dc.html rewritten as the source page header (centred 48x96 logo with caption, 48px nav bar, 2px separator)
+RUNNING 2026-12-02T14:58:59Z
