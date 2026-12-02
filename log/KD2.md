@@ -191,3 +191,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=5b0bab66823c75726cde63eb239db2da8a603cd1 THEMA
   - Mijn werkvoorraad: a plain list of four cases with a meta line, without table, pager and "Toevoegen".
   - Nieuws and Werkinstructies: full card height, no "Acties" button, dark titles, an orange 18px "nieuw" pill. Team: one strip with filled avatars, "11 collega's, 9 aanwezig" and the team lead line.
 RUNNING 2026-12-02T10:12:32Z
+- 2026-12-02T10:13Z thematiq #2627 MERGED (by the coordinator); its NEEDS-COORDINATOR cleared. launchpad #3020 still open, NEEDS-COORDINATOR merge stands.
