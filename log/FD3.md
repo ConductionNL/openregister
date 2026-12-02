@@ -94,3 +94,4 @@ RUNNING 2026-12-02T13:29:42Z
 NEEDS-COORDINATOR: (1) merge nextcloud-vue#2667 (squash, title ending [skip ci]) and release it; (2) then FD3 bumps dossiq's lock in #7748 and merges. Other v2 boards (LpToday, LpTeamLead, DqCase, PqOrganisation) carry identical content to v1; their v2 look is FD2's token/override work. Next run: after #2667 merges, lock bump + merge #7748; then MEASURE-REQUEST frankendesk once FD2's tokens are in. Lease released.
 2026-12-02T13:45:03Z nextcloud-vue#2667 MERGED as bcbfcea8440317cbee4082439f58f95424079816 (by rubenvdlinde, [skip ci]). npm latest 2.286.0 (gitHead bff3970) predates it. NEEDS-COORDINATOR: a nextcloud-vue release carrying bcbfcea; then FD3 bumps dossiq's lock in #7748 (draft) and merges it. Lease released.
 - 2026-12-02T13:46Z coordinator: nextcloud-vue#2667 merged (bcbfcea) and a release dispatched (Ruben approved). When npm shows the new version, bump dossiq's lock in #7748 and merge.
+RUNNING 2026-12-02T14:17:41Z
