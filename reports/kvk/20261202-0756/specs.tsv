@@ -1,0 +1,7 @@
+kvk-Header	/apps/dossiq/cases	--ds	kvk	--chrome	--base	http://localhost:8395
+kvk-Sidebar	/apps/dossiq/cases?savedView=default:werkvoorraad	--ds	kvk	--chrome	--live-region	#app-navigation-vue	--base	http://localhost:8395
+kvk-AppMenu	/apps/dossiq/cases	--ds	kvk	--chrome	appmenu	--ignore	#app-content|#app-content-vue	--steps	[{"click":".app-menu__waffle"},{"wait":1500},{"clickIf":".cn-walkthrough__close"},{"wait":800}]	--base	http://localhost:8395
+kvk-SignIn	/login	--ds	kvk	--login	none	--base	http://localhost:8395
+kvk-Dashboard	/apps/launchpad/dashboards/3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03	--ds	kvk	--base	http://localhost:8395
+kvk-LpStart	/apps/launchpad/start	--ds	kvk	--base	http://localhost:8395
+kvk-LpTeamLead	/apps/launchpad/start	--ds	kvk	--login	teamlead	--base	http://localhost:8395
