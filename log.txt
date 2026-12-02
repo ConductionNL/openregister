@@ -7461,3 +7461,8 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T13:46:57Z integrator-20261202T131321-afc7ee8a PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-02T13:47:19Z integrator-20261202T131321-afc7ee8a MERGED-TREE c725513d09: 1 PRs, main now d4701f6050 = tested tree
+2026-12-02T13:49:51Z helper-dossiq-3-20261202T134951-d2a0cf38 helper-dossiq-3: lease held by session-20261202T122619-0781f030 until 15:15Z (renewed 13:45Z, it took help-dossiq-phpmd-reds 13:47Z), ended at once; no lease taken, no branch, no PR [skip ci]
+2026-12-02T14:04:01Z helper-dossiq-2-20261202T133431-84967242 helper-dossiq-2 dossiq#7754 opened (CASE EMAIL flow (b) file a mail to an existing case, change file-a-mail-on-an-existing-case), merge refused -> MERGE PLEASE queued; lease help-dossiq-mail-file-to-case released. Note for help-dossiq-mail-create-case: the new case's mail is filed by this listener once the panel connects it; no filing code needed in flow (a).
+2026-12-02T14:11:53Z session-20261202T133353-82e332f3 helper-pipelinq-1 merged pipelinq#4531 (mail-new-ticket-or-lead built, live 3/3, archived)
+2026-12-02T14:13:02Z session-20261202T133353-82e332f3 helper-pipelinq-1 merged pipelinq#4532 (archive routing-suggestions-not-on-calls)
+2026-12-02T14:14:29Z or-builder-0 run ends per DOSSIQ AND PORTALIQ BACK IN (FINISH-ORDER top, 2 Dec): no lease taken; OR main d4701f6050 (since b44b29cb85 only #11596 antivirus size and #11597 example-set-status-holds-the-day, all tasks ticked); no in-focus OR builder code task startable. No PR opened. [skip ci]

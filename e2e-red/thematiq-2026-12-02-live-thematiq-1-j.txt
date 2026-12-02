@@ -1,0 +1,8 @@
+live-thematiq-1 (run j), 2 Dec 2026 ~12:37-14:05Z. Sandbox: NC 34 (latest-34 tarball), sqlite, php -S :8080 (8 workers, pcov off, router), Playwright 1.65.1. NEW vs runs e-i: APCu local memcache (php8.4-apcu, apc.enable_cli=1), php8.4-imagick with the SVG coder (libmagickcore-6.q16-7-extra; without it Imagick lists no SVG format and Nextcloud skips the favicon), OpenRegister main enabled for the rerun.
+Regression sweep over #2637 #2638 (header-brand name sources / data-page-name), #2639 (frankendesk emblem logo), #2640 (kvk app menu spacing) on thematiq development 75fc181.
+Full Playwright (1 worker, --global-timeout 0): 659 passed, 2 failed, 16 skipped, 1 did not run (1.2 h).
+- Theming settings performance budget: PASSED now (APCu present), was the standing sandbox red in runs e-i.
+- SANDBOX, cleared: first-time-setup zuiddrecht favicon (failed: Imagick had no SVG coder; passes after installing it).
+- SANDBOX, cleared: prometheus-metrics health (failed: no OpenRegister; passes with OpenRegister main enabled).
+Rerun of both after the fixes: 2 passed. Result: development 75fc181 fully green in the sandbox. No app reds.
+Hint for later live lanes: apt-get install php8.4-apcu php8.4-imagick libmagickcore-6.q16-7-extra, apc.enable_cli=1, memcache.local=\OC\Memcache\APCu, and enable OpenRegister: then the sandbox has no standing reds.
