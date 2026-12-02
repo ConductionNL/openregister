@@ -19,3 +19,5 @@ RUNNING 2026-12-02T18:45Z
 - 2026-12-02T19:33Z run 1 ends: items 1 and 3 merged, 2 found existing; next run builds item 5, then checks item 4. Lease released.
 RUNNING 2026-12-02T19:26Z
 - 19:30Z progress: item 5 built on dossiq feat/transition-writes-an-object (generic writeObject action, inschrijving upserts dossiq/kvkCompany); verifying [lease]
+- 2026-12-02T19:42Z item 5: dossiq#7812 OPEN, verified locally, ready to merge (generic writeObject transition action over openregister.object-write, case answers as {{answers.<name>}}; the five handelsregister-inschrijving 'Inschrijven' transitions upsert dossiq/kvkCompany by kvkNumber: kvkNumber, tradeName, legalForm, registeredOn, legalStatus Actief). PHPUnit new test 4/4, Settings/Repair/Transitions/Architecture only development's reds; phpcs/phpstan clean.
+- NEEDS-COORDINATOR: this run's squash-merge of dossiq#7812 (gh api PUT .../pulls/7812/merge, title with [skip ci]) was refused by the cloud box's permission check; please merge it. HANDBACK step3f follows on merge.
