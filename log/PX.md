@@ -106,3 +106,4 @@ RUNNING 2026-12-02T13:04:22Z
 - Sidebar: crop the live capture to the nav (264px wide, from under the header) so the slider lines up with the board, or draw the board with its header.
 - Report the greeting band as a flagged part with its height, not as a missing card. Both Launchpad pages count it as missing because it is 4 to 20px taller.
 RUNNING 2026-12-02T23:22:57Z
+- 2026-12-02 23:27 UTC: working FIXES 23:22 in design-system compdiff (figure tiles by position, greeting band as page-header band.h) and the kvk-Sidebar spec row (--live-region #app-navigation-vue, grown by #1316).
