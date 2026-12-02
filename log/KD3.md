@@ -289,3 +289,4 @@ NOTE KH: kvk/LpTeamLead Termijnen Zaak titles on the board are the work ("Depone
 MEASURE-REQUEST kvk LAUNCHPAD_REF=8627fb80914a3527848ea031d407a8e7ca6350ed boards=LpTeamLead,LpStart
 - 2026-12-02T20:00Z run 46 ends (lease released). Needs: nextcloud-vue release with #2685 (then lock bump), MEASURED kvk. Next: read the new report and fix the next flag.
 RUNNING 2026-12-02T20:13:12Z
+- 2026-12-02T20:20Z run 47: nextcloud-vue #2688 MERGED (squash e49fde6bb342b51803d164e63c2ef0020607269b, [skip ci]): generic bar-list CSS vars --cn-chart-bar-list-gap/-line-columns/-track-height/-track-radius/-value-weight, defaults = today; openspec chart-bar-list-metrics-vars. jest chart suites green except main's ReferenceLineFromAnswer, eslint clean, build rc 0. Next: launchpad teamleider config (48px rows, 12px straight tracks).
