@@ -1,0 +1,14 @@
+# dossiq live pass, live-dossiq-1, 2026-12-02 11:45Z-
+# Own NC 34.0.6 + PostgreSQL 16, php -S :8095 (8 workers, pcov off, router), OpenRegister main b44b29cb (+ openregister#11596 patch for files_antivirus 6.x), dossiq development f39887fb, integriq + decidiq development, files_antivirus 6.5.1 (executable mode, stand-in clean scanner: no ClamAV database download here), Contacts 8.5.1 (added mid-run), local SMTP sink. ci-seed (menu_structure=full). Full suite 1163 tests, 3 workers, running.
+ENVIRONMENT NEEDS (not app reds): integriq (messaging check: without it every letter is 'not sent', aanvullingsverzoek 0/6 -> 6/6), an SMTP server, files_antivirus with a working scanner AND openregister#11596 (main calls getScanner() with 1 arg, every upload refused), the Contacts app (Parties tab is 'Contacts is not installed'; case-people-on-the-case 2/5 -> 5/5).
+FIXED (test-only PRs, live green, merge queued in COORDINATOR-QUEUE):
+- admin-settings-tabs 6/6 (--repeat-each=2)  #7726  (nc-vue adds a history entry per picked tab; spec scenario aligned)
+- app-chrome 16/16 (--repeat-each=2)  #7729  (Reports cards in board DqRapportages' words; CnFeaturesBoard rows; footer wait)
+- case-documents-on-the-case 4/4, case-detail-kpis-and-tabs 13/13  #7735  (Files tab name carries a count)
+- case-type-create-form 5/5  #7736  (full layout's add button is 'Add Case type')
+- case-priority 12/12  #7738  (priorityOrder badge column, detail cell by label)
+- case-requester 6/6  #7739  (case type option drawn under its translated title)
+STILL RED:
+- approval-chain-on-the-document: draft #7730 fixes the route shape; decidiq refuses any subject outside its own register (FOUND line in builders-idle.md). decidiq fix needed.
+- a-saved-view-is-not-a-place 'leaves nothing behind': with a view applied no Clear-all button (known since 29 Nov, board/nc-vue question).
+- case-identity 'lead time, legal basis and archive nomination': Terms and payment card collapses to 1 field ('Show all 7 fields', Contract first) though the cell has room; run alone the card sometimes does not mount. Not diagnosed.
