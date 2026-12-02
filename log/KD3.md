@@ -279,3 +279,5 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=e74d5395576e6ca1e4dfeb1de4c4be09bdf99684 board
 MEASURE-REQUEST kvk LAUNCHPAD_REF=c5d653836895e7ffe56e24ec723f4391e2d8b9c4 boards=LpTeamLead,LpStart
 - 2026-12-02T19:30Z run 46: launchpad #3089 MERGED (squash fd433cfb7fa3ac6f25f1e729a272e44f7e284aad, [skip ci]): kvk teamleider sizeToContent on the six cards below the band (existing generic option, as on kcc), so the charts keep their own height (board 499/367) and Termijnen shows all six rows; openspec kvk-team-lead-cards-own-height. vitest 5017/5017, lint rc 0. Next: page below the band in KVK grey.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=fd433cfb7fa3ac6f25f1e729a272e44f7e284aad boards=LpTeamLead,LpStart
+- 2026-12-02T19:36Z run 46: launchpad #3090 MERGED (squash 81d8af30c9dacc5a5b3991df54f2ce8084eec979, [skip ci]): kvk teamleider themeBackgroundColor #efefef (page below the band KVK grey, as registratie/kcc); openspec kvk-team-lead-grey-ground. vitest 5017/5017, lint rc 0. Next: Termijnen Zaak column (bold title that wraps, no link underline) and Behandelaar without avatar.
+MEASURE-REQUEST kvk LAUNCHPAD_REF=81d8af30c9dacc5a5b3991df54f2ce8084eec979 boards=LpTeamLead,LpStart
