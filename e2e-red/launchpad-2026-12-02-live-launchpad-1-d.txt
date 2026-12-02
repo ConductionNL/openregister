@@ -9,3 +9,8 @@ nextcloud-vue#2664 (v1 items) merged 12:24Z and shipped in 2.286.0: KCC 'Recente
 # Totals run d: 6 scenario checks PASS, 1 sandbox (dossiq), no red.
 Newman (tests/integration collection, seed.sh) on development 8c23f187: 185 requests, 256/256 assertions, 0 failures.
 Regression on development 8c23f187: chart-presets + widgets-* (below-the-fold, canvas-search, context-menu-contract, placements-api, reload-interval, rendering, style-and-render, tile-type, picker): 77/77; admin-settings*, admin-roles*, permissions*, role-feature*: 184/184.
+Slice dashboard-share*, dashboard-reactions, dashboard-comments, dashboard-export*, embed*, kiosk-player*, public-live*, dashboard-discussion: 85 passed, 2 red, 4 did not run. Both reds are the sandbox:
+- embedded-analytics.spec.ts:622 (RateLimit-Remaining 1, expected 0): the rig had no memcache.distributed, so RateLimitService's bucket did not persist. With Redis (memcache.distributed + locking) embedded-analytics is 11/11. Not an app red.
+- iframe-embed-widget.spec.ts:737 (reason blocked-private, expected x_frame_options): the fixture is on 127.0.0.1 and EgressGuard refuses private hosts (REQ-ASET-023; allow_local_remote_servers does not lift it, only the allowed_sites_reach_private hatch in list mode). Same verdict as the 1 Dec cloud-lptq-lp-e2e runs: needs a public IFRAME_FIXTURE_HOST. Not an app red.
+Old 'still red' groups from 25 Nov (cross-widget-filter*, conditional-visibility*, clock*, confluence*, dashboard-share-access, manifest-grants): 144 passed, 9 skipped, 0 failed.
+# Totals run d: 6 scenario checks PASS; e2e 77 + 184 + 85 + 144 = 490 passed, 2 sandbox reds; Newman 256/256.
