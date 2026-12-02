@@ -9,8 +9,9 @@ has a default thematiq house style; `./demo up <type> --style <set>` overrides i
 | `ministry` | Ministerie van Voorbeeldzaken | `rijkshuisstijl` (restricted; the demo confirms it in its seed) | today's `frankendesk` demo (La Frankendesk); `--style frankendesk` / `lasuite` keep the La Suite look |
 | `education` | Zuiddrecht College | `vaartveld` (named Zuiddrecht College) | new |
 | `public-body` | KVK, a zelfstandig bestuursorgaan (ZBO) | `kvk` | today's `kvk` demo |
+| `business` | a fictitious installation company (heat pumps, solar, maintenance) in the Zuiddrecht region | its own new set (part 5) | new: pipelinq, shillinq, humaniq, planninq |
 
-Old names (`zuiddrecht`, `frankendesk`, `kvk`) stay as aliases. Type names: municipality, ministry, education, public-body (Ruben, 2 Dec evening). The workspace-demo
+Old names (`zuiddrecht`, `frankendesk`, `kvk`) stay as aliases. Type names: municipality, ministry, education, public-body, business (Ruben, 2 Dec evening). The workspace-demo
 session (apps-extra-cb (workspace-demo session)) does the repo restructure, images, seeds' style
 wiring, README (a third screenshot column: the client-facing PortalIQ portal of
 each setup) and the KVK movie.
@@ -34,6 +35,18 @@ each setup) and the KVK movie.
    rijkshuisstijl/Pt*, design-system #1320), the school portal (2), and KVK's
    business portal (KVK movie lane KMC). Each must be reachable from the demo
    so the README can show a live screenshot of it.
+
+4. **Business data: a fictitious installation company.** A mid-sized installer
+   of heat pumps and solar panels with a maintenance service, in the
+   Zuiddrecht region (fictitious name; the lane proposes it). Example sets in
+   pipelinq (leads, quotes, customers), shillinq (invoices, purchasing,
+   payments), humaniq (technicians, office staff, leave, contracts) and
+   planninq (field jobs, crews, maintenance rounds), plus a launchpad seed
+   (start pages for owner, sales, planner, technician, finance). nl primary +
+   en. The apps' existing data is Zuiddrecht's municipality; this is a company.
+5. **The company's house style** (Fable, like the Zuiddrecht set): a new,
+   unrestricted thematiq token set with name, logo, colours, light and dark,
+   WCAG AA, and its boards on /screens. Default style of `business`.
 
 ## Rules
 
