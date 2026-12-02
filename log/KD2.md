@@ -279,3 +279,4 @@ NEEDS-COORDINATOR release @conduction/nextcloud-vue from main >= 4078514 (carrie
 NOTE KH: kvk team strip presence count reads 0 of 11 live (board 9 of 11): seed user statuses (online/away/dnd) for 9 of the 11 kvk-medewerkers.
 NOTE PIN kvk LAUNCHPAD_REF=5843bb401ec50ced9038abed1f944ff52f7f5f57
 MEASURE-REQUEST kvk LAUNCHPAD_REF=5843bb401ec50ced9038abed1f944ff52f7f5f57 boards=kvk-LpStart
+- 2026-12-02T15:41Z run 62 ends (lease released). Merged this run: launchpad #3053, #3064, #3065, #3066; nextcloud-vue #2671, #2672, #2673. Open: lock bump once npm has nextcloud-vue >= 4078514 (makes #3065/#3066 render); team strip as ONE row (title, presence, avatars, lead+link; live has avatars on a second row); Nieuws card meta line check after measurement. Next events: npm nextcloud-vue > 2.288.0 containing 4078514; MEASURED kvk LpStart for launchpad >= 5843bb4.
