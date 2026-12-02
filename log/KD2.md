@@ -208,3 +208,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=6d20a128f0693a82cd4b3526e4d58a35f3f529b8 THEMA
 - 2026-12-02T10:45Z run 57: NEEDS-COORDINATOR: release @conduction/nextcloud-vue from main >= 774dd0d (npm latest 2.285.0; [skip ci] merges start no Release run). It also carries KD's 19a294c.
 - 2026-12-02T10:45Z run 57: open items (code, not seed): "afspraak balie" figure + balie count in the summary need a figure/summary source that counts calendar events (none in launchpad or nextcloud-vue); Vandaag eerst as a time-column list with dark titles + subtitle "uit Dossiq en je agenda"; Mijn werkvoorraad as a plain 4-item list with a meta line (no table/pager/Toevoegen); news cards full height + dark titles; 'nieuw' pill 18px orange.
 - 2026-12-02T10:45Z run 57 ends (lease released). Next events: MEASURED kvk LpStart for launchpad 6d20a12; npm nextcloud-vue > 2.285.0 -> lock bump + merge #3030.
+RUNNING 2026-12-02T11:12:21Z
