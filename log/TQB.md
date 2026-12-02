@@ -222,3 +222,4 @@ RUNNING 2026-12-02T15:11:18Z
 - 2026-12-02T15:25Z MEASURE-REQUEST kvk THEMATIQ_REF=e52334c DESIGN_SYSTEM_REF=337ecca boards=kvk-SignIn,kvk-Sidebar,kvk-Dashboard,kvk-Header,kvk-LpStart
 - 2026-12-02T15:25Z run 56 end. Exits on the last report: Header 0/0, AppMenu 0/0, SignIn 0/1 (accepted core password toggle). Open: Sidebar (expect 0/0 with e097d46) and the Dashboard header, both waiting for a measurement, and NEEDS-LOCAL 10:58 (watermark live on Dossiq pages). Event needed: MEASURED kvk with THEMATIQ_REF >= e52334c. Lease free.
 RUNNING 2026-12-02T16:07:17Z
+- 2026-12-02T16:07Z run 57: no new report since 20261202-1215 and no new coordinator line; every TQB item is merged and waiting for a measurement. Event needed: MEASURED kvk with THEMATIQ_REF >= e52334c (MEASURE-REQUEST 15:25 stands). Lease free.
