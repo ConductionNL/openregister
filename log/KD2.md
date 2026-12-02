@@ -287,3 +287,8 @@ NEEDS-COORDINATOR merge nextcloud-vue #2677 (squash, title ending [skip ci], sha
 NEEDS-COORDINATOR merge launchpad #3074 (squash, title ending [skip ci], sha e096882), outside :45-:59; after nextcloud-vue #2677 is merged and released, KD2 bumps launchpad's lock.
 - 2026-12-02T16:23Z run 63 ends (lease released). Open: merges of nextcloud-vue #2677 and launchpad #3074 (both NEEDS-COORDINATOR); npm release of nextcloud-vue >= #2677 (2.289.0 = 848d092 has none of #2671-#2674), then lock bump. Next events: #2677/#3074 merged; npm nextcloud-vue > 2.289.0; MEASURED kvk LpStart for launchpad >= 5843bb4.
 RUNNING 2026-12-02T17:12:44Z
+- 2026-12-02T17:30Z run 64: nextcloud-vue 2.290.1 (3bc3f32) carries #2671-#2674. MERGED (squash, [skip ci], head dbf3944 verified) launchpad #3080 (b3b9845): lock bump to ^2.290.1, so the kvk Werkinstructies text-card vars, team presence text and header link lead render. vitest full 539/5015 green, build green.
+- 2026-12-02T17:30Z run 64: MERGED (squash, [skip ci], head 22f5120 verified) nextcloud-vue #2677 (bcb1e19): CnWidgetWrapper singleRow. Its NEEDS-COORDINATOR cleared.
+- 2026-12-02T17:30Z run 64: MERGED (squash, [skip ci], head 9788b82 verified after merging development in) launchpad #3074 (ebb174e): placement content.singleRow + kvk team strip one row. vitest full 539/5017 green, build green, seed JSON parses, php -l clean. Its NEEDS-COORDINATOR cleared. singleRow renders once the lock carries a nextcloud-vue release >= bcb1e19.
+NOTE PIN kvk LAUNCHPAD_REF=ebb174ea45cdec40a8d251852aeb215a973600f7
+MEASURE-REQUEST kvk LAUNCHPAD_REF=ebb174ea45cdec40a8d251852aeb215a973600f7 boards=kvk-LpStart
