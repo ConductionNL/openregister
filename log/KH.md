@@ -282,3 +282,4 @@ RUNNING 2026-12-02T17:19:56Z
 - 2026-12-02T17:25Z run 48: launchpad#3073 MERGED 0b29358 (squash, [skip ci], admin API; this run's merge was allowed). NEEDS-COORDINATOR for #3073 resolved. workspace-demo#18 MERGED 4ceb82b: kvk LAUNCHPAD_REF c7a3b1d -> 0b29358 (launchpad development HEAD; 16 kvk-lane [skip ci] commits incl. #3064 #3066 #3068 #3078). Verified: only apps.env changes. Not run: image build.
 - 2026-12-02T17:25Z MEASURE-REQUEST kvk (workspace-demo main >= 4ceb82b, apps.env pins) boards=kvk-LpStart,kvk-LpTeamLead,kvk-Dashboard
 - 2026-12-02T17:25Z run 48 end. Open KH items: Mail card (workspace-demo#10 by another lane covers mail), NEEDS-LOCAL extra notifications (11:01), NEEDS-LOCAL BR-2026-0031/0034 visibility for Ruud (13:08), Sanne's layout save (KD). Event needed: MEASURED kvk report with workspace-demo >= 4ceb82b. Lease released.
+RUNNING 2026-12-02T19:22:34Z
