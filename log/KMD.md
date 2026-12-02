@@ -20,3 +20,5 @@ HANDBACK step6-writeback dossiq@21fe06458776e7f6e9dbea01b8d1a778d31584b2: pin DO
 - 2026-12-02T21:25Z (C, OpenRegister half) MERGED openregister#11606 → main ccc037a5: a form field that names no top-level property of a schema declaring x-openregister-extends-form.values (mode array) is accepted by FormDestinationValidator and folded by FormSubmitService into that array as {name,value} (text when value is a string). Verified: php -l + ExtendingFormValuesTest under a PHPUnit shim (composer blocked in this box). Next: portaliq mijn-kvk move form + binding.
 NOTE PIN kvk OPENREGISTER_REF=ccc037a5ac0ed17a78bd02c2048c3566d30974e8
 - 2026-12-02T21:06Z progress: (C) portaliq part: binding for dossiq/case must fix caseType (uuid ref) from typeId; checking slug resolution [lease]
+- 2026-12-02T21:55Z MERGED openregister#11607 → main 9eb2c69b: a binding's fixed value may also answer an extending-form definition. Next: portaliq destination.fromAccount (server-side stamp from the signed-in account's claims) + mijn-kvk move form (kvk example-set fragment). [lease]
+NOTE PIN kvk OPENREGISTER_REF=9eb2c69bd8250c1f13e21345e348642e1025b2c5
