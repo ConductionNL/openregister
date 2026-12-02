@@ -424,6 +424,46 @@ export const useSearchTrailStore = defineStore('searchTrail', {
 		},
 
 		/**
+		 * Fetch the Dashboard's two search-trail panels (the statistics of a
+		 * range and the ten most popular terms) in one request: GET
+		 * /api/search-trails/panels with `panels=statistics,popularTerms`. Each
+		 * panel that answered is kept as its own read keeps it; the keys of the
+		 * panels that did not are returned. The statistics loading flag is up
+		 * while it runs, as for the statistics read.
+		 *
+		 * @param {{from?: string|null, to?: string|null}} [options] The range of the statistics.
+		 * @return {Promise<Array<string>>} The panels that did not answer 200
+		 * @throws {Error} When the request itself fails.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 */
+		async fetchDashboardPanels(options = {}) {
+			const query = new URLSearchParams({ panels: 'statistics,popularTerms', limit: '10' })
+			if (options.from) query.append('from', options.from)
+			if (options.to) query.append('to', options.to)
+			const answers = await storeRequest(this, {
+				flag: 'statisticsLoading',
+				url: `${apiUrl}/search-trails/panels?${query.toString()}`,
+				request: { method: 'GET', failure: 'Failed to fetch search trail statistics' },
+				// Not logged here: the Dashboard then loads both panels through
+				// their own reads, and those log what fails.
+				log: () => {},
+			})
+			const keep = {
+				statistics: (data) => this.setStatistics(data),
+				popularTerms: (data) => this.setPopularTerms(data),
+			}
+			return Object.keys(keep).filter((panel) => {
+				const answer = answers?.[panel]
+				if (answer?.status !== 200) {
+					return true
+				}
+				keep[panel](answer.data)
+				return false
+			})
+		},
+
+		/**
 		 * Delete search trail logs older than specified days
 		 *
 		 * @param {number} days - Number of days to keep

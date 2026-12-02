@@ -525,7 +525,9 @@ class SearchTrailController extends Controller {
 	 * shared the page's php-fpm workers with its other reads. This answers them
 	 * from one request with the same parameters (period, `interval`, `limit`),
 	 * each panel carrying the status and body its own endpoint answers, so one
-	 * failing panel does not fail the others.
+	 * failing panel does not fail the others. `panels` (comma-separated keys)
+	 * narrows the answer to the panels a page shows: the Dashboard reads only
+	 * the statistics and the popular terms.
 	 *
 	 * @NoCSRFRequired
 	 *
@@ -540,13 +542,31 @@ class SearchTrailController extends Controller {
 		}
 
 		$answers = [];
-		foreach ($this->panelReads() as $panel => $read) {
+		foreach ($this->askedPanelReads() as $panel => $read) {
 			$response        = $read();
 			$answers[$panel] = ['status' => $response->getStatus(), 'data' => $response->getData()];
 		}
 
 		return new JSONResponse(data: $answers);
 	}//end panels()
+
+	/**
+	 * The panel reads the request asks for: those `panels` names, or every
+	 * panel without it. Unknown names are ignored.
+	 *
+	 * @return array<string, \Closure(): JSONResponse>
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 */
+	private function askedPanelReads(): array {
+		$reads = $this->panelReads();
+		$asked = $this->request->getParam('panels');
+		if (is_string($asked) === false || trim($asked) === '') {
+			return $reads;
+		}
+
+		return array_intersect_key($reads, array_flip(array_map('trim', explode(',', $asked))));
+	}//end askedPanelReads()
 
 	/**
 	 * Each sidebar panel's read, by panel key, through its own endpoint.

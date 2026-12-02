@@ -569,22 +569,32 @@ export default {
 		/**
 		 * Load search-trail statistics and popular terms from the store.
 		 *
-		 * Both reads go out together: neither needs the other, and the popular
-		 * terms used to wait for the statistics, so on a full load they were
-		 * the page's last request. Both are settled before a failure falls
-		 * back to the empty defaults, so a late answer cannot overwrite them.
+		 * Both come in one request (GET search-trails/panels, two panels):
+		 * each was a whole Nextcloud request for a few milliseconds of work.
+		 * A panel that did not answer, or a failed panels read, is loaded
+		 * through its own read as before. Those reads go out together and are
+		 * settled before a failure falls back to the empty defaults, so a late
+		 * answer cannot overwrite them.
 		 *
 		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 * @return {Promise<void>}
 		 */
 		async loadSearchTrailData() {
-			const outcomes = await Promise.allSettled([
-				searchTrailStore.fetchStatistics({
-					from: this.kpiRange.from,
-					to: this.kpiRange.till,
-				}),
-				searchTrailStore.fetchPopularTerms(),
-			])
+			const range = { from: this.kpiRange.from, to: this.kpiRange.till }
+			let missing
+			try {
+				missing = await searchTrailStore.fetchDashboardPanels(range)
+			} catch {
+				missing = ['statistics', 'popularTerms']
+			}
+			if (missing.length === 0) {
+				return
+			}
+			const reads = {
+				statistics: () => searchTrailStore.fetchStatistics(range),
+				popularTerms: () => searchTrailStore.fetchPopularTerms(),
+			}
+			const outcomes = await Promise.allSettled(missing.map((panel) => reads[panel]()))
 			const failed = outcomes.find((outcome) => outcome.status === 'rejected')
 			if (failed) {
 				console.error('Error loading search trail data:', failed.reason)

@@ -366,6 +366,34 @@ class SearchTrailControllerTest extends TestCase {
 	}
 
 	/**
+	 * `panels` narrows the answer to the panels a page shows; the others are
+	 * not read, and an unknown name is ignored.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 */
+	public function testPanelsAnswersOnlyTheAskedPanels(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => match ($key) {
+				'panels' => 'statistics, popularTerms,unknown',
+				'limit'  => '10',
+				default  => $default,
+			}
+		);
+		$this->searchTrailService->method('getSearchStatistics')->willReturn(['total_searches' => 7]);
+		$this->searchTrailService->method('getPopularSearchTerms')->willReturn(['terms' => [], 'total_unique_terms' => 0]);
+		$this->searchTrailService->expects($this->never())->method('getRegisterSchemaStatistics');
+		$this->searchTrailService->expects($this->never())->method('getUserAgentStatistics');
+		$this->searchTrailService->expects($this->never())->method('getSearchActivity');
+
+		$result = $this->controller->panels();
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(['statistics', 'popularTerms'], array_keys($result->getData()));
+		$this->assertSame(['status' => 200, 'data' => ['total_searches' => 7]], $result->getData()['statistics']);
+	}
+
+	/**
 	 * Like each panel's own endpoint, the panels are for administrators only.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard

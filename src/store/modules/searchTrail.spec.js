@@ -364,6 +364,54 @@ describe('SearchTrail Store', () => {
 			})
 		})
 
+		describe('fetchDashboardPanels', () => {
+			it('reads the statistics of the range and the popular terms in one request', async () => {
+				let loadingDuringRead
+				fetch.mockImplementationOnce(async () => {
+					loadingDuringRead = store.statisticsLoading
+					return {
+						ok: true,
+						json: async () => ({
+							statistics: { status: 200, data: { total_searches: 7 } },
+							popularTerms: { status: 200, data: { results: [{ term: 'park', count: 3 }] } },
+						}),
+					}
+				})
+
+				const failed = await store.fetchDashboardPanels({ from: '2026-11-01', to: '2026-11-14' })
+
+				expect(fetch).toHaveBeenCalledTimes(1)
+				expect(fetch.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/v1/search-trails/panels?panels=statistics%2CpopularTerms&limit=10&from=2026-11-01&to=2026-11-14')
+				expect(failed).toEqual([])
+				expect(loadingDuringRead).toBe(true)
+				expect(store.statisticsLoading).toBe(false)
+				expect(store.statistics.total).toBe(7)
+				expect(store.popularTerms).toEqual([{ term: 'park', count: 3 }])
+			})
+
+			it('names a panel that did not answer and leaves it as it was', async () => {
+				fetch.mockResolvedValueOnce({
+					ok: true,
+					json: async () => ({
+						statistics: { status: 403, data: { error: 'Forbidden' } },
+						popularTerms: { status: 200, data: { results: [] } },
+					}),
+				})
+
+				const failed = await store.fetchDashboardPanels()
+
+				expect(fetch.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/v1/search-trails/panels?panels=statistics%2CpopularTerms&limit=10')
+				expect(failed).toEqual(['statistics'])
+			})
+
+			it('rethrows when the request itself fails', async () => {
+				fetch.mockResolvedValueOnce({ ok: false, status: 500, statusText: 'Server Error', json: async () => ({}) })
+
+				await expect(store.fetchDashboardPanels()).rejects.toThrow()
+				expect(store.statisticsLoading).toBe(false)
+			})
+		})
+
 		describe('fetchPopularTerms', () => {
 			it('should fetch popular terms successfully', async () => {
 				const mockTerms = [

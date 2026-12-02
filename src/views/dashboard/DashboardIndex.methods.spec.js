@@ -141,6 +141,10 @@ describe('DashboardIndex — KPI values', () => {
 describe('DashboardIndex — search trail and range', () => {
 	beforeEach(() => {
 		Object.assign(searchTrailStore, {
+			// The panels read fails here, so the tests below cover the
+			// per-panel reads it falls back to; the panels path is tested
+			// in its own block.
+			fetchDashboardPanels: jest.fn().mockRejectedValue(new Error('no panels')),
 			fetchStatistics: jest.fn().mockResolvedValue(),
 			fetchPopularTerms: jest.fn().mockResolvedValue(),
 			setStatistics: jest.fn(),
@@ -148,6 +152,39 @@ describe('DashboardIndex — search trail and range', () => {
 			setActivity: jest.fn(),
 		})
 		Object.assign(dashboardStore, { setDateRange: jest.fn() })
+	})
+
+	it('reads both panels in one request for the range and sends no per-panel read', async () => {
+		searchTrailStore.fetchDashboardPanels.mockResolvedValue([])
+		const ctx = view({ kpiRange: { from: '2026-11-01', till: '2026-11-14', preset: '30d' } })
+
+		await ctx.loadSearchTrailData()
+
+		expect(searchTrailStore.fetchDashboardPanels).toHaveBeenCalledWith({ from: '2026-11-01', to: '2026-11-14' })
+		expect(searchTrailStore.fetchStatistics).not.toHaveBeenCalled()
+		expect(searchTrailStore.fetchPopularTerms).not.toHaveBeenCalled()
+		expect(searchTrailStore.setStatistics).not.toHaveBeenCalled()
+	})
+
+	it('reads a panel that did not answer through its own read', async () => {
+		searchTrailStore.fetchDashboardPanels.mockResolvedValue(['popularTerms'])
+
+		await view().loadSearchTrailData()
+
+		expect(searchTrailStore.fetchStatistics).not.toHaveBeenCalled()
+		expect(searchTrailStore.fetchPopularTerms).toHaveBeenCalledTimes(1)
+	})
+
+	it('falls back to empty search data when a panel and its own read fail', async () => {
+		const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+		searchTrailStore.fetchDashboardPanels.mockResolvedValue(['statistics'])
+		searchTrailStore.fetchStatistics.mockRejectedValue(new Error('down'))
+
+		await view().loadSearchTrailData()
+
+		expect(searchTrailStore.fetchPopularTerms).not.toHaveBeenCalled()
+		expect(searchTrailStore.setStatistics).toHaveBeenCalledWith(expect.objectContaining({ total_searches: 0 }))
+		error.mockRestore()
 	})
 
 	it('loads the statistics for the range and the popular terms together', async () => {
@@ -165,6 +202,8 @@ describe('DashboardIndex — search trail and range', () => {
 		searchTrailStore.fetchStatistics.mockReturnValue(new Promise((resolve) => { answerStatistics = resolve }))
 
 		const loading = view().loadSearchTrailData()
+		// Past the failed panels read, both own reads are out before either answers.
+		await new Promise((resolve) => setTimeout(resolve, 0))
 
 		expect(searchTrailStore.fetchStatistics).toHaveBeenCalledTimes(1)
 		expect(searchTrailStore.fetchPopularTerms).toHaveBeenCalledTimes(1)
