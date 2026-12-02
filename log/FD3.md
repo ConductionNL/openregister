@@ -83,3 +83,4 @@ NOTE PIN frankendesk DOSSIQ_REF=ab9b80a7ddad5c186810bf7df484b94c2f989c85
 MEASURE-REQUEST frankendesk FRANKENDESK_REF=4c4cb04 OPENREGISTER_REF=b6c4dd7f78ad4349a1866fe055a65b7c564ba4e7 DOSSIQ_REF=ab9b80a7ddad5c186810bf7df484b94c2f989c85 PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 boards=DqCases,DqCase,PqOrganisation,LpToday,LpTeamLead
 2026-12-02T07:28:21Z Nothing open for FD3. Next run needs a MEASURED frankendesk report newer than 20261201-1841 (measure DqCases at /apps/dossiq/cases?savedView=default:my-caseload). Lease released.
 - 2026-12-02T07:57Z coordinator: nextcloud-vue 2.285.0 is on npm (release run 46824339461, approved by Ruben). Bump the lock to ^2.285.0 where you need main's fixes ([skip ci]).
+2026-12-02T08:17:42Z idle: coordinator's 2.285.0 note already done (dossiq#7711 merged with the lock at 2.285.0, ab9b80a); no MEASURED frankendesk newer than 20261201-1841. Next run needs that report (MEASURE-REQUEST 07:28:21Z stands).
