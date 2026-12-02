@@ -170,3 +170,4 @@ RUNNING 2026-12-02T10:42:52Z
 - 2026-12-02T10:58Z NEEDS-LOCAL: on kvk thematiq 56aed8e check the watermark bottom right (KVK letters at 6%) on kvk/Dashboard (KCC, over #efefef), kvk/LpStart and a Dossiq list page (DqWorkQueue). If a Dossiq/Pipelinq page still lacks it, name the element whose background covers it and TQB fixes it next run.
 - 2026-12-02T10:58Z MEASURE-REQUEST kvk THEMATIQ_REF=56aed8e DESIGN_SYSTEM_REF=8773c34 boards=kvk-Header,kvk-Dashboard,kvk-LpStart,kvk-SignIn
 - 2026-12-02T10:58Z run 50 end. Event needed: MEASURED kvk report with THEMATIQ_REF >= 56aed8e (Header with the Dossiq-current board, watermark on Dashboard). Lease free.
+RUNNING 2026-12-02T11:07:15Z
