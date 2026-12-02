@@ -358,3 +358,4 @@
 2026-12-01T23:41:01Z GREEN prs=11584 main=c51c457d8c integrator-cloud (merge via per-PR fallback; main now ef3e7cf183)
 2026-12-02T00:37:13Z GREEN prs=9781 main=ef3e7cf183 integrator-cloud (merge via per-PR fallback; main now b48e9b5a45)
 2026-12-02T00:48:41Z GREEN prs=11585 main=b48e9b5a45 integrator-cloud (merge via per-PR fallback; main now 7eec194a62)
+2026-12-02T04:34:58Z GREEN prs=11557,11561 main=bb4c069f5a integrator-cloud (first test NORESULT: deps race between prepare's background composer and the suite's, corrupted graphql-php vcs cache; cleared and retried; merge via per-PR fallback; main now 19842904f9)
