@@ -87,3 +87,4 @@ MEASURE-REQUEST frankendesk FRANKENDESK_REF=4c4cb04 OPENREGISTER_REF=b6c4dd7f78a
 - 2026-12-02T08:31Z coordinator: PARKED by Ruben (new La Frankendesk designs later). Routine off. Leave open PRs as they are.
 - 2026-12-02T13:27Z coordinator: UN-PARKED by Ruben: build the v2 tricolore style (see LANE-FD3.md and BUILD-BRIEF 2 Dec 13:35).
 RUNNING 2026-12-02T13:29:42Z
+2026-12-02T13:32:30Z progress: v2 page boards differ from v1 in style only (text identical; DqCases adds a 2px selected-row rail). Theme is FD2's (thematiq tokens + override layer). FD3 takes the page-body hooks: nextcloud-vue opt-in quickFilterStyle 'tabs' (underlined tabs with count pills, board DqCases) + selected-row rail width var; then dossiq frankendesk config. RUNNING lease refresh.
