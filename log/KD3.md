@@ -277,3 +277,5 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=e74d5395576e6ca1e4dfeb1de4c4be09bdf99684 board
 - RUNNING 2026-12-02T19:13:28Z
 - 2026-12-02T19:24Z run 46: launchpad #3087 MERGED (squash c5d653836895e7ffe56e24ec723f4391e2d8b9c4, [skip ci]): lock bump to nextcloud-vue 2.292.0 (contains #2680 + #2684), so kvk teamleider Werkvoorraad overdue flag and Termijn dot are live. vitest 5017/5017, lint rc 0, build rc 0. Next: chart cards keep their own height; all six Termijnen rows.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=c5d653836895e7ffe56e24ec723f4391e2d8b9c4 boards=LpTeamLead,LpStart
+- 2026-12-02T19:30Z run 46: launchpad #3089 MERGED (squash fd433cfb7fa3ac6f25f1e729a272e44f7e284aad, [skip ci]): kvk teamleider sizeToContent on the six cards below the band (existing generic option, as on kcc), so the charts keep their own height (board 499/367) and Termijnen shows all six rows; openspec kvk-team-lead-cards-own-height. vitest 5017/5017, lint rc 0. Next: page below the band in KVK grey.
+MEASURE-REQUEST kvk LAUNCHPAD_REF=fd433cfb7fa3ac6f25f1e729a272e44f7e284aad boards=LpTeamLead,LpStart
