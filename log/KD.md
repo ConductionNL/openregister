@@ -200,3 +200,4 @@ MEASURE-REQUEST kvk launchpad=3664f2cbb4fde66053ac62eca1433f0874496706 boards=Da
   - Dashboard: a 20px gap between the two rows of cards. It was 83px.
   - Agenda rows: the time in the row title behind a coloured bar, not in a column. This clears the Agenda flag.
   - Mijn werk and Vragen van het KCC rows: dark title, a grey meta line (number, step, time) and an action pill, instead of an underlined title with a deadline column.
+RUNNING 2026-12-02T13:10:35Z
