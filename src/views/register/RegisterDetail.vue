@@ -294,9 +294,6 @@ export default {
 
 	data() {
 		return {
-			registerStats: null,
-			statsLoading: false,
-			statsError: null,
 			loadedSchemas: [],
 			loadingSchemas: false,
 			managingConfiguration: null,
@@ -339,6 +336,27 @@ export default {
 		 */
 		register() {
 			return findActiveRegister(this.$route)
+		},
+
+		/**
+		 * The register's statistics table: the counts and sizes its dashboard
+		 * entry carries (the same read that resolves the register), and its
+		 * number of schemas. Null until the register is known.
+		 *
+		 * GET /api/registers/{id}/stats answers no numbers (the register and a
+		 * "not yet implemented" message), so the table read from it showed zeros.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {object|null} `{objects, files, logs, schemas}`
+		 */
+		registerStats() {
+			if (!this.register?.stats) {
+				return null
+			}
+			return {
+				...this.register.stats,
+				schemas: (this.register.schemas || []).length,
+			}
 		},
 
 		/**
@@ -426,15 +444,12 @@ export default {
 		// If we have a register ID but no data, fetch the register first: the
 		// charts, stats and schemas below need its real id.
 		let chartsWanted = !this.register || !hasLoadedCharts(dashboardStore)
-		// A numeric seed already IS the id the chart and stats reads send, so
-		// they go out beside the register read instead of after it. A slug or
-		// uuid seed still waits for the register to resolve to its id.
+		// A numeric seed already IS the id the chart reads send, so they go
+		// out beside the register read instead of after it. A slug or uuid
+		// seed still waits for the register to resolve to its id.
 		let early = null
-		if (!this.register && isNumericId(registerStore.getRegisterItem?.id)) {
-			early = Promise.all([
-				chartsWanted ? dashboardStore.fetchAllChartData() : null,
-				this.loadRegisterStats(),
-			])
+		if (!this.register && isNumericId(registerStore.getRegisterItem?.id) && chartsWanted) {
+			early = dashboardStore.fetchAllChartData()
 			chartsWanted = false
 		}
 		if (!this.register) {
@@ -450,8 +465,8 @@ export default {
 		// PROMOTE THE SEED TO THE REAL REGISTER once one resolves. The seed above
 		// holds whatever the route said, and a cross-app link says the SLUG,
 		// because the numeric id differs per instance. Everything below this line
-		// reads `getRegisterItem.id` and hands it on: `getRegisterStats()` to the
-		// stats endpoint, `viewObjects()` into `/tables?register=`. Leaving the
+		// reads `getRegisterItem.id` and hands it on: the chart reads to the
+		// dashboard endpoints, `viewObjects()` into `/tables?register=`. Leaving the
 		// slug in the store makes each of those a separate question about whether
 		// that particular consumer resolves one, and `/tables` does not.
 		if (
@@ -464,13 +479,13 @@ export default {
 		this.hydrating = false
 
 		// The charts (when not loaded yet; each chart read logs its own
-		// failure), the register stats and the schemas read only the resolved
-		// register, not each other: they go out together instead of one wave
-		// after another.
+		// failure) and the schemas read only the resolved register, not each
+		// other: they go out together instead of one wave after another. The
+		// statistics table needs no read of its own: the register's dashboard
+		// entry carries its numbers.
 		await Promise.all([
 			early,
 			chartsWanted ? dashboardStore.fetchAllChartData() : null,
-			!early && registerStore.getRegisterItem?.id ? this.loadRegisterStats() : null,
 			(async () => {
 				await this.loadSchemas()
 				await this.checkManagingConfiguration()
@@ -479,32 +494,6 @@ export default {
 	},
 
 	methods: {
-		/**
-		 * Load register statistics from the dedicated stats endpoint
-		 *
-		 * @spec exclude UI plumbing — store delegation hydrating local stats; dashboard contract owned by built-in-dashboards.
-		 * @return {Promise<void>}
-		 */
-		async loadRegisterStats() {
-			if (!registerStore.getRegisterItem?.id) {
-				return
-			}
-
-			this.statsLoading = true
-			this.statsError = null
-
-			try {
-				this.registerStats = await registerStore.getRegisterStats(
-					registerStore.getRegisterItem.id,
-				)
-			} catch (error) {
-				console.error('Error loading register stats:', error)
-				this.statsError = error.message
-			} finally {
-				this.statsLoading = false
-			}
-		},
-
 		/**
 		 * The values of a schema's validity pie chart: valid, invalid, deleted
 		 * and locked objects. The same array while the values stay the same:
