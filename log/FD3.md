@@ -101,3 +101,4 @@ MEASURE-REQUEST frankendesk DOSSIQ_REF=2c874715892f91830955a42bb033932707b3c02b 
 2026-12-02T14:21:04Z Nothing open for FD3. Next run needs a MEASURED frankendesk report newer than 20261201-1841, then fixes the page-body flags. Lease released.
 2026-12-02T15:17:40Z idle: no MEASURED frankendesk report newer than 20261201-1841 (MEASURE-REQUEST 14:21:04Z stands). Next run needs that report.
 2026-12-02T16:17:50Z idle: no MEASURED frankendesk report newer than 20261201-1841 (MEASURE-REQUEST 14:21:04Z stands). Next run needs that report.
+2026-12-02T17:17:14Z idle: no MEASURED frankendesk report newer than 20261201-1841 (MEASURE-REQUEST 14:21:04Z stands). Next run needs that report.
