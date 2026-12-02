@@ -265,3 +265,6 @@ RUNNING 2026-12-02T15:12:03Z
 - 2026-12-02T15:12Z run 62: launchpad #3053 MERGED (squash, [skip ci], head 412dbc3 verified; 3fe051a): TitleWidget content.blockOffset + kvk registratie figure tiles 162px one-line, blockOffset -12. Its NEEDS-COORDINATOR cleared.
 NOTE PIN kvk LAUNCHPAD_REF=3fe051ad111b02886399ce7fc067b4925ec7d23e
 MEASURE-REQUEST kvk LAUNCHPAD_REF=3fe051ad111b02886399ce7fc067b4925ec7d23e boards=kvk-LpStart
+- 2026-12-02T15:21Z run 62: MERGED (squash, [skip ci], head 8d2370d verified) launchpad #3064 (96e7269): kvk registratie figures as the board (zaken, afspraak balie, termijnen, KCC; "over tijd" removed), balie figure = today's Pipelinq appointmentBooking count (same source as the kcc page), summary "Je hebt vandaag {appointments}, {cases} op je naam en {deadlines} ..." (+en). Seed only, no calendar-count code needed; assertions replayed with php (PHPUnit n/a, composer cannot reach github.com). Nieuws meta line already landed by #3057.
+NOTE PIN kvk LAUNCHPAD_REF=96e7269c5680abe1339388750ba21372dff0b398
+MEASURE-REQUEST kvk LAUNCHPAD_REF=96e7269c5680abe1339388750ba21372dff0b398 boards=kvk-LpStart
