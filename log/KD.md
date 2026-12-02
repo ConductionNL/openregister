@@ -187,3 +187,5 @@ MEASURE-REQUEST kvk launchpad=5e7755a64c6860fcfb29dddb20a98090d9ed9e9c thematiq=
   - Watermark: agree with design whether app pages carry it. If yes, the Dashboard board needs it first; the page now matches the board without it.
 - 2026-12-02T11:29Z coordinator: the watermark comes back on the Dashboard (Ruben wants it on all pages; TQB adds it to the boards and fixes the CSS): do not let the full-width grey ground cover it. Also: 'De indeling kon niet worden opgeslagen.' toast on the Dashboard (Sanne's layout save fails) is a real bug: fix first.
 RUNNING 2026-12-02T12:10:35Z
+- 2026-12-02T12:13Z run 58: MERGED launchpad#3036 (415c221, squash [skip ci]): grid layoutChange saved only in edit mode (onGridLayoutChange); fixes 'De indeling kon niet worden opgeslagen.' on the KCC page (sizeToContent measuring was written to the group endpoint, refused for viewer Sanne). vitest src/views 394/394, npm run lint green. Next: watermark vs full-width ground, row gap 83px.
+RUNNING 2026-12-02T12:13:57Z
