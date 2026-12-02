@@ -246,12 +246,13 @@ const PANELS = [
  *
  * @param {object} store The dashboard store.
  * @param {object} answers `{panel: {status, data}}`.
+ * @param {Array<{group: string, key: string}>} panels The panels asked for (default: every panel).
  * @return {Error|null} The first panel failure, or null.
  * @spec openspec/specs/built-in-dashboards/spec.md
  */
-function keepPanels(store, answers) {
+function keepPanels(store, answers, panels = PANELS) {
 	let failure = null
-	PANELS.forEach((panel) => {
+	panels.forEach((panel) => {
 		const answer = answers?.[panel.key]
 		if (answer?.status === 200) {
 			store[`${panel.group}Data`][panel.key] = answer.data
@@ -275,25 +276,33 @@ function keepPanels(store, answers) {
  *
  * @param {object} store The dashboard store.
  * @param {object} params The panel parameters: from, till, registerId, schemaId, hours, limit.
+ * @param {Array<{group: string, key: string}>} panels The panels to load (default: every panel; fewer go out as `panels=`).
  * @return {Promise<void>}
  * @spec openspec/specs/built-in-dashboards/spec.md
  */
-async function fetchPanelsAtOnce(store, params) {
-	PANELS.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = true })
+async function fetchPanelsAtOnce(store, params, panels = PANELS) {
+	panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = true })
 	const failure = await axios.get(
 		generateUrl('/apps/openregister/api/v1/dashboard/panels'),
-		{ params },
+		{ params: panels === PANELS ? params : { ...params, panels: panels.map((panel) => panel.key).join(',') } },
 	).then(
-		(response) => keepPanels(store, response.data),
+		(response) => keepPanels(store, response.data, panels),
 		(error) => {
 			logFailure('Error fetching dashboard panels:', error)
 			return error
 		},
 	).finally(() => {
-		PANELS.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = false })
+		panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = false })
 	})
 	if (failure) throw failure
 }
+
+/**
+ * The four chart panels.
+ *
+ * @type {Array<{group: string, key: string}>}
+ */
+const CHART_PANELS = PANELS.filter((panel) => panel.group === 'chart')
 
 /**
  * The register list filter of the dashboard: the active register and schema,
@@ -460,12 +469,27 @@ export const useDashboardStore = defineStore('dashboard', {
 		},
 
 		/**
-		 * Fetch all chart data in parallel
+		 * Fetch the four charts: in one request (GET /api/dashboard/panels with
+		 * `panels=` the chart keys) when none of them is loading, else the
+		 * per-chart reads, which leave a chart already in flight to its own read.
+		 *
+		 * Each chart read paid Nextcloud's whole per-request cost, and on the
+		 * register and schema details they shared the page's cores with every
+		 * other read. A failed chart is logged like its own read and the others
+		 * are kept; the first failure is rethrown, as the per-chart reads did.
 		 *
 		 * @return {Promise<void>}
-		 * @spec exclude parallel fan-out wrapper over chart-fetch passthroughs
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 */
 		async fetchAllChartData() {
+			if (!CHART_PANELS.some((panel) => this.chartLoading[panel.key])) {
+				await fetchPanelsAtOnce(this, {
+					from: this.dateRange.from,
+					till: this.dateRange.till,
+					...scopeParams(),
+				}, CHART_PANELS)
+				return
+			}
 			await Promise.all([
 				this.fetchAuditTrailActionChart(),
 				this.fetchObjectsByRegisterChart(),
