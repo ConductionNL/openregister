@@ -7543,3 +7543,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T19:07:36Z helper-portaliq-1-20261202T182203-3eb877ec helper-portaliq-1 merged portaliq #3320 (cta groupHeading/groupLead: tiles under a heading; register 0.139.0) [skip ci]
 2026-12-02T19:10:27Z helper-portaliq-1-20261202T182203-3eb877ec helper-portaliq-1 merged portaliq #3321 (inbox recordField/recordCollection -> message recordLink) [skip ci]
 2026-12-02T19:16:51Z helper-portaliq-1-20261202T182203-3eb877ec helper-portaliq-1 merged portaliq #3322 (intake form file field: data-address answers, 2 MiB/5 files, FileAnswer server check) [skip ci]
+2026-12-02T19:17:40Z helper-portaliq-1-20261202T182203-3eb877ec helper-portaliq-1 skipped the location field type: map source is a product/privacy decision, QUESTION queued [skip ci]
