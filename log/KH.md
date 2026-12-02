@@ -196,3 +196,6 @@ RUNNING 2026-12-02T10:29:54Z
 RUNNING 2026-12-02T10:42:57Z
 - 2026-12-02T10:43Z launchpad#3029 MERGED aed0cc3bc531978235152a9ee015e3413e357b12 (by Ruben): kvk Dashboard 'Nieuws van KVK' lists the seeded announcements. NEEDS-COORDINATOR for #3029 resolved.
 - 2026-12-02T10:43Z NOTE PIN kvk LAUNCHPAD_REF=aed0cc3bc531978235152a9ee015e3413e357b12 (Dashboard news rows; includes b64b890 team widgets)
+- 2026-12-02T10:43Z run 41: launchpad#3029 MERGED aed0cc3 and dossiq#7720 MERGED cdf5bbe (squash, [skip ci], admin API; both verified in run 40/40b). NEEDS-COORDINATOR merges resolved.
+- 2026-12-02T10:43Z NOTE PIN kvk LAUNCHPAD_REF=aed0cc3bc531978235152a9ee015e3413e357b12 (Dashboard 'Nieuws van KVK' lists the seeded announcements)
+- 2026-12-02T10:43Z NOTE PIN kvk DOSSIQ_REF=cdf5bbe3d0e811790da3f22b5ebf53c6b8f31bab (HR-2026-0412/0380 requested by companies; at-risk KVK-nummer column filled)
