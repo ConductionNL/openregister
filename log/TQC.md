@@ -68,3 +68,4 @@ RUNNING 2026-12-02T13:03:30Z
 - 2026-12-02T13:20Z NOTE PIN kvk THEMATIQ_REF=04e2c3ce7ed663232bdf9605855ff2b4b7e43791
 - 2026-12-02T13:20Z MEASURE-REQUEST kvk THEMATIQ_REF=04e2c3ce7ed663232bdf9605855ff2b4b7e43791 boards=kvk-AppMenu,kvk-Sidebar (with workspace-demo #6's kvk.tsv if merged)
 - 2026-12-02T13:20Z run 26: lease released. Event needed: MEASURED kvk report for the request above (expect AppMenu 0/0, Sidebar 0/0 once #6's frame is in; else the same 2 missing footer items).
+- 2026-12-02T14:03Z run 27: no new kvk report since 20261202-1215 (MEASURE-REQUEST 13:20 for THEMATIQ_REF 04e2c3c still pending). Nothing to build: AppMenu met exit, Sidebar's only flags are the frame crop (workspace-demo #6, PX/coordinator). Event needed: MEASURED kvk report.
