@@ -268,3 +268,8 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=3fe051ad111b02886399ce7fc067b4925ec7d23e board
 - 2026-12-02T15:21Z run 62: MERGED (squash, [skip ci], head 8d2370d verified) launchpad #3064 (96e7269): kvk registratie figures as the board (zaken, afspraak balie, termijnen, KCC; "over tijd" removed), balie figure = today's Pipelinq appointmentBooking count (same source as the kcc page), summary "Je hebt vandaag {appointments}, {cases} op je naam en {deadlines} ..." (+en). Seed only, no calendar-count code needed; assertions replayed with php (PHPUnit n/a, composer cannot reach github.com). Nieuws meta line already landed by #3057.
 NOTE PIN kvk LAUNCHPAD_REF=96e7269c5680abe1339388750ba21372dff0b398
 MEASURE-REQUEST kvk LAUNCHPAD_REF=96e7269c5680abe1339388750ba21372dff0b398 boards=kvk-LpStart
+- 2026-12-02T15:25Z run 62: MERGED (squash, [skip ci]) nextcloud-vue #2671 (4f38c9a): CnLinksWidget text-card --cn-links-widget-text-card-line-height and --cn-links-widget-text-card-label-color (both default inherit; neutral). jest CnLinksWidget* 4/23 green, eslint/stylelint clean.
+- 2026-12-02T15:25Z run 62: MERGED (squash, [skip ci], head f8ddab6 verified) launchpad #3065 (6d1ef00): kvk Werkinstructies cssVars line-height normal + label colour main text (board: four ~78px cards, dark titles; live 89px, blue, 4th cut off). Seed only; applies after the lock carries a nextcloud-vue release >= 4f38c9a.
+NEEDS-COORDINATOR release @conduction/nextcloud-vue from main >= 4f38c9a (npm latest 2.287.0), then KD2 bumps launchpad's lock.
+NOTE PIN kvk LAUNCHPAD_REF=6d1ef00bdb400490022401deb02aaa9216ab9f69
+MEASURE-REQUEST kvk LAUNCHPAD_REF=6d1ef00bdb400490022401deb02aaa9216ab9f69 boards=kvk-LpStart
