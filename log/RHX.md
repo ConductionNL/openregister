@@ -11,3 +11,5 @@ RUNNING 2026-12-02T11:43:41Z
 RUNNING 2026-12-02T11:43:41Z
 2026-12-02T11:47:32Z RHX NOTE: #1309 was a duplicate PR of the same branch opened before reading the 11:46 handoff; it merged as an empty commit 65a096a on main (no file changes, [skip ci]), harmless. Taking over PR4 PqOrganisation + DocNota now.
 RUNNING 2026-12-02T11:47:32Z
+2026-12-02T11:59:19Z RHX MERGED design-system#1313 (20c41d3) PqOrganisation + DocNota; verified board_fresh, build (flatten+thumbs, no holes left), i18n extract stable, 631/631 strings for the set, check 0 errors, unittest 38/39 (test_aliases dup inherited from main). Set complete on main: 12 boards in 4 rows, visible in /screens as "Rijkshuisstijl (voorbeeld)" with the mock-up blurb. NOTE for dossiq: DocNota draws a Route in Dossiq panel in the Office sidebar and a route lock on the document (editing off while in the route, released by Terug naar opsteller): not built yet, written in the capability note. NOTE: #1309 was an empty duplicate merge of #1308 (lease collision), harmless.
+DONE
