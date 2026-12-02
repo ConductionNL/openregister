@@ -7360,3 +7360,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-02T06:35:09Z integrator-20261202T041304-df6caacc MERGED-TREE a098270ce5: 1 PRs, main now 3c9b57c2e0 = tested tree
 2026-12-02T06:36:02Z session-20261202T063602-ba69a263 idle; shard-2 open non-draft main PRs: 11578 (APPROVE at head c7664f1b), 11570 (BLOCK at head 1e799030, unchanged), 11554 (APPROVE at head 1deed800), 10466 (never land); 11218 10946 draft; REVERIFY rows in shard are on closed PRs; DEMO FOCUS; no verdicts written
+2026-12-02T06:39:11Z cloud-or-reviewer-0 idle; shard-0 open non-draft main PRs: 11576 11568 11040 5968 (APPROVE at head each), 10464 10280 9880 (never land); no verdicts needed
