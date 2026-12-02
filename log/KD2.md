@@ -273,3 +273,9 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=96e7269c5680abe1339388750ba21372dff0b398 board
 NEEDS-COORDINATOR release @conduction/nextcloud-vue from main >= 4f38c9a (npm latest 2.287.0), then KD2 bumps launchpad's lock.
 NOTE PIN kvk LAUNCHPAD_REF=6d1ef00bdb400490022401deb02aaa9216ab9f69
 MEASURE-REQUEST kvk LAUNCHPAD_REF=6d1ef00bdb400490022401deb02aaa9216ab9f69 boards=kvk-LpStart
+- 2026-12-02T15:39Z run 62: MERGED (squash, [skip ci]) nextcloud-vue #2672 (6aeb013): CnPeopleWidget content.presenceSummaryText ({present}/{total}; default unchanged), jest CnPeopleWidget* 52/52; nextcloud-vue #2673 (4078514): CnWidgetWrapper headerLink.lead (plain text before a header link; default none), jest CnWidgetWrapper* 64/64; eslint/stylelint clean.
+- 2026-12-02T15:39Z run 62: MERGED (squash, [skip ci], head 75930d1 verified) launchpad #3066 (5843bb4): WidgetWrapper passes headerLink.lead (readerText); kvk team strip presenceSummaryText "{total} collega's, {present} aanwezig", headerLink "weekstart om 09:30 in kamer 3.08" with lead "Ruud Hofstede is teamleider · " (+en). vitest full 537/5009 green, build green, eslint clean; seed assertions replayed with php.
+NEEDS-COORDINATOR release @conduction/nextcloud-vue from main >= 4078514 (carries #2671 text-card vars, #2672 presence text, #2673 header link lead; npm latest 2.288.0 = 41efe07, none of them). Then KD2 bumps launchpad's lock.
+NOTE KH: kvk team strip presence count reads 0 of 11 live (board 9 of 11): seed user statuses (online/away/dnd) for 9 of the 11 kvk-medewerkers.
+NOTE PIN kvk LAUNCHPAD_REF=5843bb401ec50ced9038abed1f944ff52f7f5f57
+MEASURE-REQUEST kvk LAUNCHPAD_REF=5843bb401ec50ced9038abed1f944ff52f7f5f57 boards=kvk-LpStart
