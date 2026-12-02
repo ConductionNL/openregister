@@ -222,3 +222,4 @@ NEEDS-COORDINATOR: merging nextcloud-vue #2663 was refused in this cloud session
   - Werkvoorraad per medewerker: avatars, 48px rows and the red overdue part with its number.
   - Team vandaag: filled initial avatars, plain names with the role as meta, and the presence state per person. Page below the band in KVK grey, as on the Dashboard.
 RUNNING 2026-12-02T12:15:04Z
+- 2026-12-02T12:19Z run 40: read MEASURED 20261202-1038 (launchpad 6d20a12, contains 1c04f24): LpTeamLead 7 high. Causes found: ground surface frame still drawn (board-look card rule outranks borderless), title inlineInset was a no-op (workspace.css padding 0), figure tiles wrap at 128px, no fifth tile. launchpad draft #3040 (feat/kvk-team-lead-band-news) fixes all four; running tests.
