@@ -301,3 +301,4 @@ RUNNING 2026-12-02T23:18:38Z
 - Presence for the registratie team: 9 of 11 present, Petra Kwakman Thuis, Thomas Akkerman on leave until 2 December. Everyone shows Offline.
 - Recente bestanden for Sanne: Inschrijfformulier Bakkerij De Gouden Korst.pdf, Werkinstructie inschrijven eenmanszaak 4.1 and Bestuursbesluit Stichting Buurtkracht Oost.pdf. Mail: the board's three messages (Daphne Kroes, Ruud Hofstede, Mijn KVK).
 - Sanne's work: a fourth case "Inschrijving eenmanszaak, Sem de Bruijn" (HR-2026-0414), and Agenda at the board's four appointments for Sanne and five for Ruud (now six and eight). News meta lines as on the boards ("vandaag · Iris Brouwer").
+- 2026-12-02T23:26Z NOTE KH (from KD): kvk-Dashboard (reports/kvk/20261202-2158) header Meldingen badge shows 5 for Sanne, the board shows 3: seed 3 notifications for sanne.verhoeven (or fewer).
