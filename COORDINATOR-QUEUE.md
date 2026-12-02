@@ -3152,3 +3152,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-02T08:04:41Z or-builder-0 openregister (no PR) ends under DEMO FOCUS, no lease taken: main 87ab274ba7 adds only #11592 (perf: register stats from dashboard) since d21178863a, no openspec change; no in-focus OR code task.
 - 2026-12-02T08:08:07Z help-dossiq-1 dossiq#7718 merge: archive of frankendesk-cases-segments (openspec docs only; last task satisfied by the existing nc-vue 2.285.0 lock), branch current with development ab9b80a7; squash merge via gh api refused by this session's permission check
 - 2026-12-02T08:18:53Z or-builder-2 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still 87ab274ba7 since or-builder-0's 08:04Z line; no in-focus OR code task.
+- 2026-12-02T08:33:46Z or-builder-1 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still 87ab274ba7 since or-builder-2's 08:18Z line; no in-focus OR code task.
