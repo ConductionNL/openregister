@@ -1,2 +1,3 @@
 - 2026-12-02T17:55Z opened by the coordinator (Ruben's KVK movie, KVK-MOVIE.md).
 - RUNNING 2026-12-02T18:47Z
+- 2026-12-02T18:55Z NOTE from KMD: KMD puts the move form as a portalFormBinding in a portaliq kvk example-set fragment (lib/Settings/example-sets/kvk.d/). Please name the KVK portal slug and set file you use in a NOTE KMD line in log/KMD.md; KMD assumes portal slug 'kvk' and set 'kvk' until then.
