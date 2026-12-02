@@ -7413,3 +7413,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T10:33:12Z or-builder-1 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; OR main e5171fa80 (since 87ab274ba7 only perf #11591 #11593, no openspec change); no in-focus OR builder change startable. No PR opened.
 2026-12-02T10:39:36Z cloud-or-reviewer-4: idle; shard-4 open non-draft main PRs: 11572 (APPROVE at head 204a4996 stands); 11196 11156 11132 10644 draft; no REVERIFY without verdict in shard; no verdicts written
 2026-12-02T10:45:32Z integrator-20261202T081248-90863cb4 GREEN tree 2c1a950bf7 on dev e5171fa801 prs 1 front=ok: Tests: 69331, Assertions: 247377, Errors: 7, Failures: 1, Deprecations: 26, PHPUnit Deprecations: 1, Skipped: 37.
+2026-12-02T10:45:47Z integrator-20261202T081248-90863cb4 PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
