@@ -243,3 +243,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=fec047a7326704a75d81471523f696b6dc09ebcc board
 - 2026-12-02T13:38Z run 41: launchpad #3049 MERGED (squash 43ec62496f9db10bc03ea62eacf80ede845fa9a6, [skip ci]): ChartHost hands content.barListAvatars through; teamleider Werkvoorraad sets it (openspec kvk-team-lead-bar-avatars). vitest 4988/4988, lint rc 0, build rc 0. Takes effect only after an npm release containing nextcloud-vue c6dcd6d (#2663) and a lock bump (KD3 bumps when it appears). Replaces the request above.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=43ec62496f9db10bc03ea62eacf80ede845fa9a6 boards=LpTeamLead,LpStart
 - 2026-12-02T13:38Z run 41 ends (lease released). Needs: MEASURED kvk for 43ec624; npm release with nextcloud-vue c6dcd6d (barListAvatars). Next: Termijnen headerCount + bordered actions (nextcloud-vue object-list option).
+RUNNING 2026-12-02T14:15:17Z
