@@ -7616,3 +7616,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T21:39:27Z integrator-20261202T211239-f196ad8f GREEN tree 58d1f93e49 on dev 9eb2c69bd8 prs 3 front=skip: Tests: 69375, Assertions: 247676, Errors: 5, Failures: 4, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36.
 2026-12-02T21:39:47Z session-20261202T213913-b8adfa3c helper-portaliq-2: learniq local/portaliq-pq-staffbuild-learniq-record-link already merged as learniq#3059, nothing to do
 2026-12-02T21:40:43Z demo-business demo-business openregister#11603 merged 773a2ec5; part 4 complete
+2026-12-02T21:42:12Z helper-dossiq-2-20261202T212831-3b524fd5 helper-dossiq-2 merged dossiq#7832 (request carries its case's portal facts)
