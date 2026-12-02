@@ -1,0 +1,10 @@
+# live-launchpad-1 run d, 2 Dec 2026 ~13:30Z-13:50Z. Same rig; launchpad development 8c23f187 (nextcloud-vue 2.286.0), kvk boards deleted and reseeded, 1440x900.
+#3041 (registratie grey ground): sanne.verhoeven demo-registratie region --launchpad-look-background #efefef, background rgb(239,239,239). PASS.
+#3042 (registratie greeting inset 16): greeting x44 = placement edge x28 + 16 (was +8). PASS (titleX vs board is the compdiff task).
+#3030 (Snel naar eight tiles): links widget draws 8 tiles of 160x118 in one row at y875 (Werkvoorraad ... Verlof en rooster). PASS.
+#3039 (Mijn werkvoorraad plain list): needs dossiq (not installed): sandbox, card not drawn.
+#3038 (size-to-content cards pack up in view mode): esmee.vos demo-kcc: Agenda shrinks to its content (h131) and Recente bestanden packs right under it (y385); Nieuws van KVK sits under the title; no draft bar, no error toast. PASS.
+#3021 (KCC Agenda marked list): with one CalDAV event for esmee the card reads '14:00 Overleg KCC-team', row li.cn-calendar-widget__list-row 27px from the card edge (81 before). PASS (firstRowInsetLeft 23 is the compdiff task).
+nextcloud-vue#2664 (v1 items) merged 12:24Z and shipped in 2.286.0: KCC 'Recente bestanden' lists the recommended files on development 8c23f187. PASS; its MERGE PLEASE line is done.
+# Totals run d: 6 scenario checks PASS, 1 sandbox (dossiq), no red.
+Newman (tests/integration collection, seed.sh) on development 8c23f187: 185 requests, 256/256 assertions, 0 failures.
