@@ -1,0 +1,22 @@
+# portaliq live e2e, live-portaliq-1, 2026-12-02 12:00-14:50Z: NC 34.0.6 + PostgreSQL 16, php -S (8 workers), Redis (distributed + locking, added mid-run), files_antivirus 6.5.1 + clamscan (local EICAR-only signature; database.clamav.net unreachable).
+# Apps: OpenRegister main b44b29cb (+ #11596, now merged); portaliq development ab8697b7 + #3242 + #3249 (both merged since); dossiq, thematiq, integriq, opencatalogi, pipelinq, buildiq, decidiq development; ci-seed.sh.
+# FULL RUN (2 workers, --global-timeout=0): 387 passed, 68 failed, 58 skipped, 10 did not run (27.6 min). Reds rerun single-worker: 75 passed / 47 failed; then with Redis and #3259's cleanup: 56 passed / 28 failed.
+# FIXED this run (all merged): openregister#11596 (every upload 503 with files_antivirus 6.x: getScanner() size arg) -> ci-seed completes again;
+#   portaliq#3242 site-search :223 :248 :262 (page prose reaches OR _search via objectSummaryField body.markdown) 5/5;
+#   portaliq#3249 ci-seed closes the first-run dialogs (support note, dossiq dismiss-setup, thematiq skip) -> change-proposals-reach-the-case-page 5/5;
+#   portaliq#3259 six specs remove the client pages they seed (a full run left 28 active client pages; lowest-id wins the resident menu) -> what-the-citizen, withdrawing, portal-identity-*, site-mijn-case-cards green.
+# SANDBOX, not app reds: anonymous-form-file-upload 4 -> 5/5 once Redis is the distributed cache (the upload grant lives in ICacheFactory distributed; without memcache it does not survive the request: CI likely the same, check its config);
+#   identity-staff-account-screens :84, mail-templates-admin-screen :206, resident-identity-in-forms :339, form-statements-intro-and-confirmation-mail :458, site-mandates-the-represented-manage :215 (502): no mail transport;
+#   woo-parity (5) needs occ portaliq:example-site:install open-publicaties; woo-search-at-scale needs seed-woo-scale.sh; performance budget (6): php -S floor page.
+# STILL RED, with why:
+[chromium] › tests/e2e/woo-journey.spec.ts:513:2 J1 -- with decidiq enabled (dossiq now raises the Woo besluit through decidiq; CI e2e-additional-apps has neither decidiq nor pipelinq) it reaches publish and gets 503 opencatalogi_api_error: OR 'Register not found after filters' for opencatalogi's registers, admin's active org is dev-org (ci-seed) while the registers sit in Default Organisation. Same cross-organisation cause as 30 Nov.
+[chromium] › tests/e2e/woo-dossier-in-my-cases.spec.ts:203, :293, :305 -- not shadowing (0 leftover pages): the row opens and the case read answers "Deze zaak is niet van u."
+[chromium] › tests/e2e/operate-availability-report.spec.ts:82 -- #3126 (spec) + nextcloud-vue#2614 (refetch on endpointSource); 2.285.0 does not contain #2614 yet.
+[chromium] › tests/e2e/site-without-javascript.spec.ts:218 -- DiWoo category metadata not seedable (as 30 Nov).
+[chromium] › tests/e2e/contact-page-question-form-and-not-found.spec.ts:89, :109, :125 -- testids not-found-resident / contact-form-signed-out / schema-form not visible; not looked into.
+[chromium] › tests/e2e/site-member-voting-record.spec.ts:165, :184, :217 -- public-records-list not visible; not looked into.
+[chromium] › tests/e2e/site-location-map.spec.ts:47, :110 -- '3 locaties' heading / open-now text; not looked into.
+[chromium] › tests/e2e/identity-registered-details.spec.ts:109 -- deep-equality on the no-BRP answer (17 extra lines); not looked into.
+[chromium] › tests/e2e/partner-tasks.spec.ts:83 -- 'a handler with the action may ask a partner' falsy; not looked into.
+[chromium] › tests/e2e/signin-session-idle-warning.spec.ts:94 -- site-signout not visible; single-worker green on 30 Nov, flaky on timing.
+[chromium] › tests/e2e/traffic-kpi-cards.spec.ts:203 -- tile 'page views' lacks "7 days"; needs real traffic (30 Nov note).
