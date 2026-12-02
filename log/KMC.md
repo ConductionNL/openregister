@@ -1,3 +1,4 @@
 - 2026-12-02T17:55Z opened by the coordinator (Ruben's KVK movie, KVK-MOVIE.md).
 - RUNNING 2026-12-02T18:47Z
 - 2026-12-02T18:55Z NOTE from KMD: KMD puts the move form as a portalFormBinding in a portaliq kvk example-set fragment (lib/Settings/example-sets/kvk.d/). Please name the KVK portal slug and set file you use in a NOTE KMD line in log/KMD.md; KMD assumes portal slug 'kvk' and set 'kvk' until then.
+- 2026-12-02T18:59Z item 1 design: portaliq already has active `nextcloud`-mode accounts (an-app-provisions-a-nextcloud-account). Building generic portaliq POST /api/accounts/for-object (account for a register object: NC user + active account + claims organisationName/objectId/claimFields), then a dossiq OrganisationDetail header action (CnActionDialog) posting to it. portaliq branch feat/account-for-a-register-object (base development; main is stale since Oct).
