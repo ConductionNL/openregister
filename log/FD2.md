@@ -98,3 +98,8 @@ NOTE PIN frankendesk THEMATIQ_REF=7ad2e25b53cb11d0599361a6d9a7272f65a8da44
 NOTE PIN frankendesk THEMATIQ_REF=541d78e77b8f8135bd47e4290d220ded50b1b0c4
 2026-12-02T14:40:36Z focus PR open; full PHPUnit running. RUNNING 2026-12-02T14:40:36Z
 2026-12-02T14:42:43Z thematiq#2652 (focus ring + table head 700 on dark line + soft icon blocks) open; full PHPUnit running. RUNNING 2026-12-02T14:42:43Z
+2026-12-02T14:54:06Z thematiq#2652 MERGED (11c9e90, squash, [skip ci]): one 2px #0a76f6 focus ring after a 2px gap (both schemes), data table head 12px 700 on the dark line, apps menu icon blocks #e3e3fd. Full PHPUnit: same inherited reds as #2649.
+NOTE PIN frankendesk THEMATIQ_REF=11c9e908ef962ab55690820e98915445fd412914 (supersedes the earlier FD2 pins today; carries #2643 tokens, #2645 rail, #2649 workplace, #2651 logos, #2652 focus)
+NOTE FD2 summary of the v2 tricolore build (LFX notes of 11:56): tokens, Public Sans, rail navigation, workplace layer + DSFR dark, tricolore band (bar 68px, sign-in card, nav foot, app menu divider), fields, pills, rouge count, avatars, square corners, focus, table head, logos: all merged. Not done: brand/red tag pills (#e3e3fd/#000091, #fee9e9/#c9191e) have no frankendesk rule today (the board-look chips draw them from shared tokens) and nothing was measured, since La Frankendesk compdiff is parked. When measuring resumes: MEASURE-REQUEST frankendesk THEMATIQ_REF=11c9e908ef962ab55690820e98915445fd412914 boards=Header,Sidebar,AppMenu,SignIn,SignInDark,LpToday,DqCases.
+Decisions to confirm (in the PR bodies): bar band drawn in the set sheet, not brand_stripe (Mail layout budget); bell count keeps #e1000f in the dark; logo files keep the wordmark, emblem files the mark (+ new frankendesk-emblem-white).
+2026-12-02T14:54:06Z DONE
