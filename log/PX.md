@@ -68,3 +68,4 @@ RUNNING 2026-12-02T11:04:20Z
 - 2026-12-02 11:06 UTC: merged design-system #1303 (aa9ab00, squash, [skip ci]) after marking it ready; this covers TQB's 10:32 note (::after bell count, separator 2). TQB's 'Dossiq current' is the board (drawn with active=''), not compdiff.
 - MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=aa9ab00 boards=kvk-Header,kvk-Sidebar,kvk-Dashboard,kvk-LpStart,kvk-LpTeamLead with the spec rows in the 10:35 NOTE PIN (replaces the 10:35 request)
 - 2026-12-02 11:06 UTC: run ends: waiting on the coordinator's measurement of aa9ab00 (reports/kvk/<time>/); nothing else open for PX.
+- 2026-12-02 11:04 UTC: design-system #1303 merged by Ruben (aa9ab0073f78d27e7ade453c98b8ec97871eac5b); NEEDS-COORDINATOR merge line resolved. Open for the coordinator: the kvk.tsv spec rows (NOTE PIN above) and the MEASURE-REQUEST, now on DESIGN_SYSTEM_REF=aa9ab0073f78d27e7ade453c98b8ec97871eac5b.
