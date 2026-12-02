@@ -44,3 +44,4 @@ RUNNING 2026-12-02T10:02:59Z
 - 2026-12-02T10:35Z NOTE PIN kvk THEMATIQ_REF=908c045b61efd7e9af89511bbd0d09397ea474a6 DOSSIQ_REF=a6d508d8ddb987e5cb99d830b4e3598798e0f648
 - 2026-12-02T10:35Z MEASURE-REQUEST kvk THEMATIQ_REF=908c045b61efd7e9af89511bbd0d09397ea474a6 DOSSIQ_REF=a6d508d8ddb987e5cb99d830b4e3598798e0f648 boards=kvk-AppMenu,kvk-Sidebar
 - 2026-12-02T10:35Z run 23: lease released. Event needed: MEASURED kvk report for the request above (expect Sidebar 0/0 with My views visible; AppMenu 0 high once KH's seed carries the thematiq href).
+- 2026-12-02T11:03Z run 24: idle; no kvk report newer than 20261202-0756. Event needed: MEASURED kvk report for the 10:35Z MEASURE-REQUEST (THEMATIQ_REF 908c045, DOSSIQ_REF a6d508d).
