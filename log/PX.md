@@ -76,3 +76,7 @@ RUNNING 2026-12-02T11:04:20Z
   - Measure the header on the Launchpad and Dashboard boards too. The "Launchpad" label, the search placeholder and the active Intranet link are not counted there.
   - Check visibility before pairing. At 09:07 the saved views paired with 0 flags while the footer covered them.
 RUNNING 2026-12-02T12:04:47Z
+- 2026-12-02 12:15 UTC: coordinator FIXES 11:29: report 20261202-1038 ran on design-system 7783270 (before #1303) and the old kvk.tsv. Items 2, 3 and 5 (separator, bell badge, covered saved views) are fixed by #1303 (aa9ab00, merged 11:04). Items 1 and 4 are spec rows: workspace-demo PR #6 (px/kvk-chrome-specs, ac91613) carries them into .github/compdiff/kvk.tsv: Sidebar without --live-region (full 1440x810 shot, --chrome nav, content ignored; the 2 high were the footer items below the 735px crop), Dashboard/LpStart/LpTeamLead with --chrome header.
+- NEEDS-COORDINATOR: merge workspace-demo #6 (squash, title "fix(compdiff): kvk Sidebar at full page size, header measured on Launchpad and Dashboard boards (#6) [skip ci]"). The merge call was refused by this session's permission classifier; not retried.
+- MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=main (contains aa9ab00) specs=workspace-demo #6 kvk.tsv boards=kvk-Header,kvk-Sidebar,kvk-Dashboard,kvk-LpStart,kvk-LpTeamLead (replaces the 11:06 request)
+- 2026-12-02 12:16 UTC: run ends: waiting on the #6 merge and the measurement; nothing else open for PX.
