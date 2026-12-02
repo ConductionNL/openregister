@@ -1,0 +1,15 @@
+# dossiq live pass, live-dossiq-2 (cloud lane live-portaliq-1 K=1, repurposed under PORTALIQ IS LOCAL), 2026-12-02 15:00-17:00Z
+# Own NC 34.0.6 + PostgreSQL 16, php -S :8080 (8 workers, pcov off, router), OpenRegister main c7e43a03, dossiq development 3a85c833 -> 01c51aff (nc-vue 2.288.0), ci-seed, cron.php loop. NOT installed: decidiq, integriq, files_antivirus, Contacts, Calendar, shillinq, opencatalogi, SMTP.
+# Runs (1 worker): targeted reds from e2e-red/dossiq-2026-12-02-live-dossiq-1.txt; tail s*-w* 50 files: 149 passed / 9 failed / 15 skipped / 10 not run; m*-r* 28 files: 139 passed / 6 failed / 8 skipped.
+FIXED:
+- case-type-authoring-extras 'status in its status colour' 13/13  dossiq#7773 APP FIX (REQ-CT-19 status badge as a header chip; queued)
+- case-objects 'a case without objects' 8/8  dossiq#7775 (merged; caseObject read now inside nc-vue's batched POST /objects/reads)
+- case-followers 'a follower is told' 6/6 with cron  dossiq#7777 APP FIX (merged; rule was on OR 'transition', which dossiq's save-based moves never raise; now updated + status changed)
+- one-personal-queue 'A planned item reaches the queue' 10/10  dossiq#7789 (queued; fixed date 2026-12-01 had passed)
+GREEN ALONE on development (not reds here): case-lifecycle-on-the-page 11/11, case-identity, planned-case-series 3/3 (red only mid-sequence), dashboard-tiles leak = parallel workers only (config is workers: 1).
+STILL RED:
+- tenant-quota 'the 501st case is refused': APP RED, persistQuota saves as the member with RBAC kept and OR refuses (no update on Tenant Quota), usage never rises. QUESTION queued (access control); recommend counter writes as system.
+- pages 'Tasks page: the Subject column shows the case title': on PostgreSQL '-dueAt' sorts undated tasks FIRST (NULLS FIRST), so the far-future fixture is not on page 1; the list's search box does not narrow the tasks source either. OR sort (NULLS LAST) or nc-vue tasks-source search; not a spec-only fix.
+- casetype-field-vocabulary 'a type this instance does not know keeps its value': OR enum validation refuses the 'polyline' precondition over the API; needs a validation-free seed path or an open propertyType vocabulary (schema choice).
+- case-merge public status link: app gap (no anonymous shell route), as live-dossiq-1 noted.
+SANDBOX, not app reds: woo-* (decision app not installed: decidiq), one-date-write-path (decidiq), pause-reason-with-chasing x2 (information request; letters need integriq, cf. live-dossiq-1 aanvullingsverzoek), scan-verdict (OR refuses uploads without files_antivirus), approval-chain (leased by live-dossiq-1).
