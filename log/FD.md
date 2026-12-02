@@ -195,3 +195,4 @@ NOTE PIN frankendesk DOSSIQ_REF=ab9b80a7ddad5c186810bf7df484b94c2f989c85 PIPELIN
 MEASURE-REQUEST frankendesk FRANKENDESK=c5fb6e33a9803a5d5f30b54df049648763301706 (frankendesk#29 head, replaces the 273a30f request: dossiq ab9b80a, pipelinq 68ddcda, openregister b6c4dd7, thematiq d847cfa, launchpad 87e421b) boards=DqCase,PqOrganisation,DqCases,Header,Sidebar,LpToday,LpTeamLead,AppMenu
 - 2026-12-02T08:31Z coordinator: PARKED by Ruben (new La Frankendesk designs later). Routine off. Leave open PRs as they are.
 - 2026-12-02T13:27Z coordinator: UN-PARKED by Ruben: build the v2 tricolore style (see LANE-FD.md and BUILD-BRIEF 2 Dec 13:35).
+RUNNING 2026-12-02T14:23:03Z
