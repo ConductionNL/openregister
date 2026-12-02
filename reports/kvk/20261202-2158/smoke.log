@@ -1,0 +1,33 @@
+ok   enabled: thematiq launchpad user_oidc openregister dossiq pipelinq calendar
+ok   enabled: mail
+ok   enabled: spreed
+ok   enabled: contacts
+ok   enabled: learniq
+ok   enabled: decidiq
+ok   token set kvk
+ok   default language en
+ok   launchpad is the start page
+ok   theming name
+ok   pinned apps
+ok   KVK logo
+ok   sanne.verhoeven logs in
+ok   widget items for the Launchpad cards
+ok   KVK-account is the OpenID Connect provider
+ok   Keycloak realm kvk
+ok   login button KVK-account
+ok   only the KvK case types: 24
+ok   cases: 77
+ok   sanne reads cases
+ok   KVK 90733105 Groenwerk
+ok   BRP 999997002 Fenna
+ok   KVK news
+ok   work instructions in Werkinstructies
+ok   mail-unread for sanne.verhoeven
+ok   calendar for sanne.verhoeven
+openregister built from: 2c3aaa74562c70aaac12d532586a2195fc15f802
+dossiq built from: fa2134cf650b943f89a7a83c560e5318d1cd8b74
+pipelinq built from: 14337e6f4fb520dbe84d467b8a9d0ee030141d79
+thematiq built from: a55d8e2bcf4319382adefa0fc2a9423fff640a02
+launchpad built from: 5add1cffb0adeb5925e1b779e3443ddcd9431eab
+learniq built from: 46933473b338d5a51f8860dd9dc95ae62a701679
+decidiq built from: 1b169b0b1e97b552f077d6518b0822e2693f7b34

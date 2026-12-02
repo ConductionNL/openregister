@@ -1,0 +1,413 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 5.60kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22.23.5-bookworm-slim
+#2 ...
+
+#3 [internal] load metadata for docker.io/library/composer:2.11.3
+#3 DONE 0.7s
+
+#2 [internal] load metadata for docker.io/library/node:22.23.5-bookworm-slim
+#2 DONE 0.7s
+
+#4 [internal] load metadata for docker.io/library/nextcloud:34.0.6-apache
+#4 DONE 0.7s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 66B done
+#5 DONE 0.0s
+
+#6 [build 1/8] FROM docker.io/library/nextcloud:34.0.6-apache@sha256:143c5910670b7364debbbbe99a82924d96dfe0a5fcc00c2c8639b366ffc4916c
+#6 DONE 0.0s
+
+#7 [node 1/1] FROM docker.io/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#7 DONE 0.0s
+
+#8 [composer 1/1] FROM docker.io/library/composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 1.02kB done
+#9 DONE 0.0s
+
+#10 [build 6/8] COPY --chmod=0755 base/build-app.sh base/build-apps.sh /usr/local/bin/
+#10 CACHED
+
+#11 [apps  5/12] COPY --from=build /usr/src/nextcloud/custom_apps/ /usr/src/nextcloud/custom_apps/
+#11 CACHED
+
+#12 [apps  3/12] COPY demos/kvk/apps.env /apps.env
+#12 CACHED
+
+#13 [apps 11/12] COPY --chmod=0755 base/entrypoint.sh /demo-entrypoint.sh
+#13 CACHED
+
+#14 [build 7/8] COPY demos/kvk/apps.env /apps.env
+#14 CACHED
+
+#15 [apps  6/12] COPY demos/kvk/image/ /opt/demo/
+#15 CACHED
+
+#16 [build 2/8] COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+#16 CACHED
+
+#17 [apps 10/12] COPY base/demo.config.php /usr/src/nextcloud/config/
+#17 CACHED
+
+#18 [apps  8/12] RUN set -eux;     . /apps.env;     cd /usr/src/nextcloud/custom_apps;     for file in ${REQUIRED_FILES:-}; do test -e "$file"; done;     chown -R www-data:www-data /usr/src/nextcloud/custom_apps;     chown www-data:www-data /usr/src/nextcloud/config /usr/src/nextcloud/data /usr/src/nextcloud/.htaccess;     sed -i 's#/var/www/html#/usr/src/nextcloud#'         /etc/apache2/sites-available/000-default.conf /var/spool/cron/crontabs/www-data;     sed -i 's#<VirtualHost \*:80>#<VirtualHost *:*>#' /etc/apache2/sites-available/000-default.conf;     for config in /opt/demo/*.config.php; do         [ -e "$config" ] && cp "$config" /usr/src/nextcloud/config/;     done;     if [ -f /opt/demo/apache.conf ]; then cp /opt/demo/apache.conf /etc/apache2/conf-enabled/demo-routes.conf; fi
+#18 CACHED
+
+#19 [apps  2/12] COPY --chmod=0755 base/appstore-apps.sh base/install-apps.sh /usr/local/bin/
+#19 CACHED
+
+#20 [build 5/8] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends git unzip patch python3 make g++;     rm -rf /var/lib/apt/lists/*;     ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm;     ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx;     npm install -g npm@11
+#20 CACHED
+
+#21 [build 3/8] COPY --from=node /usr/local/bin/node /usr/local/bin/node
+#21 CACHED
+
+#22 [apps  7/12] COPY base/workday.php /opt/demo-base/workday.php
+#22 CACHED
+
+#23 [apps  4/12] RUN install-apps.sh /apps.env "34.0.6"
+#23 CACHED
+
+#24 [build 8/8] RUN --mount=type=secret,id=github_token build-apps.sh /apps.env
+#24 CACHED
+
+#25 [apps  9/12] COPY base/apache.conf /etc/apache2/conf-enabled/demo.conf
+#25 CACHED
+
+#26 [build 4/8] COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+#26 CACHED
+
+#27 [apps 12/12] WORKDIR /usr/src/nextcloud
+#27 CACHED
+
+#28 exporting to image
+#28 exporting layers done
+#28 writing image sha256:dc5cc289dd9aa3797e77ac3524625edf8ea4c19e38158019dec46e1ff79306c6 0.0s done
+#28 naming to docker.io/library/workspace-measure-kvk-apps done
+#28 DONE 0.0s
+Nextcloud was successfully installed
+thematiq 1.2.54-unstable.20261128123104 enabled
+launchpad 1.1.28-unstable.20261129190000 enabled
+user_oidc 8.13.0 enabled
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+openregister 2.2.0-dev.67 enabled
+dossiq 0.4.76-unstable.20261130140644 enabled
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+pipelinq 0.5.55-unstable.20261129073600 enabled
+learniq 0.3.35-unstable.20261130075636 enabled
+decidiq 1.2.40-unstable.20261129180000 enabled
+calendar 6.7.0 enabled
+eurooffice 11.0.6 enabled
+System config value allow_local_remote_servers set to boolean true
+firstrunwizard 7.0.0-dev.0 disabled
+dashboard already enabled
+mail 5.13.5 enabled
+spreed 24.0.8 enabled
+contacts 8.10.0 enabled
+Set mode for background jobs to 'cron'
+System config value skeletondirectory set to string /opt/demo/skeleton
+System config value templatedirectory set to empty string
+Config value 'shareapi_restrict_user_enumeration_to_group' for app 'core' is now set to 'yes', stored as mixed in fast cache
+System config value default_language set to string nl
+System config value default_locale set to string nl_NL
+System config value default_phone_region set to string NL
+System config value defaultapp set to string launchpad
+Config value 'restricted_set_confirmations' for app 'thematiq' is now set to '{"kvk":{"uid":"admin","at":"2026-11-30T14:37:00Z"}}', stored as mixed in fast cache
+Switched the active token set from nextcloud to kvk.
+Applied to Nextcloud theming: primary_color, background_color.
+Updated logoMime to image/svg+xml
+Updated logoheaderMime to image/svg+xml
+Updated faviconMime to image/svg+xml
+Updated name to Kamer van Koophandel
+Updated slogan to Demo-omgeving, alle gegevens zijn verzonnen
+Updated url to https://github.com/ConductionNL/workspace-demo
+Config value 'menu.pinned' for app 'thematiq' is now set to '["launchpad","dossiq","pipelinq","calendar","mail"]', stored as mixed in fast cache
+Config value 'menu.showCreateRow' for app 'thematiq' is now set to 'false', stored as mixed in fast cache
+Config value 'menu.topBarTitles' for app 'thematiq' is now set to 'true', stored as mixed in fast cache
+Config value 'menu.hidden' for app 'thematiq' is now set to '["dashboard","photos","activity","openregister","richdocuments","office"]', stored as mixed in fast cache
+Config value 'appstore_link_shown' for app 'core' is now set to '0', stored as boolean in fast cache
+Note: When this key is not set, the link is also hidden while a valid subscription is available or while "appstoreenabled" is disabled. Setting this key explicitly takes precedence over both.
+Config value 'menu.rowsAboveFold' for app 'thematiq' is now set to '3', stored as mixed in fast cache
+Config value 'menu.personalPolicy' for app 'thematiq' is now set to '{"pinned":"additive","hidden":"additive"}', stored as mixed in fast cache
+Config value 'app_menu_config' for app 'thematiq' is now set to '{
+  "groups": [{"title": {"nl": "Apps", "en": "Apps"}, "apps": [
+    {"id": "launchpad", "title": {"nl": "Intranet", "en": "Intranet"}, "description": {"nl": "nieuws en mijn werk", "en": "news and my work"}},
+    {"id": "dossiq", "description": {"nl": "zaken Handelsregister", "en": "Business Register cases"}},
+    {"id": "pipelinq", "description": {"nl": "klantcontact KCC", "en": "customer contact centre"}},
+    {"id": "files", "description": {"nl": "documenten en dossiers", "en": "documents and files"}},
+    {"id": "calendar", "description": {"nl": "afspraken en spreekuren", "en": "appointments and office hours"}},
+    {"id": "mail", "title": {"nl": "Mail", "en": "Mail"}, "description": {"nl": "postbus Handelsregister", "en": "Business Register mailbox"}},
+    {"id": "spreed", "description": {"nl": "overleg met je team", "en": "talk with your team"}},
+    {"id": "learniq", "title": {"nl": "Werkinstructies", "en": "Work instructions"}, "description": {"nl": "learniq, procedures", "en": "learniq, procedures"}},
+    {"id": "decidiq", "title": {"nl": "Besluiten", "en": "Decisions"}, "description": {"nl": "decidiq, weigeringen", "en": "decidiq, refusals"}},
+    {"id": "thematiq", "title": {"nl": "Thema", "en": "Theme"}, "description": {"nl": "thematiq, huisstijl", "en": "thematiq, house style"}, "href": "/index.php/settings/user/theming"},
+    {"id": "contacts", "title": {"nl": "Contacten", "en": "Contacts"}, "description": {"nl": "collega's en kantoren", "en": "colleagues and offices"}}
+  ]}],
+  "external_title": {"nl": "KVK-systemen", "en": "KVK systems"},
+  "hint": {"nl": "Sleep een app naar de bovenbalk om hem vast te zetten", "en": "Drag an app to the top bar to pin it"},
+  "manage_label": {"nl": "Appmenu instellen", "en": "Set up the apps menu"}
+}', stored as mixed in fast cache
+Config value 'menu.externalApps' for app 'thematiq' is now set to '[
+  {"id": "handelsregister", "title": "Handelsregister", "payoff": "HR-kernregistratie", "url": "https://www.kvk.nl/zoeken/", "icon": {"library": "building"}, "visible": true, "order": 0},
+  {"id": "mijn-kvk", "title": "Mijn KVK", "payoff": "de klantomgeving", "url": "https://mijn.kvk.nl/", "icon": {"library": "people"}, "visible": true, "order": 1},
+  {"id": "ubo-register", "title": "UBO-register", "payoff": "belanghebbenden", "url": "https://www.kvk.nl/ubo/", "icon": {"library": "key"}, "visible": true, "order": 2},
+  {"id": "deponeringen", "title": "Deponeringen", "payoff": "jaarrekeningen", "url": "https://www.kvk.nl/deponeren/", "icon": {"library": "book"}, "visible": true, "order": 3}
+]', stored as mixed in fast cache
+Config value 'search_placeholders' for app 'thematiq' is now set to '{"dossiq": "Zoek op KVK-nummer", "launchpad": "Zoek op het intranet", "/apps/launchpad/dashboards/": "Zoek in alle apps"}', stored as mixed in fast cache
+bezwaar-beroep 1.8.0: installed. Package 'bezwaar-beroep': 31 row(s) written, 0 adopted, 11 already present.
+  0 row(s) refreshed, 11 kept as this instance holds them: b3c1a000-0000-4000-a000-00000000be2a, b3c1a000-0000-4000-a000-0000000b2a01, b3c1a000-0000-4000-a000-0000000b2a02, b3c1a000-0000-4000-a000-0000000b2a03, b3c1a000-0000-4000-a000-0000000b2a04, b3c1a000-0000-4000-a000-0000000b2a05, b3c1a000-0000-4000-a000-0000000b2a06, b3c1a000-0000-4000-a000-0000000b2a07, b3c1a000-0000-4000-a000-0000000b2a08, b3c1a000-0000-4000-a000-0000000b2a09, b3c1a000-0000-4000-a000-0000000b2a10
+handelsregister-inschrijving 1.0.0: installed. Package 'handelsregister-inschrijving': 202 row(s) written, 0 adopted, 0 already present.
+  0 row(s) refreshed, 0 kept as this instance holds them
+handelsregister-mutaties 1.0.0: installed. Package 'handelsregister-mutaties': 314 row(s) written, 0 adopted, 0 already present.
+  0 row(s) refreshed, 0 kept as this instance holds them
+handelsregister-kwaliteit 1.0.0: installed. Package 'handelsregister-kwaliteit': 161 row(s) written, 0 adopted, 0 already present.
+  0 row(s) refreshed, 0 kept as this instance holds them
+Example set kvk (KVK (hackathon demo)), fragments from: openregister, dossiq, pipelinq
+Register brp: imported
+Register kvk: imported
+Register bag: imported
+brp ingeschreven-persoon: 11 checked
+kvk maatschappelijke-activiteit: 10 checked
+kvk vestiging: 10 checked
+bag pand: 4 checked
+bag nummeraanduiding: 4 checked
+bag verblijfsobject: 4 checked
+dossiq brpPerson: 11 checked
+dossiq kvkCompany: 8 checked
+dossiq informatieobjecttype: 1 checked
+dossiq case: 77 checked
+dossiq role: 14 checked
+dossiq informatieobject: 11 checked
+dossiq zaakinformatieobject: 11 checked
+dossiq result: 4 checked
+pipelinq ticketCategory: 9 checked
+pipelinq client: 11 checked
+pipelinq contact: 9 checked
+pipelinq relationship: 9 checked
+pipelinq ticket: 31 checked
+pipelinq appointmentResource: 3 checked
+pipelinq appointmentService: 3 checked
+pipelinq appointmentBooking: 9 checked
+dossiq case: 4 change(s) checked
+Every object passes its schema. No account, group or object of the set was written.
+A required register the instance lacked was imported, and a cast organisation it lacked was created, because the check needs them.
+Example set kvk (KVK (hackathon demo)), fragments from: openregister, dossiq, pipelinq
+Daily refresh: kvk
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Register brp: already there
+Register kvk: already there
+Register bag: already there
+Group kvk-medewerkers: created
+Group kvk-kcc: created
+Group kvk-registratie: created
+Group kvk-ubo-register: created
+Group kvk-kwaliteit: created
+Group kvk-handhaving: created
+Group kvk-juridische-zaken: created
+Group kvk-afscherming: created
+Group kvk-deponeringen: created
+Group controllers: named
+Group dossiq-medewerkers: named
+Group dossiq-coordinators: named
+Account sanne.verhoeven: created
+Account yusuf.demir: created
+Account iris.brouwer: created
+Account marco.hendriks: created
+Account petra.kwakman: created
+Account thomas.akkerman: created
+Account noor.elidrissi: created
+Account ruud.hofstede: created
+Account lotte.degraaf: created
+Account esmee.vos: created
+Account bas.wolters: created
+Membership kvk-medewerkers / sanne.verhoeven: created
+Membership kvk-registratie / sanne.verhoeven: created
+Membership kvk-medewerkers / yusuf.demir: created
+Membership kvk-registratie / yusuf.demir: created
+Membership kvk-medewerkers / iris.brouwer: created
+Membership kvk-ubo-register / iris.brouwer: created
+Membership kvk-medewerkers / marco.hendriks: created
+Membership kvk-kwaliteit / marco.hendriks: created
+Membership kvk-medewerkers / petra.kwakman: created
+Membership kvk-handhaving / petra.kwakman: created
+Membership kvk-medewerkers / thomas.akkerman: created
+Membership kvk-juridische-zaken / thomas.akkerman: created
+Membership kvk-medewerkers / noor.elidrissi: created
+Membership kvk-afscherming / noor.elidrissi: created
+Membership kvk-medewerkers / ruud.hofstede: created
+Membership kvk-registratie / ruud.hofstede: created
+Membership kvk-kcc / ruud.hofstede: created
+Membership controllers / ruud.hofstede: created
+Membership kvk-medewerkers / lotte.degraaf: created
+Membership kvk-deponeringen / lotte.degraaf: created
+Membership kvk-medewerkers / esmee.vos: created
+Membership kvk-kcc / esmee.vos: created
+Membership kvk-medewerkers / bas.wolters: created
+Membership kvk-kcc / bas.wolters: created
+Membership dossiq-medewerkers / sanne.verhoeven: created
+Membership dossiq-medewerkers / yusuf.demir: created
+Membership dossiq-medewerkers / iris.brouwer: created
+Membership dossiq-medewerkers / marco.hendriks: created
+Membership dossiq-medewerkers / petra.kwakman: created
+Membership dossiq-medewerkers / thomas.akkerman: created
+Membership dossiq-medewerkers / noor.elidrissi: created
+Membership dossiq-medewerkers / ruud.hofstede: created
+Membership dossiq-medewerkers / lotte.degraaf: created
+Membership dossiq-coordinators / ruud.hofstede: created
+Change dossiq/kvk-groenwerk-bv-uitkomst: created
+Change dossiq/kvk-groenwerk-voortzetting-uitkomst: created
+Change dossiq/kvk-kwakkel-jaarrekening-2024-uitkomst: created
+Change dossiq/kvk-nordlicht-inschrijving-uitkomst: created
+App config dossiq/menu_overlay: created
+App config pipelinq/crm_group: created
+App config pipelinq/crm_read_group: created
+App config pipelinq/brp.allowed_groups: created
+App config pipelinq/walkthrough_autostart: created
+App config pipelinq/currency: created
+App config pipelinq/setup_dismissed_version: created
+App config pipelinq/manifest_delta: created
+User preference dossiq/sanne.verhoeven/pref_walkthrough_completed_version: created
+User preference dossiq/yusuf.demir/pref_walkthrough_completed_version: created
+User preference dossiq/iris.brouwer/pref_walkthrough_completed_version: created
+User preference dossiq/marco.hendriks/pref_walkthrough_completed_version: created
+User preference dossiq/petra.kwakman/pref_walkthrough_completed_version: created
+User preference dossiq/thomas.akkerman/pref_walkthrough_completed_version: created
+User preference dossiq/noor.elidrissi/pref_walkthrough_completed_version: created
+User preference dossiq/ruud.hofstede/pref_walkthrough_completed_version: created
+User preference dossiq/lotte.degraaf/pref_walkthrough_completed_version: created
+User preference dossiq/sanne.verhoeven/pref_cn_saved_view_menu: created
+View dossiq/sanne-inschrijvingen-vandaag: created
+View dossiq/sanne-termijn-deze-week: created
+brp ingeschreven-persoon: 11 declared, 11 created, 0 already there, 11 found afterwards
+kvk maatschappelijke-activiteit: 10 declared, 10 created, 0 already there, 10 found afterwards
+kvk vestiging: 10 declared, 10 created, 0 already there, 10 found afterwards
+bag pand: 4 declared, 4 created, 0 already there, 4 found afterwards
+bag nummeraanduiding: 4 declared, 4 created, 0 already there, 4 found afterwards
+bag verblijfsobject: 4 declared, 4 created, 0 already there, 4 found afterwards
+dossiq brpPerson: 11 declared, 11 created, 0 already there, 11 found afterwards
+dossiq kvkCompany: 8 declared, 8 created, 0 already there, 8 found afterwards
+dossiq informatieobjecttype: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq case: 77 declared, 77 created, 0 already there, 77 found afterwards
+dossiq role: 14 declared, 14 created, 0 already there, 14 found afterwards
+dossiq informatieobject: 11 declared, 11 created, 0 already there, 11 found afterwards
+dossiq zaakinformatieobject: 11 declared, 11 created, 0 already there, 11 found afterwards
+dossiq result: 4 declared, 4 created, 0 already there, 4 found afterwards
+pipelinq ticketCategory: 9 declared, 9 created, 0 already there, 9 found afterwards
+pipelinq client: 11 declared, 11 created, 0 already there, 11 found afterwards
+pipelinq contact: 9 declared, 9 created, 0 already there, 9 found afterwards
+pipelinq relationship: 9 declared, 9 created, 0 already there, 9 found afterwards
+pipelinq ticket: 31 declared, 31 created, 0 already there, 31 found afterwards
+pipelinq appointmentResource: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq appointmentService: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq appointmentBooking: 9 declared, 9 created, 0 already there, 9 found afterwards
+Every declared account, group and object is on this instance.
+Notification with ID 63
+Notification with ID 64
+Notification with ID 65
+Job class:            OCA\Pipelinq\BackgroundJob\SyncRegisterAccessJob
+Arguments:            null
+Type:                 timed
+
+Last checked:         2026-12-02T22:36:25+00:00
+Reserved at:          -
+Last executed:        1970-01-01T00:00:00+00:00
+Last duration:        0
+Next execution:       1970-01-01T00:05:00+00:00
+
+Forcing execution of the job
+
+Job executed!
+
+Job class:            OCA\Pipelinq\BackgroundJob\SyncRegisterAccessJob
+Arguments:            null
+Type:                 timed
+
+Last checked:         2026-12-02T22:36:25+00:00
+Reserved at:          -
+Last executed:        2026-12-02T22:44:56+00:00
+Last duration:        1
+Next execution:       2026-12-02T22:49:56+00:00
+Installed template mijn-werkdag version 6 (UUID: 4f75b410-c0b7-44d2-88f5-6645e99e10ab).
+Groups: (none). Default for everyone: yes.
+Its lists read these registers: dossiq, pipelinq, decidiq. A list whose register is not on this instance is hidden for members.
+Personal dashboards are off. Members will see this template read-only and its compulsory widgets have no effect. Turn on "allow personal dashboards" in the LaunchPad admin settings to give each member their own copy.
+Installed template teamleider version 1 (UUID: d8728237-bbd6-4135-8248-d63af66ec79e).
+Groups: dossiq-coordinators. Default for everyone: no.
+Its lists read these registers: dossiq. A list whose register is not on this instance is hidden for members.
+Personal dashboards are off. Members will see this template read-only and its compulsory widgets have no effect. Turn on "allow personal dashboards" in the LaunchPad admin settings to give each member their own copy.
+Loaded demo seed kvk-boards (language nl).
+Languages: nl, en.
+Users created: none.
+Groups created: none.
+Catalogue: 0 added, 0 updated.
+Announcements: 3.
+Vandaag (kvk/LpStart) created: 9 widgets, uuid 3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d01
+Mijn team (kvk/LpTeamLead) created: 7 widgets, uuid 3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d02
+Dashboard (kvk/Dashboard) created: 7 widgets, uuid 3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03
+Setup wizard marked complete.
+24 case types kept, 33 case types and cases purged.
+purged 89c5a6c6-32d5-4564-a7ca-295436d09c46 from "case" (ARCHIVAL RECORD)
+purged 3b6c7d7e-5941-4e1d-9b6f-3b457e0201d1 from "caseType"
+purged f3739422-fa55-4ba3-86c9-cf0792826eeb from "caseType"
+purged 4a88e33c-0cef-422d-9a1a-8f29106bac5c from "caseType"
+purged e2c321f3-96a9-452a-8071-19639d6edfa6 from "caseType"
+purged a11bc6b1-ebee-42b7-98ee-8e972a7a273f from "caseType"
+purged d98ab545-75e4-49d8-9e8d-b23a0a0f31a0 from "caseType"
+purged a6198cf9-4a07-4d6e-911a-a601d1fdeeaf from "caseType"
+purged 7dfb531e-8a8a-4826-86a9-9c8ff083451d from "caseType"
+purged a15ba25b-1c78-4164-b785-1df68c1f3b59 from "caseType"
+purged 75d0c742-00f0-4f46-aa83-876d6e38bb35 from "caseType"
+purged 1242ad87-b232-4bf7-a4fa-a4620ba5c263 from "caseType"
+purged cf55d284-c7cb-439b-8d36-705cdbe2b130 from "caseType"
+purged 483cd727-cf85-4fac-a479-058879cdee8b from "caseType"
+purged b3c1a000-0000-4000-a000-00000000f001 from "caseType"
+purged b3c1a000-0000-4000-a000-00000000f002 from "caseType"
+purged c4e7e000-0000-4000-a000-000000000101 from "caseType"
+purged c4e7e000-0000-4000-a000-000000000102 from "caseType"
+purged 3c0f5a00-0000-4000-a000-00000000a002 from "caseType"
+purged 3c0f5a00-0000-4000-a000-00000000a001 from "caseType"
+purged 5e7a1000-0000-4000-a000-000000000001 from "caseType"
+purged 5e7a1000-0000-4000-a000-000000000002 from "caseType"
+purged 5e7a1000-0000-4000-a000-000000000003 from "caseType"
+purged 66ce81ad-7ebc-4ade-a487-7e96ea996587 from "caseType"
+purged c39ea4aa-a078-57c4-a2df-8f4ad1507a87 from "caseType"
+purged ec042744-0941-59d9-96bc-1abac7f36d71 from "caseType"
+purged 8c831a9f-d7b0-59a7-9bae-60cd6b15f376 from "caseType"
+purged cde0095e-f462-5781-ae3b-3b994a56c3c4 from "caseType"
+purged 4f6f897c-20c9-5f3e-9242-025df86ca038 from "caseType"
+purged fd452b2a-0f6c-5dee-9f52-339e836567bd from "caseType"
+purged 9a39817b-9bee-51a8-8f86-c5b4cdebf4fa from "caseType"
+purged 9e4fe525-6aac-525c-978e-c3d74bc0213d from "caseType"
+purged 0bb7810f-ca79-52b2-8b6d-0508eabec8d7 from "caseType"
+No running term on HR-2026-0405; it is not counted as waiting on the entrepreneur.
+No running term on HR-2026-0410; it is not counted as waiting on the entrepreneur.
+No running term on HR-2026-0393; it is not counted as waiting on the entrepreneur.
+No running term on HR-2026-0392; it is not counted as waiting on the entrepreneur.
+No running term on HR-2026-0391; it is not counted as waiting on the entrepreneur.
+Config value 'allow_insecure_http' for app 'user_oidc' is now set to '1', stored as boolean in lazy cache
+6 events in the calendar of sanne.verhoeven.
+3 events in the calendar of ruud.hofstede.
+2 events in the calendar of esmee.vos.
+Config value webpush_vapid_pubkey of app notifications deleted
+Config value webpush_vapid_privkey of app notifications deleted
+Config value audit_chain_keyed_from of app openregister deleted
+Config value voter_token_secret of app decidiq deleted
+.htaccess has been updated
+System config value dbhost set to ***REMOVED SENSITIVE VALUE***
+Snapshot written to out/kvk.
