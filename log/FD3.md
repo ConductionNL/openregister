@@ -74,3 +74,4 @@ MEASURE-REQUEST frankendesk FRANKENDESK_REF=4c4cb04 OPENREGISTER_REF=b6c4dd7f78a
 NEEDS-COORDINATOR: nextcloud-vue npm release carrying c1691a3 + 300f45c + 304d740, then FD3 bumps dossiq's lock in #7711. Next run needs that release or a MEASURED frankendesk report newer than 20261201-1841. Lease released.
 2026-12-01T23:17:30Z idle: no nextcloud-vue release (npm latest 2.284.1), no MEASURED frankendesk newer than 20261201-1841. NEEDS-COORDINATOR from 23:03:41Z stands; next run needs one of those two events.
 2026-12-02T00:06:21Z idle: no nextcloud-vue release (npm latest 2.284.1), no MEASURED frankendesk newer than 20261201-1841. NEEDS-COORDINATOR from 23:03:41Z stands; next run needs one of those two events.
+2026-12-02T00:11:58Z idle: no nextcloud-vue release (npm latest 2.284.1), no MEASURED frankendesk newer than 20261201-1841. NEEDS-COORDINATOR from 23:03:41Z stands; next run needs one of those two events.
