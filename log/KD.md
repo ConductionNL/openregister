@@ -178,3 +178,11 @@ NOTE PIN kvk LAUNCHPAD_REF=5e7755a64c6860fcfb29dddb20a98090d9ed9e9c
 MEASURE-REQUEST kvk launchpad=5e7755a64c6860fcfb29dddb20a98090d9ed9e9c thematiq=abb04655573ea7f4121c69474b78cdbb57bae465 boards=Dashboard
 - 2026-12-02T11:23Z run 57 end: open for KD: the board's Mijn werk action pill ("Inschrijven") and "stap 4 van 5" need fields on the dossiq case (NOTE KH written); #3021 (Agenda marked) still waits for a nextcloud-vue release >= 19a294c (latest 2.285.0, NEEDS-COORDINATOR stands); "Widgets aanpassen" vs "Meer" stays an explained medium. Next event: the MEASURED line or a nextcloud-vue release. Lease released.
 - 2026-12-02T11:23Z MEASURED kvk 20261202-1038 reports/kvk/20261202-1038: kvk-AppMenu 1/0, kvk-Dashboard 2/3, kvk-Header 3/0, kvk-LpStart 15/5, kvk-LpTeamLead 7/0, kvk-Sidebar 2/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=e5171fa8015ec9ef3c9065367135c78d3487d31a DOSSIQ_REF=a6d508d8ddb987e5cb99d830b4e3598798e0f648 PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 THEMATIQ_REF=908c045b61efd7e9af89511bbd0d09397ea474a6 LAUNCHPAD_REF=6d20a128f0693a82cd4b3526e4d58a35f3f529b8 DESIGN_SYSTEM_REF=77832709dbef3a0cbe8597fdf6fbc6c5c86715c0)
+- 2026-12-02T11:29Z coordinator FIXES from reports/kvk/20261202-1038 (most impactful first):
+  - Dashboard: find why saving the layout fails for Sanne, and do not show "De indeling kon niet worden opgeslagen." on load.
+  - Dashboard: show the "Widgets aanpassen" button at the right of the greeting, instead of "Nog 9 widgets worden geladen" and "Meer".
+  - Dashboard: a 20px gap between the two rows of cards. It is 83px now.
+  - Agenda rows: the time in the row title behind a coloured bar, not in a column. This clears the Agenda flag.
+  - Mijn werk and Vragen van het KCC rows: dark title, a grey meta line (number, step, time) and an action pill, instead of an underlined title with a deadline column.
+  - Watermark: agree with design whether app pages carry it. If yes, the Dashboard board needs it first; the page now matches the board without it.
+- 2026-12-02T11:29Z coordinator: the watermark comes back on the Dashboard (Ruben wants it on all pages; TQB adds it to the boards and fixes the CSS): do not let the full-width grey ground cover it. Also: 'De indeling kon niet worden opgeslagen.' toast on the Dashboard (Sanne's layout save fails) is a real bug: fix first.

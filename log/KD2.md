@@ -218,3 +218,10 @@ RUNNING 2026-12-02T11:12:21Z
 - 2026-12-02T11:25Z launchpad #3033 MERGED (by the coordinator, bb28e31d24f0901ee1b7fb164a6004dc5246b575); its NEEDS-COORDINATOR cleared.
 NOTE PIN kvk LAUNCHPAD_REF=bb28e31d24f0901ee1b7fb164a6004dc5246b575
 MEASURE-REQUEST kvk LAUNCHPAD_REF=bb28e31d24f0901ee1b7fb164a6004dc5246b575 THEMATIQ_REF=7f6df17b60dddef35f7df8230ee70a9562734c1a boards=kvk-LpStart
+- 2026-12-02T11:29Z coordinator FIXES from reports/kvk/20261202-1038 (most impactful first):
+  - Snel naar: eight separate tiles with orange icons and dark centred labels, without the two frames.
+  - Mijn werkvoorraad: a plain list of four cases with a meta line, without table, pager and "Toevoegen".
+  - Vandaag eerst: four items with a time column, dark titles, a grey meta line and the subtitle "uit Dossiq en je agenda".
+  - Page below the band: KVK grey (rgb 239), as on the Dashboard, so the white page and the watermark match the board.
+  - Figures: 7 zaken op mijn naam, 1 afspraak balie, 2 termijnen deze week, 3 vragen van het KCC, in 162px tiles with one-line labels. Add the balie appointment to the summary line. Move the greeting 8px right and 6px up.
+  - Werkinstructies: all four cards at full height, dark titles, an orange 18px "nieuw" pill. Nieuws: a meta line per card. Team: one strip with "11 collega's, 9 aanwezig" and the team lead line.

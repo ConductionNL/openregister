@@ -214,3 +214,10 @@ RUNNING 2026-12-02T11:15Z
 NEEDS-COORDINATOR: merging nextcloud-vue #2663 was refused in this cloud session by the permission layer (squash merge via gh api). Please merge it (squash, title ending [skip ci]) and release; then launchpad needs 'barListAvatars' in ChartHost CHART_PROP_KEYS + content.barListAvatars true on the teamleider Werkvoorraad placement (KD3 does that after the release).
 - 2026-12-02T11:40Z run 39 ends (lease released). Needs: #2663 merged + npm release, or MEASURED kvk for 1c04f24.
 - 2026-12-02T11:23Z MEASURED kvk 20261202-1038 reports/kvk/20261202-1038: kvk-AppMenu 1/0, kvk-Dashboard 2/3, kvk-Header 3/0, kvk-LpStart 15/5, kvk-LpTeamLead 7/0, kvk-Sidebar 2/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=e5171fa8015ec9ef3c9065367135c78d3487d31a DOSSIQ_REF=a6d508d8ddb987e5cb99d830b4e3598798e0f648 PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 THEMATIQ_REF=908c045b61efd7e9af89511bbd0d09397ea474a6 LAUNCHPAD_REF=6d20a128f0693a82cd4b3526e4d58a35f3f529b8 DESIGN_SYSTEM_REF=77832709dbef3a0cbe8597fdf6fbc6c5c86715c0)
+- 2026-12-02T11:29Z coordinator FIXES from reports/kvk/20261202-1038 (most impactful first):
+  - Nieuws: two square cards with a 4px orange bottom border, without the extra frame. This clears up to 4 high.
+  - Band: a fifth tile "afspraken balie vandaag", and tiles 157 to 170px wide with a short second line, so labels do not wrap.
+  - Chart cards keep their own height, so Werkvoorraad per medewerker and Doorlooptijd per zaaktype are not stretched.
+  - Termijnen in gevaar: count next to the title, bordered action buttons and all six rows without cut-off.
+  - Werkvoorraad per medewerker: avatars, 48px rows and the red overdue part with its number.
+  - Team vandaag: filled initial avatars, plain names with the role as meta, and the presence state per person. Page below the band in KVK grey, as on the Dashboard.

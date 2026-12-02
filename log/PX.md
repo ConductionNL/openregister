@@ -69,3 +69,9 @@ RUNNING 2026-12-02T11:04:20Z
 - MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=aa9ab00 boards=kvk-Header,kvk-Sidebar,kvk-Dashboard,kvk-LpStart,kvk-LpTeamLead with the spec rows in the 10:35 NOTE PIN (replaces the 10:35 request)
 - 2026-12-02 11:06 UTC: run ends: waiting on the coordinator's measurement of aa9ab00 (reports/kvk/<time>/); nothing else open for PX.
 - 2026-12-02 11:04 UTC: design-system #1303 merged by Ruben (aa9ab0073f78d27e7ade453c98b8ec97871eac5b); NEEDS-COORDINATOR merge line resolved. Open for the coordinator: the kvk.tsv spec rows (NOTE PIN above) and the MEASURE-REQUEST, now on DESIGN_SYSTEM_REF=aa9ab0073f78d27e7ade453c98b8ec97871eac5b.
+- 2026-12-02T11:29Z coordinator FIXES from reports/kvk/20261202-1038 (most impactful first):
+  - Capture the Sidebar at the board's full size, or the nav at 810px high. The 2 high on the Sidebar come from the 735px capture.
+  - The Header separator before the avatar is reported missing, but it is drawn at the same pixel as on the board.
+  - The bell badge reads as absent while live shows a number.
+  - Measure the header on the Launchpad and Dashboard boards too. The "Launchpad" label, the search placeholder and the active Intranet link are not counted there.
+  - Check visibility before pairing. At 09:07 the saved views paired with 0 flags while the footer covered them.
