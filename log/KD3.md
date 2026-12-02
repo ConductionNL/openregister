@@ -184,3 +184,4 @@ RUNNING 2026-12-01T20:07Z
 - 2026-12-01T23:15Z run 31: nothing to do now. No kvk report newer than 20261201-1807 (request for LAUNCHPAD_REF=b26139e stands). Needs: MEASURED kvk for b26139e.
 - 2026-12-02T00:08Z run 32: nothing to do now. No kvk report newer than 20261201-1807 (request for LAUNCHPAD_REF=b26139e stands). Needs: MEASURED kvk for b26139e.
 - 2026-12-02T00:15Z run 33: nothing to do now. No kvk report newer than 20261201-1807 (request for LAUNCHPAD_REF=b26139e stands). Needs: MEASURED kvk for b26139e.
+- 2026-12-02T01:07Z run 34: nothing to do now. No kvk report newer than 20261201-1807 (request for LAUNCHPAD_REF=b26139e stands); npm latest still 2.284.1. Needs: MEASURED kvk for b26139e.
