@@ -7441,3 +7441,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T12:42:45Z session-20261202T124232-7861be00 cloud-or-reviewer-5 nothing to review: share 5 (open, non-draft, base main) is only #11573 f9cc586f (APPROVE at head)
 2026-12-02T12:48:21Z helper-dossiq-3-20261202T124821-ce8fbd3a helper-dossiq-3: lease held by session-20261202T122619-0781f030 until 13:56Z, ended at once
 2026-12-02T12:50:25Z session-20261202T123401-6c2fcc6e helper-dossiq-2 built dossiq#7732 (method-decomposition 8td1: TermDefinitions' static readers -> Term/TermDefinitionReader, 2 StaticAccess suppressions gone), locally green; merge refused by permission check, MERGE PLEASE queued, change lease released. 8td2 (carryForwardStates -> Status/CarriedForwardStates, 1 more) built on its own branch, full suite running.
+2026-12-02T12:52:40Z session-20261202T125235-5201c1b0 helper-portaliq-1: lease held by session-20261202T115336-1e388654 until 14:06Z, ended at once
