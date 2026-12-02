@@ -156,3 +156,8 @@ PRs you already have open in those three repos ([skip ci]), and start NO new wor
 Work in the app repos (thematiq, launchpad, dossiq, pipelinq, openregister, nextcloud-vue, design-system) continues as
 normal. Pin changes for a demo: write `NOTE PIN <demo> <APP>_REF=<sha>` in your log; the coordinator carries them into
 the new repo. Write `QUIET <demo repos>` in your log once you have nothing open in them.
+
+## La Frankendesk PARKED; KvK until pixel perfect (Ruben, 2 Dec 2026 08:35)
+Ruben wants new La Frankendesk designs later. Lanes FD, FD2, FD3 are parked (routines off); no more frankendesk
+measurements. Every remaining lane works on KvK until every kvk board meets the pixel-perfect exit. Shared-code
+changes still go behind options with the old default (Zuiddrecht and La Frankendesk must not change).
