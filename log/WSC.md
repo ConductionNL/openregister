@@ -1,1 +1,2 @@
 - 2026-12-02T19:18Z opened by the coordinator (WORKSPACE-TYPES.md, Ruben 2 Dec).
+- 2026-12-02T19:20Z coordinator: superseded by apps-extra-0e's lanes (demo-ministry, demo-school, demo-portals) started on Ruben's confirmation; this lane is closed. DONE
