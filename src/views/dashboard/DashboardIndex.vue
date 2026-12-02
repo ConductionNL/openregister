@@ -464,7 +464,11 @@ export default {
 	async mounted() {
 		this.syncLiveSubscription()
 		this.loadPersistedRange()
-		dashboardStore.preload()
+		// The page and its sidebar show the System Totals, the Orphaned Items
+		// and the charts: a totals-only read, not every register's entry with
+		// its full schemas (megabytes on an install with hundreds of schemas).
+		dashboardStore.preloadRegisters()
+		dashboardStore.fetchAllPanels()
 		dashboardStore.fetchAllChartData()
 		registerStore.refreshRegisterList()
 		schemaStore.refreshSchemaList()
@@ -531,7 +535,7 @@ export default {
 		async refetchLiveWidgets() {
 			try {
 				await Promise.all([
-					dashboardStore.fetchRegisters(),
+					this.refreshTotals(),
 					dashboardStore.fetchAllPanels(),
 				])
 			} catch (e) {
@@ -542,6 +546,21 @@ export default {
 					e?.message ?? e,
 				)
 			}
+		},
+
+		/**
+		 * Read the System Totals and Orphaned Items again: the totals-only read
+		 * the page loads, or the full register list when another view already
+		 * loaded it (the totals getters read that list first).
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {Promise<Array>} The entries.
+		 */
+		refreshTotals() {
+			if (dashboardStore.registers.length > 0) {
+				return dashboardStore.fetchRegisters()
+			}
+			return dashboardStore.fetchTotals()
 		},
 
 		/**
@@ -632,7 +651,10 @@ export default {
 		async refreshDashboard() {
 			this.refreshing = true
 			try {
-				await dashboardStore.preload()
+				await Promise.all([
+					this.refreshTotals(),
+					dashboardStore.fetchAllPanels(),
+				])
 				await dashboardStore.fetchAllChartData()
 				await registerStore.refreshRegisterList()
 				await schemaStore.refreshSchemaList()
