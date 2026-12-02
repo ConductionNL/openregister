@@ -51,3 +51,4 @@ RUNNING 2026-12-02T10:02:59Z
   - App menu: add the Thema tile (thematiq, "thematiq, huisstijl"). If thematiq is hidden from non-admins, add it as a link entry with KH.
   - Sidebar: drop the pencil button next to "Mijn weergaven", or agree it with design.
   - App menu: start the panel content 3px lower, so the KVK-systemen section lines up with the board.
+RUNNING 2026-12-02T12:03:25Z
