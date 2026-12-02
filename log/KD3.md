@@ -266,3 +266,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=4214cda7d0c0a7484f6b8d3a45fdd2f9fe5a43fd board
 NEEDS-COORDINATOR: an npm release of nextcloud-vue containing b63fd9f (#2674) and 51cbd5e (#2680); skip-ci merges start none. KD3 bumps launchpad's lock when it appears.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=1397cb62740c39d78cef69370d3f2d9041d67236 boards=LpTeamLead,LpStart
 - 2026-12-02T16:43Z run 44 ends (lease released). Needs: nextcloud-vue release with #2674+#2680 (then lock bump), MEASURED kvk for 1397cb6. Next: Termijnen in gevaar dot + date in the Termijn column and all six rows; chart cards keep their own height.
+RUNNING 2026-12-02T17:15Z
