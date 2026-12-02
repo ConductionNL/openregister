@@ -333,6 +333,53 @@ class SearchTrailControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}
 
+	// ─── panels() tests ───
+
+	/**
+	 * The sidebar's five statistics come back in one answer, each panel with the
+	 * status and body its own endpoint gives, and one failing panel keeps to itself.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 */
+	public function testPanelsAnswersEverySidebarPanel(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $key === 'interval' ? 'daily' : $default
+		);
+		$this->searchTrailService->method('getSearchStatistics')->willReturn(['total_searches' => 7]);
+		$this->searchTrailService->method('getPopularSearchTerms')->willReturn(['terms' => [['term' => 'park']], 'total_unique_terms' => 1]);
+		$this->searchTrailService->method('getRegisterSchemaStatistics')->willThrowException(new Exception('down'));
+		$this->searchTrailService->method('getUserAgentStatistics')->willReturn(['user_agents' => [], 'browser_distribution' => []]);
+		$this->searchTrailService->expects($this->once())->method('getSearchActivity')
+			->with($this->anything(), 'daily')->willReturn(['activity' => []]);
+
+		$result = $this->controller->panels();
+
+		$this->assertSame(200, $result->getStatus());
+		$data = $result->getData();
+		$this->assertSame(['statistics', 'popularTerms', 'registerSchemaStats', 'userAgentStats', 'activity'], array_keys($data));
+		$this->assertSame(['status' => 200, 'data' => ['total_searches' => 7]], $data['statistics']);
+		$this->assertSame(200, $data['popularTerms']['status']);
+		$this->assertSame(500, $data['registerSchemaStats']['status']);
+		$this->assertSame(200, $data['userAgentStats']['status']);
+		$this->assertSame(['status' => 200, 'data' => ['activity' => []]], $data['activity']);
+	}
+
+	/**
+	 * Like each panel's own endpoint, the panels are for administrators only.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 */
+	public function testPanelsRefusesANonAdministrator(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$this->searchTrailService->expects($this->never())->method('getSearchStatistics');
+
+		$result = $this->makeControllerWithUser(user: $user, isAdmin: false)->panels();
+
+		$this->assertSame(403, $result->getStatus());
+	}
+
 	public function testStatisticsReturns500OnException(): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->request->method('getParam')->willReturn(null);
