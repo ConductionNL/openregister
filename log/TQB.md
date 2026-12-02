@@ -213,3 +213,4 @@ RUNNING 2026-12-02T14:07:54Z
 - 2026-12-02T14:47Z MEASURE-REQUEST kvk THEMATIQ_REF=47b7bb3 DESIGN_SYSTEM_REF=e097d46 boards=kvk-Sidebar,kvk-Dashboard,kvk-SignIn,kvk-Header
 - 2026-12-02T14:47Z run 55 end. Open: #2654 merge (coordinator), seed entry (KH), Sidebar and Dashboard measurement. Next: the watermark on the Header-bearing kvk boards (coordinator DECISION 11:29). Event needed: MEASURED kvk with DESIGN_SYSTEM_REF >= e097d46, or #2654 merged. Lease free.
 RUNNING 2026-12-02T15:07:37Z
+- 2026-12-02T15:08Z thematiq #2654 MERGED 72e76b2 (by the coordinator; NEEDS-COORDINATOR 14:47 answered). NOTE PIN kvk THEMATIQ_REF=72e76b2. Lease free.
