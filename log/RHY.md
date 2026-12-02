@@ -9,3 +9,5 @@ RUNNING 2026-12-02T13:22:52Z
 RUNNING 2026-12-02T13:50:00Z
 2026-12-02T14:05:00Z RHY building PR A design-system (branch feat/rijkshuisstijl-ribbon-palette) and PR B thematiq (branch feat/rijkshuisstijl-calm-tokens); findings above
 RUNNING 2026-12-02T14:05:00Z
+2026-12-02T14:30:00Z RHY PR A in progress: screens.css ribbon rule, Header.dc.html ribbon, palette literals in 11 boards, flatten roles, sc_from_thematiq.py reads token-overrides + var() + adjust, design-systems.json derived; PR B thematiq files written (override + note + vitest green, stylelint/eslint green); next: openspec, board build, screenshots
+RUNNING 2026-12-02T14:30:00Z
