@@ -399,17 +399,15 @@ export default {
 	async mounted() {
 		await this.loadRouteSchema()
 
-		// Load the charts unless one is loaded already. The store starts with
-		// every chart key present and null, so a key count cannot tell; and
-		// the app's dashboard watcher refreshes only charts that are loaded.
-		if (!hasLoadedCharts(dashboardStore)) {
-			await dashboardStore.fetchAllChartData()
-		}
-
-		// Fetch schema stats if schema is available
-		if (schemaStore.schemaItem?.id) {
-			await this.loadSchemaStats()
-		}
+		// The charts (unless one is loaded already: the store starts with
+		// every chart key present and null, so a key count cannot tell, and
+		// the app's dashboard watcher refreshes only charts that are loaded)
+		// and the schema stats read only the schema, not each other: they go
+		// out together instead of one wave after the other.
+		await Promise.all([
+			hasLoadedCharts(dashboardStore) ? null : dashboardStore.fetchAllChartData(),
+			schemaStore.schemaItem?.id ? this.loadSchemaStats() : null,
+		])
 	},
 
 	methods: {
