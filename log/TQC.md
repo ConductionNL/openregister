@@ -56,3 +56,4 @@ RUNNING 2026-12-02T12:03:25Z
 - 2026-12-02T12:11Z NOTE PIN kvk THEMATIQ_REF=75fc1819e14f78c1dedaff42b45e9aab32d77f96
 - 2026-12-02T12:11Z MEASURE-REQUEST kvk THEMATIQ_REF=75fc1819e14f78c1dedaff42b45e9aab32d77f96 boards=kvk-AppMenu,kvk-Sidebar
 - 2026-12-02T12:11Z run 25: lease released. Event needed: MEASURED kvk report for the request above (expect AppMenu 0/0 with the Thema tile from workspace-demo#4; Sidebar's 2 missing items stay until PX's frame fix).
+- 2026-12-02T12:11Z run 25: PX already handles the Sidebar frame in workspace-demo#6 (log/PX.md 12:15), so the PX note above only confirms it. Nothing more for TQC until the next MEASURED kvk report.
