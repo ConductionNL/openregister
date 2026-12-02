@@ -45,3 +45,9 @@ RUNNING 2026-12-01T13:06:23Z
 - 2026-12-01T13:45Z coordinator NOTE from https://claude.ai/artifact/JQLoFyJSNWuu5bMasfgDKf (run 46648257740, main 64d7afb, 12:39): (1) kvk-Dashboard capture is the Launchpad START page cut at 1280px, not the board's 3x2 'Dashboard' card grid: measure the page that IS the Dashboard board (KD made it the KCC page owned by esmee.vos shared with sanne via launchpad#2961: point compdiff at that page's URL). (2) AppMenu count includes the 8 header findings because the header is in the capture: count only the menu panel for kvk-AppMenu.
 RUNNING 2026-12-01T13:34:48Z
 - 2026-12-01 13:40 UTC: merged design-system #1299 (4f852df): chrome.js skips screen-reader-only (clipped 1px) text as label/description (kvk-AppMenu external tiles), pagebg skips shots narrower than the strip (kvk-Sidebar black bg), --chrome <areas> (header,nav,appmenu). Merged kvk-demo #25 (c879f57): kvk-AppMenu --chrome appmenu (menu panel only), kvk-Dashboard on /apps/launchpad/dashboards/3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03 (seed kcc; sanne sees it once launchpad #2961 is in the pinned launchpad, NOTE KD), TZ Europe/Amsterdam on the compdiff step (agenda times). The next kvk-demo main run reports the new counts. DONE
+- 2026-12-02T09:30Z coordinator FIXES from reports/kvk/20261202-0756 (most impactful first):
+  - Check visibility before pairing. The Sidebar's saved views paired with 0 flags while the footer items cover them on screen.
+  - The Header separator before the avatar is reported missing, but it is drawn at the same pixel as on the board.
+  - The bell badge reads as absent while live shows a number.
+  - Measure the header on the Launchpad and Dashboard boards too. The "Launchpad" label and the extra "Nieuw maken" button are not counted there.
+  - Capture the Sidebar at the board's full size (1440 by 810), not only the 263px panel.

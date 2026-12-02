@@ -148,3 +148,9 @@ RUNNING 2026-12-01T19:04:39Z
 - 2026-12-02T08:07Z run 47: no new MEASURED kvk report (latest reports/kvk/20261201-1807, THEMATIQ_REF 94e775c). Nothing to do. Event needed: MEASURED kvk report with THEMATIQ_REF >= c1fd347 for kvk-Header. Lease free.
 - 2026-12-02T09:07Z run 48: no new MEASURED kvk report (latest reports/kvk/20261201-1807, THEMATIQ_REF 94e775c). Nothing to do. Event needed: MEASURED kvk report with THEMATIQ_REF >= c1fd347 for kvk-Header. Lease free.
 - 2026-12-02T09:07Z MEASURED kvk 20261202-0756 reports/kvk/20261202-0756: kvk-AppMenu 1/0, kvk-Dashboard 5/2, kvk-Header 7/0, kvk-LpStart 15/7, kvk-LpTeamLead 7/0, kvk-Sidebar 0/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=d21178863a5355de61af3721712954f8c0c652bd DOSSIQ_REF=ab9b80a7ddad5c186810bf7df484b94c2f989c85 PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 THEMATIQ_REF=1206a2436da66486f79e0f21b4a1abc816fd7af6 LAUNCHPAD_REF=0e3871016ff4c6ed31bf12bad2a4e5c6f91470e9 DESIGN_SYSTEM_REF=77832709dbef3a0cbe8597fdf6fbc6c5c86715c0)
+- 2026-12-02T09:30Z coordinator FIXES from reports/kvk/20261202-0756 (most impactful first):
+  - Header pinned app links: dark grey text (rgb 52, 52, 52) for inactive apps, not petrol. This clears 4 high.
+  - Settle the active state of the current app with design. The Header board shows none on the cases page and the App menu board shows Dossiq active; follow the one design picks.
+  - Dossiq search placeholder "Zoek op KVK-nummer" instead of "Zoek zaken, documenten...".
+  - On Launchpad pages the header has no create button and a wide search ("Zoek op het intranet", 357px). Live shows "Nieuw maken" and a 197px search.
+  - Login: hide the "Wachtwoord weergeven" eye button, or accept it as the one medium within the exit.

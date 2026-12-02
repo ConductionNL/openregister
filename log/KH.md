@@ -164,3 +164,10 @@ RUNNING 2026-12-02T07:21:31Z
 - 2026-12-02T09:07Z MEASURED kvk 20261202-0756 reports/kvk/20261202-0756: kvk-AppMenu 1/0, kvk-Dashboard 5/2, kvk-Header 7/0, kvk-LpStart 15/7, kvk-LpTeamLead 7/0, kvk-Sidebar 0/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=d21178863a5355de61af3721712954f8c0c652bd DOSSIQ_REF=ab9b80a7ddad5c186810bf7df484b94c2f989c85 PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 THEMATIQ_REF=1206a2436da66486f79e0f21b4a1abc816fd7af6 LAUNCHPAD_REF=0e3871016ff4c6ed31bf12bad2a4e5c6f91470e9 DESIGN_SYSTEM_REF=77832709dbef3a0cbe8597fdf6fbc6c5c86715c0)
 RUNNING 2026-12-02T09:20:05Z
 - 2026-12-02T09:25Z run 39: read reports/kvk/20261202-0756. KH data flags: LpTeamLead 'Team vandaag' reads '0 van 3 aanwezig' (people filter group kvk-registratie = sanne, yusuf, ruud; board 11 collega's, 9 aanwezig = the whole cast, kvk-medewerkers) and every row Offline. Building launchpad kh/team-whole-cast (filter kvk-medewerkers). RUNNING 2026-12-02T09:25:26Z
+- 2026-12-02T09:30Z coordinator FIXES from reports/kvk/20261202-0756 (most impactful first):
+  - Seed presence for the registratie team. Everyone shows Offline now; the boards show 9 of 11 present.
+  - Add Thomas Akkerman and the rest of the team to registratie Utrecht. Workload shows 7 people and Team vandaag 3.
+  - Seed Sanne's mailbox, recent files and the KVK news feed, so Mail, Recente bestanden and Nieuws on the Dashboard are not empty.
+  - Remove or configure the Gesprek integration on Sanne's dashboard.
+  - Case data: 42 open cases in the team, six deadline cases, a company (not a person) as Onderneming on HR-2026-0412 and HR-2026-0380, and closed dates that give the board's 1,2 to 6,5 day averages.
+  - Header labels: "Intranet" on the Launchpad start pages and "Dashboard" on the dashboard, not "Launchpad". Notification count 3.

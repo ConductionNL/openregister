@@ -183,3 +183,10 @@ RUNNING 2026-12-02T09:12:59Z
 MEASURE-REQUEST kvk LAUNCHPAD_REF=5b0bab66823c75726cde63eb239db2da8a603cd1 THEMATIQ_REF=4a3e28cb2f4a6597ed3f56a8b8d3cfb4a6333fe0 boards=kvk-LpStart
 - 2026-12-02T09:26Z run 56: open items for later runs (need code, not seed): Snel naar as ONE row of 8 tiles (CnLinksWidget columns clamp 1-6 -> raise to 8 in nextcloud-vue, then one 48-wide links widget); ground widgets (Snel naar halves, Nieuws) still show a frame on live (extra card 600x116, 'Nieuws van KVK' card) - NEEDS-LOCAL: devtools on /apps/launchpad/start, which element draws the 1px border around .launchpad-widget--ground; team avatars on the title row; band 'Meer' dock + figures beside text (pageHeader titleY +30); 'nieuw' pill bg rgb(166,86,0) vs board rgb(255,147,0) and h 22 vs 18.
 - 2026-12-02T09:26Z run 56 ends (lease released). Next events: #2627 and #3020 merged; MEASURED kvk for LpStart with those refs.
+- 2026-12-02T09:30Z coordinator FIXES from reports/kvk/20261202-0756 (most impactful first):
+  - Band: figure tiles below the summary line, left-aligned with the greeting, and no "Meer" button in the band. This also fixes the greeting's 30px drop.
+  - Figures: 7 zaken op mijn naam, 1 afspraak balie, 2 termijnen deze week, 3 vragen van het KCC. Add the balie appointment to the summary line and "kantoor Utrecht" to the date line.
+  - Snel naar: eight separate tiles with orange icons and dark centred labels, a "Snelkoppelingen aanpassen" link and no line under the title.
+  - Vandaag eerst: four items with a time column, dark titles, a grey meta line and the subtitle "uit Dossiq en je agenda".
+  - Mijn werkvoorraad: a plain list of four cases with a meta line, without table, pager and "Toevoegen".
+  - Nieuws and Werkinstructies: full card height, no "Acties" button, dark titles, an orange 18px "nieuw" pill. Team: one strip with filled avatars, "11 collega's, 9 aanwezig" and the team lead line.

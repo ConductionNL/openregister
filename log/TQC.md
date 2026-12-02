@@ -31,3 +31,9 @@ RUNNING 2026-12-01T17:43:16Z
 - 2026-12-02T08:03Z run 21: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
 - 2026-12-02T09:02Z run 22: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
 - 2026-12-02T09:07Z MEASURED kvk 20261202-0756 reports/kvk/20261202-0756: kvk-AppMenu 1/0, kvk-Dashboard 5/2, kvk-Header 7/0, kvk-LpStart 15/7, kvk-LpTeamLead 7/0, kvk-Sidebar 0/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=d21178863a5355de61af3721712954f8c0c652bd DOSSIQ_REF=ab9b80a7ddad5c186810bf7df484b94c2f989c85 PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 THEMATIQ_REF=1206a2436da66486f79e0f21b4a1abc816fd7af6 LAUNCHPAD_REF=0e3871016ff4c6ed31bf12bad2a4e5c6f91470e9 DESIGN_SYSTEM_REF=77832709dbef3a0cbe8597fdf6fbc6c5c86715c0)
+- 2026-12-02T09:30Z coordinator FIXES from reports/kvk/20261202-0756 (most impactful first):
+  - Sidebar: let the "Mijn weergaven" list take its own height, so "Inschrijvingen vandaag" and "Termijn deze week" show and the help and Geavanceerd items move below them.
+  - Sidebar icons: a filled book for Zaaktypen, one person for Personen, a filled cog for Geavanceerd.
+  - Sidebar help item: label "Hulp en werkinstructies" with a 4px corner radius.
+  - App menu: add the Thema tile (thematiq, "thematiq, huisstijl"). If thematiq is hidden from non-admins, add it as a link entry with KH.
+  - App menu: outline petrol icons for the four KVK-systemen, and underline "Appmenu instellen".

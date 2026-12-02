@@ -196,3 +196,10 @@ RUNNING 2026-12-02T09:15:33Z
 - 2026-12-02T09:33Z run 37: read MEASURED 20261202-0756 (launchpad 0e38710): LpTeamLead 7 high. Captions now show, but the five figures still sit BESIDE the greeting (short sentence fits, so figuresWrap never wraps): titleY 175 vs 135, titleX 104 vs 112, band card + "3,4" tile unpaired, 2 news cards unpaired (page above them shorter: data rows differ). launchpad #3022 MERGED (squash 3d5704b27d7687e85cadba3570f318d7fb5be5ee, [skip ci]): generic title content.figuresBelow (default off; figures always on their own row under the text, More stays top right), teamleider sets it. vitest 4959/4959, lint clean, build ok. Open after this: titleX -8 (band inset), More button in the band (board none), news card pairing.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=3d5704b27d7687e85cadba3570f318d7fb5be5ee boards=LpTeamLead,LpStart
 - 2026-12-02T09:33Z run 37 ends (lease released). Needs: MEASURED kvk for LAUNCHPAD_REF=3d5704b. KD2: LpStart's band has the same beside/under issue; content.figuresBelow is available for registratie.
+- 2026-12-02T09:30Z coordinator FIXES from reports/kvk/20261202-0756 (most impactful first):
+  - Band: five figure tiles below the summary line (open zaken, doorlooptijd, termijnen, wacht op ondernemer, afspraken balie), each with a second line, and no "Meer" button.
+  - Termijnen in gevaar: count next to the title, a KVK-nummer column, bordered action buttons and all six rows without cut-off.
+  - Werkvoorraad per medewerker: avatars, 48px rows and the red overdue part with its number.
+  - Team vandaag: filled initial avatars, plain names with the role as meta, and the presence state (Aanwezig, Thuis, Verlof) per person.
+  - Doorlooptijd per zaaktype: average only cases closed in the past month, so one old case cannot read 126 days. Coordinate the seed with KH.
+  - Nieuws: two text cards with a meta line, at full height.
