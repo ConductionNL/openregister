@@ -7384,3 +7384,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-02T08:01:47Z integrator-20261202T041304-df6caacc MERGED-TREE a6f6b2c9fc: 1 PRs, main now 87ab274ba7 = tested tree
 2026-12-02T08:04:41Z or-builder-0 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; OR main 87ab274ba7 adds only perf #11592 since d21178863a (no openspec change); no in-focus OR code task. No PR opened.
+2026-12-02T08:05:21Z helper-launchpad-1 ended at once (no lease taken, no build, no PR touched): launchpad development still 0e387101, unchanged since helper-launchpad-3 07:45Z; HELPER-LANE top note and LPTQ-CLOUD-LANE bar non-LPTQ cloud helpers from launchpad; DEMO FOCUS bars NEVER IDLE 2-4.
