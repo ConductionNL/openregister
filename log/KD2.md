@@ -226,3 +226,6 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=bb28e31d24f0901ee1b7fb164a6004dc5246b575 THEMA
   - Figures: 7 zaken op mijn naam, 1 afspraak balie, 2 termijnen deze week, 3 vragen van het KCC, in 162px tiles with one-line labels. Add the balie appointment to the summary line. Move the greeting 8px right and 6px up.
   - Werkinstructies: all four cards at full height, dark titles, an orange 18px "nieuw" pill. Nieuws: a meta line per card. Team: one strip with "11 collega's, 9 aanwezig" and the team lead line.
 RUNNING 2026-12-02T12:12:25Z
+- 2026-12-02T12:21Z run 59: no nextcloud-vue release > 2.285.0 (#3030 still waits), no kvk report newer than 20261202-1038. MERGED (squash, [skip ci], head sha verified) launchpad #3039 (5e84755): kvk registratie "Mijn werkvoorraad" as the board's plain list (rowTitle plain, one column "{identifier} · termijn {deadline|longdate}", limit 4, pager false, allowCreate false, no due column). Seed only; JSON parses, DemoSeedServiceTest assertions replayed with php (PHPUnit not run, composer cannot reach github.com).
+NOTE PIN kvk LAUNCHPAD_REF=5e8475503a5effe0ad122da8608eaaa5c600d84a
+MEASURE-REQUEST kvk LAUNCHPAD_REF=5e8475503a5effe0ad122da8608eaaa5c600d84a THEMATIQ_REF=7f6df17b60dddef35f7df8230ee70a9562734c1a boards=kvk-LpStart
