@@ -24,3 +24,5 @@ RUNNING 2026-12-02T14:51:50Z
 RUNNING 2026-12-02T14:58:59Z
 2026-12-02T15:02:24Z RHZ PR A in progress: Header, Sidebar, screens.css lint rule on the source; thematiq#2655 phpunit 158/158 on the token tests, reference page regenerated, check:strict running
 RUNNING 2026-12-02T15:02:24Z
+2026-12-02T15:07:58Z RHZ PR A: all 12 boards edited on the source values (Header page header, Sidebar side-nav, SignIn/SignInDark with the dark ramps, AppMenu, sizes 16/20/24, headings 700, fields lintblauw, cards plain), design-systems.json re-derived from thematiq#2655 (muted #334155, field #154273), flatten roles, gallery text; building boards + thumbs now
+RUNNING 2026-12-02T15:07:58Z
