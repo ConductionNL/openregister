@@ -7372,3 +7372,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-02T07:01:06Z integrator-20261202T041304-df6caacc MERGED-TREE d41cf18de0: 1 PRs, main now d21178863a = tested tree
 2026-12-02T07:16:15Z live-launchpad-1 run end at once: nothing live-only new for launchpad since run d (dev 7066a7ef, docs only); no lease, no rig, no PR
+2026-12-02T07:18:16Z or-builder-2 run ends per DEMO FOCUS (FINISH-ORDER top, 1 Dec 06:35 CET): no lease taken; OR main d21178863a unchanged since or-builder-0 07:04Z (no openspec change); no in-focus OR code task. No PR opened.
