@@ -7,3 +7,4 @@
 #3021 (KCC Agenda marked list): with one CalDAV event for esmee the card reads '14:00 Overleg KCC-team', row li.cn-calendar-widget__list-row 27px from the card edge (81 before). PASS (firstRowInsetLeft 23 is the compdiff task).
 nextcloud-vue#2664 (v1 items) merged 12:24Z and shipped in 2.286.0: KCC 'Recente bestanden' lists the recommended files on development 8c23f187. PASS; its MERGE PLEASE line is done.
 # Totals run d: 6 scenario checks PASS, 1 sandbox (dossiq), no red.
+Newman (tests/integration collection, seed.sh) on development 8c23f187: 185 requests, 256/256 assertions, 0 failures.
