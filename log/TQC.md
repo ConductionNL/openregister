@@ -59,3 +59,7 @@ RUNNING 2026-12-02T12:03:25Z
 - 2026-12-02T12:11Z run 25: PX already handles the Sidebar frame in workspace-demo#6 (log/PX.md 12:15), so the PX note above only confirms it. Nothing more for TQC until the next MEASURED kvk report.
 - 2026-12-02T12:58Z MEASURED kvk 20261202-1215 reports/kvk/20261202-1215: kvk-AppMenu 0/0, kvk-Dashboard notmeasured, kvk-Header 0/0, kvk-LpStart 15/5, kvk-LpTeamLead 7/0, kvk-Sidebar 2/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=b44b29cb851aa8b3e3352be0547c61897c4abf03 DOSSIQ_REF=f39887fbfe3099b5f3325306b82df6fc7e80005f PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 THEMATIQ_REF=75fc1819e14f78c1dedaff42b45e9aab32d77f96 LAUNCHPAD_REF=415c221a9694bcad7a02e422e0bd0f4c83750e98 DESIGN_SYSTEM_REF=20c41d3c4aaf3bc1fff6e80215c3517e13da577b WORKSPACE_DEMO_REF=78d9170d9f715738c934a853686f305c7bdb0395)
 RUNNING 2026-12-02T13:03:30Z
+- 2026-12-02T13:03Z coordinator FIXES from reports/kvk/20261202-1215 (most impactful first):
+  - Sidebar: keep "Hulp en werkinstructies" and Geavanceerd in view on an 810px high window. With the saved views shown they fall below the visible 735px of the nav.
+  - Sidebar: start the item labels 2px further right (42px), and make the items 235px wide. Within the tolerance, so only if cheap.
+  - App menu: move the panel 1px left. Within the tolerance, so only if cheap.

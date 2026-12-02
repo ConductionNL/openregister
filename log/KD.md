@@ -194,3 +194,9 @@ NOTE PIN kvk LAUNCHPAD_REF=3664f2cbb4fde66053ac62eca1433f0874496706
 MEASURE-REQUEST kvk launchpad=3664f2cbb4fde66053ac62eca1433f0874496706 boards=Dashboard
 - 2026-12-02T12:17Z run 58 end: next events: MEASURED kvk with launchpad >= 3664f2c, or a nextcloud-vue release >= 19a294c (bump lock in #3021, merge). Lease released.
 - 2026-12-02T12:58Z MEASURED kvk 20261202-1215 reports/kvk/20261202-1215: kvk-AppMenu 0/0, kvk-Dashboard notmeasured, kvk-Header 0/0, kvk-LpStart 15/5, kvk-LpTeamLead 7/0, kvk-Sidebar 2/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=b44b29cb851aa8b3e3352be0547c61897c4abf03 DOSSIQ_REF=f39887fbfe3099b5f3325306b82df6fc7e80005f PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 THEMATIQ_REF=75fc1819e14f78c1dedaff42b45e9aab32d77f96 LAUNCHPAD_REF=415c221a9694bcad7a02e422e0bd0f4c83750e98 DESIGN_SYSTEM_REF=20c41d3c4aaf3bc1fff6e80215c3517e13da577b WORKSPACE_DEMO_REF=78d9170d9f715738c934a853686f305c7bdb0395)
+- 2026-12-02T13:03Z coordinator FIXES from reports/kvk/20261202-1215 (most impactful first):
+  - From 11:20, not checked again. Dashboard: find why saving the layout fails for Sanne, and do not show "De indeling kon niet worden opgeslagen." on load.
+  - Dashboard: show the "Widgets aanpassen" button at the right of the greeting, instead of "Nog 9 widgets worden geladen" and "Meer".
+  - Dashboard: a 20px gap between the two rows of cards. It was 83px.
+  - Agenda rows: the time in the row title behind a coloured bar, not in a column. This clears the Agenda flag.
+  - Mijn werk and Vragen van het KCC rows: dark title, a grey meta line (number, step, time) and an action pill, instead of an underlined title with a deadline column.

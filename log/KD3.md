@@ -228,3 +228,10 @@ NEEDS-COORDINATOR: merging launchpad #3040 was refused in this cloud session by 
 MEASURE-REQUEST kvk LAUNCHPAD_REF=fa4e33a0178f87797022367aa9bb4e667de60a87 boards=LpTeamLead,LpStart
 - 2026-12-02T12:29Z run 40 ends (lease released). Needs: #3040 merged (or measured from its branch head fa4e33a), then MEASURED kvk.
 - 2026-12-02T12:58Z MEASURED kvk 20261202-1215 reports/kvk/20261202-1215: kvk-AppMenu 0/0, kvk-Dashboard notmeasured, kvk-Header 0/0, kvk-LpStart 15/5, kvk-LpTeamLead 7/0, kvk-Sidebar 2/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=b44b29cb851aa8b3e3352be0547c61897c4abf03 DOSSIQ_REF=f39887fbfe3099b5f3325306b82df6fc7e80005f PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 THEMATIQ_REF=75fc1819e14f78c1dedaff42b45e9aab32d77f96 LAUNCHPAD_REF=415c221a9694bcad7a02e422e0bd0f4c83750e98 DESIGN_SYSTEM_REF=20c41d3c4aaf3bc1fff6e80215c3517e13da577b WORKSPACE_DEMO_REF=78d9170d9f715738c934a853686f305c7bdb0395)
+- 2026-12-02T13:03Z coordinator FIXES from reports/kvk/20261202-1215 (most impactful first):
+  - Nieuws: two square cards with a 4px orange bottom border, without the extra frame. This clears up to 4 high.
+  - Band: a fifth tile "afspraken balie vandaag", and tiles 157 to 170px wide with a short second line, so labels do not wrap.
+  - Chart cards keep their own height, so Werkvoorraad per medewerker and Doorlooptijd per zaaktype are not stretched.
+  - Termijnen in gevaar: count next to the title, a dot and date in the Termijn column, bordered action buttons and all six rows without cut-off.
+  - Werkvoorraad per medewerker: avatars, 48px rows and the red overdue part with its number.
+  - Team vandaag: filled initial avatars, plain names with the role as meta, and the presence state per person. Page below the band in KVK grey, as on the Dashboard.
