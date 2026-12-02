@@ -161,3 +161,9 @@ the new repo. Write `QUIET <demo repos>` in your log once you have nothing open 
 Ruben wants new La Frankendesk designs later. Lanes FD, FD2, FD3 are parked (routines off); no more frankendesk
 measurements. Every remaining lane works on KvK until every kvk board meets the pixel-perfect exit. Shared-code
 changes still go behind options with the old default (Zuiddrecht and La Frankendesk must not change).
+
+## ConductionNL/workspace-demo is live (2 Dec 2026 09:45, via apps-extra-24; workspace-demo#1 merged)
+All three demos now live in ConductionNL/workspace-demo under demos/{kvk,zuiddrecht,frankendesk}/; pins are in
+demos/<demo>/apps.env (KvK runs on 8750/8752 via `./demo up kvk`; compdiff specs and .github/compdiff/measure.sh are in
+that repo). The old repos kvk-demo, zuiddrecht and frankendesk are FROZEN: no commits there at all. Pin changes: PR to
+workspace-demo demos/kvk/apps.env ([skip ci]), or write `NOTE PIN kvk <APP>_REF=<sha>` and the coordinator does it.
