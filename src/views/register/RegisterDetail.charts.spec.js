@@ -16,7 +16,7 @@ jest.mock('./DetailChartGrid.vue', () => ({ __esModule: true, default: {} }))
 jest.mock('./RegisterModelDiagram.vue', () => ({ __esModule: true, default: {} }))
 jest.mock('../../components/audit/EntityChangesList.vue', () => ({ __esModule: true, default: {} }))
 jest.mock('../../modals/register/EditRegisterFormDialog.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn() }))
+jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn(), isNumericId: jest.requireActual('./activeRegister.js').isNumericId }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn(() => null) }))
 jest.mock('@/services/getTheme.js', () => ({ getTheme: () => 'light' }))
 jest.mock('../../store/store.js', () => ({

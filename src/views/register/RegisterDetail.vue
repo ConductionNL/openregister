@@ -260,7 +260,7 @@ import WhenNearViewport from '../../components/shared/WhenNearViewport.vue'
 import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog.vue'
 import DetailChartGrid from './DetailChartGrid.vue'
 import RegisterModelDiagram from './RegisterModelDiagram.vue'
-import { findActiveRegister } from './activeRegister.js'
+import { findActiveRegister, isNumericId } from './activeRegister.js'
 import {
 	auditTrailChartOptions,
 	distributionChartOptions,
@@ -426,6 +426,17 @@ export default {
 		// If we have a register ID but no data, fetch the register first: the
 		// charts, stats and schemas below need its real id.
 		let chartsWanted = !this.register || !hasLoadedCharts(dashboardStore)
+		// A numeric seed already IS the id the chart and stats reads send, so
+		// they go out beside the register read instead of after it. A slug or
+		// uuid seed still waits for the register to resolve to its id.
+		let early = null
+		if (!this.register && isNumericId(registerStore.getRegisterItem?.id)) {
+			early = Promise.all([
+				chartsWanted ? dashboardStore.fetchAllChartData() : null,
+				this.loadRegisterStats(),
+			])
+			chartsWanted = false
+		}
 		if (!this.register) {
 			try {
 				await dashboardStore.fetchRegisters()
@@ -457,8 +468,9 @@ export default {
 		// register, not each other: they go out together instead of one wave
 		// after another.
 		await Promise.all([
+			early,
 			chartsWanted ? dashboardStore.fetchAllChartData() : null,
-			registerStore.getRegisterItem?.id ? this.loadRegisterStats() : null,
+			!early && registerStore.getRegisterItem?.id ? this.loadRegisterStats() : null,
 			(async () => {
 				await this.loadSchemas()
 				await this.checkManagingConfiguration()

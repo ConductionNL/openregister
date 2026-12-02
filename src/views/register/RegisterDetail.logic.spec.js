@@ -22,7 +22,7 @@ jest.mock('vue-material-design-icons/Pencil.vue', () => ({}))
 jest.mock('vue-material-design-icons/TableEye.vue', () => ({}))
 jest.mock('../../modals/register/EditRegisterFormDialog.vue', () => ({}))
 jest.mock('./DetailChartGrid.vue', () => ({}))
-jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn() }))
+jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn(), isNumericId: jest.requireActual('./activeRegister.js').isNumericId }))
 jest.mock('@/services/getTheme.js', () => ({ getTheme: () => 'light' }))
 jest.mock('../../store/store.js', () => ({
 	configurationStore: { configurationList: [] },
@@ -98,7 +98,7 @@ describe('RegisterDetail mounting', () => {
 		expect(vm.hydrating).toBe(false)
 	})
 
-	it('starts the charts, the stats and the schemas together once the register resolved', async () => {
+	it('starts the charts, the stats and the schemas together once a slug register resolved', async () => {
 		registerStore.setRegisterItem.mockImplementation((item) => {
 			registerStore.getRegisterItem = item
 		})
@@ -106,7 +106,7 @@ describe('RegisterDetail mounting', () => {
 		const loadRegisterStats = jest.fn(() => new Promise((resolve) => { releaseStats = resolve }))
 		const loadSchemas = jest.fn()
 		const checkManagingConfiguration = jest.fn()
-		const vm = page({ $route: { params: { id: '7' } }, loadRegisterStats, loadSchemas, checkManagingConfiguration })
+		const vm = page({ $route: { params: { id: 'zaken' } }, loadRegisterStats, loadSchemas, checkManagingConfiguration })
 		const mounting = RegisterDetail.mounted.call(vm)
 		await new Promise((resolve) => setTimeout(resolve, 0))
 
@@ -121,12 +121,24 @@ describe('RegisterDetail mounting', () => {
 		await mounting
 	})
 
-	it('loads no charts when the register fetch fails', async () => {
-		registerStore.getRegisterItem = { id: 7 }
+	it('loads no charts when the register fetch fails for a slug', async () => {
+		registerStore.getRegisterItem = { id: 'zaken' }
 		dashboardStore.fetchRegisters.mockRejectedValueOnce(new Error('down'))
-		const vm = page({ $route: { params: { id: '7' } }, loadRegisterStats: jest.fn(), loadSchemas: jest.fn(), checkManagingConfiguration: jest.fn() })
+		const vm = page({ $route: { params: { id: 'zaken' } }, loadRegisterStats: jest.fn(), loadSchemas: jest.fn(), checkManagingConfiguration: jest.fn() })
 		await RegisterDetail.mounted.call(vm)
 		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+	})
+
+	it('has the charts and stats out beside the register read for a numeric id, once each', async () => {
+		registerStore.getRegisterItem = { id: 7 }
+		dashboardStore.fetchRegisters.mockRejectedValueOnce(new Error('down'))
+		const loadRegisterStats = jest.fn()
+		const vm = page({ $route: { params: { id: '7' } }, loadRegisterStats, loadSchemas: jest.fn(), checkManagingConfiguration: jest.fn() })
+		await RegisterDetail.mounted.call(vm)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(loadRegisterStats).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllChartData.mock.invocationCallOrder[0])
+			.toBeLessThan(dashboardStore.fetchRegisters.mock.invocationCallOrder[0])
 	})
 
 	it('keeps going when the register fetch fails, and skips it for a known register', async () => {
