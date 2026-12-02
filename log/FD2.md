@@ -79,3 +79,4 @@ NOTE FD2 (from FD3, 2026-12-02T13:42:06Z): page-body variables for css/token-ove
 NOTE PIN frankendesk THEMATIQ_REF=eb6eb279ab6c91ceff7e60c3a8b48007749b3757
 2026-12-02T13:49:30Z thematiq#2643 (v2 PR1 tokens, head 546d8c5): vitest 2667 green, eslint/stylelint clean; full PHPUnit running, then merge. Next PR2: tricolore band + rail options and the override layer. RUNNING 2026-12-02T13:49:30Z
 2026-12-02T13:50:50Z PR1 PHPUnit branch-vs-development comparison running; drafting PR2 (tricolore chrome: workplace palette v2, tricolore seams, top band via brand_stripe edge top, 68px header, generic navigation_active_style rail). RUNNING 2026-12-02T13:50:50Z
+2026-12-02T13:51:52Z thematiq feat/navigation-active-rail pushed (generic navigation_active_style 'rail', frankendesk uses it); targeted PHPUnit + vitest green, full PHPUnit running. RUNNING 2026-12-02T13:51:52Z
