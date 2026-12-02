@@ -200,3 +200,4 @@ RUNNING 2026-12-02T13:00:20Z
   - Rebuild the Dashboard board (scripts/screens/build.py --only kvk-Dashboard) so the next run measures the Dashboard again.
   - Dashboard header, from 11:20: label "Dashboard", search placeholder "Zoek in alle apps" and no active Intranet link. Check it again once the rebuilt board is measured.
   - Login: hide the "Wachtwoord weergeven" eye button, or accept it as the one medium within the exit. Set the intro line in the light weight and the footer 4px lower.
+RUNNING 2026-12-02T13:07:43Z
