@@ -98,6 +98,37 @@ describe('RegisterDetail mounting', () => {
 		expect(vm.hydrating).toBe(false)
 	})
 
+	it('starts the charts, the stats and the schemas together once the register resolved', async () => {
+		registerStore.setRegisterItem.mockImplementation((item) => {
+			registerStore.getRegisterItem = item
+		})
+		let releaseStats
+		const loadRegisterStats = jest.fn(() => new Promise((resolve) => { releaseStats = resolve }))
+		const loadSchemas = jest.fn()
+		const checkManagingConfiguration = jest.fn()
+		const vm = page({ $route: { params: { id: '7' } }, loadRegisterStats, loadSchemas, checkManagingConfiguration })
+		const mounting = RegisterDetail.mounted.call(vm)
+		await new Promise((resolve) => setTimeout(resolve, 0))
+
+		expect(loadRegisterStats).toHaveBeenCalled()
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalled()
+		expect(loadSchemas).toHaveBeenCalled()
+		expect(checkManagingConfiguration).toHaveBeenCalled()
+		expect(dashboardStore.fetchRegisters.mock.invocationCallOrder[0])
+			.toBeLessThan(dashboardStore.fetchAllChartData.mock.invocationCallOrder[0])
+
+		releaseStats()
+		await mounting
+	})
+
+	it('loads no charts when the register fetch fails', async () => {
+		registerStore.getRegisterItem = { id: 7 }
+		dashboardStore.fetchRegisters.mockRejectedValueOnce(new Error('down'))
+		const vm = page({ $route: { params: { id: '7' } }, loadRegisterStats: jest.fn(), loadSchemas: jest.fn(), checkManagingConfiguration: jest.fn() })
+		await RegisterDetail.mounted.call(vm)
+		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+	})
+
 	it('keeps going when the register fetch fails, and skips it for a known register', async () => {
 		registerStore.getRegisterItem = { id: 7 }
 		dashboardStore.fetchRegisters.mockRejectedValueOnce(new Error('down'))
