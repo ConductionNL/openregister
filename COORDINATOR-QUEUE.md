@@ -3155,3 +3155,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-02T08:33:46Z or-builder-1 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still 87ab274ba7 since or-builder-2's 08:18Z line; no in-focus OR code task.
 - 2026-12-02T08:52:40Z b-dossiq dossiq#7718 DONE: merged (squash 604197cc, at f293c3da, openspec docs only, current with development ab9b80a7, 0 open tasks, Requirement count 1=1). No coordinator action needed.
 - 2026-12-02T09:03:32Z or-builder-0 openregister (no PR) ends under DEMO FOCUS, no lease taken: main fac13fec3 adds only perf #11591 (dashboard charts in one panels read) since 87ab274ba7, no openspec change; no in-focus OR code task.
+- 2026-12-02T09:19:28Z or-builder-2 openregister (no PR) ends under DEMO FOCUS, no lease taken: main e5171fa80 adds only perf #11593 (search-trail panels) since fac13fec3, no openspec change; no in-focus OR code task.
