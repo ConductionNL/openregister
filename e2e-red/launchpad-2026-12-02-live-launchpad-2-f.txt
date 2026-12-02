@@ -1,0 +1,11 @@
+# live-launchpad-2, 2 Dec 2026 ~12:25Z-13:05Z. Own rig: NC 34.0.6 (latest-34 tarball) + PostgreSQL 16, php -S (8 workers, pcov off, router), OR main b44b29cb with its kvk example set, launchpad development fbf529a (#3042), launchpad:demo:load --seed=kvk-boards. dossiq NOT installed (its clone was refused by this session's permission check), so dossiq-backed widgets do not draw.
+# New since run e (625077e): #3036 #3038 #3039 #3041 #3031 #3042 (PRs listed PHPUnit and/or live as not verified).
+SPEC RED found on development: PHPUnit 3 failures. DemoSeedServiceTest::testASeedOnExistingAccountsCreatesNone still asserted the registratie page's themeBackgroundColor null after #3041 set #efefef; DemoSeedIntegrityTest kvk-boards: kvk-boards.en.json missed 'kantoor Utrecht', 'KVK-nummer', 'Intranet' and kept stale 'Terugbellen voor'. Fixed in launchpad#3043 (test follows the spec; en.json completed). Full suite 6937/0 failures, diff-check GREEN, psalm/phpstan clean, phpmd 2 inherited (lib/Service/DemoSeedDashboards.php, development).
+Live (1440x900):
+- #3041 registratie (sanne.verhoeven) page ground --launchpad-look-background #efefef / rgb(239,239,239). PASS.
+- #3042 registratie greeting x44 = 16px in from its grid item (x28). PASS.
+- #3036 KCC page as owner esmee.vos and as viewer bas.wolters (add_only share): no layout PUT/POST (only view-event, announcements/seen, walkthrough pref), no 'De indeling kon niet worden opgeslagen' toast, no draft bar. PASS.
+- #3038 KCC view mode: cards pack upward (Recent files closes up under Calendar, ~18px card gap; News moves up beside them because the dossiq/pipelinq lists are absent in this sandbox). PASS for packing; the board's 20px row gap with the real first row needs dossiq+pipelinq (sandbox).
+- #3039 registratie 'Mijn werkvoorraad' plain list: not drawn without dossiq (sandbox); seed options covered by DemoSeedServiceTest.
+- #3043 en.json: after reload, sanne's registratie date line reads 'Utrecht office'. PASS.
+0 page errors. Mail nc-widget not registered (sandbox, no Mail app).
