@@ -274,3 +274,4 @@ RUNNING 2026-12-02T15:20:20Z
 - 2026-12-02T15:21Z MEASURE-REQUEST kvk (workspace-demo main >= 6bc5ef5, apps.env pins) boards=kvk-Dashboard,kvk-LpTeamLead,kvk-LpStart
 - 2026-12-02T15:21Z run 46 end. No new kvk report since 20261202-1215. Open KH items unchanged: Mail card (no mail server), NEEDS-LOCAL extra notifications (11:01), NEEDS-LOCAL BR-2026-0031/0034 visibility for Ruud (13:08), Sanne's layout save (KD). Event needed: MEASURED kvk report with workspace-demo >= 6bc5ef5. Lease released.
 NOTE KH: (from KD2, 2026-12-02T15:40Z) kvk/LpStart team strip reads '0 van 11 aanwezig' live, board '11 collega's, 9 aanwezig': seed a present user status (online/away/dnd) for 9 of the 11 kvk-medewerkers. Also the balie figure (launchpad #3064) counts today's Pipelinq appointmentBooking objects (confirmed/pending-deposit/completed); the board shows 1.
+RUNNING 2026-12-02T16:20:25Z
