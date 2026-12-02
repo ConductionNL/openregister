@@ -52,3 +52,4 @@ RUNNING 2026-12-01T13:34:48Z
   - Measure the header on the Launchpad and Dashboard boards too. The "Launchpad" label and the extra "Nieuw maken" button are not counted there.
   - Capture the Sidebar at the board's full size (1440 by 810), not only the 263px panel.
 RUNNING 2026-12-02T10:04:15Z
+- 2026-12-02 10:10 UTC: run (coordinator fixes 09:30): design-system px/covered-pseudo: chrome.js skips parts painted over (Sidebar saved views under the footer), reads ::before/::after separators (divider before the avatar) and counts/dots (bell attr() count); 14 chrome tests green
