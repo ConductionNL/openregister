@@ -176,3 +176,5 @@ RUNNING 2026-12-02T09:20:05Z
 - 2026-12-02T09:34Z NOTE TQB written: Header 'Meldingen' count badge is chrome (3 unread notifications are seeded), not seed. Other 0756 flags on LpStart/LpTeamLead/Dashboard/Header are layout/chrome (KD/KD2/KD3/TQB).
 - 2026-12-02T09:34Z run 39 end. Events needed: launchpad#3023 merged (coordinator), NEEDS-LOCAL presence answer, next MEASURED kvk report. Lease released.
 RUNNING 2026-12-02T10:20:10Z
+- 2026-12-02T10:22Z run 40: launchpad#3023 MERGED b64b890 (squash, [skip ci], admin API; verified run 39): kvk Team widgets list the whole cast of eleven. NEEDS-COORDINATOR merge from run 39 resolved.
+- 2026-12-02T10:22Z NOTE PIN kvk LAUNCHPAD_REF=b64b8904bb09c449a8eb37bad291132c24877b36 (Team vandaag / Team registratie Utrecht over kvk-medewerkers, 11 cast)
