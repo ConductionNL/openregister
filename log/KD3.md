@@ -236,3 +236,5 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=fa4e33a0178f87797022367aa9bb4e667de60a87 board
   - Werkvoorraad per medewerker: avatars, 48px rows and the red overdue part with its number.
   - Team vandaag: filled initial avatars, plain names with the role as meta, and the presence state per person. Page below the band in KVK grey, as on the Dashboard.
 RUNNING 2026-12-02T13:15:11Z
+- 2026-12-02T13:29Z run 41: launchpad #3040 MERGED (squash fec047a7326704a75d81471523f696b6dc09ebcc, [skip ci]) after merging development in: development already fixed inlineInset its own way (padding = inset - 8, kvk-registratie-greeting-inset), so I took development's workspace.css and set teamleider inlineInset 16 (same +8px, x 112); openspec text aligned. vitest 4987/4987, lint rc 0, build rc 0. nextcloud-vue #2663 (barListAvatars) MERGED to main (squash c6dcd6d25ffd974abaa7b46e6232d3bb0c92c62b, [skip ci]); NOTE coordinator: needs an npm release (skip-ci merge starts none). Next: launchpad wiring for barListAvatars.
+MEASURE-REQUEST kvk LAUNCHPAD_REF=fec047a7326704a75d81471523f696b6dc09ebcc boards=LpTeamLead,LpStart
