@@ -261,14 +261,17 @@ describe('RegisterDetail mounted', () => {
 		})
 	})
 
-	it('renders the statistics rows of the register', async () => {
-		registerStore.getRegisterStats.mockResolvedValue({
-			objects: { total: 9, size: 100, invalid: 2, deleted: 1 },
-			files: { total: 3, size: 50 },
-			logs: {},
-			schemas: 2,
+	it('renders the statistics rows of the register from its dashboard entry', async () => {
+		const wrapper = await mounted({
+			id: 4,
+			title: 'Zaken',
+			schemas: [{ id: 11 }, { id: 12 }],
+			stats: {
+				objects: { total: 9, size: 100, invalid: 2, deleted: 1 },
+				files: { total: 3, size: 50 },
+				logs: {},
+			},
 		})
-		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
 
 		expect(detail(wrapper)).toMatchObject({
 			'data-title': 'Zaken',
@@ -285,6 +288,15 @@ describe('RegisterDetail mounted', () => {
 			['Logs', '0', '0B'],
 			['Schemas', '2', '-'],
 		])
+		// The numbers come with the register: no statistics read of its own.
+		expect(registerStore.getRegisterStats).not.toHaveBeenCalled()
+	})
+
+	it('shows no statistics table while the register carries no stats', async () => {
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		expect(detail(wrapper)['data-stats-title']).toBe('')
+		expect(wrapper.find('tbody tr').exists()).toBe(false)
 	})
 
 	it('offers to add a schema to a register without any, and opens the edit dialog', async () => {
@@ -364,8 +376,7 @@ describe('RegisterDetail mounted', () => {
 	})
 
 	it('renders its schemas and the view switch beside the statistics table', async () => {
-		registerStore.getRegisterStats.mockResolvedValue({ objects: { total: 1 }, files: {}, logs: {}, schemas: 2 })
-		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: SCHEMAS })
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: SCHEMAS, stats: { objects: { total: 1 }, files: {}, logs: {} } })
 
 		expect(wrapper.find('tbody tr').exists()).toBe(true)
 		expect(wrapper.find('[data-testid="schema-view-diagram"]').exists()).toBe(true)
@@ -395,7 +406,7 @@ describe('RegisterDetail chart data on mount', () => {
 		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
 	})
 
-	it('sends the chart and stats reads beside the register read on a numeric route id', async () => {
+	it('sends the chart reads beside the register read on a numeric route id', async () => {
 		let answer
 		dashboardStore.fetchRegisters.mockReturnValue(new Promise((resolve) => { answer = resolve }))
 		registerStore.getRegisterItem = { id: 7 }
@@ -405,10 +416,9 @@ describe('RegisterDetail chart data on mount', () => {
 		})
 		await flushPromises()
 
-		// The register read has not answered, and the reads keyed on its id are out.
+		// The register read has not answered, and the chart reads keyed on its id are out.
 		expect(dashboardStore.fetchRegisters).toHaveBeenCalledTimes(1)
 		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
-		expect(registerStore.getRegisterStats).toHaveBeenCalledWith(7)
 
 		findActiveRegister.mockReturnValue({ id: 7, title: 'Zaken', schemas: [] })
 		answer([])
@@ -416,7 +426,6 @@ describe('RegisterDetail chart data on mount', () => {
 
 		// Not read a second time once the register is in.
 		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
-		expect(registerStore.getRegisterStats).toHaveBeenCalledTimes(1)
 	})
 
 	it('waits for the register read when the route names a slug', async () => {
@@ -431,7 +440,6 @@ describe('RegisterDetail chart data on mount', () => {
 		await flushPromises()
 
 		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
-		expect(registerStore.getRegisterStats).not.toHaveBeenCalled()
 
 		findActiveRegister.mockReturnValue({ id: 7, title: 'Zaken', schemas: [] })
 		answer([])
@@ -439,7 +447,6 @@ describe('RegisterDetail chart data on mount', () => {
 
 		// Out only once the register read has answered.
 		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
-		expect(registerStore.getRegisterStats).toHaveBeenCalledTimes(1)
 		registerStore.setRegisterItem.mockReset()
 	})
 
