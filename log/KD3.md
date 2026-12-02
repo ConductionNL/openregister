@@ -257,3 +257,4 @@ RUNNING 2026-12-02T15:15:23Z
 NEEDS-COORDINATOR: an npm release of nextcloud-vue containing 848d092 (#2668) and b63fd9f (#2674); skip-ci merges start none.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=5797547851d64a2326e4a501201ac2430da085c7 boards=LpTeamLead,LpStart
 - 2026-12-02T15:44Z run 43 ends (lease released). Needs: nextcloud-vue release with #2668+#2674 (then lock bump), MEASURED kvk for 5797547. Next: red overdue segment in Werkvoorraad per medewerker.
+- 2026-12-02T15:44Z correction: npm 2.289.0 (gitHead 848d092) already contains #2668; only #2674 still needs a release. The launchpad lock bump to 2.289.0+ waits for the next run (launchpad merge pause :45-:59).
