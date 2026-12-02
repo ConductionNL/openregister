@@ -371,3 +371,4 @@
 2026-12-02T16:26:26Z GREEN prs=11600 main=c7e43a03ae integrator-cloud (merge via per-PR fallback; main now 317b662ee4)
 2026-12-02T21:40:10Z GREEN prs=11604,11603,11605 main=9eb2c69bd8 integrator-cloud (squash merges [skip ci]; main-own reds from #11606 ComponentDefinition/ComponentDependencyRules added to inherited.re, FOR or-fix queued; main now 4f1039b3cc)
 2026-12-02T21:50:54Z GREEN prs=11601 main=4f1039b3cc integrator-cloud (squash merge [skip ci]; main now 2c3aaa7456)
+2026-12-02T22:03:59Z IDLE prs=- main=2c3aaa7456 integrator-cloud (select empty after one 10-minute idle; run ends, lease released)
