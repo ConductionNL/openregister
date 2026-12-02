@@ -76,3 +76,4 @@ RUNNING 2026-12-02T13:03:30Z
 - 2026-12-02T20:04Z run 32: idle; no kvk report newer than 20261202-1215 (MEASURE-REQUEST 13:20 for THEMATIQ_REF 04e2c3c still pending). Event needed: MEASURED kvk report.
 - 2026-12-02T21:03Z run 33: idle; no kvk report newer than 20261202-1215 (MEASURE-REQUEST 13:20 for THEMATIQ_REF 04e2c3c still pending). Event needed: MEASURED kvk report.
 - 2026-12-02T21:33Z run 34: idle; no kvk report newer than 20261202-1215 (MEASURE-REQUEST 13:20 for THEMATIQ_REF 04e2c3c still pending). Event needed: MEASURED kvk report.
+- 2026-12-02T22:04Z run 35: idle; no kvk report newer than 20261202-1215 (MEASURE-REQUEST 13:20 for THEMATIQ_REF 04e2c3c still pending). Event needed: MEASURED kvk report.
