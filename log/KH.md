@@ -178,3 +178,6 @@ RUNNING 2026-12-02T09:20:05Z
 RUNNING 2026-12-02T10:20:10Z
 - 2026-12-02T10:22Z run 40: launchpad#3023 MERGED b64b890 (squash, [skip ci], admin API; verified run 39): kvk Team widgets list the whole cast of eleven. NEEDS-COORDINATOR merge from run 39 resolved.
 - 2026-12-02T10:22Z NOTE PIN kvk LAUNCHPAD_REF=b64b8904bb09c449a8eb37bad291132c24877b36 (Team vandaag / Team registratie Utrecht over kvk-medewerkers, 11 cast)
+- 2026-12-02T10:20Z launchpad#3023 MERGED b64b8904bb09c449a8eb37bad291132c24877b36 (by coordinator): kvk team widgets filter kvk-medewerkers (all 11 cast). NEEDS-COORDINATOR for #3023 resolved.
+- 2026-12-02T10:20Z NOTE PIN kvk LAUNCHPAD_REF=b64b8904bb09c449a8eb37bad291132c24877b36 (team widgets list the whole cast: LpStart '11 collega's', LpTeamLead 'van 11 aanwezig')
+- 2026-12-02T10:20Z MEASURE-REQUEST kvk LAUNCHPAD_REF=b64b8904bb09c449a8eb37bad291132c24877b36 boards=kvk-LpTeamLead,kvk-LpStart. Still open: NEEDS-LOCAL presence (all Offline). Lease released.
