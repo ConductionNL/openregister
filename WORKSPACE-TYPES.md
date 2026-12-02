@@ -7,10 +7,10 @@ has a default thematiq house style; `./demo up <type> --style <set>` overrides i
 |---|---|---|---|
 | `municipality` | Gemeente Zuiddrecht | `zuiddrecht` | today's `zuiddrecht` demo |
 | `ministry` | Ministerie van Voorbeeldzaken | `rijkshuisstijl` (restricted; the demo confirms it in its seed) | today's `frankendesk` demo (La Frankendesk); `--style frankendesk` / `lasuite` keep the La Suite look |
-| `school` | Zuiddrecht College | `vaartveld` (named Zuiddrecht College) | new |
-| `kvk` | KVK | `kvk` | today's `kvk` demo |
+| `education` | Zuiddrecht College | `vaartveld` (named Zuiddrecht College) | new |
+| `public-body` | KVK, a zelfstandig bestuursorgaan (ZBO) | `kvk` | today's `kvk` demo |
 
-Old names (`zuiddrecht`, `frankendesk`) stay as aliases. The workspace-demo
+Old names (`zuiddrecht`, `frankendesk`, `kvk`) stay as aliases. Type names: municipality, ministry, education, public-body (Ruben, 2 Dec evening). The workspace-demo
 session (apps-extra-cb (workspace-demo session)) does the repo restructure, images, seeds' style
 wiring, README (a third screenshot column: the client-facing PortalIQ portal of
 each setup) and the KVK movie.
