@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterface;
+use OCA\OpenRegister\Controller\Support\RevalidatedJson;
 use OCA\OpenRegister\Controller\Support\SchemaRemoval;
 use OCA\OpenRegister\Controller\Support\SchemasControllerServices;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
@@ -387,7 +388,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			$schemasArr = $this->withSchemaStats(schemasArr: $schemasArr);
 		}
 
-		return new JSONResponse(data: ['results' => $schemasArr]);
+		return RevalidatedJson::response(data: ['results' => $schemasArr]);
 	}//end index()
 
 	/**
