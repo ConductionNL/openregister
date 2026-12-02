@@ -225,3 +225,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=bb28e31d24f0901ee1b7fb164a6004dc5246b575 THEMA
   - Page below the band: KVK grey (rgb 239), as on the Dashboard, so the white page and the watermark match the board.
   - Figures: 7 zaken op mijn naam, 1 afspraak balie, 2 termijnen deze week, 3 vragen van het KCC, in 162px tiles with one-line labels. Add the balie appointment to the summary line. Move the greeting 8px right and 6px up.
   - Werkinstructies: all four cards at full height, dark titles, an orange 18px "nieuw" pill. Nieuws: a meta line per card. Team: one strip with "11 collega's, 9 aanwezig" and the team lead line.
+RUNNING 2026-12-02T12:12:25Z
