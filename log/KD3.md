@@ -244,3 +244,5 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=fec047a7326704a75d81471523f696b6dc09ebcc board
 MEASURE-REQUEST kvk LAUNCHPAD_REF=43ec62496f9db10bc03ea62eacf80ede845fa9a6 boards=LpTeamLead,LpStart
 - 2026-12-02T13:38Z run 41 ends (lease released). Needs: MEASURED kvk for 43ec624; npm release with nextcloud-vue c6dcd6d (barListAvatars). Next: Termijnen headerCount + bordered actions (nextcloud-vue object-list option).
 RUNNING 2026-12-02T14:15:17Z
+- 2026-12-02T14:22Z run 42: npm 2.287.0 (gitHead bcbfcea) contains nextcloud-vue c6dcd6d (barListAvatars). Lock bump launchpad #3052 (opened by a help session) verified locally (vitest 4994/4994, lint rc 0, build rc 0); it was MERGED meanwhile (8ffb29c1c1b377503ce7094f1d560b3a5de20897, [skip ci]). teamleider Werkvoorraad avatars are now live on development (47991ca).
+MEASURE-REQUEST kvk LAUNCHPAD_REF=47991ca boards=LpTeamLead,LpStart
