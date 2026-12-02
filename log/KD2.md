@@ -190,3 +190,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=5b0bab66823c75726cde63eb239db2da8a603cd1 THEMA
   - Vandaag eerst: four items with a time column, dark titles, a grey meta line and the subtitle "uit Dossiq en je agenda".
   - Mijn werkvoorraad: a plain list of four cases with a meta line, without table, pager and "Toevoegen".
   - Nieuws and Werkinstructies: full card height, no "Acties" button, dark titles, an orange 18px "nieuw" pill. Team: one strip with filled avatars, "11 collega's, 9 aanwezig" and the team lead line.
+RUNNING 2026-12-02T10:12:32Z
