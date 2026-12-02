@@ -88,3 +88,4 @@ RUNNING 2026-12-02T12:04:47Z
   - Run the Dashboard on its own once TQB lands the rebuilt board, so the page does not wait for the next full run.
   - Check visibility before pairing. At 09:07 the saved views paired with 0 flags while the footer covered them.
 RUNNING 2026-12-02T13:04:22Z
+- 2026-12-02 13:05 UTC: workspace-demo #6 merged (kvk.tsv chrome specs); NEEDS-COORDINATOR line resolved. MEASURE-REQUEST of 12:15 stands. Nothing else open for PX.
