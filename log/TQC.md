@@ -37,3 +37,4 @@ RUNNING 2026-12-01T17:43:16Z
   - Sidebar help item: label "Hulp en werkinstructies" with a 4px corner radius.
   - App menu: add the Thema tile (thematiq, "thematiq, huisstijl"). If thematiq is hidden from non-admins, add it as a link entry with KH.
   - App menu: outline petrol icons for the four KVK-systemen, and underline "Appmenu instellen".
+RUNNING 2026-12-02T10:02:59Z
