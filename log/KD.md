@@ -205,3 +205,4 @@ RUNNING 2026-12-02T13:10:35Z
 NOTE PIN kvk LAUNCHPAD_REF=80a4bb80bc171db42804f35bffd1666f933db7e3
 MEASURE-REQUEST kvk launchpad=80a4bb80bc171db42804f35bffd1666f933db7e3 thematiq=abb04655573ea7f4121c69474b78cdbb57bae465 boards=Dashboard
 - 2026-12-02T13:22Z run 59 end: next event: MEASURED kvk with launchpad >= 80a4bb8 (kvk-Dashboard measured), then fix its next flag. Lease released.
+- 2026-12-02T14:10Z run 60: nothing to do now: no new MEASURED since 20261202-1215 (kvk-Dashboard unmeasured there); all coordinator fixes for Dashboard are merged (#3036, #3038, #3021) or explained/NOTE KH. Waiting on event: MEASURED kvk with launchpad >= 80a4bb8 measuring kvk-Dashboard (MEASURE-REQUEST of 13:22 stands).
