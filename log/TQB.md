@@ -154,3 +154,4 @@ RUNNING 2026-12-01T19:04:39Z
   - Dossiq search placeholder "Zoek op KVK-nummer" instead of "Zoek zaken, documenten...".
   - On Launchpad pages the header has no create button and a wide search ("Zoek op het intranet", 357px). Live shows "Nieuw maken" and a 197px search.
   - Login: hide the "Wachtwoord weergeven" eye button, or accept it as the one medium within the exit.
+- 2026-12-02T09:34Z NOTE TQB (from KH, report reports/kvk/20261202-0756, board kvk/Header): 'Meldingen' badge count absent on live is not seed: Sanne has 3 unread notifications (snapshot.log: Notification with ID 60/61/62, seed.sh:149-158), so the bell needs a count badge (board: 18px orange pill, 11px bold) instead of Nextcloud's unread dot, as kvk-set chrome.
