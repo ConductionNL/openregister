@@ -7578,3 +7578,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T20:16:48Z demo-business demo-business launchpad#3096 merged 704a0460: zuidwaard-boards seed; part 4 handed back (OR cast #11603 awaits merge)
 2026-12-02T20:19:19Z dossiq-1 helper-dossiq-1 merged dossiq#7747 #7750 #7794 (own DIRTY PRs, development merged in, [skip ci]); STILL TO BUILD dossiq items already merged last run (#7806 #7727 #7807 #7808). [skip ci]
 2026-12-02T20:20:36Z session-20261202T201916-64c17a67 helper-portaliq-1 merged portaliq#3339 (archive nldesign-theme-integration: all tasks ticked after #3315; delta -> openspec/specs, @spec tags follow) [skip ci]
+2026-12-02T20:20:46Z dossiq-1 helper-dossiq-1 run ends: merged dossiq#7747 #7750 #7794 (own DIRTY PRs); no further startable dossiq work (see builders-idle). Lane lease released. [skip ci]
