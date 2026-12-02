@@ -215,3 +215,6 @@ RUNNING 2026-12-02T11:12:21Z
 - 2026-12-02T11:20Z run 58: NEEDS-COORDINATOR release @conduction/nextcloud-vue from main >= 774dd0d stands (for #3030).
 - 2026-12-02T11:20Z run 58 ends (lease released). Still open (code): Mijn werkvoorraad as a plain 4-item list with meta line; 'afspraak balie' figure source; news cards full height; 'nieuw' pill 18px orange. Next events: #3033 merged -> MEASURE-REQUEST; npm nextcloud-vue > 2.285.0 -> lock bump + merge #3030.
 - 2026-12-02T11:23Z MEASURED kvk 20261202-1038 reports/kvk/20261202-1038: kvk-AppMenu 1/0, kvk-Dashboard 2/3, kvk-Header 3/0, kvk-LpStart 15/5, kvk-LpTeamLead 7/0, kvk-Sidebar 2/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=e5171fa8015ec9ef3c9065367135c78d3487d31a DOSSIQ_REF=a6d508d8ddb987e5cb99d830b4e3598798e0f648 PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 THEMATIQ_REF=908c045b61efd7e9af89511bbd0d09397ea474a6 LAUNCHPAD_REF=6d20a128f0693a82cd4b3526e4d58a35f3f529b8 DESIGN_SYSTEM_REF=77832709dbef3a0cbe8597fdf6fbc6c5c86715c0)
+- 2026-12-02T11:25Z launchpad #3033 MERGED (by the coordinator, bb28e31d24f0901ee1b7fb164a6004dc5246b575); its NEEDS-COORDINATOR cleared.
+NOTE PIN kvk LAUNCHPAD_REF=bb28e31d24f0901ee1b7fb164a6004dc5246b575
+MEASURE-REQUEST kvk LAUNCHPAD_REF=bb28e31d24f0901ee1b7fb164a6004dc5246b575 THEMATIQ_REF=7f6df17b60dddef35f7df8230ee70a9562734c1a boards=kvk-LpStart
