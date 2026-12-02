@@ -83,18 +83,46 @@ final class ClassAliasMap {
 
 	/**
 	 * Read a map file. A missing file is an empty map; a malformed one throws.
+	 * The parsed entries are kept in APCu (when enabled) until the file changes.
 	 *
 	 * @param string $path The JSON file.
 	 *
 	 * @return self
 	 *
 	 * @throws UnexpectedValueException When the file is not a valid map.
+	 *
+	 * @spec exclude boot plumbing: caches the parsed class-alias map, no observable contract change
 	 */
 	public static function fromFile(string $path=self::MAP_FILE): self {
 		if (is_file($path) === false) {
 			return new self(entries: []);
 		}
 
+		// Read on every Nextcloud request (Application::register): the parsed map
+		// comes from APCu while the file is unchanged, instead of re-reading and
+		// decoding the whole JSON each time.
+		$key     = self::cacheKey(path: $path);
+		$entries = self::cachedEntries(key: $key);
+		if ($entries === null) {
+			$entries = self::parse(path: $path);
+			self::cacheEntries(key: $key, entries: $entries);
+		}
+
+		return new self(entries: $entries);
+	}//end fromFile()
+
+	/**
+	 * The entries of a map file, checked.
+	 *
+	 * @param string $path The map file.
+	 *
+	 * @return array<string, array{class: string, eager: bool, service: bool}>
+	 *
+	 * @throws UnexpectedValueException When the file is not a valid map.
+	 *
+	 * @spec exclude boot plumbing: caches the parsed class-alias map, no observable contract change
+	 */
+	private static function parse(string $path): array {
 		$data = json_decode((string) file_get_contents($path), true);
 		if (is_array($data) === false || is_array($data['aliases'] ?? null) === false) {
 			throw new UnexpectedValueException('The class alias map has no "aliases" object: '.$path);
@@ -113,8 +141,77 @@ final class ClassAliasMap {
 			];
 		}
 
-		return new self(entries: $entries);
-	}//end fromFile()
+		return $entries;
+	}//end parse()
+
+	/**
+	 * The cache key of a map file as it is now: any write to the file (a new
+	 * release, an edit) changes its change time, size or modification time.
+	 *
+	 * @param string $path The map file.
+	 *
+	 * @return string The key.
+	 *
+	 * @spec exclude boot plumbing: caches the parsed class-alias map, no observable contract change
+	 */
+	private static function cacheKey(string $path): string {
+		return 'openregister-class-aliases-'.md5(
+			$path.'|'.(string) filemtime($path).'|'.(string) filectime($path).'|'.(string) filesize($path)
+		);
+	}//end cacheKey()
+
+	/**
+	 * The parsed entries cached under a key, or null without APCu or a cached copy.
+	 *
+	 * @param string $key The cache key.
+	 *
+	 * @return array<string, array{class: string, eager: bool, service: bool}>|null
+	 *
+	 * @spec exclude boot plumbing: caches the parsed class-alias map, no observable contract change
+	 */
+	private static function cachedEntries(string $key): ?array {
+		if (self::apcuAvailable() === false) {
+			return null;
+		}
+
+		$success = false;
+		$entries = apcu_fetch($key, $success);
+		if ($success !== true || is_array($entries) === false) {
+			return null;
+		}
+
+		/*
+		 * @var array<string, array{class: string, eager: bool, service: bool}> $entries
+		 */
+		return $entries;
+	}//end cachedEntries()
+
+	/**
+	 * Keep the parsed entries under a key for a day (a changed file has a new key).
+	 *
+	 * @param string                                                          $key     The cache key.
+	 * @param array<string, array{class: string, eager: bool, service: bool}> $entries The parsed entries.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude boot plumbing: caches the parsed class-alias map, no observable contract change
+	 */
+	private static function cacheEntries(string $key, array $entries): void {
+		if (self::apcuAvailable() === true) {
+			apcu_store($key, $entries, 86400);
+		}
+	}//end cacheEntries()
+
+	/**
+	 * Whether APCu can be used in this process.
+	 *
+	 * @return boolean
+	 *
+	 * @spec exclude boot plumbing: caches the parsed class-alias map, no observable contract change
+	 */
+	private static function apcuAvailable(): bool {
+		return function_exists('apcu_fetch') === true && function_exists('apcu_enabled') === true && apcu_enabled() === true;
+	}//end apcuAvailable()
 
 	/**
 	 * The entries of this map.

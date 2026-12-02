@@ -148,6 +148,38 @@ class ClassAliasMapTest extends TestCase {
 	}//end testANonServiceEntryIsNoContainerAlias()
 
 	/**
+	 * With APCu the parsed map is kept and served while the file is unchanged,
+	 * and a changed file is read anew (its key changes with it).
+	 *
+	 * @return void
+	 */
+	public function testTheParsedMapIsCachedUntilTheFileChanges(): void {
+		if (function_exists('apcu_enabled') === false || apcu_enabled() === false) {
+			$this->markTestSkipped('APCu is not enabled for the CLI (apc.enable_cli).');
+		}
+
+		$path = tempnam(sys_get_temp_dir(), 'or-alias-');
+		file_put_contents($path, '{"aliases": {"A\\\\Old": {"class": "A\\\\New"}}}');
+		try {
+			$first = ClassAliasMap::fromFile(path: $path)->entries();
+			$key   = 'openregister-class-aliases-'.md5($path.'|'.(string) filemtime($path).'|'.(string) filectime($path).'|'.(string) filesize($path));
+			$this->assertSame(expected: $first, actual: apcu_fetch($key));
+
+			// A cached copy answers without the file being read again.
+			apcu_store($key, ['A\\Cached' => ['class' => 'A\\New', 'eager' => false, 'service' => true]]);
+			$this->assertSame(expected: ['A\\Cached'], actual: array_keys(ClassAliasMap::fromFile(path: $path)->entries()));
+
+			// A changed file has a new key and is read anew.
+			clearstatcache();
+			file_put_contents($path, '{"aliases": {"A\\\\Old": {"class": "A\\\\New"}, "A\\\\Other": {"class": "A\\\\New"}}}');
+			clearstatcache();
+			$this->assertSame(expected: ['A\\Old', 'A\\Other'], actual: array_keys(ClassAliasMap::fromFile(path: $path)->entries()));
+		} finally {
+			unlink($path);
+		}
+	}//end testTheParsedMapIsCachedUntilTheFileChanges()
+
+	/**
 	 * A missing file is an empty map; a malformed one fails loudly.
 	 *
 	 * @return void
