@@ -89,3 +89,4 @@ RUNNING 2026-12-02T23:18:47Z
 - 2026-12-02T23:22Z NOTE KH: Werkvoorraad total 40 live vs 42 on the board (already in log/KH.md 14:15 line).
 - 2026-12-02T23:22Z MEASURE-REQUEST kvk boards=kvk-AppMenu,kvk-Sidebar (main pins; re-measure to see whether the missing Werkvoorraad count is a timing flake)
 - 2026-12-02T23:22Z run 38: lease released. Event needed: NEEDS-LOCAL answer above or a MEASURED kvk report.
+- 2026-12-02T23:33Z run 39: idle; no kvk report newer than 20261202-2158 and no answer to the 23:22 NEEDS-LOCAL (Werkvoorraad count request). Event needed: that NEEDS-LOCAL answer or a MEASURED kvk report.
