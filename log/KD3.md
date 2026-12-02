@@ -302,3 +302,4 @@ RUNNING 2026-12-02T21:14:58Z
 - 2026-12-02T21:25Z run 48: launchpad #3104 MERGED (squash fb689bb4665667711e71fa22be2f1f72a6ed5710, [skip ci]): lock bump to nextcloud-vue 2.294.1 (contains #2688), so the kvk teamleider bar-list rows from #3097 (48px rows, 12px straight tracks, value weight 500) are live. vitest 5017/5017, lint rc 0, build rc 0. Every built item is now in the lock.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=fb689bb4665667711e71fa22be2f1f72a6ed5710 boards=LpTeamLead,LpStart
 - 2026-12-02T21:25Z run 48 ends (lease released). Nothing else to build until a new report: newest kvk report is 20261202-1215 and its fix list is fully built. Needs: MEASURED kvk for fb689bb. Next: read that report and fix the next flag.
+- 2026-12-02T21:45Z run 49: idle. No new kvk report since 20261202-1215 (fix list fully built, lock at 2.294.1). Needs: MEASURED kvk for fb689bb (MEASURE-REQUEST stands). Next: read that report and fix the next flag.
