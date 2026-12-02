@@ -6,7 +6,12 @@ FIXED / PRs:
 - case-type-transition-actions Live: dossiq#7779 (nextcloud-vue 2.288.0 = #2611; greyed quick buttons now say why, live) + nextcloud-vue#2675 (record primary beside the next-step card still greyed without a title). Tick after #2675 is released.
 - case-objects 8/8: dossiq#7780 (test only; the empty-case guard now reads the batched POST /objects/reads).
 - case-followers 6/6: dossiq#7783 (test only; runs the deferred AnnotationNotificationDispatchJob while polling and moves the case through OR's lifecycle). FOUND: dossiq's /api/case/{id}/transition never notifies followers.
+- one-personal-queue 10/10: dossiq#7786 (test only; the planned item sat on a fixed 2026-12-01 and the queue lists from now on).
+- time bombs: dossiq#7788 (case-parties representation + case-grants-history-and-scope grant ended on a fixed 2026-12-31 -> red on 1 Jan 2027; now next year's 31 Dec).
+- digital-post 5/5: dossiq#7791 (test only; the refusal is the role=alert notice, not any note card).
 GREEN HERE (were red in run a): case-lifecycle-on-the-page 11/11, case-identity, dashboard-tiles.
+SLICES RUN: specs d-h 107 passed / 5 failed / 3 skipped / 11 did not run (fees-and-payments: no shillinq; document-acts + document-version-restore-final: uploads refused without files_antivirus; document-review flaky, green on rerun; digital-post fixed above). integrations-page, lists-let-the-reader-choose-columns green.
 STILL RED:
+- case-merge 'public link shows the survivor's status': unchanged, needs an anonymous shell route (app gap, security-relevant; for a builder).
 - case-type-authoring-extras 'draws the current status in its status's colour': under menu_structure=full the case page draws no status badge at all any more (identity row = case number, case type, deadline; status only in the timeline); the simple profile draws it as a header chip. Needs a board call on where the full layout shows the status colour.
 - casetype-field-vocabulary 'a type this instance does not know keeps its value': precondition cannot be stored (OR validates propertyType enum), unchanged.
