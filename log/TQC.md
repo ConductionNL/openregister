@@ -26,3 +26,4 @@ RUNNING 2026-12-01T17:43:16Z
 - 2026-12-02T00:11Z run 16: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
 - 2026-12-02T00:24Z run 17: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
 - 2026-12-02T01:04Z run 18: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
+- 2026-12-02T01:08Z run 19: idle; no kvk report newer than 20261201-1807. Event needed: MEASURED kvk report for the 19:26Z MEASURE-REQUEST (THEMATIQ_REF e3cfdf9, DOSSIQ_REF 33880d0).
