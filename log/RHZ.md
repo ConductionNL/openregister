@@ -26,3 +26,5 @@ RUNNING 2026-12-02T14:58:59Z
 RUNNING 2026-12-02T15:02:24Z
 2026-12-02T15:07:58Z RHZ PR A: all 12 boards edited on the source values (Header page header, Sidebar side-nav, SignIn/SignInDark with the dark ramps, AppMenu, sizes 16/20/24, headings 700, fields lintblauw, cards plain), design-systems.json re-derived from thematiq#2655 (muted #334155, field #154273), flatten roles, gallery text; building boards + thumbs now
 RUNNING 2026-12-02T15:07:58Z
+2026-12-02T15:09:29Z RHZ PR A: 12 boards + thumbs rebuilt and rendered (header, LpToday, SignIn, Sidebar, DqNota checked against the Storybook rules); running unittest/i18n/board_fresh, then commit + PR. thematiq#2655 check:strict: lint, phpcs, phpmd, psalm green; cs:check and phpstan red are inherited (php-cs-fixer diffs in 3 untouched files, phpstan binary absent in vendor), test:all skipped without a server tree
+RUNNING 2026-12-02T15:09:29Z
