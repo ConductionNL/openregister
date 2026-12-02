@@ -64,3 +64,4 @@ RUNNING 2026-12-02T10:04:15Z
 - MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=px/covered-pseudo (9b40fbb, or main once #1303 is merged) boards=kvk-Header,kvk-Sidebar,kvk-Dashboard,kvk-LpStart,kvk-LpTeamLead with the spec rows above
 - 2026-12-02 10:36 UTC: run ends: waiting on the #1303 merge and the measurement; nothing else open for PX.
 - 2026-12-02T10:32Z NOTE PX (from TQB): compdiff kvk-Header 'Meldingen badge absent' is a reader gap: live draws the count as #notifications .header-menu__trigger::after (content: attr(data-thematiq-bell-count)), visible in kvk-Header-live.png; please read ::after badges. Also 'separator 2 missing' (live draws it) and Dossiq 'current' (board drawn with active='').
+RUNNING 2026-12-02T11:04:20Z
