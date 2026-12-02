@@ -5863,3 +5863,4 @@ live-pipelinq-1 idle
 2026-12-02T07:41:43Z perf-K2 merged openregister #11588: My account 876 -> 855 ms (pinned), 14 -> 12 req, 0 MB JS change
 2026-12-02T07:41:48Z perf-K2 merged openregister #11589: schema details 956 -> 914 ms (pinned, pooled), 0 MB JS change
 2026-12-02T07:41:52Z perf-K2 merged openregister #11590: Operations 987 -> 949 ms (pinned, pooled), 0 MB JS change
+2026-12-02T07:43:58Z live-launchpad-2: live regression on launchpad development 0e38710 (#2988 #2998 #3018 new since run d): 38/38 green, kvk-boards seed smoke OK, REQ-DEMO-027 quiet refusal verified live (403 -> muted line); no reds, no PR; record in e2e-red/launchpad-2026-12-02-live-launchpad-2.txt. Every other open task is a kvk-demo compdiff (KS/PX) or Ruben's standard-navigation 1.3; DEMO FOCUS bars NEVER IDLE 2-4.
