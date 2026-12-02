@@ -99,3 +99,4 @@ RUNNING 2026-12-02T14:17:41Z
 NOTE PIN frankendesk DOSSIQ_REF=2c874715892f91830955a42bb033932707b3c02b
 MEASURE-REQUEST frankendesk DOSSIQ_REF=2c874715892f91830955a42bb033932707b3c02b PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 THEMATIQ_REF=13df8daeb5d63c367d88c4917118bd679ac3432c boards=DqCases,DqCase,PqOrganisation,LpToday,LpTeamLead (thematiq development carries FD2's v2 tokens #2643 + rail #2645; FD2's workplace layer thematiq#2649 still open, so chrome flags are expected until it lands; measure DqCases at /apps/dossiq/cases?savedView=default:my-caseload)
 2026-12-02T14:21:04Z Nothing open for FD3. Next run needs a MEASURED frankendesk report newer than 20261201-1841, then fixes the page-body flags. Lease released.
+2026-12-02T15:17:40Z idle: no MEASURED frankendesk report newer than 20261201-1841 (MEASURE-REQUEST 14:21:04Z stands). Next run needs that report.
