@@ -105,3 +105,4 @@ RUNNING 2026-12-02T13:04:22Z
 - Pair figure tiles by position and compare the value as data. Now a different number pairs as one missing and one extra tile: 2 high each on Launchpad start (1 against 0) and team lead (3,4 against 3,0).
 - Sidebar: crop the live capture to the nav (264px wide, from under the header) so the slider lines up with the board, or draw the board with its header.
 - Report the greeting band as a flagged part with its height, not as a missing card. Both Launchpad pages count it as missing because it is 4 to 20px taller.
+RUNNING 2026-12-02T23:22:57Z
