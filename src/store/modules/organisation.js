@@ -1,3 +1,4 @@
+import { loadState } from '@nextcloud/initial-state'
 import { defineStore } from 'pinia'
 import { Organisation } from '../../entities/index.js'
 import { loadNextcloudGroupsInto } from '../../services/groupSearch.js'
@@ -14,6 +15,44 @@ const ORGANISATIONS = '/index.php/apps/openregister/api/v1/organisations'
  * @type {Promise<{response: Response, data: object}>|null}
  */
 let listReadInFlight = null
+
+/**
+ * Whether the page's own copy of the organisation list was already used.
+ *
+ * @type {boolean}
+ */
+let pageListTaken = false
+
+/**
+ * The organisation list the page was rendered with (`organisations` initial
+ * state: what GET /api/organisations answers the signed-in user), once per
+ * page load. Every later read, and a page without it, asks the endpoint.
+ *
+ * @return {object|null} The answer, or null when there is none to take.
+ * @spec openspec/specs/frontend-app-bootstrap/spec.md
+ */
+export function takeOrganisationListFromPage() {
+	if (pageListTaken) {
+		return null
+	}
+	pageListTaken = true
+	try {
+		const data = loadState('openregister', 'organisations', null)
+		return data !== null && typeof data === 'object' && Array.isArray(data.results) ? data : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * Forget that the page's copy was used (tests).
+ *
+ * @return {void}
+ * @spec exclude Test seam: resets module state between tests.
+ */
+export function resetOrganisationListFromPage() {
+	pageListTaken = false
+}
 
 /**
  * Whether an organisation is the one a uuid or id names.
@@ -271,18 +310,41 @@ export const useOrganisationStore = defineStore('organisation', {
 		},
 		...listStateActions(14),
 		/**
+		 * Keep a GET /api/organisations answer: the user's statistics and the
+		 * list the dropdowns use.
+		 *
+		 * @param {object} data The answer.
+		 * @return {void}
+		 * @spec openspec/specs/frontend-app-bootstrap/spec.md
+		 */
+		keepOrganisationList(data) {
+			this.setUserStats(data)
+
+			// Also populate the organisationList for use in dropdowns
+			if (data.results) {
+				this.setOrganisationList(data.results)
+			}
+		},
+		/**
 		 * Read the organisation list (and the user's statistics and active
-		 * organisation it carries) into the store.
+		 * organisation it carries) into the store. The first read of a page
+		 * load takes the copy the page was rendered with, when it has one,
+		 * instead of a request.
 		 *
 		 * @param {{shareInFlight?: boolean}} [options] `shareInFlight`: answer
 		 *     with a list read that is still running instead of sending another
 		 *     (for a page load; a refresh after a change always reads anew).
-		 * @return {Promise<{response: Response, data: object}>} The answer
+		 * @return {Promise<{response: Response|null, data: object}>} The answer (`response` is null for the page's copy)
 		 * @spec openspec/specs/frontend-app-bootstrap/spec.md
 		 */
 		async refreshOrganisationList(options = {}) {
 			if (options.shareInFlight && listReadInFlight) {
 				return listReadInFlight
+			}
+			const fromPage = takeOrganisationListFromPage()
+			if (fromPage !== null) {
+				this.keepOrganisationList(fromPage)
+				return { response: null, data: fromPage }
 			}
 			const read = (async () => {
 				const response = await fetch(ORGANISATIONS, {
@@ -290,12 +352,7 @@ export const useOrganisationStore = defineStore('organisation', {
 				})
 
 				const data = await response.json()
-				this.setUserStats(data)
-
-				// Also populate the organisationList for use in dropdowns
-				if (data.results) {
-					this.setOrganisationList(data.results)
-				}
+				this.keepOrganisationList(data)
 
 				return { response, data }
 			})()
