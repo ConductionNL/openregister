@@ -206,6 +206,16 @@ describe('RegisterDetail changes (history-schema-and-settings-edits-audited)', (
 		expect(wrapper.findComponent({ name: 'EntityChangesList' }).props()).toEqual({ kind: 'registers', entityId: 4 })
 	})
 
+	it('reads the history only when it comes near the viewport, not during the page load', async () => {
+		getCurrentUser.mockReturnValue({ uid: 'admin', isAdmin: true })
+		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		const box = wrapper.find('section.registerChanges').findComponent({ name: 'WhenNearViewport' })
+		expect(box.exists()).toBe(true)
+		expect(box.props('height')).toBe('120px')
+		expect(box.findComponent({ name: 'EntityChangesList' }).exists()).toBe(true)
+	})
+
 	it('shows nothing of it to a user who is no administrator', async () => {
 		getCurrentUser.mockReturnValue({ uid: 'anna', isAdmin: false })
 		const wrapper = await mounted({ id: 4, title: 'Zaken', schemas: [] })

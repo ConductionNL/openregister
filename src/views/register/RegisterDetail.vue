@@ -221,10 +221,14 @@ import {
 					</div>
 				</div>
 
-				<!-- Changes: who edited the register, when and what (administrators only) -->
+				<!-- Changes: who edited the register, when and what (administrators only).
+					The page's last section, below the schema cards: read when it comes
+					near the viewport, not during the page load. -->
 				<section v-if="isAdmin && register?.id" class="registerChanges">
 					<h3>{{ t('openregister', 'Changes') }}</h3>
-					<EntityChangesList kind="registers" :entityId="register.id" />
+					<WhenNearViewport height="120px">
+						<EntityChangesList kind="registers" :entityId="register.id" />
+					</WhenNearViewport>
 				</section>
 			</template>
 		</CnDetailPage>
