@@ -72,3 +72,4 @@ RUNNING 2026-12-02T13:03:30Z
 - 2026-12-02T15:03Z run 28: idle; no kvk report newer than 20261202-1215 (MEASURE-REQUEST 13:20 for THEMATIQ_REF 04e2c3c pending; workspace-demo #6 merged 13:20, so the Sidebar frame crop should clear on that run). Event needed: MEASURED kvk report.
 - 2026-12-02T16:03Z run 29: idle; no kvk report newer than 20261202-1215 (MEASURE-REQUEST 13:20 for THEMATIQ_REF 04e2c3c still pending). Event needed: MEASURED kvk report.
 - 2026-12-02T17:03Z run 30: idle; no kvk report newer than 20261202-1215 (MEASURE-REQUEST 13:20 for THEMATIQ_REF 04e2c3c still pending). Event needed: MEASURED kvk report.
+- 2026-12-02T19:06Z run 31: idle; no kvk report newer than 20261202-1215 (MEASURE-REQUEST 13:20 for THEMATIQ_REF 04e2c3c still pending). Event needed: MEASURED kvk report.
