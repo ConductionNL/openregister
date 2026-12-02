@@ -7461,3 +7461,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T13:46:57Z integrator-20261202T131321-afc7ee8a PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-02T13:47:19Z integrator-20261202T131321-afc7ee8a MERGED-TREE c725513d09: 1 PRs, main now d4701f6050 = tested tree
+2026-12-02T13:49:51Z helper-dossiq-3-20261202T134951-d2a0cf38 helper-dossiq-3: lease held by session-20261202T122619-0781f030 until 15:15Z (renewed 13:45Z, it took help-dossiq-phpmd-reds 13:47Z), ended at once; no lease taken, no branch, no PR [skip ci]
