@@ -190,3 +190,4 @@ RUNNING 2026-12-02T07:15:14Z
 MEASURE-REQUEST kvk LAUNCHPAD_REF=0e3871016ff4c6ed31bf12bad2a4e5c6f91470e9 boards=LpTeamLead,LpStart
 - 2026-12-02T07:26Z run 35 ends (lease released). Needs: MEASURED kvk for LAUNCHPAD_REF=0e38710.
 - 2026-12-02T07:57Z coordinator: nextcloud-vue 2.285.0 is on npm (release run 46824339461, approved by Ruben). Bump the lock to ^2.285.0 where you need main's fixes ([skip ci]).
+- 2026-12-02T08:15Z run 36: nothing to do now. No kvk report newer than 20261201-1807 (request for LAUNCHPAD_REF=0e38710 stands); launchpad lock already on 2.285.0 via #3018. Needs: MEASURED kvk for 0e38710.
