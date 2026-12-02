@@ -196,3 +196,4 @@ RUNNING 2026-12-02T10:12:32Z
 MEASURE-REQUEST kvk LAUNCHPAD_REF=1f7c84cc480250f527457aafb40627d35249762f THEMATIQ_REF=7f6df17b60dddef35f7df8230ee70a9562734c1a boards=kvk-LpStart
 - 2026-12-02T10:14Z run 57: MERGED (squash, [skip ci], head sha verified) thematiq #2627 (7f6df17) and launchpad #3020 (1f7c84c); NEEDS-COORDINATOR on both cleared. Working the coordinator FIXES list (band, figures, Snel naar, Vandaag eerst, werkvoorraad).
 NOTE PIN kvk LAUNCHPAD_REF=1f7c84cc480250f527457aafb40627d35249762f THEMATIQ_REF=7f6df17b60dddef35f7df8230ee70a9562734c1a
+- 2026-12-02T10:21Z run 57: progress. launchpad branch feat/title-controls-hidden (860bc24): generic title content.showControls (false hides More/status/period in the band, dock kept hidden so nothing falls back) + kvk registratie title figuresBelow, showControls false, dateLineContext 'kantoor Utrecht'. vitest full green, build green. Opening PR.
