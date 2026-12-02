@@ -1,2 +1,2 @@
 - 2026-12-02T19:18Z opened by the coordinator (WORKSPACE-TYPES.md, Ruben 2 Dec).
-- 2026-12-02T19:20Z coordinator: superseded by apps-extra-0e's lanes (demo-ministry, demo-school, demo-portals) started on Ruben's confirmation; this lane is closed. DONE
+- 2026-12-02T19:20Z coordinator: WPO stays ON (crossed messages: apps-extra-0e switched off its duplicate demo-portals). Part 1 ministry data = 0e's demo-ministry, part 2 school data = 0e's demo-school (it also seeds the school's PortalIQ example set: WPO only makes that portal reachable, does not seed it). KVK portal = KMC.
