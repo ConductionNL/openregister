@@ -1,7 +1,7 @@
 # dossiq live pass, live-dossiq-1, 2026-12-02 11:45Z-
-# Own NC 34.0.6 + PostgreSQL 16, php -S :8095 (8 workers, pcov off, router), OpenRegister main b44b29cb (+ openregister#11596 patch for files_antivirus 6.x), dossiq development f39887fb, integriq + decidiq development, files_antivirus 6.5.1 (executable mode, stand-in clean scanner: no ClamAV database download here), Contacts 8.5.1 (added mid-run), local SMTP sink. ci-seed (menu_structure=full). Full suite 1163 tests, 3 workers, running.
+# Own NC 34.0.6 + PostgreSQL 16, php -S :8095 (8 workers, pcov off, router), OpenRegister main b44b29cb (+ openregister#11596 patch for files_antivirus 6.x), dossiq development f39887fb, integriq + decidiq development, files_antivirus 6.5.1 (executable mode, stand-in clean scanner: no ClamAV database download here), Contacts 8.5.1 (added mid-run), local SMTP sink. ci-seed (menu_structure=full). Full suite 1163 tests, 3 workers: 938 passed, 89 failed, 94 did not run (2.0 h; the php -S server hit the 2 h background limit at the end, so the last reds include connection failures).
 ENVIRONMENT NEEDS (not app reds): integriq (messaging check: without it every letter is 'not sent', aanvullingsverzoek 0/6 -> 6/6), an SMTP server, files_antivirus with a working scanner AND openregister#11596 (main calls getScanner() with 1 arg, every upload refused), the Contacts app (Parties tab is 'Contacts is not installed'; case-people-on-the-case 2/5 -> 5/5).
-FIXED (test-only PRs, live green, merge queued in COORDINATOR-QUEUE):
+FIXED (live green; #7726 #7729 #7735 #7736 #7738 #7739 #7755 merged by the coordinator, #7762 #7763 queued):
 - admin-settings-tabs 6/6 (--repeat-each=2)  #7726  (nc-vue adds a history entry per picked tab; spec scenario aligned)
 - app-chrome 16/16 (--repeat-each=2)  #7729  (Reports cards in board DqRapportages' words; CnFeaturesBoard rows; footer wait)
 - case-documents-on-the-case 4/4, case-detail-kpis-and-tabs 13/13  #7735  (Files tab name carries a count)
@@ -12,3 +12,16 @@ STILL RED:
 - approval-chain-on-the-document: draft #7730 fixes the route shape; decidiq refuses any subject outside its own register (FOUND line in builders-idle.md). decidiq fix needed.
 - a-saved-view-is-not-a-place 'leaves nothing behind': with a view applied no Clear-all button (known since 29 Nov, board/nc-vue question).
 - case-identity 'lead time, legal basis and archive nomination': Terms and payment card collapses to 1 field ('Show all 7 fields', Contract first) though the cell has room; run alone the card sometimes does not mount. Not diagnosed.
+- archive-opens-its-own-dialog 2/2  #7755 APP FIX (merged): the Lifecycle menu (a modal under CnAppRoot) never got CnPageRenderer's cnDispatchAction, so Archive folded open in the menu; falls back to dispatchAction over cnOpenModal/cnRegistry. Test: list-rooted has-locator never matched, title 'Archive case', hideWhenMet 'ended'.
+- case-merge 2/3  #7762 APP FIX (queued): OR refuses readOnly mergedInto/mergeRelinked outside a system op, so a merge never recorded where the case went; CaseMergeStore::patchCase writes as the system. Test seeds roles with participant + roleType.
+- cmmn-retirement 3/3  #7763 (queued): the plan grid cell mounts its widget only when scrolled into view.
+MORE ENVIRONMENT NEEDS: cron (forms-acknowledgement-follows-the-case-type 0/2 -> 2/2 with a cron loop), shillinq (fees-and-payments: 'Register not found: shillinq'), hermiq (ai-features-on-the-case), a Calendar app (case-appointments calendar leaf).
+MORE STILL RED (not diagnosed or need a decision):
+- case-merge 'the merged case's public link shows the survivor's status': /apps/dossiq/public/status/:token is a manifest page behind the authenticated SPA catch-all, so an anonymous applicant gets the login page. Needs a public shell route (#[PublicPage] template). App gap.
+- case-type-authoring-extras 'draws the current status in its status's colour': the identity row has no status tile any more (case number, case type, deadline), so cn-stat-widget-badge is gone; re-aim to where the board draws the status colour.
+- casetype-field-vocabulary 'a type this instance does not know keeps its value': propertyDefinition.propertyType is an enum and OR now validates it, so the precondition (a 'polyline' field) cannot be stored over the API.
+- case-objects 'a case without objects shows the tab': empty state renders, but no caseObject query is made for an empty case, so the request guard waits forever. Test assumption or a widget that never queries; not settled.
+- case-lifecycle-on-the-page 'a handler advances the case by clicking the next stage': the record moves, transition-history answers [] (CaseMoveLedger::history reads status records the click path no longer writes?). Possible app red.
+- case-followers 'a follower is told when the case moves': only 'Schema Case was updated' notifications, none naming the moved case, also with cron running.
+- dashboard-tiles 'My work lists each of your open tasks once': 7/7 alone; in the 3-worker run another spec switched the instance to the simple menu layout mid-run (state leak between workers).
+- page-topology-cleanup F4 ('npm run test:e2e green') stays unticked.
