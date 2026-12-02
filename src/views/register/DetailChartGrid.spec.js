@@ -50,12 +50,20 @@ describe('DetailChartGrid', () => {
 		])
 	})
 
-	it.each([[{}], [null]])('falls back to empty series for %p', (chartData) => {
-		const [audit, pie, size] = chartProps(mountGrid(chartData))
+	it.each([[{}], [null]])('draws no chart before its data is there, keeping a box of its height, for %p', (chartData) => {
+		const wrapper = mountGrid(chartData)
+
+		expect(chartProps(wrapper)).toEqual([])
+		expect(wrapper.findAll('.chartPending')).toHaveLength(3)
+		expect(wrapper.findAll('h3')).toHaveLength(3)
+	})
+
+	it('draws each chart once its own data is there, and empty series as empty', () => {
+		const wrapper = mountGrid({ auditTrailActions: {}, objectsBySchema: null, objectsBySize: {} })
+		const [audit, size] = chartProps(wrapper)
 
 		expect(audit.series).toEqual([])
-		expect(pie.series).toEqual([])
-		expect(pie.labels).toEqual([])
 		expect(size.series).toEqual([{ name: 'Objects', data: [] }])
+		expect(wrapper.findAll('.chartPending')).toHaveLength(1)
 	})
 })

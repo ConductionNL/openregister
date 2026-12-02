@@ -204,7 +204,7 @@ class LockHandler {
 	 * @throws NotAuthorizedException If a user who may not update the object asks for its lock.
 	 *
 	 * @spec openspec/specs/lock-needs-update-permission/spec.md#requirement-a-user-lock-needs-update-permission-on-the-object
-	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function lockStoredObject(array $context, PublishedLockRequest $request): array {
 		$this->authorization->assertMayLock(context: $context);

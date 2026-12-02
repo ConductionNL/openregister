@@ -38,7 +38,20 @@ function zoomableLineChart() {
 		type: 'line',
 		toolbar: { show: true },
 		zoom: { enabled: true },
+		animations: stillChart(),
 	}
+}
+
+/**
+ * No ApexCharts animations. An animated chart redraws its SVG (and measures
+ * every text with getBBox) on each frame of the 800 ms default animation, and
+ * again for every data update: on a detail page with three charts that was
+ * over a second of main thread per load.
+ *
+ * @return {object} The animation options
+ */
+function stillChart() {
+	return { enabled: false }
 }
 
 /**
@@ -83,7 +96,7 @@ function narrowScreenPie() {
  */
 export function distributionChartOptions(labels) {
 	return {
-		chart: { type: 'pie' },
+		chart: { type: 'pie', animations: stillChart() },
 		labels,
 		legend: { position: 'bottom' },
 		responsive: [narrowScreenPie()],
@@ -113,7 +126,7 @@ function roundedColumns() {
  */
 export function sizeChartOptions(labels) {
 	return {
-		chart: { type: 'bar' },
+		chart: { type: 'bar', animations: stillChart() },
 		plotOptions: roundedColumns(),
 		xaxis: categoryAxis(labels, 'Size Range'),
 		yaxis: titledAxis('Number of Objects'),

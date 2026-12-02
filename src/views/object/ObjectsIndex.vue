@@ -186,8 +186,12 @@ export default {
 			}
 			try {
 				primeListFilters(register, schema)
-				await loadListContext(register, schema)
-				await openLinkedObject(params)
+				// The record needs only the route: read it beside the list
+				// context (register, schema, then the list), not after it.
+				await Promise.all([
+					loadListContext(register, schema),
+					openLinkedObject(params),
+				])
 			} catch (e) {
 				console.error('[ObjectsIndex] deep-link fetch failed', e)
 			}

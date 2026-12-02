@@ -786,6 +786,38 @@ class RenderObjectTest extends TestCase {
 		$this->assertSame($result1, $result2);
 	}
 
+	/**
+	 * A reference that names no schema is looked up once per render, not once per row.
+	 *
+	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 */
+	public function testGetSchemaRemembersAMiss(): void {
+		$this->schemaMapper->expects($this->once())
+			->method('find')
+			->with('#/components/schemas/casetype')
+			->willThrowException(new Exception('Not found'));
+
+		for ($row = 0; $row < 20; $row++) {
+			$this->assertNull($this->invokePrivate('getSchema', ['#/components/schemas/casetype']));
+		}
+	}
+
+	/**
+	 * A remembered miss is forgotten with the rest of the render caches.
+	 *
+	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 */
+	public function testClearCacheForgetsARememberedMiss(): void {
+		$schema = $this->createSchema(5);
+		$this->schemaMapper->expects($this->exactly(2))
+			->method('find')
+			->willReturnOnConsecutiveCalls($this->throwException(new Exception('Not found')), $schema);
+
+		$this->assertNull($this->invokePrivate('getSchema', [5]));
+		$this->handler->clearCache();
+		$this->assertSame($schema, $this->invokePrivate('getSchema', [5]));
+	}
+
 	// =========================================================================
 	// isUuidLike - private method
 	// =========================================================================

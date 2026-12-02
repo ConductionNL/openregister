@@ -601,6 +601,11 @@ export default {
 		/**
 		 * Load the panes and the job rows.
 		 *
+		 * The console reads and the runs, maintenance and facts panes need
+		 * nothing from each other, so they go out together instead of one
+		 * wave after the other; each fills its part as it answers, and any
+		 * failure shows the one error.
+		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 		 */
@@ -609,8 +614,10 @@ export default {
 			this.error = ''
 
 			try {
-				this.showConsole(await fetchConsole())
-				await this.loadPanes()
+				await Promise.all([
+					fetchConsole().then((answers) => this.showConsole(answers)),
+					this.loadPanes(),
+				])
 			} catch {
 				this.error = t(
 					'openregister',

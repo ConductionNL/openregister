@@ -18,4 +18,7 @@
       > the period's refusals. Mutation-checked: dropping the period reddens three tests.
 - [x] 4 Name the report contract in the aggregation docs (`docs/`), with what it promises and what it does not.
       > `docs/technical/aggregation-api.md`: "The report contract" and the `dateField` parameter.
-- [ ] 5 Tell launchpad when it lands, so its `ReportLibrary` moves onto it (launchpad `dashboards-and-who-may-see-them`).
+- [x] 5 Tell launchpad when it lands, so its `ReportLibrary` moves onto it (launchpad `dashboards-and-who-may-see-them`).
+      > Landed on main (`AggregationReportContractTest`, `TimeseriesDateRangeFilter`). Handed to the launchpad agents on
+      > 1 Dec with what the contract promises (null group on both paths, `dateField` + `from`/`to` and its refusals) and
+      > where it is written down (`docs/technical/aggregation-api.md`, "The report contract").

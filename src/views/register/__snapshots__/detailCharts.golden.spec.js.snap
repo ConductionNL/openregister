@@ -3,6 +3,9 @@
 exports[`chart options with empty chart data RegisterDetail.auditTrailChartOptions: RegisterDetail.auditTrailChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "toolbar": {
       "show": true,
     },
@@ -43,6 +46,9 @@ exports[`chart options with empty chart data RegisterDetail.auditTrailChartOptio
 exports[`chart options with empty chart data RegisterDetail.schemaChartOptions: RegisterDetail.schemaChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "pie",
   },
   "labels": [],
@@ -68,6 +74,9 @@ exports[`chart options with empty chart data RegisterDetail.schemaChartOptions: 
 exports[`chart options with empty chart data RegisterDetail.sizeChartOptions: RegisterDetail.sizeChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "bar",
   },
   "fill": {
@@ -97,6 +106,9 @@ exports[`chart options with empty chart data RegisterDetail.sizeChartOptions: Re
 exports[`chart options with empty chart data SchemaDetails.auditTrailChartOptions: SchemaDetails.auditTrailChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "toolbar": {
       "show": true,
     },
@@ -137,6 +149,9 @@ exports[`chart options with empty chart data SchemaDetails.auditTrailChartOption
 exports[`chart options with empty chart data SchemaDetails.registerChartOptions: SchemaDetails.registerChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "pie",
   },
   "labels": [],
@@ -162,6 +177,9 @@ exports[`chart options with empty chart data SchemaDetails.registerChartOptions:
 exports[`chart options with empty chart data SchemaDetails.sizeChartOptions: SchemaDetails.sizeChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "bar",
   },
   "fill": {
@@ -191,6 +209,9 @@ exports[`chart options with empty chart data SchemaDetails.sizeChartOptions: Sch
 exports[`chart options with filled chart data RegisterDetail.auditTrailChartOptions: RegisterDetail.auditTrailChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "toolbar": {
       "show": true,
     },
@@ -234,6 +255,9 @@ exports[`chart options with filled chart data RegisterDetail.auditTrailChartOpti
 exports[`chart options with filled chart data RegisterDetail.schemaChartOptions: RegisterDetail.schemaChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "pie",
   },
   "labels": [
@@ -262,6 +286,9 @@ exports[`chart options with filled chart data RegisterDetail.schemaChartOptions:
 exports[`chart options with filled chart data RegisterDetail.sizeChartOptions: RegisterDetail.sizeChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "bar",
   },
   "fill": {
@@ -294,6 +321,9 @@ exports[`chart options with filled chart data RegisterDetail.sizeChartOptions: R
 exports[`chart options with filled chart data SchemaDetails.auditTrailChartOptions: SchemaDetails.auditTrailChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "toolbar": {
       "show": true,
     },
@@ -337,6 +367,9 @@ exports[`chart options with filled chart data SchemaDetails.auditTrailChartOptio
 exports[`chart options with filled chart data SchemaDetails.registerChartOptions: SchemaDetails.registerChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "pie",
   },
   "labels": [
@@ -364,6 +397,9 @@ exports[`chart options with filled chart data SchemaDetails.registerChartOptions
 exports[`chart options with filled chart data SchemaDetails.sizeChartOptions: SchemaDetails.sizeChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "bar",
   },
   "fill": {
@@ -396,6 +432,9 @@ exports[`chart options with filled chart data SchemaDetails.sizeChartOptions: Sc
 exports[`chart options with nulls chart data RegisterDetail.auditTrailChartOptions: RegisterDetail.auditTrailChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "toolbar": {
       "show": true,
     },
@@ -436,6 +475,9 @@ exports[`chart options with nulls chart data RegisterDetail.auditTrailChartOptio
 exports[`chart options with nulls chart data RegisterDetail.schemaChartOptions: RegisterDetail.schemaChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "pie",
   },
   "labels": [],
@@ -461,6 +503,9 @@ exports[`chart options with nulls chart data RegisterDetail.schemaChartOptions: 
 exports[`chart options with nulls chart data RegisterDetail.sizeChartOptions: RegisterDetail.sizeChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "bar",
   },
   "fill": {
@@ -490,6 +535,9 @@ exports[`chart options with nulls chart data RegisterDetail.sizeChartOptions: Re
 exports[`chart options with nulls chart data SchemaDetails.auditTrailChartOptions: SchemaDetails.auditTrailChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "toolbar": {
       "show": true,
     },
@@ -530,6 +578,9 @@ exports[`chart options with nulls chart data SchemaDetails.auditTrailChartOption
 exports[`chart options with nulls chart data SchemaDetails.registerChartOptions: SchemaDetails.registerChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "pie",
   },
   "labels": [],
@@ -555,6 +606,9 @@ exports[`chart options with nulls chart data SchemaDetails.registerChartOptions:
 exports[`chart options with nulls chart data SchemaDetails.sizeChartOptions: SchemaDetails.sizeChartOptions 1`] = `
 {
   "chart": {
+    "animations": {
+      "enabled": false,
+    },
     "type": "bar",
   },
   "fill": {

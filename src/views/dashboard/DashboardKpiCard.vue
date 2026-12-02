@@ -5,14 +5,17 @@
 		</div>
 		<div class="kpi-content">
 			<span class="kpi-label">{{ label }}</span>
-			<span class="kpi-value">{{ value.toLocaleString() }}</span>
-			<span v-if="sub" class="kpi-sub">{{ sub }}</span>
+			<NcLoadingIcon v-if="loading" class="kpi-value" :size="28" />
+			<span v-else class="kpi-value">{{ value.toLocaleString() }}</span>
+			<span v-if="sub && !loading" class="kpi-sub">{{ sub }}</span>
 		</div>
 		<slot name="chip" />
 	</div>
 </template>
 
 <script>
+import { NcLoadingIcon } from '@nextcloud/vue'
+
 /**
  * A dashboard KPI: icon circle (left), then label, big value and optional sub.
  *
@@ -21,10 +24,14 @@
 export default {
 	name: 'DashboardKpiCard',
 
+	components: { NcLoadingIcon },
+
 	props: {
 		label: { type: String, required: true },
 		value: { type: Number, required: true },
 		sub: { type: String, default: '' },
+		// The value is not known yet: a loading icon instead of a 0 that reads as an answer.
+		loading: { type: Boolean, default: false },
 	},
 }
 </script>

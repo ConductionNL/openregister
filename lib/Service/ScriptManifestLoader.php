@@ -118,18 +118,140 @@ class ScriptManifestLoader {
 	}//end resolveEntryScripts()
 
 	/**
+	 * Enqueue the lazy chunks of the view the current route renders.
+	 *
+	 * Every view is a lazy chunk. Fetched by the router, it runs only after
+	 * Nextcloud core's DOMContentLoaded work and the main region paints late;
+	 * carried in the page HTML ahead of the entry, it is installed before the
+	 * app mounts. Call this before addEntryScripts() so the chunks come first.
+	 * A route the build manifest does not know adds nothing: the router then
+	 * fetches the view as before.
+	 *
+	 * @param string $appId    The Nextcloud app id (e.g. 'openregister').
+	 * @param string $pathInfo The request path (e.g. '/apps/openregister/schemas').
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) \OCP\Util::addScript is the
+	 *     canonical Nextcloud API for enqueuing scripts and has no injectable
+	 *     DI equivalent in the AppFramework.
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 */
+	public static function addPageScripts(string $appId, string $pathInfo): void {
+		foreach (self::resolvePageScripts(appId: $appId, pathInfo: $pathInfo) as $chunk) {
+			Util::addScript($appId, $chunk);
+		}
+
+	}//end addPageScripts()
+
+	/**
+	 * Resolve the chunk names (without '.js') of the view a request path renders.
+	 *
+	 * @param string      $appId       The Nextcloud app id.
+	 * @param string      $pathInfo    The request path.
+	 * @param string|null $jsDirectory Override for the directory containing the
+	 *                                 manifest. Defaults to the app's js/ folder;
+	 *                                 primarily a seam for testing.
+	 *
+	 * @return string[] The chunk names; empty when the manifest is missing or
+	 *                  no route matches.
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 */
+	public static function resolvePageScripts(string $appId, string $pathInfo, ?string $jsDirectory = null): array {
+		$manifest = self::loadManifest(appId: $appId, jsDirectory: $jsDirectory, name: 'page-chunks');
+		$route    = self::appRoute(appId: $appId, pathInfo: $pathInfo);
+		if ($manifest === null || $route === null) {
+			return [];
+		}
+
+		foreach ($manifest as $pattern => $files) {
+			if (is_array($files) === false || preg_match(self::routePattern(route: (string) $pattern), $route) !== 1) {
+				continue;
+			}
+
+			$chunks = [];
+			foreach ($files as $file) {
+				if (is_string($file) === true && preg_match('/^[A-Za-z0-9._-]+\.js$/', $file) === 1) {
+					$chunks[] = substr($file, 0, -3);
+				}
+			}
+
+			return $chunks;
+		}
+
+		return [];
+	}//end resolvePageScripts()
+
+	/**
+	 * The in-app route of a request path: '/apps/<appId>/schemas/12' -> '/schemas/12'.
+	 *
+	 * @param string $appId    The Nextcloud app id.
+	 * @param string $pathInfo The request path, with or without the '/index.php' prefix.
+	 *
+	 * @return string|null The route ('/' for the app root), or null when the path is not under the app.
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 */
+	public static function appRoute(string $appId, string $pathInfo): ?string {
+		$prefix   = '/apps/' . $appId;
+		$position = strpos($pathInfo, $prefix);
+		if ($position === false) {
+			return null;
+		}
+
+		$rest = substr($pathInfo, $position + strlen($prefix));
+		if ($rest !== '' && $rest[0] !== '/') {
+			return null;
+		}
+
+		$route = rtrim($rest, '/');
+		if ($route === '') {
+			return '/';
+		}
+
+		return $route;
+	}//end appRoute()
+
+	/**
+	 * A manifest route as an anchored regular expression: ':param' matches one segment.
+	 *
+	 * @param string $route The manifest route (e.g. '/schemas/:id').
+	 *
+	 * @return string The pattern.
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
+	 */
+	public static function routePattern(string $route): string {
+		$segments = explode('/', $route);
+		foreach ($segments as $index => $segment) {
+			if (str_starts_with($segment, ':') === true) {
+				$segments[$index] = '[^/]+';
+				continue;
+			}
+
+			$segments[$index] = preg_quote($segment, '#');
+		}
+
+		return '#^' . implode('/', $segments) . '$#';
+	}//end routePattern()
+
+	/**
 	 * Load and cache the entrypoints manifest for an app.
 	 *
 	 * @param string $appId The Nextcloud app id.
 	 * @param string|null $jsDirectory Override for the directory containing the
 	 *                                 manifest. Defaults to the app's js/ folder.
+	 * @param string      $name        Which manifest: 'entrypoints' (entry -> initial
+	 *                                 chunks) or 'page-chunks' (route -> view chunks).
 	 *
 	 * @return array<string, string[]>|null The decoded manifest, or null when
 	 *                                      it is missing or invalid.
 	 */
-	private static function loadManifest(string $appId, ?string $jsDirectory = null): ?array {
+	private static function loadManifest(string $appId, ?string $jsDirectory = null, string $name = 'entrypoints'): ?array {
 		$directory = ($jsDirectory ?? __DIR__ . '/../../js');
-		$path = $directory . '/' . $appId . '-entrypoints.json';
+		$path = $directory . '/' . $appId . '-' . $name . '.json';
 
 		if (array_key_exists($path, self::$manifestCache) === true) {
 			return self::$manifestCache[$path];

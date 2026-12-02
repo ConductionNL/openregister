@@ -707,9 +707,9 @@ import AppTab from '../../components/tabs/AppTab.vue'
 import AppTabs from '../../components/tabs/AppTabs.vue'
 import ObjectRelationItem from './ObjectRelationItem.vue'
 import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
-import { navigationStore, objectStore, schemaStore } from '../../store/store.js'
+import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
 import { flowRunsOf } from './objectFlowRuns.js'
-import { canTranslate, registerLanguages, translatableProperties, withTranslations } from './objectTranslation.js'
+import { canTranslate, registerLanguages, sameRecord, translatableProperties, withTranslations } from './objectTranslation.js'
 import {
 	fetchRecordCan,
 	followProps,
@@ -1175,15 +1175,20 @@ export default {
 				return
 			}
 			try {
+				// The page has loaded this record's register and schema into the
+				// stores already: read them there, and ask the server only for
+				// one that is not (another record's, or not loaded yet).
 				const [register, schema] = await Promise.all([
-					axios.get(generateUrl(`/apps/openregister/api/v1/registers/${encodeURIComponent(ctx.register)}`)),
-					axios.get(generateUrl(`/apps/openregister/api/v1/schemas/${encodeURIComponent(ctx.schema)}`)),
+					sameRecord(registerStore.registerItem, ctx.register)
+						|| axios.get(generateUrl(`/apps/openregister/api/v1/registers/${encodeURIComponent(ctx.register)}`)).then(({ data }) => data),
+					sameRecord(schemaStore.schemaItem, ctx.schema)
+						|| axios.get(generateUrl(`/apps/openregister/api/v1/schemas/${encodeURIComponent(ctx.schema)}`)).then(({ data }) => data),
 				])
 				if (this.translationKey === key) {
 					this.translation = {
 						key,
-						languages: registerLanguages(register.data),
-						translatable: translatableProperties(schema.data),
+						languages: registerLanguages(register),
+						translatable: translatableProperties(schema),
 					}
 				}
 			} catch {

@@ -237,6 +237,8 @@ export default {
 		return {
 			selectedItems: [],
 			restoreWithRelatedId: null,
+			// Whether loadItems() has sent its first list read.
+			listRequested: false,
 		}
 	},
 
@@ -415,7 +417,9 @@ export default {
 		 */
 		async loadItems() {
 			try {
-				await deletedStore.fetchDeleted()
+				const read = deletedStore.fetchDeleted()
+				this.listRequested = true
+				await read
 
 				// Load register and schema data if not already loaded
 				await ensureRegisterAndSchemaLists()
@@ -435,6 +439,13 @@ export default {
 			// Convert sidebar filters to API filters using @self.deleted notation
 			const apiFilters = this.convertFiltersToApiFormat(filters)
 
+			// The sidebar announces the route's filters once on mount. When they
+			// are the ones the first page was (or is being) read with, that page
+			// is already the answer: do not read it again.
+			if (this.listReadWith(apiFilters)) {
+				return
+			}
+
 			deletedStore.setDeletedFilters(apiFilters)
 
 			// Reset pagination and fetch new data
@@ -449,6 +460,24 @@ export default {
 			} catch (error) {
 				console.error('Error applying filters:', error)
 			}
+		},
+
+		/**
+		 * Whether the list shows (or is loading) its first page read with exactly
+		 * these API filters.
+		 *
+		 * @spec openspec/specs/archivering-vernietiging/spec.md
+		 * @param {object} apiFilters The filters in API format
+		 * @return {boolean} True when reading again would fetch the same page
+		 */
+		listReadWith(apiFilters) {
+			if (!this.listRequested || (deletedStore.deletedPagination?.page || 1) !== 1) {
+				return false
+			}
+			const current = deletedStore.deletedFilters || {}
+			const keys = Object.keys(apiFilters)
+			return keys.length === Object.keys(current).length
+				&& keys.every((key) => JSON.stringify(apiFilters[key]) === JSON.stringify(current[key]))
 		},
 
 		/**

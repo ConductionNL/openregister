@@ -362,6 +362,35 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
+	 * Asked for the charts only, the answer holds the four charts and reads
+	 * no statistics.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md
+	 */
+	public function testGetPanelsAnswersOnlyThePanelsAskedFor(): void {
+		$this->dashboardService->method('getObjectsByRegisterChartData')->willReturn(['labels' => [], 'series' => []]);
+		$this->dashboardService->method('getObjectsBySchemaChartData')->willReturn(['labels' => [], 'series' => []]);
+		$this->auditReads->expects($this->never())->method('getMostActiveObjects');
+
+		$data = $this->controller->getPanels(
+			registerId: 2,
+			panels: ' auditTrailActions,objectsByRegister ,objectsBySchema,objectsBySize,noSuchPanel'
+		)->getData();
+
+		$this->assertSame(['auditTrailActions', 'objectsByRegister', 'objectsBySchema', 'objectsBySize'], array_keys($data));
+		$this->assertSame(200, $data['objectsByRegister']['status']);
+	}
+
+	/**
+	 * An empty panel list asks for every panel, as no list does.
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md
+	 */
+	public function testGetPanelsWithAnEmptyListAnswersEveryPanel(): void {
+		$this->assertCount(7, $this->controller->getPanels(panels: ' , ')->getData());
+	}
+
+	/**
 	 * A date the audit chart cannot read fails that panel only.
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md

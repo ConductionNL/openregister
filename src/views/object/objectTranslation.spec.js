@@ -6,7 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import { canTranslate, draftedAndSkipped, registerLanguages, translatableProperties, withTranslations } from './objectTranslation.js'
+import { canTranslate, draftedAndSkipped, registerLanguages, sameRecord, translatableProperties, withTranslations } from './objectTranslation.js'
 
 describe('objectTranslation', () => {
 	it('reads the translatable properties in schema order', () => {
@@ -53,5 +53,24 @@ describe('objectTranslation', () => {
 			skipped: [{ property: 'body', reason: 'encrypted-at-rest' }],
 		})
 		expect(draftedAndSkipped(null)).toEqual({ drafted: [], skipped: [] })
+	})
+})
+
+describe('sameRecord', () => {
+	const item = { id: 24, slug: 'zaken', uuid: 'u-1' }
+
+	it('matches by id, slug or uuid, as text', () => {
+		expect(sameRecord(item, '24')).toBe(item)
+		expect(sameRecord(item, 24)).toBe(item)
+		expect(sameRecord(item, 'zaken')).toBe(item)
+		expect(sameRecord(item, 'u-1')).toBe(item)
+	})
+
+	it('is null for another one, a missing item or an empty reference', () => {
+		expect(sameRecord(item, '25')).toBeNull()
+		expect(sameRecord(null, '24')).toBeNull()
+		expect(sameRecord(item, '')).toBeNull()
+		expect(sameRecord(item, undefined)).toBeNull()
+		expect(sameRecord({ id: null, slug: '' }, '')).toBeNull()
 	})
 })

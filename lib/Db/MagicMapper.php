@@ -7138,7 +7138,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return bool True for shipped configuration outside the caller's organisations.
 	 *
-	 * @spec openspec/changes/shipped-configuration-readable-through-find-and-search/specs/organisation-tenancy-scope/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	public function readsOnlyAsShippedConfiguration(ObjectEntity $row): bool {
 		if ($this->organizationHandler === null) {

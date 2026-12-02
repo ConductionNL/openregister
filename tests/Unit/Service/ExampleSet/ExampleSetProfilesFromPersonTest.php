@@ -46,7 +46,12 @@ final class ExampleSetProfilesFromPersonTest extends TestCase {
 				'role' => 'Intaker',
 				'organisation' => '',
 				'absence' => ['firstDay' => '2026-03-01', 'lastDay' => '2026-03-01', 'status' => '', 'message' => ''],
-				'status' => ['status' => 'online', 'message' => '', 'icon' => ''],
+				'status' => [
+					'status' => 'online',
+					'message' => '',
+					'icon' => '',
+					'stampedAt' => (new DateTimeImmutable('2026-03-03'))->getTimestamp(),
+				],
 			],
 			$profile
 		);
@@ -66,5 +71,17 @@ final class ExampleSetProfilesFromPersonTest extends TestCase {
 		$this->assertNull($profile['status']);
 		$this->assertSame('', $profile['role']);
 		$this->assertSame('KCC', $profile['organisation']);
+	}
+	public function testAStatusIsStampedAtTheStartOfTheDayAfterTomorrow(): void {
+		$today   = new DateTimeImmutable('2026-12-02 00:00:00', new \DateTimeZone('Europe/Amsterdam'));
+		$profile = (new ReflectionClass(ExampleSetProfiles::class))->newInstanceWithoutConstructor()
+			->fromPerson(person: ['status' => ['status' => 'online', 'message' => 'Aanwezig']], today: $today);
+
+		// Nextcloud shows an online status stamped more than fifteen minutes ago as offline; this one holds two days.
+		$this->assertSame(
+			(new DateTimeImmutable('2026-12-04 00:00:00', new \DateTimeZone('Europe/Amsterdam')))->getTimestamp(),
+			$profile['status']['stampedAt']
+		);
+		$this->assertGreaterThan($today->getTimestamp() + 24 * 3600, $profile['status']['stampedAt']);
 	}
 }//end class
