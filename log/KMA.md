@@ -18,3 +18,4 @@ RUNNING 2026-12-02T18:45Z
 - item 4 (step 3e) lead: case Files tab is nc-vue CnFilesBrowser over @nextcloud/files getFileActions(); a row click should run the Files default action (office editor when the office app registers one). Check onRowClick next run; likely config/no code.
 - 2026-12-02T19:33Z run 1 ends: items 1 and 3 merged, 2 found existing; next run builds item 5, then checks item 4. Lease released.
 RUNNING 2026-12-02T19:26Z
+- 19:30Z progress: item 5 built on dossiq feat/transition-writes-an-object (generic writeObject action, inschrijving upserts dossiq/kvkCompany); verifying [lease]
