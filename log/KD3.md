@@ -323,3 +323,4 @@ NEEDS-LOCAL: kvk/LpTeamLead Termijnen table cell.color is rgb(0,0,0) live vs #34
 - Termijnen in gevaar: the count "6" after the title in grey, columns about 240px for Zaak and 320px for Onderneming so titles are not cut off, and the zaaktype as case title.
 - Doorlooptijd per zaaktype: sort from fast to slow, short zaaktype labels, no norm marker on the bars, and the subtitle "werkdagen, afgesloten in november" at the right of the title.
 - Figure tiles: coloured second lines, green for the doorlooptijd norm and red for over tijd. Overdue part in Werkvoorraad per medewerker in rgb 188, 63, 56 (now 215, 13, 13). Orange from KD2's token fix.
+RUNNING 2026-12-02T23:22:46Z
