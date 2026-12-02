@@ -315,3 +315,4 @@ RUNNING 2026-12-02T23:18:38Z
 - 2026-12-02T23:42Z run 55 end. Open KH items: presence NEEDS-LOCAL (above), NEEDS-LOCAL 13:08 (Werkvoorraad 40 vs 42, Thomas Akkerman 2 cases), doorlooptijd 3,0 vs 3,4 (re-check on a same-day measurement), Recente bestanden/Mail content, Sanne's layout save (KD). Event needed: MEASURED kvk report with workspace-demo >= a4c4444. Lease released.
 RUNNING 2026-12-02T23:50:25Z
 - 2026-12-02T23:53Z run 56 progress: workspace-demo#31 MERGED 85353aa (Sanne's board mail: Daphne Kroes ID-kopie, Ruud 'Planning december', Mijn KVK opgave 2026-118220 newest; Recente bestanden: Inschrijfformulier Gouden Korst, Werkinstructie 4.1, Bestuursbesluit Buurtkracht Oost newest, other home entries dated back). sh/dash -n, eml parse. Next: agenda events.
+- 2026-12-02T23:54Z run 56 progress: workspace-demo#32 MERGED 3e38e6f (agenda day 0: Sanne 4 events, Ruud 5 events, as LpStart/LpTeamLead; sublines as location). Next: HR-2026-0414 for Sanne.
