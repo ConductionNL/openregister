@@ -324,3 +324,4 @@ NEEDS-LOCAL: kvk/LpTeamLead Termijnen table cell.color is rgb(0,0,0) live vs #34
 - Doorlooptijd per zaaktype: sort from fast to slow, short zaaktype labels, no norm marker on the bars, and the subtitle "werkdagen, afgesloten in november" at the right of the title.
 - Figure tiles: coloured second lines, green for the doorlooptijd norm and red for over tijd. Overdue part in Werkvoorraad per medewerker in rgb 188, 63, 56 (now 215, 13, 13). Orange from KD2's token fix.
 RUNNING 2026-12-02T23:22:46Z
+- 2026-12-02T23:23Z nextcloud-vue #2691 MERGED (merge sha 4fb66978ebf8690bfd6e5b00d56459955596897e). launchpad #3109 still open; after an npm release containing it, bump launchpad's lock.
