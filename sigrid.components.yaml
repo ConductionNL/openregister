@@ -262,6 +262,7 @@ components:
       - ".*/lib/Controller/Support/RequestListPage[.]php"
       - ".*/lib/Controller/Support/ResultWindow[.]php"
       - ".*/lib/Controller/Support/RetentionPlatform[.]php"
+      - ".*/lib/Controller/Support/RevalidatedJson[.]php"
       - ".*/lib/Controller/Support/RevertControllerServices[.]php"
       - ".*/lib/Controller/Support/SchemaImportControllerServices[.]php"
       - ".*/lib/Controller/Support/SchemaMigrationControllerServices[.]php"
