@@ -9,3 +9,4 @@ Rig: Nextcloud 34 on PostgreSQL 16 (own port), OpenRegister main 2c3aaa74, porta
 - parkeren-live-2: with the action-card links and the day without the year.
 - esther-mijn / sanne-mijn: a-portal-leaves-out-actions task 5 after portaliq#3367.
 - notices-live: the close control after the notice PR (board Home draws the same; its Storing band is pale red, a thematiq token).
+- parkeren-live-3: the running case's title as a link to its case page.
