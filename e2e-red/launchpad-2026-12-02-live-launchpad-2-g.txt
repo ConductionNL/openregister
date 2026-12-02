@@ -20,3 +20,8 @@ Regression on launchpad development 43ec624 + #3054 (nextcloud-vue 2.287.0), rig
 - #3054 reduced to the sbom refresh after #3052 landed the same bump; re-queued under its new title.
 - demo-seed-from-data-folder checked live (kvk-boards on existing accounts; missing user+group refused, nothing written) and archived -> launchpad#3059, MERGE PLEASE queued.
 Sandbox residue: the e2e demo-seed-boards spec loads the zuiddrecht seed, so a Zuiddrecht announcement banner shows on kvk pages of this rig (not an app red).
+# Part 3 (~15:25Z-16:45Z), launchpad development 10f0d35 on the same rig:
+- announcement*, news*, dashboards-tree*: 98/98 passed.
+- Full-suite sweep (--workers=3): stopped after 1163 of 2656 (2 errors outside tests; 1473 did not run): 1090 passed, 23 skipped, 70 red. A burst of reds hit a maintenance-mode page (a spec's occ run), so load/state noise. Rerun of the 70 at --workers=1: 59 passed. The 11 left: 9 needed a distributed cache (view/tile-click unique counts, public share view window, embed token 429 burst, activity 'ten edits as one entry'): the rig had no memcache; with Redis as memcache.distributed/locking all 9 passed. 2 sandbox: files-widget-actions:210 50 MB upload answers 413 (php -S body limit), header-search-is-core:135 compares with Deck (not installed).
+# Sweep total: no app reds in the 1163 that ran. Not run this pass: the remaining 1473 (alphabetically after header-search-is-core).
+# Lane note: this suite needs memcache.distributed (Redis) and the 'recipient' account (Recipient-e2e-A1!) on a sandbox rig, and brute-force protection off for long runs; serve the rig on a port other than 8080 (e.g. 8095) for the suite's shared-instance guard, LAUNCHPAD_E2E_OCC='env -C <nc> php occ'.
