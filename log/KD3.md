@@ -332,3 +332,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=345020add5c2dde3d1afbc364b6fc3f126d924eb board
 NEEDS-COORDINATOR: an npm release of nextcloud-vue containing 4fb6697 (#2691, Actie button text colour); npm latest 2.295.0 is at 977e327, one commit short. KD3 bumps launchpad's lock when it appears.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=77ebad74a8083d73e9d9e474138e9b71edf62664 boards=LpTeamLead,LpStart
 - 2026-12-02T23:33Z run 53 ends (lease released). Open flags of mine after this: Termijnen table cell black (NEEDS-LOCAL from run 52 stands: no rule in nextcloud-vue table.css or the plain-title rules sets the td colour, so it is inherited; needs devtools on the live page). Search width is TQB, bell count is data. Next: lock bump once a release has #2691, then read the next report.
+RUNNING 2026-12-02T23:45:38Z
