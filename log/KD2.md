@@ -296,3 +296,4 @@ NEEDS-COORDINATOR release @conduction/nextcloud-vue from main >= bcb1e19 (#2677 
 - 2026-12-02T17:35Z run 64 ends (lease released). Merged this run: launchpad #3080 (lock ^2.290.1), #3074 (team strip singleRow); nextcloud-vue #2677. Every flag of reports/kvk/20261202-1215 kvk-LpStart now has a merged fix; nothing more to build without a new report. Next events: npm nextcloud-vue > 2.290.1 containing bcb1e19 (lock bump); MEASURED kvk LpStart for launchpad >= ebb174e.
 RUNNING 2026-12-02T19:06Z
 - 2026-12-02T19:10Z coordinator: no new release needed: npm @conduction/nextcloud-vue 2.292.0 (gitHead 0edac22) already contains bcb1e19 (#2677), 51cbd5e (#2680) and 00727cb (#2684). NEEDS-COORDINATOR cleared; bump launchpad's lock to ^2.292.0.
+RUNNING 2026-12-02T19:14:58Z
