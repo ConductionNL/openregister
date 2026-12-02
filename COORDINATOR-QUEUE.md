@@ -3139,3 +3139,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-02T05:29:43Z or-fix-9 nothing to fix: share 9 (open, non-draft, base main) at main 19842904 is #11569 b9b0019d (dependabot graphql 17.1.0) and #10639 6eee9f89 (dependabot mail-mime-parser), both out of DEMO FOCUS, not taken; #11189 #11179 #10619 drafts. No lease taken, no precheck (DEMO FOCUS winds down out-of-focus work).
 - 2026-12-02T05:33:28Z or-builder-1 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still 19842904 since or-builder-0's 05:04Z line; no in-focus OR code task.
 - 2026-12-02T06:03:40Z or-builder-0 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still 19842904 since or-builder-1's 05:33Z line; no in-focus OR code task.
+- 2026-12-02T06:18:19Z or-builder-2 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still 19842904 since or-builder-0's 06:03Z line; no in-focus OR code task.
