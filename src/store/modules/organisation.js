@@ -7,6 +7,15 @@ import { listStateActions } from './listState.js'
 const ORGANISATIONS = '/index.php/apps/openregister/api/v1/organisations'
 
 /**
+ * The organisation list read that has not answered yet. The app's boot read
+ * and the Organisations page each read the list on the same load; the page
+ * shares the boot read while it runs (`shareInFlight`).
+ *
+ * @type {Promise<{response: Response, data: object}>|null}
+ */
+let listReadInFlight = null
+
+/**
  * Whether an organisation is the one a uuid or id names.
  *
  * @param {object} organisation The organisation.
@@ -262,24 +271,42 @@ export const useOrganisationStore = defineStore('organisation', {
 		},
 		...listStateActions(14),
 		/**
-		 * @spec exclude Thin API passthrough — GET /api/organisations list; observable contract owned by tenant-lifecycle.
+		 * Read the organisation list (and the user's statistics and active
+		 * organisation it carries) into the store.
+		 *
+		 * @param {{shareInFlight?: boolean}} [options] `shareInFlight`: answer
+		 *     with a list read that is still running instead of sending another
+		 *     (for a page load; a refresh after a change always reads anew).
+		 * @return {Promise<{response: Response, data: object}>} The answer
+		 * @spec openspec/specs/frontend-app-bootstrap/spec.md
 		 */
-		/* istanbul ignore next */ // ignore this for Jest until moved into a service
-		async refreshOrganisationList() {
-			const endpoint = '/index.php/apps/openregister/api/v1/organisations'
-			const response = await fetch(endpoint, {
-				method: 'GET',
-			})
-
-			const data = await response.json()
-			this.setUserStats(data)
-
-			// Also populate the organisationList for use in dropdowns
-			if (data.results) {
-				this.setOrganisationList(data.results)
+		async refreshOrganisationList(options = {}) {
+			if (options.shareInFlight && listReadInFlight) {
+				return listReadInFlight
 			}
+			const read = (async () => {
+				const response = await fetch(ORGANISATIONS, {
+					method: 'GET',
+				})
 
-			return { response, data }
+				const data = await response.json()
+				this.setUserStats(data)
+
+				// Also populate the organisationList for use in dropdowns
+				if (data.results) {
+					this.setOrganisationList(data.results)
+				}
+
+				return { response, data }
+			})()
+			listReadInFlight = read
+			const settle = () => {
+				if (listReadInFlight === read) {
+					listReadInFlight = null
+				}
+			}
+			read.then(settle, settle)
+			return read
 		},
 		// Get active organisation
 		/**

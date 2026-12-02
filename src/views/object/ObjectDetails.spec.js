@@ -12,7 +12,7 @@ import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import ObjectDetails from './ObjectDetails.vue'
-import { navigationStore, objectStore } from '../../store/store.js'
+import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
@@ -36,6 +36,8 @@ jest.mock('../../components/object-relations/RelationsTab.vue', () => mockModule
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { setTransferData: jest.fn(), setDialog: jest.fn() },
 	objectStore: {},
+	registerStore: { registerItem: null },
+	schemaStore: { schemaItem: null },
 }))
 
 /**
@@ -133,6 +135,30 @@ describe('the Translate action', () => {
 	beforeEach(() => {
 		jest.clearAllMocks()
 		getCurrentUser.mockReturnValue({ isAdmin: true })
+		registerStore.registerItem = null
+		schemaStore.schemaItem = null
+	})
+
+	it('reads the facts from the stores when they hold this record\'s register and schema', async () => {
+		registerStore.registerItem = { id: 3, slug: 'zaken', languages: ['nl', 'en'] }
+		schemaStore.schemaItem = { id: 7, properties: translatableSchema }
+		const ctx = page()
+		await methods.loadTranslationFacts.call(ctx)
+
+		expect(axios.get).not.toHaveBeenCalled()
+		expect(ctx.translation).toEqual({ key: '3-7', languages: ['nl', 'en'], translatable: ['title'] })
+	})
+
+	it('asks the server for the one the stores do not hold', async () => {
+		answer(['nl', 'en'], translatableSchema)
+		registerStore.registerItem = { id: 4, languages: ['de'] }
+		schemaStore.schemaItem = { id: 7, properties: translatableSchema }
+		const ctx = page()
+		await methods.loadTranslationFacts.call(ctx)
+
+		expect(axios.get).toHaveBeenCalledTimes(1)
+		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/registers/3')
+		expect(ctx.translation.languages).toEqual(['nl', 'en'])
 	})
 
 	it('is shown to an administrator for a multi-language register and a translatable property', async () => {

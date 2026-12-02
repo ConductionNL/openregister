@@ -207,6 +207,8 @@ export default {
 
 	data() {
 		return {
+			// Whether the list has answered since mount (see the list watcher).
+			firstListSeen: false,
 			actionOptions: auditActionOptions(),
 			activeTab: 'filters-tab',
 			selectedActions: [],
@@ -228,7 +230,14 @@ export default {
 	watch: {
 		'auditTrailStore.auditTrailList': function () {
 			this.updateFilteredCount()
-			this.loadStatistics()
+			// mounted() reads the statistics while the first list page loads;
+			// they do not depend on the list, so its first answer does not
+			// read them again. A later list change (a refresh, a deletion)
+			// still does.
+			if (this.firstListSeen) {
+				this.loadStatistics()
+			}
+			this.firstListSeen = true
 			this.loadActionDistribution()
 			this.loadTopObjects()
 		},
