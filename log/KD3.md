@@ -316,3 +316,10 @@ RUNNING 2026-12-02T23:15Z
 NEEDS-COORDINATOR: merge nextcloud-vue #2691 then launchpad #3109 (squash, title + " [skip ci]"). This run's API merge was refused by the session's permission check, so KD3 did not merge them. After an npm release with #2691, bump launchpad's lock.
 NEEDS-LOCAL: kvk/LpTeamLead Termijnen table cell.color is rgb(0,0,0) live vs #343434 board; find which rule sets black on the td (devtools on /apps/launchpad/start as ruud.hofstede).
 - 2026-12-02T23:20Z run 52 ends (lease released). Next: band spacing (title 5.2px low, subtitle line-height 23.8 vs 20.4 so KPI tiles 9px low) in the teamleider title widget; the black table cell once NEEDS-LOCAL answers.
+- 2026-12-02T23:22Z FIXES kvk 20261202-2158 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261202-2158.md), most impactful first:
+- Termijnen in gevaar action buttons: text rgb 52, 52, 52 and border rgb 190, 190, 190 (now petrol and rgb 148). Table cell text rgb 52, 52, 52 instead of black. This clears 1 high and all 4 medium.
+- Team vandaag: plain names (no links, no underline), the role as grey meta, filled initial avatars, and the presence as a coloured dot with Aanwezig, Thuis or Verlof. Show 7 people so the card fits, as on the board.
+- Greeting band: 4px less height and the greeting 5px higher (y 135). Figure tiles 92px high. This clears up to 2 high.
+- Termijnen in gevaar: the count "6" after the title in grey, columns about 240px for Zaak and 320px for Onderneming so titles are not cut off, and the zaaktype as case title.
+- Doorlooptijd per zaaktype: sort from fast to slow, short zaaktype labels, no norm marker on the bars, and the subtitle "werkdagen, afgesloten in november" at the right of the title.
+- Figure tiles: coloured second lines, green for the doorlooptijd norm and red for over tijd. Overdue part in Werkvoorraad per medewerker in rgb 188, 63, 56 (now 215, 13, 13). Orange from KD2's token fix.

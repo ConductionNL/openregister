@@ -101,3 +101,7 @@ RUNNING 2026-12-02T13:04:22Z
 - 2026-12-02 21:05 UTC: idle: still no report after reports/kvk/20261202-1215 and no new FIXES or NOTE PX; the 13:20 MEASURE-REQUEST (DESIGN_SYSTEM_REF=a26e217 WORKSPACE_DEMO_REF=1c3f166) stands. Needs: MEASURED kvk on those refs.
 - 2026-12-02 22:05 UTC: idle: still no report after reports/kvk/20261202-1215 and no new FIXES or NOTE PX; the 13:20 MEASURE-REQUEST (DESIGN_SYSTEM_REF=a26e217 WORKSPACE_DEMO_REF=1c3f166) stands. Needs: MEASURED kvk on those refs.
 - 2026-12-02 23:05 UTC: idle: still no report after reports/kvk/20261202-1215 and no new FIXES or NOTE PX; the 13:20 MEASURE-REQUEST (DESIGN_SYSTEM_REF=a26e217 WORKSPACE_DEMO_REF=1c3f166) stands. Needs: MEASURED kvk on those refs.
+- 2026-12-02T23:22Z FIXES kvk 20261202-2158 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261202-2158.md), most impactful first:
+- Pair figure tiles by position and compare the value as data. Now a different number pairs as one missing and one extra tile: 2 high each on Launchpad start (1 against 0) and team lead (3,4 against 3,0).
+- Sidebar: crop the live capture to the nav (264px wide, from under the header) so the slider lines up with the board, or draw the board with its header.
+- Report the greeting band as a flagged part with its height, not as a missing card. Both Launchpad pages count it as missing because it is 4 to 20px taller.
