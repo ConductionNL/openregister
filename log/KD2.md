@@ -327,3 +327,7 @@ RUNNING 2026-12-02T23:18:36Z
 - 2026-12-02T23:30Z run 74: read reports/kvk/20261202-2158 kvk-LpStart 16/5 (launchpad 5add1cf). MERGED (squash, [skip ci], head fd85318 verified) launchpad #3113 (0ef98c9): generic AnnouncementsWidget --cn-announcements-card-media-height (default 150px); kvk registratie news 174px + sizeToContent, Werkinstructies sizeToContent + 'nieuw' pill text #343434 token, team strip sizeToContent (76px), title blockOffset -26 (titleY 148.7 -> 135). vitest full 540/5022 green, eslint/stylelint clean, build green; PHPUnit n/a. Neutral: default unchanged.
 NOTE PIN kvk LAUNCHPAD_REF=0ef98c9ec1096da3a9c21c8da7ed9953b0ec03ba
 MEASURE-REQUEST kvk LAUNCHPAD_REF=0ef98c9ec1096da3a9c21c8da7ed9953b0ec03ba boards=kvk-LpStart
+- 2026-12-02T23:32Z run 74: MERGED (squash, [skip ci]) nextcloud-vue #2692 (3f8103e): CnLinksWidget --cn-links-widget-tile-justify (default center) + --cn-links-widget-tile-label-color (default inherit); jest CnLinksWidget* 4/24 green, eslint/stylelint clean; check:docs red on main (inherited). MERGED launchpad #3116 (dc9c1dd, seed only): kvk Snel naar tile-justify flex-start + label main text (targets the 8 tile insetTop 29.5 vs 19 flags); renders after a lock bump.
+NEEDS-COORDINATOR release @conduction/nextcloud-vue from main >= 3f8103e (npm latest 2.295.0); then KD2 bumps launchpad's lock.
+NOTE PIN kvk LAUNCHPAD_REF=dc9c1dd00637478ed23aecfd11b09fe0cdeaeebc
+MEASURE-REQUEST kvk LAUNCHPAD_REF=dc9c1dd00637478ed23aecfd11b09fe0cdeaeebc boards=kvk-LpStart
