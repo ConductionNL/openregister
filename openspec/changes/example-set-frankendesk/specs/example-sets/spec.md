@@ -18,3 +18,15 @@ declare a BSN, KVK number or required register.
 - GIVEN the casts of `kvk` and `zuiddrecht`
 - WHEN the account ids of `frankendesk` are compared with them
 - THEN no id is shared
+
+### Requirement: The frankendesk cast carries the case handlers of the case list
+
+The cast MUST hold, next to Inês Carvalho, the colleagues who handle the other cases of the case list (board
+DqCases): Piotr Rutkowski, Nadia Amrani and Anneli Koskinen, each with an account, so that a fragment can make them
+the handler of a case and the list shows their name.
+
+#### Scenario: the case handlers have accounts
+
+- GIVEN the set `frankendesk` is gathered
+- WHEN its people with an account are listed
+- THEN they are `ines`, `jonas`, `sofia`, `piotr`, `nadia` and `anneli`

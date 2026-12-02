@@ -39,6 +39,7 @@ exports[`route sidebars golden audit: applies the route query empty 1`] = `
     "deleteCount": 0,
     "filterTimeout": null,
     "filteredCount": 0,
+    "firstListSeen": false,
     "objectFilter": "",
     "selectedActions": [],
     "selectedUsers": [],
@@ -89,6 +90,7 @@ exports[`route sidebars golden audit: applies the route query emptyStrings 1`] =
     "deleteCount": 0,
     "filterTimeout": null,
     "filteredCount": 0,
+    "firstListSeen": false,
     "objectFilter": "",
     "selectedActions": [],
     "selectedUsers": [],
@@ -155,6 +157,7 @@ exports[`route sidebars golden audit: applies the route query full 1`] = `
     "deleteCount": 0,
     "filterTimeout": null,
     "filteredCount": 0,
+    "firstListSeen": false,
     "objectFilter": "o-1",
     "selectedActions": [
       {
@@ -223,6 +226,7 @@ exports[`route sidebars golden audit: applies the route query unknownIds 1`] = `
     "deleteCount": 0,
     "filterTimeout": null,
     "filteredCount": 0,
+    "firstListSeen": false,
     "objectFilter": "",
     "selectedActions": [],
     "selectedUsers": [],

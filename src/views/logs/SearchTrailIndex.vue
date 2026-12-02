@@ -216,6 +216,7 @@ import PaginationComponent from '../../components/PaginationComponent.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import ListActionsBar from '../../components/shared/ListActionsBar.vue'
 import eventBus from '../../eventBus.js'
+import { forgetReadsInFlight } from '../../services/listPage.js'
 import { refreshAction } from '../../services/menuActions.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { storePaging } from '../storePaging.js'
@@ -790,6 +791,8 @@ export default {
 		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 		 */
 		async requestBulkDelete() {
+			// The list read after the deletion must not share a read sent before it.
+			forgetReadsInFlight()
 			const response = await fetch(
 				'/index.php/apps/openregister/api/v1/search-trails/bulk-delete',
 				withRequestToken({
