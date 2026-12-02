@@ -1,0 +1,7 @@
+live-thematiq-1 (run g), 2 Dec 2026 ~09:40-10:40Z. Sandbox: NC 34 (latest-34 tarball), sqlite, php -S :8080 (8 workers, pcov off, router), no OpenRegister, no memcache, no php-imagick, Playwright 1.65.1 (chromium-headless-shell 1255). Run with THEMATIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 PLAYWRIGHT_BASE_URL=http://localhost:8080.
+Regression sweep over #2628 (kvk look ground full width, kvk.css only) on thematiq development abb04655.
+Full Playwright (1 worker, --global-timeout 0): 658 passed, 3 failed, 16 skipped, 1 did not run (51.4 min). Same as runs e and f.
+- SANDBOX: performance budget Theming settings (no memcache). Reference-stack medians (+94 ms) stand.
+- SANDBOX: first-time-setup zuiddrecht favicon (has_custom_favicon false without php-imagick).
+- SANDBOX: prometheus-metrics health (no OpenRegister).
+No new app reds from #2628. kvk-look-ground-full-width task 3 (compdiff kvk/Dashboard) is a PX/KvK-lane compdiff, not run here.
