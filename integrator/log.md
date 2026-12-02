@@ -365,3 +365,4 @@
 2026-12-02T08:01:51Z GREEN prs=11592 main=d21178863a integrator-cloud (merge via per-PR fallback; main 87ab274ba7)
 2026-12-02T08:35:29Z GREEN prs=11591 main=87ab274ba7 integrator-cloud (merge via per-PR fallback; main now fac13fec35)
 2026-12-02T09:06:45Z GREEN prs=11593 main=fac13fec35 integrator-cloud (merge via per-PR fallback; main now e5171fa801)
+2026-12-02T10:46:09Z GREEN prs=11594 main=e5171fa801 integrator-cloud (merge via per-PR fallback; 7 errors/1 failure excused by the script; main now b44b29cb85)
