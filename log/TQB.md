@@ -214,3 +214,6 @@ RUNNING 2026-12-02T14:07:54Z
 - 2026-12-02T14:47Z run 55 end. Open: #2654 merge (coordinator), seed entry (KH), Sidebar and Dashboard measurement. Next: the watermark on the Header-bearing kvk boards (coordinator DECISION 11:29). Event needed: MEASURED kvk with DESIGN_SYSTEM_REF >= e097d46, or #2654 merged. Lease free.
 RUNNING 2026-12-02T15:07:37Z
 - 2026-12-02T15:08Z thematiq #2654 MERGED 72e76b2 (by the coordinator; NEEDS-COORDINATOR 14:47 answered). NOTE PIN kvk THEMATIQ_REF=72e76b2. Lease free.
+- 2026-12-02T15:07Z run 56: thematiq #2654 merged by this run (squash 72e76b2 [skip ci], lane authorisation 30 Nov); the 15:08 line records the same merge. Next: KVK page watermark on the Header-bearing kvk boards (design-system, coordinator DECISION 11:29).
+- 2026-12-02T15:11Z run 56: design-system feat/kvk-page-watermark-boards: KVK page watermark (the SignIn aside's wordmark SVG: 520 box, right -140, bottom -120, 6%, under the content layer, over the #efefef ground) on the 10 Header-bearing kvk page boards; all 10 built. Checking freshness and tests.
+RUNNING 2026-12-02T15:11:18Z
