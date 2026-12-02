@@ -203,3 +203,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=3d5704b27d7687e85cadba3570f318d7fb5be5ee board
   - Team vandaag: filled initial avatars, plain names with the role as meta, and the presence state (Aanwezig, Thuis, Verlof) per person.
   - Doorlooptijd per zaaktype: average only cases closed in the past month, so one old case cannot read 126 days. Coordinate the seed with KH.
   - Nieuws: two text cards with a meta line, at full height.
+RUNNING 2026-12-02T10:14:49Z
