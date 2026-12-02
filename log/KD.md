@@ -186,3 +186,4 @@ MEASURE-REQUEST kvk launchpad=5e7755a64c6860fcfb29dddb20a98090d9ed9e9c thematiq=
   - Mijn werk and Vragen van het KCC rows: dark title, a grey meta line (number, step, time) and an action pill, instead of an underlined title with a deadline column.
   - Watermark: agree with design whether app pages carry it. If yes, the Dashboard board needs it first; the page now matches the board without it.
 - 2026-12-02T11:29Z coordinator: the watermark comes back on the Dashboard (Ruben wants it on all pages; TQB adds it to the boards and fixes the CSS): do not let the full-width grey ground cover it. Also: 'De indeling kon niet worden opgeslagen.' toast on the Dashboard (Sanne's layout save fails) is a real bug: fix first.
+RUNNING 2026-12-02T12:10:35Z
