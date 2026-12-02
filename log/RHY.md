@@ -11,3 +11,5 @@ RUNNING 2026-12-02T13:50:00Z
 RUNNING 2026-12-02T14:05:00Z
 2026-12-02T14:30:00Z RHY PR A in progress: screens.css ribbon rule, Header.dc.html ribbon, palette literals in 11 boards, flatten roles, sc_from_thematiq.py reads token-overrides + var() + adjust, design-systems.json derived; PR B thematiq files written (override + note + vitest green, stylelint/eslint green); next: openspec, board build, screenshots
 RUNNING 2026-12-02T14:30:00Z
+2026-12-02T14:45:00Z RHY PR A built and verified locally: 12 boards rebuilt + thumbs, board_fresh all fresh, unittest 38/39 (test_aliases inherited), i18n check 0 errors, boards rendered: ribbon 40x80 at the content margin, slate tile, cool greys. Committing + PR next; thematiq PR B checks running
+RUNNING 2026-12-02T14:45:00Z
