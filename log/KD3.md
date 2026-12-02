@@ -252,3 +252,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=6a13a552b5984bcac8d5ba1d9a0bc300a1b8f9d6 board
 - 2026-12-02T14:34Z run 42 ends (lease released). Needs: #2668 merged + npm release (then lock bump), MEASURED kvk for 6a13a55. Next: Team vandaag (filled initials avatars, role as meta, presence) and the red overdue segment in Werkvoorraad.
 RUNNING 2026-12-02T15:15:23Z
 - 2026-12-02T15:15Z run 43: nextcloud-vue #2668 MERGED (squash 848d092bd21a971c0eaf697153a91bc6fa41f672, [skip ci]); needs an npm release containing it, then KD3 bumps launchpad's lock. Next: Team vandaag.
+- 2026-12-02T15:16Z nextcloud-vue #2668 MERGED (848d092bd21a971c0eaf697153a91bc6fa41f672). npm latest 2.288.0 (15:03) predates it; next run bumps launchpad's lock once a release containing 848d092 is on npm.
