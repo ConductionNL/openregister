@@ -221,3 +221,4 @@ NEEDS-COORDINATOR: merging nextcloud-vue #2663 was refused in this cloud session
   - Termijnen in gevaar: count next to the title, bordered action buttons and all six rows without cut-off.
   - Werkvoorraad per medewerker: avatars, 48px rows and the red overdue part with its number.
   - Team vandaag: filled initial avatars, plain names with the role as meta, and the presence state per person. Page below the band in KVK grey, as on the Dashboard.
+RUNNING 2026-12-02T12:15:04Z
