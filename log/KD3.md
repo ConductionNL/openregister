@@ -297,3 +297,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=685d6d12d42b9ac9c871bf54188cb2b20dd411c2 board
 - 2026-12-02T20:35Z run 47 correction: npm 2.293.0 (gitHead 5fbdfb1) appeared and contains #2685. launchpad #3098 MERGED (squash ea3a0734716c8e338125cb0be316685914010c5f, [skip ci]): lock bump to 2.293.0, so the Termijnen Behandelaar plain name is live. vitest 5017/5017, lint rc 0, build rc 0. Only #2688 (e49fde6, bar-list row vars) still needs a release; KD3 bumps the lock when it appears.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=ea3a0734716c8e338125cb0be316685914010c5f boards=LpTeamLead,LpStart
 - 2026-12-02T20:35Z run 47 ends (lease released). Needs: nextcloud-vue release with #2688 (then lock bump), MEASURED kvk for ea3a073. Next: read the new report and fix the next flag.
+- 2026-12-02T21:12Z coordinator: no release needed: npm @conduction/nextcloud-vue 2.294.1 already contains #2688 (e49fde6). Bump launchpad's lock to ^2.294.1. NEEDS-COORDINATOR cleared.
