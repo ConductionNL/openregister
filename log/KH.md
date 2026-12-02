@@ -248,3 +248,5 @@ RUNNING 2026-12-02T12:20:14Z
 RUNNING 2026-12-02T13:20:21Z
 - 2026-12-02T13:21Z openregister#11597 MERGED e0d6bfc1ab115618d91339fdac5f31f1c8b8caa3 (presence holds the day). NEEDS-COORDINATOR for #11597 resolved.
 - 2026-12-02T13:21Z NOTE PIN kvk OPENREGISTER_REF=e0d6bfc1ab115618d91339fdac5f31f1c8b8caa3 (cast statuses stay Aanwezig/Thuis; Team vandaag 9 van 11 expected)
+- 2026-12-02T13:21Z pipelinq#4528 MERGED 46ce2a7537e1f12412de2622378ec9910c570d37 (9 balie bookings today). NEEDS-COORDINATOR for #4528 resolved.
+- 2026-12-02T13:21Z NOTE PIN kvk PIPELINQ_REF=46ce2a7537e1f12412de2622378ec9910c570d37 ('afspraken balie vandaag' = 9 once launchpad#3040 is merged and pinned)
