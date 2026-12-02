@@ -75,3 +75,4 @@ RUNNING 2026-12-02T11:04:20Z
   - The bell badge reads as absent while live shows a number.
   - Measure the header on the Launchpad and Dashboard boards too. The "Launchpad" label, the search placeholder and the active Intranet link are not counted there.
   - Check visibility before pairing. At 09:07 the saved views paired with 0 flags while the footer covered them.
+RUNNING 2026-12-02T12:04:47Z
