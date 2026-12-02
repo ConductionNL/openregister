@@ -387,6 +387,14 @@ describe('RegisterDetail chart data on mount', () => {
 		expect(dashboardStore.fetchRegisters).not.toHaveBeenCalled()
 	})
 
+	it('loads the charts when only a statistics panel is loaded', async () => {
+		dashboardStore.chartData = { auditTrailActions: null, objectsBySchema: null }
+		dashboardStore.statisticsData = { auditTrailStats: { total: 3 } }
+		await mounted({ id: 4, title: 'Zaken', schemas: [] })
+
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+	})
+
 	it('leaves loaded charts to the app\'s dashboard watcher', async () => {
 		dashboardStore.chartData = { auditTrailActions: { labels: [] }, objectsBySchema: null }
 		await mounted({ id: 4, title: 'Zaken', schemas: [] })

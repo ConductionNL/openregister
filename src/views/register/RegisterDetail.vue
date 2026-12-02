@@ -1,7 +1,7 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import formatBytes from '../../services/formatBytes.js'
-import { hasLoadedPanels } from '../../store/modules/dashboardLoaded.js'
+import { hasLoadedCharts } from '../../store/modules/dashboardLoaded.js'
 import {
 	configurationStore,
 	dashboardStore,
@@ -423,7 +423,7 @@ export default {
 				// "Back to Registers" action, which beats a silent redirect.
 				console.error('Failed to fetch register details:', error)
 			}
-		} else if (!hasLoadedPanels(dashboardStore)) {
+		} else if (!hasLoadedCharts(dashboardStore)) {
 			// The register list was loaded elsewhere, the charts were not: the
 			// app's dashboard watcher refreshes only loaded data, so load them
 			// (each chart read logs its own failure).

@@ -2,6 +2,212 @@
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import formatBytes from '../../services/formatBytes.js'
 import { dashboardStore, navigationStore, schemaStore } from '../../store/store.js'
+defineOptions({
+	name: 'SchemaDetails',
+	components: {
+		NcActions,
+		NcActionButton,
+		NcAppContent,
+		NcEmptyContent,
+		NcLoadingIcon,
+		DetailChartGrid,
+		DotsHorizontal,
+		Pencil,
+		TrashCanOutline,
+		PlusCircleOutline,
+		Download,
+		FileDocumentEditOutline,
+		Upload,
+		AlertCircle,
+		CalendarMonth,
+		ChartBox,
+		Cog,
+		Gavel,
+		History,
+		ShieldAccount,
+		TableKey,
+		CalendarProviderTab,
+		SchemaWorkflowTab,
+		SchemaRulesTab,
+		SchemaRightsTab,
+		SchemaIndexesTab,
+		SchemaDraftBar,
+		EntityChangesList,
+	},
+
+	data() {
+		return {
+			activeTab: 'dashboard',
+			schemaStats: null,
+			statsLoading: false,
+			statsError: null,
+		}
+	},
+
+	computed: {
+		/**
+		 * Whether the signed-in user is an administrator: the edit history is theirs only.
+		 *
+		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @return {boolean}
+		 */
+		isAdmin() {
+			return getCurrentUser()?.isAdmin === true
+		},
+
+		/**
+		 * Chart options for the Audit Trail Actions chart
+		 *
+		 * @spec exclude UI plumbing — static chart configuration for display
+		 * @return {object}
+		 */
+		auditTrailChartOptions() {
+			return auditTrailChartOptions(
+				dashboardStore.chartData?.auditTrailActions?.labels || [],
+				'light',
+			)
+		},
+
+		/**
+		 * Chart options for the Objects by Register chart
+		 *
+		 * @spec exclude UI plumbing — static chart configuration for display
+		 * @return {object}
+		 */
+		registerChartOptions() {
+			return distributionChartOptions(
+				dashboardStore.chartData?.objectsByRegister?.labels || [],
+			)
+		},
+
+		/**
+		 * Chart options for the Objects by Size Distribution chart
+		 *
+		 * @spec exclude UI plumbing — static chart configuration for display
+		 * @return {object}
+		 */
+		sizeChartOptions() {
+			return sizeChartOptions(
+				dashboardStore.chartData?.objectsBySize?.labels || [],
+			)
+		},
+	},
+
+	/**
+	 * Lifecycle hook: load the schema the URL names, then chart data and schema stats.
+	 *
+	 * @spec exclude UI plumbing — view-mount data fetch for display only
+	 * @return {Promise<void>}
+	 */
+	async mounted() {
+		await this.loadRouteSchema()
+
+		// Load the charts unless one is loaded already. The store starts with
+		// every chart key present and null, so a key count cannot tell; and
+		// the app's dashboard watcher refreshes only charts that are loaded.
+		if (!hasLoadedCharts(dashboardStore)) {
+			await dashboardStore.fetchAllChartData()
+		}
+
+		// Fetch schema stats if schema is available
+		if (schemaStore.schemaItem?.id) {
+			await this.loadSchemaStats()
+		}
+	},
+
+	methods: {
+		/**
+		 * Load the schema the `:id` route names when the store holds another one or none.
+		 *
+		 * The schema list hands the active schema to the store before it
+		 * navigates here. A deep link, a reload or a bookmark has no such
+		 * hand-off, and every tab reads its schema from the store, so the page
+		 * rendered empty: no title, a property form on a schema that was not
+		 * there, and a Rights tab offering to declare a matrix the schema already
+		 * has. The route id may be the schema's id, uuid or slug; a store already
+		 * holding that schema is left as it is. A schema that cannot be read
+		 * leaves the page as it was and says why where the statistics would be.
+		 *
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-admin-edits-the-matrix-as-a-grid-with-a-per-user-preview
+		 * @return {Promise<void>}
+		 */
+		async loadRouteSchema() {
+			const routeId = this.$route?.params?.id
+			if (!routeId) {
+				return
+			}
+			const current = schemaStore.schemaItem
+			const held = [current?.id, current?.uuid, current?.slug]
+				.filter((value) => value !== undefined && value !== null)
+				.map(String)
+			if (held.includes(String(routeId))) {
+				return
+			}
+			try {
+				await schemaStore.getSchema(routeId, { setItem: true })
+			} catch (error) {
+				// Without the schema its statistics cannot load either; say why there.
+				this.statsError = error.message
+			}
+		},
+
+		/**
+		 * Open the schema editor, publishing directly or saving to the draft.
+		 *
+		 * @param {boolean} asDraft - True to save the edit as the schema's draft
+		 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-req-sdraft-001-a-schema-edit-can-be-held-as-a-draft-until-it-is-published
+		 */
+		openEditor(asDraft) {
+			schemaStore.setDraftMode(asDraft)
+			navigationStore.setModal('editSchema')
+		},
+
+		/**
+		 * Load schema statistics from the dedicated stats endpoint
+		 *
+		 * @spec exclude UI plumbing — delegates to the schema store stats fetch
+		 * @return {Promise<void>}
+		 */
+		async loadSchemaStats() {
+			if (!schemaStore.schemaItem?.id) {
+				return
+			}
+
+			this.statsLoading = true
+			this.statsError = null
+
+			try {
+				this.schemaStats = await schemaStore.getSchemaStats(
+					schemaStore.schemaItem.id,
+				)
+			} catch (error) {
+				console.error('Error loading schema stats:', error)
+				this.statsError = error.message
+			} finally {
+				this.statsLoading = false
+			}
+		},
+
+		/**
+		 * Set the active property for editing
+		 *
+		 * @param {string|null} key - The key to process
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @return {void}
+		 */
+		setActiveProperty(key) {
+			if (
+				JSON.stringify(schemaStore.schemaPropertyKey) === JSON.stringify(key)
+			) {
+				schemaStore.setSchemaPropertyKey(null)
+			} else {
+				schemaStore.setSchemaPropertyKey(key)
+			}
+		},
+	},
+})
+
 </script>
 
 <template>
@@ -292,218 +498,13 @@ import CalendarProviderTab from './CalendarProviderTab.vue'
 import SchemaIndexesTab from './SchemaIndexesTab.vue'
 import SchemaRightsTab from './SchemaRightsTab.vue'
 import SchemaRulesTab from './SchemaRulesTab.vue'
+import { hasLoadedCharts } from '../../store/modules/dashboardLoaded.js'
 import {
 	auditTrailChartOptions,
 	distributionChartOptions,
 	sizeChartOptions,
 } from '../register/detailChartOptions.js'
 
-export default {
-	name: 'SchemaDetails',
-	components: {
-		NcActions,
-		NcActionButton,
-		NcAppContent,
-		NcEmptyContent,
-		NcLoadingIcon,
-		DetailChartGrid,
-		DotsHorizontal,
-		Pencil,
-		TrashCanOutline,
-		PlusCircleOutline,
-		Download,
-		FileDocumentEditOutline,
-		Upload,
-		AlertCircle,
-		CalendarMonth,
-		ChartBox,
-		Cog,
-		Gavel,
-		History,
-		ShieldAccount,
-		TableKey,
-		CalendarProviderTab,
-		SchemaWorkflowTab,
-		SchemaRulesTab,
-		SchemaRightsTab,
-		SchemaIndexesTab,
-		SchemaDraftBar,
-		EntityChangesList,
-	},
-
-	data() {
-		return {
-			activeTab: 'dashboard',
-			schemaStats: null,
-			statsLoading: false,
-			statsError: null,
-		}
-	},
-
-	computed: {
-		/**
-		 * Whether the signed-in user is an administrator: the edit history is theirs only.
-		 *
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md#task-3-1
-		 * @return {boolean}
-		 */
-		isAdmin() {
-			return getCurrentUser()?.isAdmin === true
-		},
-
-		/**
-		 * Chart options for the Audit Trail Actions chart
-		 *
-		 * @spec exclude UI plumbing — static chart configuration for display
-		 * @return {object}
-		 */
-		auditTrailChartOptions() {
-			return auditTrailChartOptions(
-				dashboardStore.chartData?.auditTrailActions?.labels || [],
-				'light',
-			)
-		},
-
-		/**
-		 * Chart options for the Objects by Register chart
-		 *
-		 * @spec exclude UI plumbing — static chart configuration for display
-		 * @return {object}
-		 */
-		registerChartOptions() {
-			return distributionChartOptions(
-				dashboardStore.chartData?.objectsByRegister?.labels || [],
-			)
-		},
-
-		/**
-		 * Chart options for the Objects by Size Distribution chart
-		 *
-		 * @spec exclude UI plumbing — static chart configuration for display
-		 * @return {object}
-		 */
-		sizeChartOptions() {
-			return sizeChartOptions(
-				dashboardStore.chartData?.objectsBySize?.labels || [],
-			)
-		},
-	},
-
-	/**
-	 * Lifecycle hook: load the schema the URL names, then chart data and schema stats.
-	 *
-	 * @spec exclude UI plumbing — view-mount data fetch for display only
-	 * @return {Promise<void>}
-	 */
-	async mounted() {
-		await this.loadRouteSchema()
-
-		// Fetch dashboard data if not already loaded
-		if (
-			!dashboardStore.chartData
-			|| Object.keys(dashboardStore.chartData).length === 0
-		) {
-			await dashboardStore.fetchAllChartData()
-		}
-
-		// Fetch schema stats if schema is available
-		if (schemaStore.schemaItem?.id) {
-			await this.loadSchemaStats()
-		}
-	},
-
-	methods: {
-		/**
-		 * Load the schema the `:id` route names when the store holds another one or none.
-		 *
-		 * The schema list hands the active schema to the store before it
-		 * navigates here. A deep link, a reload or a bookmark has no such
-		 * hand-off, and every tab reads its schema from the store, so the page
-		 * rendered empty: no title, a property form on a schema that was not
-		 * there, and a Rights tab offering to declare a matrix the schema already
-		 * has. The route id may be the schema's id, uuid or slug; a store already
-		 * holding that schema is left as it is. A schema that cannot be read
-		 * leaves the page as it was and says why where the statistics would be.
-		 *
-		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
-		 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-admin-edits-the-matrix-as-a-grid-with-a-per-user-preview
-		 * @return {Promise<void>}
-		 */
-		async loadRouteSchema() {
-			const routeId = this.$route?.params?.id
-			if (!routeId) {
-				return
-			}
-			const current = schemaStore.schemaItem
-			const held = [current?.id, current?.uuid, current?.slug]
-				.filter((value) => value !== undefined && value !== null)
-				.map(String)
-			if (held.includes(String(routeId))) {
-				return
-			}
-			try {
-				await schemaStore.getSchema(routeId, { setItem: true })
-			} catch (error) {
-				// Without the schema its statistics cannot load either; say why there.
-				this.statsError = error.message
-			}
-		},
-
-		/**
-		 * Open the schema editor, publishing directly or saving to the draft.
-		 *
-		 * @param {boolean} asDraft - True to save the edit as the schema's draft
-		 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-req-sdraft-001-a-schema-edit-can-be-held-as-a-draft-until-it-is-published
-		 */
-		openEditor(asDraft) {
-			schemaStore.setDraftMode(asDraft)
-			navigationStore.setModal('editSchema')
-		},
-
-		/**
-		 * Load schema statistics from the dedicated stats endpoint
-		 *
-		 * @spec exclude UI plumbing — delegates to the schema store stats fetch
-		 * @return {Promise<void>}
-		 */
-		async loadSchemaStats() {
-			if (!schemaStore.schemaItem?.id) {
-				return
-			}
-
-			this.statsLoading = true
-			this.statsError = null
-
-			try {
-				this.schemaStats = await schemaStore.getSchemaStats(
-					schemaStore.schemaItem.id,
-				)
-			} catch (error) {
-				console.error('Error loading schema stats:', error)
-				this.statsError = error.message
-			} finally {
-				this.statsLoading = false
-			}
-		},
-
-		/**
-		 * Set the active property for editing
-		 *
-		 * @param {string|null} key - The key to process
-		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
-		 * @return {void}
-		 */
-		setActiveProperty(key) {
-			if (
-				JSON.stringify(schemaStore.schemaPropertyKey) === JSON.stringify(key)
-			) {
-				schemaStore.setSchemaPropertyKey(null)
-			} else {
-				schemaStore.setSchemaPropertyKey(key)
-			}
-		},
-	},
-}
 </script>
 
 <style lang="scss" scoped>
