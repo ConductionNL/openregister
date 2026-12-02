@@ -1,0 +1,163 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 5.45kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/postgres:17-alpine
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 66B done
+#3 DONE 0.0s
+
+#4 [db 1/3] FROM docker.io/library/postgres:17-alpine
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 38.31MB 0.3s done
+#5 DONE 0.3s
+
+#4 [db 1/3] FROM docker.io/library/postgres:17-alpine
+#4 CACHED
+
+#6 [db 2/3] COPY out/kvk/db.sql /tmp/db.sql
+#6 DONE 0.4s
+
+#7 [db 3/3] RUN set -eux;     install -d -o postgres -g postgres -m 0700 "/var/lib/postgresql/seed";     gosu postgres initdb --username=nextcloud --auth-local=trust --auth-host=scram-sha-256 >/dev/null;     echo 'host all all all scram-sha-256' >> "/var/lib/postgresql/seed/pg_hba.conf";     gosu postgres pg_ctl -w -o "-c listen_addresses=''" start;     gosu postgres psql -q -v ON_ERROR_STOP=1 -U nextcloud -d postgres -f /tmp/db.sql >/dev/null;     gosu postgres pg_ctl -w -m fast stop;     rm /tmp/db.sql
+#7 0.522 + install -d -o postgres -g postgres -m 0700 /var/lib/postgresql/seed
+#7 0.527 + gosu postgres initdb '--username=nextcloud' '--auth-local=trust' '--auth-host=scram-sha-256'
+#7 1.264 sh: locale: not found
+#7 1.264 2026-12-02 12:53:32.333 UTC [18] WARNING:  no usable system locales were found
+#7 4.670 + echo 'host all all all scram-sha-256'
+#7 4.670 + gosu postgres pg_ctl -w -o '-c listen_addresses='"''" start
+#7 4.685 waiting for server to start....2026-12-02 12:53:35.786 UTC [27] LOG:  starting PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+#7 4.720 2026-12-02 12:53:35.790 UTC [27] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+#7 4.730 2026-12-02 12:53:35.800 UTC [30] LOG:  database system was shut down at 2026-12-02 12:53:32 UTC
+#7 4.739 2026-12-02 12:53:35.808 UTC [27] LOG:  database system is ready to accept connections
+#7 4.785  done
+#7 4.785 server started
+#7 4.785 + gosu postgres psql -q -v 'ON_ERROR_STOP=1' -U nextcloud -d postgres -f /tmp/db.sql
+#7 83.70 + gosu postgres pg_ctl -w -m fast stop
+#7 83.71 waiting for server to shut down....2026-12-02 12:54:54.780 UTC [27] LOG:  received fast shutdown request
+#7 83.73 2026-12-02 12:54:54.797 UTC [27] LOG:  aborting any active transactions
+#7 83.74 2026-12-02 12:54:54.806 UTC [27] LOG:  background worker "logical replication launcher" (PID 33) exited with exit code 1
+#7 83.74 2026-12-02 12:54:54.807 UTC [28] LOG:  shutting down
+#7 83.74 2026-12-02 12:54:54.814 UTC [28] LOG:  checkpoint starting: shutdown immediate
+#7 84.72 .................................2026-12-02 12:55:30.160 UTC [28] LOG:  checkpoint complete: wrote 12294 buffers (75.0%); 0 WAL file(s) added, 0 removed, 6 recycled; write=0.238 s, sync=35.048 s, total=35.353 s; sync files=18808, longest=0.216 s, average=0.002 s; distance=97417 kB, estimate=97417 kB; lsn=0/74279D0, redo lsn=0/74279D0
+#7 119.2 2026-12-02 12:55:30.231 UTC [27] LOG:  database system is shut down
+#7 119.2  done
+#7 119.2 server stopped
+#7 119.2 + rm /tmp/db.sql
+#7 DONE 119.4s
+
+#8 exporting to image
+#8 exporting layers
+#8 exporting layers 5.6s done
+#8 writing image sha256:015370a23d2022133cee4b121ae570dc338fa361f10f5c7cc8dae15269c83122 done
+#8 naming to docker.io/library/workspace-measure-kvk-db:local 0.0s done
+#8 DONE 5.7s
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 5.45kB done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/node:22.23.5-bookworm-slim
+#2 ...
+
+#3 [internal] load metadata for docker.io/library/composer:2.11.3
+#3 DONE 1.3s
+
+#4 [internal] load metadata for docker.io/library/nextcloud:34.0.6-apache
+#4 DONE 1.3s
+
+#2 [internal] load metadata for docker.io/library/node:22.23.5-bookworm-slim
+#2 DONE 1.4s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 66B done
+#5 DONE 0.1s
+
+#6 [composer 1/1] FROM docker.io/library/composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365
+#6 DONE 0.0s
+
+#7 [node 1/1] FROM docker.io/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#7 DONE 0.0s
+
+#8 [build 1/8] FROM docker.io/library/nextcloud:34.0.6-apache@sha256:143c5910670b7364debbbbe99a82924d96dfe0a5fcc00c2c8639b366ffc4916c
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 73.97MB 0.5s done
+#9 DONE 0.5s
+
+#10 [build 8/8] RUN --mount=type=secret,id=github_token build-apps.sh /apps.env
+#10 CACHED
+
+#11 [apps  7/11] RUN set -eux;     . /apps.env;     cd /usr/src/nextcloud/custom_apps;     for file in ${REQUIRED_FILES:-}; do test -e "$file"; done;     chown -R www-data:www-data /usr/src/nextcloud/custom_apps;     chown www-data:www-data /usr/src/nextcloud/config /usr/src/nextcloud/data /usr/src/nextcloud/.htaccess;     sed -i 's#/var/www/html#/usr/src/nextcloud#'         /etc/apache2/sites-available/000-default.conf /var/spool/cron/crontabs/www-data;     sed -i 's#<VirtualHost \*:80>#<VirtualHost *:*>#' /etc/apache2/sites-available/000-default.conf;     for config in /opt/demo/*.config.php; do         [ -e "$config" ] && cp "$config" /usr/src/nextcloud/config/;     done;     if [ -f /opt/demo/apache.conf ]; then cp /opt/demo/apache.conf /etc/apache2/conf-enabled/demo-routes.conf; fi
+#11 CACHED
+
+#12 [build 3/8] COPY --from=node /usr/local/bin/node /usr/local/bin/node
+#12 CACHED
+
+#13 [apps  2/11] COPY --chmod=0755 base/appstore-apps.sh base/install-apps.sh /usr/local/bin/
+#13 CACHED
+
+#14 [apps  6/11] COPY demos/kvk/image/ /opt/demo/
+#14 CACHED
+
+#15 [build 4/8] COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+#15 CACHED
+
+#16 [apps  8/11] COPY base/apache.conf /etc/apache2/conf-enabled/demo.conf
+#16 CACHED
+
+#17 [build 6/8] COPY --chmod=0755 base/build-app.sh base/build-apps.sh /usr/local/bin/
+#17 CACHED
+
+#18 [apps  4/11] RUN install-apps.sh /apps.env "34.0.6"
+#18 CACHED
+
+#19 [build 7/8] COPY demos/kvk/apps.env /apps.env
+#19 CACHED
+
+#20 [build 5/8] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends git unzip patch python3 make g++;     rm -rf /var/lib/apt/lists/*;     ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm;     ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx;     npm install -g npm@11
+#20 CACHED
+
+#21 [apps 10/11] COPY --chmod=0755 base/entrypoint.sh /demo-entrypoint.sh
+#21 CACHED
+
+#22 [build 2/8] COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+#22 CACHED
+
+#23 [apps  9/11] COPY base/demo.config.php /usr/src/nextcloud/config/
+#23 CACHED
+
+#24 [apps  5/11] COPY --from=build /usr/src/nextcloud/custom_apps/ /usr/src/nextcloud/custom_apps/
+#24 CACHED
+
+#25 [apps  3/11] COPY demos/kvk/apps.env /apps.env
+#25 CACHED
+
+#26 [apps 11/11] WORKDIR /usr/src/nextcloud
+#26 CACHED
+
+#27 [nextcloud 1/4] COPY --chown=www-data:www-data out/kvk/config.php /usr/src/nextcloud/config/config.php
+#27 DONE 0.8s
+
+#28 [nextcloud 2/4] COPY --chown=www-data:www-data out/kvk/data/ /usr/src/nextcloud/data/
+#28 DONE 0.8s
+
+#29 [nextcloud 3/4] COPY --chown=www-data:www-data out/kvk/.htaccess /usr/src/nextcloud/.htaccess
+#29 DONE 0.3s
+
+#30 [nextcloud 4/4] RUN rm /usr/src/nextcloud/config/CAN_INSTALL
+#30 DONE 0.5s
+
+#31 exporting to image
+#31 exporting layers
+#31 exporting layers 0.4s done
+#31 writing image sha256:c7d3c957723a95e29466762b2ba6ded464bc8b96a07f1e27f6e1792d1449fa81 0.0s done
+#31 naming to docker.io/library/workspace-measure-kvk:local 0.0s done
+#31 DONE 0.5s

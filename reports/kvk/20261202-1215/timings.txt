@@ -1,0 +1,12 @@
+disk free /mnt/c: 18 GB (before)
+checkout        5 s
+build-apps   1498 s
+disk free /mnt/c: 17 GB (after apps build)
+snapshot      751 s
+build-images  133 s
+disk free /mnt/c: 16 GB (after image build)
+start          49 s
+smoke          27 s
+compdiff      114 s
+teardown        4 s
+disk free /mnt/c: 16 GB (after)

@@ -1,0 +1,2 @@
+clickIf: .cn-walkthrough__close not shown, nothing to click
+stale board: board kvk-Dashboard.html does not match its source in screens-src: rebuild it with scripts/screens/build.py --only kvk-Dashboard, or pass --allow-stale-board
