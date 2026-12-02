@@ -250,3 +250,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=47991ca boards=LpTeamLead,LpStart
 NEEDS-COORDINATOR: merging nextcloud-vue #2668 was refused in this cloud session by the permission layer (same as #2663). Please squash-merge with title ending [skip ci] and release; KD3 bumps launchpad's lock after.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=6a13a552b5984bcac8d5ba1d9a0bc300a1b8f9d6 boards=LpTeamLead,LpStart
 - 2026-12-02T14:34Z run 42 ends (lease released). Needs: #2668 merged + npm release (then lock bump), MEASURED kvk for 6a13a55. Next: Team vandaag (filled initials avatars, role as meta, presence) and the red overdue segment in Werkvoorraad.
+RUNNING 2026-12-02T15:15:23Z
