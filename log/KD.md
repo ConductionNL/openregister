@@ -168,3 +168,6 @@ MEASURE-REQUEST kvk launchpad=5bef7e11ee0d6c705a22d509717b9b04d638470e thematiq=
   - Cards keep their own height in the grid, and Agenda rows put the time in the title behind a coloured bar.
   - Card title "Mail" instead of "E-mail", with outline icons in the title tiles.
 RUNNING 2026-12-02T10:10:13Z
+- 2026-12-02T10:27Z run 56: MERGED launchpad#3026 (86292c6, squash [skip ci]): generic `content.sizeToContent` (card keeps its content's height, view mode) and `content.headerTextAsWritten` (card head without the app catalogue: "Mail" was translated to "E-mail" by launchpad nl.js), both default off; kvk `kcc` page uses both, plus outline title icons as SVG paths (coordinator fixes: own height, Mail, outline icons). Verified vitest views+components 786/786, npm run lint, JSON; PHPUnit not run (composer cannot authenticate to github.com). #3021 still waits for a nextcloud-vue release >= 19a294c (latest 2.285.0).
+NOTE PIN kvk LAUNCHPAD_REF=86292c69038d89d63647b0697134fbec5d5a154c
+MEASURE-REQUEST kvk launchpad=86292c69038d89d63647b0697134fbec5d5a154c thematiq=abb04655573ea7f4121c69474b78cdbb57bae465 boards=Dashboard
