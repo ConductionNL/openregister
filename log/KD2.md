@@ -229,3 +229,6 @@ RUNNING 2026-12-02T12:12:25Z
 - 2026-12-02T12:21Z run 59: no nextcloud-vue release > 2.285.0 (#3030 still waits), no kvk report newer than 20261202-1038. MERGED (squash, [skip ci], head sha verified) launchpad #3039 (5e84755): kvk registratie "Mijn werkvoorraad" as the board's plain list (rowTitle plain, one column "{identifier} · termijn {deadline|longdate}", limit 4, pager false, allowCreate false, no due column). Seed only; JSON parses, DemoSeedServiceTest assertions replayed with php (PHPUnit not run, composer cannot reach github.com).
 NOTE PIN kvk LAUNCHPAD_REF=5e8475503a5effe0ad122da8608eaaa5c600d84a
 MEASURE-REQUEST kvk LAUNCHPAD_REF=5e8475503a5effe0ad122da8608eaaa5c600d84a THEMATIQ_REF=7f6df17b60dddef35f7df8230ee70a9562734c1a boards=kvk-LpStart
+- 2026-12-02T12:24Z run 59: MERGED (squash, [skip ci], head sha verified) launchpad #3041 (0106357): kvk registratie dashboard themeBackgroundColor #efefef (page below the band on KVK grey, as the kcc Dashboard). Seed only; JSON parses, assertion replayed with php.
+NOTE PIN kvk LAUNCHPAD_REF=0106357f93befc19250dcec3255484c71c122696
+MEASURE-REQUEST kvk LAUNCHPAD_REF=0106357f93befc19250dcec3255484c71c122696 THEMATIQ_REF=7f6df17b60dddef35f7df8230ee70a9562734c1a boards=kvk-LpStart
