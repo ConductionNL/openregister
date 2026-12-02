@@ -51,3 +51,4 @@ RUNNING 2026-12-01T13:34:48Z
   - The bell badge reads as absent while live shows a number.
   - Measure the header on the Launchpad and Dashboard boards too. The "Launchpad" label and the extra "Nieuw maken" button are not counted there.
   - Capture the Sidebar at the board's full size (1440 by 810), not only the 263px panel.
+RUNNING 2026-12-02T10:04:15Z
