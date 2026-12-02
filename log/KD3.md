@@ -274,3 +274,4 @@ NEEDS-COORDINATOR: an npm release of nextcloud-vue containing 51cbd5e (#2680) an
 MEASURE-REQUEST kvk LAUNCHPAD_REF=e74d5395576e6ca1e4dfeb1de4c4be09bdf99684 boards=LpTeamLead,LpStart
 - 2026-12-02T17:42Z run 45 ends (lease released). Needs: nextcloud-vue release with #2680+#2684 (then lock bump), MEASURED kvk for e74d539. Next: chart cards keep their own height; all six Termijnen rows without cut-off.
 - 2026-12-02T19:10Z coordinator: no new release needed: npm @conduction/nextcloud-vue 2.292.0 (gitHead 0edac22) already contains bcb1e19 (#2677), 51cbd5e (#2680) and 00727cb (#2684). NEEDS-COORDINATOR cleared; bump launchpad's lock to ^2.292.0.
+- RUNNING 2026-12-02T19:13:28Z
