@@ -73,3 +73,4 @@ NOTE PIN frankendesk DOSSIQ_REF=40a7d0e7ee80022e727273ac45eb9debce421fb1 PIPELIN
 MEASURE-REQUEST frankendesk FRANKENDESK_REF=4c4cb04 OPENREGISTER_REF=b6c4dd7f78ad4349a1866fe055a65b7c564ba4e7 DOSSIQ_REF=40a7d0e7ee80022e727273ac45eb9debce421fb1 PIPELINQ_REF=68ddcda584b048a3cdac3b38b4137d17c92e23b9 boards=DqCases,DqCase,PqOrganisation
 NEEDS-COORDINATOR: nextcloud-vue npm release carrying c1691a3 + 300f45c + 304d740, then FD3 bumps dossiq's lock in #7711. Next run needs that release or a MEASURED frankendesk report newer than 20261201-1841. Lease released.
 2026-12-01T23:17:30Z idle: no nextcloud-vue release (npm latest 2.284.1), no MEASURED frankendesk newer than 20261201-1841. NEEDS-COORDINATOR from 23:03:41Z stands; next run needs one of those two events.
+2026-12-02T00:06:21Z idle: no nextcloud-vue release (npm latest 2.284.1), no MEASURED frankendesk newer than 20261201-1841. NEEDS-COORDINATOR from 23:03:41Z stands; next run needs one of those two events.
