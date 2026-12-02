@@ -61,11 +61,39 @@ class KvkCastTest extends ExampleSetTestCase {
 			static fn (array $p): bool => in_array('kcc', ($p['groups'] ?? []), true)
 		)));
 		$this->assertSame(expected: [['ruud']], actual: array_values(array_unique(array_column($plan['cast']['groups'], 'subAdmins'), SORT_REGULAR)));
-		$this->assertSame(expected: ['brp' => ['mock' => true], 'kvk' => ['mock' => true]], actual: $plan['requires']);
+		$this->assertSame(expected: ['brp' => ['mock' => true], 'kvk' => ['mock' => true], 'bag' => ['mock' => true]], actual: $plan['requires']);
 		// The Geschäftsführer lives in Hamburg: no BSN and no account.
 		$this->assertArrayNotHasKey(key: 'bsn', array: $people['henrik']);
 		$this->assertArrayNotHasKey(key: 'uid', array: $people['henrik']);
 	}//end testTheCastGathers()
+
+	/**
+	 * The BAG holds the addresses of the registration story, and other businesses are registered at the bakery's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-set-carries-bag-addresses/specs/example-sets/spec.md#requirement-the-kvk-set-carries-the-bag-addresses-of-its-registration-story
+	 */
+	public function testTheSetCarriesTheBagAddressesAndTheirOtherBusinesses(): void {
+		$file    = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/example-sets/kvk.json'), true);
+		$objects = $file['objects'];
+
+		$addresses = array_values(array_filter($objects, static fn (array $o): bool => $o['register'] === 'bag' && $o['schema'] === 'nummeraanduiding'));
+		$keys      = array_map(static fn (array $o): string => $o['data']['postcode'].' '.$o['data']['huisnummer'], $addresses);
+		$this->assertSame(expected: ['3811KX 12', '3812KR 41', '3812PL 8', '3814BC 7'], actual: $keys);
+
+		$atBakery = array_values(array_filter(
+			$objects,
+			static fn (array $o): bool => $o['schema'] === 'vestiging'
+				&& ($o['data']['adressen'][0]['postcode'] ?? '') === '3811KX'
+				&& ($o['data']['adressen'][0]['huisnummer'] ?? 0) === 12
+		));
+		$this->assertCount(expectedCount: 3, haystack: $atBakery);
+		foreach ($atBakery as $branch) {
+			$this->assertStringStartsWith(prefix: '9', string: $branch['data']['kvkNummer']);
+			$this->assertNotSame(expected: 'Bakkerij De Gouden Korst', actual: $branch['data']['eersteHandelsnaam']);
+		}
+	}//end testTheSetCarriesTheBagAddressesAndTheirOtherBusinesses()
 
 	/**
 	 * Numbers are fictional: KVK numbers 9-prefixed, BSNs 11-proof in their own block, e-mail on .example.
