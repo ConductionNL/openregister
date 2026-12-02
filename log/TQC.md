@@ -38,3 +38,4 @@ RUNNING 2026-12-01T17:43:16Z
   - App menu: add the Thema tile (thematiq, "thematiq, huisstijl"). If thematiq is hidden from non-admins, add it as a link entry with KH.
   - App menu: outline petrol icons for the four KVK-systemen, and underline "Appmenu instellen".
 RUNNING 2026-12-02T10:02:59Z
+- 2026-12-02T10:17Z run 23: thematiq #2629 MERGED cc921fe [skip ci] (kvk.css: nav column scrolls as one, main list own height, footer 14px under My views; Advanced filled cog). vitest 2641/2641 + kvkSidebarScroll 3/3, stylelint/eslint clean, CssInjectionServiceTest 56/56; inherited red CssInjectionGoldenTest (upstreamRef drift from #2625). Next: dossiq kvk overlay icons (Book, Account) + help label. RUNNING 2026-12-02T10:17:27Z
