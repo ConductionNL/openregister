@@ -71,3 +71,4 @@ NOTE FD2: dark scheme (both dark scopes): page #161616, card #1e1e1e, field #242
 NOTE FD2: measure against the v2 boards (ids unchanged: frankendesk/Header, Sidebar, AppMenu, SignIn, SignInDark, LpToday, LpTeamLead, DqCases, DqCase, PqOrganisation); Header is 68 px now (4 px band + 64).
 RUNNING 2026-12-02T12:26:02Z
 2026-12-02T12:29:08Z v2 PR1 (thematiq feat/frankendesk-tricolore-tokens) pushed WIP: tokens #000091/#e1000f/greys/radius 0/Public Sans (OFL, css/fonts + @font-face in the override), lasuite ramp redirected, manifest theming, spec test rewritten (73 green). Next: dark regen, OpenSpec, full checks, merge. RUNNING 2026-12-02T12:29:08Z
+2026-12-02T12:58:16Z v2 PR1 branch feat/frankendesk-tricolore-tokens: vitest 2667 green, goldens re-recorded (frankendesk only), psalm clean, phpcs 0 errors; full PHPUnit running; then PR + merge. RUNNING 2026-12-02T12:58:16Z
