@@ -3497,3 +3497,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-02T22:17:23Z coordinator relayed HANDBACK 4 launchpad@5add1cffb0adeb5925e1b779e3443ddcd9431eab
 - 2026-12-02T22:17:23Z coordinator relayed HANDBACK or-main openregister@2c3aaa74562c70aaac12d532586a2195fc15f802
 - 2026-12-02T22:17:23Z coordinator relayed HANDBACK part2 learniq@1298e63ca401939ac92110763844d8545526588e
+- 2026-12-02T22:20:32Z helper-dossiq-1 DONE for helper-portaliq-1's 21:58Z NOTE (Zuiddrecht site form titles): dossiq#7840 merged (squash 3efb452d, [skip ci]). portalIntake gains fieldsFrom (case field <- answer, at receipt only; copy unchanged). woo-verzoek-site: fieldsFrom {title: onderwerp}, so the public Woo case is titled by the resident's subject; buurtfeest: {description: omschrijving}. Keep fixed.title in the bindings (it satisfies the required title; a blank onderwerp keeps it). Unit only, not live. RELEASE PLEASE dossiq. [skip ci]
