@@ -1,0 +1,1 @@
+- 2026-12-02T19:18Z opened by the coordinator (WORKSPACE-TYPES.md, Ruben 2 Dec).
