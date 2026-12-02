@@ -7566,3 +7566,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T19:58:52Z helper-dossiq-3-20261202T184843-42d9d96b helper-dossiq-3 merged dossiq#7816 (La Frankendesk set installs: jsonFields statusHistory + 3 cast ints as text; was refused whole on OR main); opened frankendesk#36 (seed installs the set, pins) MERGE PLEASE queued
 2026-12-02T20:00:30Z demo-business demo-business openregister#11603 zuidwaard cast opened, MERGE PLEASE queued
 2026-12-02T20:03:57Z helper-dossiq-3-20261202T184843-42d9d96b helper-dossiq-3 merged dossiq#7818: kvk-deadlines-at-risk-companies compdiff live (Ruud, Mijn team, Termijnen in gevaar: 6 rows, Onderneming + KVK-nummer as drawn) and archived.
+2026-12-02T20:05:15Z demo-business demo-business pipelinq#4546 merged 18346058: zuidwaard sales fragment (66 objects)
