@@ -1,0 +1,13 @@
+# live-launchpad-2, 2 Dec 2026 ~10:25Z-11:05Z. Own rig: NC 34 (latest-34 tarball) + PostgreSQL 16, php -S (8 workers, pcov off, router), OR main e5171fa8 with its kvk example set (11 cast, kvk-medewerkers), launchpad development 6d20a12 (#3028), kvk-boards seed.
+# New since run c (3d5704b): #3020 #3023 #3024 #3025 #3028 (their PRs listed PHPUnit and/or live as not verified).
+PHPUnit tests/Unit/Service/DemoSeedServiceTest.php: OK (22 tests, 169 assertions), incl. #3023's testTheKvkTeamWidgetsListTheWholeCast.
+sanne.verhoeven on demo-registratie (1440x900):
+- #3024: title --figures-below --no-controls; dock lp-title-widget__actions--hidden (in DOM, not shown); 0 visible More; date line '... · kantoor Utrecht'; figures x36 y217 under the greeting (y149-197). PASS.
+- #3028: Go to heading lp-section-heading--no-rule, link 'Snelkoppelingen aanpassen' -> /index.php/apps/launchpad/ at the right, title colour primary element. PASS.
+- #3020: Werkinstructies gs 32,13,16,6 with no Acties button; news row height 6; team strip gs 0,19,48,2 with '0 of 11 present' in the header. PASS.
+- #3023: team strip lists 11 initials (kvk-medewerkers). PASS for the cast. Presence: oc_user_status holds 9 online/away/dnd rows (is_user_defined) yet every person reads Offline ('0 of 11 present'); known, followed in the KH lane per #3023's PR, not taken here.
+ruud.hofstede on demo-teamleider:
+- #3025: title --no-controls, no More; charts gs h8; bottom row gs y19 h7; News from KVK card lede = first sentence only (sanne's registratie cards keep the whole body). PASS. 'Termijnen in gevaar' does not draw (dossiq not installed): sandbox.
+- #3025 RED (app): content.inlineInset 16 set --lp-title-inline-padding 16px but computed padding stayed 0 (workspace.css reading-mode rule .launchpad-widget:not(--editing) .lp-title-widget {padding:0} outranks the scoped rule); greeting at x36 = 8px from the placement edge. Fixed in #3031: greeting and figures now at x44 (16px), control page unchanged at x36.
+Regression with #3031 applied: dashboard-title-widget, title-date-line-parts, lpvandaag-start-page, demo-seed-boards, section-heading-widget: 17/17. vitest workspaceShowcaseBoards + TitleWidget 22/22. hydra diff-check GREEN, npm run lint OK.
+# Totals: 17 passed + 9 scenario checks PASS, 1 app red fixed (#3031). Still open: compdiff tasks of title-controls-hidden, kvk-team-lead-rhythm, section-heading-link-rule (lanes PX/KD2/KD3); presence statuses (KH lane).
