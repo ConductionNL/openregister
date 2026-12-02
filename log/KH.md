@@ -245,3 +245,4 @@ RUNNING 2026-12-02T12:20:14Z
   - News: a meta line (date and author) on every item. From 11:20: Sanne's mailbox and recent files, so Mail and Recente bestanden on the Dashboard are not empty.
   - From 11:20: check why Sanne's dashboard layout cannot be saved (permissions on her dashboard object), together with KD.
 - 2026-12-02T13:05Z coordinator (from apps-extra-a8, workspace-demo): Sanne's kvk START PAGE (LpStart) shows a 'Gesprek / Discussion: Could not load this integration' widget error, and the workspace-demo README screenshot shows it. The kvk/LpStart board has no Gesprek card: remove it from the kvk seed's start page (or, if the board wants a conversation card, make it load: Talk/spreed must be installed and the integration registered). Fix in ConductionNL/workspace-demo demos/kvk (seed/pins in demos/kvk/apps.env), [skip ci]. KD2 owns the page, KH the seed: KD2 decides, KH lands the seed change if needed.
+RUNNING 2026-12-02T13:20:21Z
