@@ -259,3 +259,5 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=5797547851d64a2326e4a501201ac2430da085c7 board
 - 2026-12-02T15:44Z run 43 ends (lease released). Needs: nextcloud-vue release with #2668+#2674 (then lock bump), MEASURED kvk for 5797547. Next: red overdue segment in Werkvoorraad per medewerker.
 - 2026-12-02T15:44Z correction: npm 2.289.0 (gitHead 848d092) already contains #2668; only #2674 still needs a release. The launchpad lock bump to 2.289.0+ waits for the next run (launchpad merge pause :45-:59).
 RUNNING 2026-12-02T16:15:33Z
+- 2026-12-02T16:28Z run 44: launchpad #3077 MERGED (squash 4214cda7d0c0a7484f6b8d3a45fdd2f9fe5a43fd, [skip ci]): lock bump to nextcloud-vue 2.289.0 (contains #2668), so kvk teamleider Termijnen headerCount/count vars/bordered Actie are live. vitest 5012/5012, lint rc 0, build rc 0. #2674 (Team vandaag initials) still unreleased (2.289.0 = 848d092). Next: red overdue segment in Werkvoorraad per medewerker.
+MEASURE-REQUEST kvk LAUNCHPAD_REF=4214cda7d0c0a7484f6b8d3a45fdd2f9fe5a43fd boards=LpTeamLead,LpStart
