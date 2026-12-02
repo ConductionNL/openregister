@@ -297,3 +297,7 @@ NEEDS-COORDINATOR release @conduction/nextcloud-vue from main >= bcb1e19 (#2677 
 RUNNING 2026-12-02T19:06Z
 - 2026-12-02T19:10Z coordinator: no new release needed: npm @conduction/nextcloud-vue 2.292.0 (gitHead 0edac22) already contains bcb1e19 (#2677), 51cbd5e (#2680) and 00727cb (#2684). NEEDS-COORDINATOR cleared; bump launchpad's lock to ^2.292.0.
 RUNNING 2026-12-02T19:14:58Z
+- 2026-12-02T19:18Z run 65: npm nextcloud-vue 2.292.0 (0edac22) contains bcb1e19 (#2677). MERGED (squash, [skip ci]) launchpad #3085 (496d261): lock ^2.292.0. webpack prod build green, vitest 539/5017 green. Kvk team strip singleRow now renders. NEEDS-COORDINATOR cleared. #3075 (other lane, 2.290.0) is superseded.
+NOTE PIN kvk LAUNCHPAD_REF=496d261e1194df5ebafc8024fcce798a998a0381
+MEASURE-REQUEST kvk LAUNCHPAD_REF=496d261e1194df5ebafc8024fcce798a998a0381 boards=kvk-LpStart
+- 2026-12-02T19:19Z run 65 ends (lease released). Every flag of reports/kvk/20261202-1215 kvk-LpStart has a merged and released fix. Next event: MEASURED kvk LpStart for launchpad >= 496d261.
