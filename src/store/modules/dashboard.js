@@ -98,29 +98,39 @@ let totalsInFlight = null
  */
 function loadTotalsOnce(store) {
 	if (totalsInFlight === null) {
-		const scope = registerListScope()
-		totalsInFlight = (async () => {
-			store.loading = true
-			store.error = null
-			try {
-				const response = await axios.get(
-					generateUrl('/apps/openregister/api/v1/dashboard'),
-					{ params: { ...scope(), _totals: 1 } },
-				)
-				store.totals = response.data.registers || []
-				return store.totals
-			} catch (error) {
-				logFailure('Error fetching dashboard totals:', error)
-				store.error = error.message || 'Failed to fetch dashboard totals'
-				return store.totals
-			} finally {
-				store.loading = false
-			}
-		})().finally(() => {
+		totalsInFlight = readTotals(store).finally(() => {
 			totalsInFlight = null
 		})
 	}
 	return totalsInFlight
+}
+
+/**
+ * Read the System Totals and Orphaned Items entries for the current register
+ * and schema scope (GET /api/dashboard?_totals=1) into the store.
+ *
+ * @param {object} store The dashboard store.
+ * @return {Promise<Array>} The two entries.
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+async function readTotals(store) {
+	const scope = registerListScope()
+	store.loading = true
+	store.error = null
+	try {
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/dashboard'),
+			{ params: { ...scope(), _totals: 1 } },
+		)
+		store.totals = response.data.registers || []
+		return store.totals
+	} catch (error) {
+		logFailure('Error fetching dashboard totals:', error)
+		store.error = error.message || 'Failed to fetch dashboard totals'
+		return store.totals
+	} finally {
+		store.loading = false
+	}
 }
 
 /**
@@ -609,6 +619,17 @@ export const useDashboardStore = defineStore('dashboard', {
 		},
 
 		/**
+		 * Read the totals-only entries again for the current register and
+		 * schema scope (a view that shows only the totals changed its scope).
+		 *
+		 * @return {Promise<Array>} The entries the totals getters read.
+		 * @spec openspec/specs/frontend-store-client-state/spec.md
+		 */
+		async fetchTotals() {
+			return readTotals(this)
+		},
+
+		/**
 		 * Fetch registers for dashboard, filtered by the current register and schema from the stores
 		 *
 		 * @return {Promise<Array>}
@@ -685,9 +706,13 @@ export function setupDashboardStoreWatchers() {
 	watch(
 		[() => registerStore.registerItem?.id, () => schemaStore.schemaItem?.id],
 		() => {
-			// The register list (sidebar tables), using current store state
+			// The register list (sidebar tables), using current store state;
+			// a view that loaded only the totals (Registers sidebar) reads
+			// the scoped totals again, without the full list
 			if (dashboardStore.registers.length > 0) {
 				dashboardStore.fetchRegisters()
+			} else if (dashboardStore.totals.length > 0) {
+				dashboardStore.fetchTotals()
 			}
 			// Every chart (dashboard charts) and statistics panel (audit
 			// trail sidebar), in one request

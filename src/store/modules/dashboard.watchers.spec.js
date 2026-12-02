@@ -191,4 +191,16 @@ describe('dashboard store — getters, date range and watchers', () => {
 		await settle()
 		expect(requestedUrls()).toEqual(['url:/apps/openregister/api/v1/dashboard'])
 	})
+	it('setupDashboardStoreWatchers re-reads the scoped totals when a view loaded only the totals (Registers sidebar)', async () => {
+		axios.get.mockImplementation(async () => ({ data: { registers: [{ title: 'System Totals', count: 9 }] } }))
+		store.totals = [{ title: 'System Totals', count: 1 }]
+		scope.run(() => setupDashboardStoreWatchers())
+		useRegisterStore().registerItem = { id: 5 }
+		useSchemaStore().schemaItem = { id: 3 }
+		await settle()
+		expect(requestedUrls()).toEqual(['url:/apps/openregister/api/v1/dashboard'])
+		expect(axios.get.mock.calls[0][1]).toEqual({ params: { registerId: 5, schemaId: 3, _totals: 1 } })
+		expect(store.registers).toEqual([])
+		expect(store.getSystemTotals).toEqual({ title: 'System Totals', count: 9 })
+	})
 })
