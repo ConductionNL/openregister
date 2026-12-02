@@ -1,0 +1,8 @@
+live-thematiq-1 (run f), 2 Dec 2026 ~04:35-06:20Z. Sandbox: NC 34.0.6 (latest-34 tarball), sqlite, php -S :8080 (8 workers, pcov off, router), no OpenRegister, no memcache, no php-imagick, Playwright 1.65.1 (chromium-headless-shell 1255).
+Regression sweep over the 2 commits since d847cfa5 (#2624 tasks.md ticks; #2625 nightly NL Design System token sync, 36 sets incl. kvk 2.0.0, buren light+dark token changes): thematiq development 1206a243.
+Full Playwright (1 worker, --global-timeout 0): 658 passed, 3 failed, 16 skipped, 1 did not run (1.1 h). Same result as run e on d847cfa5.
+- SANDBOX: performance budget Theming settings (no memcache). Reference-stack medians (+94 ms) stand.
+- SANDBOX: first-time-setup zuiddrecht favicon (has_custom_favicon false without php-imagick).
+- SANDBOX: prometheus-metrics health (no OpenRegister).
+No new app reds from #2625.
+Note for live lanes: tests/e2e/shared-instance.ts now refuses http://localhost:8080 outside CI; on a disposable sandbox run with THEMATIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 PLAYWRIGHT_BASE_URL=http://localhost:8080 (or serve on another port).
