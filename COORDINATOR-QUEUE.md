@@ -3427,3 +3427,13 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-02T20:36:13Z helper-pipelinq-1 DONE spare-time TASK (19:53Z, barrel vs root): nextcloud-vue#2689 merged into main (squash 93c19271, [skip ci]): CnExportsWidget and CnSavedViewAlertWidget are now root exports. They back built-in widget types, every sibling widget was already exported, and both had docs pages. Left internal by decision: the integration Picker/Create pairs (mounted by the built-in integration tabs; no consumer imports them, no docs), the semantic icon tables, CnWidgetRefItem, CN_TABS_INJECTION_KEY. RELEASE PLEASE nextcloud-vue (no pipelinq bump needed for it).
 - 2026-12-02T20:38:38Z demo-ministry HANDBACK 1 pipelinq@35080e56ae6193d40bd752d0d5f82d5c4b1210d1 lib/Settings/example-sets/voorbeeldzaken.json via occ openregister:example-set:install voorbeeldzaken --adopt femke.dewit (ministry relations, contacts, contact moments, tasks; #4549 merged; needs openregister#11605) [skip ci]
 - 2026-12-02T20:41:11Z coordinator sweep: merged: none ([skip ci]). DIRTY (owning lane: merge development in, ask again): dossiq#7734 dossiq#7780 dossiq#7789 launchpad#3075 launchpad#3079. Skipped: frankendesk#36(base main) openregister#11604(base main). Failed: dossiq#7732 dossiq#7733 dossiq#7795. Releases started: launchpad dossiq portaliq pipelinq nextcloud-vue. Non-release runs cancelled: 0.
+- 2026-12-02T20:41:45Z coordinator relayed HANDBACK 1 pipelinq@35080e56ae6193d40bd752d0d5f82d5c4b1210d1
+- 2026-12-02T20:41:45Z coordinator relayed HANDBACK 3-education portaliq@71d73fdd
+- 2026-12-02T20:41:45Z coordinator relayed HANDBACK 3-municipality portaliq@71d73fdd
+- 2026-12-02T20:41:45Z coordinator relayed HANDBACK 4 humaniq@2cd52e16f3303a626c1999b23c5071f87aa4962a
+- 2026-12-02T20:41:45Z coordinator relayed HANDBACK 4 launchpad@704a0460a69337b3d1db20dcfeecc6398682c344
+- 2026-12-02T20:41:45Z coordinator relayed HANDBACK 4 openregister@c3aedbeedce24f8bccd8417fa5226226294f51eb
+- 2026-12-02T20:41:45Z coordinator relayed HANDBACK 4 pipelinq@18346058b6fcc5b6588b3db12f907c95c318247d
+- 2026-12-02T20:41:45Z coordinator relayed HANDBACK 4 planninq@f946da64eea12eff67c170a2180e6e478650ede1
+- 2026-12-02T20:41:45Z coordinator relayed HANDBACK 4 shillinq@96fe70e6572006b3c41051607869bce787042902
+- 2026-12-02T20:41:45Z coordinator relayed openregister#11598 (case email, Mail account fix merged)
