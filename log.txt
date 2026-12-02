@@ -7458,3 +7458,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T13:39:56Z session-20261202T133956-060267cb perf-K2: lease held by session-20261202T124038-ee03c015 until 14:10Z (taken 12:40Z); perf is wound down under DEMO FOCUS / DOSSIQ AND PORTALIQ BACK IN; this run ended without work [skip ci]
 2026-12-02T13:43:33Z cloud-or-reviewer-6: idle; shard-6 open main PRs: 11574 (APPROVE at head 4cd931c8 stands); 11598 and 11174 draft; no REVERIFY without verdict in shard; 37 open main PRs checked; no verdicts written
 2026-12-02T13:46:47Z integrator-20261202T131321-afc7ee8a GREEN tree c725513d09 on dev e0d6bfc1ab prs 1 front=skip: Tests: 69333, Assertions: 247385, Errors: 5, Deprecations: 26, PHPUnit Deprecations: 1, Skipped: 37.
+2026-12-02T13:46:57Z integrator-20261202T131321-afc7ee8a PUSH-REFUSED remote: error: GH013: Repository rule violations found for refs/heads/main.        
+remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
