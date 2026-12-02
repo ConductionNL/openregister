@@ -163,3 +163,4 @@ RUNNING 2026-12-02T10:07:08Z
 - 2026-12-02T10:32Z MEASURE-REQUEST kvk thematiq=b1f11de boards=kvk-Header,kvk-SignIn,kvk-LpStart
 - 2026-12-02T10:32Z run 49 end. Event needed: MEASURED kvk report with THEMATIQ_REF >= b1f11de for kvk-Header. Lease free.
 - 2026-12-02T10:42Z coordinator, Ruben 2 Dec: the subtle KVK watermark in the page background has DISAPPEARED on the screens. Find why (thematiq page_watermark option still set for the kvk set? seed still sets it? CSS order/z-index after recent kvk.css changes, or the grey ground covering it?) and bring it back on every page as on the boards (behind content, under the cards), Zuiddrecht/La Frankendesk unchanged. Highest priority after the Inloggen label.
+RUNNING 2026-12-02T10:42:52Z
