@@ -1,8 +1,4 @@
 <template>
-	<!-- The plain dots menu (a table row's) mounts on demand: until it is
-		pointed at, focused or activated, a button drawn like the menu's own
-		trigger stands in, so a list renders without one closed NcActions
-		(popover, trigger and action vnodes) per row. -->
 	<span v-if="standingIn" class="actionMenuStandInBox">
 		<button
 			type="button"
@@ -48,6 +44,11 @@ import l10nMethods from '../../composables/l10nMethods.js'
 /**
  * The three-dots menu of a card or a table row.
  *
+ * The plain dots menu (a table row's) mounts on demand: until it is pointed
+ * at, focused or activated, a button drawn like the menu's own trigger stands
+ * in, so a list renders without one closed NcActions (popover, trigger and
+ * action vnodes) per row.
+ *
  * @spec exclude Presentational wrapper around NcActions; the actions belong to the pages.
  */
 export default {
@@ -82,13 +83,14 @@ export default {
 		},
 
 		/**
-		 * Mount the plain dots menu only when it is first pointed at, focused
-		 * or activated. Primary and inline menus always mount at once: they
-		 * show named buttons, which a stand-in would not draw the same.
+		 * Mount the plain dots menu at once instead of when it is first
+		 * pointed at, focused or activated. Primary and inline menus always
+		 * mount at once: they show named buttons, which a stand-in would not
+		 * draw the same.
 		 */
-		onDemand: {
+		eager: {
 			type: Boolean,
-			default: true,
+			default: false,
 		},
 	},
 
@@ -111,7 +113,7 @@ export default {
 		 * @spec openspec/changes/row-action-menus-on-demand/tasks.md#task-1.1
 		 */
 		standingIn() {
-			return this.onDemand && !this.primary && !this.inline && !this.menuMounted
+			return !this.eager && !this.primary && !this.inline && !this.menuMounted
 		},
 	},
 

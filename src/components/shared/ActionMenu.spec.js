@@ -104,7 +104,7 @@ describe('ActionMenu on demand', () => {
 	})
 
 	it('mounts primary, inline and opted-out menus at once', () => {
-		for (const props of [{ primary: true }, { inline: true }, { onDemand: false }]) {
+		for (const props of [{ primary: true }, { inline: true }, { eager: true }]) {
 			const wrapper = mountMenu(props)
 			expect(wrapper.find('button.actionMenuStandIn').exists()).toBe(false)
 			expect(wrapper.findComponent({ name: 'NcActions' }).exists()).toBe(true)

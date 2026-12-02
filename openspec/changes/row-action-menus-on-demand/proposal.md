@@ -26,7 +26,7 @@ cards; this change does it once, in `ActionMenu`, for every row menu.
 - A stand-in activated directly (assistive technology, a scripted click) mounts
   the menu, opens it and focuses its trigger.
 - `primary` and `inline` menus mount at once as before (they show named
-  buttons); `:onDemand="false"` keeps a plain menu eager.
+  buttons); `eager` keeps a plain menu mounted at once.
 - The entries of every menu are unchanged.
 
 ## Out of scope
