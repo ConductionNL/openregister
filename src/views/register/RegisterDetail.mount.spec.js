@@ -85,7 +85,7 @@ jest.mock('./RegisterModelDiagram.vue', () => ({
 		},
 	},
 }))
-jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn() }))
+jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn(), isNumericId: jest.requireActual('./activeRegister.js').isNumericId }))
 jest.mock('../../components/audit/EntityChangesList.vue', () => ({ __esModule: true, default: { name: 'EntityChangesList', props: ['kind', 'entityId'], render: () => null } }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn(() => null) }))
 jest.mock('@/services/getTheme.js', () => ({ getTheme: () => 'light' }))
@@ -393,6 +393,54 @@ describe('RegisterDetail chart data on mount', () => {
 		await mounted({ id: 4, title: 'Zaken', schemas: [] })
 
 		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+	})
+
+	it('sends the chart and stats reads beside the register read on a numeric route id', async () => {
+		let answer
+		dashboardStore.fetchRegisters.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		registerStore.getRegisterItem = { id: 7 }
+		findActiveRegister.mockReturnValue(undefined)
+		mount(withRealSetup(RegisterDetail), {
+			global: { mocks: { $route: { params: { id: '7' } }, $router: router } },
+		})
+		await flushPromises()
+
+		// The register read has not answered, and the reads keyed on its id are out.
+		expect(dashboardStore.fetchRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(registerStore.getRegisterStats).toHaveBeenCalledWith(7)
+
+		findActiveRegister.mockReturnValue({ id: 7, title: 'Zaken', schemas: [] })
+		answer([])
+		await flushPromises()
+
+		// Not read a second time once the register is in.
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(registerStore.getRegisterStats).toHaveBeenCalledTimes(1)
+	})
+
+	it('waits for the register read when the route names a slug', async () => {
+		let answer
+		dashboardStore.fetchRegisters.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		registerStore.getRegisterItem = { id: 'zaken' }
+		registerStore.setRegisterItem.mockImplementation((item) => { registerStore.getRegisterItem = item })
+		findActiveRegister.mockReturnValue(undefined)
+		mount(withRealSetup(RegisterDetail), {
+			global: { mocks: { $route: { params: { id: 'zaken' } }, $router: router } },
+		})
+		await flushPromises()
+
+		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+		expect(registerStore.getRegisterStats).not.toHaveBeenCalled()
+
+		findActiveRegister.mockReturnValue({ id: 7, title: 'Zaken', schemas: [] })
+		answer([])
+		await flushPromises()
+
+		// Out only once the register read has answered.
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(registerStore.getRegisterStats).toHaveBeenCalledTimes(1)
+		registerStore.setRegisterItem.mockReset()
 	})
 
 	it('leaves loaded charts to the app\'s dashboard watcher', async () => {
