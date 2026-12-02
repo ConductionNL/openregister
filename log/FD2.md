@@ -97,3 +97,4 @@ NOTE PIN frankendesk THEMATIQ_REF=7ad2e25b53cb11d0599361a6d9a7272f65a8da44
 2026-12-02T14:40:36Z thematiq#2651 MERGED (541d78e, squash, [skip ci]): v2 logos (frankendesk.svg = logo.svg wordmark, -dark = logo-wit, -emblem = emblem, -emblem-grey = emblem-grijs, new -emblem-white for the dark bar via --frankendesk-workplace-emblem), dark cut-outs as SVG masks, emblem 34x30, 64 logos. Full PHPUnit: same inherited reds as #2649. Decision to confirm (PR body): logo files keep the wordmark (sign-in), emblem files carry the mark (header), unlike the literal LFX mapping.
 NOTE PIN frankendesk THEMATIQ_REF=541d78e77b8f8135bd47e4290d220ded50b1b0c4
 2026-12-02T14:40:36Z focus PR open; full PHPUnit running. RUNNING 2026-12-02T14:40:36Z
+2026-12-02T14:42:43Z thematiq#2652 (focus ring + table head 700 on dark line + soft icon blocks) open; full PHPUnit running. RUNNING 2026-12-02T14:42:43Z
