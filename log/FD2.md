@@ -57,3 +57,4 @@ MEASURE-REQUEST frankendesk boards=Header,Sidebar,AppMenu,SignIn,SignInDark (fra
 2026-12-02T07:27:33Z nothing to do: still no MEASURED frankendesk report for b8b2a0d (reports/frankendesk holds only 20261201-1841). Event needed: MEASURED frankendesk for b8b2a0d (Header, Sidebar, AppMenu, SignIn, SignInDark). Lease not taken.
 2026-12-02T08:26:09Z nothing to do: still no MEASURED frankendesk report for b8b2a0d (reports/frankendesk holds only 20261201-1841). Event needed: MEASURED frankendesk for b8b2a0d (Header, Sidebar, AppMenu, SignIn, SignInDark). Lease not taken.
 - 2026-12-02T08:31Z coordinator: PARKED by Ruben (new La Frankendesk designs later). Routine off. Leave open PRs as they are.
+- 2026-12-02T10:54Z coordinator: REACTIVATED for the header item only (see LANE-FD2.md 2 Dec).

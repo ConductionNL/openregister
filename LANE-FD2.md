@@ -8,3 +8,10 @@ Reuse the generic options TQB/TQC/TM built for kvk (watermark, bell count, menu 
 frankendesk CSS/tokens/config are new. Zuiddrecht and kvk must stay unchanged. Last measured: frankendesk#20 run
 46662670848 (Header 16/1). Rules: BUILD-BRIEF (NO CI, [skip ci], MEASURE-REQUEST frankendesk, options with old
 defaults). Exit: 0 high, <=2 explained medium on frankendesk Header/Sidebar/SignIn/AppMenu.
+
+## Reactivated 2 Dec 2026 ~11:10 for ONE item (Ruben, screenshot of the live La Frankendesk header)
+Header of the live La Frankendesk demo (thematiq frankendesk set + workspace-demo demos/frankendesk seed): the logo is
+the EMBLEM ONLY (drop the "La Frankendesk" wordmark beside it), and the small line ABOVE the app name reads
+"La Frankendesk" (now "Joint Office for Shared Workplaces"). Use the same generic options KvK uses (workplace bar logo
+variant, org label). Seed changes go in ConductionNL/workspace-demo ([skip ci]). Everything else stays parked until
+lane LFX delivers the new style. DONE after this item.
