@@ -206,3 +206,5 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=3d5704b27d7687e85cadba3570f318d7fb5be5ee board
 RUNNING 2026-12-02T10:14:49Z
 - 2026-12-02T10:27Z run 38: launchpad #3025 MERGED (squash c1fd33dfef787b41f6f2b4d9a9153416d02bf424, [skip ci]): generic AnnouncementsWidget content.ledeFirstSentence + TitleWidget content.inlineInset (both default off); teamleider seed: charts 8 rows, Termijnen row 12 x 7 (six rows fit), bottom row 19 x 7 (tops within 14px of the board), title inlineInset 16 + showControls false (#3024, no Meer), news first-sentence ledes (board text). openspec kvk-team-lead-rhythm; vitest 4962/4962, lint clean.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=c1fd33dfef787b41f6f2b4d9a9153416d02bf424 boards=LpTeamLead,LpStart
+- 2026-12-02T10:28Z run 38: launchpad #3027 MERGED (squash 1c04f24c4b80eefac357bd99a32b6220ae1f9f8e, [skip ci]): teamleider "Termijnen in gevaar" gets the board's KVK-nummer column (case initiatorSourceId). Replaces the request above.
+MEASURE-REQUEST kvk LAUNCHPAD_REF=1c04f24c4b80eefac357bd99a32b6220ae1f9f8e boards=LpTeamLead,LpStart
