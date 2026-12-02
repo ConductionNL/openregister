@@ -25,3 +25,4 @@ RUNNING 2026-12-02T19:26Z
 - HANDBACK step3e (no pin beyond dossiq development; needs the office profile, workspace-demo#19): click HR-2026-0412, tab Bestanden/Files, the .docx row's actions menu, 'Openen in editor'/Open in editor; expected: Euro-Office opens the document in the browser.
 - NEEDS-LOCAL step3e: on ./demo up kvk --with office, do the click above. Expected Euro-Office editor. If it lands on the Files list without opening the editor, tell KMA: the fix is then a generic office-app list in dossiq EditShare (onlyoffice, eurooffice) using the app's editor route, KMA builds it.
 - 2026-12-02T19:43Z run 2 ends: item 5 built (dossiq#7812 open, waiting for a merge: NEEDS-COORDINATOR above), item 4 found existing (NEEDS-LOCAL). Next run: if #7812 is merged, write HANDBACK step3f with its merge sha; then DONE once 3f is handed back. Lease released.
+RUNNING 2026-12-02T20:26Z
