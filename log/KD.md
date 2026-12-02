@@ -167,3 +167,4 @@ MEASURE-REQUEST kvk launchpad=5bef7e11ee0d6c705a22d509717b9b04d638470e thematiq=
   - Mijn werk and Vragen van het KCC rows: dark title, a grey meta line (number, step, time) and an action pill, instead of an underlined title with a deadline column.
   - Cards keep their own height in the grid, and Agenda rows put the time in the title behind a coloured bar.
   - Card title "Mail" instead of "E-mail", with outline icons in the title tiles.
+RUNNING 2026-12-02T10:10:13Z
