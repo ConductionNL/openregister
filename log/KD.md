@@ -234,3 +234,4 @@ RUNNING 2026-12-02T23:40:16Z
 - 2026-12-02T23:41Z run 72: MERGED launchpad#3111 (73fe005, squash [skip ci]): kvk KCC news, mail and files cards gapBelowTitle (3 high). NEEDS-COORDINATOR of run 71 cleared.
 NOTE PIN kvk LAUNCHPAD_REF=73fe00592d45a8f5a7cb5741bcce3565b9a5ef60
 MEASURE-REQUEST kvk launchpad=73fe00592d45a8f5a7cb5741bcce3565b9a5ef60 boards=Dashboard
+- 2026-12-02T23:42Z run 72 progress: building next coordinator fix: kvk Dashboard second row clears the first (launchpad maps placement content.clear to the grid's existing clear item, nextcloud-vue planClearRows).
