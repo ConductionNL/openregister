@@ -11,3 +11,12 @@ Regression on launchpad development 43ec624 + #3054 (nextcloud-vue 2.287.0), rig
 - calendar-widget*, links-widget*, quicklinks-widget*, chart-presets, dashboard-title-widget, title-date-line-parts, section-heading-widget, page-ground, dashboard-look-and-css, demo-seed-boards: 130 passed + 15 red at --workers=3; the 15 rerun at --workers=1: 14 passed (load flakes on php -S), 1 red = links-widget-config.spec.ts:276 (Tile layout, SPEC red already fixed in open launchpad#3044).
 - lpvandaag-start-page, start-page, public-start-page*, cross-widget-filter-clicks, widget-picker-miniatures, admin-templates-shipped: 17 passed + 6 red; causes were sandbox (brute-force throttle on 127.0.0.1 after many logins; the 'recipient' account the suite expects was missing). After disabling the throttle and adding recipient: all passed (5/5 rerun, public-start-page 4/4).
 # Totals run g: 5 PRs live-checked + #3039; 2 app reds fixed (#3051 #3054), #3043 brought current; 151+25 e2e green, 1 known spec red (#3044).
+# Part 2 (~15:00Z-15:35Z), launchpad development 10f0d35 (#3043 #3044 #3047 #3051 #3052 #3056 #3057 merged by the coordinator):
+- PHPUnit full on 10f0d35: 6940 tests, 0 failures (#3043 landed; #3057's new tests pass).
+- #3051 on development: kvk 'Nieuws van KVK' frame 0/0/transparent. PASS.
+- #3057 news meta line: registratie cards 'vandaag · Iris Brouwer', 'gisteren 17:20 · Ruud Hofstede'; teamleider cards 'vandaag · Iris Brouwer'; KCC rows 'IT · gisteren 17:20'. PASS.
+- #3056 Termijnen in gevaar count: inert, nextcloud-vue #2668 is in no release yet (2.287.0 and 2.288.0 lack it); its lock-bump task stays open.
+- APP RED #3040 figureLinesOneLine: tiles stayed 156px, captions cut ('werkdagen doorlooptijd' 146 in 122px): the kpi tile is an inline-size container -> launchpad#3062 (tiles 156/180/161/170px live), MERGE PLEASE queued.
+- #3054 reduced to the sbom refresh after #3052 landed the same bump; re-queued under its new title.
+- demo-seed-from-data-folder checked live (kvk-boards on existing accounts; missing user+group refused, nothing written) and archived -> launchpad#3059, MERGE PLEASE queued.
+Sandbox residue: the e2e demo-seed-boards spec loads the zuiddrecht seed, so a Zuiddrecht announcement banner shows on kvk pages of this rig (not an app red).
