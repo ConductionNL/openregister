@@ -28,3 +28,5 @@ RUNNING 2026-12-02T15:02:24Z
 RUNNING 2026-12-02T15:07:58Z
 2026-12-02T15:09:29Z RHZ PR A: 12 boards + thumbs rebuilt and rendered (header, LpToday, SignIn, Sidebar, DqNota checked against the Storybook rules); running unittest/i18n/board_fresh, then commit + PR. thematiq#2655 check:strict: lint, phpcs, phpmd, psalm green; cs:check and phpstan red are inherited (php-cs-fixer diffs in 3 untouched files, phpstan binary absent in vendor), test:all skipped without a server tree
 RUNNING 2026-12-02T15:09:29Z
+2026-12-02T15:11:44Z RHZ PR A verified: 12 boards fresh, unittest 38/39 (test_aliases inherited), i18n extract/index/check 0 errors; committing and opening the design-system PR, then merging both
+RUNNING 2026-12-02T15:11:44Z
