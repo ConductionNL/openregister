@@ -1,0 +1,12 @@
+# dossiq live pass, live-dossiq-1 run b, 2026-12-02 14:45Z-
+# Own NC 34.0.6 tarball + PostgreSQL 16, php -S :8095 (8 workers, pcov off, router), OpenRegister main c7e43a03, dossiq development 3a85c8332, decidiq development c2d012f, integriq development 869129d, ci-seed (menu_structure=full). Playwright 1.65.1 browser installed under its own PLAYWRIGHT_BROWSERS_PATH (the preinstalled /opt/pw-browsers is another revision).
+# Every PR below: merge refused by this session's permission check, queued in COORDINATOR-QUEUE.md.
+FIXED / PRs:
+- approval-chain-on-the-document: decidiq#2627 (ApprovalRouteAdvancer::ownerOf read the subject in decidiq's own register -> every held route on a dossiq document 400'd). Next red is a decidiq data-model QUESTION (decision-stage.assignedPerson format uuid vs Nextcloud user ids), queued. dossiq draft #7730 brought current with development.
+- case-type-transition-actions Live: dossiq#7779 (nextcloud-vue 2.288.0 = #2611; greyed quick buttons now say why, live) + nextcloud-vue#2675 (record primary beside the next-step card still greyed without a title). Tick after #2675 is released.
+- case-objects 8/8: dossiq#7780 (test only; the empty-case guard now reads the batched POST /objects/reads).
+- case-followers 6/6: dossiq#7783 (test only; runs the deferred AnnotationNotificationDispatchJob while polling and moves the case through OR's lifecycle). FOUND: dossiq's /api/case/{id}/transition never notifies followers.
+GREEN HERE (were red in run a): case-lifecycle-on-the-page 11/11, case-identity, dashboard-tiles.
+STILL RED:
+- case-type-authoring-extras 'draws the current status in its status's colour': under menu_structure=full the case page draws no status badge at all any more (identity row = case number, case type, deadline; status only in the timeline); the simple profile draws it as a header chip. Needs a board call on where the full layout shows the status colour.
+- casetype-field-vocabulary 'a type this instance does not know keeps its value': precondition cannot be stored (OR validates propertyType enum), unchanged.
