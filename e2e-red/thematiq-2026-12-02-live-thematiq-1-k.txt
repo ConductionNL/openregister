@@ -1,0 +1,8 @@
+live-thematiq-1 (run k), 2 Dec 2026 ~14:10-15:25Z. Same sandbox as run j (APCu, Imagick+SVG coder, OpenRegister main enabled).
+Regression sweep over #2641 (Roboto Light), #2643 (frankendesk v2 tricolore tokens), #2644 (kvk nav) on thematiq development eb6eb27.
+Full Playwright (1 worker, --global-timeout 0): 650 passed, 2 failed, 16 skipped, 10 did not run (1.1 h).
+- SPEC STALE (fixed in thematiq#2656): frankendesk-token-set 'the set carries every lasuite token': the spec still asserted the lasuite palette, 4px radii, Inter, and the 8px/#6b6b80 card that #2643 replaced. The serial block skipped the other 10.
+- APP RED (fixed in thematiq#2656), found once the block ran on 7ad2e25 (#2649): dark mode text AA, where the hero title (#3e3e3e) and body (#1111ab) measured 3.40/3.95:1 on the DSFR #8585f6 dark primary. Both dark scopes now use #000091 (4.74:1). Spec 12/12 on e498329 + branch.
+- SANDBOX: performance budget Theming settings, 1384 ms vs a 1211 ms floor (173 ms over against the 150 ms allowed) on php -S with OpenRegister enabled; it passed in run j. Not counted.
+thematiq#2656 merge refused by permission check -> MERGE PLEASE in COORDINATOR-QUEUE.md.
+Spec gap for the owner: the base 'public-portal layer' requirement still says 8px/#6b6b80. It needs a MODIFIED delta when the tricolore changes are archived.
