@@ -3473,3 +3473,9 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-02T21:40:10Z integrator HANDBACK or-main openregister@80b570387ea470761fc8e728ace4950284efc563 #11604: optional example-set objects/changes whose app is absent are skipped, so the setups install without every app
 - 2026-12-02T21:40:10Z integrator HANDBACK or-main openregister@773a2ec5da1d7ad9b96c694b8a8a7dbca793989b #11603: zuidwaard cast for the business setup (part 4: occ openregister:example-set:install zuidwaard)
 - 2026-12-02T21:40:10Z integrator HANDBACK or-main openregister@4f1039b3cc106d87a85c0bd73541ccbd94e4c5f4 #11605: voorbeeldzaken cast for the ministry setup (part 1: occ openregister:example-set:install voorbeeldzaken); main now carries all three
+- 2026-12-02T21:41:46Z coordinator relayed HANDBACK 1 dossiq@4b19870383500d6cf1839859e17b239f946bbd70
+- 2026-12-02T21:41:46Z coordinator relayed HANDBACK or-main openregister@4f1039b3cc106d87a85c0bd73541ccbd94e4c5f4
+- 2026-12-02T21:41:46Z coordinator relayed HANDBACK or-main openregister@773a2ec5da1d7ad9b96c694b8a8a7dbca793989b
+- 2026-12-02T21:41:46Z coordinator relayed HANDBACK or-main openregister@80b570387ea470761fc8e728ace4950284efc563
+- 2026-12-02T21:41:46Z coordinator relayed HANDBACK part2 launchpad@1c683039b4d6d9d7690d7002fe08f7cc3f7e5b57
+- 2026-12-02T21:41:46Z coordinator relayed HANDBACK part2 learniq@1472cfa2ca99e9783e65a673074e4bb0c797e8bb
