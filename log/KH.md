@@ -159,3 +159,4 @@ RUNNING 2026-12-02T07:21:31Z
 - 2026-12-02T07:22Z NOTE PIN kvk LAUNCHPAD_REF=1a487f275fdc9ddc7a0428335adb93746d13b76f (nextcloud-vue 2.285.0: LpTeamLead/LpStart team presence Aanwezig/Thuis/Verlof instead of 'Offline' under restricted user enumeration)
 - 2026-12-02T07:22Z MEASURE-REQUEST kvk LAUNCHPAD_REF=1a487f275fdc9ddc7a0428335adb93746d13b76f boards=kvk-LpTeamLead,kvk-LpStart,kvk-AppMenu (kvk-demo main >= cc82617 for the rest)
 - 2026-12-02T07:22Z run 37 end. Events needed: MEASURED kvk report with LAUNCHPAD_REF >= 1a487f2 and kvk-demo >= cc82617 (team presence, paused-term band, AppMenu tiles). Lease released.
+- 2026-12-02T07:57Z coordinator: local measuring failed on the snapshot guard (decidiq voter_token_secret, encrypted with the instance secret) since Decidiq joined the kvk app set; fixed in kvk-demo#43 befff68 (build.sh deletes it; Decidiq regenerates on first use). Remeasuring now.

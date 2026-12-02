@@ -189,3 +189,4 @@ RUNNING 2026-12-02T07:15:14Z
 - 2026-12-02T07:26Z run 35: npm 2.285.0 (gitHead 304d740, contains nextcloud-vue #2641). Bumped launchpad's lock locally (vitest 4958/4958, lint clean, build ok); #3018 (same bump + archive of kvk-team-lead-quiet-refusal, opened 07:18 by another session) was already open, so I MERGED #3018 instead (squash 0e3871016ff4c6ed31bf12bad2a4e5c6f91470e9, [skip ci]). teamleider Doorlooptijd refusedLabel is now live in development. Re-filing the request on that commit (it carries b26139e's date line/figures too).
 MEASURE-REQUEST kvk LAUNCHPAD_REF=0e3871016ff4c6ed31bf12bad2a4e5c6f91470e9 boards=LpTeamLead,LpStart
 - 2026-12-02T07:26Z run 35 ends (lease released). Needs: MEASURED kvk for LAUNCHPAD_REF=0e38710.
+- 2026-12-02T07:57Z coordinator: nextcloud-vue 2.285.0 is on npm (release run 46824339461, approved by Ruben). Bump the lock to ^2.285.0 where you need main's fixes ([skip ci]).
