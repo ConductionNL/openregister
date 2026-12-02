@@ -235,3 +235,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=fa4e33a0178f87797022367aa9bb4e667de60a87 board
   - Termijnen in gevaar: count next to the title, a dot and date in the Termijn column, bordered action buttons and all six rows without cut-off.
   - Werkvoorraad per medewerker: avatars, 48px rows and the red overdue part with its number.
   - Team vandaag: filled initial avatars, plain names with the role as meta, and the presence state per person. Page below the band in KVK grey, as on the Dashboard.
+RUNNING 2026-12-02T13:15:11Z
