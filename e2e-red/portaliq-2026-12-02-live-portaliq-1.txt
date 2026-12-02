@@ -7,15 +7,13 @@
 #   portaliq#3259 six specs remove the client pages they seed (a full run left 28 active client pages; lowest-id wins the resident menu) -> what-the-citizen, withdrawing, portal-identity-*, site-mijn-case-cards green.
 # SANDBOX, not app reds: anonymous-form-file-upload 4 -> 5/5 once Redis is the distributed cache (the upload grant lives in ICacheFactory distributed; without memcache it does not survive the request: CI likely the same, check its config);
 #   identity-staff-account-screens :84, mail-templates-admin-screen :206, resident-identity-in-forms :339, form-statements-intro-and-confirmation-mail :458, site-mandates-the-represented-manage :215 (502): no mail transport;
-#   woo-parity (5) needs occ portaliq:example-site:install open-publicaties; woo-search-at-scale needs seed-woo-scale.sh; performance budget (6): php -S floor page.
+#   woo-search-at-scale needs seed-woo-scale.sh; performance budget (6): php -S floor page.
+# SEED GAP fixed by portaliq#3286 (queued): contact-page-question-form-and-not-found (3), site-member-voting-record (3), site-location-map (2), woo-parity (5) read the zuiddrecht / open-publicaties example sites ci-seed never installed: 0/13 without, 13/13 with.
 # STILL RED, with why:
 [chromium] › tests/e2e/woo-journey.spec.ts:513:2 J1 -- with decidiq enabled (dossiq now raises the Woo besluit through decidiq; CI e2e-additional-apps has neither decidiq nor pipelinq) it reaches publish and gets 503 opencatalogi_api_error: OR 'Register not found after filters' for opencatalogi's registers, admin's active org is dev-org (ci-seed) while the registers sit in Default Organisation. Same cross-organisation cause as 30 Nov.
 [chromium] › tests/e2e/woo-dossier-in-my-cases.spec.ts:203, :293, :305 -- not shadowing (0 leftover pages): the row opens and the case read answers "Deze zaak is niet van u."
 [chromium] › tests/e2e/operate-availability-report.spec.ts:82 -- #3126 (spec) + nextcloud-vue#2614 (refetch on endpointSource); 2.285.0 does not contain #2614 yet.
 [chromium] › tests/e2e/site-without-javascript.spec.ts:218 -- DiWoo category metadata not seedable (as 30 Nov).
-[chromium] › tests/e2e/contact-page-question-form-and-not-found.spec.ts:89, :109, :125 -- testids not-found-resident / contact-form-signed-out / schema-form not visible; not looked into.
-[chromium] › tests/e2e/site-member-voting-record.spec.ts:165, :184, :217 -- public-records-list not visible; not looked into.
-[chromium] › tests/e2e/site-location-map.spec.ts:47, :110 -- '3 locaties' heading / open-now text; not looked into.
 [chromium] › tests/e2e/identity-registered-details.spec.ts:109 -- deep-equality on the no-BRP answer (17 extra lines); not looked into.
 [chromium] › tests/e2e/partner-tasks.spec.ts:83 -- 'a handler with the action may ask a partner' falsy; not looked into.
 [chromium] › tests/e2e/signin-session-idle-warning.spec.ts:94 -- site-signout not visible; single-worker green on 30 Nov, flaky on timing.
