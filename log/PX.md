@@ -53,3 +53,13 @@ RUNNING 2026-12-01T13:34:48Z
   - Capture the Sidebar at the board's full size (1440 by 810), not only the 263px panel.
 RUNNING 2026-12-02T10:04:15Z
 - 2026-12-02 10:10 UTC: run (coordinator fixes 09:30): design-system px/covered-pseudo: chrome.js skips parts painted over (Sidebar saved views under the footer), reads ::before/::after separators (divider before the avatar) and counts/dots (bell attr() count); 14 chrome tests green
+- 2026-12-02 10:35 UTC: design-system PR #1303 (px/covered-pseudo, 9b40fbb, ready to merge, local green: chrome tests 14/14 incl. 4 new, compdiff 342/343 with the one freshness.test failure inherited from main on a shallow clone). Fixes coordinator items 1-3: a chrome part painted over by a solid layer is left out (Sidebar saved views under the footer become missing on live); separators drawn by ::before/::after or a one-sided border are measured at their pixel (divider before the avatar); a bell count from ::after content: attr(data-thematiq-bell-count) is a count badge, a contentless round ::after a dot.
+- NEEDS-COORDINATOR: merge design-system #1303 (squash, title "fix(compdiff): covered chrome parts, ::before/::after dividers and counts (#1303) [skip ci]"). This run's merge call was refused by the session's permission classifier; I did not retry or work around it.
+- NOTE PIN kvk specs (coordinator items 4-5; kvk-demo is frozen and workspace-demo is not attached to PX, so carry these into workspace-demo .github/compdiff/kvk.tsv, tab-separated):
+  kvk-Sidebar	/apps/dossiq/cases?savedView=default:werkvoorraad	--ds	kvk	--chrome	nav	--ignore	#app-content|#app-content-vue
+  kvk-Dashboard	/apps/launchpad/dashboards/3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03	--ds	kvk	--chrome	header
+  kvk-LpStart	/apps/launchpad/start	--ds	kvk	--chrome	header
+  kvk-LpTeamLead	/apps/launchpad/start	--ds	kvk	--chrome	header	--login	teamlead
+  Sidebar: drops --live-region, so live is shot at the full page (1440x810) and only nav parts are measured (the header stays out of scope, the content is ignored on both sides); the board itself is a 264px panel. Lp/Dashboard: --chrome header measures the bar part by part ("Launchpad" app name, the extra "Nieuw maken" button) next to the page's cards.
+- MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=px/covered-pseudo (9b40fbb, or main once #1303 is merged) boards=kvk-Header,kvk-Sidebar,kvk-Dashboard,kvk-LpStart,kvk-LpTeamLead with the spec rows above
+- 2026-12-02 10:36 UTC: run ends: waiting on the #1303 merge and the measurement; nothing else open for PX.
