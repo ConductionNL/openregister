@@ -1,0 +1,6 @@
+live-thematiq-1 (run l), 2 Dec 2026 ~15:30-16:15Z. Same sandbox as run k. Code: development e498329 (#2645 #2647 #2649 #2651 #2652 #2654 #2655) plus thematiq#2656.
+Partial sweep (stopped at ~400/678 because of the time budget). Every red came from sandbox state: an earlier full run of this lane was interrupted and never ran its afterAll restore, so zuiddrecht stayed the active set.
+- css-architecture:1254 (toggled stylesheets order), hide-slogan:217 and :367, menu-labels:237, :292, :838 and :891: all failed with the toggle layers missing under the leftover zuiddrecht state. After resetting to a fresh install (token_set, hide_slogan and show_menu_labels deleted), hide-slogan.spec.ts, menu-labels.spec.ts and css-architecture:1254 gave 53 passed, 0 failed.
+- SANDBOX: performance budget Theming settings (first useful content 1184 vs 1146 ms) and Files (the floor page alone takes 3171 ms; slow sqlite DAV REPORTs), on php -S. Not counted.
+Not swept on e498329: the second half of the suite (spec files after menu-labels alphabetically). Next live lane: full sweep from a fresh instance.
+Note for lanes: never interrupt a Playwright run that changes the token set without resetting the thematiq app config afterwards.
