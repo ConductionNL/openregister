@@ -7,3 +7,4 @@ RUNNING 2026-12-02T18:45Z
 - NEEDS-LOCAL step2: on ./demo up kvk with the pin above, open Fenna's mail (sanne.verhoeven, INBOX/00-inschrijving-gouden-korst) and check the connections tab lists the registration case; expected: case shown and its link opens /apps/dossiq/cases/<id>. If empty: the mail needs a link to the case in seed (KH) or the sender-match rule.
 - 2026-12-02T19:08Z progress: surveying dossiq handelsregister-inschrijving (no BRP lookup action, no trade-name/SBI lists, final step only notifies) [lease]
 - 2026-12-02T19:10Z progress: item 2 capability found (add-party header action + party picker BSN lookup on dossiq/brpPerson); item 5 route = transition automaticAction openregister.object-write [lease]
+- 2026-12-02T19:12Z progress: item 3 built on dossiq feat/registration-trade-names-and-sbi (handelsnamen + sbiActiviteiten list fields, SBI as items.enum code list); composer for PHPUnit running [lease]
