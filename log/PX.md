@@ -94,3 +94,4 @@ RUNNING 2026-12-02T13:04:22Z
 - 2026-12-02 13:21 UTC: run ends: nothing else open for PX until the measurement lands.
 - 2026-12-02 14:05 UTC: idle: no new report since reports/kvk/20261202-1215 and no new FIXES for PX; the 13:20 MEASURE-REQUEST (DESIGN_SYSTEM_REF=a26e217 WORKSPACE_DEMO_REF=1c3f166) stands. Needs: MEASURED kvk on those refs.
 - 2026-12-02 15:04 UTC: idle: still no report after reports/kvk/20261202-1215 and no new FIXES or NOTE PX; the 13:20 MEASURE-REQUEST (DESIGN_SYSTEM_REF=a26e217 WORKSPACE_DEMO_REF=1c3f166) stands. Needs: MEASURED kvk on those refs.
+- 2026-12-02 16:05 UTC: idle: still no report after reports/kvk/20261202-1215 and no new FIXES or NOTE PX; the 13:20 MEASURE-REQUEST (DESIGN_SYSTEM_REF=a26e217 WORKSPACE_DEMO_REF=1c3f166) stands. Needs: MEASURED kvk on those refs.
