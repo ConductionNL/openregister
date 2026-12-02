@@ -267,3 +267,5 @@ NEEDS-COORDINATOR: an npm release of nextcloud-vue containing b63fd9f (#2674) an
 MEASURE-REQUEST kvk LAUNCHPAD_REF=1397cb62740c39d78cef69370d3f2d9041d67236 boards=LpTeamLead,LpStart
 - 2026-12-02T16:43Z run 44 ends (lease released). Needs: nextcloud-vue release with #2674+#2680 (then lock bump), MEASURED kvk for 1397cb6. Next: Termijnen in gevaar dot + date in the Termijn column and all six rows; chart cards keep their own height.
 RUNNING 2026-12-02T17:15Z
+- 2026-12-02T17:29Z run 45: launchpad #3081 MERGED (squash eb52a5946c4b81e2e3b38afa6488c4b29c0d3be0, [skip ci]): lock bump to nextcloud-vue 2.290.1 (contains #2674), so kvk teamleider Team vandaag initials are live. vitest 5015/5015, lint rc 0, build rc 0. #2680 (bar-list flag) still unreleased (2.290.1 = 3bc3f32). Next: Termijnen dot + date, chart card heights.
+MEASURE-REQUEST kvk LAUNCHPAD_REF=eb52a5946c4b81e2e3b38afa6488c4b29c0d3be0 boards=LpTeamLead,LpStart
