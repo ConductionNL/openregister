@@ -186,6 +186,13 @@ describe('SchemaDetails loading', () => {
 		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
 	})
 
+	it('loads the chart data when every chart key is still empty (the store\'s initial state)', async () => {
+		dashboardStore.chartData = { auditTrailActions: null, objectsByRegister: null, objectsBySize: null }
+		await mountPage()
+
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+	})
+
 	it('fetches chart data when the store holds none at all', async () => {
 		dashboardStore.chartData = null
 		await mountPage()

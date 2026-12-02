@@ -1,6 +1,7 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import formatBytes from '../../services/formatBytes.js'
+import { hasLoadedCharts } from '../../store/modules/dashboardLoaded.js'
 import { dashboardStore, navigationStore, schemaStore } from '../../store/store.js'
 </script>
 
@@ -398,11 +399,10 @@ export default {
 	async mounted() {
 		await this.loadRouteSchema()
 
-		// Fetch dashboard data if not already loaded
-		if (
-			!dashboardStore.chartData
-			|| Object.keys(dashboardStore.chartData).length === 0
-		) {
+		// Load the charts unless one is loaded already. The store starts with
+		// every chart key present and null, so a key count cannot tell; and
+		// the app's dashboard watcher refreshes only charts that are loaded.
+		if (!hasLoadedCharts(dashboardStore)) {
 			await dashboardStore.fetchAllChartData()
 		}
 
