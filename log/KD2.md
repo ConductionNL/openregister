@@ -301,3 +301,7 @@ RUNNING 2026-12-02T19:14:58Z
 NOTE PIN kvk LAUNCHPAD_REF=496d261e1194df5ebafc8024fcce798a998a0381
 MEASURE-REQUEST kvk LAUNCHPAD_REF=496d261e1194df5ebafc8024fcce798a998a0381 boards=kvk-LpStart
 - 2026-12-02T19:19Z run 65 ends (lease released). Every flag of reports/kvk/20261202-1215 kvk-LpStart has a merged and released fix. Next event: MEASURED kvk LpStart for launchpad >= 496d261.
+- 2026-12-02T19:26Z run 65: MERGED (squash, [skip ci], head 3e21cd5 verified) launchpad #3088 (cb420df): lock bump to @conduction/nextcloud-vue ^2.292.0 (0edac22, contains #2677 singleRow), so the kvk team strip renders as one row. vitest full 539/5017 green, build green.
+NOTE PIN kvk LAUNCHPAD_REF=cb420dff7638cd6d238ff8a3de204948f404e02c
+MEASURE-REQUEST kvk LAUNCHPAD_REF=cb420dff7638cd6d238ff8a3de204948f404e02c boards=kvk-LpStart
+- 2026-12-02T19:26Z run 65 ends (lease released). Every flag of reports/kvk/20261202-1215 kvk-LpStart has a merged fix that now renders. Nothing more to build without a new report. Next event: MEASURED kvk LpStart for launchpad >= cb420df.
