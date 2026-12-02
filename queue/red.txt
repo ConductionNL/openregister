@@ -414,3 +414,4 @@
 2026-12-01T21:59:23Z dev=a2538b2481 prs=11568,11569,11570,11571 Tests: 69322, Assertions: 247338, Errors: 5, Failures: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37. front=red
 2026-12-01T22:25:53Z dev=a1f3dd2d92 prs=11570 Tests: 69322, Assertions: 247339, Errors: 5, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37. front=red
 2026-12-02T06:26:07Z dev=19842904f9 prs=11587 Tests: 69324, Assertions: 247348, Errors: 7, Deprecations: 26, PHPUnit Deprecations: 1, Skipped: 37. front=ok
+2026-12-02T21:30:42Z dev=9eb2c69bd8 prs=11604,11603,11605 Tests: 69375, Assertions: 247676, Errors: 5, Failures: 4, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36. front=skip
