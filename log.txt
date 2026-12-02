@@ -7574,3 +7574,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T20:08:35Z demo-school demo-school part2 done: learniq#3060 #3061, launchpad#3093 #3095, workspace-demo#23 merged [skip ci], all verified live on NC34+PG16; handbacks and one QUESTION in COORDINATOR-QUEUE.md; leases released
 2026-12-02T20:10:03Z demo-business demo-business humaniq#1427 merged 2cd52e16: zuidwaard people fragment (47 objects)
 2026-12-02T20:12:43Z demo-business demo-business shillinq#3592 merged 96fe70e6: zuidwaard finance fragment (23 objects)
+2026-12-02T20:15:17Z demo-portals demo-portals merged portaliq#3337 (mijnoverheid-voorbeeld example site, ministry citizen portal; live NC34+PG16 verified); HANDBACK queued [skip ci]
