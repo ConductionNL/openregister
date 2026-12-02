@@ -12,3 +12,8 @@ Ruben, 1 Dec 2026 10:55: the same board-versus-live comparison as KvK and Zuiddr
    configuration rule in BUILD-BRIEF; anything in shared code goes behind an option with the old default.
 Note: cloud runs cannot download Actions artifacts (blob host blocked); read the counts from the job log (kvk-demo#5
 made compdiff print each report in the log). DONE when 1-3 are merged and the coordinator confirms the page.
+
+## Reactivated 2 Dec 2026 ~13:35: pins, seed and data for the v2 build in workspace-demo
+The frankendesk repo is frozen; work in ConductionNL/workspace-demo demos/frankendesk (apps.env pins, seed, data:
+Ines's 9 cases, agenda, contacts, documents per the v2 boards). Carry FD2/FD3 pin needs. Write MEASURE-REQUEST
+frankendesk when FD2 and FD3 report their boards built.

@@ -15,3 +15,11 @@ the EMBLEM ONLY (drop the "La Frankendesk" wordmark beside it), and the small li
 "La Frankendesk" (now "Joint Office for Shared Workplaces"). Use the same generic options KvK uses (workplace bar logo
 variant, org label). Seed changes go in ConductionNL/workspace-demo ([skip ci]). Everything else stays parked until
 lane LFX delivers the new style. DONE after this item.
+
+## FULLY reactivated 2 Dec 2026 ~13:35: build the v2 tricolore chrome
+Implement everything in the NOTE FD2 lines LFX wrote (log/FD2.md): thematiq's frankendesk token set v2 (light + dark,
+French-flag palette, AA), logos v2 (emblem in the header, "La Frankendesk" line above the app name), layout options,
+override layer, dark scheme, the background illustration (europe_opensource tone, MIT) at the boards' position
+(right: 96px, bottom: -24px, design-system #1317), Header, Sidebar, AppMenu, SignIn, SignInDark per the v2 boards.
+Seed/pins in ConductionNL/workspace-demo demos/frankendesk ([skip ci]). kvk and zuiddrecht unchanged.
+Exit: compdiff 0 high, <=2 explained medium on those boards once measured.

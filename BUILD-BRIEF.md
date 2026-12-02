@@ -167,3 +167,11 @@ All three demos now live in ConductionNL/workspace-demo under demos/{kvk,zuiddre
 demos/<demo>/apps.env (KvK runs on 8750/8752 via `./demo up kvk`; compdiff specs and .github/compdiff/measure.sh are in
 that repo). The old repos kvk-demo, zuiddrecht and frankendesk are FROZEN: no commits there at all. Pin changes: PR to
 workspace-demo demos/kvk/apps.env ([skip ci]), or write `NOTE PIN kvk <APP>_REF=<sha>` and the coordinator does it.
+
+## La Frankendesk UN-PARKED to build the v2 "tricolore" style (Ruben, 2 Dec 2026 ~13:35)
+Ruben: "first build the new style in", then measure. Lanes FD, FD2, FD3 resume. Target = the v2 tricolore boards on
+design-system main (screens-src/frankendesk, LFX #1307 #1310 #1311 #1312 #1317; LFX's study and NOTE FD2 lines are in
+log/FX.md is old: read log/LFX.md and log/FD2.md). The demo now lives in ConductionNL/workspace-demo
+demos/frankendesk (pins in demos/frankendesk/apps.env); the old ConductionNL/frankendesk repo is frozen. KvK stays the
+first priority for measuring; when FD2+FD3 have the style in, write `MEASURE-REQUEST frankendesk` and the coordinator
+measures it locally and publishes the comparison.
