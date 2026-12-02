@@ -109,8 +109,9 @@ class ExampleSetChanges {
 	 * @param array<string, mixed> $context `cast`, `objects` and `today`, as for ExampleSetValues::fill().
 	 *
 	 * @return array{refusal: string, row: array<string, mixed>, merged: array<string, mixed>, set: array<string, mixed>,
-	 *               append: array<string, mixed>} The object, the object as the change makes it, and the filled
-	 *               `set` and `append`; or why the change cannot be made.
+	 *               append: array<string, mixed>, skippable?: bool} The object, the object as the change makes it, and
+	 *               the filled `set` and `append`; or why the change cannot be made, and whether an optional change may
+	 *               be left out for it.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-field-a-schema-keeps-as-json-text-is-sent-as-text-req-exs-012
@@ -118,11 +119,36 @@ class ExampleSetChanges {
 	public function resolve(array $change, array $context): array {
 		$found = $this->located(change: $change, context: $context);
 		if ($found['refusal'] !== '') {
-			return array_merge(self::NONE, ['refusal' => $found['refusal']]);
+			$refused = array_merge(self::NONE, ['refusal' => $found['refusal']]);
+			if ($this->skippable(change: $change, found: $found) === true) {
+				$refused['skippable'] = true;
+			}
+
+			return $refused;
 		}
 
 		return $this->merged(change: $change, found: $found);
 	}//end resolve()
+
+	/**
+	 * Whether a refused change may be left out: it is marked `optional: true`, names no object of its own
+	 * fragment, and found no object at all (the app that holds it is not installed, or the row is not there).
+	 * More than one match, or a placeholder that cannot be filled, still refuses.
+	 *
+	 * @param array<string, mixed> $change The declared change.
+	 * @param array<string, mixed> $found  What located() answered.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
+	 */
+	private function skippable(array $change, array $found): bool {
+		return ($change['optional'] ?? false) === true
+			&& is_string($change['object'] ?? null) === false
+			&& array_key_exists('row', $found) === true
+			&& $found['row'] === null
+			&& ($found['matches'] ?? 0) === 0;
+	}//end skippable()
 
 	/**
 	 * Fill a change's placeholders and find the one object it changes.
@@ -130,7 +156,7 @@ class ExampleSetChanges {
 	 * @param array<string, mixed> $change  The declared change.
 	 * @param array<string, mixed> $context See resolve().
 	 *
-	 * @return array{refusal: string, row?: array<string, mixed>|null, fill?: array<string, mixed>} The object and the
+	 * @return array{refusal: string, row?: array<string, mixed>|null, fill?: array<string, mixed>, matches?: int} The object and the
 	 *                                                                                               filled change, or why
 	 *                                                                                               it cannot be made.
 	 */
@@ -147,7 +173,7 @@ class ExampleSetChanges {
 			$found = (new ExampleSetPlannedTargets(store: $this->store))->matching(change: $filled, planned: (array) ($context['planned'] ?? []));
 		}
 
-		return ['refusal' => $this->refusal(change: $filled, found: $found), 'row' => ($found[0] ?? null), 'fill' => $fill];
+		return ['refusal' => $this->refusal(change: $filled, found: $found), 'row' => ($found[0] ?? null), 'fill' => $fill, 'matches' => count($found)];
 	}//end located()
 
 	/**
