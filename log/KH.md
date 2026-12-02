@@ -314,3 +314,4 @@ RUNNING 2026-12-02T23:18:38Z
 - 2026-12-02T23:42Z MEASURE-REQUEST kvk (workspace-demo main >= a4c4444, apps.env pins) boards=kvk-LpStart,kvk-LpTeamLead,kvk-Dashboard,kvk-Header (seed and measure on the same Amsterdam day)
 - 2026-12-02T23:42Z run 55 end. Open KH items: presence NEEDS-LOCAL (above), NEEDS-LOCAL 13:08 (Werkvoorraad 40 vs 42, Thomas Akkerman 2 cases), doorlooptijd 3,0 vs 3,4 (re-check on a same-day measurement), Recente bestanden/Mail content, Sanne's layout save (KD). Event needed: MEASURED kvk report with workspace-demo >= a4c4444. Lease released.
 RUNNING 2026-12-02T23:50:25Z
+- 2026-12-02T23:53Z run 56 progress: workspace-demo#31 MERGED 85353aa (Sanne's board mail: Daphne Kroes ID-kopie, Ruud 'Planning december', Mijn KVK opgave 2026-118220 newest; Recente bestanden: Inschrijfformulier Gouden Korst, Werkinstructie 4.1, Bestuursbesluit Buurtkracht Oost newest, other home entries dated back). sh/dash -n, eml parse. Next: agenda events.
