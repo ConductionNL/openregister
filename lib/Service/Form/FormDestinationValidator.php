@@ -423,6 +423,11 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 			return [];
 		}
 
+		// An extending form's definition: the answer lands as an entry in the declared array.
+		if (ExtendingFormValues::fromProperties(properties: $schema->getProperties())?->accepts(property: $mapped->propertyName) === true) {
+			return [];
+		}
+
 		$message = $this->l10n->t(
 			'Field "%1$s" writes into "%2$s", which schema "%3$s" does not have.',
 			[$mapped->name, $mapped->propertyName, (string)$schema->getSlug()]
