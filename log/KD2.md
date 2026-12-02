@@ -262,3 +262,6 @@ RUNNING 2026-12-02T14:12:40Z
 NEEDS-COORDINATOR merge launchpad #3053 (squash, title ending [skip ci], ready_for_review first), outside :45-:59.
 - 2026-12-02T14:26Z run 61 ends (lease released). Open: #3053 merge; afspraak balie figure + summary (calendar-count source); Werkinstructies full height; Nieuws meta line; Team strip text. Next events: #3053 merged (then NOTE PIN + MEASURE-REQUEST), MEASURED kvk LpStart for launchpad >= aebf322.
 RUNNING 2026-12-02T15:12:03Z
+- 2026-12-02T15:12Z run 62: launchpad #3053 MERGED (squash, [skip ci], head 412dbc3 verified; 3fe051a): TitleWidget content.blockOffset + kvk registratie figure tiles 162px one-line, blockOffset -12. Its NEEDS-COORDINATOR cleared.
+NOTE PIN kvk LAUNCHPAD_REF=3fe051ad111b02886399ce7fc067b4925ec7d23e
+MEASURE-REQUEST kvk LAUNCHPAD_REF=3fe051ad111b02886399ce7fc067b4925ec7d23e boards=kvk-LpStart
