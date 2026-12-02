@@ -294,3 +294,4 @@ NOTE PIN kvk LAUNCHPAD_REF=ebb174ea45cdec40a8d251852aeb215a973600f7
 MEASURE-REQUEST kvk LAUNCHPAD_REF=ebb174ea45cdec40a8d251852aeb215a973600f7 boards=kvk-LpStart
 NEEDS-COORDINATOR release @conduction/nextcloud-vue from main >= bcb1e19 (#2677 singleRow; npm latest 2.290.1 = 3bc3f32 lacks it). Then KD2 bumps launchpad's lock so the kvk team strip renders as one row.
 - 2026-12-02T17:35Z run 64 ends (lease released). Merged this run: launchpad #3080 (lock ^2.290.1), #3074 (team strip singleRow); nextcloud-vue #2677. Every flag of reports/kvk/20261202-1215 kvk-LpStart now has a merged fix; nothing more to build without a new report. Next events: npm nextcloud-vue > 2.290.1 containing bcb1e19 (lock bump); MEASURED kvk LpStart for launchpad >= ebb174e.
+RUNNING 2026-12-02T19:06Z
