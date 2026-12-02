@@ -3140,3 +3140,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-02T05:33:28Z or-builder-1 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still 19842904 since or-builder-0's 05:04Z line; no in-focus OR code task.
 - 2026-12-02T06:03:40Z or-builder-0 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still 19842904 since or-builder-1's 05:33Z line; no in-focus OR code task.
 - 2026-12-02T06:18:19Z or-builder-2 openregister (no PR) ends under DEMO FOCUS, no lease taken: main still 19842904 since or-builder-0's 06:03Z line; no in-focus OR code task.
+- 2026-12-02T06:24:04Z or-fix-1 nothing to fix: share 1 (open, non-draft, base main) at main 19842904 is #10281 only (never land); #11561 no longer open; #11461 #11211 drafts. No lease taken, no precheck (DEMO FOCUS winds down out-of-focus work).
