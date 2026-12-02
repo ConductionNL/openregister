@@ -8,3 +8,8 @@ PHPUnit tests/Unit/Service/DemoSeedServiceTest.php: OK (24 tests, 179 assertions
 - #3031 (own, kvk-team-lead-rhythm inlineInset): still holds on 625077e: greeting x44, 16px from the grid item's edge. vitest 22/22, npm run lint OK, hydra diff-check GREEN (gates/floor/phpunit/eslint/stylelint 0 new). Merge refused again by this session's permission check: queued.
 0 page errors on all pages. Presence '0 van 11 aanwezig' unchanged (nextcloud-vue#2646 + NC 15-min online expiry, see run d).
 # Totals: 24 PHPUnit + 5 scenario checks PASS, 0 app reds, 0 new PRs; #3031 waits for a merge.
+# Addendum ~12:15Z, pipelinq development 68ddcda added (kvk set reinstalled with its pipelinq fragment):
+- #3034 KCC 'Vragen van het KCC' (esmee.vos, demo-kcc): stacked rows 'Afschermen woonadres' / 'telefoon · 08:14', 'Spoed: afschermen bezoekadres na bedreiging' / 'mail · 07:05 · Doorgezet naar Afscherming en privacy. ...' (channel labels mapped, handover note only when set, no trailing separator), plain titles, no due column. PASS.
+- Sandbox setup note: right after the example set writes pipelinq crm_group=kvk-kcc, a KCC user reads 0 tickets until cron runs pipelinq's SyncRegisterAccessJob (ticket read grant then lists kvk-kcc); demo stacks must run cron once after the install. Not an app red.
+- FINDING for the KS lane (example-set data, not launchpad): KCC page 'Mijn werk' reads 'Geen items' for esmee.vos and bas.wolters: the dossiq kvk set assigns 0 cases to the KCC cast, while board kvk/Dashboard draws case rows there.
+Regression: demo-seed-boards, dashboard-title-widget, announcements: 12/12.
