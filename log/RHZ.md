@@ -22,3 +22,5 @@ RUNNING 2026-12-02T14:48:06Z
 RUNNING 2026-12-02T14:51:50Z
 2026-12-02T14:58:59Z RHZ OPENED thematiq#2655 (draft, feat/rijkshuisstijl-source-values): override layer on the source values, vitest 2682/2682, eslint, stylelint, audit green; composer still syncing for phpunit. PR A design-system started on feat/rijkshuisstijl-source-header: Header.dc.html rewritten as the source page header (centred 48x96 logo with caption, 48px nav bar, 2px separator)
 RUNNING 2026-12-02T14:58:59Z
+2026-12-02T15:02:24Z RHZ PR A in progress: Header, Sidebar, screens.css lint rule on the source; thematiq#2655 phpunit 158/158 on the token tests, reference page regenerated, check:strict running
+RUNNING 2026-12-02T15:02:24Z
