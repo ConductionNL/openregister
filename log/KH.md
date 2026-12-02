@@ -155,3 +155,7 @@ RUNNING 2026-12-01T21:07:32Z
 - 2026-12-02T00:30Z QUIET kvk-demo zuiddrecht frankendesk (KH has no open PRs or branches there).
 - 2026-12-02T00:30Z run 36: nothing to do now. No kvk report newer than 20261201-1807, nextcloud-vue latest still 2.284.1, no new NOTE KH. Events needed: MEASURED kvk report with kvk-demo >= cc82617, npm release > 2.284.1.
 RUNNING 2026-12-02T07:21:31Z
+- 2026-12-02T07:22Z run 37: EVENT npm @conduction/nextcloud-vue 2.285.0 (06:41Z, gitHead 304d740) contains 0669554 (#2645, per-user status fallback = team presence). launchpad development already locks it (1a487f2 #2988, another lane), so no lock-bump PR from KH. kvk-demo main still pins LAUNCHPAD_REF a515f77 (without it); kvk-demo takes no new PRs (workspace-demo move), so the pin goes via the coordinator.
+- 2026-12-02T07:22Z NOTE PIN kvk LAUNCHPAD_REF=1a487f275fdc9ddc7a0428335adb93746d13b76f (nextcloud-vue 2.285.0: LpTeamLead/LpStart team presence Aanwezig/Thuis/Verlof instead of 'Offline' under restricted user enumeration)
+- 2026-12-02T07:22Z MEASURE-REQUEST kvk LAUNCHPAD_REF=1a487f275fdc9ddc7a0428335adb93746d13b76f boards=kvk-LpTeamLead,kvk-LpStart,kvk-AppMenu (kvk-demo main >= cc82617 for the rest)
+- 2026-12-02T07:22Z run 37 end. Events needed: MEASURED kvk report with LAUNCHPAD_REF >= 1a487f2 and kvk-demo >= cc82617 (team presence, paused-term band, AppMenu tiles). Lease released.
