@@ -194,3 +194,5 @@ RUNNING 2026-12-02T10:12:32Z
 - 2026-12-02T10:13Z thematiq #2627 MERGED (by the coordinator); its NEEDS-COORDINATOR cleared. launchpad #3020 still open, NEEDS-COORDINATOR merge stands.
 - 2026-12-02T10:13Z correction: launchpad #3020 is MERGED too (1f7c84cc480250f527457aafb40627d35249762f); all NEEDS-COORDINATOR merges of run 56 cleared.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=1f7c84cc480250f527457aafb40627d35249762f THEMATIQ_REF=7f6df17b60dddef35f7df8230ee70a9562734c1a boards=kvk-LpStart
+- 2026-12-02T10:14Z run 57: MERGED (squash, [skip ci], head sha verified) thematiq #2627 (7f6df17) and launchpad #3020 (1f7c84c); NEEDS-COORDINATOR on both cleared. Working the coordinator FIXES list (band, figures, Snel naar, Vandaag eerst, werkvoorraad).
+NOTE PIN kvk LAUNCHPAD_REF=1f7c84cc480250f527457aafb40627d35249762f THEMATIQ_REF=7f6df17b60dddef35f7df8230ee70a9562734c1a
