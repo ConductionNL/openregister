@@ -360,3 +360,4 @@
 2026-12-02T00:48:41Z GREEN prs=11585 main=b48e9b5a45 integrator-cloud (merge via per-PR fallback; main now 7eec194a62)
 2026-12-02T04:34:58Z GREEN prs=11557,11561 main=bb4c069f5a integrator-cloud (first test NORESULT: deps race between prepare's background composer and the suite's, corrupted graphql-php vcs cache; cleared and retried; merge via per-PR fallback; main now 19842904f9)
 2026-12-02T06:35:15Z GREEN prs=11587 main=19842904f9 integrator-cloud (first verdict RED on 2 main-own reds, MailAppScriptListenerGoldenTest/PushClientScriptListenerTest OC\AppScriptDependency::addDep, PHP identical to main; added to config/inherited.re, fix queued FOR or-fix; merge via per-PR fallback; main now 3c9b57c2e0)
+2026-12-02T06:48:09Z GREEN prs=11588,11589 main=3c9b57c2e0 integrator-cloud (merge via per-PR fallback; main eea1f4a3ad)
