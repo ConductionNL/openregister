@@ -1,0 +1,7 @@
+live-thematiq-1 (run h), 2 Dec 2026 ~10:45-11:40Z. Same sandbox as run g (NC 34, sqlite, php -S :8080, no OpenRegister, no memcache, no php-imagick, Playwright 1.65.1).
+Regression sweep over #2627 (people initials not prose links: nldesign + high-contrast theme.css), #2629 (kvk sidebar scroll), #2630 (kvk pin name ink), #2631 (app-menu external app glyph, AppMenuAppIcons.php, js/app-menu.js, token-sets.json) on thematiq development 6004a7d.
+Full Playwright (1 worker, --global-timeout 0): 658 passed, 3 failed, 16 skipped, 1 did not run (52.3 min). Same as runs e, f and g.
+- SANDBOX: performance budget Theming settings (no memcache).
+- SANDBOX: first-time-setup zuiddrecht favicon (no php-imagick).
+- SANDBOX: prometheus-metrics health (no OpenRegister).
+No new app reds. people-initials-not-prose-links 4 (kvk/LpStart measure) is the coordinator's MEASURE-REQUEST, not run here.
