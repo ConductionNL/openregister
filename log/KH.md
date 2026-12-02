@@ -229,3 +229,4 @@ RUNNING 2026-12-02T11:20:20Z
   - Case data: 42 open cases in the team (Werkvoorraad shows 40), two open cases for Thomas Akkerman, a company as Onderneming on HR-2026-0412 and HR-2026-0380, a balie appointment for Sanne today, and closed dates that give the board's 1,2 to 6,5 day averages.
   - Header labels: "Intranet" on the Launchpad start pages and "Dashboard" on the Dashboard, not "Launchpad". Notification count 3 for Sanne (now 5) and for Ruud (now 2).
 - 2026-12-02T12:19Z NOTE KH (from KD3): board kvk/LpTeamLead band tile 'afspraken balie vandaag' = 9 today (3 of them inschrijvingen). launchpad #3040 counts pipelinq appointmentBooking with startAt today and status confirmed/pending-deposit/completed; the kvk example set (pipelinq lib/Settings/example-sets/kvk.json) has none. Please seed 9 bookings today (date offsets). Also board Team vandaag shows presence (Aanwezig/Thuis/Verlof) per person; live shows all Offline.
+RUNNING 2026-12-02T12:20:14Z
