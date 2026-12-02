@@ -288,3 +288,4 @@ NEEDS-COORDINATOR: an npm release of nextcloud-vue containing 79b5174 (#2685); s
 NOTE KH: kvk/LpTeamLead Termijnen Zaak titles on the board are the work ("Deponering jaarrekening 2025", "Afschermen bezoekadres (spoed)"), live they carry the company ("Kwakkel Advies B.V., bo..."); Team vandaag presence per person (Aanwezig/Thuis/Verlof) and "9 van 11 aanwezig" are data.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=8627fb80914a3527848ea031d407a8e7ca6350ed boards=LpTeamLead,LpStart
 - 2026-12-02T20:00Z run 46 ends (lease released). Needs: nextcloud-vue release with #2685 (then lock bump), MEASURED kvk. Next: read the new report and fix the next flag.
+RUNNING 2026-12-02T20:13:12Z
