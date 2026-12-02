@@ -231,3 +231,6 @@ MEASURE-REQUEST kvk launchpad=fix/kvk-kcc-card-body-gaps boards=Dashboard
 - 2026-12-02T23:26Z run 71 end: next event: #3111 merged (then NOTE PIN) or MEASURED kvk with it. Lease released.
 MEASURE-REQUEST kvk launchpad=e57180fc4afd173d84e074f9f14c0de1d5e69452 boards=Dashboard
 RUNNING 2026-12-02T23:40:16Z
+- 2026-12-02T23:41Z run 72: MERGED launchpad#3111 (73fe005, squash [skip ci]): kvk KCC news, mail and files cards gapBelowTitle (3 high). NEEDS-COORDINATOR of run 71 cleared.
+NOTE PIN kvk LAUNCHPAD_REF=73fe00592d45a8f5a7cb5741bcce3565b9a5ef60
+MEASURE-REQUEST kvk launchpad=73fe00592d45a8f5a7cb5741bcce3565b9a5ef60 boards=Dashboard
