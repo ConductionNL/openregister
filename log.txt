@@ -7575,3 +7575,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T20:10:03Z demo-business demo-business humaniq#1427 merged 2cd52e16: zuidwaard people fragment (47 objects)
 2026-12-02T20:12:43Z demo-business demo-business shillinq#3592 merged 96fe70e6: zuidwaard finance fragment (23 objects)
 2026-12-02T20:15:17Z demo-portals demo-portals merged portaliq#3337 (mijnoverheid-voorbeeld example site, ministry citizen portal; live NC34+PG16 verified); HANDBACK queued [skip ci]
+2026-12-02T20:16:48Z demo-business demo-business launchpad#3096 merged 704a0460: zuidwaard-boards seed; part 4 handed back (OR cast #11603 awaits merge)
