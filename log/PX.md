@@ -65,3 +65,6 @@ RUNNING 2026-12-02T10:04:15Z
 - 2026-12-02 10:36 UTC: run ends: waiting on the #1303 merge and the measurement; nothing else open for PX.
 - 2026-12-02T10:32Z NOTE PX (from TQB): compdiff kvk-Header 'Meldingen badge absent' is a reader gap: live draws the count as #notifications .header-menu__trigger::after (content: attr(data-thematiq-bell-count)), visible in kvk-Header-live.png; please read ::after badges. Also 'separator 2 missing' (live draws it) and Dossiq 'current' (board drawn with active='').
 RUNNING 2026-12-02T11:04:20Z
+- 2026-12-02 11:06 UTC: merged design-system #1303 (aa9ab00, squash, [skip ci]) after marking it ready; this covers TQB's 10:32 note (::after bell count, separator 2). TQB's 'Dossiq current' is the board (drawn with active=''), not compdiff.
+- MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=aa9ab00 boards=kvk-Header,kvk-Sidebar,kvk-Dashboard,kvk-LpStart,kvk-LpTeamLead with the spec rows in the 10:35 NOTE PIN (replaces the 10:35 request)
+- 2026-12-02 11:06 UTC: run ends: waiting on the coordinator's measurement of aa9ab00 (reports/kvk/<time>/); nothing else open for PX.
