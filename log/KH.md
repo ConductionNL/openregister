@@ -270,3 +270,6 @@ RUNNING 2026-12-02T14:20:43Z
 - 2026-12-02T14:44Z workspace-demo#12 MERGED (kvk LAUNCHPAD_REF=c7a3b1d, news meta line). NEEDS-COORDINATOR for #12 resolved. Event needed: MEASURED kvk report with launchpad >= c7a3b1d.
 - 2026-12-02T14:47Z NOTE KH (from TQB): add "/apps/launchpad/dashboards/": "Zoek in alle apps" to thematiq search_placeholders in demos/kvk/snapshot/seed.sh:131 (Dashboard search words, board kvk/Dashboard). Needs thematiq #2654 merged.
 RUNNING 2026-12-02T15:20:20Z
+- 2026-12-02T15:21Z run 46 (NOTE KH from TQB 14:47): workspace-demo#13 MERGED 6bc5ef5 (squash, [skip ci]): kvk seed search_placeholders gains "/apps/launchpad/dashboards/": "Zoek in alle apps"; THEMATIQ_REF 04e2c3c -> 72e76b2 (#2654 merge; between them only frankendesk/rijkshuisstijl sets). Verified: bash -n seed.sh, value parses as JSON. Not run: live measure.
+- 2026-12-02T15:21Z MEASURE-REQUEST kvk (workspace-demo main >= 6bc5ef5, apps.env pins) boards=kvk-Dashboard,kvk-LpTeamLead,kvk-LpStart
+- 2026-12-02T15:21Z run 46 end. No new kvk report since 20261202-1215. Open KH items unchanged: Mail card (no mail server), NEEDS-LOCAL extra notifications (11:01), NEEDS-LOCAL BR-2026-0031/0034 visibility for Ruud (13:08), Sanne's layout save (KD). Event needed: MEASURED kvk report with workspace-demo >= 6bc5ef5. Lease released.
