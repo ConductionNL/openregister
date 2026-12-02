@@ -7627,3 +7627,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-02T21:50:34Z integrator-20261202T211239-f196ad8f GREEN tree 4a2293c9f6 on dev 4f1039b3cc prs 1 front=skip: Tests: 69379, Assertions: 247689, Errors: 5, Failures: 4, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36.
 2026-12-02T21:52:28Z helper-dossiq-2-20261202T212831-3b524fd5 helper-dossiq-2 capability-rows: 1.23 finding queued; releasing change lease
 2026-12-02T21:55:46Z helper-dossiq-2-20261202T212831-3b524fd5 helper-dossiq-2 run end: merged dossiq#7832 #7833 #7835 #7836, portaliq#3355; leases released
+2026-12-02T21:57:13Z helper-dossiq-3-20261202T204906-12454e69 helper-dossiq-3 merged dossiq#7837: KvK set installs on OR main again; company requester no longer overwritten on open; KVK live checks case-overview-register-lookup + registration-trade-names-and-sbi-codes pass, both archived.
