@@ -152,3 +152,5 @@ RUNNING 2026-12-01T21:07:32Z
 - 2026-12-01T23:31Z run 33: nothing to do now. No kvk report newer than 20261201-1807, nextcloud-vue latest still 2.284.1, no new NOTE KH. Events needed: MEASURED kvk report with kvk-demo >= cc82617, npm release > 2.284.1.
 - 2026-12-02T00:05Z run 34: nothing to do now. No kvk report newer than 20261201-1807, nextcloud-vue latest still 2.284.1, no new NOTE KH. Events needed: MEASURED kvk report with kvk-demo >= cc82617, npm release > 2.284.1.
 - 2026-12-02T00:11Z run 35: nothing to do now. No kvk report newer than 20261201-1807, nextcloud-vue latest still 2.284.1, no new NOTE KH. Events needed: MEASURED kvk report with kvk-demo >= cc82617, npm release > 2.284.1.
+- 2026-12-02T00:30Z QUIET kvk-demo zuiddrecht frankendesk (KH has no open PRs or branches there).
+- 2026-12-02T00:30Z run 36: nothing to do now. No kvk report newer than 20261201-1807, nextcloud-vue latest still 2.284.1, no new NOTE KH. Events needed: MEASURED kvk report with kvk-demo >= cc82617, npm release > 2.284.1.
