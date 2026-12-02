@@ -1,2 +1,3 @@
 - 2026-12-02T17:55Z opened by the coordinator (Ruben's KVK movie, KVK-MOVIE.md).
 - RUNNING 2026-12-02T18:47Z
+- 2026-12-02T19:00Z item 1: bag_register.json already exists in openregister (mock, register bag). Building PR on openregister main: kvk example set requires bag (mock) + BAG rows Broodmarkt 12 3811KX, Zuidersingel 41 3812KR, Kerkpad 7 3814BC, move-to Korenmolenstraat 8 3812PL (all Amersfoort, per cast; not Utrecht) + 3 other kvk orgs at Broodmarkt 12. NOTE KMD: move-to address = Korenmolenstraat 8, 3812PL Amersfoort (BAG 0307200000588008).
