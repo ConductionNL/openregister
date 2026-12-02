@@ -15,6 +15,6 @@
 [chromium] › tests/e2e/operate-availability-report.spec.ts:82 -- #3126 (spec) + nextcloud-vue#2614 (refetch on endpointSource); 2.285.0 does not contain #2614 yet.
 [chromium] › tests/e2e/site-without-javascript.spec.ts:218 -- DiWoo category metadata not seedable (as 30 Nov).
 [chromium] › tests/e2e/identity-registered-details.spec.ts:109 -- deep-equality on the no-BRP answer (17 extra lines); not looked into.
-[chromium] › tests/e2e/partner-tasks.spec.ts:83 -- 'a handler with the action may ask a partner' falsy; not looked into.
+[chromium] › tests/e2e/partner-tasks.spec.ts:83 -- OpenRegister main has no portalTask#create route (only index/show/complete/deliveries): PortalTaskGateway logs 'route table does not know openregister.portalTask.create' and the ask answers 400 not_raised, so the spec's skip guard (404/503) does not fire either. Needs the OR create seam, or portaliq answering 503 for an unprovisioned seam.
 [chromium] › tests/e2e/signin-session-idle-warning.spec.ts:94 -- site-signout not visible; single-worker green on 30 Nov, flaky on timing.
 [chromium] › tests/e2e/traffic-kpi-cards.spec.ts:203 -- tile 'page views' lacks "7 days"; needs real traffic (30 Nov note).
