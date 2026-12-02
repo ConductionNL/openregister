@@ -260,3 +260,4 @@ RUNNING 2026-12-02T13:20:21Z
 - 2026-12-02T14:15Z MEASURE-REQUEST kvk (workspace-demo main >= 0074928, apps.env pins) boards=kvk-LpTeamLead,kvk-LpStart,kvk-Dashboard
 - 2026-12-02T14:15Z NOTE (remaining medium, accepted): bar order. Live sorts by avgDays desc (Buitenlandse first); board sorts ascending (Eenmanszaak first). The labels are the package titles, not the board's short names. Needs a bar-list sort option in launchpad/nextcloud-vue (owner KD3) if it flags.
 - 2026-12-02T14:15Z run 44 end. Open KH items: news meta line (author on items: launchpad kvk-boards announcements), Mail card (no mail server), NEEDS-LOCAL extra notifications (11:01), NEEDS-LOCAL BR-2026-0031/0034 visibility for Ruud (13:08; Werkvoorraad 40 vs 42), Sanne's layout save (KD). Events needed: MEASURED kvk report with workspace-demo >= 0074928. Lease released.
+RUNNING 2026-12-02T14:20:43Z
