@@ -1,0 +1,6 @@
+# live-launchpad-2, 2 Dec 2026 ~10:15Z-10:30Z, same rig, launchpad development 3d5704b (#3022 title-figures-below; its PR listed the live layout as not verified).
+kvk-boards reloaded (teamleider updated, 7 widgets). 1440x900, ruud.hofstede on demo-teamleider: .lp-title-widget has --figures-below; text x36 y181-253, figures x36 y273 (row under the text, at the text's left edge, 20px gap = --lp-title-figures-below-gap), More (actions) x1305 y181 top right. 0 page errors. Scenario 'Figures under a short sentence': PASS (the seed has 4 figures, not five as the PR text says; all 4 drawn).
+Control, sanne.verhoeven on demo-registratie (figuresWrap, no figuresBelow): figures x696 y235 beside the text (x36-676): scenario 'Default unchanged': PASS.
+Sandbox, not app reds: figure values are dashes and 'Lead time per case type' answers 404 (no dossiq); greeting shows the uid. titleY vs board (135) is the open compdiff task (lane PX).
+Regression: dashboard-title-widget, title-date-line-parts, lpvandaag-start-page, demo-seed-boards: 16/16.
+# Totals: 16 passed + 2 scenarios PASS, 0 failed; no PR needed.
