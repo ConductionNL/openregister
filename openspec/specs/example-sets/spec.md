@@ -53,7 +53,7 @@ Declared values SHALL support `{{cast:<key>.<field>}}` (a dot path into a cast p
 - **WHEN** the set is checked
 - **THEN** the placeholder SHALL be refused; `beta` must use a lookup on a business key
 
-An object MAY be marked `"optional": true`. When a lookup of an optional object finds no row, because the app that holds the row is not installed or the row is not there, the check and the install SHALL leave that object out and name it as skipped (`Skipped (optional)`), instead of refusing the set; the rest of the set SHALL be checked and written as without it, and the install SHALL still prove itself. Every other refusal of an optional object (a lookup that more than one row answers, an unresolvable placeholder, a value its schema refuses) SHALL still refuse the set. An object not marked optional SHALL keep refusing the set when a lookup finds nothing.
+An object MAY be marked `"optional": true`. When a lookup of an optional object finds no row, because the app that holds the row is not installed or the row is not there, the check and the install SHALL leave that object out and name it as skipped (`Skipped (optional)`), instead of refusing the set; the rest of the set SHALL be checked and written as without it, and the install SHALL still prove itself. Every other refusal of an optional object (a lookup that more than one row answers, an unresolvable placeholder, a value its schema refuses) SHALL still refuse the set. An object not marked optional SHALL keep refusing the set when a lookup finds nothing. The same holds for an optional object whose own register and schema the instance does not have, and for a change marked `"optional": true` that names no object of its own fragment and finds no object to change: both SHALL be named as skipped instead of refusing the set; a change that more than one object answers SHALL still refuse it.
 
 #### Scenario: An optional publication in a set whose catalogue app is absent
 - **GIVEN** a set whose fragment declares a publication marked `"optional": true` with a lookup on a theme in a register of an app that is not installed
@@ -64,6 +64,11 @@ An object MAY be marked `"optional": true`. When a lookup of an optional object 
 - **GIVEN** the same optional publication, and two themes with its slug on the instance
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused naming the count, as for any lookup that more than one row answers
+
+#### Scenario: An optional object or change whose app is absent
+- **GIVEN** a set whose fragment declares an object marked `"optional": true` in a register of an app that is not installed, and a change marked `"optional": true` on an object of another app that is not installed
+- **WHEN** the set is checked and installed
+- **THEN** both SHALL be named as skipped, the set SHALL not be refused, and every other object and change of the set SHALL be written
 
 ### Requirement: Accounts and groups come from the cast and are never taken over (REQ-EXS-003)
 

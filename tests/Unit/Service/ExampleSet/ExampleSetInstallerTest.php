@@ -547,4 +547,64 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->assertCount(1, $check['refusals']);
 		$this->assertStringContainsString('a lookup needs exactly one', $check['refusals'][0]);
 	}
+
+	public function testAnOptionalObjectWhoseRegisterIsAbsentIsSkippedAndTheSetInstalls(): void {
+		$this->app(app: 'forms', fragment: ['objects' => [
+			['key' => 'form-1', 'register' => 'formbuilder', 'schema' => 'form', 'optional' => true, 'data' => ['name' => 'Buurtfeest']],
+		]]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+		$this->assertCount(1, $check['skipped']);
+		$this->assertStringContainsString('this instance has no schema "form" in a register "formbuilder"', $check['skipped'][0]);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], json_encode($report));
+		$this->assertCount(1, $report['skipped']);
+		$this->assertStringContainsString('object "form-1"', $report['skipped'][0]);
+	}
+
+	public function testAnObjectNotMarkedOptionalWhoseRegisterIsAbsentStillRefuses(): void {
+		$this->app(app: 'forms', fragment: ['objects' => [
+			['key' => 'form-1', 'register' => 'formbuilder', 'schema' => 'form', 'data' => ['name' => 'Buurtfeest']],
+		]]);
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertSame([], $check['skipped']);
+		$this->assertCount(1, $check['refusals']);
+		$this->assertStringContainsString('this instance has no schema "form" in a register "formbuilder"', $check['refusals'][0]);
+	}
+
+	public function testAnOptionalChangeWhoseObjectIsAbsentIsSkippedAndTheSetInstalls(): void {
+		$this->app(app: 'portal', fragment: ['changes' => [
+			['key' => 'bind-form', 'register' => 'cases', 'schema' => 'case', 'optional' => true, 'where' => ['title' => 'Warmtenet Oost'], 'set' => ['formBinding' => 'form-7']],
+		]]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+		$this->assertCount(1, $check['skipped']);
+		$this->assertStringContainsString('no cases case with {"title":"Warmtenet Oost"} to change', $check['skipped'][0]);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], json_encode($report));
+		$this->assertCount(1, $report['skipped']);
+		$this->assertStringContainsString('change "bind-form"', $report['skipped'][0]);
+		$this->assertArrayNotHasKey('portal/bind-form', $report['changes']);
+	}
+
+	public function testAnOptionalChangeWithTwoMatchesIsStillRefused(): void {
+		$this->store->seed(register: 'cases', schema: 'case', data: ['title' => 'Warmtenet Oost']);
+		$this->store->seed(register: 'cases', schema: 'case', data: ['title' => 'Warmtenet Oost']);
+		$this->app(app: 'portal', fragment: ['changes' => [
+			['key' => 'bind-form', 'register' => 'cases', 'schema' => 'case', 'optional' => true, 'where' => ['title' => 'Warmtenet Oost'], 'set' => ['formBinding' => 'form-7']],
+		]]);
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertSame([], $check['skipped']);
+		$this->assertCount(1, $check['refusals']);
+	}
 }
