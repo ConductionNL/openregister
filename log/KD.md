@@ -390,3 +390,8 @@ RUNNING 2026-12-03T12:40:55Z
 NEEDS-COORDINATOR merge launchpad#3200 (squash, title "feat(title): the title widget can make the More button read Customize widgets; kvk KCC page (#3200) [skip ci]"; not :45-:59) and thematiq#2709 (squash, title "feat(kvk): the set draws launchpad's Widgets aanpassen button as board kvk/Dashboard (#2709) [skip ci]"), then pin LAUNCHPAD_REF and THEMATIQ_REF to the merge commits and MEASURE kvk Dashboard.
 - 2026-12-03T13:08Z run 100 end: next event: #3200 + #2709 merged and MEASURED kvk Dashboard; then the coordinator's 12:35 list (Mail, Recente bestanden, Mijn werk, Agenda rows). Lease released.
 RUNNING 2026-12-03T13:11:40Z
+- 2026-12-03T13:18Z run 101: merged myself (allowed this run): launchpad#3200 ee00aff, thematiq#2709 899e155 (Widgets aanpassen button; NEEDS-COORDINATOR of run 100 void). New: thematiq#2710 8f1cd91 = kvk.css only, CnCalendarWidget marked layout takes the board's 65px row pitch (12px padding, text block min 36px, title 15px 500, 2px text gap, 4px between rows); vitest 246 files / 2735 green, stylelint clean. Agenda titles/places are seed data: NOTE KH in log/KH.md.
+NOTE PIN kvk LAUNCHPAD_REF=ee00afff1e31634a72bb11fe60e71220efed1608
+NOTE PIN kvk THEMATIQ_REF=899e15517cd80652239944df6f4c5862aa8f68e8
+MEASURE-REQUEST kvk launchpad=ee00afff1e31634a72bb11fe60e71220efed1608 thematiq=899e15517cd80652239944df6f4c5862aa8f68e8 boards=Dashboard
+- 2026-12-03T13:18Z run 101 end: next: MEASURED kvk Dashboard with launchpad >= ee00aff, thematiq >= 899e155; then the 12:35 list (Mail one line + meta, Recente bestanden meta, Mijn werk title column). Lease released.
