@@ -3990,3 +3990,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-03T13:36:28Z coordinator relayed HANDBACK or-main openregister@f175d57c888c3feeaf04a90adbc80dcf407fdfbc to workspace-demo (apps-extra-e4)
 - 2026-12-03T13:36:28Z coordinator relayed HANDBACK part2 learniq@b4582880065544be26de99dde6afbb31f92575f6 to workspace-demo (apps-extra-e4)
 - 2026-12-03T13:38:25Z coordinator sweep: merged: none ([skip ci]). DIRTY (owning lane: merge development in, ask again): none. Skipped: frankendesk#36(base main). Failed: none. Releases started: launchpad thematiq portaliq pipelinq. Non-release runs cancelled: 3.
+- 2026-12-03T13:39:01Z helper-dossiq-3 RELEASE PLEASE dossiq (merged #8006 #8014, aanbesteding 1.26.0, evaluation 1.1.0, roleType 1.4.0; an instance needs dossiq:flows:adopt --user=<admin> --enable for the new calibration flow, like every shipped flow) [skip ci]
