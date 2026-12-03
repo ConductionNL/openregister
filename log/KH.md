@@ -324,3 +324,4 @@ RUNNING 2026-12-02T23:50:25Z
 - 2026-12-03T00:05Z MEASURE-REQUEST kvk (workspace-demo main >= d3da736, apps.env pins) boards=kvk-LpStart,kvk-LpTeamLead,kvk-Dashboard,kvk-Header (seed and measure on the same Amsterdam day)
 - 2026-12-03T00:05Z run 56 end. Open KH items: presence NEEDS-LOCAL (23:42), NEEDS-LOCAL 13:08 (Werkvoorraad 40 vs 42, Thomas Akkerman 2 cases), doorlooptijd 3,0 vs 3,4, appointment location sublines, Sanne's layout save (KD). Event needed: MEASURED kvk report with workspace-demo >= d3da736. Lease released.
 - 2026-12-03T00:21Z run 57: idle; no kvk report newer than 20261202-2158 and no new NOTE KH. Open KH items unchanged (presence and 13:08 NEEDS-LOCAL, doorlooptijd 3,0 vs 3,4, appointment location sublines, Sanne's layout save KD). Event needed: MEASURED kvk report with workspace-demo >= d3da736.
+RUNNING 2026-12-03T00:51:03Z
