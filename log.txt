@@ -7929,3 +7929,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T10:52:58Z session-20261203T105258-7eae51f5 helper-portaliq-4 lease held by session-20261203T095221-9d308bdf until 12:04Z (active, last merged portaliq#3476 10:51Z); this run ends without work, nothing to release [skip ci]
 2026-12-03T10:55:51Z session-20261203T095221-9d308bdf helper-portaliq-4 merged dossiq#7961 (b247f7d8): dossiq portal page labels/menu groups in the portal's language (Mijn KVK en: 'Open cases of your company'); live NC34+PG16; change portal-labels-read-in-the-portals-language built+archived [skip ci]
 2026-12-03T10:56:12Z helper-portaliq-1-20261203T101844-c08f20fa helper-portaliq-1 merged portaliq#3478 + shillinq#3599 (Facturen row title by line item), live NC34+PG16 [skip ci]
+2026-12-03T10:56:22Z session-20261203T095221-9d308bdf helper-portaliq-4 run end: merged portaliq#3472 #3474 #3476, dossiq#7954 #7961; leases released [skip ci]
