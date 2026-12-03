@@ -318,3 +318,7 @@ NEEDS-COORDINATOR nextcloud-vue release containing 66cd405 (#2709; [skip ci] mer
 - Row bars: orange rgb 255, 147, 0 on Nieuws van KVK rows (now petrol); Agenda bar by type (balie magenta rgb 170, 65, 140, telefonisch orange, others petrol); urgent KCC row orange instead of red rgb 215, 13, 13. Agenda rows 65px (now 58).
 RUNNING 2026-12-03T08:03:04Z
 - 2026-12-03T08:03Z coordinator: launchpad#3142 MERGED 1e2f9796 [skip ci]; a nextcloud-vue release with #2709 and later is running.
+- 2026-12-03T08:05:41Z run 90: launchpad#3142 MERGED 1e2f979 (coordinator; kvk Mijn werk --cn-board-tag-font-weight 500). nextcloud-vue 2.302.0 (contains #2709) on npm; launchpad#3147 MERGED 52b0ed6 [skip ci] (lock -> 2.302.0; npm install + build green). NEEDS-COORDINATOR of run 89 cleared. Of the 0634 FIXES list, the gaps (#3141) and pill weight (#3142/#3147) are in; "Widgets aanpassen" vs "Meer" stays the explained pair (Sanne view_only on the KCC page); the Mail/Bestanden/Mijn werk/row-bar items wait for this measure before the next fix.
+NOTE PIN kvk LAUNCHPAD_REF=52b0ed62da87a2f48322a106918547384c7886b8
+MEASURE-REQUEST kvk launchpad=52b0ed62da87a2f48322a106918547384c7886b8 boards=Dashboard
+- 2026-12-03T08:05:41Z run 90 end: next event: MEASURED kvk with launchpad >= 52b0ed6 (Dashboard); then fix the next flag. Lease released.
