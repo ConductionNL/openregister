@@ -290,3 +290,4 @@ RUNNING 2026-12-03T05:40:14Z
 NOTE PIN kvk LAUNCHPAD_REF=383a045568c00838c456871539334ee74c24be0a
 MEASURE-REQUEST kvk launchpad=383a045568c00838c456871539334ee74c24be0a boards=Dashboard
 - 2026-12-03T06:00:29Z run 84 end: next event: MEASURED kvk with launchpad >= 383a0455 (Dashboard); then fix the next flag. Lease released.
+- 2026-12-03T06:10:33Z run 85: no MEASURED kvk with launchpad >= 383a0455 yet (latest report 20261202-2158); MEASURE-REQUEST of run 84 stands. Nothing buildable until that report. Next event: MEASURED kvk (Dashboard).
