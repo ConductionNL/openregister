@@ -400,3 +400,4 @@ RUNNING 2026-12-03T13:40:28Z
 NOTE PIN kvk THEMATIQ_REF=8f1cd91d5807dce2f2e0ed068ba85123f9528512
 - 2026-12-03T14:06Z run 102: nextcloud-vue#2753 MERGED 7732876 into development (itemTitle/itemMeta). launchpad branch feat/kvk-dashboard-mail-files-meta pushed (kvk seed: Mail itemTitle/itemMeta, Recente bestanden itemMeta); tests running. Then lock bump to the -dev release holding 7732876.
 - 2026-12-03T14:17Z run 102: progress: waiting on composer install (source fallback) for DemoSeedServiceTest and on the nextcloud-vue -dev release holding 7732876 (dev is 2.312.0-dev.3).
+- 2026-12-03T14:26Z run 102: nextcloud-vue#2758 MERGED fdcdc3d into development (itemSort newest). launchpad branch adds Mail itemSort newest and Mijn werk showUnreadRows false (drops the dot). Waiting on composer for DemoSeedServiceTest and on the -dev npm release.
