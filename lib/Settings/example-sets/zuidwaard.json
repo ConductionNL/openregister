@@ -1,7 +1,7 @@
 {
 	"set": "zuidwaard",
 	"title": "Zuidwaard Installatietechniek (demo)",
-	"$comment": "The cast of the Zuidwaard example set: Zuidwaard Installatietechniek B.V., a fictitious installer of heat pumps and solar panels with a maintenance service in the Zuiddrecht region, the business setup of workspace-demo (`./demo up business`). Ten staff with an account: owner Marloes Verbrugge, sales adviser Joost Hermans and sales office Lotte Bakkum, planner Ilse de Wit, technicians Kees Rozendaal (heat pumps), Bram Oosterhof (solar), Youssef Haddaoui (service) and apprentice Niek van Doorn, finance Femke Stam and office manager Ellen Vink. Customers without an account: five households, housing association Woonstichting De Waard, VvE Parkzicht and Garage Van Rijn, each with a contact; two suppliers, Warmtebron Groothandel and Zonnehandel Delta. Everything is fictional: every e-mail address ends in .example, nobody has a BSN and no organisation has a KVK number. OpenRegister's fragment carries the cast only; pipelinq (leads, quotes, customers), shillinq (invoices, purchasing, payments), humaniq (staff, leave, contracts), planninq (field jobs, crews, maintenance rounds) and launchpad (start pages) add their part in their own lib/Settings/example-sets/zuidwaard.json. Installed with `occ openregister:example-set:install zuidwaard`.",
+	"$comment": "The cast of the Zuidwaard example set: Zuidwaard Installatietechniek B.V., a fictitious installer of heat pumps and solar panels with a maintenance service in the Zuiddrecht region, the business setup of workspace-demo (`./demo up business`). Ten staff with an account: owner Marloes Verbrugge, sales adviser Joost Hermans and sales office Lotte Bakkum, planner Ilse de Wit, technicians Kees Rozendaal (heat pumps), Bram Oosterhof (solar), Youssef Haddaoui (service) and apprentice Niek van Doorn, finance Femke Stam and office manager Ellen Vink. The client Wilma Brands has an account, so she can sign in to the customer portal Mijn Zuidwaard (portaliq site mijn-zuidwaard). The other customers have none: five households (Wilma among them), housing association Woonstichting De Waard, VvE Parkzicht and Garage Van Rijn, each with a contact; two suppliers, Warmtebron Groothandel and Zonnehandel Delta. Everything is fictional: every e-mail address ends in .example, nobody has a BSN and no organisation has a KVK number. OpenRegister's fragment carries the cast only; pipelinq (leads, quotes, customers), shillinq (invoices, purchasing, payments), humaniq (staff, leave, contracts), planninq (field jobs, crews, maintenance rounds) and launchpad (start pages) add their part in their own lib/Settings/example-sets/zuidwaard.json. Installed with `occ openregister:example-set:install zuidwaard`.",
 	"timezone": "Europe/Amsterdam",
 	"requires": [],
 	"apps": [
@@ -305,6 +305,7 @@
 			},
 			{
 				"key": "wilma",
+				"uid": "wilma.brands",
 				"displayName": "Wilma Brands",
 				"givenName": "Wilma",
 				"prefix": "",

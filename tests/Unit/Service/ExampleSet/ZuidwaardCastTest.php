@@ -44,7 +44,8 @@ class ZuidwaardCastTest extends ExampleSetTestCase {
 	}//end plan()
 
 	/**
-	 * The cast holds the company's ten staff, its customers and suppliers, each organisation with its contact.
+	 * The cast holds the company's ten staff, its customers and suppliers, each organisation with its contact;
+	 * the staff and the portal client Wilma Brands have an account.
 	 *
 	 * @return void
 	 */
@@ -56,9 +57,11 @@ class ZuidwaardCastTest extends ExampleSetTestCase {
 		$this->assertSame(expected: 'Zuidwaard Installatietechniek (demo)', actual: $plan['title']);
 		$this->assertSame(expected: [], actual: $plan['requires']);
 		$this->assertSame(
-			expected: ['marloes', 'joost', 'lotte', 'ilse', 'kees', 'bram', 'youssef', 'niek', 'femke', 'ellen'],
+			expected: ['marloes', 'joost', 'lotte', 'ilse', 'kees', 'bram', 'youssef', 'niek', 'femke', 'ellen', 'wilma'],
 			actual: array_keys(array_filter($people, static fn (array $p): bool => isset($p['uid']) === true))
 		);
+		$this->assertSame(expected: 'customer', actual: $people['wilma']['role']);
+		$this->assertArrayNotHasKey(key: 'groups', array: $people['wilma'], message: 'the portal client is in no staff group');
 		$this->assertSame(
 			expected: ['zuidwaard', 'dewaard', 'parkzicht', 'garagevanrijn', 'warmtebron', 'zonnehandel'],
 			actual: array_keys($orgs)
@@ -80,7 +83,7 @@ class ZuidwaardCastTest extends ExampleSetTestCase {
 	}//end testTheCastGathers()
 
 	/**
-	 * Every staff member is in the staff group and in at least one team group the cast declares.
+	 * Every staff member (an account that is no customer) is in the staff group and in at least one team group the cast declares.
 	 *
 	 * @return void
 	 */
@@ -88,7 +91,7 @@ class ZuidwaardCastTest extends ExampleSetTestCase {
 		$plan   = $this->plan();
 		$groups = array_keys($plan['cast']['groups']);
 		foreach ($plan['cast']['people'] as $key => $person) {
-			if (isset($person['uid']) === false) {
+			if (isset($person['uid']) === false || $person['role'] === 'customer') {
 				continue;
 			}
 
