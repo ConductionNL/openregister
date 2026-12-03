@@ -384,3 +384,4 @@
 2026-12-03T04:10:00Z GREEN prs=11612 main=e1741068b1 integrator-cloud (head moved 8c67d4c7->44daccb7 during select, re-reviewed; squash merge [skip ci]; main now 3391e8ec40)
 2026-12-03T04:20:26Z IDLE prs=- main=3391e8ec40 integrator-cloud (priority #11604 #11603 #11605 already merged and handed back 21:40Z; merged #11612 this run, handed back; select empty after a 10-minute idle; #11570 hold-blocked; run ends, lease released)
 2026-12-03T04:56:28Z IDLE prs=- main=3391e8ec40 integrator-cloud (priority #11604 #11603 #11605 already merged and handed back 21:40Z; select empty twice around a 10-minute idle; #11570 hold-blocked; run ends, lease released)
+2026-12-03T06:28:39Z GREEN prs=11613,11616 main=3fe7504bf1 integrator-cloud (first tree 11613,11615,11616,11618 NORESULT deps race then RED: ObjectSource count/golden tests, blamed #11618; rebuilt without it GREEN; #11615 merged meanwhile by another lane; squash merges [skip ci]; main now b07960c1f0)
