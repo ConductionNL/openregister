@@ -465,10 +465,10 @@ export default {
 		this.syncLiveSubscription()
 		this.loadPersistedRange()
 		// The page and its sidebar show the System Totals, the Orphaned Items
-		// and the charts: a totals-only read, not every register's entry with
-		// its full schemas (megabytes on an install with hundreds of schemas).
-		dashboardStore.preloadRegisters()
-		dashboardStore.fetchAllPanels()
+		// and the charts: the totals only, not every register's entry with
+		// its full schemas (megabytes on an install with hundreds of schemas),
+		// read with the panels in one request.
+		dashboardStore.fetchAllPanelsAndTotals().catch(() => {})
 		dashboardStore.fetchAllChartData()
 		registerStore.refreshRegisterList()
 		schemaStore.refreshSchemaList()
@@ -588,25 +588,24 @@ export default {
 		/**
 		 * Load search-trail statistics and popular terms from the store.
 		 *
-		 * Both reads go out together: neither needs the other, and the popular
-		 * terms used to wait for the statistics, so on a full load they were
-		 * the page's last request. Both are settled before a failure falls
-		 * back to the empty defaults, so a late answer cannot overwrite them.
+		 * Both are one request (GET /api/search-trails/panels with the two
+		 * panels): neither needs the other, and as two requests they were two
+		 * of the five reads of the page's last wave. Both are settled before a
+		 * failure falls back to the empty defaults, so a late answer cannot
+		 * overwrite them.
 		 *
 		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @spec openspec/changes/dashboard-page-reads-in-two-requests/tasks.md#task-2.3
 		 * @return {Promise<void>}
 		 */
 		async loadSearchTrailData() {
-			const outcomes = await Promise.allSettled([
-				searchTrailStore.fetchStatistics({
+			try {
+				await searchTrailStore.fetchDashboardPanels({
 					from: this.kpiRange.from,
 					to: this.kpiRange.till,
-				}),
-				searchTrailStore.fetchPopularTerms(),
-			])
-			const failed = outcomes.find((outcome) => outcome.status === 'rejected')
-			if (failed) {
-				console.error('Error loading search trail data:', failed.reason)
+				})
+			} catch (error) {
+				console.error('Error loading search trail data:', error)
 				this.setEmptySearchTrailData()
 			}
 		},

@@ -298,6 +298,63 @@ async function fetchPanelsAtOnce(store, params, panels = PANELS) {
 }
 
 /**
+ * Load every chart and statistics panel AND the System Totals and Orphaned
+ * Items (the `totals` panel, the `_totals=1` answer of GET /api/dashboard)
+ * with one GET /api/dashboard/panels. The dashboard page read the totals as a
+ * request of its own beside the panels, one more Nextcloud request in its last
+ * wave. The totals are kept as readTotals() keeps them; a failed totals panel
+ * is logged and recorded as readTotals() records it, and does not fail the
+ * panels.
+ *
+ * @param {object} store The dashboard store.
+ * @param {object} params The panel parameters: from, till, registerId, schemaId, hours, limit.
+ * @return {Promise<void>}
+ * @spec openspec/changes/dashboard-page-reads-in-two-requests/tasks.md#task-2.2
+ */
+async function fetchPanelsAndTotalsAtOnce(store, params) {
+	PANELS.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = true })
+	store.loading = true
+	store.error = null
+	const keys = [...PANELS.map((panel) => panel.key), 'totals'].join(',')
+	const failure = await axios.get(
+		generateUrl('/apps/openregister/api/v1/dashboard/panels'),
+		{ params: { ...params, panels: keys } },
+	).then(
+		(response) => {
+			keepTotals(store, response.data?.totals)
+			return keepPanels(store, response.data, PANELS)
+		},
+		(error) => {
+			logFailure('Error fetching dashboard panels:', error)
+			store.error = error.message || 'Failed to fetch dashboard totals'
+			return error
+		},
+	).finally(() => {
+		PANELS.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = false })
+		store.loading = false
+	})
+	if (failure) throw failure
+}
+
+/**
+ * Keep the `totals` panel's entries as readTotals() keeps the totals answer.
+ *
+ * @param {object} store The dashboard store.
+ * @param {{status: number, data: object}|undefined} answer The totals panel.
+ * @return {void}
+ * @spec openspec/changes/dashboard-page-reads-in-two-requests/tasks.md#task-2.2
+ */
+function keepTotals(store, answer) {
+	if (answer?.status === 200) {
+		store.totals = answer.data?.registers || []
+		return
+	}
+	const error = new Error(answer?.data?.error || 'The dashboard did not answer its totals')
+	logFailure('Error fetching dashboard totals:', error)
+	store.error = error.message
+}
+
+/**
  * The four chart panels.
  *
  * @type {Array<{group: string, key: string}>}
@@ -592,6 +649,42 @@ export const useDashboardStore = defineStore('dashboard', {
 				hours,
 				limit,
 			})
+		},
+
+		/**
+		 * The dashboard page's first read: every chart and statistics panel and,
+		 * when the page still needs them, the System Totals and Orphaned Items,
+		 * in one request. The totals are needed exactly when preloadRegisters()
+		 * would read them (no register list loaded or loading, no totals yet);
+		 * otherwise, or while a panel is loading, this is preloadRegisters()
+		 * beside fetchAllPanels().
+		 *
+		 * @param {number} [hours] Look-back hours of the statistics.
+		 * @param {number} [limit] Number of most active objects.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/dashboard-page-reads-in-two-requests/tasks.md#task-2.2
+		 */
+		async fetchAllPanelsAndTotals(hours = 24, limit = 10) {
+			const busy = PANELS.some((panel) => this[`${panel.group}Loading`][panel.key])
+			const wantsTotals = !this.isInitialized && this.registers.length === 0 && this.totals.length === 0
+				&& preloadInFlight === null && registersInFlight === null && totalsInFlight === null
+			if (busy || !wantsTotals) {
+				this.preloadRegisters()
+				await this.fetchAllPanels(hours, limit)
+				return
+			}
+			const reading = fetchPanelsAndTotalsAtOnce(this, {
+				from: this.dateRange.from,
+				till: this.dateRange.till,
+				...scopeParams(),
+				hours,
+				limit,
+			})
+			// A preloadRegisters() meanwhile joins this read instead of sending its own.
+			totalsInFlight = reading.then(() => this.totals, () => this.totals).finally(() => {
+				totalsInFlight = null
+			})
+			await reading
 		},
 
 		/**

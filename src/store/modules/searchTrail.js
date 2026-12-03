@@ -424,6 +424,55 @@ export const useSearchTrailStore = defineStore('searchTrail', {
 		},
 
 		/**
+		 * Fetch the dashboard page's two search-trail panels, the statistics
+		 * for a range and the popular terms, in one request:
+		 * GET /api/search-trails/panels?panels=statistics,popularTerms answers
+		 * each as its own endpoint would. On the dashboard page these were two
+		 * of the five reads of its last wave, each paying Nextcloud's whole
+		 * per-request cost while they shared the server.
+		 *
+		 * @param {{from: (string|null), to: (string|null)}} [range] The statistics range.
+		 * @param {number} [limit] Number of popular terms.
+		 * @return {Promise<void>}
+		 * @throws {Error} When the request fails or a panel did not answer 200; the panels that answered are kept.
+		 *
+		 * @spec openspec/changes/dashboard-page-reads-in-two-requests/tasks.md#task-2.1
+		 */
+		async fetchDashboardPanels(range = {}, limit = 10) {
+			const query = new URLSearchParams({ panels: 'statistics,popularTerms', limit: String(limit) })
+			if (range.from) query.append('from', range.from)
+			if (range.to) query.append('to', range.to)
+			this.statisticsLoading = true
+			this.popularTermsLoading = true
+			try {
+				const answers = await storeRequest(this, {
+					url: `${apiUrl}/search-trails/panels?${query.toString()}`,
+					request: { method: 'GET', failure: 'Failed to fetch search trail statistics' },
+					log: (error) =>
+						console.error('Error fetching search trail statistics:', error),
+				})
+				const keep = {
+					statistics: (data) => this.setStatistics(data),
+					popularTerms: (data) => this.setPopularTerms(data),
+				}
+				const failed = Object.keys(keep).filter((panel) => {
+					const answer = answers?.[panel]
+					if (answer?.status !== 200) {
+						return true
+					}
+					keep[panel](answer.data)
+					return false
+				})
+				if (failed.length > 0) {
+					throw new Error(`The search trail did not answer ${failed.join(', ')}`)
+				}
+			} finally {
+				this.statisticsLoading = false
+				this.popularTermsLoading = false
+			}
+		},
+
+		/**
 		 * Delete search trail logs older than specified days
 		 *
 		 * @param {number} days - Number of days to keep

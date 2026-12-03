@@ -59,9 +59,9 @@ class SearchTrailController extends Controller {
 	private const PREFIXABLE_KEYS = ['limit', 'offset', 'page', 'search', 'sort', 'order'];
 
 	/**
-	 * Request keys that are dates or system fields.
+	 * Request keys that are dates, system fields or the panel list of panels().
 	 */
-	private const SYSTEM_KEYS = ['from', 'to', '_route', 'id'];
+	private const SYSTEM_KEYS = ['from', 'to', '_route', 'id', 'panels'];
 
 	/**
 	 * Export columns and the getter of the search trail that fills each one.
@@ -527,11 +527,17 @@ class SearchTrailController extends Controller {
 	 * each panel carrying the status and body its own endpoint answers, so one
 	 * failing panel does not fail the others.
 	 *
+	 * `panels` (comma-separated keys) answers only those panels: the dashboard
+	 * page shows the statistics and the popular terms only. Without it (or
+	 * with an empty list) every panel is answered; a key that names no panel
+	 * is left out.
+	 *
 	 * @NoCSRFRequired
 	 *
 	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 * @spec openspec/changes/dashboard-page-reads-in-two-requests/tasks.md#task-1.2
 	 */
 	public function panels(): JSONResponse {
 		$denial = $this->requireAdmin();
@@ -539,8 +545,17 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
+		$reads  = $this->panelReads();
+		$wanted = array_filter(
+			array_map('trim', explode(',', (string) $this->request->getParam('panels', ''))),
+			static fn (string $key): bool => $key !== ''
+		);
+		if ($wanted !== []) {
+			$reads = array_intersect_key($reads, array_flip($wanted));
+		}
+
 		$answers = [];
-		foreach ($this->panelReads() as $panel => $read) {
+		foreach ($reads as $panel => $read) {
 			$response        = $read();
 			$answers[$panel] = ['status' => $response->getStatus(), 'data' => $response->getData()];
 		}

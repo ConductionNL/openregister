@@ -660,11 +660,13 @@ class DashboardController extends Controller {
 	 * @param int|null    $schemaId   Optional schema ID.
 	 * @param int|null    $hours      Look-back hours of the statistics (default: 24).
 	 * @param int|null    $limit      Number of most active objects (default: 10).
-	 * @param string|null $panels     Comma-separated panel keys to answer (default: every panel).
+	 * @param string|null $panels     Comma-separated panel keys to answer (default: every chart and statistics panel;
+	 *                                `totals`, the `_totals=1` answer of GET /api/dashboard, only when named).
 	 *
 	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md
+	 * @spec openspec/changes/dashboard-page-reads-in-two-requests/tasks.md#task-1.1
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -695,12 +697,20 @@ class DashboardController extends Controller {
 	}//end getPanels()
 
 	/**
+	 * The panels answered only when a caller names them: the System Totals and
+	 * Orphaned Items (`totals`), which the OpenRegister dashboard page reads
+	 * beside its panels. A caller that names no panel gets what it always got.
+	 */
+	private const NAMED_ONLY_PANELS = ['totals'];
+
+	/**
 	 * The panel reads a caller asked for.
 	 *
 	 * A page that shows only the charts (register and schema details) asks for
 	 * those four and is not made to wait for the statistics it does not show.
-	 * No list (or an empty one) asks for every panel; a key that names no panel
-	 * is left out.
+	 * No list (or an empty one) asks for every chart and statistics panel; a
+	 * key that names no panel is left out, and a named-only panel is answered
+	 * only when named.
 	 *
 	 * @param array<string, \Closure(): JSONResponse> $reads  The panel reads by key.
 	 * @param string|null                             $panels Comma-separated panel keys, or null.
@@ -708,11 +718,12 @@ class DashboardController extends Controller {
 	 * @return array<string, \Closure(): JSONResponse>
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md
+	 * @spec openspec/changes/dashboard-page-reads-in-two-requests/tasks.md#task-1.1
 	 */
 	private static function onlyPanels(array $reads, ?string $panels): array {
 		$wanted = array_filter(array_map('trim', explode(',', (string) $panels)), static fn (string $key): bool => $key !== '');
 		if ($wanted === []) {
-			return $reads;
+			return array_diff_key($reads, array_flip(self::NAMED_ONLY_PANELS));
 		}
 
 		return array_intersect_key($reads, array_flip($wanted));
@@ -727,12 +738,17 @@ class DashboardController extends Controller {
 	 * @param array{0: ?int, 1: ?int}  $window The look-back hours and the most-active limit.
 	 *
 	 * @return array<string, \Closure(): JSONResponse>
+	 *
+	 * @spec openspec/changes/dashboard-page-reads-in-two-requests/tasks.md#task-1.1
 	 */
 	private function panelReads(?string $from, ?string $till, array $scope, array $window): array {
 		[$registerId, $schemaId] = $scope;
 		[$hours, $limit] = $window;
 
 		return [
+			'totals'             => fn (): JSONResponse => new JSONResponse(
+				data: ['registers' => $this->dashboardService->getDashboardTotals(registerId: $registerId, schemaId: $schemaId)]
+			),
 			'auditTrailActions'  => fn (): JSONResponse => $this->getAuditTrailActionChart(
 				from: $from,
 				till: $till,
