@@ -481,3 +481,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=87a77f6c952142316f59029177dee0cf6b925a88 THEMA
 - Team vandaag: presence as a coloured dot with Aanwezig, Thuis or Verlof tot <date>, present colleagues first. Depends on KH's presence.
 - Done since 09:23: button text colour (four medium), figure font and band (five high), no dot and regular weight in Termijnen in gevaar, orange termijn dots, the figure second lines, Doorlooptijd rows 36px with "afgesloten in november", Agenda rows 64px with a small petrol time.
 RUNNING 2026-12-03T12:13:24Z
+- 2026-12-03T12:15Z run 82: launchpad #3189 MERGED (squash 4e07a06a803ded9d6d22848170627d9730e54a44, [skip ci]): kvk teamleider blockOffset -6 -> -3.8 (greeting y 132.8 -> 135, tiles 227.2 -> 229) and Agenda --cn-widget-header-gap 14px -> 10.4px (title gap 28.6 -> 25); openspec kvk-team-lead-greeting-agenda-gap; JSON parses. Next: title figureNoteSize option for the 3,4 tile (note line 12px on the board, 13px live).
