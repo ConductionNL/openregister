@@ -278,3 +278,4 @@ RUNNING 2026-12-03T07:32:49Z
 - Create menu: open it 4px lower (3px over the header edge, now 7px) and align its right edge with the button (now 2px further left). This clears 1 high.
 - Dashboard header: search placeholder "Zoek in alle apps" (now "Zoek op het intranet"). Not counted.
 - Login: hide the "Wachtwoord weergeven" eye button, or accept it as the one medium within the exit. Give the "Onthoud mij" checkbox a 1px grey border (rgb 118, 118, 118) and start its label at x 102.
+- 2026-12-03T07:49Z run 83: report 0634 flags taken: CreateMenu/Header '+' petrol (NL Design header svg colour !important), entries petrol, menu 4px high, outlined icons filled (NL Design header fill). thematiq fix/kvk-create-menu-ink pushed, vitest 2727/2727 green, lint/stylelint clean; PHP golden check running. RUNNING 2026-12-03T07:49:39Z
