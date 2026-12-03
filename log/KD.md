@@ -299,3 +299,6 @@ MEASURE-REQUEST kvk launchpad=383a045568c00838c456871539334ee74c24be0a boards=Da
 NEEDS-COORDINATOR merge launchpad#3141 (squash, title ending [skip ci], outside :45-:59): this run's merge call was refused by the session's permission check.
 NEEDS-LOCAL: kvk /apps/launchpad/dashboards/3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03 as sanne.verhoeven, Mijn werk card, pill "Inschrijven": in devtools Computed > font-weight, which rule sets 600 (file + selector)? expected: a rule outside nextcloud-vue src/css/badge.css (which sets 500). KD then makes it an option with today's default.
 - 2026-12-03T07:35:12Z run 88 end: next event: #3141 merged (then MEASURE-REQUEST Dashboard) and the NEEDS-LOCAL answer for the pill weight. Lease released.
+- 2026-12-03T07:36:10Z run 88 (on GitHub event): launchpad#3141 MERGED 9650819bef87abe5dde6a91e633ea3f1d7f8f43f by the coordinator; NEEDS-COORDINATOR cleared. NEEDS-LOCAL (pill weight source) stands.
+NOTE PIN kvk LAUNCHPAD_REF=9650819bef87abe5dde6a91e633ea3f1d7f8f43f
+MEASURE-REQUEST kvk launchpad=9650819bef87abe5dde6a91e633ea3f1d7f8f43f boards=Dashboard
