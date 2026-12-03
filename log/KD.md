@@ -285,3 +285,4 @@ NOTE PIN kvk LAUNCHPAD_REF=770d07808c13c6952bc0aa9b44dba9ce2ebb95e1
 RUNNING 2026-12-03T05:40:14Z
 - 2026-12-03T05:40:51Z run 84 progress: nextcloud-vue v2.301.0 (05c7cf79, #2700) tagged and published 05:31, npm still processing; launchpad lock bump to ^2.301.0 follows when npm serves it.
 - 2026-12-03T05:47:51Z run 84 progress: opened launchpad#3139 (lock -> nextcloud-vue 2.301.0 with #2700; npm ci + build green); merging after the :45-:59 window.
+- 2026-12-03T05:48Z coordinator: npm serves @conduction/nextcloud-vue 2.301.0 (#2700): bump launchpad's lock now.
