@@ -382,3 +382,4 @@
 2026-12-03T03:14:19Z GREEN prs=11611 main=78ffdecc07 integrator-cloud (first test NORESULT: composer deps race, retried; squash merge [skip ci]; main now e1741068b1)
 2026-12-03T03:24:56Z IDLE prs=- main=e1741068b1 integrator-cloud (priority #11604 #11603 #11605 already merged and handed back 21:40Z; merged #11611 this run, handed back; select empty after a 10-minute idle; #11570 hold-blocked; run ends, lease released)
 2026-12-03T04:10:00Z GREEN prs=11612 main=e1741068b1 integrator-cloud (head moved 8c67d4c7->44daccb7 during select, re-reviewed; squash merge [skip ci]; main now 3391e8ec40)
+2026-12-03T04:20:26Z IDLE prs=- main=3391e8ec40 integrator-cloud (priority #11604 #11603 #11605 already merged and handed back 21:40Z; merged #11612 this run, handed back; select empty after a 10-minute idle; #11570 hold-blocked; run ends, lease released)
