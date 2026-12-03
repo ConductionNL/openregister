@@ -366,3 +366,5 @@ MEASURE-REQUEST kvk launchpad=a8bf3c5395f97a1cb73f50f2f9c4dd0648d6e724 boards=Da
 - 2026-12-03T10:44Z run 96 end: next event: MEASURED kvk with launchpad >= a8bf3c5 (Dashboard); then fix the next flag. Lease released.
 - 2026-12-03T10:47Z coordinator: npm @conduction/nextcloud-vue 2.310.0 is live (holds #2721? check, #2722, #2723, #2725); bump the lock. Measuring is paused until Ruben compacts the disks (C: 3 GB).
 RUNNING 2026-12-03T11:10:52Z
+- 2026-12-03T11:11Z run 97: launchpad lock already at nextcloud-vue ^2.310.0 on development (b3cc9bc, #3173 by another lane); nothing to merge. Measuring paused (disk). Next event: MEASURED kvk with launchpad >= b3cc9bc (Dashboard); then fix the next flag. Lease released.
+NOTE PIN kvk LAUNCHPAD_REF=b3cc9bc
