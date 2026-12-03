@@ -237,3 +237,6 @@ MEASURE-REQUEST kvk launchpad=73fe00592d45a8f5a7cb5741bcce3565b9a5ef60 boards=Da
 - 2026-12-02T23:42Z run 72 progress: building next coordinator fix: kvk Dashboard second row clears the first (launchpad maps placement content.clear to the grid's existing clear item, nextcloud-vue planClearRows).
 - 2026-12-02T23:46Z run 72: opened launchpad#3117 (feat/dashboard-row-clears): placement content.clear -> grid clear item (view mode only, generic, default off); kvk kcc second-row placements set it so row 2 starts level under the tallest first-row card. Verified: vitest src/views 53/401 green, npm run lint 0 errors, seed JSON + DemoSeedServiceTest assertion replayed in Python, php -l; PHPUnit not run. Merge after 00:00 (release window).
 RUNNING 2026-12-03T00:10:51Z
+- 2026-12-03T00:11:06Z run 73: launchpad#3117 was merged at 00:00 (7785a37, [skip ci]): kvk KCC second row starts 20px under the tallest first-row card (placement content.clear). Development head now ae6f123.
+NOTE PIN kvk LAUNCHPAD_REF=7785a37cd0217dd50d1325390a60825baca5937c
+MEASURE-REQUEST kvk launchpad=ae6f1239d0 boards=Dashboard
