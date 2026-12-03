@@ -411,3 +411,7 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=3c847fe6d343d6a563154db02f3c46b2fa8465a5 THEMA
 NEEDS-COORDINATOR: npm @conduction/nextcloud-vue 2.308.0 (10:06) does not hold #2722 (5eb4e99, merged [skip ci]); please release it, then KD2 bumps launchpad's lock (title grow is inert until then).
 NOTE PIN kvk LAUNCHPAD_REF=dba002c9652950901028eac1162e6311cfc5adab THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751
 MEASURE-REQUEST kvk LAUNCHPAD_REF=dba002c9652950901028eac1162e6311cfc5adab THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751 boards=kvk-LpStart
+- 2026-12-03T10:22Z run 95: MERGED (squash, [skip ci]) launchpad #3167 (e260c28): kvk registratie "Snel naar" heading --cn-widget-section-heading-color now var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element)) (board petrol rgb 0,82,110; live rgb 52,52,52). Seed value replayed with php (PHPUnit n/a). Supersedes the 10:20 request:
+NOTE PIN kvk LAUNCHPAD_REF=e260c282262d141b02ebdd9d1a8a9a8fd49cb835 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751
+MEASURE-REQUEST kvk LAUNCHPAD_REF=e260c282262d141b02ebdd9d1a8a9a8fd49cb835 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751 boards=kvk-LpStart
+- 2026-12-03T10:22Z run 95 ends (lease released). Next: lock bump once npm holds nextcloud-vue #2722 (NEEDS-COORDINATOR above); then top blocks align to the top (420/324/321 vs 388), Vandaag eerst items, Snel naar y 809 vs 826, after reading the next MEASURED.
