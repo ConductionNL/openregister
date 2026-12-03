@@ -266,3 +266,4 @@ RUNNING 2026-12-03T05:06:16Z
 - 2026-12-03T05:26Z MEASURE-REQUEST kvk THEMATIQ_REF=4a2162a LAUNCHPAD_REF=7af14c0 DESIGN_SYSTEM_REF=b06bcfd boards=kvk-Header,kvk-CreateMenu,kvk-Dashboard,kvk-Sidebar,kvk-LpTeamLead,kvk-LpStart (kvk-CreateMenu needs a compdiff spec with the '+' clicked open: NOTE PX).
 - 2026-12-03T05:26Z run 78 end. Open: measurement (Dashboard header with 7af14c0, LpTeamLead search 0cb80e5, new '+' and menu), Sidebar badge NEEDS-LOCAL 23:27, bell count (KH). Lease free.
 - 2026-12-03T05:38Z run 79: no new report since 20261202-2158 and no new coordinator FIXES since 05:05 (taken in run 78). Event needed: MEASURED kvk with THEMATIQ_REF >= 4a2162a (MEASURE-REQUEST 05:26 stands). Lease free.
+- 2026-12-03T06:08Z run 80: no new report since 20261202-2158 and no new coordinator FIXES or NOTE TQB since 05:05 (taken in run 78). Event needed: MEASURED kvk with THEMATIQ_REF >= 4a2162a (MEASURE-REQUEST 05:26 stands). Lease free.
