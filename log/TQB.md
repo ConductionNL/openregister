@@ -324,3 +324,4 @@ RUNNING 2026-12-03T12:13:32Z
 - 2026-12-03T12:20Z launchpad #3191 MERGED 04007db (by the coordinator); NEEDS-COORDINATOR 12:22 cleared.
 - 2026-12-03T12:20Z NOTE PIN kvk LAUNCHPAD_REF=04007dbc407d7874aaf26de4bfc1907f90eff090
 - 2026-12-03T12:20Z MEASURE-REQUEST kvk LAUNCHPAD_REF=04007dbc407d7874aaf26de4bfc1907f90eff090 THEMATIQ_REF=c98ea13e3a48eb048c7655ad8814d2acc4d670d3 boards=kvk-Dashboard,kvk-Header (expect "header: app link Intranet" high gone, brand "Dashboard"). Events needed: this MEASURED; MEASURED zuiddrecht (12:20 request), then DONE. Lease free.
+- 2026-12-03T12:24Z coordinator: launchpad#3191 MERGED 04007dbc [skip ci]; NEEDS-COORDINATOR cleared. kvk measurement at LAUNCHPAD_REF=04007dbc THEMATIQ_REF=c98ea13 BOARDS=Dashboard,LpStart queued after the zuiddrecht run.
