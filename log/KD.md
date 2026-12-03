@@ -250,3 +250,4 @@ RUNNING 2026-12-03T00:40:12Z
 NOTE PIN kvk LAUNCHPAD_REF=aea32c3d78a8a7633c7c5b2eea8aea3422c4b586
 MEASURE-REQUEST kvk launchpad=aea32c3d78a8a7633c7c5b2eea8aea3422c4b586 boards=Dashboard
 - 2026-12-03T01:00:24Z run 74 end: next event: nextcloud-vue release > 2.296.0 containing 46a0cc7 (#2697; merged [skip ci], so it ships with the next non-skip release) -> bump launchpad lock; or MEASURED kvk with launchpad >= aea32c3. Open item: Mijn werk title/meta/action pill (needs dossiq case fields, NOTE KH stands). Lease released.
+RUNNING 2026-12-03T01:00:32Z
