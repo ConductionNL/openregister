@@ -338,3 +338,4 @@ RUNNING 2026-12-02T23:42:08Z
 NOTE PIN kvk LAUNCHPAD_REF=dee40dbc81dfb2eae11461e08b60fe0ee8500469
 MEASURE-REQUEST kvk LAUNCHPAD_REF=dee40dbc81dfb2eae11461e08b60fe0ee8500469 boards=kvk-LpStart
 - 2026-12-03T00:02Z run 75 ends (lease released). Every flag of 20261202-2158 kvk-LpStart now has a merged fix or a NOTE KH. npm @conduction/nextcloud-vue still 2.295.0 (no release with 3f8103e; [skip ci] squashes do not trigger semantic-release, NEEDS-COORDINATOR above stands). Next events: npm nextcloud-vue > 2.295.0 (lock bump); MEASURED kvk LpStart for launchpad >= dee40db.
+RUNNING 2026-12-03T00:12:44Z
