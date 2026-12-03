@@ -227,7 +227,7 @@ permission and `RuntimeException` when the register/schema ref cannot be
 resolved.
 
 The return SHALL be an array. Ungrouped: `{ value, backend, cached }` where
-`value` is an `int` for `count`, a `float` for `sum`/`avg`/`min`/`max`, and
+`value` is an `int` for `count`, a `float` for `sum`/`avg`/`min`/`max` (the stored date string for `min`/`max` over a date property), and
 `null` for an empty matching set. Grouped: `{ groups: [{ key, value }], backend,
 cached }` with one bucket per distinct group value. `backend` SHALL report the
 engine that served the request (`postgres` / `mysql` / `sqlite` / `php-fallback`).
@@ -562,3 +562,23 @@ otherwise the declaring schema. A field on a related schema MUST NOT be rejected
 - **WHEN** the schema is saved after this fix
 - **THEN** the aggregation MUST validate successfully and MUST be resolvable via
   `/api/objects/aggregations/{register}/meeting/{name}`
+
+### Requirement: Min and max over a date property SHALL answer a date
+
+`min` and `max` over a property whose values are ISO-8601 dates or date-times
+(`format: date` / `date-time`) SHALL compare the values as points in time and
+answer the earliest or latest value as stored, not null. A column holding any
+numeric value keeps the numeric comparison. Because the native SQL casts the
+aggregated column to a number, min/max over a property declared `type: string`
+SHALL run on the PHP path.
+
+#### Scenario: A supplier's last delivery
+- **GIVEN** deliveries with `deliveredAt` `2026-11-03T09:00:00+01:00`, `2026-11-27T10:00:00+01:00` and `2026-02-14`
+- **WHEN** an aggregation asks `max` of `deliveredAt`
+- **THEN** the value MUST be `2026-11-27T10:00:00+01:00`
+- **AND** `min` MUST be `2026-02-14`
+
+#### Scenario: Offsets count, text order does not
+- **GIVEN** values `2026-11-27T23:30:00-02:00` and `2026-11-28T00:30:00Z`
+- **WHEN** `max` is asked
+- **THEN** the value MUST be `2026-11-27T23:30:00-02:00` (01:30Z on the 28th)
