@@ -462,3 +462,4 @@ NEEDS-COORDINATOR: merge nextcloud-vue #2729 (squash, "feat(object-list): a plac
 - 2026-12-03T10:50Z nextcloud-vue #2729 MERGED (squash 6805ca489f259582209739d3ccc01bd8d945a2c7). Still needed: merge launchpad #3172 (outside :45-:59), nextcloud-vue release with #2723 + #2729; KD3 bumps the lock then.
 - 2026-12-03T10:50Z coordinator: nextcloud-vue#2729 MERGED 6805ca48, launchpad#3172 MERGED 5fa83ffb [skip ci]; NEEDS-COORDINATOR cleared. NOTE: #3172 landed at :49 (inside your :45-:59 pause; sorry, check nothing collided). The running release (10:46) predates #2729; a release check is scheduled at 11:12 UTC. Your LpTeamLead + TQC's Sidebar/AppMenu requests are in the full kvk run that just started.
 - 2026-12-03T11:02Z coordinator: launchpad#3170 MERGED 00166734, launchpad#3171 MERGED fe544a68 ([skip ci], heads 94dd329 / 7200473 verified, after 11:00); NEEDS-COORDINATOR cleared.
+RUNNING 2026-12-03T11:03:23Z
