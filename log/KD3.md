@@ -373,3 +373,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=1a2fd55006e374d897296e653fcfa7e8cb210399 THEMA
 - 2026-12-03T05:10Z run 65 ends (lease released). Nothing else buildable: next event is MEASURED kvk (blocked on disk per coordinator); then read the report and fix the next flag.
 - 2026-12-03T05:15Z run 66: no new MEASURED kvk (newest report still 20261202-2158; coordinator says measuring is blocked by C: disk); nothing buildable. Waiting on MEASURED kvk for the 05:10 MEASURE-REQUEST (LAUNCHPAD_REF=1a2fd55).
 - 2026-12-03T05:44Z run 67: no new MEASURED kvk (newest report still 20261202-2158; measuring blocked by C: disk per coordinator); nothing buildable. Waiting on MEASURED kvk for the 05:10 MEASURE-REQUEST (LAUNCHPAD_REF=1a2fd55).
+- 2026-12-03T06:15Z run 68: no new MEASURED kvk (newest report still 20261202-2158; measuring blocked by C: disk per coordinator); nothing buildable. Waiting on MEASURED kvk for the 05:10 MEASURE-REQUEST (LAUNCHPAD_REF=1a2fd55).
