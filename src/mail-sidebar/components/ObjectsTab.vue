@@ -23,7 +23,7 @@
 				@drop.prevent="onAttachmentDrop($event, obj)">
 				<div class="or-mail-object-card__header">
 					<span class="or-mail-object-card__kind">
-						<span class="or-mail-object-card__schema">{{ obj.schema }}</span>
+						<span class="or-mail-object-card__schema">{{ kindOf(obj) }}</span>
 						<span v-if="objectIdentifier(detail(obj))" class="or-mail-object-card__id">#{{ objectIdentifier(detail(obj)) }}</span>
 					</span>
 					<NcButton
@@ -179,6 +179,14 @@ export default {
 
 	mixins: [mailMessageTab('loadObjects')],
 
+	props: {
+		/**
+		 * What the reader calls each kind of item, by schema id, as the
+		 * create sections name them ("Zaak" where the stored title is "Case").
+		 */
+		kindNames: { type: Object, default: () => ({}) },
+	},
+
 	data() {
 		return {
 			objects: [],
@@ -200,7 +208,38 @@ export default {
 		}
 	},
 
+	watch: {
+		kindNames() {
+			this.$emit('objects', this.namedObjects())
+		},
+	},
+
 	methods: {
+		/**
+		 * The kind of a connected item in the reader's words: its section's
+		 * name, else the schema's stored title.
+		 *
+		 * @param {object} obj The linked object
+		 * @return {string}
+		 */
+		kindOf(obj) {
+			const name = this.kindNames?.[obj?.schemaId]
+			return typeof name === 'string' && name.trim() !== '' ? name.trim() : String(obj?.schema ?? '')
+		},
+
+		/**
+		 * The connected items with their kind in the reader's words (`kind`),
+		 * for the lines that name them outside the cards.
+		 *
+		 * @return {Array<object>}
+		 */
+		namedObjects() {
+			return this.objects.map((obj) => {
+				const kind = this.kindOf(obj)
+				return kind === '' ? obj : { ...obj, kind }
+			})
+		},
+
 		t,
 		objectIdentifier,
 		objectSubline,
@@ -412,7 +451,7 @@ export default {
 			} finally {
 				this.loading = false
 				this.$emit('count', this.objects.length)
-				this.$emit('objects', this.objects)
+				this.$emit('objects', this.namedObjects())
 				this.resolveNames()
 				this.loadDetails()
 			}

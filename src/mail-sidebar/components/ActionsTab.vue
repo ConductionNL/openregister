@@ -374,6 +374,21 @@ export default {
 			for (const schema of this.schemas) {
 				this.loadInitialResults(schema)
 			}
+			this.emitSectionTitles()
+		},
+
+		/**
+		 * Tell the panel what each section is called, by schema id, so a
+		 * connected item's card names its kind the same way.
+		 *
+		 * @return {void}
+		 */
+		emitSectionTitles() {
+			const titles = {}
+			for (const schema of this.schemas) {
+				titles[schema.id] = this.sectionTitle(schema)
+			}
+			this.$emit('titles', titles)
 		},
 
 		/**
@@ -768,7 +783,7 @@ export default {
 				this.visibleResults[schema.id] = false
 				this.loadInitialResults(schema)
 
-				this.$emit('linked', { schema, object: obj })
+				this.$emit('linked', { schema, object: obj, name: itemName(schema, this.offeredDialog(schema)) })
 			} catch (err) {
 				showError(t('openregister', 'Failed to connect'))
 				console.error('[ActionsTab] Link failed:', err)
