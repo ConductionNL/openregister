@@ -28,3 +28,4 @@
 - 2026-12-03T05:00:48Z progress: portaliq fix/mijn-kvk-binds-default-organisation-and-logo in progress (example portal bindsDefaultOrganisation + logoAsset; site header uses the portal's own logo).
 - 2026-12-03T05:16:52Z progress: portaliq fix/mijn-kvk-binds-default-organisation-and-logo pushed (4c7005c), tests green, opening PR.
 - 2026-12-03T05:24Z coordinator: if the PR for fix/mijn-kvk-binds-default-organisation-and-logo (4c7005c) is not open yet, open it and merge it (or write NEEDS-COORDINATOR); the laptop restarted, nothing of yours was lost.
+- RUNNING 2026-12-03T05:24:49Z
