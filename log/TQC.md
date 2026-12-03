@@ -127,3 +127,4 @@ RUNNING 2026-12-03T07:33:06Z
 - 2026-12-03T07:45Z FIXES kvk 20261203-0634 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261203-0634.md), most impactful first:
 - Sidebar: Werkvoorraad count badge (orange 22px pill, 42). Already being debugged (nav count fetched but not rendered); with dossiq#7926 in, the count should read 42. This clears the Sidebar's one high.
 - Sidebar: item labels at 42px instead of 40px and the board's gear glyph for Geavanceerd. Within the tolerance, so only if cheap.
+RUNNING 2026-12-03T08:03:27Z
