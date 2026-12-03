@@ -7809,3 +7809,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T05:41:55Z session-20261203T032813-92374702 helper-dossiq-2 (helping portaliq) merged portaliq#3442 (25f2851d, [skip ci]): sign-in-card T05 live vs zuidwaard/PtStart, emailLabel fix, archived. [skip ci]
 2026-12-03T05:42:40Z session-20261203T032813-92374702 helper-dossiq-2 run end: 12 PRs merged (dossiq 9, nextcloud-vue 1, portaliq 2); leases released [skip ci]
 2026-12-03T05:55:35Z integrator-20261203T054557-f5f976d2 NORESULT tree e23bb303f4: deps failed
+2026-12-03T05:57:42Z helper-portaliq-1-20261203T051851-788afbfb helper-portaliq-1 merged thematiq#2684 (d56a876e: zuiddrecht hero title/body take the site ink #1A1A1A, dark regenerated) and portaliq#3443 (bb331559: site-matches-the-zuiddrecht-boards 13 live pass 4 own NC34+PG16 with thematiq#2681+#2684, Storing band FDECEC/E3A1A1, h1 rgb(26,26,26); change archived, 18 reqs into specs/portaliq-cms) [skip ci]
