@@ -1,0 +1,10 @@
+live-thematiq-1, 3 Dec 2026 ~21:25-22:45Z. Fresh sandbox: Nextcloud 34.0.6, sqlite, php -S (8 workers), no OpenRegister. Code: thematiq development 899e1551 (+ fixes below). Full sweep of all 678 chromium tests in two runs (the first hit the 38 min globalTimeout at 372/678; the remaining 37 files ran with --global-timeout=0).
+Run 1: 369 passed, 3 failed, 10 skipped. Run 2 (remaining files): 268 passed, 2 failed, 6 skipped.
+REDS AND WHAT HAPPENED:
+- css-architecture:564 (header ribbon) + :866 (login ribbon, skipped in run 1 by the serial block): stale since rijkshuisstijl-no-lint/-login-lint. Fixed by thematiq#2726 (merged); file 43/43.
+- theming-sync:383 (dark logo 404): stale since #2691 (dark file spells the path as the light file); the app loads the dark logo 200 live. Fixed by thematiq#2730 (open, MERGE PLEASE queued); file 48/48.
+- first-time-setup:648 (has_custom_favicon false): SANDBOX, php-imagick without SVG. With php8.3-imagick + libmagickcore extra it passes.
+- prometheus-metrics:415 (health 'openregister: unavailable'): SANDBOX, OpenRegister not installed on this instance.
+- performance budget, Theming settings: SANDBOX. Without a memcache /api/token-sets takes ~2.4 s (WCAG level cache is a NullCache); with APCu 0.45 s and the page is 932 vs 914 ms target on php -S (run l: 1184 vs 1146). Not counted; a production-like stack measurement is perf work (out of DEMO FOCUS).
+LIVE TASKS: the four rijkshuisstijl 3.2 live checks were done (login lint 48x96, no header ribbon, square corners light+dark); found 4px corners on login/dialog controls; #2717 (another lane) and #2718 (this lane, listbox/alert/badges) fixed them, both merged.
+Sandbox notes for the next live lane: install php8.3-imagick + libmagickcore-6.q16-7-extra and php8.3-apcu (apc.enable_cli=1, memcache.local APCu) before the sweep; run with --global-timeout=0 (the full suite needs ~62 min on php -S).
