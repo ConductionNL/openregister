@@ -24,3 +24,4 @@
 - 2026-12-02T20:07Z QUIET kvk-demo zuiddrecht frankendesk (nothing open there). All items merged and handed back; lease released.
 -
 - 2026-12-03T04:56Z coordinator REOPENED with apps-extra-cb's live checks: (1) BLOCKER step 4: POST /apps/portaliq/api/accounts/for-object answers 503 because the mijn-kvk portal's organisation is "kvk", which does not resolve (the only OR organisation is default-organisation); log 'Portaliq: the portal organisation does not resolve'. Make portaliq's mijn-kvk example site bind to the instance's organisation the way learniq's vo portal does (learniq@1472cfa2 'the vo portal binds itself to the default organisation'). (2) Mijn KVK shows the VNG logo top-left, not KVK's (colours are fine): give the mijn-kvk site the kvk logo. HANDBACK each sha; DONE when merged.
+- RUNNING 2026-12-03T04:57:46Z
