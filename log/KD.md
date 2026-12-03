@@ -359,3 +359,4 @@ NOTE PIN kvk LAUNCHPAD_REF=28c42c71e61e26a687284f7ff2950ac3b8abf0bc
 MEASURE-REQUEST kvk launchpad=28c42c71e61e26a687284f7ff2950ac3b8abf0bc boards=Dashboard
 - 2026-12-03T10:20Z run 95 end: next event: npm release with eb27751 (-> lock bump, not :45-:59) or MEASURED kvk with launchpad >= 28c42c7. Lease released.
 - 2026-12-03T10:12Z coordinator: nextcloud-vue release started for eb27751 (#2721; standing OK); NEEDS-COORDINATOR cleared. Your Dashboard MEASURE-REQUEST is covered by the queued full kvk run.
+RUNNING 2026-12-03T10:40:18Z
