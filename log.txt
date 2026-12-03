@@ -8067,3 +8067,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T22:38:31Z session-20261203T223826-ec5e2180 done-thematiq run ended at once: lease held by session-20261203T213822-cd0eef39 until 2026-12-04T00:22:52Z [skip ci]
 2026-12-03T22:49:10Z session-20261203T224910-e65a0c11 lease held: helper-dossiq-3 is held by the earlier dossiq-3 run helper-dossiq-3-20261203T214848 (until 01:48Z, also holds help-dossiq-tenders-run-on-the-tender-case-type, last push 22:19Z); this run ends without work, no leases taken [skip ci]
 2026-12-03T22:52:50Z helper-dossiq-2-20261203T222813-e9594cf4 helper-dossiq-2 run end: dossiq#8035 #8038, pipelinq#4572 merged; openregister#11633 MERGE PLEASE
+2026-12-03T23:04:43Z session-20261203T223848-d55094fd helper-portaliq-2 run end: portaliq nothing startable (3 tasks gated, BLOCKED lines stand); merged nextcloud-vue#2768 + dossiq#8040 (tenant-quotas change archived after live pass); leases released [skip ci]
