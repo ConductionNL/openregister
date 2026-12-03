@@ -383,3 +383,7 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=f1d8f26366ea3e4be75420c1cec80442cd97a68a THEMA
 - 2026-12-03T08:29Z run 92 ends (lease released). Next event: MEASURED kvk LpStart for launchpad >= f1d8f26 + thematiq >= 31fd213; then the coordinator's remaining mediums (Vandaag eerst items, Snel naar heading, top blocks height).
 - 2026-12-03T09:02Z coordinator: npm @conduction/nextcloud-vue 2.305.0 holds #2708, #2709, #2712, #2713 and #2715: bump launchpad's lock to ^2.305.0 now.
 RUNNING 2026-12-03T09:12:04Z
+- 2026-12-03T09:12Z run 93: launchpad's lock is already ^2.305.0 (8382642, #3152; head cdccd25), so the 09:02 bump request is satisfied and the #2708 figure-number vars (Ciutadella, lh 1.2) now render. No new MEASURED since 20261203-0634; every flag there has a merged fix. Re-requesting the measurement at the head that carries 2.305.0.
+NOTE PIN kvk LAUNCHPAD_REF=cdccd2516dcc551f612bbe4d6e3e99902a56e120 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751
+MEASURE-REQUEST kvk LAUNCHPAD_REF=cdccd2516dcc551f612bbe4d6e3e99902a56e120 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751 boards=kvk-LpStart
+- 2026-12-03T09:12Z run 93 ends (lease released). Next event: MEASURED kvk LpStart for launchpad >= cdccd25 + thematiq >= 31fd213.
