@@ -454,3 +454,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=1a39cdf37bb92d9af1fe4afd8011cc9d02fafd98 THEMA
 NOTE PIN kvk LAUNCHPAD_REF=4f8566ed4ec8094794b524c1173600fb45e4d5a6 THEMATIQ_REF=c98ea13e3a48eb048c7655ad8814d2acc4d670d3
 MEASURE-REQUEST kvk LAUNCHPAD_REF=4f8566ed4ec8094794b524c1173600fb45e4d5a6 THEMATIQ_REF=c98ea13e3a48eb048c7655ad8814d2acc4d670d3 boards=kvk-LpStart
 - 2026-12-03T12:33Z run 100 ends (lease released). Next: read the next MEASURED kvk LpStart and the NEEDS-LOCAL answer (Snel naar heading colour); then the team strip (card 88 vs 76, title top 34.4 vs 28.5, header.actions 10 vs 1); Vandaag eerst row texts and the 15:30 row stay NOTE KH data; Werkinstructies 85 vs 79 parked on nc-vue's dev channel (#2730).
+RUNNING 2026-12-03T12:43:12Z
