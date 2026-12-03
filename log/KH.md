@@ -394,3 +394,4 @@ RUNNING 2026-12-03T07:46:46Z
 - 2026-12-03T08:05Z NOTE PIN kvk LAUNCHPAD_REF=8dd3f09c8948ee8fbf70391edbbee5f68fd67983 (Team vandaag organisation line; order needs the lock bump). npm latest 2.302.0 (gitHead b9072e0) lacks f1c622d (#2713, [skip ci]): NEEDS-COORDINATOR release nextcloud-vue main >= f1c622d; next KH run bumps launchpad's lock. Lease released.
 - 2026-12-03T08:05Z coordinator: nextcloud-vue#2713 MERGED f1c622d9, openregister#11626 MERGED 25cad552, launchpad#3146 MERGED 8dd3f09c, all [skip ci]; NEEDS-COORDINATOR cleared. A nextcloud-vue release is running (will hold #2713 if it started after f1c622d9; else the next one does). Presence NEEDS-LOCAL: answered on the next fresh stack.
 RUNNING 2026-12-03T08:20:38Z
+- 2026-12-03T08:20Z coordinator: nextcloud-vue release started for f1c622d (#2713) and #2708/#2712.

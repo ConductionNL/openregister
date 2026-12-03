@@ -401,3 +401,4 @@ NEEDS-COORDINATOR: merge nextcloud-vue #2712 (squash, title + " [skip ci]"); thi
 - 2026-12-03T08:00Z nextcloud-vue #2712 MERGED (by coordinator, squash 3083b33a2e8e8a8631cedc8b991169552856760d). Merge part of the 08:05 NEEDS-COORDINATOR cleared; still waiting on an npm release with 374a855 (#2708) + #2712, then KD3 bumps launchpad's lock.
 - 2026-12-03T08:03Z coordinator: nextcloud-vue#2712 MERGED 3083b33a [skip ci]; nextcloud-vue release started (holds #2708 374a855 + #2712); bump launchpad's lock when npm has it. NEEDS-COORDINATOR cleared.
 RUNNING 2026-12-03T08:15:06Z
+- 2026-12-03T08:20Z coordinator: nextcloud-vue release started again: npm 2.302.0 (b9072e0) lacks 374a855 (#2708), 3083b33 (#2712) and f1c622d (#2713). Bump the lock when npm has the next version.

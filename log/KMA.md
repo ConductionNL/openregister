@@ -75,3 +75,4 @@ RUNNING 2026-12-03T08:03Z
 - HANDBACK step3e-letter dossiq@709a6412: NOTE PIN kvk DOSSIQ_REF=709a6412 (with OPENREGISTER_REF >= 3fe7504b). Needs a fresh image or the kvk example set removed and re-installed, so the set's fileId change fires the new homing. Click: sanne.verhoeven, HR-2026-0412, tab Bestanden; expected 'Bevestiging inschrijving Bakkerij De Gouden Korst.docx' listed, row menu 'Openen in editor' opens it in Euro-Office. The NEEDS-LOCAL step3e-letter above stays open for that check; if Bestanden is still 0, give KMA the 'Dossiq documents' log line.
 - 2026-12-03T08:21Z every KMA item merged and handed back; open NEEDS-LOCAL checks stay with the coordinator.
 DONE
+- 2026-12-03T08:20Z coordinator: ran locally on 26c70d25: DocumentJoinHomingListenerTest 5/5 OK, phpcs clean; dossiq#7938 MERGED 709a6412 [skip ci]; NEEDS-COORDINATOR cleared. The step3e NEEDS-LOCAL goes to apps-extra-63 (workspace-demo) with the pin.
