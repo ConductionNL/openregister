@@ -1,0 +1,13 @@
+demo kvk workspace-demo b2245672cabf08af1a302782d6c5441c5cb32b52 (WORKSPACE_DEMO_REF=b2245672cabf08af1a302782d6c5441c5cb32b52)
+design-system e9138d524a45587aafba00b4db14948a0dab069f
+openregister c9ebbcb5740cfd30620fc0ec4ade1bb10d5a570e
+dossiq 2fa897ab7fe1623708f92a51ba041b1fb6828ff1
+pipelinq 3e4ced3383c30cd37075d69d6e95b272d221c094
+thematiq c98ea13e3a48eb048c7655ad8814d2acc4d670d3
+launchpad fa771d8e82495f0658b376cf8d4db5f767869a32
+learniq 46933473b338d5a51f8860dd9dc95ae62a701679 (apps.env pin)
+decidiq 1b169b0b1e97b552f077d6518b0822e2693f7b34 (apps.env pin)
+compdiff spec kvk.tsv (8 boards), env kvk.env, baseline none
+mode full (no kept image; openregister 3048a20d6bbb0f1d161701ad339b2402e11c5ff6 -> c9ebbcb5740cfd30620fc0ec4ade1bb10d5a570e: not frontend only (lib/Controller/ObjectsController.php lib/Db/MagicMapper/MagicSearchHandler.php lib/Migration/Version1Date20261203070000.php ))
+seed_key 1dc972a55993d3f1 image_key bdc463f6669a2aa2
+token set after start: kvk

@@ -1,0 +1,16 @@
+disk free /mnt/c: 49 GB (before)
+checkout        4 s
+mode full (no kept image; openregister 3048a20d6bbb0f1d161701ad339b2402e11c5ff6 -> c9ebbcb5740cfd30620fc0ec4ade1bb10d5a570e: not frontend only (lib/Controller/ObjectsController.php lib/Db/MagicMapper/MagicSearchHandler.php lib/Migration/Version1Date20261203070000.php ))
+seed_key 1dc972a55993d3f1 image_key bdc463f6669a2aa2
+decide          2 s
+build-apps    807 s
+disk free /mnt/c: 48 GB (after apps build)
+snapshot      770 s
+build-images  100 s
+disk free /mnt/c: 48 GB (after image build)
+start          84 s
+smoke          28 s
+compdiff      137 s
+teardown        0 s
+disk free /mnt/c: 46 GB (after)
+cache 3.2G in /home/rubenlinde/kvk-demo/measure/cache (WSL disk)

@@ -1,0 +1,97 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from .Dockerfile-measure
+#1 transferring dockerfile: 5.79kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/postgres:17-alpine
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 66B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 39.64MB 0.2s done
+#4 DONE 0.3s
+
+#5 [db 1/3] FROM docker.io/library/postgres:17-alpine
+#5 DONE 0.3s
+
+#6 [db 2/3] COPY out/kvk/db.sql /tmp/db.sql
+#6 DONE 0.2s
+
+#7 [db 3/3] RUN set -eux;     install -d -o postgres -g postgres -m 0700 "/var/lib/postgresql/seed";     gosu postgres initdb --username=nextcloud --auth-local=trust --auth-host=scram-sha-256 >/dev/null;     echo 'host all all all scram-sha-256' >> "/var/lib/postgresql/seed/pg_hba.conf";     gosu postgres pg_ctl -w -o "-c listen_addresses=''" start;     gosu postgres psql -q -v ON_ERROR_STOP=1 -U nextcloud -d postgres -f /tmp/db.sql >/dev/null;     gosu postgres pg_ctl -w -m fast stop;     rm /tmp/db.sql
+#7 0.310 + install -d -o postgres -g postgres -m 0700 /var/lib/postgresql/seed
+#7 0.312 + gosu postgres initdb '--username=nextcloud' '--auth-local=trust' '--auth-host=scram-sha-256'
+#7 0.914 sh: locale: not found
+#7 0.914 2026-12-03 12:00:58.119 UTC [18] WARNING:  no usable system locales were found
+#7 3.843 + echo 'host all all all scram-sha-256'
+#7 3.843 + gosu postgres pg_ctl -w -o '-c listen_addresses='"''" start
+#7 3.857 waiting for server to start....2026-12-03 12:01:01.092 UTC [27] LOG:  starting PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+#7 3.891 2026-12-03 12:01:01.096 UTC [27] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+#7 3.902 2026-12-03 12:01:01.107 UTC [30] LOG:  database system was shut down at 2026-12-03 12:00:58 UTC
+#7 3.912 2026-12-03 12:01:01.117 UTC [27] LOG:  database system is ready to accept connections
+#7 3.957  done
+#7 3.957 server started
+#7 3.957 + gosu postgres psql -q -v 'ON_ERROR_STOP=1' -U nextcloud -d postgres -f /tmp/db.sql
+#7 63.88 + gosu postgres pg_ctl -w -m fast stop
+#7 63.88 waiting for server to shut down...2026-12-03 12:02:01.086 UTC [27] LOG:  received fast shutdown request
+#7 63.88 .2026-12-03 12:02:01.089 UTC [27] LOG:  aborting any active transactions
+#7 63.89 2026-12-03 12:02:01.092 UTC [27] LOG:  background worker "logical replication launcher" (PID 33) exited with exit code 1
+#7 63.90 2026-12-03 12:02:01.101 UTC [28] LOG:  shutting down
+#7 63.90 2026-12-03 12:02:01.104 UTC [28] LOG:  checkpoint starting: shutdown immediate
+#7 64.88 ..........................2026-12-03 12:02:30.841 UTC [28] LOG:  checkpoint complete: wrote 12496 buffers (76.3%); 0 WAL file(s) added, 0 removed, 6 recycled; write=0.134 s, sync=29.552 s, total=29.741 s; sync files=19025, longest=0.063 s, average=0.002 s; distance=99390 kB, estimate=99390 kB; lsn=0/7614FA0, redo lsn=0/7614FA0
+#7 93.70  done
+#7 93.70 2026-12-03 12:02:30.907 UTC [27] LOG:  database system is shut down
+#7 93.70 server stopped
+#7 93.70 + rm /tmp/db.sql
+#7 DONE 93.8s
+
+#8 exporting to image
+#8 exporting layers
+#8 exporting layers 3.2s done
+#8 writing image sha256:8edf2618f68861002c2090554e48ef397c4929954c335d74db742e2dfe245882 done
+#8 naming to docker.io/library/workspace-measure-kvk-db:local done
+#8 DONE 3.3s
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from .Dockerfile-measure
+#1 transferring dockerfile: 5.79kB done
+#1 DONE 0.0s
+
+#2 [context appsimg] load metadata for workspace-measure-kvk-apps
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 66B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 ...
+
+#5 [context appsimg] workspace-measure-kvk-apps
+#5 DONE 0.3s
+
+#4 [internal] load build context
+#4 transferring context: 73.89MB 0.3s done
+#4 DONE 0.4s
+
+#6 [nextcloud 1/5] COPY --chown=www-data:www-data out/kvk/config.php /usr/src/nextcloud/config/config.php
+#6 DONE 0.1s
+
+#7 [nextcloud 2/5] COPY --chown=www-data:www-data out/kvk/data/ /usr/src/nextcloud/data/
+#7 DONE 0.2s
+
+#8 [nextcloud 3/5] COPY --chown=www-data:www-data out/kvk/.htaccess /usr/src/nextcloud/.htaccess
+#8 DONE 0.1s
+
+#9 [nextcloud 4/5] RUN rm /usr/src/nextcloud/config/CAN_INSTALL
+#9 DONE 0.3s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.2s done
+#10 writing image sha256:978b54d6eccc0cc78fe0b3a04295c78f40c3d2ced2777979c171e6997ef56ec3 done
+#10 naming to docker.io/library/workspace-measure-kvk:local done
+#10 DONE 0.3s
