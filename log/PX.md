@@ -154,3 +154,4 @@ RUNNING 2026-12-03T09:31:31Z
 - 2026-12-03 09:40 UTC: FIXES 09:30 done: design-system PR #1339 (branch px/initials-first-two-words, [skip ci]): initialsOf also accepts the first letters of the name's first two words, so board "NE" pairs with live "Noor El Idrissi" (kvk-LpStart's 1 medium). compare.test.mjs 47/47, compdiff 358/359 (inherited shallow-clone freshness failure). Merge refused in this run.
 - NEEDS-COORDINATOR: merge design-system #1339 (squash, title must end in [skip ci]), then MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=<merge sha of #1339> boards=kvk-LpStart (expect the Noor El Idrissi badge paired, its medium gone).
 - 2026-12-03 09:40 UTC: run ends, lease released; waiting on the #1339 merge.
+- 2026-12-03T09:34Z coordinator: design-system#1339 MERGED e9138d52 [skip ci]; NEEDS-COORDINATOR cleared; the queued full kvk run uses design-system main, so LpStart is covered.
