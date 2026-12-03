@@ -150,3 +150,4 @@ RUNNING 2026-12-03T10:09:57Z
 - 2026-12-03T10:24Z nextcloud-vue#2725 merged (by the coordinator). npm release not out yet at this time; next run bumps dossiq development's lock to it unless the coordinator already did, then the 10:22 MEASURE-REQUEST applies. Event needed: the release.
 - 2026-12-03T10:27Z coordinator: nextcloud-vue#2725 MERGED 24328cc6 [skip ci] (menu count that arrives after first render shows); release running; bump dossiq's lock when npm has it; Sidebar/AppMenu measure after that.
 RUNNING 2026-12-03T10:33:30Z
+- 2026-12-03T10:34Z run 64 progress: #2725 is in tag v2.310.0 (24328cc6); npm still at 2.309.0 (without it); polling npm, dossiq lock-bump branch prepared.
