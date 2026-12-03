@@ -7830,3 +7830,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T06:35:33Z helper-dossiq-3-20261203T054857-11476603 helper-dossiq-3 merged dossiq#7911 (795538e6: qualificationQuestionnaire admin page, closes SchemaHasSurfaceTest red from #7895; live NC34+PG16) [skip ci]
 2026-12-03T06:37:11Z session-20261203T055022-175b36b9 demo-portals merged portaliq#3453 (header utility bar + action; Mijn Zuidwaard after zuidwaard/PtHeader, live NC34+PG16); HANDBACK 3-business queued; lease released [skip ci]
 2026-12-03T06:38:10Z integrator-20261203T054557-f5f976d2 GREEN tree fb0c4f6ce6 on dev b07960c1f0 prs 1 front=skip: Tests: 69425, Assertions: 247807, Errors: 5, Failures: 5, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36.
+2026-12-03T06:40:17Z demo-ministry-20261203T062156 demo-ministry merged dossiq#7914 (Kamervragen + Beleidsnota in English; live NC34+PG16 verified, set loads 0 refusals); HANDBACK queued [skip ci]
