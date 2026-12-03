@@ -304,3 +304,4 @@ NOTE PIN kvk LAUNCHPAD_REF=9650819bef87abe5dde6a91e633ea3f1d7f8f43f
 MEASURE-REQUEST kvk launchpad=9650819bef87abe5dde6a91e633ea3f1d7f8f43f boards=Dashboard
 - 2026-12-03T07:37Z coordinator: launchpad#3141 MERGED 9650819b [skip ci]; NEEDS-COORDINATOR cleared. Pill font-weight NEEDS-LOCAL: the :8750 demo build has no 'Inschrijven' pill (older launchpad); answered on the fresh measure stack :8395 after the current debug build.
 RUNNING 2026-12-03T07:40:15Z
+- 2026-12-03T07:44:13Z run 89 progress: pill weight source found statically: nextcloud-vue src/css/look-board.css:2609 `.cn-look-board .cn-status-badge` (600). nextcloud-vue#2709 MERGED 66cd405 [skip ci]: weight from --cn-board-tag-font-weight, default 600 (jest 1136 green, stylelint). Opened launchpad#3142 (seed: Mijn werk sets it to 500); merging after the :45-:59 window, then lock bump when npm has 66cd405 (npm latest 2.301.1 predates it). NEEDS-LOCAL of run 88 is answered by this; no longer needed.
