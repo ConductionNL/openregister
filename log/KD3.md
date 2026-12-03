@@ -452,3 +452,4 @@ NOTE KD2: launchpad #3166 also sets the Agenda start-row vars on the registratie
 - 2026-12-03T10:24Z nextcloud-vue #2723 MERGED (squash c59b30daff02d8a602d6761317a49b99ae8e91e8). Still needed: npm release with c59b30d, merge launchpad #3166; KD3 bumps the lock next run.
 - 2026-12-03T10:24Z launchpad #3166 MERGED (squash 6820d4160aac804533fbdc04e6c01c58ecb893cf). NEEDS-COORDINATOR merges cleared; still needed: npm release of nextcloud-vue with c59b30d (#2723), then KD3 bumps launchpad's lock.
 - 2026-12-03T10:27Z coordinator: nextcloud-vue#2723 MERGED c59b30da, launchpad#3166 MERGED 6820d416 [skip ci]; release running with #2722/#2723/#2725; bump the lock when npm has it.
+RUNNING 2026-12-03T10:45:26Z
