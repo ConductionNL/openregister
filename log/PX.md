@@ -132,3 +132,5 @@ RUNNING 2026-12-03T07:32:49Z
 - NEEDS-COORDINATOR: merge design-system #1337 (squash, title must end in [skip ci]), then MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=<merge sha of #1337> boards=kvk-CreateMenu,kvk-AppMenu (expect CreateMenu 7/0, the page background row gone).
 - NOTE TQB: kvk-CreateMenu flags in reports/kvk/20261203-0634 are yours: '+' icon white on plum, menu item text rgb(52,52,52) not cobalt, menu top 4px lower (gapBelowBar -3). Report used THEMATIQ_REF=d56a876.
 - 2026-12-03 07:35 UTC: run ends, lease released; waiting on the #1337 merge.
+- 2026-12-03 07:36 UTC: design-system #1337 merged (c414088, [skip ci]).
+- MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=c414088 boards=kvk-CreateMenu,kvk-AppMenu,kvk-Header (expect CreateMenu 7/0 without the page background row; AppMenu and Header unchanged)
