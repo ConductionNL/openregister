@@ -401,3 +401,4 @@ RUNNING 2026-12-03T08:20:38Z
 - 2026-12-03T08:27Z run 75 end. Open KH items: #2715 merge + release, then launchpad#3150 lock bump + merge + pin; presence and 13:08 NEEDS-LOCAL; case-data items (42 open, Thomas 2, Iris overdue, doorlooptijd 3,4) wait on a measurement with DOSSIQ_REF 2f0a433e; termijnen/agenda/news meta lines next. Event needed: #2715 merged and an npm release containing it. Lease released.
 - 2026-12-03T08:28Z coordinator: nextcloud-vue#2715 MERGED da05834e [skip ci]; release started for it (standing OK); NEEDS-COORDINATOR cleared.
 - 2026-12-03T09:02Z coordinator: npm @conduction/nextcloud-vue 2.305.0 holds #2708, #2709, #2712, #2713 and #2715: bump launchpad's lock to ^2.305.0 now.
+RUNNING 2026-12-03T09:02:44Z
