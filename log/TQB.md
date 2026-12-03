@@ -317,3 +317,4 @@ RUNNING 2026-12-03T12:07:39Z
 - Dashboard header (/apps/launchpad/demo-kcc): name the app "Dashboard" and leave every top link plain (no light petrol background, text rgb 52, 52, 52 in weight 400); now "Intranet" with the Intranet link active. This clears the Dashboard's one high (4 flags). If the header cannot tell this launchpad page from the intranet start page, KD has to give the page its own app entry.
 - Login: hide the "Wachtwoord weergeven" eye button, or accept it as the one medium within the exit. Give the "Onthoud mij" checkbox a 1px grey border (rgb 118, 118, 118) and start its label at x 102. Not counted.
 - Done since 09:23: the white "+" in the create button (one high on the Header and one on the Create menu, both now 0 / 0) and the search placeholder "Zoek in alle apps" on the Dashboard.
+RUNNING 2026-12-03T12:13:32Z
