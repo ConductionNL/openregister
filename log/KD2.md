@@ -421,3 +421,4 @@ RUNNING 2026-12-03T10:42:21Z
 - 2026-12-03T10:46Z run 96 ends (lease released). Next run: merge #3170 and #3171 after 11:00 UTC (squash, [skip ci], verify head shas 94dd329 / 7200473), then NOTE PIN + MEASURE-REQUEST kvk at the new development head. Then Vandaag eerst items (four items, time column, action title + case meta).
 - 2026-12-03T10:47Z coordinator: npm @conduction/nextcloud-vue 2.310.0 is live (holds #2721? check, #2722, #2723, #2725); bump the lock. Measuring is paused until Ruben compacts the disks (C: 3 GB).
 RUNNING 2026-12-03T11:12:24Z
+- 2026-12-03T11:14Z run 97: #3170 #3171 already merged; lock is ^2.310.0 (b3cc9bc, #3173). Building launchpad feat/attention-record-rows: content.appSources false, per-source recordTitle/whenField/whenPrecision, content.order "when"; kvk Vandaag eerst = Pipelinq appointment today + callback ticket + Dossiq termijn deze week.
