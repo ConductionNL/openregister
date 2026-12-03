@@ -40,3 +40,7 @@ RUNNING 2026-12-03T04:57Z
 NEEDS-COORDINATOR merge: this run's squash merge of openregister#11614 (gh api PUT .../pulls/11614/merge, title with [skip ci]) was REFUSED by the session's permission classifier; did not retry or merge #7897/#3438 either. Please merge openregister#11614, dossiq#7897, portaliq#3438 (squash, "[skip ci]" in title), or re-enable merging for this lane; next run hands back the merge shas.
 NEEDS-LOCAL after merge: with OPENREGISTER_REF at #11614's merge, 'Verhuizing inschrijven' on a kvk-verhuizing case for 90412736 should log no WriteObjectHandler warning and kvkCompany 90412736 should read Korenmolenstraat 8, 3812PL Amersfoort. A NEW move request (PORTALIQ_REF at #3438's merge, example set kvk re-installed) shows Aanvrager = the company and Het verzoek = the fixed text.
 - 2026-12-03T05:10Z run ends: 3 PRs open awaiting merge (lane not DONE). Lease released.
+- 2026-12-03T05:23Z openregister#11614 MERGED by the coordinator → main 0caa5266.
+HANDBACK step6-writeback openregister@0caa526657390ebc89829a1d415a40c49da3c08f: pin OPENREGISTER_REF to it (with DOSSIQ_REF 21fe0645 or later). Click: 'Verhuizing inschrijven' on a kvk-verhuizing case → kvkCompany gets Korenmolenstraat 8, 3812PL Amersfoort (houseNumber 8 as integer).
+NOTE PIN kvk OPENREGISTER_REF=0caa526657390ebc89829a1d415a40c49da3c08f
+- still open: dossiq#7897, portaliq#3438 (merge needed; lane not DONE).
