@@ -136,6 +136,7 @@ use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Service\Task\TaskCalendarProjector;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
@@ -220,6 +221,9 @@ abstract class ExampleSetTestCase extends TestCase {
 
 	/** @var array<string, Task> The task engine's tasks, by uuid. */
 	protected array $engineTasks = [];
+
+	/** @var array<int, string> Uuids of the tasks whose calendar copy was removed, in order. */
+	protected array $unprojectedTasks = [];
 
 	/** @var array<int, array{data: array<string, mixed>, actor: string|null}> Every task import, in order. */
 	protected array $taskImports = [];
@@ -338,6 +342,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			OrganisationMapperInterface::class => $this->organisationMapper(),
 			TaskServiceInterface::class        => $this->taskService(),
 			TaskMapper::class         => $this->taskMapper(),
+			TaskCalendarProjector::class => $this->taskProjector(),
 			ViewService::class        => $this->viewService(),
 			ViewMapperInterface::class         => $this->viewMapper(),
 			WatcherMapperInterface::class      => $this->watcherMapper(),
@@ -587,6 +592,20 @@ abstract class ExampleSetTestCase extends TestCase {
 		});
 
 		return $service;
+	}
+
+	/**
+	 * A task calendar projector whose remove() notes the task in $unprojectedTasks.
+	 *
+	 * @return TaskCalendarProjector
+	 */
+	private function taskProjector(): TaskCalendarProjector {
+		$projector = $this->createMock(TaskCalendarProjector::class);
+		$projector->method('remove')->willReturnCallback(function (string $taskUuid): void {
+			$this->unprojectedTasks[] = $taskUuid;
+		});
+
+		return $projector;
 	}
 
 	/**

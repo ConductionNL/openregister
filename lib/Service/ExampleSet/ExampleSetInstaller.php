@@ -181,6 +181,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$engineRows = ($this->writers->engineRows ?? new ExampleSetEngineKinds());
 		$context    = [
 			'objects'     => $run->objects,
+			'files'       => $run->files,
 			'flows'       => $this->objects->values->flowsOf(fragment: $fragment, record: null),
 			'accessLinks' => $engineRows->accessLinksOf(fragment: $fragment, record: null),
 		] + $run->base;
@@ -408,6 +409,12 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$run->checkedChanges[$type] = (($run->checkedChanges[$type] ?? 0) + 1);
 			$where    = $fragment['file'].': change "'.$change['key'].'" ('.$type.')';
 			$resolved = $this->writers->changes->resolve(change: $change, context: $context);
+			if (($resolved['skippable'] ?? false) === true) {
+				// An optional change whose object is not there (its app is not installed) is left out.
+				$run->skipped[] = $where.': '.$resolved['refusal'];
+				continue;
+			}
+
 			if ($resolved['refusal'] !== '') {
 				$refusals[] = $where.': '.$resolved['refusal'];
 				continue;
@@ -443,7 +450,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$this->installObject(run: $run, object: $object);
 		}
 
-		$run->context = (['objects' => $run->objects] + $run->base);
+		$run->context = (['objects' => $run->objects, 'files' => $run->files] + $run->base);
 		// A refresh updates the flows too, so it is known before they are written.
 		$run->context['refresh'] = $run->refresh();
 		$this->installFragmentRows(run: $run);
@@ -858,6 +865,12 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		}
 
 		$resolved = $this->writers->changes->resolve(change: $change, context: $run->context);
+		if (($resolved['skippable'] ?? false) === true) {
+			unset($run->report['changes'][$name]);
+			$run->report['skipped'][] = $run->fragment['file'].': change "'.$change['key'].'": '.$resolved['refusal'];
+			return;
+		}
+
 		$made     = ['error' => $resolved['refusal'], 'entry' => null];
 		if ($resolved['refusal'] === '') {
 			$made = $this->writers->changes->apply(change: $change, resolved: $resolved);
@@ -948,7 +961,9 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * An object marked `optional: true` whose lookup finds nothing, because the
 	 * app that holds the row is not installed or the row is not there, comes
 	 * back `skippable`: the caller leaves it out with a note instead of
-	 * refusing the set. Every other refusal stands, optional or not.
+	 * refusing the set. So does an optional object whose own register and
+	 * schema this instance does not have (the app that holds them is not
+	 * installed). Every other refusal stands, optional or not.
 	 *
 	 * @return array{data: array<string, mixed>, sent: array<string, mixed>, refusal: string, owner?: string|null, skippable?: bool}
 	 *         The filled data, what to send and the declared owner, or why it cannot be filled.
@@ -956,6 +971,17 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
 	private function resolve(array $object, ExampleSetResolveScope $scope): array {
+		if (($object['optional'] ?? false) === true
+			&& $this->objects->store->offers(register: (string) $object['register'], schema: (string) $object['schema']) === false
+		) {
+			return [
+				'data'      => [],
+				'sent'      => [],
+				'refusal'   => 'this instance has no schema "'.$object['schema'].'" in a register "'.$object['register'].'"',
+				'skippable' => true,
+			];
+		}
+
 		$context = $scope->context;
 		$context['lookups'] = [];
 		foreach ((array) ($object['lookups'] ?? []) as $name => $lookup) {

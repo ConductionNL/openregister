@@ -78,16 +78,25 @@ class TimelineWriteService {
 	 * Write one entry on one object.
 	 *
 	 * @param ObjectEntity        $object The object the entry hangs on.
-	 * @param array<string,mixed> $data   message or textBlock, kind, fields, visibility, register, schema, rawSource, rawHeaders.
+	 * @param array<string,mixed> $data   message or textBlock, kind, fields, visibility, audienceGroups, register, schema,
+	 *                                    rawSource, rawHeaders.
 	 *
 	 * @return TimelineEntry The entry.
 	 *
-	 * @throws TimelineValidationException When the kind, a field or the named text block does not fit.
+	 * @throws TimelineValidationException When the kind, a field, the named text block or the audience groups do not fit.
 	 *
 	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
 	 */
 	public function write(ObjectEntity $object, array $data): TimelineEntry {
 		$message = $this->resolveMessage(object: $object, data: $data);
+
+		// An entry for named groups is the record alone. A note would list it to every internal
+		// reader of the notes, a mention would notify outside the groups, and a reference would show
+		// its text from the object it names, so none of the three is written for it.
+		if (($data['audienceGroups'] ?? []) !== [] && ($data['audienceGroups'] ?? null) !== null) {
+			return $this->entries->record(object: $object, data: array_merge($data, ['message' => $message, 'commentId' => null]));
+		}
 
 		// As the session user, or as the system when a listener, a cron job or an import writes it.
 		$note = $this->notes->createEntryNote(

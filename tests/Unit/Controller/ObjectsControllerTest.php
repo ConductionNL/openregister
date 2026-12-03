@@ -1181,6 +1181,96 @@ class ObjectsControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}
 
+	/**
+	 * Arrange show() at register 1, schema 2 for an object find() answers from the given register and schema.
+	 *
+	 * @param string|null $register The object's own register id.
+	 * @param string|null $schema   The object's own schema id.
+	 *
+	 * @return void
+	 */
+	private function arrangeShowOfObjectIn(?string $register, ?string $schema): void {
+		$this->setupAdminUser();
+		$this->request->method('getParams')->willReturn([]);
+
+		$objectEntity = new \OCA\OpenRegister\Db\ObjectEntity();
+		$objectEntity->setUuid('uuid-123');
+		$objectEntity->setRegister($register);
+		$objectEntity->setSchema($schema);
+		$objectEntity->setObject(['title' => 'Test']);
+
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('getRegister')->willReturn(1);
+		$this->objectService->method('getSchema')->willReturn(2);
+		$this->objectService->method('find')->willReturn($objectEntity);
+		$this->objectService->method('renderEntity')->willReturn([
+			'title' => 'Test',
+			'@self' => ['uuid' => 'uuid-123'],
+		]);
+		$this->objectService->method('getExtendedObjects')->willReturn([]);
+	}//end arrangeShowOfObjectIn()
+
+	/**
+	 * An object of another schema that did not move from here is not at this address.
+	 *
+	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 *
+	 * @return void
+	 */
+	public function testShowAnswers404ForAnObjectOfAnotherSchema(): void {
+		$this->arrangeShowOfObjectIn(register: '1', schema: '7');
+		$this->objectService->expects($this->never())->method('renderEntity');
+
+		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
+
+		$this->assertSame(expected: 404, actual: $result->getStatus());
+		$this->assertSame(expected: ['error' => 'Not Found'], actual: $result->getData());
+	}//end testShowAnswers404ForAnObjectOfAnotherSchema()
+
+	/**
+	 * An object of another register that did not move from here is not at this address.
+	 *
+	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 *
+	 * @return void
+	 */
+	public function testShowAnswers404ForAnObjectOfAnotherRegister(): void {
+		$this->arrangeShowOfObjectIn(register: '5', schema: '2');
+
+		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
+
+		$this->assertSame(expected: 404, actual: $result->getStatus());
+	}//end testShowAnswers404ForAnObjectOfAnotherRegister()
+
+	/**
+	 * The object's own address keeps answering.
+	 *
+	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 *
+	 * @return void
+	 */
+	public function testShowAnswersAnObjectOfTheAskedSchema(): void {
+		$this->arrangeShowOfObjectIn(register: '1', schema: '2');
+
+		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+	}//end testShowAnswersAnObjectOfTheAskedSchema()
+
+	/**
+	 * An object without a recorded schema has nothing to compare and is kept.
+	 *
+	 * @return void
+	 */
+	public function testShowKeepsAnObjectWithoutARecordedSchema(): void {
+		$this->arrangeShowOfObjectIn(register: null, schema: null);
+
+		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+	}//end testShowKeepsAnObjectWithoutARecordedSchema()
+
 	public function testShowReturns404WhenObjectNotFound(): void {
 		$this->setupAdminUser();
 		$this->request->method('getParams')->willReturn([]);

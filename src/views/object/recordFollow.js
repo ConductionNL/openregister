@@ -174,6 +174,9 @@ export async function sendReadState(address, method, fetchFn = globalThis.fetch)
 				requesttoken: globalThis.OC?.requestToken,
 			},
 		})
+		// Read the (small) body: until it is read the browser keeps the
+		// request open, so a page-load measurement never sees it finish.
+		await response.text?.().catch(() => '')
 		return response.ok === true
 	} catch {
 		return false

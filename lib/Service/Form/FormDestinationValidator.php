@@ -423,6 +423,11 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 			return [];
 		}
 
+		// An extending form's definition: the answer lands as an entry in the declared array.
+		if ($this->answersExtendingForm(property: $mapped->propertyName, schema: $schema) === true) {
+			return [];
+		}
+
 		$message = $this->l10n->t(
 			'Field "%1$s" writes into "%2$s", which schema "%3$s" does not have.',
 			[$mapped->name, $mapped->propertyName, (string)$schema->getSlug()]
@@ -620,7 +625,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 * @return array<int, array{property: string, code: string, message: string}>
 	 */
 	private function unknownFixedFindings(string $property, Schema $schema): array {
-		if ($this->allowsExtras(schema: $schema) === true) {
+		if ($this->allowsExtras(schema: $schema) === true || $this->answersExtendingForm(property: $property, schema: $schema) === true) {
 			return [];
 		}
 
@@ -694,6 +699,20 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	public static function isServerFilled(array $property): bool {
 		return ServerFilledProperty::isServerFilled(property: $property);
 	}//end isServerFilled()
+
+	/**
+	 * Whether a name that is no property answers a definition of the schema's extending form.
+	 *
+	 * @param string $property The name a field or fixed value writes into.
+	 * @param Schema $schema   The destination schema.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/form-answers-land-in-the-extending-array/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
+	 */
+	private function answersExtendingForm(string $property, Schema $schema): bool {
+		return ExtendingFormValues::fromProperties(properties: $schema->getProperties())?->accepts(property: $property) === true;
+	}//end answersExtendingForm()
 
 	/**
 	 * Whether the schema explicitly accepts properties it does not declare.

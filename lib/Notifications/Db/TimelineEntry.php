@@ -76,6 +76,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setPinnedAt(?DateTime $pinnedAt)
  * @method string|null getLanguage()
  * @method void setLanguage(?string $language)
+ * @method string|null getAudienceGroups()
+ * @method void setAudienceGroups(?string $audienceGroups)
  * @method string|null getRawSource()
  * @method void setRawSource(?string $rawSource)
  * @method array|null getRawHeaders()
@@ -238,6 +240,15 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	protected ?string $language = null;
 
 	/**
+	 * The groups the entry is for, stored as `,group-a,group-b,` so a reader's
+	 * group is matched in the statement on every database; null for an entry
+	 * every reader of its visibility may read. Use audienceGroupList().
+	 *
+	 * @var string|null
+	 */
+	protected ?string $audienceGroups = null;
+
+	/**
 	 * Who withdrew the entry. A withdrawn entry leaves the working timeline and
 	 * stays in the record (D-C29-4).
 	 *
@@ -315,6 +326,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 		$this->addType(fieldName: 'pinnedBy', type: 'string');
 		$this->addType(fieldName: 'pinnedAt', type: 'datetime');
 		$this->addType(fieldName: 'language', type: 'string');
+		$this->addType(fieldName: 'audienceGroups', type: 'string');
 		$this->addType(fieldName: 'withdrawnBy', type: 'string');
 		$this->addType(fieldName: 'withdrawnAt', type: 'datetime');
 		$this->addType(fieldName: 'withdrawnReason', type: 'string');
@@ -358,6 +370,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 			'pinnedBy' => $this->pinnedBy,
 			'pinnedAt' => $this->pinnedAt?->format(DateTime::ATOM),
 			'language' => $this->language,
+			'audienceGroups' => $this->audienceGroupList(),
 			'hasSource' => ($this->rawSource !== null && $this->rawSource !== ''),
 			'siblings' => ($this->siblings ?? []),
 			'withdrawn' => $this->withdrawal(),
@@ -366,6 +379,39 @@ class TimelineEntry extends Entity implements JsonSerializable {
 		];
 
 	}//end jsonSerialize()
+
+	/**
+	 * The groups the entry is for; empty when it names none.
+	 *
+	 * @return array<int, string> The group ids.
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	public function audienceGroupList(): array {
+		if ($this->audienceGroups === null || trim($this->audienceGroups, ',') === '') {
+			return [];
+		}
+
+		return array_values(array_filter(explode(',', $this->audienceGroups), static fn (string $group): bool => $group !== ''));
+	}//end audienceGroupList()
+
+	/**
+	 * Name the groups the entry is for; an empty list clears them.
+	 *
+	 * @param array<int, string> $groups The group ids, none containing a comma.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	public function setAudienceGroupList(array $groups): void {
+		if ($groups === []) {
+			$this->setAudienceGroups(null);
+			return;
+		}
+
+		$this->setAudienceGroups(','.implode(',', $groups).',');
+	}//end setAudienceGroupList()
 
 	/**
 	 * The entry's fields as a JSON object, `{}` when it holds none.

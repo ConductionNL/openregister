@@ -99,7 +99,7 @@ class ExampleSetChanges {
 		$this->written  = new ExampleSetWrittenValue(proof: new ExampleSetProof());
 		$this->fields   = new ExampleSetChangeFields(store: $store, paths: $this->paths);
 		$this->readBack = new ExampleSetChangeReadBack(store: $store, paths: $this->paths, fields: $this->fields, written: $this->written);
-		$this->follower = new ExampleSetChangeFollower(paths: $this->paths, fields: $this->fields, written: $this->written);
+		$this->follower = new ExampleSetChangeFollower(paths: $this->paths, fields: $this->fields, written: $this->written, store: $store);
 	}//end __construct()
 
 	/**
@@ -109,8 +109,9 @@ class ExampleSetChanges {
 	 * @param array<string, mixed> $context `cast`, `objects` and `today`, as for ExampleSetValues::fill().
 	 *
 	 * @return array{refusal: string, row: array<string, mixed>, merged: array<string, mixed>, set: array<string, mixed>,
-	 *               append: array<string, mixed>} The object, the object as the change makes it, and the filled
-	 *               `set` and `append`; or why the change cannot be made.
+	 *               append: array<string, mixed>, skippable?: bool} The object, the object as the change makes it, and
+	 *               the filled `set` and `append`; or why the change cannot be made, and whether an optional change may
+	 *               be left out for it.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-field-a-schema-keeps-as-json-text-is-sent-as-text-req-exs-012
@@ -118,11 +119,36 @@ class ExampleSetChanges {
 	public function resolve(array $change, array $context): array {
 		$found = $this->located(change: $change, context: $context);
 		if ($found['refusal'] !== '') {
-			return array_merge(self::NONE, ['refusal' => $found['refusal']]);
+			$refused = array_merge(self::NONE, ['refusal' => $found['refusal']]);
+			if ($this->skippable(change: $change, found: $found) === true) {
+				$refused['skippable'] = true;
+			}
+
+			return $refused;
 		}
 
 		return $this->merged(change: $change, found: $found);
 	}//end resolve()
+
+	/**
+	 * Whether a refused change may be left out: it is marked `optional: true`, names no object of its own
+	 * fragment, and found no object at all (the app that holds it is not installed, or the row is not there).
+	 * More than one match, or a placeholder that cannot be filled, still refuses.
+	 *
+	 * @param array<string, mixed> $change The declared change.
+	 * @param array<string, mixed> $found  What located() answered.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
+	 */
+	private function skippable(array $change, array $found): bool {
+		return ($change['optional'] ?? false) === true
+			&& is_string($change['object'] ?? null) === false
+			&& array_key_exists('row', $found) === true
+			&& $found['row'] === null
+			&& ($found['matches'] ?? 0) === 0;
+	}//end skippable()
 
 	/**
 	 * Fill a change's placeholders and find the one object it changes.
@@ -130,7 +156,7 @@ class ExampleSetChanges {
 	 * @param array<string, mixed> $change  The declared change.
 	 * @param array<string, mixed> $context See resolve().
 	 *
-	 * @return array{refusal: string, row?: array<string, mixed>|null, fill?: array<string, mixed>} The object and the
+	 * @return array{refusal: string, row?: array<string, mixed>|null, fill?: array<string, mixed>, matches?: int} The object and the
 	 *                                                                                               filled change, or why
 	 *                                                                                               it cannot be made.
 	 */
@@ -147,7 +173,7 @@ class ExampleSetChanges {
 			$found = (new ExampleSetPlannedTargets(store: $this->store))->matching(change: $filled, planned: (array) ($context['planned'] ?? []));
 		}
 
-		return ['refusal' => $this->refusal(change: $filled, found: $found), 'row' => ($found[0] ?? null), 'fill' => $fill];
+		return ['refusal' => $this->refusal(change: $filled, found: $found), 'row' => ($found[0] ?? null), 'fill' => $fill, 'matches' => count($found)];
 	}//end located()
 
 	/**
@@ -375,15 +401,49 @@ class ExampleSetChanges {
 	public function follow(array $change, array $entry, array $context, bool $refresh): array {
 		$entry  = $this->follower->heldOnly(change: $change, entry: $entry);
 		$gained = $this->follower->gained(change: $change, entry: $entry);
-		if ($refresh === false && $gained === []) {
-			return ['error' => '', 'entry' => $entry, 'wrote' => false];
+		$unchanged = ['error' => '', 'entry' => $entry, 'wrote' => false];
+		$gone      = ($refresh === false && $gained === [] && $this->follower->heldIsGone(entry: $entry) === true);
+		if ($refresh === false && $gained === [] && $gone === false) {
+			return $unchanged;
 		}
 
 		$resolved = $this->resolve(change: $change, context: $context);
-		$held     = new ExampleSetHeldChange(change: $change, entry: $entry, resolved: $resolved, refresh: $refresh);
+		if ($this->follower->replaced(entry: $entry, resolved: $resolved) === true) {
+			return $this->madeAfresh(change: $change, resolved: $resolved, entry: $entry);
+		}
+
+		if ($gone === true) {
+			return $unchanged;
+		}
+
+		$held = new ExampleSetHeldChange(change: $change, entry: $entry, resolved: $resolved, refresh: $refresh);
 
 		return $this->follower->write(held: $held, gained: $gained);
 	}//end follow()
+
+	/**
+	 * Make the change on the object it finds now, and hold that object instead of the removed one.
+	 *
+	 * @param array<string, mixed> $change   The declared change.
+	 * @param array<string, mixed> $resolved From resolve(), without a refusal.
+	 * @param array<string, mixed> $entry    The stale record entry, kept when the write fails.
+	 *
+	 * @return array{error: string, entry: array<string, mixed>, wrote: bool}
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-held-change-or-preference-follows-its-declaration
+	 */
+	private function madeAfresh(array $change, array $resolved, array $entry): array {
+		$made = $this->apply(change: $change, resolved: $resolved);
+		if ($made['error'] !== '') {
+			return ['error' => $made['error'], 'entry' => $entry, 'wrote' => false];
+		}
+
+		if ($made['entry'] === null) {
+			return ['error' => '', 'entry' => $this->entryOf(change: $change, resolved: $resolved), 'wrote' => false];
+		}
+
+		return ['error' => '', 'entry' => $made['entry'], 'wrote' => true];
+	}//end madeAfresh()
 
 	/**
 	 * Bring top-level fields of an object the set wrote earlier to the values its declaration resolves to now.

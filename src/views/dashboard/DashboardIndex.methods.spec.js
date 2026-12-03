@@ -243,7 +243,8 @@ describe('DashboardIndex — search trail and range', () => {
 describe('DashboardIndex — refresh and live refetch', () => {
 	beforeEach(() => {
 		Object.assign(dashboardStore, {
-			preload: jest.fn().mockResolvedValue(),
+			registers: [],
+			fetchTotals: jest.fn().mockResolvedValue(),
 			fetchAllChartData: jest.fn().mockResolvedValue(),
 			fetchRegisters: jest.fn().mockResolvedValue(),
 			fetchAllStatistics: jest.fn().mockResolvedValue(),
@@ -265,7 +266,9 @@ describe('DashboardIndex — refresh and live refetch', () => {
 		expect(ctx.refreshing).toBe(true)
 		await done
 
-		expect(dashboardStore.preload).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchTotals).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllPanels).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchRegisters).not.toHaveBeenCalled()
 		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
 		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(1)
 		expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
@@ -288,14 +291,24 @@ describe('DashboardIndex — refresh and live refetch', () => {
 
 	it('refetches the live widgets, and only warns when that fails', async () => {
 		await view().refetchLiveWidgets()
-		expect(dashboardStore.fetchRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchTotals).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchRegisters).not.toHaveBeenCalled()
 		expect(dashboardStore.fetchAllPanels).toHaveBeenCalledTimes(1)
 
 		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-		dashboardStore.fetchRegisters.mockRejectedValue(new Error('offline'))
+		dashboardStore.fetchTotals.mockRejectedValue(new Error('offline'))
 		await expect(view().refetchLiveWidgets()).resolves.toBeUndefined()
 		expect(warn).toHaveBeenCalledWith('[DashboardIndex] live refetch failed:', 'offline')
 		warn.mockRestore()
+	})
+
+	it('refreshes the full register list instead when another view loaded it', async () => {
+		dashboardStore.registers = [{ title: 'System Totals', stats: {} }]
+
+		await view().refetchLiveWidgets()
+
+		expect(dashboardStore.fetchRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchTotals).not.toHaveBeenCalled()
 	})
 
 	it('coalesces a burst of live events into one refetch after the debounce', () => {

@@ -697,6 +697,13 @@ class NotesController extends Controller {
 			return $refusal;
 		}
 
+		// A note cannot be restricted to groups yet: the notes list has no audience filter, so a
+		// note carrying audienceGroups would be read by every internal reader. Refuse rather than
+		// store it as if restricted; a timeline entry takes audienceGroups (a-timeline-entry-for-named-groups-only).
+		if (($data['audienceGroups'] ?? null) !== null && $data['audienceGroups'] !== []) {
+			return new JSONResponse(data: ['error' => 'A note cannot name audience groups; write a timeline entry for named groups'], statusCode: 400);
+		}
+
 		$parentId = $this->parentIdOf(data: $data);
 		$readable = null;
 		if ($parentId !== null) {
