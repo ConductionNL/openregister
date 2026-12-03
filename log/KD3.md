@@ -480,3 +480,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=87a77f6c952142316f59029177dee0cf6b925a88 THEMA
 - Doorlooptijd per zaaktype: slow bar in KVK orange rgb 245, 102, 0 (now rgb 166, 86, 0) and its value 6,5 in dark text. Werkvoorraad per medewerker footnote with the board's second sentence.
 - Team vandaag: presence as a coloured dot with Aanwezig, Thuis or Verlof tot <date>, present colleagues first. Depends on KH's presence.
 - Done since 09:23: button text colour (four medium), figure font and band (five high), no dot and regular weight in Termijnen in gevaar, orange termijn dots, the figure second lines, Doorlooptijd rows 36px with "afgesloten in november", Agenda rows 64px with a small petrol time.
+RUNNING 2026-12-03T12:13:24Z
