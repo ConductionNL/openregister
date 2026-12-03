@@ -440,3 +440,4 @@ NOTE KH: kvk LpStart Mijn werkvoorraad rows show the case title; the board wants
 - Snel naar: heading in petrol rgb 0, 82, 110 (now rgb 52, 52, 52), 39px under the top blocks (now 56). Icons as on the board (three lines, plain calendar, the board's currency glyph). Werkinstructies cards 79px (now 85).
 - Mijn werkvoorraad: bars in the board colours the Dashboard already uses, red rgb 188, 63, 56 (now rgb 215, 13, 13) and KVK orange rgb 245, 102, 0 (now rgb 166, 86, 0); title "zaaktype, company" and meta with the step.
 - Done since 09:23: figure numbers in Ciutadella (three high), the band height (one high), avatars at 38px (eight medium) and the NE badge (one medium), top blocks that keep their own height, and Agenda rows at 64px.
+RUNNING 2026-12-03T12:12:42Z
