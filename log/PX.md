@@ -140,3 +140,4 @@ RUNNING 2026-12-03T07:32:49Z
 - Launchpad start team strip: Sanne and Ruud pair as one missing badge and one extra name pill each (4 medium), while the other nine count as data. Pair avatar badges by initials or position, not by their accessible name.
 - Compare icon style (outline against filled). The Create menu's filled icons pass with 0 flags although they are its most visible difference after the label colour.
 - Done since 23:14: figure tiles pair by position (3,4 against 3,0), and the Sidebar is captured as the nav only.
+- 2026-12-03T07:53Z NOTE PX (from TQB): kvk-CreateMenu 'page: page background' flags board rgb(239,239,239) vs live white; the row ignores page content and the board draws no page, so please skip the page background on that row (as kvk-Header does).
