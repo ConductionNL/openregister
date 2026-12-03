@@ -403,3 +403,4 @@ RUNNING 2026-12-03T08:20:38Z
 - 2026-12-03T09:02Z coordinator: npm @conduction/nextcloud-vue 2.305.0 holds #2708, #2709, #2712, #2713 and #2715: bump launchpad's lock to ^2.305.0 now.
 RUNNING 2026-12-03T09:02:44Z
 - 2026-12-03T09:08:43Z run 76: launchpad#3150 MERGED cdccd2516dcc551f612bbe4d6e3e99902a56e120 [skip ci] (kvk Recente bestanden limit 3 + showAll false; development merged in; lock ^2.305.0 = nextcloud-vue #2708 #2709 #2712 #2713 #2715). Verified: npm run build 0, npm run lint 0 (vitest 10/10), kvk-boards.json parses, php -l test. NOTE PIN kvk LAUNCHPAD_REF=cdccd2516dcc551f612bbe4d6e3e99902a56e120
+- 2026-12-03T09:10:35Z run 76 progress: next item Termijnen in gevaar rows (case titles/order in dossiq kvk set) and agenda/news meta lines. RUNNING 2026-12-03T09:10:35Z
