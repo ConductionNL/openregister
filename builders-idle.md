@@ -6325,3 +6325,4 @@ live-pipelinq-1 idle
 2026-12-03T22:42:25Z perf-K1 opened nextcloud-vue#2766 (MERGE PLEASE queued): failed fetch answers released at 43 sites; kvk/LpStart open requests 6 -> 0, page settles (760 ms vs floor 504)
 2026-12-03T22:44:25Z perf-K1 merged launchpad#3208 (by the coordinator 22:10Z): Workspace first useful content 724/668/748 -> 232/260/252 ms, total noise, 0 MB JS change
 2026-12-03T22:45:11Z live-launchpad-2 duplicate run ended: lease held by session-20261203T214500-ba366cce until 00:12:55Z [skip ci]
+2026-12-03T23:04:08Z b-launchpad opened launchpad#3248 (archives kvk-dashboard-work-fit-width + kvk-team-lead-figure-notes), MERGE PLEASE queued (merge refused here). Every other open launchpad change has one task left: compdiff/live re-measure (lane PX/coordinator), standard-navigation 1.3 (gate-107) or title-cell-end-trim's thematiq band; nothing else buildable. [skip ci]
