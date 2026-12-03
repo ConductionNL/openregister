@@ -351,3 +351,4 @@ NEEDS-COORDINATOR: an npm release of nextcloud-vue containing a9bd6ba (#2694), e
 MEASURE-REQUEST kvk LAUNCHPAD_REF=13869a22d4882b9177cc094fc8250efe48253fde THEMATIQ_REF=0215261c7c1edb485efbfac95c65bd33c95cfdb3 boards=LpTeamLead,LpStart
 - 2026-12-03T00:41Z run 55 ends (lease released). Every item of the 23:22 FIXES list is built; band height (-4px) and tile height 92px need the next report to see whether #3114 settled them. Needs: nextcloud-vue release (then lock bump), MEASURED kvk. Next: lock bump, then read the report and fix the next flag.
 RUNNING 2026-12-03T00:45:05Z
+- 2026-12-03T00:54Z run 56: nextcloud-vue 2.297.0 published (46a0cc7: has #2694 #2695 #2696 #2697, NOT d50b117 #2698). launchpad #3129 opened (lock ^2.297.0; vitest 5024/5024, lint rc 0, build rc 0); merges after the :45-:59 pause.
