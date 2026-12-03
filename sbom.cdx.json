@@ -11465,8 +11465,8 @@
       "type": "library",
       "name": "node",
       "group": "@types",
-      "version": "26.6.6",
-      "bom-ref": "openregister@1.0.0|@types/node@26.6.6",
+      "version": "26.6.11",
+      "bom-ref": "openregister@1.0.0|@types/node@26.6.11",
       "licenses": [
         {
           "license": {
@@ -11474,15 +11474,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40types/node@26.6.6",
+      "purl": "pkg:npm/%40types/node@26.6.11",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@types/node/-/node-26.6.6.tgz",
+          "url": "https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "333423fbc2b1dd7238d0e994004e90a21e7c64c36cb4d34cc27da77dddea5ac7deee70cd4aa24dcdeb389e3873e801f0ad21ce7df48bc1753ac9be3be10e1aa2"
+              "content": "b94c90d972c4cfe117877e25992dc684aae4aa7ffc154eca522291a64df8ec0b766e69cc556b2ce39cb3f1be051bfb54b66575b55ffe4d59084c8b4f44ec9e79"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
