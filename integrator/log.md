@@ -376,3 +376,4 @@
 2026-12-03T00:09:41Z GREEN prs=11608 main=2c3aaa7456 integrator-cloud (first test NORESULT: deps race again, prepare's background composer vs the suite's, bamarni clone failed; retried after it finished; squash merge [skip ci]; main now 666d0f0d43)
 2026-12-03T00:30:10Z GREEN prs=11609 main=666d0f0d43 integrator-cloud (squash merge [skip ci]; main now b2f18b5fc2)
 2026-12-03T00:39:34Z IDLE prs=- main=b2f18b5fc2 integrator-cloud (merged #11608 and #11609 this run, both handed back; select empty after a 9-minute idle; #11570 hold-blocked; run ends, lease released)
+2026-12-03T00:56:59Z IDLE prs=- main=b2f18b5fc2 integrator-cloud (priority #11604 #11603 #11605 already merged and handed back 21:40Z; select empty after a 10-minute idle; #11570 hold-blocked; run ends, lease released)
