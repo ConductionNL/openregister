@@ -449,3 +449,4 @@ RUNNING 2026-12-03T10:15:21Z
 NEEDS-COORDINATOR: merge nextcloud-vue #2723 (squash, "feat(calendar): the start-time agenda list reads --cn-calendar-start-* for its rows and type (#2723) [skip ci]"), then an npm release with it; merge launchpad #3166 (squash, title + " [skip ci]", outside :45-:59; inert until the lock bump). KD3 bumps launchpad's lock when npm serves the release.
 NOTE KD2: launchpad #3166 also sets the Agenda start-row vars on the registratie (LpStart) Agenda (your "Agenda rows 64px (now 54)" flag); the full meta line is data.
 - 2026-12-03T10:19Z run 77 ends (lease released). Next: lock bump once npm has #2723, then MEASURE-REQUEST; read MEASURED for 553be3b. Remaining soft: Termijnen title dot and bold columns, Team vandaag (KH).
+- 2026-12-03T10:24Z nextcloud-vue #2723 MERGED (squash c59b30daff02d8a602d6761317a49b99ae8e91e8). Still needed: npm release with c59b30d, merge launchpad #3166; KD3 bumps the lock next run.
