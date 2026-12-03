@@ -411,6 +411,33 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 	}//end testAnExactPropertyComparesTheWholeValueOnAPlainTerm()
 
 	/**
+	 * A list property that declares `exact` is searched by its elements: the whole
+	 * term must equal one element, or one value inside an element object, on the
+	 * plain term and on a parsed one. A list that declares nothing stays out.
+	 *
+	 * @return void
+	 */
+	public function testAnExactListPropertyMatchesAWholeElement(): void {
+		$properties = [
+			'formerReferences' => ['type' => 'array', 'matchType' => 'exact', 'items' => ['type' => 'object']],
+			'labels' => ['type' => 'array'],
+		];
+
+		$plain = $this->queryBuilderSql('WOO-2026-A1', $properties);
+		$this->assertStringContainsString('LOWER(t."former_references"::text) LIKE', $plain);
+		$this->assertStringContainsString('%"woo-2026-a1"%', $plain);
+		$this->assertStringNotContainsString('"labels"', $plain);
+
+		$this->captured = [];
+		$parsed = $this->queryBuilderSql('WOO-2026-A1 AND geweigerd', $properties);
+		// A json column has no '' value: it is compared as text, or PostgreSQL refuses the query.
+		$this->assertStringContainsString('LOWER(COALESCE(t."former_references"::text, \'\')) LIKE %"woo-2026-a1"%', $parsed);
+
+		$union = $this->unionSql('WOO-2026-A1 AND geweigerd', $properties);
+		$this->assertStringContainsString("ILIKE '%\"woo-2026-a1\"%'", $union);
+	}//end testAnExactListPropertyMatchesAWholeElement()
+
+	/**
 	 * A prefix column anchors the start on a plain term, and a `_` or `%` the
 	 * user typed is escaped so it matches itself, as on the parsed path.
 	 *
