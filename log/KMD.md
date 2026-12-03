@@ -44,3 +44,10 @@ NEEDS-LOCAL after merge: with OPENREGISTER_REF at #11614's merge, 'Verhuizing in
 HANDBACK step6-writeback openregister@0caa526657390ebc89829a1d415a40c49da3c08f: pin OPENREGISTER_REF to it (with DOSSIQ_REF 21fe0645 or later). Click: 'Verhuizing inschrijven' on a kvk-verhuizing case → kvkCompany gets Korenmolenstraat 8, 3812PL Amersfoort (houseNumber 8 as integer).
 NOTE PIN kvk OPENREGISTER_REF=0caa526657390ebc89829a1d415a40c49da3c08f
 - still open: dossiq#7897, portaliq#3438 (merge needed; lane not DONE).
+- 2026-12-03T05:24Z dossiq#7897 MERGED → development 38c668f43c478f43bba56206940acb053de5c161; portaliq#3438 MERGED → development 7779ffb8591d357a9828b670e41bad8c202c83dd (by the coordinator).
+HANDBACK step6-intake-log dossiq@38c668f43c478f43bba56206940acb053de5c161: pin DOSSIQ_REF to it; the contributions read on mijn-kvk no longer warns about the shipped bezwaar/klacht/Woo paths (debug only).
+HANDBACK step6-requester portaliq@7779ffb8591d357a9828b670e41bad8c202c83dd: pin PORTALIQ_REF to it; re-install example set kvk (or update the mijn-kvk /verhuizing-doorgeven binding's destination) so NEW move requests carry requester = the company, initiatorDisplayName/SourceId/Type and the fixed description. Existing cases keep their empty fields.
+NOTE PIN kvk OPENREGISTER_REF=0caa526657390ebc89829a1d415a40c49da3c08f DOSSIQ_REF=38c668f43c478f43bba56206940acb053de5c161 PORTALIQ_REF=7779ffb8591d357a9828b670e41bad8c202c83dd
+NEEDS-LOCAL: (a) 'Verhuizing inschrijven' on a kvk-verhuizing case for 90412736 → no WriteObjectHandler warning; kvkCompany 90412736 reads Korenmolenstraat 8, 3812PL Amersfoort. (b) a new portal move request shows Aanvrager = the company and Het verzoek = the fixed text.
+- 2026-12-03T05:24Z every reopened item merged and handed back.
+DONE
