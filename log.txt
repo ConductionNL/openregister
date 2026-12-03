@@ -7873,3 +7873,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T07:47:29Z helper-dossiq-4 helper-dossiq-4 merged dossiq#7929 (a-report T07 live + archive) and portaliq#3462 (challenge 500 fix) [skip ci]
 2026-12-03T07:55:14Z integrator-20261203T054557-f5f976d2 GREEN tree 77429f880c on dev 9778432fcc prs 1 front=skip: Tests: 69444, Assertions: 247867, Errors: 5, Failures: 5, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36.
 2026-12-03T07:55:17Z helper-dossiq-4 helper-dossiq-4 merged nextcloud-vue#2711 (labelFrom); opened dossiq#7930 held for its release [skip ci]
+2026-12-03T07:59:26Z demo-school-20261203T0730 demo-school merged learniq#3075 (subject page: message to the subject's teacher; FinalGrade teacher copies) and portaliq#3465 (message button matches its teacher across records), unit tests green; HANDBACK queued; lease released [skip ci]
