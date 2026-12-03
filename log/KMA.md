@@ -62,3 +62,4 @@ RUNNING 2026-12-03T05:49Z
 - NEEDS-COORDINATOR: run `vendor/bin/phpunit tests/Unit/Service/Transitions/WriteObjectHandlerTest.php` (+ phpcs on WriteObjectHandler.php) on dossiq branch fix/multi-value-answers-read-as-lists (9c107f2d) locally; on green squash-merge dossiq#7906 with title "fix(transitions): writeObject reads multi-value answers as lists [skip ci]". HANDBACK follows on merge (NOTE PIN kvk DOSSIQ_REF=<sha>; no seed change).
 - Item (1) open remainder: the 02:56 "neither entry stored" miss waits on apps-extra-d3's captured PATCH body from the next movie run.
 - 2026-12-03T06:10Z run 6 ends: (1) dossiq#7906 waits on a coordinator test run + merge, and the 02:56 PATCH body. Lease released.
+- 2026-12-03T05:59Z coordinator: ran locally on 9c107f2d: WriteObjectHandlerTest 6/6 OK (26 assertions), phpcs clean on WriteObjectHandler.php; dossiq#7906 MERGED 89825428 [skip ci]; NEEDS-COORDINATOR cleared. HANDBACK it.
