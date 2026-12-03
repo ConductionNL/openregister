@@ -150,3 +150,4 @@ RUNNING 2026-12-03T07:56:00Z
 - 2026-12-03T09:30Z FIXES kvk 20261203-0813 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261203-0813.md), most impactful first:
 - Avatar pairing: "Noor El Idrissi" yields NEI or NI in initialsOf (compare.mjs), never the board's NE, so one badge counts missing on Launchpad start (1 medium) while live draws NE. Pair on the badge's visible text first, or also accept the first letters of the first two words.
 - Done since 07:31: overlay boards ignore the page behind them (1 high on the Create menu), avatars pair by initials, and icon style (outline against filled) is compared (design-system 58736cb, #1338).
+RUNNING 2026-12-03T09:31:31Z
