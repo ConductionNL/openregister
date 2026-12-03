@@ -1,0 +1,55 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from .Dockerfile-measure
+#1 transferring dockerfile: 5.79kB done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/composer:2.11.3
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/nextcloud:34.0.6-apache
+#3 ...
+
+#4 [internal] load metadata for docker.io/library/node:22.23.5-bookworm-slim
+#4 DONE 0.2s
+
+#5 [node 1/1] FROM docker.io/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#5 DONE 0.0s
+
+#6 [build 1/8] FROM docker.io/library/nextcloud:34.0.6-apache@sha256:143c5910670b7364debbbbe99a82924d96dfe0a5fcc00c2c8639b366ffc4916c
+#6 DONE 0.0s
+
+#7 [composer 1/1] FROM docker.io/library/composer:2.11.3
+#7 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/nextcloud:34.0.6-apache
+#3 DONE 0.2s
+
+#8 [internal] load .dockerignore
+#8 transferring context: 66B done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 101B 0.0s done
+#9 DONE 0.1s
+
+#10 [build 2/8] COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+#10 CACHED
+
+#11 [build 3/8] COPY --from=node /usr/local/bin/node /usr/local/bin/node
+#11 CACHED
+
+#12 [build 4/8] COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+#12 CACHED
+
+#13 [build 5/8] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends git unzip patch python3 make g++;     rm -rf /var/lib/apt/lists/*;     ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm;     ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx;     npm install -g npm@11
+#13 CACHED
+
+#14 [build 6/8] COPY --chmod=0755 base/build-app.sh base/build-apps.sh /usr/local/bin/
+#14 CACHED
+
+#15 exporting to image
+#15 exporting layers done
+#15 writing image sha256:8e3c0d28c66a6144b6ea7f1b9d64a1d61ce0a1cafd6ed54f1d97b8a8a50c558b 0.1s done
+#15 naming to docker.io/library/workspace-measure-builder:local 0.0s done
+#15 DONE 0.1s
