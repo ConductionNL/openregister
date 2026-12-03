@@ -371,3 +371,4 @@ RUNNING 2026-12-03T04:58:59Z
 - 2026-12-03T05:10Z run 65: launchpad #3136 MERGED (squash 1a2fd55006e374d897296e653fcfa7e8cb210399, [skip ci]): lock @conduction/nextcloud-vue 2.300.0 (gitHead ba85117) per the 04:58 coordinator note (4fb6697 was already live via 2.296.0+). vitest 5025/5025, lint rc 0, build rc 0. NEEDS-COORDINATOR cleared.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=1a2fd55006e374d897296e653fcfa7e8cb210399 THEMATIQ_REF=0215261c7c1edb485efbfac95c65bd33c95cfdb3 boards=LpTeamLead,LpStart
 - 2026-12-03T05:10Z run 65 ends (lease released). Nothing else buildable: next event is MEASURED kvk (blocked on disk per coordinator); then read the report and fix the next flag.
+- 2026-12-03T05:15Z run 66: no new MEASURED kvk (newest report still 20261202-2158; coordinator says measuring is blocked by C: disk); nothing buildable. Waiting on MEASURED kvk for the 05:10 MEASURE-REQUEST (LAUNCHPAD_REF=1a2fd55).
