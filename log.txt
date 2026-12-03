@@ -7853,3 +7853,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T06:59:38Z helper-dossiq-3-20261203T054857-11476603 helper-dossiq-3 merged dossiq#7922 (27224679: parity row 2.54 built, tenders 4.3) [skip ci]
 2026-12-03T07:02:48Z helper-dossiq-3-20261203T054857-11476603 helper-dossiq-3 merged dossiq#7924 (e2067e6c: Ruben's answer REQ-TQ-ENF-01 (a), usage counter writes as system; tenant-quota.spec 3 passed 1 skipped live NC34+PG16) [skip ci]
 2026-12-03T07:03:05Z integrator-20261203T054557-f5f976d2 GREEN tree bc7a2345c7 on dev a8fee0c809 prs 2 front=skip: Tests: 69440, Assertions: 247856, Errors: 5, Failures: 4, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36.
+2026-12-03T07:03:47Z session-20261203T063541-430b947a helper-portaliq-3 openregister#11621 merged (07:03Z); drop its MERGE PLEASE; RELEASE PLEASE openregister stands so the demo pins get the fix [skip ci]
