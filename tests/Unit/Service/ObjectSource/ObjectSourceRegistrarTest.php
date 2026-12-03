@@ -51,6 +51,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\ObjectSource\FilesObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\DeckObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\TalkObjectSourceProvider',
+				'OCA\OpenRegister\Service\ObjectSource\CommentNoteObjectSourceProvider',
 				'OCA\OpenRegister\Service\Dbal\DbalConnectionFactory',
 				'OCA\OpenRegister\Service\Dbal\SqlTypeMapper',
 				'OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService',
@@ -127,7 +128,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 			}
 		);
 
-		$registry->expects($this->exactly(12))->method('addProvider')->with($provider);
+		$registry->expects($this->exactly(13))->method('addProvider')->with($provider);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'DeckObjectSourceProvider')
 		);
@@ -155,6 +156,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\ObjectSource\FilesObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\DeckObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\TalkObjectSourceProvider',
+				'OCA\OpenRegister\Service\ObjectSource\CommentNoteObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\FederatedObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\TablesObjectSourceProvider',
 				'OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider',
@@ -192,7 +194,7 @@ class ObjectSourceRegistrarTest extends TestCase {
 			}
 		);
 
-		$registry->expects($this->exactly(12))->method('addProvider')->with($provider);
+		$registry->expects($this->exactly(13))->method('addProvider')->with($provider);
 		$registry->method('addLoader')->willReturnCallback(
 			function (callable $loader) use ($registry): void {
 				$loader($registry);
