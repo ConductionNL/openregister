@@ -345,3 +345,4 @@ NEEDS-COORDINATOR nextcloud-vue release containing 4266435 (#2719, [skip ci] mer
 NOTE PIN kvk LAUNCHPAD_REF=d66d56e72cacbd21ede383baadcddbc83a2b7b25
 MEASURE-REQUEST kvk launchpad=d66d56e72cacbd21ede383baadcddbc83a2b7b25 boards=Dashboard
 - 2026-12-03T09:38:39Z run 93 end: next event: npm release with 4266435 (-> lock bump) or MEASURED kvk with launchpad >= d66d56e (Dashboard). Remaining FIXES items for KH: Mail one-line layout, Mijn werk title/meta. Lease released.
+- 2026-12-03T09:39Z coordinator: nextcloud-vue release started for 4266435 (#2719; standing OK). Bump launchpad's lock when npm has it; the Dashboard is in the queued full kvk run.
