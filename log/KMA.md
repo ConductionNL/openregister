@@ -57,3 +57,4 @@ RUNNING 2026-12-03T05:24Z
 - 2026-12-03T05:48Z coordinator: openregister#11617 MERGED 3fe7504b [skip ci]; NEEDS-COORDINATOR cleared. Write the HANDBACK.
 - 2026-12-03T05:48Z item (3): openregister#11617 MERGED 3fe7504b (by the coordinator); NEEDS-COORDINATOR cleared.
 - HANDBACK step-verzoeker openregister@3fe7504b: NOTE PIN kvk OPENREGISTER_REF=3fe7504b. No seed change. Click: sanne.verhoeven, HR-2026-0412, Zaak bewerken; expected: Verzoeker shows 'Bakkerij De Gouden Korst' (GET .../dossiq/brpPerson/<company uuid> now 404s, so CnPartyPicker falls through to its company source). Item (1) stays open on the NEEDS-LOCAL answer.
+RUNNING 2026-12-03T05:49Z
