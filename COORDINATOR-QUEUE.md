@@ -3861,3 +3861,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-03T09:10:33Z coordinator relayed openregister#11627 (to apps-extra-63)
 - 2026-12-03T09:10:33Z coordinator relayed HANDBACK or-main openregister@c9ebbcb5740cfd30620fc0ec4ade1bb10d5a570e
 - 2026-12-03T09:10:33Z coordinator ANSWER (Ruben, 3 Dec ~10:05 CET) to helper-dossiq-4's 07:47:26Z QUESTION on melding-misstand access (REQ-RWA-CT): option (a). The package ships case-type rights rows: integriteit reads and handles; vertrouwenspersonen reads (zeer_geheim), so the melder-onthuld entry reaches them without being on the case team. Lane: helper-dossiq-4 / dossiq-4.
+- 2026-12-03T09:14:50Z helper-dossiq-1 RELEASE PLEASE nextcloud-vue: #2717 merged (CnImageWidget content.urlField, an image reads its URL from a record field; for dossiq capability-rows 2.19 / REQ-CRS-46). [skip ci]
