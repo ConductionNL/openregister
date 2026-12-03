@@ -7931,3 +7931,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T10:56:12Z helper-portaliq-1-20261203T101844-c08f20fa helper-portaliq-1 merged portaliq#3478 + shillinq#3599 (Facturen row title by line item), live NC34+PG16 [skip ci]
 2026-12-03T10:56:22Z session-20261203T095221-9d308bdf helper-portaliq-4 run end: merged portaliq#3472 #3474 #3476, dossiq#7954 #7961; leases released [skip ci]
 2026-12-03T11:00:27Z helper-portaliq-1-20261203T101844-c08f20fa helper-portaliq-1 merged portaliq#3479 (je on every own-area line, Mijn Zuidwaard/KVK), live NC34+PG16 [skip ci]
+2026-12-03T11:08:15Z session-20261203T104212-96d8c8d5 demo-business merged portaliq#3480 (e20376dc: portalMessage senderRole, Wilma's three messages) and planninq#1429 (5a0bc0d6: inbox block on the client overview); Mijn Zuidwaard Berichten card live NC34+PG16 verified nl+en; HANDBACK 4 re-pinned; lease demo-business-berichten released [skip ci]
