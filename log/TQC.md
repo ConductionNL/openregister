@@ -152,3 +152,6 @@ RUNNING 2026-12-03T10:09:57Z
 RUNNING 2026-12-03T10:33:30Z
 - 2026-12-03T10:34Z run 64 progress: #2725 is in tag v2.310.0 (24328cc6); npm still at 2.309.0 (without it); polling npm, dossiq lock-bump branch prepared.
 - 2026-12-03T10:47Z coordinator: npm @conduction/nextcloud-vue 2.310.0 is live (holds #2721? check, #2722, #2723, #2725); bump the lock. Measuring is paused until Ruben compacts the disks (C: 3 GB).
+- 2026-12-03T10:50Z run 64: nextcloud-vue 2.310.0 published (10:46, tag v2.310.0 = 24328cc6, carries #2725). dossiq#7959 bumps the lock to 2.310.0 (npm ci + npm run build green), merged da8bee2f2cb723052647a470a34176ce9ad57c96 [skip ci]. NOTE PIN kvk DOSSIQ_REF=da8bee2f2cb723052647a470a34176ce9ad57c96
+- 2026-12-03T10:50Z MEASURE-REQUEST kvk DOSSIQ_REF=da8bee2f2cb723052647a470a34176ce9ad57c96 boards=kvk-Sidebar,kvk-AppMenu (replaces the 10:22 request; expect the Werkvoorraad badge 42; if still absent, on that stack paste document.querySelector('[data-testid=cn-nav-entry-Queue]').outerHTML).
+- 2026-12-03T10:50Z run 64: lease released. Event needed: MEASURED kvk with DOSSIQ_REF da8bee2f.
