@@ -1,0 +1,9 @@
+# live-launchpad-2 run i, 3 Dec 2026 ~21:45Z-23:20Z. Own rig: NC 34.0.6 (latest-34) + PostgreSQL 16 (:5433) + Redis (memcache.distributed/locking) + APCu local, php -S :8095 (8 workers, pcov off, router), brute-force protection off, 'recipient', 'regular', 'newman-regular' accounts, OR main 8041b6ab, launchpad development 573244e0. No integriq, Deck, Mail, dossiq.
+# Scope: header-search-is-core.spec.ts to the end (167 files, 1204 tests); lane 1 holds the first half.
+- Pass 1 (--workers=2 --global-timeout=0, 50 min): 1034 passed, 56 red, 35 skipped, 79 did not run. Mostly load timing (placements/dialogs not drawn within 10-20 s, two workers on php -S).
+- Pass 2 (--workers=1, the 32 non-sandbox files with a red, 418 tests, 28 min): 400 passed, 14 skipped, 1 red, 3 did not run.
+- The 1 red was SPEC DRIFT, fixed: iframe-embed-widget.spec.ts:737 (X-Frame-Options probe) read 'blocked-private' since the egress guard (REQ-ASET-022) refuses the 127.0.0.1 fixture unless allowed_sites_reach_private=yes; the 3 serial tests after it never ran. launchpad#3249 opens the hatch through the provisioning API for that test and restores it: 13/13 live. MERGE PLEASE queued (merge refused here).
+- Sandbox, not app: integrations-page.spec.ts x4 (integriq not installed), header-search-is-core.spec.ts:135 (Deck not installed), ADR-124 'Workspace is usable within its budget' (php -S; perf lanes own the measurement).
+- Newman: 185 requests, 256/256 assertions green.
+# Result: no app reds from header-search-is-core.spec.ts to the end on 573244e0.
+# Lane note: on a rig whose fixtures sit on 127.0.0.1, specs that make the server fetch a local fixture need allowed_sites_reach_private=yes (REQ-ASET-022); Nextcloud's allow_local_remote_servers alone is not enough.
