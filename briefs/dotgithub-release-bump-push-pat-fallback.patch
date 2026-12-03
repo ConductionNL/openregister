@@ -1,0 +1,44 @@
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index cb41a29..12ccd6e 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -898,6 +898,9 @@ jobs:
+       - name: Commit the version bump
+         id: bump
+         if: inputs.branch-model != 'main' || inputs.release-type != 'unstable'
++        env:
++          # Used only when GitHub's workflow check on the GITHUB_TOKEN push times out; see the push below.
++          BUMP_PUSH_PAT: ${{ secrets.FLEET_DISPATCH_TOKEN }}
+         run: |
+           set -euo pipefail
+           CURRENT=$(grep -oP '(?<=<version>)[^<]+' appinfo/info.xml | head -1)
+@@ -996,7 +999,28 @@ jobs:
+             BUMP_SHA=$(git ls-remote origin "refs/heads/$BUMP_BRANCH" | cut -f1)
+             echo "::notice::$BUMP_BRANCH already exists at ${BUMP_SHA} — reusing it."
+           else
+-            git push origin "HEAD:refs/heads/$BUMP_BRANCH"
++            # A GITHUB_TOKEN push is vetted for workflow-file changes, and in a
++            # repository with thousands of refs whose default branch is far
++            # behind, that vetting times out. GitHub then refuses the push with
++            # "Unable to determine if workflow can be created or updated due to
++            # timeout; `workflows` scope may be required" -- dossiq on every
++            # release since 2026-11-29 (5,470 heads, development 11,788 commits
++            # ahead of main), while smaller apps pass. The bump touches only
++            # info.xml and openapi.json, so on exactly that refusal push once
++            # more with the org PAT, which carries the workflow scope and is not
++            # vetted that way. Any other refusal still fails the release.
++            if ! PUSH_ERR=$(git push origin "HEAD:refs/heads/$BUMP_BRANCH" 2>&1); then
++              echo "$PUSH_ERR"
++              if grep -q 'workflows` scope may be required' <<<"$PUSH_ERR" && [ -n "${BUMP_PUSH_PAT}" ]; then
++                echo "::warning::The GITHUB_TOKEN push of $BUMP_BRANCH timed out in GitHub's workflow check; pushing it with FLEET_DISPATCH_TOKEN. If this also fails, the PAT lacks the workflow scope."
++                # An empty extraheader drops actions/checkout's GITHUB_TOKEN header,
++                # so the PAT in the URL is the credential actually sent.
++                git -c http.https://github.com/.extraheader= \
++                  push "https://x-access-token:${BUMP_PUSH_PAT}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$BUMP_BRANCH"
++              else
++                exit 1
++              fi
++            fi
+             BUMP_SHA=$(git rev-parse HEAD)
+             echo "Committed ${CURRENT} -> ${{ env.NEW_VERSION }} on $BUMP_BRANCH"
+           fi
