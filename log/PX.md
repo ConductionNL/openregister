@@ -134,3 +134,4 @@ RUNNING 2026-12-03T07:32:49Z
 - 2026-12-03 07:35 UTC: run ends, lease released; waiting on the #1337 merge.
 - 2026-12-03 07:36 UTC: design-system #1337 merged (c414088, [skip ci]).
 - MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=c414088 boards=kvk-CreateMenu,kvk-AppMenu,kvk-Header (expect CreateMenu 7/0 without the page background row; AppMenu and Header unchanged)
+- 2026-12-03T07:37Z coordinator: design-system#1337 MERGED c414088b [skip ci]; NEEDS-COORDINATOR cleared; the CreateMenu/AppMenu MEASURE-REQUEST is queued.

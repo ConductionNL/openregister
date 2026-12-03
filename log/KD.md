@@ -302,3 +302,4 @@ NEEDS-LOCAL: kvk /apps/launchpad/dashboards/3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03
 - 2026-12-03T07:36:10Z run 88 (on GitHub event): launchpad#3141 MERGED 9650819bef87abe5dde6a91e633ea3f1d7f8f43f by the coordinator; NEEDS-COORDINATOR cleared. NEEDS-LOCAL (pill weight source) stands.
 NOTE PIN kvk LAUNCHPAD_REF=9650819bef87abe5dde6a91e633ea3f1d7f8f43f
 MEASURE-REQUEST kvk launchpad=9650819bef87abe5dde6a91e633ea3f1d7f8f43f boards=Dashboard
+- 2026-12-03T07:37Z coordinator: launchpad#3141 MERGED 9650819b [skip ci]; NEEDS-COORDINATOR cleared. Pill font-weight NEEDS-LOCAL: the :8750 demo build has no 'Inschrijven' pill (older launchpad); answered on the fresh measure stack :8395 after the current debug build.
