@@ -7801,3 +7801,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T05:21:25Z session-20261203T032813-92374702 helper-dossiq-2 merged dossiq#7902 (a77855d9, [skip ci]): vth 4.4 parity row 11.56 built. [skip ci]
 2026-12-03T05:22:10Z session-20261203T032813-92374702 helper-dossiq-2 merged dossiq#7903 (72f81f30, [skip ci]): complaints 4.3 parity row 2.53 built. [skip ci]
 2026-12-03T05:23:38Z session-20261203T032813-92374702 helper-dossiq-2 merged dossiq#7904 (5bfa469d, [skip ci]): decision-templates-render-through-a-vendor 2.7 row 12.11 built + archived (REQ-BG-VENDOR-01 synced). [skip ci]
+2026-12-03T05:25:57Z helper-dossiq-3-20261203T024822-1c94de87 helper-dossiq-3 merged dossiq#7905 (14a46b65: supplierDelivery register + Prestaties card over OR aggregation + Leveringen list; coordinator DECISION 05:25Z option a; live NC34+PG16) [skip ci]
