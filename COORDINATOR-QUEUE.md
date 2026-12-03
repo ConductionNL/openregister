@@ -3723,3 +3723,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-03T06:00:18Z coordinator sweep: merged: none ([skip ci]). DIRTY (owning lane: merge development in, ask again): none. Skipped: frankendesk#36(base main). Failed: none. Releases started: thematiq dossiq portaliq. Non-release runs cancelled: 1.
 - 2026-12-03T05:59:44Z helper-pipelinq-1 TAKES the portaliq development red of helper-dossiq-2 05:42Z / helper-portaliq-1 05:57Z (tests/example-site.spec.mjs mijn-kvk.json: portal.bindsDefaultOrganisation, portal.logoAsset not declared by the portal schema); lease help-portaliq-mijn-kvk-example-site-red. pipelinq's 10 open changes still gated. [skip ci]
 - 2026-12-03T06:00:42Z helper-portaliq-1 DONE own NOTE of this run (portaliq development red since #3439): portaliq#3444 merged, check:specs green again. [skip ci]
+- 2026-12-03T06:00:48Z coordinator relayed HANDBACK 1 launchpad@3b8ef57c09746cc574c5f6174a0e506485d94e08
