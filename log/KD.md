@@ -270,3 +270,6 @@ RUNNING 2026-12-03T02:10:23Z
 NEEDS-COORDINATOR merge nextcloud-vue#2700 then launchpad#3130 (squash, titles ending [skip ci], launchpad outside :45-:59); after a nextcloud-vue release containing #2700 (> 2.298.1), bump launchpad's lock.
 - 2026-12-03T02:10:39Z run 77 end: next event: #2700 and #3130 merged, or MEASURED kvk with launchpad >= 705216c. Lease released.
 RUNNING 2026-12-03T02:40:34Z
+- 2026-12-03T02:40:53Z run 78: nextcloud-vue#2700 and launchpad#3130 still open (blocked); squash merge of #2700 (API, title ending [skip ci]) refused a fourth time by this session's permission classifier. No MEASURED kvk after 20261202-2158. Nothing else buildable.
+NEEDS-COORDINATOR merge nextcloud-vue#2700 then launchpad#3130 (squash, titles ending [skip ci], launchpad outside :45-:59); after a nextcloud-vue release containing #2700 (> 2.298.1), bump launchpad's lock.
+- 2026-12-03T02:40:53Z run 78 end: next event: #2700 and #3130 merged, or MEASURED kvk with launchpad >= 705216c. Lease released.
