@@ -487,3 +487,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=91c0a139d66f27d460f0116b07deec935ba07ca2 board
 - 2026-12-03T12:34Z run 82 ends (lease released). All three high flags of 20261203-1134 addressed (#3189 greeting y + Agenda gap, #3196 3,4 tile); Doorlooptijd orange and the footnote built. Remaining: Team vandaag presence (KH). Next: read MEASURED for launchpad 91c0a13.
 - 2026-12-03T12:45Z run 83: no MEASURED report for launchpad 91c0a13 yet (newest kvk report 1134, already addressed). Nothing buildable; waiting on MEASURED kvk LpTeamLead.
 - 2026-12-03T13:15Z run 84: still no MEASURED kvk report for launchpad 91c0a13 (newest 20261203-1134, addressed). Nothing buildable; waiting on MEASURED kvk LpTeamLead.
+- 2026-12-03T13:46Z run 85: no MEASURED kvk report for launchpad 91c0a13 yet (newest 20261203-1134, addressed). Nothing buildable; waiting on MEASURED kvk LpTeamLead.
