@@ -298,3 +298,8 @@ RUNNING 2026-12-03T09:24:30Z
 - 2026-12-03T09:35Z NOTE PIN kvk THEMATIQ_REF=e015b79
 - 2026-12-03T09:35Z MEASURE-REQUEST kvk THEMATIQ_REF=e015b79 boards=kvk-Header,kvk-CreateMenu,kvk-Sidebar
 - 2026-12-03T09:35Z run 87 end. Open: measurement of e015b79 (expect Header 0/0, CreateMenu 0/0), Sidebar Werkvoorraad badge (TQC). Event needed: MEASURED kvk with THEMATIQ_REF >= e015b79. Lease free.
+- 2026-12-03T09:30Z FIXES kvk 20261203-0813 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261203-0813.md), most impactful first:
+- Create button "+": make the icon white rgb 255, 255, 255 (now petrol rgb 0, 82, 110), with the menu closed and open. This clears the one high on the Header and on the Create menu, so both meet the exit.
+- Dashboard header: search placeholder "Zoek in alle apps" (now "Zoek op het intranet"). Not counted.
+- Login: hide the "Wachtwoord weergeven" eye button, or accept it as the one medium within the exit. Give the "Onthoud mij" checkbox a 1px grey border (rgb 118, 118, 118) and start its label at x 102. Not counted.
+- Done since 07:31: the five menu labels in dark grey, the outline icons and the menu position (six high on the Create menu).

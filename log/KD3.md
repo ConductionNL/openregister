@@ -412,3 +412,12 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=83826420a653085b71f46367fe4ea96d81fddc0c board
 - 2026-12-03T09:26Z coordinator: launchpad#3156 MERGED 98220dcf [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-03T09:26Z launchpad #3156 MERGED (squash 98220dcf35c6f1af4b0924a482da2f9df00255af, by coordinator); NEEDS-COORDINATOR merge cleared.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=98220dcf35c6f1af4b0924a482da2f9df00255af boards=LpTeamLead
+- 2026-12-03T09:30Z FIXES kvk 20261203-0813 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261203-0813.md), most impactful first:
+- Termijnen in gevaar action buttons: text rgb 52, 52, 52 (now petrol) and border rgb 190, 190, 190. This clears all 4 medium.
+- Figure tiles: take KD2's tile fix (Ciutadella, 33.6px line) if the page has its own tile. This clears 4 high.
+- Greeting band: greeting at y 135 (now 133; it went from 5px low to 2px high), date at y 119 (now 117), and KD2's band rule (33px under the tiles, band ending at y 354, now 358). This clears 1 high.
+- Termijnen in gevaar: no dot before the case title, company, KVK-nummer and behandelaar in regular weight (now bold), upcoming termijn dots in KVK orange rgb 245, 102, 0 (now rgb 166, 86, 0).
+- Figure second lines: "+3 sinds vrijdag", "norm 5, vorige maand 3,9", "2 al over tijd" and "3 inschrijvingen" (now "in het hele team", "norm 5 werkdagen", "inclusief over tijd", "balie Utrecht").
+- Doorlooptijd per zaaktype: rows 36px apart (now 31), subtitle "werkdagen, afgesloten in november", slow bar in KVK orange, footnote as on the board. Agenda rows 64px (now 54) with the time small and petrol.
+- Team vandaag: present colleagues first, presence as a coloured dot with Aanwezig, Thuis or Verlof tot <date>. Depends on KH's roster and presence.
+- Done since 07:31: the orange 6 (one high) and the short roles.

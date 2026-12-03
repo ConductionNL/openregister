@@ -389,3 +389,13 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=cdccd2516dcc551f612bbe4d6e3e99902a56e120 THEMA
 - 2026-12-03T09:12Z run 93 ends (lease released). Next event: MEASURED kvk LpStart for launchpad >= cdccd25 + thematiq >= 31fd213.
 - 2026-12-03T09:23Z MEASURED kvk 20261203-0813 reports/kvk/20261203-0813: kvk-AppMenu 0/0, kvk-CreateMenu 1/0, kvk-Dashboard 0/5, kvk-Header 1/0, kvk-LpStart 4/9, kvk-LpTeamLead 5/4, kvk-Sidebar 1/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=25cad552c3ae21796433e7ef13f0356dc154e439 DOSSIQ_REF=43b31bc7bc05f2177c959fb6c50b8dcc08c1d06a PIPELINQ_REF=a720b30fd92097677f96df297de4087ba3766dab THEMATIQ_REF=f143ed464721cfd1f22ce71d9ebdd279ba46d86a LAUNCHPAD_REF=52b0ed62da87a2f48322a106918547384c7886b8 DESIGN_SYSTEM_REF=58736cb37068387016830ce2426f3ff5b3f34cd7 WORKSPACE_DEMO_REF=331f5bbb54e9febc69e8cf357c50635407f2387e)
 RUNNING 2026-12-03T09:24Z
+- 2026-12-03T09:30Z FIXES kvk 20261203-0813 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261203-0813.md), most impactful first:
+- Figure tiles: number in Ciutadella at 28px on a 33.6px line (now Roboto, 30.8px). This clears 3 high here and 4 on the team lead page if the tile is shared.
+- Team strip avatars: 38px (now 34px), same 2px white ring and 32px step, so they overlap by 6px as on the board. This clears 8 medium. Start them 20px after the count text (x 496, now 548), present colleagues only, Sanne first and Ruud last.
+- Greeting band: no fixed height; 33px under the figure tiles (now 55px), so the band ends at y 338 (now 358). This clears 1 high, and the same rule fixes the band on the team lead page.
+- Top blocks: let Vandaag eerst, Mijn werkvoorraad and Agenda keep their own height (align to the top, do not stretch): 420, 324 and 321px on the board, all 388px now. Not counted, but the most visible gap on the page.
+- Vandaag eerst: four items, a time or day in a fixed column, an action title and a meta line with case number and step instead of "Zaken over de termijn" and "Tickets over de termijn".
+- Snel naar: heading in petrol rgb 0, 82, 110 (now rgb 52, 52, 52) at y 826 (now 809), so the tile row starts at 853. Icons as on the board (three lines, plain calendar, the board's currency glyph).
+- Warning orange on bars and dots: KVK orange rgb 245, 102, 0 (now rgb 166, 86, 0). Same token on the Dashboard and the team lead page. Not counted.
+- Mijn werkvoorraad: title "zaaktype, company" and meta with the step. Agenda rows 64px (now 54) with the full meta line. Werkinstructies cards 79px (now 85) with the meta on a 15px line height.
+- Done since 07:31: the greeting position, the orange "2" and the team strip title (three high), and Sanne and Ruud as badges.
