@@ -181,6 +181,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$engineRows = ($this->writers->engineRows ?? new ExampleSetEngineKinds());
 		$context    = [
 			'objects'     => $run->objects,
+			'files'       => $run->files,
 			'flows'       => $this->objects->values->flowsOf(fragment: $fragment, record: null),
 			'accessLinks' => $engineRows->accessLinksOf(fragment: $fragment, record: null),
 		] + $run->base;
@@ -449,7 +450,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$this->installObject(run: $run, object: $object);
 		}
 
-		$run->context = (['objects' => $run->objects] + $run->base);
+		$run->context = (['objects' => $run->objects, 'files' => $run->files] + $run->base);
 		// A refresh updates the flows too, so it is known before they are written.
 		$run->context['refresh'] = $run->refresh();
 		$this->installFragmentRows(run: $run);
