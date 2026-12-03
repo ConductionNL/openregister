@@ -7785,3 +7785,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T04:48:55Z demo-school-20261203T0431 demo-school merged learniq#3071 (Vakken en profiel in the vo pupil menu per vaartveld/MyMenu), unit tests green; HANDBACK queued; lease released [skip ci]
 2026-12-03T04:50:43Z demo-ministry-20261203T042228-fd9ddb90 demo-ministry merged launchpad#3135 (Hans's Te paraferen after LpTeamLead); HANDBACK queued [skip ci]
 2026-12-03T04:51:28Z helper-dossiq-3-20261203T024822-1c94de87 helper-dossiq-3 merged dossiq#7891 (fa914e90: DqContracts Leverancierslijst under the contracts; supplier 1.3.0 qualificationLevel/ValidUntil + materialised qualificationStanding, status suspended; live NC34+PG16) [skip ci]
+2026-12-03T04:52:41Z demo-ministry-20261203T042228-fd9ddb90 demo-ministry merged dossiq#7892 (managers read lead-time figures); HANDBACK queued [skip ci]
