@@ -117,7 +117,7 @@
     "dexie": "^4.4.7",
     "dompurify": "^3.5.0",
     "graphiql": "^6.0.1",
-    "graphql": "^16.15.0",
+    "graphql": "^17.1.0",
     "gridstack": "^13.2.0",
     "leaflet": "^1.9.4",
     "leaflet-draw": "^1.0.4",

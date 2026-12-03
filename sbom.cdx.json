@@ -19002,8 +19002,8 @@
     {
       "type": "library",
       "name": "graphql",
-      "version": "16.15.0",
-      "bom-ref": "openregister@1.0.0|graphql@16.15.0",
+      "version": "17.1.0",
+      "bom-ref": "openregister@1.0.0|graphql@17.1.0",
       "licenses": [
         {
           "license": {
@@ -19011,15 +19011,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/graphql@16.15.0",
+      "purl": "pkg:npm/graphql@17.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/graphql/-/graphql-16.15.0.tgz",
+          "url": "https://registry.npmjs.org/graphql/-/graphql-17.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "df6933f4579ca210e20bfb607158b09d15ccec71415533e25bba473be0e290a388e4a8e153f8cd50b391797b2b16ab7658061b13dc455ec4df7c9c3a8933bcab"
+              "content": "24a08e6bbad240dae47adfc9161bae6bcea196350ef88229c941df2b194a0fa1447dbacb5fc8dcd450eb03428f288facf0eb2904217fe67a5871c0080875cfa5"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
