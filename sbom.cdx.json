@@ -1250,10 +1250,10 @@
       ]
     },
     {
-      "bom-ref": "opis/json-schema-2.6.2.0",
+      "bom-ref": "opis/json-schema-2.6.3.0",
       "type": "library",
       "name": "json-schema",
-      "version": "2.6.2",
+      "version": "2.6.3",
       "group": "opis",
       "description": "Json Schema Validator for PHP",
       "author": "Sorin Sarca, Marius Sarca",
@@ -1264,17 +1264,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/json-schema@2.6.2",
+      "purl": "pkg:composer/opis/json-schema@2.6.3",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/json-schema/zipball/b87b424da3fbeaab09567910fda48dc88d9dcbd8",
-          "comment": "dist reference: b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "url": "https://api.github.com/repos/opis/json-schema/zipball/fa37275e1604aee00d2868a22c432302e4455751",
+          "comment": "dist reference: fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/json-schema.git",
-          "comment": "source reference: b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "comment": "source reference: fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "type": "website",
@@ -1288,18 +1288,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/json-schema/tree/2.6.2",
+          "url": "https://github.com/opis/json-schema/tree/2.6.3",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "value": "fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "value": "fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1308,10 +1308,10 @@
       ]
     },
     {
-      "bom-ref": "opis/string-2.1.0.0",
+      "bom-ref": "opis/string-2.2.0.0",
       "type": "library",
       "name": "string",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "group": "opis",
       "description": "Multibyte strings as objects",
       "author": "Marius Sarca, Sorin Sarca",
@@ -1322,17 +1322,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/string@2.1.0",
+      "purl": "pkg:composer/opis/string@2.2.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/string/zipball/3e4d2aaff518ac518530b89bb26ed40f4503635e",
-          "comment": "dist reference: 3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "url": "https://api.github.com/repos/opis/string/zipball/56523d2610f4bf77b7400644b4cadf578b157a11",
+          "comment": "dist reference: 56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/string.git",
-          "comment": "source reference: 3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "comment": "source reference: 56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "type": "website",
@@ -1346,18 +1346,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/string/tree/2.1.0",
+          "url": "https://github.com/opis/string/tree/2.2.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "value": "56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "value": "56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1366,10 +1366,10 @@
       ]
     },
     {
-      "bom-ref": "opis/uri-1.1.0.0",
+      "bom-ref": "opis/uri-1.2.0.0",
       "type": "library",
       "name": "uri",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "group": "opis",
       "description": "Build, parse and validate URIs and URI-templates",
       "author": "Marius Sarca, Sorin Sarca",
@@ -1380,17 +1380,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/uri@1.1.0",
+      "purl": "pkg:composer/opis/uri@1.2.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/uri/zipball/0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a",
-          "comment": "dist reference: 0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "url": "https://api.github.com/repos/opis/uri/zipball/d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47",
+          "comment": "dist reference: d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/uri.git",
-          "comment": "source reference: 0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "comment": "source reference: d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "type": "website",
@@ -1404,18 +1404,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/uri/tree/1.1.0",
+          "url": "https://github.com/opis/uri/tree/1.2.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "value": "d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "value": "d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "name": "cdx:composer:package:type",
@@ -29670,19 +29670,19 @@
       ]
     },
     {
-      "ref": "opis/json-schema-2.6.2.0",
+      "ref": "opis/json-schema-2.6.3.0",
       "dependsOn": [
-        "opis/string-2.1.0.0",
-        "opis/uri-1.1.0.0"
+        "opis/string-2.2.0.0",
+        "opis/uri-1.2.0.0"
       ]
     },
     {
-      "ref": "opis/string-2.1.0.0"
+      "ref": "opis/string-2.2.0.0"
     },
     {
-      "ref": "opis/uri-1.1.0.0",
+      "ref": "opis/uri-1.2.0.0",
       "dependsOn": [
-        "opis/string-2.1.0.0"
+        "opis/string-2.2.0.0"
       ]
     },
     {
@@ -29922,7 +29922,7 @@
         "guzzlehttp/guzzle-7.17.0.0",
         "jwadhams/json-logic-php-1.5.1.0",
         "minishlink/web-push-11.0.0.0",
-        "opis/json-schema-2.6.2.0",
+        "opis/json-schema-2.6.3.0",
         "phpoffice/phpspreadsheet-5.12.0.0",
         "phpseclib/phpseclib-4.0.4.0",
         "react/async-4.3.0.0",
