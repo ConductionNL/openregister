@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Service\Task\TaskCalendarProjector;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskState;
@@ -343,6 +344,9 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 		}
 
 		try {
+			// The task's copy in its assignee's calendar goes first: a delete of the row alone leaves that VTODO
+			// behind, and a refresh that writes the task again would put a second copy next to it.
+			$this->projector()->remove(taskUuid: (string) $task->getUuid());
 			$this->mapper()->delete($task);
 		} catch (Throwable) {
 			return 'failed';
@@ -459,6 +463,15 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	private function service(): TaskServiceInterface {
 		return $this->container->get(TaskServiceInterface::class);
 	}//end service()
+
+	/**
+	 * The writer of a task's copy in its assignee's calendar.
+	 *
+	 * @return TaskCalendarProjector
+	 */
+	private function projector(): TaskCalendarProjector {
+		return $this->container->get(TaskCalendarProjector::class);
+	}//end projector()
 
 	/**
 	 * The task mapper.
