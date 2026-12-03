@@ -23,13 +23,15 @@ export function sentenceName(title) {
 /**
  * What one item of a schema is called inside a sentence: the schema's
  * `mailObjectName` ("work queue item") when it sets one, else its title in
- * the reader's language (`configuration.titles`, see schemaTitles.js) in
- * sentence case ("case", "zaak").
+ * the reader's language in sentence case ("case", "zaak"): the title of the
+ * app's offered create dialog, else `configuration.titles` (see
+ * schemaTitles.js), so the button reads as its section.
  *
  * @param {object|null} schema The schema.
+ * @param {object|null} [offered] The create dialog an app offers for it, if any.
  * @return {string}
  */
-export function itemName(schema) {
+export function itemName(schema, offered = null) {
 	const name = schema?.configuration?.mailObjectName
-	return typeof name === 'string' && name.trim() !== '' ? name.trim() : sentenceName(schemaTitle(schema))
+	return typeof name === 'string' && name.trim() !== '' ? name.trim() : sentenceName(schemaTitle(schema, offered))
 }
