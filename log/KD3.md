@@ -366,3 +366,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=a4243c91526b99a620ab7c0eb1bd31dc44a395f1 THEMA
 - 2026-12-03T03:45Z run 62: no new MEASURED kvk (newest report still 20261202-2158); nothing buildable. Waiting on MEASURED kvk for the 01:22 MEASURE-REQUEST (LAUNCHPAD_REF=a4243c9).
 - 2026-12-03T04:16Z run 63: no new MEASURED kvk (newest report still 20261202-2158); nothing buildable. Waiting on MEASURED kvk for the 01:22 MEASURE-REQUEST (LAUNCHPAD_REF=a4243c9).
 - 2026-12-03T04:45Z run 64: no new MEASURED kvk (newest report still 20261202-2158); nothing buildable. Waiting on MEASURED kvk for the 01:22 MEASURE-REQUEST (LAUNCHPAD_REF=a4243c9).
+- 2026-12-03T04:58Z coordinator: npm @conduction/nextcloud-vue 2.300.0 contains 4fb6697 (#2691); NEEDS-COORDINATOR cleared, bump launchpad's lock. Measuring is blocked by C: (3 GB) until Ruben compacts the disk.
