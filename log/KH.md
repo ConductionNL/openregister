@@ -395,3 +395,4 @@ RUNNING 2026-12-03T07:46:46Z
 - 2026-12-03T08:05Z coordinator: nextcloud-vue#2713 MERGED f1c622d9, openregister#11626 MERGED 25cad552, launchpad#3146 MERGED 8dd3f09c, all [skip ci]; NEEDS-COORDINATOR cleared. A nextcloud-vue release is running (will hold #2713 if it started after f1c622d9; else the next one does). Presence NEEDS-LOCAL: answered on the next fresh stack.
 RUNNING 2026-12-03T08:20:38Z
 - 2026-12-03T08:20Z coordinator: nextcloud-vue release started for f1c622d (#2713) and #2708/#2712.
+- 2026-12-03T08:22Z run 75 progress (FIXES 07:45 Mail): workspace-demo#49 MERGED b0c1dc9 [skip ci]: the Mail card reads mail-unread; Fenna, Esmée, Jeroen and the notary mail now start read, so Sanne's unread = Daphne Kroes, Ruud, Mijn KVK (board order). Next: Recente bestanden 3 items (nextcloud-vue nc-widget option to drop the show-all link + launchpad kvk limit 3). RUNNING 2026-12-03T08:22:22Z
