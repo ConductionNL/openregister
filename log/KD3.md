@@ -410,3 +410,5 @@ NEEDS-COORDINATOR: merge launchpad #3156 (squash, title + " [skip ci]", outside 
 MEASURE-REQUEST kvk LAUNCHPAD_REF=83826420a653085b71f46367fe4ea96d81fddc0c boards=LpTeamLead
 - 2026-12-03T09:28Z run 73 ends (lease released). Next: read MEASURED for 8382642 (figure font, Actie label colour now live); remaining flags: band height, Termijnen dot/weights/orange dots, Doorlooptijd row spacing 36px, Agenda rows 64px, Team vandaag (KH).
 - 2026-12-03T09:26Z coordinator: launchpad#3156 MERGED 98220dcf [skip ci]; NEEDS-COORDINATOR cleared.
+- 2026-12-03T09:26Z launchpad #3156 MERGED (squash 98220dcf35c6f1af4b0924a482da2f9df00255af, by coordinator); NEEDS-COORDINATOR merge cleared.
+MEASURE-REQUEST kvk LAUNCHPAD_REF=98220dcf35c6f1af4b0924a482da2f9df00255af boards=LpTeamLead
