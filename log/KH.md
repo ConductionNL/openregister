@@ -462,3 +462,4 @@ RUNNING 2026-12-03T10:50:10Z
 - Sanne's work: "Inschrijving eenmanszaak, Sem de Bruijn" (HR-2026-0414) in Mijn werkvoorraad and a case that waits on the company in Mijn werk, as on the boards. The Dashboard summary "1 afspraak aan de balie" instead of "3 vragen van het KCC".
 - Agenda meta lines per appointment ("kamer 3.08 · Ruud Hofstede", "balie 2 · inschrijving eenmanszaak", "kamer 3.08 · verdeling december"), all now "kamer 3.08". News meta lines ("servicedesk", "vrijdag · kantoor Utrecht"), now "Ruud Hofstede" and "maandag".
 - Done since 09:23: team registratie holds 42 open cases and the KCC colleagues are out of Team vandaag and the team strip, doorlooptijd 3,4, Thomas Akkerman's cases, Mail down to the board's three messages, Recente bestanden to the three files, and "Uitschrijving vof, Groenwerk" in Mijn werk.
+RUNNING 2026-12-03T12:13:27Z
