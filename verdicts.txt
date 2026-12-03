@@ -6332,3 +6332,4 @@
 11603 c3aedbeedce24f8bccd8417fa5226226294f51eb APPROVE integrator-cloud: new zuidwaard example-set JSON + cast test, data only
 11605 07b5ec2dc161c90c916365a6e68ce42cdb914116 APPROVE integrator-cloud: new voorbeeldzaken example-set JSON + cast test, data only
 11612 8c67d4c71756e61980d978fba5785954b2fda850 APPROVE integrator-cloud: refresh re-encodes schema text properties holding arrays as JSON text before update (same list a change uses); unchanged check untouched; red/green unit test added
+11612 44daccb7462857f131b3987f562188c758e32286 APPROVE integrator-cloud: + removed example-set task first removes its assignee-calendar VTODO via TaskCalendarProjector::remove (no-op without projection state), unit tests updated
