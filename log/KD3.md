@@ -444,3 +444,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=<development head after #3164 merges> THEMATIQ
 - 2026-12-03T10:12Z run 76 ends (lease released). Next: read MEASURED; remaining soft items: Agenda rows 64px with small petrol time, Termijnen title dot and bold columns, Team vandaag (KH).
 - 2026-12-03T10:13Z coordinator: launchpad#3164 MERGED 553be3ba [skip ci]; NEEDS-COORDINATOR cleared; LpTeamLead + LpStart are in the queued full kvk run.
 RUNNING 2026-12-03T10:15:21Z
+- 2026-12-03T10:18Z run 77: building nextcloud-vue feat/calendar-start-list-vars (start-time agenda list reads --cn-calendar-start-*, defaults today's) for the Agenda rows 64px/petrol time on LpTeamLead and LpStart.
