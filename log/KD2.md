@@ -406,3 +406,4 @@ RUNNING 2026-12-03T10:12:10Z
 - 2026-12-03T10:14Z run 95: MERGED (squash, [skip ci], head fc5050f verified) launchpad #3157 (3c847fe): kvk registratie team strip --cn-people-avatars-size 38px + content.order the board's nine (SV YD IB MH PK TA NE LG RH) + limit 9.
 NOTE PIN kvk LAUNCHPAD_REF=3c847fe6d343d6a563154db02f3c46b2fa8465a5 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751
 MEASURE-REQUEST kvk LAUNCHPAD_REF=3c847fe6d343d6a563154db02f3c46b2fa8465a5 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751 boards=kvk-LpStart
+- 2026-12-03T10:14Z run 95 progress: badge start x 548 vs 496 root cause: in CnWidgetWrapper singleRow the header-left group keeps flex 1 1 auto (header is display:contents), so it eats the free space before the body; plus people widget padding 8. Building nextcloud-vue --cn-widget-single-row-title-grow (default 1) and kvk seed: grow 0, body offset -6px, padding 18px 22px, head note 14px.
