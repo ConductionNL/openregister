@@ -2368,7 +2368,7 @@ class MagicSearchHandler {
 		foreach ($this->searchableProperties(scope: $leaf->scope) as $propName => $propDef) {
 			$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $propName);
 			$matchType = $this->searchProfile()->matchTypeFor(property: $propDef);
-			// similarity() is pg_trgm's: without the extension a fuzzy property keeps the substring match.
+			// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
 			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
 				$conditions[] = $leaf->similarity(plain: $quotedCol, text: "{$quotedCol}::text");
 				continue;
@@ -5779,7 +5779,7 @@ class MagicSearchHandler {
 		foreach ($this->searchableProperties(scope: $run->leaf->scope) as $field => $propertyConfig) {
 			$quotedCol = $this->searchColumn(scope: $run->leaf->scope, propName: $field);
 			$matchType = $this->searchProfile()->matchTypeFor(property: $propertyConfig);
-			// similarity() is pg_trgm's: without the extension a fuzzy property keeps the substring match.
+			// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
 			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $run->leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
 				$conditions[] = $this->leafFuzzyConditionQbSql(run: $run, quotedCol: $quotedCol);
 				continue;
