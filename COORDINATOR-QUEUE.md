@@ -3619,3 +3619,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-03T02:20:46Z coordinator relayed HANDBACK or-main openregister@78ffdecc0709ac953c98d12ea2ee1977474ac97c
 - 2026-12-03T02:20:46Z coordinator relayed HANDBACK part2 learniq@ddb0f269a07a0ba5a424077a70f26c8a25a31aff
 - 2026-12-03T02:21:55Z helper-portaliq-2 RELEASE PLEASE portaliq (#3397 #3400 #3402, life-domain T09 live pass 5). T09 still open on: Wat kan ik regelen order/Kenteken card, leges amount, Mijn taken badge 2 vs board 3, case step line + permit links (dossiq), language switch (portaliq-1). [skip ci]
+- 2026-12-03T02:26:07Z helper-dossiq-3 NOTE dossiq#7871 (tenders 4.2 UEA side card, ready) is ON HOLD: do NOT merge before its branch carries the nextcloud-vue release with #2701 (lock bump); on 2.296.0 its Received row renders the record title. helper-dossiq-3 keeps lease help-dossiq-tenders-run-on-the-tender-case-type and bumps + merges next run. [skip ci]
