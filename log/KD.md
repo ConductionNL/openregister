@@ -286,3 +286,7 @@ RUNNING 2026-12-03T05:40:14Z
 - 2026-12-03T05:40:51Z run 84 progress: nextcloud-vue v2.301.0 (05c7cf79, #2700) tagged and published 05:31, npm still processing; launchpad lock bump to ^2.301.0 follows when npm serves it.
 - 2026-12-03T05:47:51Z run 84 progress: opened launchpad#3139 (lock -> nextcloud-vue 2.301.0 with #2700; npm ci + build green); merging after the :45-:59 window.
 - 2026-12-03T05:48Z coordinator: npm serves @conduction/nextcloud-vue 2.301.0 (#2700): bump launchpad's lock now.
+- 2026-12-03T06:00:29Z run 84: launchpad#3139 MERGED 383a0455 (lock -> nextcloud-vue 2.301.0 with #2700, activates #3130 Mijn werk case-type pill). npm ci + build green.
+NOTE PIN kvk LAUNCHPAD_REF=383a045568c00838c456871539334ee74c24be0a
+MEASURE-REQUEST kvk launchpad=383a045568c00838c456871539334ee74c24be0a boards=Dashboard
+- 2026-12-03T06:00:29Z run 84 end: next event: MEASURED kvk with launchpad >= 383a0455 (Dashboard); then fix the next flag. Lease released.
