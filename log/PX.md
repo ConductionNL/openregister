@@ -135,3 +135,8 @@ RUNNING 2026-12-03T07:32:49Z
 - 2026-12-03 07:36 UTC: design-system #1337 merged (c414088, [skip ci]).
 - MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=c414088 boards=kvk-CreateMenu,kvk-AppMenu,kvk-Header (expect CreateMenu 7/0 without the page background row; AppMenu and Header unchanged)
 - 2026-12-03T07:37Z coordinator: design-system#1337 MERGED c414088b [skip ci]; NEEDS-COORDINATOR cleared; the CreateMenu/AppMenu MEASURE-REQUEST is queued.
+- 2026-12-03T07:45Z FIXES kvk 20261203-0634 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261203-0634.md), most impactful first:
+- Create menu: the page behind the menu is the Dossiq case list on white against the board's empty grey page, which counts as 1 high. Capture overlay boards (Create menu, App menu) on an empty page, or skip the page background on them.
+- Launchpad start team strip: Sanne and Ruud pair as one missing badge and one extra name pill each (4 medium), while the other nine count as data. Pair avatar badges by initials or position, not by their accessible name.
+- Compare icon style (outline against filled). The Create menu's filled icons pass with 0 flags although they are its most visible difference after the label colour.
+- Done since 23:14: figure tiles pair by position (3,4 against 3,0), and the Sidebar is captured as the nav only.

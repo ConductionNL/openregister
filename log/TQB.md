@@ -271,3 +271,10 @@ RUNNING 2026-12-03T05:06:16Z
 - 2026-12-03T07:07Z run 82: no new report since 20261202-2158 and no new coordinator FIXES or NOTE TQB since 05:05 (taken in run 78). Event needed: MEASURED kvk with THEMATIQ_REF >= 4a2162a (MEASURE-REQUEST 05:26 stands). Lease free.
 - 2026-12-03T07:31Z MEASURED kvk 20261203-0634 reports/kvk/20261203-0634: kvk-AppMenu 0/0, kvk-CreateMenu 8/0, kvk-Dashboard 2/5, kvk-Header 1/0, kvk-LpStart 5/4, kvk-LpTeamLead 5/4, kvk-Sidebar 1/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=b07960c1f08834b371e948091c1d9e02b3891981 DOSSIQ_REF=4892dd6764c3b72090caf1f8e47c5b40627f3e2d PIPELINQ_REF=a720b30fd92097677f96df297de4087ba3766dab THEMATIQ_REF=d56a876e2c72e9e7956d51508a71ff9656a9b737 LAUNCHPAD_REF=383a045568c00838c456871539334ee74c24be0a DESIGN_SYSTEM_REF=e31e8b2ebb316daa4e6ef072b3bcb92567386c8c WORKSPACE_DEMO_REF=2d38378e2c0364fac99dc3ab264fc4bed18ceeb4)
 RUNNING 2026-12-03T07:32:49Z
+- 2026-12-03T07:45Z FIXES kvk 20261203-0634 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261203-0634.md), most impactful first:
+- Create menu: set the five item labels in dark grey rgb 52, 52, 52 (now petrol rgb 0, 82, 110); keep the icon petrol. This clears 5 high on the Create menu.
+- Create button "+": make the icon white rgb 255, 255, 255 (now petrol), closed and open. This clears the Header's one high and 1 high on the Create menu, so the Header meets the exit.
+- Create menu: use outline icons (envelope, document, calendar, person) as on the board instead of the filled ones, same 18px on the 32px light petrol tile. Not counted, but the most visible difference after the label colour.
+- Create menu: open it 4px lower (3px over the header edge, now 7px) and align its right edge with the button (now 2px further left). This clears 1 high.
+- Dashboard header: search placeholder "Zoek in alle apps" (now "Zoek op het intranet"). Not counted.
+- Login: hide the "Wachtwoord weergeven" eye button, or accept it as the one medium within the exit. Give the "Onthoud mij" checkbox a 1px grey border (rgb 118, 118, 118) and start its label at x 102.

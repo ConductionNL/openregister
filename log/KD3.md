@@ -378,3 +378,11 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=1a2fd55006e374d897296e653fcfa7e8cb210399 THEMA
 - 2026-12-03T07:15Z run 70: no new MEASURED kvk (newest report still 20261202-2158); nothing buildable. Waiting on MEASURED kvk for the 05:10 MEASURE-REQUEST (LAUNCHPAD_REF=1a2fd55).
 - 2026-12-03T07:31Z MEASURED kvk 20261203-0634 reports/kvk/20261203-0634: kvk-AppMenu 0/0, kvk-CreateMenu 8/0, kvk-Dashboard 2/5, kvk-Header 1/0, kvk-LpStart 5/4, kvk-LpTeamLead 5/4, kvk-Sidebar 1/0, kvk-SignIn 0/1 (local, refs: OPENREGISTER_REF=b07960c1f08834b371e948091c1d9e02b3891981 DOSSIQ_REF=4892dd6764c3b72090caf1f8e47c5b40627f3e2d PIPELINQ_REF=a720b30fd92097677f96df297de4087ba3766dab THEMATIQ_REF=d56a876e2c72e9e7956d51508a71ff9656a9b737 LAUNCHPAD_REF=383a045568c00838c456871539334ee74c24be0a DESIGN_SYSTEM_REF=e31e8b2ebb316daa4e6ef072b3bcb92567386c8c WORKSPACE_DEMO_REF=2d38378e2c0364fac99dc3ab264fc4bed18ceeb4)
 - RUNNING 2026-12-03T07:32Z
+- 2026-12-03T07:45Z FIXES kvk 20261203-0634 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261203-0634.md), most impactful first:
+- Termijnen in gevaar action buttons: text rgb 52, 52, 52 (now petrol) and border rgb 190, 190, 190. This clears all 4 medium.
+- Figure tiles: take KD2's tile fix (Ciutadella, 33.6px line) if the page has its own tile. This clears 4 high.
+- Greeting band: 4px less height, greeting at y 135 (now 140), tiles at y 229 (now 238). This clears 1 high.
+- Termijnen in gevaar: no dot before the case title, company and behandelaar in regular weight (now bold), upcoming termijn dots in orange.
+- Figure second lines: "+3 sinds vrijdag", "norm 5, vorige maand 3,9", "2 al over tijd" and "3 inschrijvingen" (now "in het hele team", "norm 5 werkdagen", "inclusief over tijd", "balie Utrecht").
+- Doorlooptijd per zaaktype: rows 36px apart (now 31), subtitle "werkdagen, afgesloten in november", footnote as on the board. Agenda rows 64px (now 54).
+- Team vandaag: present colleagues first, presence as a coloured dot with Aanwezig, Thuis or Verlof tot <date>, short role line. Depends on KH's roster and presence.

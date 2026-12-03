@@ -308,3 +308,11 @@ RUNNING 2026-12-03T07:40:15Z
 NEEDS-COORDINATOR nextcloud-vue release containing 66cd405 (#2709; [skip ci] merge, npm latest 2.301.1 lacks it). Also merge launchpad#3142 (squash, title ending [skip ci]) after :59 if no KD run has by then.
 - 2026-12-03T07:44:24Z run 89 end: next event: npm serves a nextcloud-vue release with 66cd405 -> KD bumps launchpad's lock, then MEASURE-REQUEST Dashboard (the pending request for 9650819 still stands). Lease released.
 - 2026-12-03T07:45Z coordinator: nextcloud-vue release started for 66cd405 (#2709; standing OK). launchpad#3142 gets merged after :59 by the coordinator. NEEDS-COORDINATOR noted.
+- 2026-12-03T07:45Z FIXES kvk 20261203-0634 (coordinator; comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt, full list compare2 fixes-20261203-0634.md), most impactful first:
+- Dashboard: show the "Widgets aanpassen" button (pencil icon, bordered) at the right of the greeting instead of "Nog 9 widgets worden geladen" and "Meer". The loading text stays while all six widgets have loaded. This clears 2 medium.
+- Mijn werk action pills (Inschrijven, Wijzigen, Uitschrijven): font weight 500 (now 600). This clears 3 medium.
+- Nieuws van KVK and Recente bestanden: 31px from the card title to the first row (now 35px, overshot from 24 to 26px at 23:14). This clears both high; with the two items above the Dashboard meets the exit.
+- Mail: at most three messages, one line "sender: subject" with a meta line (time, bijlage), so the card is 268px as on the board. Now seven messages on two lines, 565px high.
+- Recente bestanden: files only, no folders, at most three, each with a meta line app · case number · time.
+- Mijn werk: drop the dot before the title, give the title column about 245px (now about 140), title "zaaktype, company", meta "case number · stap x van y · ..." allowed to wrap.
+- Row bars: orange rgb 255, 147, 0 on Nieuws van KVK rows (now petrol); Agenda bar by type (balie magenta rgb 170, 65, 140, telefonisch orange, others petrol); urgent KCC row orange instead of red rgb 215, 13, 13. Agenda rows 65px (now 58).
