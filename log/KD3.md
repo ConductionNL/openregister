@@ -436,3 +436,4 @@ RUNNING 2026-12-03T10:06:26Z
 NEEDS-COORDINATOR: start a nextcloud-vue release from main containing d545d01 (#2720); KD3 bumps launchpad's lock when npm serves it.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=824f8599fbde273ac8b0c318f9ed23b82b0bbb71 THEMATIQ_REF=e015b79d8868f3e84b17a7f20540b37fa5079df7 boards=LpTeamLead
 - 2026-12-03T10:08Z run 75 ends (lease released). Next: lock bump once npm has #2720; read MEASURED. Remaining soft items: Agenda rows 64px with small petrol time, Termijnen title dot and bold columns, Team vandaag (KH).
+- 2026-12-03T10:08Z coordinator: npm now serves @conduction/nextcloud-vue 2.308.0 (latest) with d545d01 (#2720); no new release needed; bump launchpad's lock to ^2.308.0. NEEDS-COORDINATOR cleared.
