@@ -703,6 +703,25 @@ An `openregisterOrganisations` entry MAY declare a `quota` (`storage`, `requests
 - **WHEN** the install reports the refusal
 - **THEN** Waterland SHALL be recorded as made by the set, so removing the set deletes it
 
+### Requirement: A cast organisation may declare its TOOI identifier
+
+An `openregisterOrganisations` entry MAY declare `tooi`, a TOOI organisation identifier (`https://identifier.overheid.nl/tooi/id/<type>/<code>`). An organisation the install creates SHALL carry it. An organisation the set made that holds no TOOI identifier SHALL gain it on a later install; one it holds SHALL never change. The catalogue SHALL refuse a value that is not such an identifier. A Woo publication of the organisation names its publisher by this identifier, so a set whose publications carry a Woo category declares one. Example sets use codes no real organisation has (`gemeente/gm9999`, `ministerie/mnre9999`).
+
+#### Scenario: The example municipality publishes its Woo documents
+- **GIVEN** the cast declares Gemeente Zuiddrecht with `tooi` `https://identifier.overheid.nl/tooi/id/gemeente/gm9999` and its publications carry a Woo category
+- **WHEN** the set is installed
+- **THEN** Gemeente Zuiddrecht SHALL carry that TOOI identifier, and its publications SHALL be written with Gemeente Zuiddrecht as publisher
+
+#### Scenario: An earlier install gains the identifier
+- **GIVEN** the set made Gemeente Zuiddrecht before its cast declared a TOOI identifier
+- **WHEN** the set is installed again
+- **THEN** Gemeente Zuiddrecht SHALL carry the declared identifier
+
+#### Scenario: A malformed identifier refuses the set
+- **GIVEN** the cast declares an organisation with `tooi` `gm9999`
+- **WHEN** the catalogue reads the set
+- **THEN** it SHALL refuse the set, naming the organisation and that `tooi` must be a TOOI identifier
+
 ### Requirement: A fragment may give a task its engine key and organisation
 
 A fragment's task MAY declare `taskKey` and `organisation`. Install SHALL write the task with `taskKey` as its engine key when declared, and with the set's own key otherwise. It SHALL write `organisation` as the task's organisation.
