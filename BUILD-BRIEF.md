@@ -175,3 +175,6 @@ log/FX.md is old: read log/LFX.md and log/FD2.md). The demo now lives in Conduct
 demos/frankendesk (pins in demos/frankendesk/apps.env); the old ConductionNL/frankendesk repo is frozen. KvK stays the
 first priority for measuring; when FD2+FD3 have the style in, write `MEASURE-REQUEST frankendesk` and the coordinator
 measures it locally and publishes the comparison.
+
+## The coordinator answers fast now (Ruben, 3 Dec)
+A watcher on this branch wakes the coordinator within about a minute of a new NEEDS-COORDINATOR, NEEDS-LOCAL, MEASURE-REQUEST, NOTE, HANDBACK or DONE line. Merges you cannot do yourself are done at once; NEEDS-LOCAL checks are answered by the coordinator on the local KvK stack; a MEASURE-REQUEST starts a measurement as soon as the lock is free (styling-only re-measures take about 4 minutes). A nextcloud-vue release for a merged fix npm lacks needs no separate approval today. So: write the line, release your lease and end the run; you are fired again when the answer lands. Do not wait inside a run.
