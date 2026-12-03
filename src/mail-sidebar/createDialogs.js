@@ -14,7 +14,9 @@
  * cancels. The context carries `initialData` (the schema's mail template filled
  * from the open mail), `register` and `schema` (the objects the panel knows)
  * and `mail` (`{ accountId, messageId }`). The panel then connects the mail to
- * the created object, as it does after its own form.
+ * the created object, as it does after its own form. An optional `title` is
+ * the schema's name in the reader's language: the panel titles the schema's
+ * section with it (schemaTitles.js) and lists the offered schemas first.
  *
  * @spec openspec/specs/mail-sidebar/spec.md
  */

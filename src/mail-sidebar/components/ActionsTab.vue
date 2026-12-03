@@ -18,7 +18,7 @@
 				class="or-action-block"
 				:class="{ 'or-action-block--busy': isBusy(schema) }">
 				<label class="or-action-label" :for="'or-action-search-' + schema.id">
-					{{ schema.title }}
+					{{ sectionTitle(schema) }}
 				</label>
 				<div
 					v-if="pickedObject(schema)"
@@ -31,12 +31,12 @@
 							type="search"
 							class="or-action-input"
 							:value="searchTerms[schema.id]"
-							:aria-label="schema.title"
+							:aria-label="sectionTitle(schema)"
 							disabled>
 					</div>
 					<div class="or-action-result or-action-result--picked">
 						<ObjectRow
-							:kind="schema.title"
+							:kind="sectionTitle(schema)"
 							:identifier="objectIdentifier(pickedObject(schema))"
 							:name="String(objectName(pickedObject(schema)))"
 							:status="objectStatus(pickedObject(schema))"
@@ -50,7 +50,7 @@
 					<NcLoadingIcon :size="20" />
 					<span>{{
 						t('openregister', 'Creating {name}…', {
-							name: itemName(schema),
+							name: itemName(schema, offeredDialog(schema)),
 						})
 					}}</span>
 				</div>
@@ -84,7 +84,7 @@
 								@keydown.enter="linkObject(schema, obj)"
 								@keydown.space.prevent="linkObject(schema, obj)">
 								<ObjectRow
-									:kind="schema.title"
+									:kind="sectionTitle(schema)"
 									:identifier="objectIdentifier(obj)"
 									:name="String(objectName(obj))"
 									:status="objectStatus(obj)"
@@ -97,7 +97,7 @@
 							class="or-action-nomatch">
 							{{
 								t('openregister', 'No {name} matches “{term}”.', {
-									name: itemName(schema),
+									name: itemName(schema, offeredDialog(schema)),
 									term: searchTerms[schema.id],
 								})
 							}}
@@ -114,7 +114,7 @@
 						<Plus :size="20" />
 						{{
 							t('openregister', 'New {name} from this mail', {
-								name: itemName(schema),
+								name: itemName(schema, offeredDialog(schema)),
 							})
 						}}
 					</button>
@@ -149,6 +149,7 @@ import ObjectRow from './ObjectRow.vue'
 import { createDialogFor } from '../createDialogs.js'
 import { displayNameOf } from '../displayNames.js'
 import { objectHandler, objectIdentifier, objectStatus } from '../objectRow.js'
+import { offeredFirst, schemaTitle } from '../schemaTitles.js'
 import { itemName } from '../sentenceName.js'
 
 /**
@@ -363,13 +364,37 @@ export default {
 		 * @return {void}
 		 */
 		showMailSchemas(allSchemas) {
-			this.schemas = allSchemas.filter((s) => {
-				const lt = s.configuration?.linkedTypes || []
-				return lt.includes('mail')
-			})
+			this.schemas = offeredFirst(
+				allSchemas.filter((s) => {
+					const lt = s.configuration?.linkedTypes || []
+					return lt.includes('mail')
+				}),
+				(s) => this.offeredDialog(s),
+			)
 			for (const schema of this.schemas) {
 				this.loadInitialResults(schema)
 			}
+		},
+
+		/**
+		 * The create dialog an app offers for this schema, or null.
+		 *
+		 * @param {object} schema The schema.
+		 * @return {object|null}
+		 */
+		offeredDialog(schema) {
+			return createDialogFor(this.registerCache[schema.id], schema)
+		},
+
+		/**
+		 * A section's title: the schema's name in the reader's language.
+		 *
+		 * @param {object} schema The schema.
+		 * @return {string}
+		 * @spec openspec/specs/mail-sidebar/spec.md
+		 */
+		sectionTitle(schema) {
+			return schemaTitle(schema, this.offeredDialog(schema))
 		},
 
 		/**
@@ -636,7 +661,7 @@ export default {
 					mail: { accountId: this.accountId, messageId: this.messageId },
 				})
 			} catch {
-				showError(t('openregister', 'Failed to create {name} from email', { name: itemName(schema) }))
+				showError(t('openregister', 'Failed to create {name} from email', { name: itemName(schema, this.offeredDialog(schema)) }))
 				return
 			}
 			if (created && (created.id || created.uuid)) {
@@ -680,7 +705,7 @@ export default {
 				const detail = err.response?.data?.error || err.response?.data || ''
 				showError(
 					t('openregister', 'Failed to create {name} from email', {
-						name: itemName(schema),
+						name: itemName(schema, this.offeredDialog(schema)),
 					}),
 				)
 				console.error('[ActionsTab] Create from email failed:', detail, err)

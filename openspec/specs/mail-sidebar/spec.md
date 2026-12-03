@@ -576,7 +576,7 @@ The panel SHALL follow the mail boards WpPanel, MlThreadPanel and MlLinkWorkPack
 
 ### REQ-001b: An app's own create dialog for its schema
 
-An app that owns a schema MAY replace the panel's generic "New … from this mail" form with its own create dialog. It offers the dialog by pushing `{ register, schema, open }` onto `window.OCA.OpenRegister.mailCreateDialogs` from a script it loads on Mail's page; `register` and `schema` are slugs or ids, and the order in which the app's script and the panel load does not matter. `open(context)` SHALL show the app's dialog and resolve with the created object, or with null when the person cancels. The context carries `initialData` (the schema's `mailObjectTemplate` filled from the open mail), the `register` and `schema` objects, and `mail` (`{ accountId, messageId }`). The panel then connects the mail to the created object exactly as after its own form. Without an offered dialog for the schema, the panel keeps its generic form.
+An app that owns a schema MAY replace the panel's generic "New … from this mail" form with its own create dialog. It offers the dialog by pushing `{ register, schema, open }` (optionally with `title`, the schema's name in the reader's language, see REQ-001c) onto `window.OCA.OpenRegister.mailCreateDialogs` from a script it loads on Mail's page; `register` and `schema` are slugs or ids, and the order in which the app's script and the panel load does not matter. `open(context)` SHALL show the app's dialog and resolve with the created object, or with null when the person cancels. The context carries `initialData` (the schema's `mailObjectTemplate` filled from the open mail), the `register` and `schema` objects, and `mail` (`{ accountId, messageId }`). The panel then connects the mail to the created object exactly as after its own form. Without an offered dialog for the schema, the panel keeps its generic form.
 
 #### Scenario: An app offers its own dialog
 - **GIVEN** an app has pushed a create dialog for register `dossiq` and schema `case`
@@ -593,6 +593,23 @@ An app that owns a schema MAY replace the panel's generic "New … from this mai
 - **GIVEN** no entry for the schema
 - **WHEN** the person presses "+ New … from this mail"
 - **THEN** the panel's generic create dialog MUST open as before
+
+---
+
+### REQ-001c: The Link tab names its sections in the reader's language, the offered schemas first
+
+Each section of the Link tab SHALL be titled with the schema's name in the reader's language, first match wins: the `title` an app gave its offered create dialog (REQ-001b; the app translates it), then the schema's `configuration.titles` map (`{ "<language>": "<name>" }`, as a property's `titles` modifier) in the page language and then that language's base (`nl` for `nl_NL`), then the stored `title`. The same name, in sentence case, is used inside the tab's sentences ("New zaak from this mail") unless the schema sets `mailObjectName`. The schemas an app offers a create dialog for SHALL come first, the others after them in their own order.
+
+#### Scenario: A Dutch reader sees the case section first, as "Zaak"
+- **GIVEN** a Dutch UI, mail-linked schemas `ActionItem`, `Lead`, `Case` in that order, and dossiq offers a create dialog for `case` with title `Zaak`
+- **WHEN** the person opens the Link tab
+- **THEN** the first section MUST be titled `Zaak`, followed by the other schemas in their order
+- **AND** its create button MUST read "+ New zaak from this mail" in the reader's language ("+ Nieuwe zaak vanuit deze e-mail"), not the stored title
+
+#### Scenario: A schema translates its own title
+- **GIVEN** a schema `Lead` with `configuration.titles` `{ "nl": "Verkoopkans" }` and no offered dialog
+- **WHEN** a reader with language `nl_NL` opens the Link tab
+- **THEN** its section MUST be titled `Verkoopkans`; a reader in a language the map lacks MUST see `Lead`
 
 ---
 
