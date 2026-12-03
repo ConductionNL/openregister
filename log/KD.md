@@ -396,3 +396,5 @@ NOTE PIN kvk THEMATIQ_REF=899e15517cd80652239944df6f4c5862aa8f68e8
 MEASURE-REQUEST kvk launchpad=ee00afff1e31634a72bb11fe60e71220efed1608 thematiq=899e15517cd80652239944df6f4c5862aa8f68e8 boards=Dashboard
 - 2026-12-03T13:18Z run 101 end: next: MEASURED kvk Dashboard with launchpad >= ee00aff, thematiq >= 899e155; then the 12:35 list (Mail one line + meta, Recente bestanden meta, Mijn werk title column). Lease released.
 RUNNING 2026-12-03T13:40:28Z
+- 2026-12-03T13:54Z run 102: progress: thematiq#2710 MERGED 8f1cd91. Building nextcloud-vue feat/nc-widget-item-templates (content.itemTitle/itemMeta templates for API widget rows, {since} from numeric sinceId, {x|relative:time-today}) for Dashboard Mail one line + time and Recente bestanden 'x geleden'; jest 3207 suites / 23803 green.
+NOTE PIN kvk THEMATIQ_REF=8f1cd91d5807dce2f2e0ed068ba85123f9528512
