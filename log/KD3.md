@@ -471,3 +471,4 @@ RUNNING 2026-12-03T11:15:17Z
 - 2026-12-03T11:20Z run 80: npm 2.311.0 (11:15) carries #2729 (showUnreadRows in dist) and #2723; deps equal 2.310.0. launchpad #3174 MERGED (squash 87a77f6c952142316f59029177dee0cf6b925a88, [skip ci], 11:19): ^2.310.0 -> ^2.311.0; npm ci + npm run build green. The kvk Termijnen showUnreadRows:false (#3172) and the Agenda start rows (#3166) are now both live in launchpad development.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=87a77f6c952142316f59029177dee0cf6b925a88 THEMATIQ_REF=e015b79d8868f3e84b17a7f20540b37fa5079df7 boards=LpTeamLead
 - 2026-12-03T11:20Z run 80 ends (lease released). No buildable item left until a MEASURED report for LpTeamLead lands (newest kvk report is 0813; measuring paused for disk). Remaining: Team vandaag (KH).
+- 2026-12-03T11:46Z run 81: no MEASURED report for LpTeamLead yet (newest kvk report 0813; request for launchpad 87a77f6 stands). Nothing buildable; waiting on MEASURED kvk LpTeamLead.
