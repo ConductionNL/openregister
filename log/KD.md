@@ -415,3 +415,6 @@ NOTE PIN kvk LAUNCHPAD_REF=e9368755bded51245ae152b4d68eb9a132abf5c8
 MEASURE-REQUEST kvk launchpad=e9368755bded51245ae152b4d68eb9a132abf5c8 thematiq=8f1cd91d5807dce2f2e0ed068ba85123f9528512 boards=Dashboard
 - 2026-12-03T22:22Z run 104 end: not doable from config (no row field): Mijn werk "stap x van y" meta and the grey bar for a case waiting on the company (needs a generic nextcloud-vue rowMark state rule on pauseWaitingOn). Next event: #3244 merged and MEASURED kvk Dashboard with launchpad >= e936875. Lease released.
 - 2026-12-03T22:22Z coordinator: launchpad#3244 MERGED c3b03870a7edbfad6359bed24881af74f506f182 [skip ci]; NEEDS-COORDINATOR cleared. The kvk Dashboard measurement waits for the disk compaction (see BUILD-BRIEF); it will use launchpad >= c3b03870a7edbfad6359bed24881af74f506f182.
+- 2026-12-03T22:22Z launchpad#3244 MERGED c3b03870a7edbfad6359bed24881af74f506f182 (by coordinator); NEEDS-COORDINATOR for #3244 void.
+NOTE PIN kvk LAUNCHPAD_REF=c3b03870a7edbfad6359bed24881af74f506f182
+MEASURE-REQUEST kvk launchpad=c3b03870a7edbfad6359bed24881af74f506f182 thematiq=8f1cd91d5807dce2f2e0ed068ba85123f9528512 boards=Dashboard
