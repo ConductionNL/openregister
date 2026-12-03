@@ -7991,3 +7991,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T13:04:04Z helper-dossiq-5-20261203T122433-ea335c15 helper-dossiq-5 merged dossiq#8005 (a27e6b17, [skip ci]): grant-cases 3.3 a, Vaststelling/Terugvordering not-yet rows as DqGrant (grant-accountability answers granted, GrantedAmounts; subsidie package 1.21.0), live NC34+PG16 nl
 2026-12-03T13:09:18Z integrator-20261203T124604-77438124 NORESULT tree e90d6ce0f3 prs 2: php-1.log: no Tests line
 2026-12-03T13:09:16Z demo-portals merged portaliq#3493 (review names a chosen card by its label; one title on the ministry Woo page), PtForm Woo form verified live end to end NC34+PG16 as Esther; HANDBACK 3-ministry queued [skip ci]
+2026-12-03T13:09:42Z demo-portals run end: portaliq#3493 merged, HANDBACK 3-ministry portaliq@54c49f6d queued, NOTE for demo-ministry on PtOverview data gaps; no branch left unmerged; lease demo-portals-ministry-live-pass released [skip ci]
