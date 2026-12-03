@@ -167,3 +167,4 @@ RUNNING 2026-12-03T12:33:38Z
 - 2026-12-03T12:34Z NOTE PIN kvk OPENREGISTER_REF=c9ebbcb5740cfd30620fc0ec4ade1bb10d5a570e DOSSIQ_REF=2fa897ab7fe1623708f92a51ba041b1fb6828ff1 PIPELINQ_REF=3e4ced3383c30cd37075d69d6e95b272d221c094 LAUNCHPAD_REF=fa771d8e82495f0658b376cf8d4db5f767869a32 (= the 20261203-1134 measured refs; ready as workspace-demo branch chore/kvk-pin-measured-1134, squash title "chore(kvk): pin the refs measured in kvk 20261203-1134 [skip ci]").
 - 2026-12-03T12:34Z NOTE: delete the temporary dossiq branches chore/nav-count-debug-hook and chore/nav-count-debug-hook-2 (dossiq is outside this box's repo scope).
 - 2026-12-03T12:34Z run 68: lease released. Event needed: the NOTE PIN above on workspace-demo main; the next run then writes DONE (both boards 0/0).
+- 2026-12-03T12:37Z coordinator: workspace-demo#54 (chore/kvk-pin-measured-1134) MERGED c647a551 [skip ci]; the NOTE PIN is on workspace-demo main.
