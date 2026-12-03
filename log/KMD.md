@@ -52,3 +52,5 @@ NEEDS-LOCAL: (a) 'Verhuizing inschrijven' on a kvk-verhuizing case for 90412736 
 - 2026-12-03T05:24Z every reopened item merged and handed back.
 DONE
 - 2026-12-03T05:24Z coordinator: openregister#11614 MERGED 0caa5266, dossiq#7897 MERGED 38c668f4, portaliq#3438 MERGED 7779ffb8, all [skip ci]; NEEDS-COORDINATOR cleared. HANDBACK their shas if not yet.
+- 2026-12-03T05:24Z all three shas (0caa5266, 38c668f4, 7779ffb8) were already handed back above; nothing left for KMD.
+DONE
