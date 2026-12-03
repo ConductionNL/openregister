@@ -91,3 +91,4 @@ RUNNING 2026-12-02T23:18:47Z
 - 2026-12-02T23:22Z run 38: lease released. Event needed: NEEDS-LOCAL answer above or a MEASURED kvk report.
 - 2026-12-02T23:33Z run 39: idle; no kvk report newer than 20261202-2158 and no answer to the 23:22 NEEDS-LOCAL (Werkvoorraad count request). Event needed: that NEEDS-LOCAL answer or a MEASURED kvk report.
 - 2026-12-03T00:03Z run 40: idle; no kvk report newer than 20261202-2158 and no answer to the 23:22 NEEDS-LOCAL (Werkvoorraad count). AppMenu exit holds; Sidebar's one high needs that answer. Event needed: NEEDS-LOCAL answer or a MEASURED kvk report.
+- 2026-12-03T00:33Z run 41: idle; no kvk report newer than 20261202-2158 and no answer to the 23:22 NEEDS-LOCAL (Werkvoorraad count). AppMenu exit holds; Sidebar's one high needs that answer. Event needed: NEEDS-LOCAL answer or a MEASURED kvk report.
