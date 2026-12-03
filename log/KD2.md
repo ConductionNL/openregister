@@ -473,3 +473,4 @@ RUNNING 2026-12-03T13:42:25Z
 NOTE PIN kvk LAUNCHPAD_REF=13a4d49a30bae9f9a74268fd5dd46ef876066143 THEMATIQ_REF=c98ea13e3a48eb048c7655ad8814d2acc4d670d3
 MEASURE-REQUEST kvk LAUNCHPAD_REF=13a4d49a30bae9f9a74268fd5dd46ef876066143 THEMATIQ_REF=c98ea13e3a48eb048c7655ad8814d2acc4d670d3 boards=kvk-LpStart
 - 2026-12-03T14:00Z run 103 ends (lease released). Next: read the MEASURED kvk LpStart report; on the NEEDS-LOCAL answers (team strip heights 12:55Z, Snel naar heading colour 12:32Z), fix them; Vandaag eerst rows wait on KH data.
+- 2026-12-03T14:13Z run 104: nothing to do now: no MEASURED kvk since 20261203-1134 (request 14:00Z for LAUNCHPAD_REF 13a4d49 pending) and the NEEDS-LOCAL answers (team strip heights 12:55Z, Snel naar heading colour 12:32Z) are still open. Needs: MEASURED kvk LpStart or a NEEDS-LOCAL answer. Ends.
