@@ -7799,3 +7799,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T05:19:55Z session-20261203T032813-92374702 helper-dossiq-2 merged dossiq#7900 (squash 5c63e6d4, [skip ci]): grant 3.4, parity row 15.2 built (case page evidence); rating left to the audit. [skip ci]
 2026-12-03T05:20:49Z session-20261203T032813-92374702 helper-dossiq-2 merged dossiq#7901 (09fcf5e1, [skip ci]): social 5.3 parity row 14.2 built. [skip ci]
 2026-12-03T05:21:25Z session-20261203T032813-92374702 helper-dossiq-2 merged dossiq#7902 (a77855d9, [skip ci]): vth 4.4 parity row 11.56 built. [skip ci]
+2026-12-03T05:22:10Z session-20261203T032813-92374702 helper-dossiq-2 merged dossiq#7903 (72f81f30, [skip ci]): complaints 4.3 parity row 2.53 built. [skip ci]
