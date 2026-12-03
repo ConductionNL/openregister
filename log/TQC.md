@@ -162,3 +162,4 @@ RUNNING 2026-12-03T10:33:30Z
 - 2026-12-03T12:35Z coordinator FIXES from kvk report 20261203-1134 (comparison https://claude.ai/artifact/5XiHj5NpGHRZSHhj9v6BQt):
 - Sidebar: the board's filled gear glyph for Geavanceerd and item labels at 42px instead of 40px. Within the tolerance, so only if cheap.
 - Done since 09:23: the Werkvoorraad count badge, orange pill with 42 (the Sidebar's one high; it now meets the exit at 0 / 0).
+RUNNING 2026-12-03T12:33:38Z
