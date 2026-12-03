@@ -349,3 +349,4 @@ RUNNING 2026-12-03T05:06:25Z
 - 2026-12-03T05:46Z run 67 end. Open KH items: openregister#11615 merge + HANDBACK, NEEDS-LOCAL header search (above), presence and 13:08 NEEDS-LOCAL, doorlooptijd 3,0 vs 3,4. Lease released.
 - 2026-12-03T05:47Z openregister#11615 MERGED 3048a20d6bbb0f1d161701ad339b2402e11c5ff6 (mock-register search names). NEEDS-COORDINATOR for #11615 resolved. HANDBACK apps-extra-cb: OPENREGISTER_REF=3048a20d6bbb0f1d161701ad339b2402e11c5ff6 (header search; no dossiq/thematiq change). NOTE PIN kvk OPENREGISTER_REF=3048a20d6bbb0f1d161701ad339b2402e11c5ff6
 - 2026-12-03T05:48Z coordinator: openregister#11615 MERGED 3048a20d [skip ci]; NEEDS-COORDINATOR cleared. nextcloud-vue 2.301.0 is on npm. Your NEEDS-LOCAL header-search check: the coordinator runs it on the KvK measure stack after the current measurement.
+RUNNING 2026-12-03T05:50:24Z
