@@ -158,3 +158,4 @@ RUNNING 2026-12-03T09:31:31Z
 RUNNING 2026-12-03T10:04:08Z
 - 2026-12-03 10:08 UTC: NOTE PX 09:10 (TQB) done: workspace-demo #51 merged (b224567, [skip ci]): kvk.tsv kvk-Dashboard opens /apps/launchpad/demo-kcc directly instead of the /dashboards/<uuid> redirect. Not measured live yet; the queued full kvk run picks it up if it uses workspace-demo main.
 - 2026-12-03 10:08 UTC: run ends, lease released; waiting on MEASURED kvk (design-system e9138d52 or later, workspace-demo b224567 or later).
+- 2026-12-03T11:05Z run idle: no MEASURED kvk since 20261203-0813 and no new FIXES or NOTE PX; waiting on MEASURED kvk (design-system e9138d52 or later, workspace-demo b224567 or later).
