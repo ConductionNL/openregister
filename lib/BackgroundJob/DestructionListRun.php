@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Archival\AppraisalInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\RecordStateInterface;
 use OCA\OpenRegister\Service\Object\DeleteObject;
+use OCA\OpenRegister\Service\Object\DeletionOptions;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
@@ -379,7 +380,14 @@ final class DestructionListRun {
 		$object->setRetention($retention);
 		$this->audit(object: $object, objRef: $objRef, copy: $copy);
 
-		$request = new DeletionRequest(register: $object->getRegister(), schema: $object->getSchema(), uuid: (string)$uuid);
+		// Permanent: an approved destruction destroys the record and its files
+		// (REQ-004); a tombstone would keep both until the instance purge date.
+		$request = new DeletionRequest(
+			register: $object->getRegister(),
+			schema: $object->getSchema(),
+			uuid: (string)$uuid,
+			options: new DeletionOptions(permanent: true)
+		);
 		$this->retentionDestruction->run(
 			fn (): bool => $this->deleteObject->deleteObject($request, false, false)
 		);
