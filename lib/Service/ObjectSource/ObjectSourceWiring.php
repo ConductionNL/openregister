@@ -72,6 +72,7 @@ final class ObjectSourceWiring {
 		FilesObjectSourceProvider::class,
 		DeckObjectSourceProvider::class,
 		TalkObjectSourceProvider::class,
+		NotesObjectSourceProvider::class,
 		FederatedObjectSourceProvider::class,
 		TablesObjectSourceProvider::class,
 		// Virtual registers (dbal-virtual-registers): external SQL databases over Doctrine DBAL.
@@ -144,6 +145,14 @@ final class ObjectSourceWiring {
 		TalkObjectSourceProvider::class => [
 			'app'         => OptionalAppBridge::class,
 			'userSession' => 'OCP\IUserSession',
+		],
+		NotesObjectSourceProvider::class => [
+			'db'          => 'OCP\IDBConnection',
+			'userSession' => 'OCP\IUserSession',
+			'objects'     => 'OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface',
+			'deepLinks'   => 'OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface',
+			'urls'        => 'OCP\IURLGenerator',
+			'app'         => OptionalAppBridge::class,
 		],
 		// DBAL virtual registers: the connection factory only reads secrets, through the Core credential port.
 		DbalConnectionFactory::class => [

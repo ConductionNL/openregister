@@ -173,6 +173,16 @@ final class NcEntitySemanticMap {
 			'requiredApp' => 'tasks',
 			'application' => 'tasks',
 		],
+		// The acting user's own notes on OpenRegister objects (comments with
+		// objectType `openregister`), for a "my notes" list on a start page.
+		'note' => [
+			'register' => 'notes',
+			'schema' => 'nc-note',
+			'schemaOrg' => 'schema:Comment',
+			'provider' => 'notes-source',
+			'requiredApp' => 'comments',
+			'application' => 'comments',
+		],
 		// Nextcloud Tables hosts MANY tables (unlike the one-entity-kind rows
 		// above), so this row records only the provider + app gate; the concrete
 		// per-table schemas are auto-seeded under the `tables` register by

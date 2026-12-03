@@ -104,6 +104,16 @@ class SeedAppVirtualSchemas implements IRepairStep {
 			'completed' => ['type' => 'string', 'title' => 'Completed', 'description' => 'The completion timestamp (VTODO COMPLETED), or null.'],
 			'priority' => ['type' => 'integer', 'title' => 'Priority', 'description' => 'The task priority (VTODO PRIORITY), or null.'],
 		],
+		'nc-note' => [
+			'id' => ['type' => 'string', 'title' => 'Note ID', 'description' => 'The note (Nextcloud comment) id.'],
+			'message' => ['type' => 'string', 'title' => 'Note', 'description' => 'The note text.'],
+			'objectUuid' => ['type' => 'string', 'title' => 'Object', 'description' => 'The uuid of the object the note is on.'],
+			'objectTitle' => ['type' => 'string', 'title' => 'Object title', 'description' => 'The title of the object the note is on.'],
+			'register' => ['type' => 'string', 'title' => 'Register', 'description' => 'The slug of the object\'s register.'],
+			'schema' => ['type' => 'string', 'title' => 'Schema', 'description' => 'The slug of the object\'s schema.'],
+			'objectUrl' => ['type' => 'string', 'format' => 'uri', 'title' => 'Object link', 'description' => 'The page the object opens on: its app\'s own page, else OpenRegister\'s.'],
+			'created' => ['type' => 'string', 'format' => 'date-time', 'title' => 'Written', 'description' => 'When the note was written (ISO-8601).'],
+		],
 	];
 
 	/**
@@ -118,6 +128,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 		'deck' => 'Read-only virtual register projecting the Nextcloud Deck app\'s cards as OpenRegister objects.',
 		'talk' => 'Read-only virtual register projecting the Nextcloud Talk app\'s conversations as OpenRegister objects.',
 		'tasks' => 'Read-only virtual register projecting the acting user\'s CalDAV tasks (VTODOs) as OpenRegister objects.',
+		'notes' => 'Read-only virtual register projecting the acting user\'s own notes on OpenRegister objects.',
 	];
 
 	/**
@@ -155,7 +166,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
 	public function getName(): string {
-		return 'Seed OpenRegister app virtual schemas (nc-contact, nc-event, nc-file, nc-card, nc-conversation, nc-task)';
+		return 'Seed OpenRegister app virtual schemas (nc-contact, nc-event, nc-file, nc-card, nc-conversation, nc-task, nc-note)';
 	}//end getName()
 
 	/**
