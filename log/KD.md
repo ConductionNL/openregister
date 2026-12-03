@@ -385,3 +385,4 @@ NEEDS-COORDINATOR merge launchpad#3192 (squash, title "fix(page-name): a dashboa
 RUNNING 2026-12-03T12:40:55Z
 - 2026-12-03T12:45Z run 100: launchpad#3192 superseded by #3191; closing it was refused by this session's permission layer. NEEDS-COORDINATOR close launchpad#3192 (superseded by #3191) and delete branch fix/page-name-slug-address. Building the Dashboard medium fix: title option menuButton=customize (branch feat/title-menu-button-customize).
 - 2026-12-03T12:45:51Z launchpad#3192 closed unmerged: superseded by #3191 (merged 04007dbc, per PR comment). NEEDS-COORDINATOR for #3192 void. Next event: MEASURED kvk Dashboard with launchpad >= 04007dbc.
+- 2026-12-03T13:04Z run 100: feat/title-menu-button-customize green locally: vitest 545 files / 5051 tests, lint, build; DemoSeedServiceTest running.
