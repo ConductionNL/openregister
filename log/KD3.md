@@ -350,3 +350,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=24adaf34e8b21490723b3d8fcfa765b9a204a893 board
 NEEDS-COORDINATOR: an npm release of nextcloud-vue containing a9bd6ba (#2694), e56b1d6 (#2695), 6b7cc25 (#2696) and d50b117 (#2698); npm latest 2.296.0 is at 681bf69. KD3 bumps launchpad's lock when it appears.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=13869a22d4882b9177cc094fc8250efe48253fde THEMATIQ_REF=0215261c7c1edb485efbfac95c65bd33c95cfdb3 boards=LpTeamLead,LpStart
 - 2026-12-03T00:41Z run 55 ends (lease released). Every item of the 23:22 FIXES list is built; band height (-4px) and tile height 92px need the next report to see whether #3114 settled them. Needs: nextcloud-vue release (then lock bump), MEASURED kvk. Next: lock bump, then read the report and fix the next flag.
+RUNNING 2026-12-03T00:45:05Z
