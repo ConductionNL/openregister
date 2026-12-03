@@ -368,3 +368,4 @@ MEASURE-REQUEST kvk launchpad=a8bf3c5395f97a1cb73f50f2f9c4dd0648d6e724 boards=Da
 RUNNING 2026-12-03T11:10:52Z
 - 2026-12-03T11:11Z run 97: launchpad lock already at nextcloud-vue ^2.310.0 on development (b3cc9bc, #3173 by another lane); nothing to merge. Measuring paused (disk). Next event: MEASURED kvk with launchpad >= b3cc9bc (Dashboard); then fix the next flag. Lease released.
 NOTE PIN kvk LAUNCHPAD_REF=b3cc9bc0699e343bacb00bc3309ce17c462fdb17
+- 2026-12-03T11:41Z run 98 idle: no new MEASURED since 0813 (measuring paused for disk); Dashboard fixes all merged and pinned (launchpad b3cc9bc). Next event: MEASURED kvk with launchpad >= b3cc9bc (Dashboard).
