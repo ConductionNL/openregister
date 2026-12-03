@@ -50,7 +50,7 @@
 					<NcLoadingIcon :size="20" />
 					<span>{{
 						t('openregister', 'Creating {name}…', {
-							name: itemName(schema),
+							name: itemName(schema, offeredDialog(schema)),
 						})
 					}}</span>
 				</div>
@@ -97,7 +97,7 @@
 							class="or-action-nomatch">
 							{{
 								t('openregister', 'No {name} matches “{term}”.', {
-									name: itemName(schema),
+									name: itemName(schema, offeredDialog(schema)),
 									term: searchTerms[schema.id],
 								})
 							}}
@@ -114,7 +114,7 @@
 						<Plus :size="20" />
 						{{
 							t('openregister', 'New {name} from this mail', {
-								name: itemName(schema),
+								name: itemName(schema, offeredDialog(schema)),
 							})
 						}}
 					</button>
@@ -661,7 +661,7 @@ export default {
 					mail: { accountId: this.accountId, messageId: this.messageId },
 				})
 			} catch {
-				showError(t('openregister', 'Failed to create {name} from email', { name: itemName(schema) }))
+				showError(t('openregister', 'Failed to create {name} from email', { name: itemName(schema, this.offeredDialog(schema)) }))
 				return
 			}
 			if (created && (created.id || created.uuid)) {
@@ -705,7 +705,7 @@ export default {
 				const detail = err.response?.data?.error || err.response?.data || ''
 				showError(
 					t('openregister', 'Failed to create {name} from email', {
-						name: itemName(schema),
+						name: itemName(schema, this.offeredDialog(schema)),
 					}),
 				)
 				console.error('[ActionsTab] Create from email failed:', detail, err)

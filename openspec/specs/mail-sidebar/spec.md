@@ -590,6 +590,7 @@ Each section of the Link tab SHALL be titled with the schema's name in the reade
 - **GIVEN** a Dutch UI, mail-linked schemas `ActionItem`, `Lead`, `Case` in that order, and dossiq offers a create dialog for `case` with title `Zaak`
 - **WHEN** the person opens the Link tab
 - **THEN** the first section MUST be titled `Zaak`, followed by the other schemas in their order
+- **AND** its create button MUST read "+ New zaak from this mail" in the reader's language ("+ Nieuwe zaak vanuit deze e-mail"), not the stored title
 
 #### Scenario: A schema translates its own title
 - **GIVEN** a schema `Lead` with `configuration.titles` `{ "nl": "Verkoopkans" }` and no offered dialog
