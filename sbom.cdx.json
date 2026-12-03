@@ -2527,10 +2527,10 @@
       ]
     },
     {
-      "bom-ref": "smalot/pdfparser-2.13.1.0",
+      "bom-ref": "smalot/pdfparser-2.14.0.0",
       "type": "library",
       "name": "pdfparser",
-      "version": "v2.13.1",
+      "version": "v2.14.0",
       "group": "smalot",
       "description": "Pdf parser library. Can read and extract information from pdf file.",
       "author": "Sebastien MALOT",
@@ -2541,17 +2541,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/smalot/pdfparser@v2.13.1",
+      "purl": "pkg:composer/smalot/pdfparser@v2.14.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/smalot/pdfparser/zipball/a71c6dd38e60a995fdb4d36e4433b8b3557c65dc",
-          "comment": "dist reference: a71c6dd38e60a995fdb4d36e4433b8b3557c65dc"
+          "url": "https://api.github.com/repos/smalot/pdfparser/zipball/7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38",
+          "comment": "dist reference: 7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38"
         },
         {
           "type": "vcs",
           "url": "https://github.com/smalot/pdfparser.git",
-          "comment": "source reference: a71c6dd38e60a995fdb4d36e4433b8b3557c65dc"
+          "comment": "source reference: 7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38"
         },
         {
           "type": "website",
@@ -2565,18 +2565,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/smalot/pdfparser/tree/v2.13.1",
+          "url": "https://github.com/smalot/pdfparser/tree/v2.14.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "a71c6dd38e60a995fdb4d36e4433b8b3557c65dc"
+          "value": "7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "a71c6dd38e60a995fdb4d36e4433b8b3557c65dc"
+          "value": "7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38"
         },
         {
           "name": "cdx:composer:package:type",
@@ -29887,7 +29887,7 @@
       "ref": "react/promise-3.3.0.0"
     },
     {
-      "ref": "smalot/pdfparser-2.13.1.0",
+      "ref": "smalot/pdfparser-2.14.0.0",
       "dependsOn": [
         "symfony/polyfill-mbstring-1.43.3.0"
       ]
@@ -29964,7 +29964,7 @@
         "psr/http-client-1.0.3.0",
         "psr/http-message-2.0.0.0",
         "psr/log-3.0.2.0",
-        "smalot/pdfparser-2.13.1.0",
+        "smalot/pdfparser-2.14.0.0",
         "yethee/tiktoken-0.10.0.0"
       ]
     },
@@ -30048,7 +30048,7 @@
         "react/async-4.3.0.0",
         "react/event-loop-1.6.0.0",
         "react/promise-3.3.0.0",
-        "smalot/pdfparser-2.13.1.0",
+        "smalot/pdfparser-2.14.0.0",
         "symfony/process-6.4.49.0",
         "symfony/uid-6.4.32.0",
         "symfony/workflow-6.4.37.0",
