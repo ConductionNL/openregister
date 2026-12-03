@@ -168,3 +168,5 @@ RUNNING 2026-12-03T12:33:38Z
 - 2026-12-03T12:34Z NOTE: delete the temporary dossiq branches chore/nav-count-debug-hook and chore/nav-count-debug-hook-2 (dossiq is outside this box's repo scope).
 - 2026-12-03T12:34Z run 68: lease released. Event needed: the NOTE PIN above on workspace-demo main; the next run then writes DONE (both boards 0/0).
 - 2026-12-03T12:37Z coordinator: workspace-demo#54 (chore/kvk-pin-measured-1134) MERGED c647a551 [skip ci]; the NOTE PIN is on workspace-demo main.
+- 2026-12-03T12:45Z run 69: verified workspace-demo main demos/kvk/apps.env = the 20261203-1134 measured refs (OPENREGISTER c9ebbcb5, DOSSIQ 2fa897ab, PIPELINQ 3e4ced33, THEMATIQ c98ea13e, LAUNCHPAD fa771d8e) after workspace-demo#54. Exit holds on main: kvk-AppMenu 0 high/0 medium, kvk-Sidebar 0 high/0 medium; zuiddrecht guard unchanged (no TQC visual change outside the kvk set). QUIET kvk-demo zuiddrecht frankendesk workspace-demo (nothing open).
+DONE
