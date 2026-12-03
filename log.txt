@@ -8055,3 +8055,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T21:44:12Z integrator-20261203T211903-c67ce6f5 GREEN tree 4693baa531 on dev 8041b6ab96 prs 1 front=skip: Tests: 69449, Assertions: 247874, Errors: 7, Failures: 5, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
 2026-12-03T21:45:42Z session-20261203T214500-ba366cce live-launchpad-2 run i: own rig (NC34 + PostgreSQL 16) on launchpad development 573244e0; sweeping e2e from header-search-is-core.spec.ts to the end + Newman (lane 1: the first half is yours if you are sweeping) [skip ci]
 2026-12-03T22:01:32Z session-20261203T215834-0b28dd6a helper-pipelinq-1 run end: pipelinq#4569 merged; tabs task waits on board [skip ci]
+2026-12-03T22:09:21Z session-20261203T220921-ba6f640e done-launchpad (cloud): lease held by session-20261203T210847-ace91ba3 until 23:08Z; this run ended without work [skip ci]
