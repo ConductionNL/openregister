@@ -330,3 +330,6 @@ RUNNING 2026-12-03T00:51:03Z
 - 2026-12-03T01:20Z run 58 end. Open KH items: dossiq#7858 merge (NEEDS-COORDINATOR), presence and 13:08 NEEDS-LOCAL, doorlooptijd 3,0 vs 3,4. Event needed: MEASURED kvk report with workspace-demo >= d3da736. Lease released.
 RUNNING 2026-12-03T01:20:11Z
 - 2026-12-03T01:20Z dossiq#7858 MERGED b98b3da540ad944cf6dcff34e872d8e96638e23a (kvk appointment locations as the boards). NOTE PIN kvk DOSSIQ_REF=b98b3da540ad944cf6dcff34e872d8e96638e23a
+- 2026-12-03T01:24Z run 59: dossiq#7858 MERGED b98b3da (squash, [skip ci], API merge allowed this run); NEEDS-COORDINATOR for #7858 resolved. workspace-demo#35 MERGED 9d0d438: kvk DOSSIQ_REF d482529 -> b98b3da (dossiq development HEAD; 10 [skip ci] commits, the rest fleet work outside the kvk set). Verified: only apps.env changes. Not run: image build.
+- 2026-12-03T01:24Z MEASURE-REQUEST kvk (workspace-demo main >= 9d0d438, apps.env pins) boards=kvk-LpStart,kvk-LpTeamLead,kvk-Dashboard,kvk-Header (seed and measure on the same Amsterdam day)
+- 2026-12-03T01:24Z run 59 end. Open KH items: presence NEEDS-LOCAL (23:42), NEEDS-LOCAL 13:08 (Werkvoorraad 40 vs 42, Thomas Akkerman 2 cases), doorlooptijd 3,0 vs 3,4 (re-check on a same-day measurement). Event needed: MEASURED kvk report with workspace-demo >= 9d0d438. Lease released.
