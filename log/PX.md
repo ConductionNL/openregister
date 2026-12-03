@@ -156,3 +156,5 @@ RUNNING 2026-12-03T09:31:31Z
 - 2026-12-03 09:40 UTC: run ends, lease released; waiting on the #1339 merge.
 - 2026-12-03T09:34Z coordinator: design-system#1339 MERGED e9138d52 [skip ci]; NEEDS-COORDINATOR cleared; the queued full kvk run uses design-system main, so LpStart is covered.
 RUNNING 2026-12-03T10:04:08Z
+- 2026-12-03 10:08 UTC: NOTE PX 09:10 (TQB) done: workspace-demo #51 merged (b224567, [skip ci]): kvk.tsv kvk-Dashboard opens /apps/launchpad/demo-kcc directly instead of the /dashboards/<uuid> redirect. Not measured live yet; the queued full kvk run picks it up if it uses workspace-demo main.
+- 2026-12-03 10:08 UTC: run ends, lease released; waiting on MEASURED kvk (design-system e9138d52 or later, workspace-demo b224567 or later).
