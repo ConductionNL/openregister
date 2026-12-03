@@ -395,3 +395,4 @@ NOTE PIN kvk LAUNCHPAD_REF=ee00afff1e31634a72bb11fe60e71220efed1608
 NOTE PIN kvk THEMATIQ_REF=899e15517cd80652239944df6f4c5862aa8f68e8
 MEASURE-REQUEST kvk launchpad=ee00afff1e31634a72bb11fe60e71220efed1608 thematiq=899e15517cd80652239944df6f4c5862aa8f68e8 boards=Dashboard
 - 2026-12-03T13:18Z run 101 end: next: MEASURED kvk Dashboard with launchpad >= ee00aff, thematiq >= 899e155; then the 12:35 list (Mail one line + meta, Recente bestanden meta, Mijn werk title column). Lease released.
+RUNNING 2026-12-03T13:40:28Z
