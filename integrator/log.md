@@ -392,3 +392,4 @@
 2026-12-03T07:27:50Z GREEN prs=11623 main=ca2d3d6d99 integrator-cloud (solo; reviewed by hand; squash merge [skip ci]; main now d1ca56ec86; #11622 superseded duplicate)
 2026-12-03T07:37:09Z GREEN prs=11618 main=d1ca56ec86 integrator-cloud (new head 763b0d16 updates the ObjectSource tests/goldens; solo; squash merge [skip ci]; main now 9778432fcc)
 2026-12-03T07:55:36Z GREEN prs=11624 main=9778432fcc integrator-cloud (solo; squash merge [skip ci]; main now 3a9ca4854c)
+2026-12-03T08:04:58Z GREEN prs=11625,11626 main=3a9ca4854c integrator-cloud (data-only example sets; squash merges [skip ci]; main now 25cad552c3)
