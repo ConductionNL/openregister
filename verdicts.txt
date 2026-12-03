@@ -6331,3 +6331,4 @@
 11604 1c5768384f0d088a2ca52954407f7f366802d6b1 APPROVE integrator-cloud: optional object/change skipped only when marked optional and no match (or register/schema absent); multiple matches and non-optional still refuse; skippable key only when true; unit tests added
 11603 c3aedbeedce24f8bccd8417fa5226226294f51eb APPROVE integrator-cloud: new zuidwaard example-set JSON + cast test, data only
 11605 07b5ec2dc161c90c916365a6e68ce42cdb914116 APPROVE integrator-cloud: new voorbeeldzaken example-set JSON + cast test, data only
+11612 8c67d4c71756e61980d978fba5785954b2fda850 APPROVE integrator-cloud: refresh re-encodes schema text properties holding arrays as JSON text before update (same list a change uses); unchanged check untouched; red/green unit test added
