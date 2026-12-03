@@ -355,3 +355,4 @@ RUNNING 2026-12-03T00:45:05Z
 - 2026-12-03T01:00Z run 56: launchpad #3129 MERGED (squash 705216cc7414ba9879102c67089a8cd3e3e0a090, [skip ci]): lock @conduction/nextcloud-vue 2.297.0 (#2694 #2695 #2696 #2697 now live in launchpad). vitest 5024/5024, lint rc 0, build rc 0. d50b117 (#2698 status dots) still unreleased; npm latest 2.297.0.
 NEEDS-COORDINATOR: an npm release of nextcloud-vue containing d50b117 (#2698); KD3 bumps launchpad's lock when it appears. For the pending MEASURE-REQUEST, LAUNCHPAD_REF=705216cc7414ba9879102c67089a8cd3e3e0a090 is the better ref (same seed as 13869a2 plus lock 2.297.0).
 - 2026-12-03T01:00Z run 56 ends (lease released). Nothing buildable now: next event is the nextcloud-vue release with d50b117 (lock bump) or MEASURED kvk (fix next flag).
+RUNNING 2026-12-03T01:15:50Z
