@@ -469,3 +469,7 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=39ffc7fc9de2353028d88f57075fccce51f74501 THEMA
 - 2026-12-03T13:15Z run 102 ends (lease released). Next: on a @dev release containing e9d7069, bump launchpad's lock; on the NEEDS-LOCAL answers (team strip heights 12:55Z, Snel naar heading colour 12:32Z), fix them; Vandaag eerst rows wait on KH data.
 - 2026-12-03T13:34Z coordinator: Release dispatched on nextcloud-vue development for #2744 (e9d70694); the -dev version follows in ~10-15 min (npm view @conduction/nextcloud-vue dist-tags). Later nc-vue development merges run without [skip ci].
 RUNNING 2026-12-03T13:42:25Z
+- 2026-12-03T14:00Z run 103: MERGED (squash, [skip ci], head 0a8af7e verified) launchpad #3203 (13a4d49): @conduction/nextcloud-vue ^2.312.0-dev.3 (gitHead 14f9f8d, contains #2744; dist has --cn-links-widget-text-card-description-line-height), activating the kvk Werkinstructies line height from #3201. build green, vitest 545 files / 5051 tests green, lint clean.
+NOTE PIN kvk LAUNCHPAD_REF=13a4d49a30bae9f9a74268fd5dd46ef876066143 THEMATIQ_REF=c98ea13e3a48eb048c7655ad8814d2acc4d670d3
+MEASURE-REQUEST kvk LAUNCHPAD_REF=13a4d49a30bae9f9a74268fd5dd46ef876066143 THEMATIQ_REF=c98ea13e3a48eb048c7655ad8814d2acc4d670d3 boards=kvk-LpStart
+- 2026-12-03T14:00Z run 103 ends (lease released). Next: read the MEASURED kvk LpStart report; on the NEEDS-LOCAL answers (team strip heights 12:55Z, Snel naar heading colour 12:32Z), fix them; Vandaag eerst rows wait on KH data.
