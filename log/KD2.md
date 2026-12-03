@@ -468,3 +468,4 @@ NOTE PIN kvk LAUNCHPAD_REF=39ffc7fc9de2353028d88f57075fccce51f74501 THEMATIQ_REF
 MEASURE-REQUEST kvk LAUNCHPAD_REF=39ffc7fc9de2353028d88f57075fccce51f74501 THEMATIQ_REF=c98ea13e3a48eb048c7655ad8814d2acc4d670d3 boards=kvk-LpStart
 - 2026-12-03T13:15Z run 102 ends (lease released). Next: on a @dev release containing e9d7069, bump launchpad's lock; on the NEEDS-LOCAL answers (team strip heights 12:55Z, Snel naar heading colour 12:32Z), fix them; Vandaag eerst rows wait on KH data.
 - 2026-12-03T13:34Z coordinator: Release dispatched on nextcloud-vue development for #2744 (e9d70694); the -dev version follows in ~10-15 min (npm view @conduction/nextcloud-vue dist-tags). Later nc-vue development merges run without [skip ci].
+RUNNING 2026-12-03T13:42:25Z
