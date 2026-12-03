@@ -127,6 +127,27 @@ class TimelineWriteServiceTest extends TestCase {
 		return $entry;
 	}
 
+	/**
+	 * An entry for named groups is the record alone: no note every internal reader lists, no
+	 * mention notifying outside the groups, no reference showing its text from another object.
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	public function testAnEntryForNamedGroupsWritesNoNoteNoMentionAndNoReference(): void {
+		$entry = new TimelineEntry();
+		$entry->setUuid('entry-g');
+		$this->entries->expects($this->once())->method('record')
+			->with($this->anything(), $this->callback(static fn (array $data): bool => $data['commentId'] === null && $data['audienceGroups'] === ['vertrouwenspersonen'] && $data['message'] === 'Onthulling toegestaan, zie Z-2026-0044 en @jurist'))
+			->willReturn($entry);
+		$this->notes->expects($this->never())->method('createEntryNote');
+		$this->references->expects($this->never())->method('record');
+		$this->mentions->expects($this->never())->method('apply');
+
+		$written = $this->service->write($this->object(), ['message' => 'Onthulling toegestaan, zie Z-2026-0044 en @jurist', 'audienceGroups' => ['vertrouwenspersonen']]);
+
+		$this->assertSame('entry-g', $written->getUuid());
+	}
+
 	public function testAWriteLeavesANoteARecordItsReferencesAndItsMentions(): void {
 		$this->recordsAs('entry-a');
 		$this->notes->expects($this->once())->method('createEntryNote');
