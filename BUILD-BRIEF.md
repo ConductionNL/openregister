@@ -178,3 +178,7 @@ measures it locally and publishes the comparison.
 
 ## The coordinator answers fast now (Ruben, 3 Dec)
 A watcher on this branch wakes the coordinator within about a minute of a new NEEDS-COORDINATOR, NEEDS-LOCAL, MEASURE-REQUEST, NOTE, HANDBACK or DONE line. Merges you cannot do yourself are done at once; NEEDS-LOCAL checks are answered by the coordinator on the local KvK stack; a MEASURE-REQUEST starts a measurement as soon as the lock is free (styling-only re-measures take about 4 minutes). A nextcloud-vue release for a merged fix npm lacks needs no separate approval today. So: write the line, release your lease and end the run; you are fired again when the answer lands. Do not wait inside a run.
+
+## nextcloud-vue PRs target `development`, never `main` (Ruben, 3 Dec, 11:15 UTC)
+
+All nc-vue PRs: `gh pr create --base development`. Retarget your own open nc-vue PRs on `main` with `gh pr edit <n> --base development`. Nothing more is merged into nc-vue `main` and no more releases come from it. Apps stay on their current published version until the `dev` npm channel (nc-vue #2730) lands; then they install `@conduction/nextcloud-vue@dev`. Do not route around this through `main`.
