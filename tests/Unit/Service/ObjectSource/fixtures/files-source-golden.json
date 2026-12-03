@@ -333,7 +333,7 @@
         ]
     },
     "count": {
-        "result": 3,
+        "result": 4,
         "observed": [
             [
                 "getUserFolder",

@@ -88,10 +88,11 @@ class ObjectSourcePlumbingTest extends TestCase {
 		$schema   = new Schema();
 		$provider = $this->getMockBuilder($class)->disableOriginalConstructor()->onlyMethods(['findAll'])->getMock();
 		$provider->expects($this->once())->method('findAll')
-			->with(new SourcedTable(new RegisterSchema($register, $schema), ['k' => 'v']), ['limit' => 2])
+			->with(new SourcedTable(new RegisterSchema($register, $schema), ['k' => 'v']), ['status' => 'open'])
 			->willReturn([new ObjectEntity(), new ObjectEntity(), new ObjectEntity()]);
 
-		$this->assertSame(3, $provider->count(new SourcedTable(new RegisterSchema($register, $schema), ['k' => 'v']), ['limit' => 2]));
+		// The page asked for (limit/offset) is dropped, the filters are kept: a count is of every match.
+		$this->assertSame(3, $provider->count(new SourcedTable(new RegisterSchema($register, $schema), ['k' => 'v']), ['limit' => 2, 'offset' => 1, 'status' => 'open']));
 	}//end testCountIsTheSizeOfFindAll()
 
 	/**
