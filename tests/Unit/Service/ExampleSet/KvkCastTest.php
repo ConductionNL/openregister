@@ -68,6 +68,35 @@ class KvkCastTest extends ExampleSetTestCase {
 	}//end testTheCastGathers()
 
 	/**
+	 * Team vandaag (board kvk/LpTeamLead) reads each colleague's profile organisation as the short line under the name,
+	 * and the display name without a title.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-team-today-roster/specs/example-sets/spec.md#requirement-the-kvk-cast-carries-the-team-lines-of-board-team-vandaag
+	 */
+	public function testTheCastCarriesTheTeamTodayLines(): void {
+		$people = $this->plan()['cast']['people'];
+		$lines  = [];
+		foreach (['sanneverhoeven', 'yusuf', 'iris', 'petra', 'lotte', 'noor', 'thomas'] as $key) {
+			$lines[$people[$key]['displayName']] = $people[$key]['department'];
+		}
+
+		$this->assertSame(
+			expected: [
+				'Sanne Verhoeven' => 'frontoffice · balie 2',
+				'Yusuf Demir'     => 'backoffice',
+				'Iris Brouwer'    => 'UBO-register',
+				'Petra Kwakman'   => 'handhaving',
+				'Lotte de Graaf'  => 'deponeringen',
+				'Noor El Idrissi' => 'afscherming en privacy',
+				'Thomas Akkerman' => 'juridische zaken',
+			],
+			actual: $lines
+		);
+	}//end testTheCastCarriesTheTeamTodayLines()
+
+	/**
 	 * The BAG holds the addresses of the registration story, and other businesses are registered at the bakery's.
 	 *
 	 * @return void

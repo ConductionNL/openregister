@@ -115,7 +115,7 @@
 				"familyName": "Verhoeven",
 				"email": "sanne.verhoeven@kvk.example",
 				"role": "employee",
-				"department": "Registratie",
+				"department": "frontoffice · balie 2",
 				"function": "Registratiemedewerker frontoffice",
 				"groups": [
 					"medewerkers",
@@ -138,7 +138,7 @@
 				"familyName": "Demir",
 				"email": "yusuf.demir@kvk.example",
 				"role": "employee",
-				"department": "Registratie",
+				"department": "backoffice",
 				"function": "Registratiemedewerker backoffice",
 				"groups": [
 					"medewerkers",
@@ -184,7 +184,7 @@
 				"familyName": "Hendriks",
 				"email": "marco.hendriks@kvk.example",
 				"role": "employee",
-				"department": "Kwaliteit Handelsregister",
+				"department": "kwaliteit Handelsregister",
 				"function": "Medewerker kwaliteit Handelsregister",
 				"groups": [
 					"medewerkers",
@@ -207,7 +207,7 @@
 				"familyName": "Kwakman",
 				"email": "petra.kwakman@kvk.example",
 				"role": "employee",
-				"department": "Handhaving Handelsregister",
+				"department": "handhaving",
 				"function": "Medewerker handhaving Handelsregister",
 				"groups": [
 					"medewerkers",
@@ -225,13 +225,13 @@
 			{
 				"key": "thomas",
 				"uid": "thomas.akkerman",
-				"displayName": "mr. Thomas Akkerman",
+				"displayName": "Thomas Akkerman",
 				"givenName": "Thomas",
 				"prefix": "",
 				"familyName": "Akkerman",
 				"email": "thomas.akkerman@kvk.example",
 				"role": "employee",
-				"department": "Juridische zaken",
+				"department": "juridische zaken",
 				"function": "Juridisch medewerker",
 				"groups": [
 					"medewerkers",
@@ -260,7 +260,7 @@
 				"familyName": "El Idrissi",
 				"email": "noor.elidrissi@kvk.example",
 				"role": "employee",
-				"department": "Afscherming en privacy",
+				"department": "afscherming en privacy",
 				"function": "Medewerker afscherming en privacy",
 				"groups": [
 					"medewerkers",
@@ -283,7 +283,7 @@
 				"familyName": "Hofstede",
 				"email": "ruud.hofstede@kvk.example",
 				"role": "employee",
-				"department": "Registratie",
+				"department": "teamleider registratie",
 				"function": "Teamleider registratie",
 				"groups": [
 					"medewerkers",
@@ -308,7 +308,7 @@
 				"familyName": "Graaf",
 				"email": "lotte.degraaf@kvk.example",
 				"role": "employee",
-				"department": "Deponeringen",
+				"department": "deponeringen",
 				"function": "Medewerker deponeringen",
 				"groups": [
 					"medewerkers",
@@ -331,7 +331,7 @@
 				"familyName": "Vos",
 				"email": "esmee.vos@kvk.example",
 				"role": "employee",
-				"department": "Klantcontactcentrum",
+				"department": "klantcontactcentrum",
 				"function": "Klantadviseur",
 				"groups": [
 					"medewerkers",
@@ -350,7 +350,7 @@
 				"familyName": "Wolters",
 				"email": "bas.wolters@kvk.example",
 				"role": "employee",
-				"department": "Klantcontactcentrum",
+				"department": "klantcontactcentrum",
 				"function": "Klantadviseur",
 				"groups": [
 					"medewerkers",
