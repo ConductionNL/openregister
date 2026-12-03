@@ -156,3 +156,4 @@ RUNNING 2026-12-03T10:33:30Z
 - 2026-12-03T10:50Z MEASURE-REQUEST kvk DOSSIQ_REF=da8bee2f2cb723052647a470a34176ce9ad57c96 boards=kvk-Sidebar,kvk-AppMenu (replaces the 10:22 request; expect the Werkvoorraad badge 42; if still absent, on that stack paste document.querySelector('[data-testid=cn-nav-entry-Queue]').outerHTML).
 - 2026-12-03T10:50Z run 64: lease released. Event needed: MEASURED kvk with DOSSIQ_REF da8bee2f.
 - 2026-12-03T11:04Z run 65: no MEASURED kvk with DOSSIQ_REF da8bee2f yet (latest report 20261203-0813); nothing buildable for AppMenu (0/0) or Sidebar (1 high = Werkvoorraad badge, awaiting that measurement). Event needed: MEASURED kvk DOSSIQ_REF=da8bee2f.
+- 2026-12-03T11:33Z run 66: idle; no MEASURED kvk with DOSSIQ_REF da8bee2f yet (latest report 20261203-0813; measuring paused for disk compaction). AppMenu 0/0, Sidebar 1 high awaits that measurement. Event needed: MEASURED kvk DOSSIQ_REF=da8bee2f.
