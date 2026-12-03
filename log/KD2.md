@@ -339,3 +339,7 @@ NOTE PIN kvk LAUNCHPAD_REF=dee40dbc81dfb2eae11461e08b60fe0ee8500469
 MEASURE-REQUEST kvk LAUNCHPAD_REF=dee40dbc81dfb2eae11461e08b60fe0ee8500469 boards=kvk-LpStart
 - 2026-12-03T00:02Z run 75 ends (lease released). Every flag of 20261202-2158 kvk-LpStart now has a merged fix or a NOTE KH. npm @conduction/nextcloud-vue still 2.295.0 (no release with 3f8103e; [skip ci] squashes do not trigger semantic-release, NEEDS-COORDINATOR above stands). Next events: npm nextcloud-vue > 2.295.0 (lock bump); MEASURED kvk LpStart for launchpad >= dee40db.
 RUNNING 2026-12-03T00:12:44Z
+- 2026-12-03T00:26Z run 76: npm @conduction/nextcloud-vue 2.296.0 (681bf69) contains 3f8103e (#2692). MERGED (squash, [skip ci], head 23c6996 verified) launchpad #3124 (420c9db): lock ^2.296.0, so the kvk Snel naar tile-justify + label colour (#3116) render. vitest full 540/5024 green, build green. NEEDS-COORDINATOR (release >= 3f8103e) cleared.
+NOTE PIN kvk LAUNCHPAD_REF=420c9db36000542f88e6cb58ee5d8096e022916b
+MEASURE-REQUEST kvk LAUNCHPAD_REF=420c9db36000542f88e6cb58ee5d8096e022916b boards=kvk-LpStart
+- 2026-12-03T00:26Z run 76 ends (lease released). Every flag of 20261202-2158 kvk-LpStart has a merged, released fix or a NOTE KH. Next event: MEASURED kvk LpStart for launchpad >= 420c9db.
