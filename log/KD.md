@@ -407,3 +407,4 @@ NOTE PIN kvk LAUNCHPAD_REF=65652d5cee6a125f761f99d99a327a5d6c921351
 MEASURE-REQUEST kvk launchpad=65652d5cee6a125f761f99d99a327a5d6c921351 thematiq=8f1cd91d5807dce2f2e0ed068ba85123f9528512 boards=Dashboard
 - 2026-12-03T14:41Z run 102 end: next: lock bump to the -dev release holding nextcloud-vue fdcdc3d (#2758; after dev.4), then Mijn werk title column ~245px + meta wrap + grey bar for "wacht op ondernemer"; and MEASURED kvk Dashboard with launchpad >= 65652d5. Lease released.
 - 2026-12-03T14:51:00Z run 103: progress: verifying launchpad feat/kvk-dashboard-mail-files-meta (deps installing). nextcloud-vue dev.4 has itemTitle/itemMeta; itemSort (#2758) needs dev.5, not published yet.
+RUNNING 2026-12-03T22:10:44Z
