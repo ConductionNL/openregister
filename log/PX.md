@@ -161,3 +161,4 @@ RUNNING 2026-12-03T10:04:08Z
 - 2026-12-03T11:05Z run idle: no MEASURED kvk since 20261203-0813 and no new FIXES or NOTE PX; waiting on MEASURED kvk (design-system e9138d52 or later, workspace-demo b224567 or later).
 - 2026-12-03T12:05Z run idle: no MEASURED kvk since 20261203-0813 and no new FIXES or NOTE PX; waiting on MEASURED kvk (design-system e9138d52 or later, workspace-demo b224567 or later).
 RUNNING 2026-12-03T13:05:03Z
+- 2026-12-03 13:08 UTC: read MEASURED kvk 20261203-1134 (design-system e9138d52, workspace-demo b224567): both waits met. Dashboard measured on /apps/launchpad/demo-kcc (#51); LpStart NE badge pairs (#1339, medium gone per KD2). Counts: AppMenu 0/0, CreateMenu 0/0, Header 0/0, Sidebar 0/0, SignIn 0/1, Dashboard 1/2, LpStart 5/0, LpTeamLead 3/0. 12:35 FIXES hold no compdiff item; the remaining flags belong to TQB/KD/KD2/KD3/KH. Nothing open for PX; lease released. Needs: a new FIXES or NOTE PX.
