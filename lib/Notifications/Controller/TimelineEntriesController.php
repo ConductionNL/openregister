@@ -283,6 +283,13 @@ class TimelineEntriesController extends Controller {
 		$data['register'] = $scope['register'];
 		$data['schema'] = $scope['schema'];
 
+		// Naming the groups an entry is for is managing who reads it, as setting its visibility is.
+		if (($data['audienceGroups'] ?? null) !== null && $data['audienceGroups'] !== []
+			&& $this->visibility->mayManage(object: $object) === false
+		) {
+			return new JSONResponse(['message' => 'Only someone who may manage this object can restrict an entry to groups'], Http::STATUS_FORBIDDEN);
+		}
+
 		$related = $this->resolveRelated(data: $data);
 		if ($related instanceof JSONResponse) {
 			return $related;

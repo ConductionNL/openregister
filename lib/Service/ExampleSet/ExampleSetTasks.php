@@ -266,6 +266,12 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	private function import(ExampleSetRow $row, array $fields): Task {
 		$data = $row->data;
 		$actor = $this->actor(app: $row->app, data: $data);
+		// The engine copies the task into its assignee's calendar as it writes it; a demo account a seed has just
+		// created has no calendar yet, so it gets the Personal one Nextcloud would write at its first sign-in.
+		if (ExampleSetExternalTask::isExternal(data: $data) === false) {
+			(new ExampleSetTaskCalendar(container: $this->container))->ensureFor(uid: (string) ($data['assignee'] ?? ''));
+		}
+
 		$task = $this->service()->importTask(
 			import: new TaskImport(data: $fields, actor: $actor, createdAt: ExampleSetTaskDates::moment(value: ($data['createdAt'] ?? null)))
 		);

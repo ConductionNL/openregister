@@ -3452,6 +3452,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 				return $moved;
 			}
 
+			if ($this->livesElsewhere(show: $show, entity: $objectEntity) === true) {
+				return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
+			}
+
 			$version = trim((string)$this->request->getParam('version', ''));
 			if (DraftVersionRead::namesADraft(version: $version) === true) {
 				return $this->draftShow(show: $show, read: $read, object: $objectEntity, version: $version);
@@ -3632,6 +3636,31 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return $this->movedShow(show: $show, read: $read);
 	}//end movedShowOfFound()
+
+	/**
+	 * Whether the object find() answered lives in another register or schema than the one asked for.
+	 *
+	 * The finder resolves a uuid across every table. An object that lives elsewhere and
+	 * did not move from here is not at this address, so show() answers it as a miss
+	 * instead of rendering it under a schema it does not belong to. An object or a
+	 * path without a recorded register or schema has nothing to compare and is kept.
+	 *
+	 * @param ObjectShow   $show   The object asked for and its resolved scope.
+	 * @param ObjectEntity $entity The object find() answered.
+	 *
+	 * @return bool True when both sides name a register and schema and they differ.
+	 *
+	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 */
+	private function livesElsewhere(ObjectShow $show, ObjectEntity $entity): bool {
+		$asked = [(string)($show->resolved['register'] ?? ''), (string)($show->resolved['schema'] ?? '')];
+		$owns  = [(string)$entity->getRegister(), (string)$entity->getSchema()];
+		if (in_array('', $asked, true) === true || in_array('', $owns, true) === true) {
+			return false;
+		}
+
+		return $asked !== $owns;
+	}//end livesElsewhere()
 
 	/**
 	 * Name the new address on a found object, so the caller can update what it holds.

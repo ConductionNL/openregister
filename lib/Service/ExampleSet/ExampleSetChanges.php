@@ -99,7 +99,7 @@ class ExampleSetChanges {
 		$this->written  = new ExampleSetWrittenValue(proof: new ExampleSetProof());
 		$this->fields   = new ExampleSetChangeFields(store: $store, paths: $this->paths);
 		$this->readBack = new ExampleSetChangeReadBack(store: $store, paths: $this->paths, fields: $this->fields, written: $this->written);
-		$this->follower = new ExampleSetChangeFollower(paths: $this->paths, fields: $this->fields, written: $this->written);
+		$this->follower = new ExampleSetChangeFollower(paths: $this->paths, fields: $this->fields, written: $this->written, store: $store);
 	}//end __construct()
 
 	/**
@@ -401,15 +401,49 @@ class ExampleSetChanges {
 	public function follow(array $change, array $entry, array $context, bool $refresh): array {
 		$entry  = $this->follower->heldOnly(change: $change, entry: $entry);
 		$gained = $this->follower->gained(change: $change, entry: $entry);
-		if ($refresh === false && $gained === []) {
-			return ['error' => '', 'entry' => $entry, 'wrote' => false];
+		$unchanged = ['error' => '', 'entry' => $entry, 'wrote' => false];
+		$gone      = ($refresh === false && $gained === [] && $this->follower->heldIsGone(entry: $entry) === true);
+		if ($refresh === false && $gained === [] && $gone === false) {
+			return $unchanged;
 		}
 
 		$resolved = $this->resolve(change: $change, context: $context);
-		$held     = new ExampleSetHeldChange(change: $change, entry: $entry, resolved: $resolved, refresh: $refresh);
+		if ($this->follower->replaced(entry: $entry, resolved: $resolved) === true) {
+			return $this->madeAfresh(change: $change, resolved: $resolved, entry: $entry);
+		}
+
+		if ($gone === true) {
+			return $unchanged;
+		}
+
+		$held = new ExampleSetHeldChange(change: $change, entry: $entry, resolved: $resolved, refresh: $refresh);
 
 		return $this->follower->write(held: $held, gained: $gained);
 	}//end follow()
+
+	/**
+	 * Make the change on the object it finds now, and hold that object instead of the removed one.
+	 *
+	 * @param array<string, mixed> $change   The declared change.
+	 * @param array<string, mixed> $resolved From resolve(), without a refusal.
+	 * @param array<string, mixed> $entry    The stale record entry, kept when the write fails.
+	 *
+	 * @return array{error: string, entry: array<string, mixed>, wrote: bool}
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-held-change-or-preference-follows-its-declaration
+	 */
+	private function madeAfresh(array $change, array $resolved, array $entry): array {
+		$made = $this->apply(change: $change, resolved: $resolved);
+		if ($made['error'] !== '') {
+			return ['error' => $made['error'], 'entry' => $entry, 'wrote' => false];
+		}
+
+		if ($made['entry'] === null) {
+			return ['error' => '', 'entry' => $this->entryOf(change: $change, resolved: $resolved), 'wrote' => false];
+		}
+
+		return ['error' => '', 'entry' => $made['entry'], 'wrote' => true];
+	}//end madeAfresh()
 
 	/**
 	 * Bring top-level fields of an object the set wrote earlier to the values its declaration resolves to now.

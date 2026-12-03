@@ -1108,6 +1108,12 @@ A change the record holds SHALL be proved and removed only on the fields its dec
 - **WHEN** the declaration now sets other rules and an install runs with `--refresh`
 - **THEN** the field is written with the declared rules, the record holds them as its new value, and the change is reported as refreshed
 
+#### Scenario: the changed object was removed and another took its place
+- **GIVEN** a held change on the portal with slug `mijn-zuidwaard`, and that portal was removed (soft-deleted) and a new one with the same slug installed
+- **WHEN** the set is installed again, with or without `--refresh`
+- **THEN** the change is made on the new portal, the record holds the new portal's id, and the removed portal is not written again, so exactly one live object matches the change's `where`
+- **AND** when nothing took the removed object's place, the held entry is kept as it was
+
 ### Requirement: A fragment may write Collectives pages
 
 A fragment MAY declare `collectivesPages`. Each row SHALL name `collective`, `title`, `content` and `owner`, and MAY give `shareWith`, a list of Nextcloud groups. The owner SHALL be an account the set creates or adopts. On install the set SHALL:
