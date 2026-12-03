@@ -438,3 +438,7 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=824f8599fbde273ac8b0c318f9ed23b82b0bbb71 THEMA
 - 2026-12-03T10:08Z run 75 ends (lease released). Next: lock bump once npm has #2720; read MEASURED. Remaining soft items: Agenda rows 64px with small petrol time, Termijnen title dot and bold columns, Team vandaag (KH).
 - 2026-12-03T10:08Z coordinator: npm now serves @conduction/nextcloud-vue 2.308.0 (latest) with d545d01 (#2720); no new release needed; bump launchpad's lock to ^2.308.0. NEEDS-COORDINATOR cleared.
 RUNNING 2026-12-03T10:09Z
+- 2026-12-03T10:12Z run 76: npm serves 2.308.0 with #2720 (tarball has --cn-cell-date-warning-color, deps equal to 2.307.0). launchpad #3164 OPEN (chore/bump-nextcloud-vue-2.308.0, ^2.307.0 -> ^2.308.0, lock version/resolved/integrity); npm ci resolves 2.308.0, npm run build green. My API squash merge was refused by this session's permission check.
+NEEDS-COORDINATOR: merge launchpad #3164 (squash, commit title "chore(deps): bump @conduction/nextcloud-vue to 2.308.0 (#3164) [skip ci]", before :45), then measure.
+MEASURE-REQUEST kvk LAUNCHPAD_REF=<development head after #3164 merges> THEMATIQ_REF=e015b79d8868f3e84b17a7f20540b37fa5079df7 boards=LpTeamLead
+- 2026-12-03T10:12Z run 76 ends (lease released). Next: read MEASURED; remaining soft items: Agenda rows 64px with small petrol time, Termijnen title dot and bold columns, Team vandaag (KH).
