@@ -1,0 +1,1056 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from .Dockerfile-measure
+#1 transferring dockerfile: 5.79kB done
+#1 DONE 0.2s
+
+#2 [context prebuilt] load .dockerignore
+#2 transferring prebuilt:
+#2 transferring prebuilt: 2B 0.0s done
+#2 DONE 0.3s
+
+#3 [internal] load metadata for docker.io/library/node:22.23.5-bookworm-slim
+#3 ...
+
+#4 [internal] load metadata for docker.io/library/composer:2.11.3
+#4 DONE 1.2s
+
+#5 [internal] load metadata for docker.io/library/nextcloud:34.0.6-apache
+#5 DONE 1.3s
+
+#3 [internal] load metadata for docker.io/library/node:22.23.5-bookworm-slim
+#3 DONE 1.3s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 66B 0.0s done
+#6 DONE 0.2s
+
+#7 [composer 1/1] FROM docker.io/library/composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365
+#7 DONE 0.0s
+
+#8 [node 1/1] FROM docker.io/library/node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#8 DONE 0.0s
+
+#9 [build 1/8] FROM docker.io/library/nextcloud:34.0.6-apache@sha256:143c5910670b7364debbbbe99a82924d96dfe0a5fcc00c2c8639b366ffc4916c
+#9 DONE 0.0s
+
+#10 [internal] load build context
+#10 DONE 0.0s
+
+#11 [context prebuilt] load from client
+#11 ...
+
+#12 [build 4/8] COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+#12 CACHED
+
+#13 [build 5/8] RUN set -eux;     apt-get update;     apt-get install -y --no-install-recommends git unzip patch python3 make g++;     rm -rf /var/lib/apt/lists/*;     ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm;     ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx;     npm install -g npm@11
+#13 CACHED
+
+#14 [build 2/8] COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+#14 CACHED
+
+#15 [build 3/8] COPY --from=node /usr/local/bin/node /usr/local/bin/node
+#15 CACHED
+
+#16 [build 6/8] COPY --chmod=0755 base/build-app.sh base/build-apps.sh /usr/local/bin/
+#16 CACHED
+
+#10 [internal] load build context
+#10 transferring context: 585B 0.0s done
+#10 DONE 0.3s
+
+#17 [apps  2/12] COPY --chmod=0755 base/appstore-apps.sh base/install-apps.sh /usr/local/bin/
+#17 CACHED
+
+#11 [context prebuilt] load from client
+#11 transferring prebuilt: 836.38kB 3.4s
+#11 transferring prebuilt: 1.73MB 8.5s
+#11 transferring prebuilt: 2.86MB 13.5s
+#11 transferring prebuilt: 3.07MB 14.0s done
+#11 DONE 15.0s
+
+#18 [apps  6/12] COPY demos/zuiddrecht/image/ /opt/demo/
+#18 CACHED
+
+#19 [build 3/4] COPY --chmod=0755 base/.build-apps-measure.sh /usr/local/bin/build-apps-measure.sh
+#19 CACHED
+
+#20 [apps  5/12] COPY --from=build /usr/src/nextcloud/custom_apps/ /usr/src/nextcloud/custom_apps/
+#20 CACHED
+
+#21 [apps 11/12] COPY --chmod=0755 base/entrypoint.sh /demo-entrypoint.sh
+#21 CACHED
+
+#22 [apps  3/12] COPY demos/zuiddrecht/apps.env /apps.env
+#22 CACHED
+
+#23 [apps 10/12] COPY base/demo.config.php /usr/src/nextcloud/config/
+#23 CACHED
+
+#24 [build 1/4] COPY demos/zuiddrecht/apps.env /apps.env
+#24 CACHED
+
+#25 [build 2/4] COPY --from=prebuilt / /usr/src/nextcloud/custom_apps/
+#25 CACHED
+
+#26 [apps  8/12] RUN set -eux;     . /apps.env;     cd /usr/src/nextcloud/custom_apps;     for file in ${REQUIRED_FILES:-}; do test -e "$file"; done;     chown -R www-data:www-data /usr/src/nextcloud/custom_apps;     chown www-data:www-data /usr/src/nextcloud/config /usr/src/nextcloud/data /usr/src/nextcloud/.htaccess;     sed -i 's#/var/www/html#/usr/src/nextcloud#'         /etc/apache2/sites-available/000-default.conf /var/spool/cron/crontabs/www-data;     sed -i 's#<VirtualHost \*:80>#<VirtualHost *:*>#' /etc/apache2/sites-available/000-default.conf;     for config in /opt/demo/*.config.php; do         [ -e "$config" ] && cp "$config" /usr/src/nextcloud/config/;     done;     if [ -f /opt/demo/apache.conf ]; then cp /opt/demo/apache.conf /etc/apache2/conf-enabled/demo-routes.conf; fi
+#26 CACHED
+
+#27 [apps  9/12] COPY base/apache.conf /etc/apache2/conf-enabled/demo.conf
+#27 CACHED
+
+#28 [build 4/4] RUN --mount=type=secret,id=github_token build-apps-measure.sh /apps.env
+#28 CACHED
+
+#29 [apps  7/12] COPY base/workday.php /opt/demo-base/workday.php
+#29 CACHED
+
+#30 [apps  2/12] COPY --chmod=0755 base/appstore-apps.sh base/install-apps.sh /usr/local/bin/
+#30 CACHED
+
+#31 [buildbase 6/6] COPY --chmod=0755 base/build-app.sh base/build-apps.sh /usr/local/bin/
+#31 CACHED
+
+#32 [apps  4/12] RUN install-apps.sh /apps.env "34.0.6"
+#32 CACHED
+
+#33 [apps 12/12] WORKDIR /usr/src/nextcloud
+#33 CACHED
+
+#34 exporting to image
+#34 exporting layers done
+#34 writing image sha256:19d04582b802db4171d63b43472cd972628bd6a3d14e43f1c600c35e51e2a79f 0.0s done
+#34 naming to docker.io/library/workspace-measure-zuiddrecht-apps 0.0s done
+#34 DONE 0.1s
+Unable to find image 'openproject/openproject:17.9.8-slim' locally
+17.9.8-slim: Pulling from openproject/openproject
+37fb86c2a767: Already exists
+12814ec5accd: Pulling fs layer
+203d7e8fa32d: Pulling fs layer
+67037ef4caff: Pulling fs layer
+b4793ccbd3ee: Pulling fs layer
+65690f3fea1d: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+18d70543fcc5: Pulling fs layer
+770feb6acbc7: Pulling fs layer
+6aca842f838e: Pulling fs layer
+7e3e74b3683d: Pulling fs layer
+a4abd8c510c3: Pulling fs layer
+b4793ccbd3ee: Waiting
+18d70543fcc5: Waiting
+6aca842f838e: Waiting
+7e3e74b3683d: Waiting
+65690f3fea1d: Waiting
+4f4fb700ef54: Waiting
+770feb6acbc7: Waiting
+a4abd8c510c3: Waiting
+203d7e8fa32d: Verifying Checksum
+203d7e8fa32d: Download complete
+12814ec5accd: Verifying Checksum
+12814ec5accd: Download complete
+b4793ccbd3ee: Download complete
+4f4fb700ef54: Download complete
+65690f3fea1d: Verifying Checksum
+65690f3fea1d: Download complete
+12814ec5accd: Pull complete
+770feb6acbc7: Verifying Checksum
+770feb6acbc7: Download complete
+18d70543fcc5: Verifying Checksum
+18d70543fcc5: Download complete
+203d7e8fa32d: Pull complete
+67037ef4caff: Verifying Checksum
+67037ef4caff: Download complete
+a4abd8c510c3: Verifying Checksum
+a4abd8c510c3: Download complete
+6aca842f838e: Verifying Checksum
+6aca842f838e: Download complete
+67037ef4caff: Pull complete
+b4793ccbd3ee: Pull complete
+65690f3fea1d: Pull complete
+4f4fb700ef54: Pull complete
+18d70543fcc5: Pull complete
+770feb6acbc7: Pull complete
+6aca842f838e: Pull complete
+7e3e74b3683d: Verifying Checksum
+7e3e74b3683d: Download complete
+7e3e74b3683d: Pull complete
+a4abd8c510c3: Pull complete
+Digest: sha256:9555489b1ec84c53275dbf63c4c101e7002222e6f273d7fc10e8ff18f8f726c0
+Status: Downloaded newer image for openproject/openproject:17.9.8-slim
+Nextcloud was successfully installed
+thematiq 1.2.54-unstable.20261128123104 enabled
+launchpad 1.1.28-unstable.20261129190000 enabled
+integration_openproject 3.3.0 enabled
+user_oidc 8.13.0 enabled
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+openregister 2.2.0-dev.67 enabled
+opencatalogi 2.1.97-unstable.20261130084331 enabled
+dossiq 0.4.76-unstable.20261130140644 enabled
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+pipelinq 0.5.55-unstable.20261129073600 enabled
+calendar 6.7.0 enabled
+mail 5.13.4 enabled
+firstrunwizard 7.0.0-dev.0 disabled
+dashboard already enabled
+Set mode for background jobs to 'cron'
+System config value default_language set to string en
+System config value default_locale set to string en_GB
+System config value default_phone_region set to string NL
+System config value defaultapp set to string launchpad
+Switched the active token set from nextcloud to zuiddrecht.
+Applied to Nextcloud theming: primary_color, background_color, logo, favicon.
+Config value 'menu.pinned' for app 'thematiq' is now set to '["mail","calendar","dossiq","pipelinq"]', stored as mixed in fast cache
+Config value 'menu.hidden' for app 'thematiq' is now set to '["dashboard"]', stored as mixed in fast cache
+lhs-matrix 1.0.0: current. Package 'lhs-matrix' 1.0.0 is already installed.
+Example set zuiddrecht (Gemeente Zuiddrecht), fragments from: openregister, opencatalogi, dossiq, pipelinq
+Skipped: buildiq is not enabled on this instance.
+Skipped: decidiq is not enabled on this instance.
+Skipped: filinq is not enabled on this instance.
+Skipped: hermiq is not enabled on this instance.
+Skipped: humaniq is not enabled on this instance.
+Skipped: integriq is not enabled on this instance.
+Skipped: keepiq is not enabled on this instance.
+Skipped: planninq is not enabled on this instance.
+Skipped: portaliq is not enabled on this instance.
+Skipped: shillinq is not enabled on this instance.
+Skipped: stackiq is not enabled on this instance.
+Skipped: versioniq is not enabled on this instance.
+Register brp: imported
+Register kvk: imported
+Register destruction-lists: already there
+Register public-space: imported
+brp ingeschreven-persoon: 14 checked
+kvk maatschappelijke-activiteit: 7 checked
+kvk vestiging: 7 checked
+data-subject-requests dataSubjectRequest: 1 checked
+public-space tree: 5 checked
+public-space street-light: 4 checked
+public-space play-equipment: 1 checked
+public-space market-pitch: 2 checked
+public-space road-section: 1 checked
+publication catalog: 1 checked
+publication theme: 8 checked
+publication publication: 18 checked
+publication withheldDocument: 2 checked
+publication collection: 1 checked
+publication savedSearch: 1 checked
+publication caseTypeDefinition: 3 checked
+publication serviceCatalogueEntry: 5 checked
+publication knowledgeArticle: 2 checked
+publication obligationSource: 4 checked
+publication serviceStatus: 5 checked
+dossiq brpPerson: 10 checked
+dossiq kvkCompany: 23 checked
+dossiq kccAgent: 1 checked
+dossiq plannedActionType: 3 checked
+dossiq caseType: 8 checked
+dossiq statusType: 15 checked
+dossiq case: 42 checked
+dossiq result: 3 checked
+dossiq contactmoment: 9 checked
+dossiq role: 1 checked
+dossiq plannedAction: 1 checked
+dossiq propertyDefinition: 21 checked
+dossiq documentType: 8 checked
+dossiq decisionType: 4 checked
+dossiq roleType: 7 checked
+dossiq resultType: 6 checked
+dossiq milestoneDefinition: 4 checked
+dossiq emailTemplate: 12 checked
+dossiq workflowTemplate: 2 checked
+dossiq mandateDecision: 1 checked
+dossiq mandate: 1 checked
+destruction-lists destructionList: 1 checked
+dossiq deadlineInstance: 26 checked
+dossiq decision: 2 checked
+dossiq lhsRecommendation: 2 checked
+dossiq inspectieRapport: 1 checked
+dossiq informatieobjecttype: 1 checked
+dossiq informatieobject: 30 checked
+dossiq zaakinformatieobject: 30 checked
+dossiq wooDocumentAssessment: 19 checked
+dossiq noticeOfDefault: 3 checked
+dossiq penaltyPaymentCalculation: 2 checked
+dossiq dwangsomUitbetaling: 1 checked
+dossiq inspectionChecklistRun: 2 checked
+dossiq syncQueue: 4 checked
+dossiq inspectionChecklistTemplate: 2 checked
+dossiq fieldInspection: 4 checked
+dossiq tenantUser: 1 checked
+dossiq tenantMandate: 3 checked
+dossiq tenantSubscription: 1 checked
+dossiq tenantBillingEvent: 3 checked
+dossiq supplier: 18 checked
+dossiq supplierContract: 34 checked
+dossiq supplierQualification: 2 checked
+dossiq supplierDelivery: 50 checked
+dossiq organisatieRol: 10 checked
+dossiq substitution: 2 checked
+dossiq mailIntakeEntry: 17 checked
+dossiq documentReview: 8 checked
+dossiq wmsLayer: 2 checked
+dossiq lhsMatrix: 1 checked
+dossiq caseObject: 9 checked
+decision-tables decision-table: 1 checked
+dossiq aanvullingsverzoek: 1 checked
+dossiq case-location: 2 checked
+dossiq conflictRecord: 1 checked
+dossiq caseShare: 1 checked
+dossiq supervisionPlan: 1 checked
+dossiq supervisionPlanCategory: 3 checked
+dossiq permit: 2 checked
+pipelinq client: 53 checked
+pipelinq contact: 15 checked
+pipelinq pipeline: 3 checked
+pipelinq lead: 18 checked
+pipelinq productCategory: 5 checked
+pipelinq product: 14 checked
+pipelinq leadProduct: 3 checked
+pipelinq refundReason: 4 checked
+pipelinq posTransaction: 11 checked
+pipelinq posTransactionLine: 8 checked
+pipelinq posRefund: 3 checked
+pipelinq posRefundLine: 1 checked
+pipelinq kassakoppelingAuditLog: 4 checked
+pipelinq cashShift: 5 checked
+pipelinq cashDrop: 10 checked
+pipelinq posCashCount: 3 checked
+pipelinq cashDiff: 3 checked
+pipelinq deliveryProgramme: 1 checked
+pipelinq programmeCycle: 3 checked
+pipelinq programmeTask: 5 checked
+pipelinq programmeTeamMember: 3 checked
+pipelinq forecastSnapshot: 24 checked
+pipelinq ticket: 52 checked
+pipelinq crmTask: 12 checked
+pipelinq appointmentService: 9 checked
+pipelinq exportDestination: 2 checked
+pipelinq exportJob: 4 checked
+pipelinq posZReport: 5 checked
+pipelinq segment: 6 checked
+pipelinq mailingList: 3 checked
+pipelinq subscription: 6 checked
+pipelinq campaignTemplate: 10 checked
+pipelinq blast: 10 checked
+pipelinq journey: 5 checked
+pipelinq journeyRun: 4 checked
+pipelinq skill: 6 checked
+pipelinq appointmentResource: 11 checked
+pipelinq loyaltyProgramme: 1 checked
+pipelinq tierRule: 3 checked
+pipelinq salesQuote: 2 checked
+pipelinq salesQuoteLine: 7 checked
+pipelinq salesContract: 9 checked
+pipelinq campaign: 6 checked
+pipelinq article: 1 checked
+pipelinq socialPost: 25 checked
+pipelinq campaignEvent: 1 checked
+pipelinq eventRegistration: 5 checked
+pipelinq socialAccount: 4 checked
+pipelinq socialPublication: 36 checked
+pipelinq appointmentBooking: 25 checked
+pipelinq agentProfile: 3 checked
+pipelinq posTenderType: 1 checked
+pipelinq posStaff: 3 checked
+pipelinq walkInTicket: 8 checked
+pipelinq receiptPrintLog: 1 checked
+pipelinq relationship: 7 checked
+pipelinq socialConnection: 8 checked
+pipelinq blastDelivery: 8 checked
+pipelinq searchQueryDaily: 6 checked
+pipelinq keywordTarget: 1 checked
+pipelinq competitor: 2 checked
+pipelinq competitorWatch: 2 checked
+pipelinq watchEvent: 1 checked
+pipelinq weeklyReview: 1 checked
+pipelinq forecastOverride: 1 checked
+pipelinq ctiAdapterConfig: 1 checked
+pipelinq channelProvider: 3 checked
+pipelinq messageSendBudget: 2 checked
+pipelinq mailTransport: 2 checked
+pipelinq-portal portalTenantConfig: 3 checked
+pipelinq-portal crmPortalAccount: 3 checked
+pipelinq-portal portalAuditEvent: 4 checked
+pipelinq exportRun: 4 checked
+pipelinq consentRecord: 1 checked
+pipelinq messagingConsentRecord: 2 checked
+pipelinq commercial-template: 9 checked
+pipelinq giftCard: 1 checked
+pipelinq giftCardTransaction: 1 checked
+pipelinq ticketCategory: 17 checked
+pipelinq itemLabel: 5 checked
+pipelinq customerLoyaltyAccount: 1 checked
+pipelinq messageTemplate: 1 checked
+pipelinq channelMessage: 1 checked
+dossiq case: 5 change(s) checked
+dossiq organisatieRol: 2 change(s) checked
+dossiq caseType: 18 change(s) checked
+dossiq lhsMatrix: 1 change(s) checked
+dossiq inspectionChecklistTemplate: 1 change(s) checked
+dossiq propertyDefinition: 2 change(s) checked
+dossiq statusType: 1 change(s) checked
+dossiq workflowTemplate: 1 change(s) checked
+pipelinq paymentProvider: 4 change(s) checked
+pipelinq posTenderType: 3 change(s) checked
+pipelinq posRole: 3 change(s) checked
+pipelinq journey: 1 change(s) checked
+pipelinq posTransaction: 3 change(s) checked
+pipelinq subscription: 6 change(s) checked
+pipelinq lead: 2 change(s) checked
+pipelinq salesQuote: 1 change(s) checked
+pipelinq salesContract: 1 change(s) checked
+pipelinq exportJob: 4 change(s) checked
+Skipped (optional): dossiq/lib/Settings/example-sets/zuiddrecht.json: change "college-besluit-vergadergremium-college" (dossiq propertyDefinition): no dossiq propertyDefinition with {"name":"vergadergremium","caseType":"b77b9918-c244-5f7e-9de2-6ea34e931fcd"} to change
+Skipped (optional): dossiq/lib/Settings/example-sets/zuiddrecht.json: change "college-besluit-portefeuillehouder-college" (dossiq propertyDefinition): no dossiq propertyDefinition with {"name":"portefeuillehouder","caseType":"b77b9918-c244-5f7e-9de2-6ea34e931fcd"} to change
+Skipped (optional): dossiq/lib/Settings/example-sets/zuiddrecht.json: change "college-besluit-handling-teams" (dossiq caseType): no dossiq caseType with {"identifier":"bvw-college-besluit"} to change
+Skipped (optional): dossiq/lib/Settings/example-sets/zuiddrecht.json: change "college-besluit-decision-closes-the-case" (dossiq statusType): no dossiq statusType with {"name":"Besluit genomen","caseType":"b77b9918-c244-5f7e-9de2-6ea34e931fcd"} to change
+Skipped (optional): dossiq/lib/Settings/example-sets/zuiddrecht.json: change "college-besluit-demo-path" (dossiq workflowTemplate): no dossiq workflowTemplate with {"title":"College-besluit workflow v1","caseType":"b77b9918-c244-5f7e-9de2-6ea34e931fcd"} to change
+Skipped (optional): pipelinq/lib/Settings/example-sets/zuiddrecht.json: object "ticket-sanne-fietspad-lindelaan" (pipelinq ticket): lookup "case" found no dossiq case with title "Verlichting fietspad Lindelaan" and externalReference "MZ-ZDR-2026-0412"
+Every object passes its schema. No account, group or object of the set was written.
+A required register the instance lacked was imported, and a cast organisation it lacked was created, because the check needs them.
+Example set zuiddrecht (Gemeente Zuiddrecht), fragments from: openregister, opencatalogi, dossiq, pipelinq
+Skipped: buildiq is not enabled on this instance.
+Skipped: decidiq is not enabled on this instance.
+Skipped: filinq is not enabled on this instance.
+Skipped: hermiq is not enabled on this instance.
+Skipped: humaniq is not enabled on this instance.
+Skipped: integriq is not enabled on this instance.
+Skipped: keepiq is not enabled on this instance.
+Skipped: planninq is not enabled on this instance.
+Skipped: portaliq is not enabled on this instance.
+Skipped: shillinq is not enabled on this instance.
+Skipped: stackiq is not enabled on this instance.
+Skipped: versioniq is not enabled on this instance.
+Daily refresh: zuiddrecht
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Register brp: already there
+Register kvk: already there
+Register destruction-lists: already there
+Register public-space: already there
+Group zuiddrecht-medewerkers: created
+Group zuiddrecht-publiekszaken: created
+Group zuiddrecht-kcc: created
+Group zuiddrecht-vergunningen: created
+Group zuiddrecht-juridische-zaken: created
+Group zuiddrecht-juridische-zaken-sociaal-domein: created
+Group zuiddrecht-woo-en-informatie: created
+Group zuiddrecht-communicatie: created
+Group zuiddrecht-griffie: created
+Group zuiddrecht-financien: created
+Group zuiddrecht-hr: created
+Group zuiddrecht-functioneel-beheer: created
+Group zuiddrecht-sociaal-domein: created
+Group zuiddrecht-mobiliteit-en-verkeer: created
+Group zuiddrecht-college: created
+Group dossiq-medewerkers: named
+Group leidinggevenden: created
+Group behandelaars: named
+Group dossiq-coordinators: named
+Group dossiq-sensitive: named
+Group dossiq-sociaal-domein: named
+Group kcc: named
+Group vergunningen-intake: created
+Group procest-admin: named
+Group zuiddrecht-fysiek-domein: created
+Group zuiddrecht-toezicht-en-handhaving: created
+Group zuiddrecht-buitenruimte: created
+Group zuiddrecht-jeugdteam: created
+Group zuiddrecht-werk-en-inkomen: created
+Group zuiddrecht-bedrijfsvoering: created
+Group zuiddrecht-teamleiders: created
+Group zuiddrecht-tweede-lijn-vergunningen: created
+Group zuiddrecht-tweede-lijn-belastingen: created
+Group zuiddrecht-tweede-lijn-sociaal-domein: created
+Group dossiq-background-service: already there
+Group pipelinq-messaging-service: already there
+Group pipelinq-portal-service: already there
+Account sanne.devries: created
+Account henk.bakker: created
+Account linda.bakker: created
+Account fatima.elamrani: created
+Account janwillem.vanderberg: created
+Account mark.visser: created
+Account karin.smit: created
+Account pieter.bos: created
+Account henk.visser: created
+Account jeroen.vanwijk: created
+Account marja.verbeek: created
+Account daan.verbeek: created
+Account joris.bakker: created
+Account lotte.mulder: created
+Account esra.demir: created
+Account thomas.kuiper: created
+Account marloes.bakker: created
+Account joost.vanleeuwen: created
+Account ingrid.mulder: created
+Account ruud.hendriks: created
+Account yara.smits: created
+Account hanneke.deboer: created
+Account tom.visscher: created
+Account anouk.bakker: created
+Account marleen.postma: created
+Account jamal.ouali: created
+Account sanne.bakker: created
+Account mehmet.yildiz: created
+Account pieter: created
+Account hanna.bos: created
+Account tim.mulder: created
+Account fatma.yildiz: created
+Account fatma.kaya: created
+Account ilse.brouwer: created
+Account bram.hoekstra: created
+Account petra.vandijk: created
+Account samira.haddou: created
+Account noor.yilmaz: created
+Account lars.dekoning: created
+Account karin.verbeek: created
+Account marieke.visser: created
+Account dossiq-background: created
+Account pipelinq-berichten: created
+Account pipelinq-portal: created
+Membership zuiddrecht-medewerkers / daan.verbeek: created
+Membership zuiddrecht-publiekszaken / daan.verbeek: created
+Membership zuiddrecht-kcc / daan.verbeek: created
+Membership zuiddrecht-medewerkers / joris.bakker: created
+Membership zuiddrecht-publiekszaken / joris.bakker: created
+Membership zuiddrecht-kcc / joris.bakker: created
+Membership zuiddrecht-medewerkers / lotte.mulder: created
+Membership zuiddrecht-publiekszaken / lotte.mulder: created
+Membership zuiddrecht-kcc / lotte.mulder: created
+Membership zuiddrecht-medewerkers / esra.demir: created
+Membership zuiddrecht-vergunningen / esra.demir: created
+Membership zuiddrecht-medewerkers / thomas.kuiper: created
+Membership zuiddrecht-juridische-zaken / thomas.kuiper: created
+Membership zuiddrecht-woo-en-informatie / thomas.kuiper: created
+Membership zuiddrecht-medewerkers / marloes.bakker: created
+Membership zuiddrecht-juridische-zaken / marloes.bakker: created
+Membership zuiddrecht-medewerkers / joost.vanleeuwen: created
+Membership zuiddrecht-juridische-zaken / joost.vanleeuwen: created
+Membership zuiddrecht-medewerkers / ingrid.mulder: created
+Membership zuiddrecht-juridische-zaken / ingrid.mulder: created
+Membership zuiddrecht-juridische-zaken-sociaal-domein / ingrid.mulder: created
+Membership zuiddrecht-medewerkers / ruud.hendriks: created
+Membership zuiddrecht-juridische-zaken / ruud.hendriks: created
+Membership zuiddrecht-medewerkers / yara.smits: created
+Membership zuiddrecht-juridische-zaken / yara.smits: created
+Membership zuiddrecht-juridische-zaken-sociaal-domein / yara.smits: created
+Membership zuiddrecht-medewerkers / hanneke.deboer: created
+Membership zuiddrecht-juridische-zaken-sociaal-domein / hanneke.deboer: created
+Membership zuiddrecht-medewerkers / tom.visscher: created
+Membership zuiddrecht-juridische-zaken-sociaal-domein / tom.visscher: created
+Membership zuiddrecht-medewerkers / anouk.bakker: created
+Membership zuiddrecht-woo-en-informatie / anouk.bakker: created
+Membership zuiddrecht-medewerkers / marleen.postma: created
+Membership zuiddrecht-vergunningen / marleen.postma: created
+Membership zuiddrecht-medewerkers / jamal.ouali: created
+Membership zuiddrecht-vergunningen / jamal.ouali: created
+Membership zuiddrecht-medewerkers / sanne.bakker: created
+Membership zuiddrecht-vergunningen / sanne.bakker: created
+Membership zuiddrecht-medewerkers / mehmet.yildiz: created
+Membership zuiddrecht-vergunningen / mehmet.yildiz: created
+Membership zuiddrecht-medewerkers / pieter: created
+Membership zuiddrecht-woo-en-informatie / pieter: created
+Membership zuiddrecht-medewerkers / hanna.bos: created
+Membership zuiddrecht-woo-en-informatie / hanna.bos: created
+Membership zuiddrecht-medewerkers / tim.mulder: created
+Membership zuiddrecht-woo-en-informatie / tim.mulder: created
+Membership zuiddrecht-medewerkers / fatma.yildiz: created
+Membership zuiddrecht-woo-en-informatie / fatma.yildiz: created
+Membership zuiddrecht-medewerkers / fatma.kaya: created
+Membership zuiddrecht-sociaal-domein / fatma.kaya: created
+Membership zuiddrecht-medewerkers / ilse.brouwer: created
+Membership zuiddrecht-communicatie / ilse.brouwer: created
+Membership zuiddrecht-medewerkers / bram.hoekstra: created
+Membership zuiddrecht-griffie / bram.hoekstra: created
+Membership zuiddrecht-medewerkers / petra.vandijk: created
+Membership zuiddrecht-financien / petra.vandijk: created
+Membership zuiddrecht-medewerkers / samira.haddou: created
+Membership zuiddrecht-hr / samira.haddou: created
+Membership zuiddrecht-medewerkers / noor.yilmaz: created
+Membership zuiddrecht-functioneel-beheer / noor.yilmaz: created
+Membership zuiddrecht-medewerkers / lars.dekoning: created
+Membership zuiddrecht-mobiliteit-en-verkeer / lars.dekoning: created
+Membership zuiddrecht-medewerkers / karin.verbeek: created
+Membership zuiddrecht-college / karin.verbeek: created
+Membership zuiddrecht-medewerkers / marieke.visser: created
+Membership zuiddrecht-functioneel-beheer / marieke.visser: created
+Membership dossiq-medewerkers / daan.verbeek: created
+Membership dossiq-medewerkers / esra.demir: created
+Membership dossiq-medewerkers / thomas.kuiper: created
+Membership dossiq-medewerkers / marleen.postma: created
+Membership dossiq-medewerkers / pieter: created
+Membership dossiq-medewerkers / fatma.kaya: created
+Membership dossiq-medewerkers / lars.dekoning: created
+Membership dossiq-medewerkers / karin.verbeek: created
+Membership leidinggevenden / marleen.postma: created
+Membership leidinggevenden / anouk.bakker: created
+Membership behandelaars / thomas.kuiper: created
+Membership dossiq-coordinators / marleen.postma: created
+Membership dossiq-coordinators / pieter: created
+Membership dossiq-sensitive / thomas.kuiper: created
+Membership dossiq-sensitive / pieter: created
+Membership dossiq-sociaal-domein / fatma.kaya: created
+Membership dossiq-sociaal-domein / pieter: created
+Membership kcc / daan.verbeek: created
+Membership vergunningen-intake / mehmet.yildiz: created
+Membership procest-admin / noor.yilmaz: created
+Membership zuiddrecht-teamleiders / marleen.postma: created
+Membership zuiddrecht-tweede-lijn-vergunningen / esra.demir: created
+Membership zuiddrecht-tweede-lijn-vergunningen / sanne.bakker: created
+Membership zuiddrecht-tweede-lijn-belastingen / petra.vandijk: created
+Membership zuiddrecht-tweede-lijn-sociaal-domein / fatma.kaya: created
+Membership dossiq-background-service / dossiq-background: created
+Membership pipelinq-messaging-service / pipelinq-berichten: created
+Membership pipelinq-portal-service / pipelinq-portal: created
+Change dossiq/jeugdwet-zaak-behandelaar: created
+Change dossiq/parkeren-henk-uitkomst: created
+Change dossiq/woo-zaaksysteem-uitkomst: created
+Change dossiq/team-vergunningen-in-de-boom: created
+Change dossiq/team-handhaving-in-de-boom: created
+Change dossiq/zaaktype-omgevingsvergunning-regulier-v1-opgevolgd: created
+Change dossiq/zaaktype-omgevingsvergunning-regulier-v2-opgevolgd: created
+Change dossiq/zaaktype-omgevingsvergunning-regulier-v3-opgevolgd: created
+Change dossiq/zaaktype-omgevingsvergunning-regulier-v4-besluiten-en-regels: created
+Change dossiq/zaaktype-omgevingsvergunning-regulier-v4-variant-met-welstand: created
+Change dossiq/zaaktype-omgevingsvergunning-regulier-v4-gepubliceerd: created
+Change dossiq/zaaktype-omgevingsvergunning-regulier-v5-regels-en-rechten: created
+Change dossiq/woo-verzoek-v2-dubbel-met-reden: created
+Change dossiq/landelijke-handhavingsmatrix-niet-actief: created
+Change dossiq/woo-verzoek-startbare-flows: created
+Change dossiq/woo-verzoek-werkinstructie: created
+Change dossiq/zaaktype-adviesaanvraag-begint-bij-ontvangen: created
+Change dossiq/zaaktype-omgevingsvergunning-regulier-v4-begint-bij-ontvangen: created
+Change dossiq/zaaktype-omgevingsvergunning-regulier-v5-begint-bij-ontvangen: created
+Change dossiq/checklist-oplevering-versie-2: created
+Change dossiq/woo-verzoek-request-fields: created
+Change dossiq/parkeervergunningen-wacht-op-inwoner: created
+Change dossiq/woo-fietspad-afgehandeld-uitkomst: created
+Change dossiq/woo-verzoek-handling-team: created
+Change dossiq/omgevingsvergunning-status-actions: created
+Change dossiq/zaaktype-omgevingsvergunning-regulier-samen-aanvragen: created
+Change pipelinq/betaalprovider-ccv-overgenomen: created
+Change pipelinq/betaalprovider-mollie-overgenomen: created
+Change pipelinq/betaalprovider-adyen-overgenomen: already there
+Change pipelinq/betaalprovider-stripe-overgenomen: already there
+Change pipelinq/betaalwijze-contant-overgenomen: created
+Change pipelinq/betaalwijze-pin-overgenomen: created
+Change pipelinq/betaalwijze-cadeaubon-overgenomen: created
+Change pipelinq/kassarol-kassamedewerker-overgenomen: created
+Change pipelinq/kassarol-leidinggevende-overgenomen: created
+Change pipelinq/kassarol-manager-overgenomen: already there
+Change pipelinq/journey-welkom-flow: created
+Change pipelinq/kassabon-0871-klantcontact: created
+Change pipelinq/kassabon-0214-klantcontact: created
+Change pipelinq/kassabon-1043-in-dienst: created
+Change pipelinq/abonnement-ondernemers-bakkerijdegraaf-contact: created
+Change pipelinq/abonnement-ondernemers-verhoef-contact: created
+Change pipelinq/abonnement-ondernemers-sportclub-contact: created
+Change pipelinq/abonnement-ondernemers-mohammed-elamrani-contact: created
+Change pipelinq/abonnement-ondernemers-joke-smit-contact: created
+Change pipelinq/abonnement-ondernemers-anna-devries-contact: created
+Change pipelinq/lead-sportvelden-verlenging-contactpersoon: created
+Change pipelinq/lead-sportclub-kunstgrasveld-contactpersoon: created
+Change pipelinq/offerte-0042-contact-en-vervaldatum: created
+Change pipelinq/contract-sportvelden-contact: created
+Change pipelinq/laatste-run-tickets: created
+Change pipelinq/laatste-run-contactmomenten: created
+Change pipelinq/laatste-run-afspraken: created
+Change pipelinq/laatste-run-leads: created
+App config dossiq/email_imap_folder: created
+App config dossiq/consultation_external_response_url: created
+App config dossiq/background_service_account: created
+App config dossiq/woo_publication_catalog_slug: created
+App config dossiq/municipality_city: created
+App config dossiq/ai_enabled: created
+App config dossiq/ai_model_type: created
+App config dossiq/ai_model_url: created
+App config dossiq/ai_model_name: created
+App config dossiq/email_case_matching_enabled: created
+App config dossiq/email_transport: created
+App config pipelinq/crm_group: created
+App config pipelinq/crm_read_group: created
+App config pipelinq/portal_name: created
+App config pipelinq/brp.allowed_groups: created
+App config pipelinq/ticket_reference_counter: created
+App config pipelinq/ticket_reference_counter_year: already there
+App config pipelinq/icp_sbi_codes: created
+App config pipelinq/icp_employee_count_min: created
+App config pipelinq/icp_employee_count_max: created
+App config pipelinq/icp_provinces: created
+App config pipelinq/icp_legal_forms: created
+App config pipelinq/icp_exclude_inactive: created
+App config pipelinq/icp_keywords: created
+App config pipelinq/task_expiry.escalation_group: created
+App config pipelinq/menu_modules: created
+App config pipelinq/pipeline_target: created
+App config pipelinq/messaging_service_account: created
+App config pipelinq/portal_service_account: created
+App config pipelinq/search.crawl_source: created
+App config pipelinq/search.striking_min_impressions: created
+App config pipelinq/matomo.base_url: created
+App config pipelinq/matomo.site_id: created
+App config pipelinq/matomo.source_id: created
+App config pipelinq/matomo.credential_ref: created
+App config pipelinq/blast.traffic_portal: created
+App config pipelinq/search.gsc.properties: created
+App config pipelinq/search.gsc.last_import_at: created
+App config pipelinq/cti_escalation_queues: created
+App config pipelinq/registry_url: created
+App config pipelinq/registry_register: created
+App config pipelinq/store_installed: created
+App config pipelinq/example_client: created
+App config pipelinq/record_document_templates: created
+App config pipelinq/currency: created
+App config pipelinq/setup_dismissed_version: created
+App config pipelinq/receipt_company_name: created
+App config pipelinq/receipt_company_street: created
+App config pipelinq/receipt_company_postcode: created
+App config pipelinq/receipt_company_city: created
+App config pipelinq/receipt_company_kvk: created
+App config pipelinq/receipt_company_vat: created
+User preference dossiq/daan.verbeek/pref_walkthrough_completed_version: created
+User preference dossiq/esra.demir/pref_walkthrough_completed_version: created
+User preference dossiq/thomas.kuiper/pref_walkthrough_completed_version: created
+User preference dossiq/marleen.postma/pref_walkthrough_completed_version: created
+User preference dossiq/ilse.brouwer/pref_walkthrough_completed_version: created
+User preference dossiq/bram.hoekstra/pref_walkthrough_completed_version: created
+User preference dossiq/petra.vandijk/pref_walkthrough_completed_version: created
+User preference dossiq/samira.haddou/pref_walkthrough_completed_version: created
+User preference dossiq/noor.yilmaz/pref_walkthrough_completed_version: created
+User preference dossiq/pieter/pref_cn_saved_view_menu: created
+Task dossiq/hoorzitting-inplannen: created
+Task dossiq/bezwaarschrift-aanvullen: created
+Task dossiq/advies-boomdeskundige: created
+Task dossiq/conceptbesluit-nalezen: created
+Task dossiq/herinnering-verzoeker: created
+Task dossiq/zienswijze-derde: created
+Task dossiq/ontvangst-parkeervergunningen: created
+Task dossiq/waterland-inrichten-contract: created
+Task dossiq/waterland-inrichten-mandate-import: created
+Task dossiq/waterland-inrichten-sso-setup: created
+Task dossiq/waterland-inrichten-branding: created
+Task dossiq/waterland-inrichten-zaaktype-selection: created
+Task dossiq/waterland-inrichten-first-user: created
+Task dossiq/waterland-inrichten-go-live: created
+View dossiq/zoek-lindelaan: created
+View dossiq/pieter-termijn-deze-week: created
+View dossiq/pieter-wacht-op-inwoner: created
+View dossiq/pieter-opgeschort: created
+View dossiq/anouk-woo-verzoeken-team: created
+View dossiq/marleen-te-beoordelen-deze-week: created
+View dossiq/pieter-woo-verzoeken: created
+Watcher dossiq/pieter-volgt-aanbesteding-jeugdzorg: created
+Watcher dossiq/pieter-volgt-subsidie-buurtfeest: created
+Party dossiq/buurtoost-voorzitter-marja: created
+Party dossiq/buurtoost-secretaris-kees: created
+Party dossiq/buurtoost-penningmeester-ans: created
+Note dossiq/pieter-noteert-commissie-dagen: created
+Note dossiq/pieter-noteert-fietspad-lindelaan: created
+Note dossiq/pieter-noteert-hoorzitting: created
+Note dossiq/pieter-noteert-parkeervergunningen: created
+Note pipelinq/woonportaal-pieter-gekwalificeerd: created
+Note pipelinq/woonportaal-joris-koppeling: created
+Note pipelinq/woonportaal-pieter-offerte: created
+Note pipelinq/sanne-fatma-straatplan: created
+Read state dossiq/pieter-opende-geluidsoverlast-markt: created
+Read state dossiq/pieter-opende-bezwaar-parkeerboete: created
+Read state dossiq/pieter-opende-advies-boomdeskundige: created
+Flow dossiq/flow-zienswijze-derde: created
+Flow dossiq/flow-documenten-opvragen: created
+Flow dossiq/flow-verdaging-aankondigen: created
+Flow dossiq/flow-bezwaar: created
+Flow dossiq/flow-omgevingsvergunning-regulier: created
+Flow pipelinq/flow-ontvangst-bevestigen: created
+Flow pipelinq/flow-journey-welkom: created
+Flow pipelinq/flow-lead-gekwalificeerd: created
+Flow pipelinq/flow-herinnering-verouderde-lead: created
+Flow pipelinq/flow-termijn-herinneren: created
+Flow pipelinq/flow-woo-naar-dossiq: created
+Flow pipelinq/flow-melding-naar-team: created
+Flow pipelinq/flow-contactmoment-koppelen: created
+Flow pipelinq/flow-klacht-escaleren: created
+Flow pipelinq/flow-feedback-vragen: created
+Flow pipelinq/flow-weekoverzicht-teamleider: created
+Flow pipelinq/flow-afspraak-herinneren: created
+brp ingeschreven-persoon: 14 declared, 14 created, 0 already there, 14 found afterwards
+kvk maatschappelijke-activiteit: 7 declared, 7 created, 0 already there, 7 found afterwards
+kvk vestiging: 7 declared, 7 created, 0 already there, 7 found afterwards
+data-subject-requests dataSubjectRequest: 1 declared, 1 created, 0 already there, 1 found afterwards
+public-space tree: 5 declared, 5 created, 0 already there, 5 found afterwards
+public-space street-light: 4 declared, 4 created, 0 already there, 4 found afterwards
+public-space play-equipment: 1 declared, 1 created, 0 already there, 1 found afterwards
+public-space market-pitch: 2 declared, 2 created, 0 already there, 2 found afterwards
+public-space road-section: 1 declared, 1 created, 0 already there, 1 found afterwards
+publication catalog: 1 declared, 1 created, 0 already there, 1 found afterwards
+publication theme: 8 declared, 8 created, 0 already there, 8 found afterwards
+publication publication: 18 declared, 18 created, 0 already there, 18 found afterwards
+publication withheldDocument: 2 declared, 2 created, 0 already there, 2 found afterwards
+publication collection: 1 declared, 1 created, 0 already there, 1 found afterwards
+publication savedSearch: 1 declared, 1 created, 0 already there, 1 found afterwards
+publication caseTypeDefinition: 3 declared, 3 created, 0 already there, 3 found afterwards
+publication serviceCatalogueEntry: 5 declared, 5 created, 0 already there, 5 found afterwards
+publication knowledgeArticle: 2 declared, 2 created, 0 already there, 2 found afterwards
+publication obligationSource: 4 declared, 4 created, 0 already there, 4 found afterwards
+publication serviceStatus: 5 declared, 5 created, 0 already there, 5 found afterwards
+dossiq brpPerson: 10 declared, 10 created, 0 already there, 10 found afterwards
+dossiq kvkCompany: 23 declared, 23 created, 0 already there, 23 found afterwards
+dossiq kccAgent: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq plannedActionType: 3 declared, 3 created, 0 already there, 3 found afterwards
+dossiq caseType: 8 declared, 8 created, 0 already there, 8 found afterwards
+dossiq statusType: 15 declared, 15 created, 0 already there, 15 found afterwards
+dossiq case: 42 declared, 42 created, 0 already there, 42 found afterwards
+dossiq result: 3 declared, 3 created, 0 already there, 3 found afterwards
+dossiq contactmoment: 9 declared, 9 created, 0 already there, 9 found afterwards
+dossiq role: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq plannedAction: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq propertyDefinition: 21 declared, 21 created, 0 already there, 21 found afterwards
+dossiq documentType: 8 declared, 8 created, 0 already there, 8 found afterwards
+dossiq decisionType: 4 declared, 4 created, 0 already there, 4 found afterwards
+dossiq roleType: 7 declared, 7 created, 0 already there, 7 found afterwards
+dossiq resultType: 6 declared, 6 created, 0 already there, 6 found afterwards
+dossiq milestoneDefinition: 4 declared, 4 created, 0 already there, 4 found afterwards
+dossiq emailTemplate: 12 declared, 12 created, 0 already there, 12 found afterwards
+dossiq workflowTemplate: 2 declared, 2 created, 0 already there, 2 found afterwards
+dossiq mandateDecision: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq mandate: 1 declared, 1 created, 0 already there, 1 found afterwards
+destruction-lists destructionList: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq deadlineInstance: 26 declared, 26 created, 0 already there, 26 found afterwards
+dossiq decision: 2 declared, 2 created, 0 already there, 2 found afterwards
+dossiq lhsRecommendation: 2 declared, 2 created, 0 already there, 2 found afterwards
+dossiq inspectieRapport: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq informatieobjecttype: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq informatieobject: 30 declared, 30 created, 0 already there, 30 found afterwards
+dossiq zaakinformatieobject: 30 declared, 30 created, 0 already there, 30 found afterwards
+dossiq wooDocumentAssessment: 19 declared, 19 created, 0 already there, 19 found afterwards
+dossiq noticeOfDefault: 3 declared, 3 created, 0 already there, 3 found afterwards
+dossiq penaltyPaymentCalculation: 2 declared, 2 created, 0 already there, 2 found afterwards
+dossiq dwangsomUitbetaling: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq inspectionChecklistRun: 2 declared, 2 created, 0 already there, 2 found afterwards
+dossiq syncQueue: 4 declared, 4 created, 0 already there, 4 found afterwards
+dossiq inspectionChecklistTemplate: 2 declared, 2 created, 0 already there, 2 found afterwards
+dossiq fieldInspection: 4 declared, 4 created, 0 already there, 4 found afterwards
+dossiq tenantUser: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq tenantMandate: 3 declared, 3 created, 0 already there, 3 found afterwards
+dossiq tenantSubscription: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq tenantBillingEvent: 3 declared, 3 created, 0 already there, 3 found afterwards
+dossiq supplier: 18 declared, 18 created, 0 already there, 18 found afterwards
+dossiq supplierContract: 34 declared, 34 created, 0 already there, 34 found afterwards
+dossiq supplierQualification: 2 declared, 2 created, 0 already there, 2 found afterwards
+dossiq supplierDelivery: 50 declared, 50 created, 0 already there, 50 found afterwards
+dossiq organisatieRol: 10 declared, 10 created, 0 already there, 10 found afterwards
+dossiq substitution: 2 declared, 2 created, 0 already there, 2 found afterwards
+dossiq mailIntakeEntry: 17 declared, 17 created, 0 already there, 17 found afterwards
+dossiq documentReview: 8 declared, 8 created, 0 already there, 8 found afterwards
+dossiq wmsLayer: 2 declared, 2 created, 0 already there, 2 found afterwards
+dossiq lhsMatrix: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq caseObject: 9 declared, 9 created, 0 already there, 9 found afterwards
+decision-tables decision-table: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq aanvullingsverzoek: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq case-location: 2 declared, 2 created, 0 already there, 2 found afterwards
+dossiq conflictRecord: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq caseShare: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq supervisionPlan: 1 declared, 1 created, 0 already there, 1 found afterwards
+dossiq supervisionPlanCategory: 3 declared, 3 created, 0 already there, 3 found afterwards
+dossiq permit: 2 declared, 2 created, 0 already there, 2 found afterwards
+pipelinq client: 53 declared, 53 created, 0 already there, 53 found afterwards
+pipelinq contact: 15 declared, 15 created, 0 already there, 15 found afterwards
+pipelinq pipeline: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq lead: 18 declared, 18 created, 0 already there, 18 found afterwards
+pipelinq productCategory: 5 declared, 5 created, 0 already there, 5 found afterwards
+pipelinq product: 14 declared, 14 created, 0 already there, 14 found afterwards
+pipelinq leadProduct: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq refundReason: 4 declared, 4 created, 0 already there, 4 found afterwards
+pipelinq posTransaction: 11 declared, 11 created, 0 already there, 11 found afterwards
+pipelinq posTransactionLine: 8 declared, 8 created, 0 already there, 8 found afterwards
+pipelinq posRefund: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq posRefundLine: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq kassakoppelingAuditLog: 4 declared, 4 created, 0 already there, 4 found afterwards
+pipelinq cashShift: 5 declared, 5 created, 0 already there, 5 found afterwards
+pipelinq cashDrop: 10 declared, 10 created, 0 already there, 10 found afterwards
+pipelinq posCashCount: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq cashDiff: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq deliveryProgramme: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq programmeCycle: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq programmeTask: 5 declared, 5 created, 0 already there, 5 found afterwards
+pipelinq programmeTeamMember: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq forecastSnapshot: 24 declared, 24 created, 0 already there, 24 found afterwards
+pipelinq ticket: 52 declared, 51 created, 0 already there, 51 found afterwards
+pipelinq crmTask: 12 declared, 12 created, 0 already there, 12 found afterwards
+pipelinq appointmentService: 9 declared, 9 created, 0 already there, 9 found afterwards
+pipelinq exportDestination: 2 declared, 2 created, 0 already there, 2 found afterwards
+pipelinq exportJob: 4 declared, 4 created, 0 already there, 4 found afterwards
+pipelinq posZReport: 5 declared, 5 created, 0 already there, 5 found afterwards
+pipelinq segment: 6 declared, 6 created, 0 already there, 6 found afterwards
+pipelinq mailingList: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq subscription: 6 declared, 6 created, 0 already there, 6 found afterwards
+pipelinq campaignTemplate: 10 declared, 10 created, 0 already there, 10 found afterwards
+pipelinq blast: 10 declared, 10 created, 0 already there, 10 found afterwards
+pipelinq journey: 5 declared, 5 created, 0 already there, 5 found afterwards
+pipelinq journeyRun: 4 declared, 4 created, 0 already there, 4 found afterwards
+pipelinq skill: 6 declared, 6 created, 0 already there, 6 found afterwards
+pipelinq appointmentResource: 11 declared, 11 created, 0 already there, 11 found afterwards
+pipelinq loyaltyProgramme: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq tierRule: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq salesQuote: 2 declared, 2 created, 0 already there, 2 found afterwards
+pipelinq salesQuoteLine: 7 declared, 7 created, 0 already there, 7 found afterwards
+pipelinq salesContract: 9 declared, 9 created, 0 already there, 9 found afterwards
+pipelinq campaign: 6 declared, 6 created, 0 already there, 6 found afterwards
+pipelinq article: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq socialPost: 25 declared, 25 created, 0 already there, 25 found afterwards
+pipelinq campaignEvent: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq eventRegistration: 5 declared, 5 created, 0 already there, 5 found afterwards
+pipelinq socialAccount: 4 declared, 4 created, 0 already there, 4 found afterwards
+pipelinq socialPublication: 36 declared, 36 created, 0 already there, 36 found afterwards
+pipelinq appointmentBooking: 25 declared, 25 created, 0 already there, 25 found afterwards
+pipelinq agentProfile: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq posTenderType: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq posStaff: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq walkInTicket: 8 declared, 8 created, 0 already there, 8 found afterwards
+pipelinq receiptPrintLog: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq relationship: 7 declared, 7 created, 0 already there, 7 found afterwards
+pipelinq socialConnection: 8 declared, 8 created, 0 already there, 8 found afterwards
+pipelinq blastDelivery: 8 declared, 8 created, 0 already there, 8 found afterwards
+pipelinq searchQueryDaily: 6 declared, 6 created, 0 already there, 6 found afterwards
+pipelinq keywordTarget: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq competitor: 2 declared, 2 created, 0 already there, 2 found afterwards
+pipelinq competitorWatch: 2 declared, 2 created, 0 already there, 2 found afterwards
+pipelinq watchEvent: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq weeklyReview: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq forecastOverride: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq ctiAdapterConfig: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq channelProvider: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq messageSendBudget: 2 declared, 2 created, 0 already there, 2 found afterwards
+pipelinq mailTransport: 2 declared, 2 created, 0 already there, 2 found afterwards
+pipelinq-portal portalTenantConfig: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq-portal crmPortalAccount: 3 declared, 3 created, 0 already there, 3 found afterwards
+pipelinq-portal portalAuditEvent: 4 declared, 4 created, 0 already there, 4 found afterwards
+pipelinq exportRun: 4 declared, 4 created, 0 already there, 4 found afterwards
+pipelinq consentRecord: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq messagingConsentRecord: 2 declared, 2 created, 0 already there, 2 found afterwards
+pipelinq commercial-template: 9 declared, 9 created, 0 already there, 9 found afterwards
+pipelinq giftCard: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq giftCardTransaction: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq ticketCategory: 17 declared, 17 created, 0 already there, 17 found afterwards
+pipelinq itemLabel: 5 declared, 5 created, 0 already there, 5 found afterwards
+pipelinq customerLoyaltyAccount: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq messageTemplate: 1 declared, 1 created, 0 already there, 1 found afterwards
+pipelinq channelMessage: 1 declared, 1 created, 0 already there, 1 found afterwards
+Files attached: 38
+Skipped (optional): dossiq/lib/Settings/example-sets/zuiddrecht.json: change "college-besluit-vergadergremium-college": no dossiq propertyDefinition with {"name":"vergadergremium","caseType":"b77b9918-c244-5f7e-9de2-6ea34e931fcd"} to change
+Skipped (optional): dossiq/lib/Settings/example-sets/zuiddrecht.json: change "college-besluit-portefeuillehouder-college": no dossiq propertyDefinition with {"name":"portefeuillehouder","caseType":"b77b9918-c244-5f7e-9de2-6ea34e931fcd"} to change
+Skipped (optional): dossiq/lib/Settings/example-sets/zuiddrecht.json: change "college-besluit-handling-teams": no dossiq caseType with {"identifier":"bvw-college-besluit"} to change
+Skipped (optional): dossiq/lib/Settings/example-sets/zuiddrecht.json: change "college-besluit-decision-closes-the-case": no dossiq statusType with {"name":"Besluit genomen","caseType":"b77b9918-c244-5f7e-9de2-6ea34e931fcd"} to change
+Skipped (optional): dossiq/lib/Settings/example-sets/zuiddrecht.json: change "college-besluit-demo-path": no dossiq workflowTemplate with {"title":"College-besluit workflow v1","caseType":"b77b9918-c244-5f7e-9de2-6ea34e931fcd"} to change
+Skipped (optional): pipelinq/lib/Settings/example-sets/zuiddrecht.json: object "ticket-sanne-fietspad-lindelaan": lookup "case" found no dossiq case with title "Verlichting fietspad Lindelaan" and externalReference "MZ-ZDR-2026-0412"
+Not written: dossiq/lib/Settings/example-sets/zuiddrecht.json: collectives page "werkinstructie-woo-verzoeken": Collectives is not installed
+Not written: dossiq/lib/Settings/example-sets/zuiddrecht.json: audit entry "jeugdwet-toestemming-vastgelegd": no object "3d903a5f-7066-50c8-a952-7e1c775055bb" to give the entry
+Written but not kept: dossiq case dossiq/melding-stoeptegels-kerkplein: deadline
+Written but not kept: dossiq case dossiq/kapvergunning-parkstraat: deadline
+Written but not kept: dossiq case dossiq/woo-afvalinzameling-oosthaven: deadline
+Written but not kept: dossiq case dossiq/woo-dakkapellen-beukenlaan: deadline
+Written but not kept: dossiq case dossiq/woo-afgewezen-parkeervergunningen: deadline
+The example set is not complete. See the lines above.
+Showcases uninstalled: none.
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+Loaded demo seed zuiddrecht-boards (language en).
+Languages: en, nl.
+Users created: marieke, sanne, thomas, yasmina, hanneke, communicatie, beheer, nieuw, lotte.
+Groups created: medewerkers, vergunningen, teamleiders, bestuurszaken, directie, communicatie, bedrijfsvoering, launchpad-beheer.
+Catalogue: 13 added, 0 updated.
+Announcements: 6.
+Today (LpToday) created: 36 widgets, uuid 8a3e5c10-1f2b-4c3d-9e4f-000000000001
+  Not registered yet, skipped: tile talk, tile smoelenboek
+My workspace (LpWorkspace) created: 26 widgets, uuid 8a3e5c10-1f2b-4c3d-9e4f-000000000002
+  Not registered yet, skipped: tile talk, tile smoelenboek
+Project Havenpark (LpMore) created: 4 widgets, uuid 8a3e5c10-1f2b-4c3d-9e4f-000000000006
+Havenpark: planning (LpMore) created: 2 widgets, uuid 8a3e5c10-1f2b-4c3d-9e4f-000000000007
+Zuiddrecht intranet (LpIntranet) created: 21 widgets, uuid 8a3e5c10-1f2b-4c3d-9e4f-000000000003
+  Not registered yet, skipped: tile talk, tile smoelenboek
+Permits team (LpDepartment) created: 15 widgets, uuid 8a3e5c10-1f2b-4c3d-9e4f-000000000004
+  Not registered yet, skipped: tile talk
+Management information (LpManagement) created: 12 widgets, uuid 8a3e5c10-1f2b-4c3d-9e4f-000000000005
+Public start page (LpPublic) created: 4 widgets, uuid 8a3e5c10-1f2b-4c3d-9e4f-000000000008
+Today in Zuiddrecht (LpKiosk) created: 4 widgets, uuid 8a3e5c10-1f2b-4c3d-9e4f-000000000009
+First visit reset for nieuw (0 dashboards removed).
+Setup wizard marked complete.
+user pieter added
+user marieke added
+user sanne added
+user pieter added
+user marieke added
+user sanne added
+user pieter added
+user marieke added
+user sanne added
+user pieter added
+user marieke added
+user sanne added
+7 events in the calendar of pieter.
+5 events in the calendar of marieke.
+5 events in the calendar of sanne.
+Weather location Zuiddrecht for every user.
+System config value allow_local_remote_servers set to boolean true
+Config value 'allow_insecure_http' for app 'user_oidc' is now set to '1', stored as boolean in lazy cache
+files_antivirus 6.5.1 enabled
+Config value 'av_mode' for app 'files_antivirus' is now set to 'daemon', stored as string in fast cache
+Config value 'av_host' for app 'files_antivirus' is now set to 'clamav', stored as string in fast cache
+Config value 'av_port' for app 'files_antivirus' is now set to '3310', stored as integer in fast cache
+Config value 'av_infected_action' for app 'files_antivirus' is now set to 'delete', stored as string in fast cache
+AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 172.17.0.5. Set the 'ServerName' directive globally to suppress this message
+I, [2026-12-03T13:58:23.213888 #85]  INFO -- : Increasing database pool size to 17 to match max threads
+I, [2026-12-03T14:01:21.874689 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: da034add-184f-4b33-96c6-9f32f056a8e2) to GoodJob(default)
+I, [2026-12-03T14:01:21.911847 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: a37f0d4e-2513-4068-8208-d4b282620896) to GoodJob(default)
+I, [2026-12-03T14:01:21.947021 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: ee15e34f-33ce-4e6c-88fc-c15149c6bd10) to GoodJob(default)
+I, [2026-12-03T14:01:21.994668 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: 6f649dd8-9bf0-46d5-b4a6-e9453362224c) to GoodJob(default)
+I, [2026-12-03T14:01:22.029728 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: aff5f84a-9ccb-4776-ae16-9953611a72e5) to GoodJob(default)
+I, [2026-12-03T14:01:22.050655 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: 6395099a-7888-4792-be28-5259d685a02d) to GoodJob(default)
+I, [2026-12-03T14:01:54.532037 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: 1a3f5786-d0c8-459d-85b7-6cf8c73f2840) to GoodJob(default)
+W, [2026-12-03T14:01:54.840903 #85]  WARN -- : Scoped order is ignored, use :cursor with :order to configure custom order.
+I, [2026-12-03T14:01:58.080201 #85]  INFO -- : [ActiveJob] Enqueued WorkPackages::WorkflowJob (Job ID: e7b31b68-c7a3-4b88-a419-b2d2c2beed7d) to GoodJob(default)
+I, [2026-12-03T14:01:58.083506 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: a5b2b4bf-18b2-4486-be1e-9879e3ce7c33) to GoodJob(default)
+I, [2026-12-03T14:01:58.127411 #85]  INFO -- : [ActiveJob] Enqueued Journals::CompletedJob (Job ID: ed0f0774-d6ca-4807-ad52-ef565122e54d) to GoodJob(default) at 2026-12-03 14:06:58 UTC
+I, [2026-12-03T14:01:58.461901 #85]  INFO -- : [ActiveJob] Enqueued WorkPackages::WorkflowJob (Job ID: f7b8d761-c145-48d9-8a55-9060e11f100a) to GoodJob(default)
+I, [2026-12-03T14:01:58.468760 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: f92f0720-6372-4085-a3e2-fdfecb2c92ca) to GoodJob(default)
+I, [2026-12-03T14:01:58.478630 #85]  INFO -- : [ActiveJob] Enqueued Journals::CompletedJob (Job ID: a7a5b850-b403-4a94-8c78-4b681350b2f9) to GoodJob(default) at 2026-12-03 14:06:58 UTC
+I, [2026-12-03T14:01:58.717244 #85]  INFO -- : [ActiveJob] Enqueued WorkPackages::WorkflowJob (Job ID: eefbfc22-d711-4a59-b665-0b28c9d4f22a) to GoodJob(default)
+I, [2026-12-03T14:01:58.727163 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: 6c3b7adb-8521-493e-bcdc-b144b2e84041) to GoodJob(default)
+I, [2026-12-03T14:01:58.730984 #85]  INFO -- : [ActiveJob] Enqueued Journals::CompletedJob (Job ID: cc146891-e4bc-44ea-9bd4-dbc207d68d97) to GoodJob(default) at 2026-12-03 14:06:58 UTC
+I, [2026-12-03T14:01:58.927094 #85]  INFO -- : [ActiveJob] Enqueued WorkPackages::WorkflowJob (Job ID: 9efaae3d-bd05-4926-8e69-6832afaf26be) to GoodJob(default)
+I, [2026-12-03T14:01:58.930673 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: 73e83850-9d11-49e8-90f8-6999c9bfd87d) to GoodJob(default)
+I, [2026-12-03T14:01:58.940856 #85]  INFO -- : [ActiveJob] Enqueued Journals::CompletedJob (Job ID: b5b285b3-ff85-4b0b-b884-997717e52462) to GoodJob(default) at 2026-12-03 14:06:58 UTC
+I, [2026-12-03T14:01:59.137773 #85]  INFO -- : [ActiveJob] Enqueued WorkPackages::WorkflowJob (Job ID: 4282085d-a5dc-46df-8f5b-583f703fd9f4) to GoodJob(default)
+I, [2026-12-03T14:01:59.143000 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: 643e8bfb-e1a5-4d8e-9324-4ff81682a0e2) to GoodJob(default)
+I, [2026-12-03T14:01:59.147974 #85]  INFO -- : [ActiveJob] Enqueued Journals::CompletedJob (Job ID: 970d04bf-999a-44b1-b6e9-6ae782a7f819) to GoodJob(default) at 2026-12-03 14:06:59 UTC
+I, [2026-12-03T14:01:59.353812 #85]  INFO -- : [ActiveJob] Enqueued WorkPackages::WorkflowJob (Job ID: 5f52d8ed-3154-4a89-aeb5-5c626b509b52) to GoodJob(default)
+I, [2026-12-03T14:01:59.359669 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: 9c66d2dd-34bc-4d97-aadb-fba9af8e7559) to GoodJob(default)
+I, [2026-12-03T14:01:59.383778 #85]  INFO -- : [ActiveJob] Enqueued Journals::CompletedJob (Job ID: 6ae43608-6008-49a7-8f81-ea5b60e11bd8) to GoodJob(default) at 2026-12-03 14:06:59 UTC
+I, [2026-12-03T14:01:59.600680 #85]  INFO -- : [ActiveJob] Enqueued WorkPackages::WorkflowJob (Job ID: a4daf48d-5c74-4b1b-afc6-a90a778aab41) to GoodJob(default)
+I, [2026-12-03T14:01:59.605152 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: df7493fb-371c-45be-b005-f10ab1496dc1) to GoodJob(default)
+I, [2026-12-03T14:01:59.613078 #85]  INFO -- : [ActiveJob] Enqueued Journals::CompletedJob (Job ID: bb6f7b7b-186e-4f56-aca3-8da001f34fa4) to GoodJob(default) at 2026-12-03 14:06:59 UTC
+I, [2026-12-03T14:01:59.912342 #85]  INFO -- : [ActiveJob] Enqueued WorkPackages::WorkflowJob (Job ID: 23095f67-c92d-49ab-b8da-dbec18f892e7) to GoodJob(default)
+I, [2026-12-03T14:01:59.931843 #85]  INFO -- : [ActiveJob] Enqueued Notifications::WorkflowJob (Job ID: 0e6e76a6-c75e-4203-b631-b242183e7044) to GoodJob(default)
+I, [2026-12-03T14:01:59.946897 #85]  INFO -- : [ActiveJob] Enqueued Journals::CompletedJob (Job ID: bb610a70-aff4-457f-975e-3721c308e942) to GoodJob(default) at 2026-12-03 14:06:59 UTC
+OpenProject seeded: 50 users, 8 work packages.
+Linked: storage 1 in OpenProject, OAuth clients on both sides.
+OpenProject tokens stored for anouk.bakker, bram.hoekstra, daan.verbeek, esra.demir, fatima.elamrani, fatma.kaya, fatma.yildiz, beheer, hanna.bos, hanneke.deboer, hanneke, henk.bakker, henk.visser, ilse.brouwer, ingrid.mulder, jeroen.vanwijk, jamal.ouali, janwillem.vanderberg, joost.vanleeuwen, joris.bakker, karin.smit, karin.verbeek, lars.dekoning, linda.bakker, lotte.mulder, lotte, marieke, marieke.visser, marja.verbeek, mark.visser, marleen.postma, marloes.bakker, mehmet.yildiz, nieuw, noor.yilmaz, petra.vandijk, pieter.bos, pieter, ruud.hendriks, samira.haddou, sanne.bakker, sanne, sanne.devries, communicatie, thomas, thomas.kuiper, tim.mulder, tom.visscher, yara.smits, yasmina.
+AH00558: apache2: Could not reliably determine the server's fully qualified domain name, using 172.17.0.5. Set the 'ServerName' directive globally to suppress this message
+Config value webpush_vapid_pubkey of app notifications deleted
+Config value webpush_vapid_privkey of app notifications deleted
+Config value audit_chain_keyed_from of app openregister deleted
+Config value voter_token_secret of app decidiq deleted
+Config value jwt_signing_secret of app portaliq deleted
+.htaccess has been updated
+System config value dbhost set to ***REMOVED SENSITIVE VALUE***
+Snapshot written to out/zuiddrecht.

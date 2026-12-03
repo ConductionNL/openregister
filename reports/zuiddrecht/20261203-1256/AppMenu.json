@@ -1,0 +1,3907 @@
+{
+ "board": "AppMenu",
+ "url": "/apps/dossiq/",
+ "chrome": true,
+ "height": 660,
+ "measuredAt": "2026-12-03T14:37:57.300Z",
+ "exempted": {
+  "kinds": [
+   "banner"
+  ],
+  "board": [],
+  "live": []
+ },
+ "counts": {
+  "boardComponents": 35,
+  "liveComponents": 49,
+  "paired": 26,
+  "missingOnLive": 9,
+  "extraOnLive": 5,
+  "flaggedComponents": 7
+ },
+ "page": {
+  "board": null,
+  "live": null,
+  "skipped": "content area ignored"
+ },
+ "components": [
+  {
+   "name": "header: bar",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: bar",
+    "title": "header: bar",
+    "label": null,
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 68
+    },
+    "props": {
+     "h": 68,
+     "background": "rgb(255, 255, 255)",
+     "borderBottom": 1,
+     "borderBottomColor": "rgb(228, 230, 234)",
+     "boxShadow": "none"
+    },
+    "cls": "header",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: bar",
+    "title": "header: bar",
+    "label": null,
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 68
+    },
+    "props": {
+     "h": 68,
+     "background": "rgb(255, 255, 255)",
+     "borderBottom": 1,
+     "borderBottomColor": "rgb(228, 230, 234)",
+     "boxShadow": "none"
+    },
+    "cls": "header",
+    "libClass": null
+   },
+   "cropMismatchPct": 4.1,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: bar",
+     "live": "header: bar",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 68,
+     "live": 68,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderBottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderBottomColor",
+     "board": "rgb(228, 230, 234)",
+     "live": "rgb(228, 230, 234)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: logo",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: logo",
+    "title": "header: logo",
+    "label": null,
+    "rect": {
+     "x": 20,
+     "y": 16.5,
+     "w": 27,
+     "h": 34
+    },
+    "props": {
+     "w": 27,
+     "h": 34,
+     "insetLeft": 20,
+     "middle": 0
+    },
+    "cls": "img",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: logo",
+    "title": "header: logo",
+    "label": null,
+    "rect": {
+     "x": 20,
+     "y": 16.5,
+     "w": 27,
+     "h": 34
+    },
+    "props": {
+     "w": 27,
+     "h": 34,
+     "insetLeft": 20,
+     "middle": 0
+    },
+    "cls": "thematiq-brand__emblem",
+    "libClass": null
+   },
+   "cropMismatchPct": 0,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: logo",
+     "live": "header: logo",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 27,
+     "live": 27,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 34,
+     "live": 34,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: organisation",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: organisation",
+    "title": "header: organisation",
+    "label": null,
+    "rect": {
+     "x": 57,
+     "y": 15.7,
+     "w": 154.3,
+     "h": 14.9
+    },
+    "props": {
+     "fontSize": 13,
+     "fontWeight": 400,
+     "color": "rgb(94, 97, 104)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "insetLeft": 57
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: organisation",
+    "title": "header: organisation",
+    "label": null,
+    "rect": {
+     "x": 57,
+     "y": 15.7,
+     "w": 59.5,
+     "h": 14.9
+    },
+    "props": {
+     "fontSize": 13,
+     "fontWeight": 400,
+     "color": "rgb(94, 97, 104)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "insetLeft": 57
+    },
+    "cls": "thematiq-brand__caption",
+    "libClass": null
+   },
+   "cropMismatchPct": 34.1,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: organisation",
+     "live": "header: organisation",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 13,
+     "live": 13,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(94, 97, 104)",
+     "live": "rgb(94, 97, 104)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 57,
+     "live": 57,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: app name",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: app name",
+    "title": "header: app name",
+    "label": null,
+    "rect": {
+     "x": 57,
+     "y": 30.6,
+     "w": 154.3,
+     "h": 20.7
+    },
+    "props": {
+     "fontSize": 18,
+     "fontWeight": 700,
+     "color": "rgb(27, 28, 29)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "insetLeft": 57
+    },
+    "cls": "strong",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: app name",
+    "title": "header: app name",
+    "label": null,
+    "rect": {
+     "x": 57,
+     "y": 30.6,
+     "w": 59.5,
+     "h": 20.7
+    },
+    "props": {
+     "fontSize": 18,
+     "fontWeight": 700,
+     "color": "rgb(27, 28, 29)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "insetLeft": 57
+    },
+    "cls": "thematiq-brand__name",
+    "libClass": null
+   },
+   "cropMismatchPct": 29.1,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: app name",
+     "live": "header: app name",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 18,
+     "live": 18,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(27, 28, 29)",
+     "live": "rgb(27, 28, 29)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 57,
+     "live": 57,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: avatar",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: avatar",
+    "title": "header: avatar",
+    "label": null,
+    "rect": {
+     "x": 1239.8,
+     "y": 14.5,
+     "w": 38,
+     "h": 38
+    },
+    "props": {
+     "w": 38,
+     "h": 38,
+     "background": "rgb(234, 240, 247)",
+     "color": "rgb(35, 74, 120)",
+     "fontSize": 14,
+     "fontWeight": 700,
+     "middle": 0
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: avatar",
+    "title": "header: avatar",
+    "label": null,
+    "rect": {
+     "x": 1238,
+     "y": 14.5,
+     "w": 38,
+     "h": 38
+    },
+    "props": {
+     "w": 38,
+     "h": 38,
+     "background": "rgb(234, 240, 247)",
+     "color": "rgb(35, 74, 120)",
+     "fontSize": 14,
+     "fontWeight": 700,
+     "middle": 0
+    },
+    "cls": "thematiq-user-chip__avatar",
+    "libClass": null
+   },
+   "cropMismatchPct": 3.3,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: avatar",
+     "live": "header: avatar",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 38,
+     "live": 38,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 38,
+     "live": 38,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(234, 240, 247)",
+     "live": "rgb(234, 240, 247)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(35, 74, 120)",
+     "live": "rgb(35, 74, 120)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: user name",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: user name",
+    "title": "header: user name",
+    "label": null,
+    "rect": {
+     "x": 1287.8,
+     "y": 16.7,
+     "w": 90.7,
+     "h": 18
+    },
+    "props": {
+     "fontSize": 15,
+     "fontWeight": 700,
+     "color": "rgb(27, 28, 29)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "gapFromAvatar": 10
+    },
+    "cls": "strong",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: user name",
+    "title": "header: user name",
+    "label": null,
+    "rect": {
+     "x": 1286,
+     "y": 16.7,
+     "w": 90.7,
+     "h": 18
+    },
+    "props": {
+     "fontSize": 15,
+     "fontWeight": 700,
+     "color": "rgb(27, 28, 29)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "gapFromAvatar": 10
+    },
+    "cls": "thematiq-user-chip__name",
+    "libClass": null
+   },
+   "cropMismatchPct": 17.1,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: user name",
+     "live": "header: user name",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(27, 28, 29)",
+     "live": "rgb(27, 28, 29)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.gapFromAvatar",
+     "board": 10,
+     "live": 10,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: user role",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: user role",
+    "title": "header: user role",
+    "label": null,
+    "rect": {
+     "x": 1287.8,
+     "y": 34.7,
+     "w": 98.3,
+     "h": 15.6
+    },
+    "props": {
+     "fontSize": 13,
+     "fontWeight": 400,
+     "color": "rgb(94, 97, 104)",
+     "textTransform": "none",
+     "letterSpacing": 0
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: user role",
+    "title": "header: user role",
+    "label": null,
+    "rect": {
+     "x": 1286,
+     "y": 34.7,
+     "w": 100,
+     "h": 15.6
+    },
+    "props": {
+     "fontSize": 13,
+     "fontWeight": 400,
+     "color": "rgb(94, 97, 104)",
+     "textTransform": "none",
+     "letterSpacing": 0
+    },
+    "cls": "thematiq-user-chip__role",
+    "libClass": null
+   },
+   "cropMismatchPct": 11.5,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: user role",
+     "live": "header: user role",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 13,
+     "live": 13,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(94, 97, 104)",
+     "live": "rgb(94, 97, 104)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: search",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: search",
+    "title": "header: search",
+    "label": null,
+    "rect": {
+     "x": 480,
+     "y": 11.5,
+     "w": 560,
+     "h": 44
+    },
+    "props": {
+     "w": 560,
+     "h": 44,
+     "borderRadius": 22,
+     "border": 1,
+     "borderColor": "rgb(130, 138, 149)",
+     "borderBottom": 1,
+     "background": "rgb(245, 246, 248)",
+     "fontSize": 15,
+     "textInsetLeft": 42,
+     "iconSize": 18,
+     "middle": 0
+    },
+    "cls": "input",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: search",
+    "title": "header: search",
+    "label": null,
+    "rect": {
+     "x": 528,
+     "y": 11.5,
+     "w": 531,
+     "h": 44
+    },
+    "props": {
+     "w": 531,
+     "h": 44,
+     "borderRadius": 22,
+     "border": 1,
+     "borderColor": "rgb(130, 138, 149)",
+     "borderBottom": 1,
+     "background": "rgb(245, 246, 248)",
+     "fontSize": 15,
+     "textInsetLeft": 43,
+     "iconSize": 18,
+     "middle": 0
+    },
+    "cls": "unified-search-input__button",
+    "libClass": null
+   },
+   "cropMismatchPct": 4,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: search",
+     "live": "header: search",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 560,
+     "live": 531,
+     "delta": -29,
+     "flag": "size"
+    },
+    {
+     "prop": "props.h",
+     "board": 44,
+     "live": 44,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 22,
+     "live": 22,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(130, 138, 149)",
+     "live": "rgb(130, 138, 149)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderBottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(245, 246, 248)",
+     "live": "rgb(245, 246, 248)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 43,
+     "delta": 1,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 18,
+     "live": 18,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 1,
+   "score": 3
+  },
+  {
+   "name": "header: separator 1",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "header: separator",
+    "title": "header: separator 1",
+    "label": "1",
+    "rect": {
+     "x": 263,
+     "y": 19.5,
+     "w": 1,
+     "h": 28
+    },
+    "props": {
+     "h": 28,
+     "background": "rgb(228, 230, 234)"
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: separator",
+    "title": "header: separator 1",
+    "label": "1",
+    "rect": {
+     "x": 263,
+     "y": 19.5,
+     "w": 1,
+     "h": 28
+    },
+    "props": {
+     "h": 28,
+     "background": "rgb(228, 230, 234)"
+    },
+    "cls": "thematiq-brand__divider",
+    "libClass": null
+   },
+   "cropMismatchPct": null,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: separator",
+     "live": "header: separator",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "1",
+     "live": "1",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 28,
+     "live": 28,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(228, 230, 234)",
+     "live": "rgb(228, 230, 234)",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: separator 2",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "header: separator",
+    "title": "header: separator 2",
+    "label": "2",
+    "rect": {
+     "x": 1222.8,
+     "y": 19.5,
+     "w": 1,
+     "h": 28
+    },
+    "props": {
+     "h": 28,
+     "background": "rgb(228, 230, 234)"
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: separator",
+    "title": "header: separator 2",
+    "label": "2",
+    "rect": {
+     "x": 1221,
+     "y": 19.5,
+     "w": 1,
+     "h": 28
+    },
+    "props": {
+     "h": 28,
+     "background": "rgb(228, 230, 234)"
+    },
+    "cls": "header-menu.contactsmenu",
+    "libClass": null
+   },
+   "cropMismatchPct": null,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: separator",
+     "live": "header: separator",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "2",
+     "live": "2",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 28,
+     "live": 28,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(228, 230, 234)",
+     "live": "rgb(228, 230, 234)",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: icon button Pipelinq",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Pipelinq",
+    "label": "Pipelinq",
+    "rect": {
+     "x": 376,
+     "y": 13.5,
+     "w": 40,
+     "h": 40
+    },
+    "props": {
+     "w": 40,
+     "h": 40,
+     "borderRadius": 8,
+     "background": "rgb(234, 240, 247)",
+     "iconSize": 20,
+     "iconColor": "rgb(35, 74, 120)",
+     "iconStyle": "filled",
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Pipelinq",
+    "label": "Pipelinq",
+    "rect": {
+     "x": 472,
+     "y": 13.5,
+     "w": 40,
+     "h": 40
+    },
+    "props": {
+     "w": 40,
+     "h": 40,
+     "borderRadius": 8,
+     "background": "rgb(234, 240, 247)",
+     "iconSize": 20,
+     "iconColor": null,
+     "iconStyle": null,
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "thematiq-app-pins__pin",
+    "libClass": null
+   },
+   "cropMismatchPct": 11.8,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: icon button",
+     "live": "header: icon button",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Pipelinq",
+     "live": "Pipelinq",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 8,
+     "live": 8,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(234, 240, 247)",
+     "live": "rgb(234, 240, 247)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(35, 74, 120)",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "filled",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: icon button Calendar",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Calendar",
+    "label": "Calendar",
+    "rect": {
+     "x": 424,
+     "y": 13.5,
+     "w": 40,
+     "h": 40
+    },
+    "props": {
+     "w": 40,
+     "h": 40,
+     "borderRadius": 8,
+     "background": "rgb(234, 240, 247)",
+     "iconSize": 20,
+     "iconColor": "rgb(35, 74, 120)",
+     "iconStyle": "outline",
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Calendar",
+    "label": "Calendar",
+    "rect": {
+     "x": 376,
+     "y": 13.5,
+     "w": 40,
+     "h": 40
+    },
+    "props": {
+     "w": 40,
+     "h": 40,
+     "borderRadius": 8,
+     "background": "rgb(234, 240, 247)",
+     "iconSize": 20,
+     "iconColor": null,
+     "iconStyle": null,
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "thematiq-app-pins__pin",
+    "libClass": null
+   },
+   "cropMismatchPct": 13.5,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: icon button",
+     "live": "header: icon button",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Calendar",
+     "live": "Calendar",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 8,
+     "live": 8,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(234, 240, 247)",
+     "live": "rgb(234, 240, 247)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(35, 74, 120)",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: icon button Notifications",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Notifications",
+    "label": "Notifications",
+    "rect": {
+     "x": 1116.8,
+     "y": 11.5,
+     "w": 44,
+     "h": 44
+    },
+    "props": {
+     "w": 44,
+     "h": 44,
+     "borderRadius": 22,
+     "background": "rgba(0, 0, 0, 0)",
+     "iconSize": 22,
+     "iconColor": "rgb(27, 28, 29)",
+     "iconStyle": "outline",
+     "badge": "dot",
+     "middle": 0
+    },
+    "cls": "button",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Notifications",
+    "label": "Notifications",
+    "rect": {
+     "x": 1115,
+     "y": 11.5,
+     "w": 44,
+     "h": 44
+    },
+    "props": {
+     "w": 44,
+     "h": 44,
+     "borderRadius": 22,
+     "background": "rgba(0, 0, 0, 0)",
+     "iconSize": 22,
+     "iconColor": "rgb(27, 28, 29)",
+     "iconStyle": null,
+     "badge": "dot",
+     "middle": 0
+    },
+    "cls": "button-vue.button-vue--size-large",
+    "libClass": null
+   },
+   "cropMismatchPct": 6.5,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: icon button",
+     "live": "header: icon button",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Notifications",
+     "live": "Notifications",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 44,
+     "live": 44,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 44,
+     "live": 44,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 22,
+     "live": 22,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 22,
+     "live": 22,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(27, 28, 29)",
+     "live": "rgb(27, 28, 29)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "dot",
+     "live": "dot",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: icon button All apps",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button All apps",
+    "label": "All apps",
+    "rect": {
+     "x": 276,
+     "y": 13.5,
+     "w": 40,
+     "h": 40
+    },
+    "props": {
+     "w": 40,
+     "h": 40,
+     "borderRadius": 8,
+     "background": "rgb(245, 246, 248)",
+     "iconSize": 20,
+     "iconColor": "rgb(27, 28, 29)",
+     "iconStyle": "outline",
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "button",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Open apps menu",
+    "label": "Open apps menu",
+    "rect": {
+     "x": 276,
+     "y": 13.5,
+     "w": 40,
+     "h": 40
+    },
+    "props": {
+     "w": 40,
+     "h": 40,
+     "borderRadius": 8,
+     "background": "rgb(245, 246, 248)",
+     "iconSize": 20,
+     "iconColor": "rgb(27, 28, 29)",
+     "iconStyle": null,
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "app-menu__waffle.button-vue",
+    "libClass": null
+   },
+   "cropMismatchPct": 0,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: icon button",
+     "live": "header: icon button",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "All apps",
+     "live": "Open apps menu",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 8,
+     "live": 8,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(245, 246, 248)",
+     "live": "rgb(245, 246, 248)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(27, 28, 29)",
+     "live": "rgb(27, 28, 29)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: icon button Launchpad",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Launchpad",
+    "label": "Launchpad",
+    "rect": {
+     "x": 328,
+     "y": 13.5,
+     "w": 40,
+     "h": 40
+    },
+    "props": {
+     "w": 40,
+     "h": 40,
+     "borderRadius": 8,
+     "background": "rgb(234, 240, 247)",
+     "iconSize": 20,
+     "iconColor": "rgb(35, 74, 120)",
+     "iconStyle": "outline",
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Mail",
+    "label": "Mail",
+    "rect": {
+     "x": 328,
+     "y": 13.5,
+     "w": 40,
+     "h": 40
+    },
+    "props": {
+     "w": 40,
+     "h": 40,
+     "borderRadius": 8,
+     "background": "rgb(234, 240, 247)",
+     "iconSize": 20,
+     "iconColor": null,
+     "iconStyle": null,
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "thematiq-app-pins__pin",
+    "libClass": null
+   },
+   "cropMismatchPct": 13.2,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: icon button",
+     "live": "header: icon button",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Launchpad",
+     "live": "Mail",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 8,
+     "live": 8,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(234, 240, 247)",
+     "live": "rgb(234, 240, 247)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(35, 74, 120)",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: icon button Create",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Create",
+    "label": "Create",
+    "rect": {
+     "x": 1066.8,
+     "y": 11.5,
+     "w": 44,
+     "h": 44
+    },
+    "props": {
+     "w": 44,
+     "h": 44,
+     "borderRadius": 22,
+     "background": "rgb(234, 240, 247)",
+     "iconSize": 24,
+     "iconColor": "rgb(35, 74, 120)",
+     "iconStyle": "outline",
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "button",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Dossiq",
+    "label": "Dossiq",
+    "rect": {
+     "x": 424,
+     "y": 13.5,
+     "w": 40,
+     "h": 40
+    },
+    "props": {
+     "w": 40,
+     "h": 40,
+     "borderRadius": 8,
+     "background": "rgb(234, 240, 247)",
+     "iconSize": 20,
+     "iconColor": null,
+     "iconStyle": null,
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "thematiq-app-pins__pin",
+    "libClass": null
+   },
+   "cropMismatchPct": 9.9,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: icon button",
+     "live": "header: icon button",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Create",
+     "live": "Dossiq",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 44,
+     "live": 40,
+     "delta": -4,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 44,
+     "live": 40,
+     "delta": -4,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 22,
+     "live": 8,
+     "delta": -14,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(234, 240, 247)",
+     "live": "rgb(234, 240, 247)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 24,
+     "live": 20,
+     "delta": -4,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(35, 74, 120)",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 3,
+   "score": 5.8
+  },
+  {
+   "name": "header: icon button Contacts",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Contacts",
+    "label": "Contacts",
+    "rect": {
+     "x": 1166.8,
+     "y": 11.5,
+     "w": 44,
+     "h": 44
+    },
+    "props": {
+     "w": 44,
+     "h": 44,
+     "borderRadius": 22,
+     "background": "rgba(0, 0, 0, 0)",
+     "iconSize": 22,
+     "iconColor": "rgb(27, 28, 29)",
+     "iconStyle": "outline",
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "button",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: icon button",
+    "title": "header: icon button Quick add",
+    "label": "Quick add",
+    "rect": {
+     "x": 1065,
+     "y": 11.5,
+     "w": 44,
+     "h": 44
+    },
+    "props": {
+     "w": 44,
+     "h": 44,
+     "borderRadius": 22,
+     "background": "rgb(234, 240, 247)",
+     "iconSize": 22,
+     "iconColor": "rgb(27, 28, 29)",
+     "iconStyle": "outline",
+     "badge": "absent",
+     "middle": 0
+    },
+    "cls": "thematiq-quick-add__button",
+    "libClass": null
+   },
+   "cropMismatchPct": 13.3,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: icon button",
+     "live": "header: icon button",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Contacts",
+     "live": "Quick add",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 44,
+     "live": 44,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 44,
+     "live": 44,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 22,
+     "live": 22,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgb(234, 240, 247)",
+     "delta": null,
+     "flag": "color"
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 22,
+     "live": 22,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(27, 28, 29)",
+     "live": "rgb(27, 28, 29)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 1,
+   "score": 1
+  },
+  {
+   "name": "appmenu: panel",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "appmenu: panel",
+    "title": "appmenu: panel",
+    "label": null,
+    "rect": {
+     "x": 160,
+     "y": 70,
+     "w": 720,
+     "h": 438.4
+    },
+    "props": {
+     "w": 720,
+     "borderRadius": 12,
+     "border": 1,
+     "borderColor": "rgb(228, 230, 234)",
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "shadow",
+     "paddingTop": 16,
+     "paddingLeft": 20
+    },
+    "cls": "div",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "appmenu: panel",
+    "title": "appmenu: panel",
+    "label": null,
+    "rect": {
+     "x": 194,
+     "y": 70,
+     "w": 720,
+     "h": 442.4
+    },
+    "props": {
+     "w": 720,
+     "borderRadius": 12,
+     "border": 1,
+     "borderColor": "rgb(228, 230, 234)",
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "shadow",
+     "paddingTop": 16,
+     "paddingLeft": 20
+    },
+    "cls": "app-menu__popover",
+    "libClass": null
+   },
+   "cropMismatchPct": 4.6,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "appmenu: panel",
+     "live": "appmenu: panel",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 720,
+     "live": 720,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 12,
+     "live": 12,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(228, 230, 234)",
+     "live": "rgb(228, 230, 234)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "shadow",
+     "live": "shadow",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.paddingTop",
+     "board": 16,
+     "live": 16,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.paddingLeft",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "appmenu: tile Launchpad",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "appmenu: tile",
+    "title": "appmenu: tile Launchpad",
+    "label": "Launchpad",
+    "rect": {
+     "x": 181,
+     "y": 118.2,
+     "w": 163.5,
+     "h": 68
+    },
+    "props": {
+     "w": 163.5,
+     "h": 68,
+     "borderRadius": 10,
+     "background": "rgba(0, 0, 0, 0)",
+     "border": 0,
+     "borderColor": null,
+     "boxShadow": "none",
+     "current": false,
+     "iconSize": 22,
+     "iconColor": "rgb(35, 74, 120)",
+     "iconStyle": "outline",
+     "iconTop": 23,
+     "iconGround": {
+      "size": 40,
+      "background": "rgb(234, 240, 247)"
+     },
+     "name": {
+      "fontSize": 13,
+      "fontWeight": 500,
+      "color": "rgb(27, 28, 29)",
+      "textTransform": "none",
+      "letterSpacing": 0
+     },
+     "description": {
+      "fontSize": 12,
+      "fontWeight": 400,
+      "color": "rgb(94, 97, 104)",
+      "textTransform": "none",
+      "letterSpacing": 0,
+      "present": "present"
+     }
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "appmenu: tile",
+    "title": "appmenu: tile Launchpad",
+    "label": "Launchpad",
+    "rect": {
+     "x": 215,
+     "y": 118.2,
+     "w": 163.5,
+     "h": 68
+    },
+    "props": {
+     "w": 163.5,
+     "h": 68,
+     "borderRadius": 10,
+     "background": "rgba(0, 0, 0, 0)",
+     "border": 0,
+     "borderColor": null,
+     "boxShadow": "none",
+     "current": false,
+     "iconSize": 40,
+     "iconColor": null,
+     "iconStyle": null,
+     "iconTop": 14,
+     "iconGround": {
+      "size": 40,
+      "background": "rgb(234, 240, 247)"
+     },
+     "name": {
+      "fontSize": 13,
+      "fontWeight": 500,
+      "color": "rgb(27, 28, 29)",
+      "textTransform": "none",
+      "letterSpacing": 0
+     },
+     "description": {
+      "fontSize": 12,
+      "fontWeight": 400,
+      "color": "rgb(94, 97, 104)",
+      "textTransform": "none",
+      "letterSpacing": 0,
+      "present": "present"
+     }
+    },
+    "cls": "app-item",
+    "libClass": null
+   },
+   "cropMismatchPct": 6.9,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "appmenu: tile",
+     "live": "appmenu: tile",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Launchpad",
+     "live": "Launchpad",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 163.5,
+     "live": 163.5,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 68,
+     "live": 68,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 10,
+     "live": 10,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.border",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 22,
+     "live": 40,
+     "delta": 18,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(35, 74, 120)",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconTop",
+     "board": 23,
+     "live": 14,
+     "delta": -9,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.iconGround.size",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconGround.background",
+     "board": "rgb(234, 240, 247)",
+     "live": "rgb(234, 240, 247)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.fontSize",
+     "board": 13,
+     "live": 13,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.name.fontWeight",
+     "board": 500,
+     "live": 500,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.name.color",
+     "board": "rgb(27, 28, 29)",
+     "live": "rgb(27, 28, 29)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.fontSize",
+     "board": 12,
+     "live": 12,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.color",
+     "board": "rgb(94, 97, 104)",
+     "live": "rgb(94, 97, 104)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.description.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.description.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.present",
+     "board": "present",
+     "live": "present",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 2,
+   "score": 5.1
+  },
+  {
+   "name": "appmenu: tile Dossiq",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "appmenu: tile",
+    "title": "appmenu: tile Dossiq",
+    "label": "Dossiq",
+    "rect": {
+     "x": 352.5,
+     "y": 118.2,
+     "w": 163.5,
+     "h": 68
+    },
+    "props": {
+     "w": 163.5,
+     "h": 68,
+     "borderRadius": 10,
+     "background": "rgb(252, 237, 236)",
+     "border": 0,
+     "borderColor": null,
+     "boxShadow": "none",
+     "current": true,
+     "iconSize": 22,
+     "iconColor": "rgb(255, 255, 255)",
+     "iconStyle": "outline",
+     "iconTop": 23,
+     "iconGround": {
+      "size": 40,
+      "background": "rgb(204, 0, 0)"
+     },
+     "name": {
+      "fontSize": 13,
+      "fontWeight": 600,
+      "color": "rgb(27, 28, 29)",
+      "textTransform": "none",
+      "letterSpacing": 0
+     },
+     "description": {
+      "fontSize": 12,
+      "fontWeight": 400,
+      "color": "rgb(94, 97, 104)",
+      "textTransform": "none",
+      "letterSpacing": 0,
+      "present": "present"
+     }
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "appmenu: tile",
+    "title": "appmenu: tile Dossiq",
+    "label": "Dossiq",
+    "rect": {
+     "x": 386.5,
+     "y": 118.2,
+     "w": 163.5,
+     "h": 68
+    },
+    "props": {
+     "w": 163.5,
+     "h": 68,
+     "borderRadius": 10,
+     "background": "rgb(252, 237, 236)",
+     "border": 0,
+     "borderColor": null,
+     "boxShadow": "none",
+     "current": true,
+     "iconSize": 40,
+     "iconColor": null,
+     "iconStyle": null,
+     "iconTop": 14,
+     "iconGround": {
+      "size": 40,
+      "background": "rgb(204, 0, 0)"
+     },
+     "name": {
+      "fontSize": 13,
+      "fontWeight": 600,
+      "color": "rgb(27, 28, 29)",
+      "textTransform": "none",
+      "letterSpacing": 0
+     },
+     "description": {
+      "fontSize": 12,
+      "fontWeight": 400,
+      "color": "rgb(94, 97, 104)",
+      "textTransform": "none",
+      "letterSpacing": 0,
+      "present": "present"
+     }
+    },
+    "cls": "app-item.app-item--active",
+    "libClass": null
+   },
+   "cropMismatchPct": 0.6,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "appmenu: tile",
+     "live": "appmenu: tile",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Dossiq",
+     "live": "Dossiq",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 163.5,
+     "live": 163.5,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 68,
+     "live": 68,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 10,
+     "live": 10,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(252, 237, 236)",
+     "live": "rgb(252, 237, 236)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.border",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": true,
+     "live": true,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 22,
+     "live": 40,
+     "delta": 18,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(255, 255, 255)",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconTop",
+     "board": 23,
+     "live": 14,
+     "delta": -9,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.iconGround.size",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconGround.background",
+     "board": "rgb(204, 0, 0)",
+     "live": "rgb(204, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.fontSize",
+     "board": 13,
+     "live": 13,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.name.fontWeight",
+     "board": 600,
+     "live": 600,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.name.color",
+     "board": "rgb(27, 28, 29)",
+     "live": "rgb(27, 28, 29)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.fontSize",
+     "board": 12,
+     "live": 12,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.color",
+     "board": "rgb(94, 97, 104)",
+     "live": "rgb(94, 97, 104)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.description.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.description.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.present",
+     "board": "present",
+     "live": "present",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 2,
+   "score": 5.1
+  },
+  {
+   "name": "appmenu: tile Pipelinq",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "appmenu: tile",
+    "title": "appmenu: tile Pipelinq",
+    "label": "Pipelinq",
+    "rect": {
+     "x": 524,
+     "y": 118.2,
+     "w": 163.5,
+     "h": 68
+    },
+    "props": {
+     "w": 163.5,
+     "h": 68,
+     "borderRadius": 10,
+     "background": "rgba(0, 0, 0, 0)",
+     "border": 0,
+     "borderColor": null,
+     "boxShadow": "none",
+     "current": false,
+     "iconSize": 22,
+     "iconColor": "rgb(35, 74, 120)",
+     "iconStyle": "filled",
+     "iconTop": 23,
+     "iconGround": {
+      "size": 40,
+      "background": "rgb(234, 240, 247)"
+     },
+     "name": {
+      "fontSize": 13,
+      "fontWeight": 500,
+      "color": "rgb(27, 28, 29)",
+      "textTransform": "none",
+      "letterSpacing": 0
+     },
+     "description": {
+      "fontSize": 12,
+      "fontWeight": 400,
+      "color": "rgb(94, 97, 104)",
+      "textTransform": "none",
+      "letterSpacing": 0,
+      "present": "present"
+     }
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "appmenu: tile",
+    "title": "appmenu: tile Pipelinq",
+    "label": "Pipelinq",
+    "rect": {
+     "x": 558,
+     "y": 118.2,
+     "w": 163.5,
+     "h": 68
+    },
+    "props": {
+     "w": 163.5,
+     "h": 68,
+     "borderRadius": 10,
+     "background": "rgba(0, 0, 0, 0)",
+     "border": 0,
+     "borderColor": null,
+     "boxShadow": "none",
+     "current": false,
+     "iconSize": 40,
+     "iconColor": null,
+     "iconStyle": null,
+     "iconTop": 14,
+     "iconGround": {
+      "size": 40,
+      "background": "rgb(234, 240, 247)"
+     },
+     "name": {
+      "fontSize": 13,
+      "fontWeight": 500,
+      "color": "rgb(27, 28, 29)",
+      "textTransform": "none",
+      "letterSpacing": 0
+     },
+     "description": {
+      "fontSize": 12,
+      "fontWeight": 400,
+      "color": "rgb(94, 97, 104)",
+      "textTransform": "none",
+      "letterSpacing": 0,
+      "present": "present"
+     }
+    },
+    "cls": "app-item",
+    "libClass": null
+   },
+   "cropMismatchPct": 7.6,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "appmenu: tile",
+     "live": "appmenu: tile",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Pipelinq",
+     "live": "Pipelinq",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 163.5,
+     "live": 163.5,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 68,
+     "live": 68,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 10,
+     "live": 10,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.border",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 22,
+     "live": 40,
+     "delta": 18,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(35, 74, 120)",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "filled",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconTop",
+     "board": 23,
+     "live": 14,
+     "delta": -9,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.iconGround.size",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconGround.background",
+     "board": "rgb(234, 240, 247)",
+     "live": "rgb(234, 240, 247)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.fontSize",
+     "board": 13,
+     "live": 13,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.name.fontWeight",
+     "board": 500,
+     "live": 500,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.name.color",
+     "board": "rgb(27, 28, 29)",
+     "live": "rgb(27, 28, 29)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.fontSize",
+     "board": 12,
+     "live": 12,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.color",
+     "board": "rgb(94, 97, 104)",
+     "live": "rgb(94, 97, 104)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.description.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.description.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.present",
+     "board": "present",
+     "live": "present",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 2,
+   "score": 5.1
+  },
+  {
+   "name": "appmenu: tile Opencatalogi",
+   "role": "chrome",
+   "matchedBy": "part~",
+   "board": {
+    "role": "chrome",
+    "part": "appmenu: tile",
+    "title": "appmenu: tile Opencatalogi",
+    "label": "Opencatalogi",
+    "rect": {
+     "x": 524,
+     "y": 194.2,
+     "w": 163.5,
+     "h": 68
+    },
+    "props": {
+     "w": 163.5,
+     "h": 68,
+     "borderRadius": 10,
+     "background": "rgba(0, 0, 0, 0)",
+     "border": 0,
+     "borderColor": null,
+     "boxShadow": "none",
+     "current": false,
+     "iconSize": 22,
+     "iconColor": "rgb(35, 74, 120)",
+     "iconStyle": "outline",
+     "iconTop": 23,
+     "iconGround": {
+      "size": 40,
+      "background": "rgb(234, 240, 247)"
+     },
+     "name": {
+      "fontSize": 13,
+      "fontWeight": 500,
+      "color": "rgb(27, 28, 29)",
+      "textTransform": "none",
+      "letterSpacing": 0
+     },
+     "description": {
+      "fontSize": 12,
+      "fontWeight": 400,
+      "color": "rgb(94, 97, 104)",
+      "textTransform": "none",
+      "letterSpacing": 0,
+      "present": "present"
+     }
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "appmenu: tile",
+    "title": "appmenu: tile Catalogi",
+    "label": "Catalogi",
+    "rect": {
+     "x": 729.5,
+     "y": 118.2,
+     "w": 163.5,
+     "h": 68
+    },
+    "props": {
+     "w": 163.5,
+     "h": 68,
+     "borderRadius": 10,
+     "background": "rgba(0, 0, 0, 0)",
+     "border": 0,
+     "borderColor": null,
+     "boxShadow": "none",
+     "current": false,
+     "iconSize": 40,
+     "iconColor": null,
+     "iconStyle": null,
+     "iconTop": 14,
+     "iconGround": {
+      "size": 40,
+      "background": "rgb(234, 240, 247)"
+     },
+     "name": {
+      "fontSize": 13,
+      "fontWeight": 500,
+      "color": "rgb(27, 28, 29)",
+      "textTransform": "none",
+      "letterSpacing": 0
+     },
+     "description": {
+      "fontSize": 12,
+      "fontWeight": 400,
+      "color": "rgb(94, 97, 104)",
+      "textTransform": "none",
+      "letterSpacing": 0,
+      "present": "present"
+     }
+    },
+    "cls": "app-item",
+    "libClass": null
+   },
+   "cropMismatchPct": 8.7,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "appmenu: tile",
+     "live": "appmenu: tile",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Opencatalogi",
+     "live": "Catalogi",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 163.5,
+     "live": 163.5,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 68,
+     "live": 68,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 10,
+     "live": 10,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.border",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 22,
+     "live": 40,
+     "delta": 18,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(35, 74, 120)",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconTop",
+     "board": 23,
+     "live": 14,
+     "delta": -9,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.iconGround.size",
+     "board": 40,
+     "live": 40,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconGround.background",
+     "board": "rgb(234, 240, 247)",
+     "live": "rgb(234, 240, 247)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.fontSize",
+     "board": 13,
+     "live": 13,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.name.fontWeight",
+     "board": 500,
+     "live": 500,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.name.color",
+     "board": "rgb(27, 28, 29)",
+     "live": "rgb(27, 28, 29)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.name.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.fontSize",
+     "board": 12,
+     "live": 12,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.color",
+     "board": "rgb(94, 97, 104)",
+     "live": "rgb(94, 97, 104)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.description.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.description.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.description.present",
+     "board": "present",
+     "live": "present",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 2,
+   "score": 5.1
+  },
+  {
+   "name": "appmenu: title Apps",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "appmenu: title",
+    "title": "appmenu: title Apps",
+    "label": "Apps",
+    "rect": {
+     "x": 181,
+     "y": 87,
+     "w": 678,
+     "h": 19.2
+    },
+    "props": {
+     "fontSize": 16,
+     "fontWeight": 700,
+     "color": "rgb(27, 28, 29)",
+     "textTransform": "none",
+     "letterSpacing": 0
+    },
+    "cls": "h2",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "appmenu: title",
+    "title": "appmenu: title Apps",
+    "label": "Apps",
+    "rect": {
+     "x": 215,
+     "y": 87,
+     "w": 678,
+     "h": 19.2
+    },
+    "props": {
+     "fontSize": 16,
+     "fontWeight": 700,
+     "color": "rgb(27, 28, 29)",
+     "textTransform": "none",
+     "letterSpacing": 0
+    },
+    "cls": "thematiq-app-menu__apps-title",
+    "libClass": null
+   },
+   "cropMismatchPct": 1.5,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "appmenu: title",
+     "live": "appmenu: title",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Apps",
+     "live": "Apps",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 16,
+     "live": 16,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(27, 28, 29)",
+     "live": "rgb(27, 28, 29)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "appmenu: title Create",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "appmenu: title",
+    "title": "appmenu: title Create",
+    "label": "Create",
+    "rect": {
+     "x": 181,
+     "y": 329.2,
+     "w": 678,
+     "h": 15.6
+    },
+    "props": {
+     "fontSize": 13,
+     "fontWeight": 700,
+     "color": "rgb(94, 97, 104)",
+     "textTransform": "uppercase",
+     "letterSpacing": 0.78
+    },
+    "cls": "h3",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "appmenu: title",
+    "title": "appmenu: title Create",
+    "label": "Create",
+    "rect": {
+     "x": 215,
+     "y": 329.2,
+     "w": 47.9,
+     "h": 15.6
+    },
+    "props": {
+     "fontSize": 13,
+     "fontWeight": 700,
+     "color": "rgb(94, 97, 104)",
+     "textTransform": "uppercase",
+     "letterSpacing": 0.78
+    },
+    "cls": "thematiq-app-menu__title",
+    "libClass": null
+   },
+   "cropMismatchPct": 20.9,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "appmenu: title",
+     "live": "appmenu: title",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Create",
+     "live": "Create",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 13,
+     "live": 13,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(94, 97, 104)",
+     "live": "rgb(94, 97, 104)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "uppercase",
+     "live": "uppercase",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0.78,
+     "live": 0.78,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "appmenu: text Drag an app to reorder it or pin it to the top bar.",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "appmenu: text",
+    "title": "appmenu: text Drag an app to reorder it or pin it to the top bar.",
+    "label": "Drag an app to reorder it or pin it to the top bar.",
+    "rect": {
+     "x": 181,
+     "y": 453.4,
+     "w": 314.9,
+     "h": 17
+    },
+    "props": {
+     "fontSize": 14,
+     "fontWeight": 400,
+     "color": "rgb(94, 97, 104)",
+     "textTransform": "none",
+     "letterSpacing": 0
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "appmenu: text",
+    "title": "appmenu: text Drag an app to reorder it or pin it to the top bar.",
+    "label": "Drag an app to reorder it or pin it to the top bar.",
+    "rect": {
+     "x": 215,
+     "y": 457.4,
+     "w": 314.9,
+     "h": 17
+    },
+    "props": {
+     "fontSize": 14,
+     "fontWeight": 400,
+     "color": "rgb(94, 97, 104)",
+     "textTransform": "none",
+     "letterSpacing": 0
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "cropMismatchPct": 23.2,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "appmenu: text",
+     "live": "appmenu: text",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Drag an app to reorder it or pin it to the top bar.",
+     "live": "Drag an app to reorder it or pin it to the top bar.",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(94, 97, 104)",
+     "live": "rgb(94, 97, 104)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "appmenu: text Alt with an arrow key moves, Alt+P pins or unpins.",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "appmenu: text",
+    "title": "appmenu: text Alt with an arrow key moves, Alt+P pins or unpins.",
+    "label": "Alt with an arrow key moves, Alt+P pins or unpins.",
+    "rect": {
+     "x": 181,
+     "y": 472.4,
+     "w": 314.9,
+     "h": 17
+    },
+    "props": {
+     "fontSize": 14,
+     "fontWeight": 400,
+     "color": "rgb(94, 97, 104)",
+     "textTransform": "none",
+     "letterSpacing": 0
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "appmenu: text",
+    "title": "appmenu: text Alt with an arrow key moves, Alt+P pins or unpins.",
+    "label": "Alt with an arrow key moves, Alt+P pins or unpins.",
+    "rect": {
+     "x": 215,
+     "y": 476.4,
+     "w": 314.9,
+     "h": 17
+    },
+    "props": {
+     "fontSize": 14,
+     "fontWeight": 400,
+     "color": "rgb(94, 97, 104)",
+     "textTransform": "none",
+     "letterSpacing": 0
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "cropMismatchPct": 24.6,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "appmenu: text",
+     "live": "appmenu: text",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Alt with an arrow key moves, Alt+P pins or unpins.",
+     "live": "Alt with an arrow key moves, Alt+P pins or unpins.",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(94, 97, 104)",
+     "live": "rgb(94, 97, 104)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  }
+ ],
+ "elements": [],
+ "missingElements": [],
+ "extraElements": [],
+ "notMeasured": [],
+ "icons": [],
+ "missingOnLive": [
+  {
+   "role": "chrome",
+   "title": "appmenu: tile Decidiq",
+   "rect": {
+    "x": 695.5,
+    "y": 118.2,
+    "w": 163.5,
+    "h": 68
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile Learniq",
+   "rect": {
+    "x": 181,
+    "y": 194.2,
+    "w": 163.5,
+    "h": 68
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile Portaliq",
+   "rect": {
+    "x": 352.5,
+    "y": 194.2,
+    "w": 163.5,
+    "h": 68
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile Thematiq",
+   "rect": {
+    "x": 695.5,
+    "y": 194.2,
+    "w": 163.5,
+    "h": 68
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile New document",
+   "rect": {
+    "x": 181,
+    "y": 352.8,
+    "w": 129.2,
+    "h": 75.6
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile New spreadsheet",
+   "rect": {
+    "x": 318.2,
+    "y": 352.8,
+    "w": 129.2,
+    "h": 75.6
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile New presentation",
+   "rect": {
+    "x": 455.4,
+    "y": 352.8,
+    "w": 129.2,
+    "h": 75.6
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile New whiteboard",
+   "rect": {
+    "x": 592.6,
+    "y": 352.8,
+    "w": 129.2,
+    "h": 75.6
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile More",
+   "rect": {
+    "x": 729.8,
+    "y": 352.8,
+    "w": 129.2,
+    "h": 75.6
+   }
+  }
+ ],
+ "blockedWrites": [
+  "PUT /ocs/v2.php/apps/user_status/api/v1/heartbeat?format=json",
+  "POST /apps/openregister/api/v1/objects/reads",
+  "POST /apps/openregister/api/v1/objects/counts",
+  "POST /apps/openregister/api/v1/objects/reads"
+ ],
+ "extraOnLive": [
+  {
+   "role": "chrome",
+   "title": "header: icon button Search contacts",
+   "rect": {
+    "x": 1165,
+    "y": 11.5,
+    "w": 44,
+    "h": 44
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile Files",
+   "rect": {
+    "x": 386.5,
+    "y": 194.2,
+    "w": 163.5,
+    "h": 68
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile Mail",
+   "rect": {
+    "x": 729.5,
+    "y": 194.2,
+    "w": 163.5,
+    "h": 68
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile Calendar",
+   "rect": {
+    "x": 558,
+    "y": 194.2,
+    "w": 163.5,
+    "h": 68
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "appmenu: tile Register",
+   "rect": {
+    "x": 215,
+    "y": 194.2,
+    "w": 163.5,
+    "h": 68
+   }
+  }
+ ],
+ "timings": {
+  "launch": 306,
+  "board": 2019,
+  "login": 369,
+  "load": 22109,
+  "steps": 12097,
+  "settle": 1535,
+  "tables": 2051,
+  "screenshot": 352,
+  "extract": 249,
+  "compare": 331,
+  "write": 10,
+  "total": 41428
+ }
+}

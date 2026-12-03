@@ -1,0 +1,29 @@
+ok   enabled: thematiq launchpad integration_openproject openregister opencatalogi dossiq pipelinq calendar mail dashboard user_oidc
+ok   token set zuiddrecht
+ok   Dashboard hidden from the menu
+ok   pinned apps
+ok   launchpad is the start page
+ok   login page
+ok   pieter logs in
+ok   Mail opens
+ok   Keycloak is the OpenID Connect provider
+ok   Keycloak realm zuiddrecht
+ok   login button Log in with Keycloak
+ok   dossiq/case: 24
+ok   pipelinq/lead: 18
+ok   brp/ingeschreven-persoon: 49
+ok   kvk/maatschappelijke-activiteit: 23
+ok   kvk/vestiging: 21
+ok   example set zuiddrecht installed
+ok   BRP 999994001
+ok   KVK 00001001
+ok   OpenProject at http://localhost:8402
+ok   pieter reads his work packages from OpenProject
+ok   mail-unread for pieter
+ok   calendar for pieter
+thematiq built from: c98ea13e3a48eb048c7655ad8814d2acc4d670d3
+launchpad built from: 91c0a139d66f27d460f0116b07deec935ba07ca2
+openregister built from: c9ebbcb5740cfd30620fc0ec4ade1bb10d5a570e
+dossiq built from: d5bbeae3aa7b2344799fcbd192a2f02dbe3e2c84
+pipelinq built from: 3e4ced3383c30cd37075d69d6e95b272d221c094
+opencatalogi built from: release
