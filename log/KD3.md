@@ -442,3 +442,4 @@ RUNNING 2026-12-03T10:09Z
 NEEDS-COORDINATOR: merge launchpad #3164 (squash, commit title "chore(deps): bump @conduction/nextcloud-vue to 2.308.0 (#3164) [skip ci]", before :45), then measure.
 MEASURE-REQUEST kvk LAUNCHPAD_REF=<development head after #3164 merges> THEMATIQ_REF=e015b79d8868f3e84b17a7f20540b37fa5079df7 boards=LpTeamLead
 - 2026-12-03T10:12Z run 76 ends (lease released). Next: read MEASURED; remaining soft items: Agenda rows 64px with small petrol time, Termijnen title dot and bold columns, Team vandaag (KH).
+- 2026-12-03T10:13Z coordinator: launchpad#3164 MERGED 553be3ba [skip ci]; NEEDS-COORDINATOR cleared; LpTeamLead + LpStart are in the queued full kvk run.
