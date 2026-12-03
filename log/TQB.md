@@ -303,3 +303,4 @@ RUNNING 2026-12-03T09:24:30Z
 - Dashboard header: search placeholder "Zoek in alle apps" (now "Zoek op het intranet"). Not counted.
 - Login: hide the "Wachtwoord weergeven" eye button, or accept it as the one medium within the exit. Give the "Onthoud mij" checkbox a 1px grey border (rgb 118, 118, 118) and start its label at x 102. Not counted.
 - Done since 07:31: the five menu labels in dark grey, the outline icons and the menu position (six high on the Create menu).
+- 2026-12-03T09:37Z run 88: FIXES 09:30 already taken in run 87 (#2693 e015b79, '+' path white; placeholder via workspace-demo #50). No report newer than 20261203-0813. SignIn checkbox/eye items not counted and SignIn is 0/1 within the exit: left. Event needed: MEASURED kvk with THEMATIQ_REF >= e015b79 (MEASURE-REQUEST 09:35 stands); Sidebar badge (TQC). Lease free.
