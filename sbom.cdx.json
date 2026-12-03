@@ -18823,8 +18823,8 @@
     {
       "type": "library",
       "name": "gridstack",
-      "version": "13.2.0",
-      "bom-ref": "openregister@1.0.0|gridstack@13.2.0",
+      "version": "14.1.1",
+      "bom-ref": "openregister@1.0.0|gridstack@14.1.1",
       "licenses": [
         {
           "license": {
@@ -18832,15 +18832,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/gridstack@13.2.0",
+      "purl": "pkg:npm/gridstack@14.1.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/gridstack/-/gridstack-13.2.0.tgz",
+          "url": "https://registry.npmjs.org/gridstack/-/gridstack-14.1.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "f889a63b1eaa775c2217411a818edefe93dd9e087feacd0533eafd861e1df00b17b253b9d621c4ba8005ec232b5c216bd17a9dd17e164bf6ea44b5ed1144e1ba"
+              "content": "ee8c68b2bfe1b61798d900a038db7232dfe54004b4cffdf8690a626fb5ff5440d35ac20d222250fda23bfb2540be85b5188ec18510656e8fe05e55e12ccfcb3a"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
