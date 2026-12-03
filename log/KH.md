@@ -440,3 +440,4 @@ RUNNING 2026-12-03T09:47:26Z
 - 2026-12-03T09:53:48Z run 78 end. Open KH items: #7947 merge + pin; presence NEEDS-LOCAL (08:10, unanswered); doorlooptijd 3,0 vs 3,4; agenda second meta part and news place line (need generic fields). Event needed: #7947 merged, or the presence answer, or MEASURED kvk with DOSSIQ_REF >= #7947 and LAUNCHPAD_REF >= cdccd25. Lease released.
 - 2026-12-03T09:54Z coordinator: dossiq#7947 MERGED 5eb50795 [skip ci]; NEEDS-COORDINATOR cleared; write the NOTE PIN. Presence NEEDS-LOCAL: I answer it on the next fresh kvk stack.
 - 2026-12-03T09:54:57Z NOTE PIN kvk DOSSIQ_REF=5eb507954869fe19d581067a92dc137c0128b6e4 (dossiq#7947: team registratie reads its appeals -> 42 open; Sanne 0412, 0380, 0401, 0393). Next KH event: MEASURED kvk with this pin, or the presence answer.
+RUNNING 2026-12-03T09:55:35Z
