@@ -256,3 +256,5 @@ NOTE PIN kvk LAUNCHPAD_REF=705216c
 MEASURE-REQUEST kvk launchpad=705216c boards=Dashboard
 - 2026-12-03T01:01:06Z run 74 end: next event: MEASURED kvk with launchpad >= 705216c (Dashboard). Open item: Mijn werk title/meta/action pill (needs dossiq case fields, NOTE KH stands). Lease released.
 RUNNING 2026-12-03T01:10:41Z
+- 2026-12-03T01:17:02Z run 75 progress: opened nextcloud-vue#2700 (feat/object-list-column-template-value-when, OpenSpec object-list-column-template-value-when): CnObjectListWidget passes column template and valueWhen to the table (default unchanged). jest CnObjectListWidget* 253/253, npm run lint 0 errors.
+NEEDS-COORDINATOR merge nextcloud-vue#2700 (squash, title ending [skip ci]): this run's merge call was refused by the session's permission check.
