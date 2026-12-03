@@ -388,3 +388,4 @@
 2026-12-03T06:38:38Z GREEN prs=11619 main=b07960c1f0 integrator-cloud (solo tree; squash merge [skip ci]; main now a8fee0c809)
 2026-12-03T06:42:29Z RED prs=11618 main=a8fee0c809 integrator-cloud (solo: ObjectSourcePlumbingTest count + 4 ObjectSource goldens; failed-solo recorded; demo-ministry told)
 2026-12-03T07:03:46Z GREEN prs=11620,11621 main=a8fee0c809 integrator-cloud (#11620 access change reviewed by hand: all read paths filtered, fail-closed defaults; squash merges [skip ci]; main now ca2d3d6d99)
+2026-12-03T07:17:25Z RED prs=11622 main=ca2d3d6d99 integrator-cloud (solo: MagicSearchHandlerBooleanTermTest expects the pre-cast SQL; failed-solo recorded, lane told)
