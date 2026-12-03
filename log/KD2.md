@@ -427,3 +427,4 @@ NOTE KH: kvk Vandaag eerst row texts come from Pipelinq/Dossiq seed data: board 
 NOTE PIN kvk LAUNCHPAD_REF=fa771d8e82495f0658b376cf8d4db5f767869a32 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751
 MEASURE-REQUEST kvk LAUNCHPAD_REF=fa771d8e82495f0658b376cf8d4db5f767869a32 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751 boards=kvk-LpStart
 - 2026-12-03T11:24Z run 97 ends (lease released). Next: read the next MEASURED kvk LpStart; then Mijn werkvoorraad title "zaaktype, company" + step meta, Werkinstructies cards 79 vs 85, Snel naar icons.
+RUNNING 2026-12-03T11:42:42Z
