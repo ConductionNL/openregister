@@ -164,7 +164,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 			throw new Exception('Cannot resolve schema for linked-entity write permission check.');
 		}
 
-		$schema = $this->schemaMapper->find($schemaId);
+		$schema = $this->schemaMapper->find($schemaId, _rbac: false, _multitenancy: false);
 
 		$this->permissionHandler->checkPermission(
 			schema: $schema,
