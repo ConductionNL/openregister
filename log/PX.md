@@ -151,3 +151,6 @@ RUNNING 2026-12-03T07:56:00Z
 - Avatar pairing: "Noor El Idrissi" yields NEI or NI in initialsOf (compare.mjs), never the board's NE, so one badge counts missing on Launchpad start (1 medium) while live draws NE. Pair on the badge's visible text first, or also accept the first letters of the first two words.
 - Done since 07:31: overlay boards ignore the page behind them (1 high on the Create menu), avatars pair by initials, and icon style (outline against filled) is compared (design-system 58736cb, #1338).
 RUNNING 2026-12-03T09:31:31Z
+- 2026-12-03 09:40 UTC: FIXES 09:30 done: design-system PR #1339 (branch px/initials-first-two-words, [skip ci]): initialsOf also accepts the first letters of the name's first two words, so board "NE" pairs with live "Noor El Idrissi" (kvk-LpStart's 1 medium). compare.test.mjs 47/47, compdiff 358/359 (inherited shallow-clone freshness failure). Merge refused in this run.
+- NEEDS-COORDINATOR: merge design-system #1339 (squash, title must end in [skip ci]), then MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=<merge sha of #1339> boards=kvk-LpStart (expect the Noor El Idrissi badge paired, its medium gone).
+- 2026-12-03 09:40 UTC: run ends, lease released; waiting on the #1339 merge.
