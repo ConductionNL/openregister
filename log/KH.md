@@ -414,3 +414,4 @@ RUNNING 2026-12-03T09:02:44Z
 - Mail for Sanne: only the board's three messages (Daphne Kroes, Ruud Hofstede, Mijn KVK); now seven. Recente bestanden: the board's three files (now seven items and a folder).
 - Termijnen in gevaar rows as on the board, including "Signaal aan het OM" and the paused "Rappel sturen" case. Agenda meta lines per appointment ("kamer 3.08 · Ruud Hofstede", "balie 2 · inschrijving eenmanszaak"). News meta lines ("servicedesk", "vrijdag · kantoor Utrecht").
 - Done since 07:31: the short roles in Team vandaag.
+RUNNING 2026-12-03T09:31:35Z
