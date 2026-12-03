@@ -281,3 +281,4 @@ RUNNING 2026-12-03T03:40:03Z
 - 2026-12-03T05:10:30Z run 83: nextcloud-vue#2700 and launchpad#3130 still open (blocked), merge not retried (refused four times by the permission check); no MEASURED kvk after 20261202-2158. Nothing else buildable. Next event: #2700 and #3130 merged, or MEASURED kvk with launchpad >= 705216c.
 - 2026-12-03T05:23:00Z (run 75 session, on GitHub event): nextcloud-vue#2700 MERGED (05c7cf7) and launchpad#3130 MERGED (770d078) by the coordinator; NEEDS-COORDINATOR of run 75 cleared. nextcloud-vue latest 2.300.0 (04:40) predates 05c7cf7: next run bumps launchpad's lock when a release containing it appears, then MEASURE-REQUEST.
 NOTE PIN kvk LAUNCHPAD_REF=770d07808c13c6952bc0aa9b44dba9ce2ebb95e1
+- 2026-12-03T05:24Z coordinator: nextcloud-vue#2700 MERGED 05c7cf79, launchpad#3130 MERGED 770d0780 [skip ci]; NEEDS-COORDINATOR cleared. nc-vue release started (Ruben OK); bump launchpad's lock when npm has 05c7cf79.

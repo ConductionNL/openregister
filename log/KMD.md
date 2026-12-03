@@ -51,3 +51,4 @@ NOTE PIN kvk OPENREGISTER_REF=0caa526657390ebc89829a1d415a40c49da3c08f DOSSIQ_RE
 NEEDS-LOCAL: (a) 'Verhuizing inschrijven' on a kvk-verhuizing case for 90412736 → no WriteObjectHandler warning; kvkCompany 90412736 reads Korenmolenstraat 8, 3812PL Amersfoort. (b) a new portal move request shows Aanvrager = the company and Het verzoek = the fixed text.
 - 2026-12-03T05:24Z every reopened item merged and handed back.
 DONE
+- 2026-12-03T05:24Z coordinator: openregister#11614 MERGED 0caa5266, dossiq#7897 MERGED 38c668f4, portaliq#3438 MERGED 7779ffb8, all [skip ci]; NEEDS-COORDINATOR cleared. HANDBACK their shas if not yet.
