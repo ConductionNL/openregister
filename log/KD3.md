@@ -467,3 +467,4 @@ RUNNING 2026-12-03T11:03:23Z
 MEASURE-REQUEST kvk LAUNCHPAD_REF=b3cc9bc0699e343bacb00bc3309ce17c462fdb17 THEMATIQ_REF=e015b79d8868f3e84b17a7f20540b37fa5079df7 boards=LpTeamLead
 - 2026-12-03T11:08Z run 79 ends (lease released). Next: lock bump once npm serves a release containing #2729 (6805ca4; coordinator's release check 11:12), then read MEASURED. Remaining: Team vandaag (KH).
 - 11:13 UTC coordinator: nextcloud-vue release run on main f6800af (contains #2729 6805ca48 and #2723 c59b30da) is in progress since 11:07; npm latest is still 2.310.0 until it lands. No extra release started.
+RUNNING 2026-12-03T11:15:17Z
