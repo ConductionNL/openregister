@@ -399,3 +399,4 @@ RUNNING 2026-12-03T13:40:28Z
 - 2026-12-03T13:54Z run 102: progress: thematiq#2710 MERGED 8f1cd91. Building nextcloud-vue feat/nc-widget-item-templates (content.itemTitle/itemMeta templates for API widget rows, {since} from numeric sinceId, {x|relative:time-today}) for Dashboard Mail one line + time and Recente bestanden 'x geleden'; jest 3207 suites / 23803 green.
 NOTE PIN kvk THEMATIQ_REF=8f1cd91d5807dce2f2e0ed068ba85123f9528512
 - 2026-12-03T14:06Z run 102: nextcloud-vue#2753 MERGED 7732876 into development (itemTitle/itemMeta). launchpad branch feat/kvk-dashboard-mail-files-meta pushed (kvk seed: Mail itemTitle/itemMeta, Recente bestanden itemMeta); tests running. Then lock bump to the -dev release holding 7732876.
+- 2026-12-03T14:17Z run 102: progress: waiting on composer install (source fallback) for DemoSeedServiceTest and on the nextcloud-vue -dev release holding 7732876 (dev is 2.312.0-dev.3).
