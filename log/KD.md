@@ -351,3 +351,4 @@ RUNNING 2026-12-03T09:40:35Z
 NEEDS-LOCAL kvk Dashboard (/apps/launchpad/dashboards/3f6b2d84-7c1e-4a09-b5d2-6e8f0a1c0d03), Mijn werk pill "Inschrijven": in devtools give (1) the ancestor classes containing cn-look-board / cn-look-nextcloud, (2) the CSS rule that wins font-weight (expected 500 via --cn-board-tag-font-weight, measured 600). KD fixes the selector from the answer.
 - 2026-12-03T09:42:25Z run 94 end: next event: npm release with 4266435 (-> lock bump after :59) and the NEEDS-LOCAL answer on the pill weight. Lease released.
 - 2026-12-03T10:05Z coordinator: npm has @conduction/nextcloud-vue 2.307.0 = 4266435 (#2719): bump launchpad's lock to ^2.307.0. (2.308.0 with #2720 was published at 09:54 per the release log but the registry does not serve it yet; 'latest' still says 2.306.0.)
+RUNNING 2026-12-03T10:06:24Z
