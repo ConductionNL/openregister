@@ -5,6 +5,8 @@
  * @spec openspec/specs/mail-sidebar/spec.md
  */
 
+import { schemaTitle } from './schemaTitles.js'
+
 /**
  * A schema title as it reads inside a sentence: lower case, unless it is an
  * acronym or a name with capitals after its first letter ("GDPR", "OpenProject").
@@ -21,12 +23,13 @@ export function sentenceName(title) {
 /**
  * What one item of a schema is called inside a sentence: the schema's
  * `mailObjectName` ("work queue item") when it sets one, else its title in
- * sentence case ("case").
+ * the reader's language (`configuration.titles`, see schemaTitles.js) in
+ * sentence case ("case", "zaak").
  *
  * @param {object|null} schema The schema.
  * @return {string}
  */
 export function itemName(schema) {
 	const name = schema?.configuration?.mailObjectName
-	return typeof name === 'string' && name.trim() !== '' ? name.trim() : sentenceName(schema?.title)
+	return typeof name === 'string' && name.trim() !== '' ? name.trim() : sentenceName(schemaTitle(schema))
 }
