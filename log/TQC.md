@@ -149,3 +149,4 @@ RUNNING 2026-12-03T10:09:57Z
 - 2026-12-03T10:22Z run 63: lease released. Event needed: #2725 merged + released (then the lock bump and the measurement above).
 - 2026-12-03T10:24Z nextcloud-vue#2725 merged (by the coordinator). npm release not out yet at this time; next run bumps dossiq development's lock to it unless the coordinator already did, then the 10:22 MEASURE-REQUEST applies. Event needed: the release.
 - 2026-12-03T10:27Z coordinator: nextcloud-vue#2725 MERGED 24328cc6 [skip ci] (menu count that arrives after first render shows); release running; bump dossiq's lock when npm has it; Sidebar/AppMenu measure after that.
+RUNNING 2026-12-03T10:33:30Z
