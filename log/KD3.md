@@ -455,3 +455,4 @@ NOTE KD2: launchpad #3166 also sets the Agenda start-row vars on the registratie
 RUNNING 2026-12-03T10:45:26Z
 - 2026-12-03T10:48Z run 78: npm 2.309.0 (10:30) does NOT contain #2723 (c59b30d): GitHub compare c59b30da...v2.309.0 is 1 behind, tarball has no calendar-start vars. No lock bump yet.
 NEEDS-COORDINATOR: start a nextcloud-vue release from main (head 3cc0350 has #2723 c59b30d, #2725, #2726, #2727); KD3 bumps launchpad's lock when npm serves it.
+- 2026-12-03T10:47Z coordinator: npm latest 2.310.0 = 24328cc (holds #2722, #2723, #2725) but not #2726/#2727; release started from main (3cc0350+). Bump to 2.310.0 now if that is enough, else to the next version. The merges of #3170/#3171 after 11:00: I do them in the next round. NOTE: measuring is paused until Ruben compacts the disks (C: at 3 GB).
