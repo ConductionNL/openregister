@@ -240,3 +240,4 @@ RUNNING 2026-12-03T00:10:51Z
 - 2026-12-03T00:11:06Z run 73: launchpad#3117 was merged at 00:00 (7785a37, [skip ci]): kvk KCC second row starts 20px under the tallest first-row card (placement content.clear). Development head now ae6f123.
 NOTE PIN kvk LAUNCHPAD_REF=7785a37cd0217dd50d1325390a60825baca5937c
 MEASURE-REQUEST kvk launchpad=ae6f1239d0 boards=Dashboard
+- 2026-12-03T00:24:33Z run 73 progress: MERGED nextcloud-vue#2697 (46a0cc7, squash [skip ci]): CnNcWidgetWidget content.itemLayout 'marked' (bar + title + grey meta, no icons/thumbnails, API list; default unchanged). jest CnNcWidgetWidget* 32/32, npm run lint 0 errors; full jest 33 inherited failures identical without the change. Next: launchpad seed sets itemLayout marked on kvk KCC Mail and Recente bestanden; lock bump when a release >= 46a0cc7 exists.
