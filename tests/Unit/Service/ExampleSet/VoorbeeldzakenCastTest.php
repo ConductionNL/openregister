@@ -59,7 +59,7 @@ class VoorbeeldzakenCastTest extends ExampleSetTestCase {
 		$staff = array_keys(array_filter($people, static fn (array $p): bool => ($p['role'] ?? '') === 'employee'));
 		$this->assertSame(expected: ['femke', 'daan', 'yasmin', 'wouter', 'lieke', 'hans', 'annemiek', 'sophie'], actual: $staff);
 		$this->assertSame(expected: 'esther.vandam', actual: $people['esther']['uid']);
-		$this->assertSame(expected: ['voorbode', 'voorbeeldkamer', 'groenewijken', 'energiekwesterbroek', 'zuiddrecht'], actual: array_keys($orgs));
+		$this->assertSame(expected: ['voorbode', 'voorbeeldkamer', 'groenewijken', 'energiekwesterbroek', 'zuiddrecht', 'koepel'], actual: array_keys($orgs));
 		foreach ($orgs as $key => $organisation) {
 			$this->assertSame(expected: $key, actual: $people[$organisation['contact']]['organisation'], message: $key);
 		}
