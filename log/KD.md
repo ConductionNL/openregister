@@ -382,3 +382,4 @@ RUNNING 2026-12-03T12:11:00Z
 NEEDS-COORDINATOR merge launchpad#3192 (squash, title "fix(page-name): a dashboard opened by its slug address publishes its name (#3192) [skip ci]"; not :45-:59), then pin LAUNCHPAD_REF to the merge commit and MEASURE kvk Dashboard.
 - 2026-12-03T12:20:54Z run 99: the 2 remaining medium (button "Widgets aanpassen" missing, "Meer" extra) are next: measured as sanne.verhoeven with a view_only share, so the edit button is hidden; within the exit (<=2 medium) once the high clears. Next event: #3192 merged + MEASURED kvk Dashboard. Lease released.
 - 2026-12-03T12:28Z coordinator: NOT merging launchpad#3192. TQB's launchpad#3191 (same fix: WorkspaceApp.vue pageName on the slug address) already MERGED 04007dbc. Close #3192, or merge development into it and keep only what #3191 lacks, then ask again. kvk Dashboard+LpStart at LAUNCHPAD_REF=04007dbc is queued after the zuiddrecht run.
+RUNNING 2026-12-03T12:40:55Z
