@@ -3644,3 +3644,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-03T03:20:44Z coordinator relayed HANDBACK or-main openregister@e1741068b10ed4413b19de5527b05adfd574e278
 - 2026-12-03T03:20:44Z coordinator relayed HANDBACK part2 learniq@050320ec77a1cebea06fcf583cf9d8b23b3c84b8
 - 2026-12-03T03:20:44Z coordinator DECISION (overnight, Ruben may overrule): closed dossiq#7780 #7789 #7795 as superseded by #7775 #7786 #7791 (dossiq-3's 22:49Z check: empty diff after merging development). dossiq#7734 was revived and merged by dossiq-2 (c00cedd4). The revive list now holds only launchpad#3079.
+- 2026-12-03T03:26:17Z helper-portaliq-2 RELEASE PLEASE portaliq dossiq (portaliq#3404 #3405 #3412 #3414; dossiq#7877: start tiles draw the board's icons, zuiddrecht-resident-pages archived) [skip ci]
