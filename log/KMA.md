@@ -63,3 +63,5 @@ RUNNING 2026-12-03T05:49Z
 - Item (1) open remainder: the 02:56 "neither entry stored" miss waits on apps-extra-d3's captured PATCH body from the next movie run.
 - 2026-12-03T06:10Z run 6 ends: (1) dossiq#7906 waits on a coordinator test run + merge, and the 02:56 PATCH body. Lease released.
 - 2026-12-03T05:59Z coordinator: ran locally on 9c107f2d: WriteObjectHandlerTest 6/6 OK (26 assertions), phpcs clean on WriteObjectHandler.php; dossiq#7906 MERGED 89825428 [skip ci]; NEEDS-COORDINATOR cleared. HANDBACK it.
+- 2026-12-03T06:00Z item (1): dossiq#7906 MERGED 89825428 (by the coordinator after a local WriteObjectHandlerTest 6/6 + phpcs clean).
+- HANDBACK step3c/3d-lists dossiq@89825428: NOTE PIN kvk DOSSIQ_REF=89825428. No seed change, no package re-install. Click: HR-2026-0412, Zaak bewerken, fill Handelsnamen + SBI, Opslaan, then 'Inschrijven'; expected: the writeObject action gets handelsnamen/sbiActiviteiten as lists ({{answers.handelsnamen}} is an array). Item (1) remainder: the 02:56 miss still waits on apps-extra-d3's PATCH body; NEEDS-LOCAL open.
