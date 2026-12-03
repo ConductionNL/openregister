@@ -123,3 +123,4 @@ MEASURE-REQUEST frankendesk DOSSIQ_REF=2c874715892f91830955a42bb033932707b3c02b 
 2026-12-03T13:17:26Z idle: no MEASURED frankendesk report newer than 20261201-1841 (MEASURE-REQUEST 14:21:04Z stands). Next run needs that report.
 2026-12-03T14:17:15Z idle: no MEASURED frankendesk report newer than 20261201-1841 (MEASURE-REQUEST 14:21:04Z stands). Next run needs that report.
 2026-12-03T21:30:15Z idle: no MEASURED frankendesk report newer than 20261201-1841 (MEASURE-REQUEST 14:21:04Z stands). Next run needs that report.
+2026-12-03T22:30:02Z idle: no MEASURED frankendesk report newer than 20261201-1841 (MEASURE-REQUEST 14:21:04Z stands). Next run needs that report.
