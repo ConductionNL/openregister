@@ -369,6 +369,20 @@ The Mail app is a single-page application with client-side routing. The sidebar 
 
 ---
 
+### Requirement: A connected item takes a note, a task or a Deck card from the mail
+
+Each item the open mail is connected to SHALL offer three actions under its status: Add note, Add task and Add card. Each SHALL open a dialog that writes through the object's own endpoints (`notes`, `tasks`, `deck/new`) and SHALL carry the mail it came from: its subject and the absolute address that opens it in Mail. A note SHALL take the text with the subject and address under it; a task SHALL take a title (the mail's subject by default), an optional due date, and the subject and address as its description; a card SHALL take a title, a Deck board and list the person can use (the board and list last used for that kind of item picked), an optional due date, and the mail as a link in its description. A successful write SHALL say "Added to {title}"; a failed one SHALL say "Could not add to {title}" and keep the dialog open.
+
+#### Scenario: a task with a due date from a mail
+- **GIVEN** a mail from Koepel Digitale Gemeenten connected to the policy note case MVZ-2026-4021
+- **WHEN** the person picks Add task, enters "Hanna Veldkamp antwoorden over de startbijdrage" and 4 December, and confirms
+- **THEN** the case has a task with that title and due date whose description names the mail and the address that opens it
+
+#### Scenario: a Deck card from a mail
+- **GIVEN** the same mail and a Deck board "Wet digitale toegang overheid" with a list Binnengekomen
+- **WHEN** the person picks Add card and confirms with that board and list
+- **THEN** the card is on Binnengekomen, linked to the case, with the mail as a link in its description
+
 ### Requirement: Webpack entry point for mail sidebar bundle
 
 The system SHALL build the mail sidebar as a separate webpack entry point (`mail-sidebar`) that produces an independent JavaScript bundle. This bundle MUST NOT import or depend on the main OpenRegister application bundle. It MUST only include the Vue components, composables, and API utilities needed for the sidebar panel.
