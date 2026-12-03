@@ -360,3 +360,7 @@ MEASURE-REQUEST kvk launchpad=28c42c71e61e26a687284f7ff2950ac3b8abf0bc boards=Da
 - 2026-12-03T10:20Z run 95 end: next event: npm release with eb27751 (-> lock bump, not :45-:59) or MEASURED kvk with launchpad >= 28c42c7. Lease released.
 - 2026-12-03T10:12Z coordinator: nextcloud-vue release started for eb27751 (#2721; standing OK); NEEDS-COORDINATOR cleared. Your Dashboard MEASURE-REQUEST is covered by the queued full kvk run.
 RUNNING 2026-12-03T10:40:18Z
+- 2026-12-03T10:44Z run 96: launchpad#3169 MERGED a8bf3c53 [skip ci] (lock -> nextcloud-vue 2.309.0, contains eb27751 / #2721 board badge weight var; npm install + build exit 0). The coordinator's 10:10 widget hang (schema fetch pending in browser, 0.9 s via curl) is not reproducible here: report 0813 rendered the pills, so I treat it as transient on that stack and read the next MEASURED for it.
+NOTE PIN kvk LAUNCHPAD_REF=a8bf3c5395f97a1cb73f50f2f9c4dd0648d6e724
+MEASURE-REQUEST kvk launchpad=a8bf3c5395f97a1cb73f50f2f9c4dd0648d6e724 boards=Dashboard
+- 2026-12-03T10:44Z run 96 end: next event: MEASURED kvk with launchpad >= a8bf3c5 (Dashboard); then fix the next flag. Lease released.
