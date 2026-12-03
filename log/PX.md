@@ -127,3 +127,4 @@ RUNNING 2026-12-03T06:04:36Z
 - MEASURE-REQUEST kvk DESIGN_SYSTEM_REF=e31e8b2 WORKSPACE_DEMO_REF=2d38378 boards=kvk-CreateMenu,kvk-Header (first CreateMenu counts; kvk-Header to confirm the closed bar is unchanged; the 23:30 request for the other boards still stands)
 - 2026-12-03 06:31 UTC: run ends: nothing else open for PX until that measurement lands.
 - 2026-12-03T07:04Z run idle: no MEASURED kvk since 20261202-2158 and no new NOTE PX; waiting on MEASURED kvk for the 06:30 MEASURE-REQUEST (kvk-CreateMenu, kvk-Header).
+RUNNING 2026-12-03T07:32:49Z
