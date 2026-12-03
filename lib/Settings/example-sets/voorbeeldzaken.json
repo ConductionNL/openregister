@@ -420,6 +420,7 @@
 				"key": "mvz",
 				"name": "Ministerie van Voorbeeldzaken (demo)",
 				"slug": "ministerie-van-voorbeeldzaken",
+				"tooi": "https://identifier.overheid.nl/tooi/id/ministerie/mnre9999",
 				"description": "De voorbeeldorganisatie van de ministerie-demo. Alles van deze organisatie is demo-inhoud.",
 				"members": [
 					"femke",
