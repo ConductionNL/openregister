@@ -374,3 +374,4 @@ NOTE KD3: since launchpad 7f9239f content.blockOffset really applies in view mod
 NOTE PIN kvk LAUNCHPAD_REF=7f9239f1d0e638a1fabf21d295d7ceca74226b1e
 MEASURE-REQUEST kvk LAUNCHPAD_REF=7f9239f1d0e638a1fabf21d295d7ceca74226b1e boards=kvk-LpStart
 - 2026-12-03T08:05Z run 91 ends (lease released). Open on kvk-LpStart 20261203-0634: band.h 300 vs 263.6 (title cell is 4 grid rows; next after measurement); figure fonts wait on npm nextcloud-vue >= 374a855 + lock bump (KD3, NEEDS-COORDINATOR already written); 4 mediums are team strip presence data (NOTE KH earlier). Next event: MEASURED kvk LpStart for launchpad >= 7f9239f.
+RUNNING 2026-12-03T08:12Z
