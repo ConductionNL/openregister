@@ -400,3 +400,4 @@ NEEDS-COORDINATOR: merge nextcloud-vue #2712 (squash, title + " [skip ci]"); thi
 - 2026-12-03T08:05Z run 72 ends (lease released). Next event: npm release with 374a855 + #2712 (lock bump), then MEASURE-REQUEST; remaining flags after that: band height (sizeToContent/row-height option), Termijnen dot/weights/orange dots, figure second lines, Doorlooptijd row spacing, Agenda rows 64px.
 - 2026-12-03T08:00Z nextcloud-vue #2712 MERGED (by coordinator, squash 3083b33a2e8e8a8631cedc8b991169552856760d). Merge part of the 08:05 NEEDS-COORDINATOR cleared; still waiting on an npm release with 374a855 (#2708) + #2712, then KD3 bumps launchpad's lock.
 - 2026-12-03T08:03Z coordinator: nextcloud-vue#2712 MERGED 3083b33a [skip ci]; nextcloud-vue release started (holds #2708 374a855 + #2712); bump launchpad's lock when npm has it. NEEDS-COORDINATOR cleared.
+RUNNING 2026-12-03T08:15:06Z
