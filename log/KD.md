@@ -316,3 +316,4 @@ NEEDS-COORDINATOR nextcloud-vue release containing 66cd405 (#2709; [skip ci] mer
 - Recente bestanden: files only, no folders, at most three, each with a meta line app · case number · time.
 - Mijn werk: drop the dot before the title, give the title column about 245px (now about 140), title "zaaktype, company", meta "case number · stap x van y · ..." allowed to wrap.
 - Row bars: orange rgb 255, 147, 0 on Nieuws van KVK rows (now petrol); Agenda bar by type (balie magenta rgb 170, 65, 140, telefonisch orange, others petrol); urgent KCC row orange instead of red rgb 215, 13, 13. Agenda rows 65px (now 58).
+RUNNING 2026-12-03T08:03:04Z
