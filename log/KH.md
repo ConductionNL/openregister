@@ -434,3 +434,4 @@ RUNNING 2026-12-03T09:31:35Z
   HR-2026-0396 | 2026-11-29 | 2026-12-13 | P2W | kvk-wijziging-gegevens (Atelier Zilverdraad)
   HR-2026-0403 | 2026-11-29 | 2026-12-13 | P2W | kvk-nevenvestiging (Lunchroom De Zoete Inval, Zeist)
 RUNNING 2026-12-03T09:47:26Z
+- 2026-12-03T09:53:27Z run 78 progress: dossiq kh/kvk-team-lead-reads-appeals pushed d4d8318e (OpenSpec kvk-team-lead-reads-appeals): kvk set change appends team registratie to handling.teams of case type beroep (Ruud reads BR-2026-0031/0034 -> 42 open); HR-2026-0401 startDate -6 (deadline +8), HR-2026-0393 + term start -5 (deadline +9) -> Sanne: 0412, 0380, 0401, 0393. Opening PR. RUNNING 2026-12-03T09:53:27Z
