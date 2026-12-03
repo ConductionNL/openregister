@@ -265,3 +265,4 @@ RUNNING 2026-12-03T01:40:14Z
 - 2026-12-03T01:41Z run 76: nextcloud-vue#2700 and launchpad#3130 still open; merge of #2700 (API squash, title ending [skip ci]) refused again by this session's permission check. No MEASURED report since 20261202-2158. Nothing else buildable: the Mijn werk item sits in those two PRs.
 NEEDS-COORDINATOR merge nextcloud-vue#2700 then launchpad#3130 (squash, titles ending [skip ci], launchpad outside :45-:59); after a nextcloud-vue release containing #2700 (> 2.298.1), bump launchpad's lock.
 - 2026-12-03T01:41Z run 76 end: next event: #2700 and #3130 merged, or MEASURED kvk with launchpad >= 705216c. Lease released.
+RUNNING 2026-12-03T02:10:23Z
