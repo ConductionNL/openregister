@@ -416,3 +416,4 @@ NOTE PIN kvk LAUNCHPAD_REF=e260c282262d141b02ebdd9d1a8a9a8fd49cb835 THEMATIQ_REF
 MEASURE-REQUEST kvk LAUNCHPAD_REF=e260c282262d141b02ebdd9d1a8a9a8fd49cb835 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751 boards=kvk-LpStart
 - 2026-12-03T10:22Z run 95 ends (lease released). Next: lock bump once npm holds nextcloud-vue #2722 (NEEDS-COORDINATOR above); then top blocks align to the top (420/324/321 vs 388), Vandaag eerst items, Snel naar y 809 vs 826, after reading the next MEASURED.
 - 2026-12-03T10:27Z coordinator: release running that holds #2722 (5eb4e99); bump launchpad's lock when npm has it.
+RUNNING 2026-12-03T10:42:21Z
