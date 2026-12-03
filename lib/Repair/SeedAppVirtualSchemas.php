@@ -111,7 +111,12 @@ class SeedAppVirtualSchemas implements IRepairStep {
 			'objectTitle' => ['type' => 'string', 'title' => 'Object title', 'description' => 'The title of the object the note is on.'],
 			'register' => ['type' => 'string', 'title' => 'Register', 'description' => 'The slug of the object\'s register.'],
 			'schema' => ['type' => 'string', 'title' => 'Schema', 'description' => 'The slug of the object\'s schema.'],
-			'objectUrl' => ['type' => 'string', 'format' => 'uri', 'title' => 'Object link', 'description' => 'The page the object opens on: its app\'s own page, else OpenRegister\'s.'],
+			'objectUrl' => [
+				'type' => 'string',
+				'format' => 'uri',
+				'title' => 'Object link',
+				'description' => 'The page the object opens on: its app\'s own page, else OpenRegister\'s.',
+			],
 			'created' => ['type' => 'string', 'format' => 'date-time', 'title' => 'Written', 'description' => 'When the note was written (ISO-8601).'],
 		],
 	];

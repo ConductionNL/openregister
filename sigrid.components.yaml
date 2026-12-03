@@ -913,6 +913,7 @@ components:
       - ".*/lib/Service/ObjectSource/GroupObjectSourceProvider[.]php"
       - ".*/lib/Service/ObjectSource/InstalledAppCheck[.]php"
       - ".*/lib/Service/ObjectSource/NcEntitySemanticMap[.]php"
+      - ".*/lib/Service/ObjectSource/NotesObjectSourceProvider[.]php"
       - ".*/lib/Service/ObjectSource/ObjectSourceProvider[.]php"
       - ".*/lib/Service/ObjectSource/ObjectSourceRegistrar[.]php"
       - ".*/lib/Service/ObjectSource/ObjectSourceRegistry[.]php"

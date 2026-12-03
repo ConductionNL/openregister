@@ -136,6 +136,24 @@
             "userSession": "OCP\\IUserSession"
         }
     },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\NotesObjectSourceProvider": {
+        "asked": [
+            "OCP\\IDBConnection",
+            "OCP\\IUserSession",
+            "OCA\\OpenRegister\\Db\\MagicMapper\\MagicObjectFinderInterface",
+            "OCA\\OpenRegister\\Service\\DeepLinkRegistryServiceInterface",
+            "OCP\\IURLGenerator",
+            "OCA\\OpenRegister\\Service\\ObjectSource\\OptionalAppBridge"
+        ],
+        "params": {
+            "db": "OCP\\IDBConnection",
+            "userSession": "OCP\\IUserSession",
+            "objects": "OCA\\OpenRegister\\Db\\MagicMapper\\MagicObjectFinderInterface",
+            "deepLinks": "OCA\\OpenRegister\\Service\\DeepLinkRegistryServiceInterface",
+            "urls": "OCP\\IURLGenerator",
+            "app": "(no property)"
+        }
+    },
     "OCA\\OpenRegister\\Service\\Dbal\\DbalConnectionFactory": {
         "asked": [
             "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\CredentialSecretReaderInterface",

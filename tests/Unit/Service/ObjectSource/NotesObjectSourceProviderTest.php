@@ -180,6 +180,7 @@ class NotesObjectSourceProviderTest extends TestCase {
 
 		$this->assertCount(1, $objects);
 		$this->assertSame('17', $objects[0]->getUuid());
+		$this->assertSame('Bel Daan over de beantwoording', $objects[0]->getName());
 		$this->assertSame(
 			[
 				'id'          => '17',

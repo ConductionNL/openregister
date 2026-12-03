@@ -141,12 +141,13 @@ class SeedAppVirtualSchemasTest extends TestCase {
 
 		$this->step()->run($this->createMock(IOutput::class));
 
-		$this->assertSame(['contacts', 'calendar', 'files', 'deck', 'talk', 'tasks'], $createdRegisters);
+		$this->assertSame(['contacts', 'calendar', 'files', 'deck', 'talk', 'tasks', 'notes'], $createdRegisters);
 		$this->assertNotContains('directory', $createdRegisters);
 		$this->assertNotContains('tables', $createdRegisters);
 		$this->assertSame($createdRegisters, array_keys($updated));
 		$this->assertTrue($createdSchemas['nc-task']['configuration']['x-openregister-object-source']['config']['unscoped']);
 		$this->assertTrue($createdSchemas['nc-contact']['configuration']['x-openregister-object-source']['readOnly']);
+		$this->assertSame('notes-source', $createdSchemas['nc-note']['configuration']['x-openregister-object-source']['provider']);
 	}//end testFreshInstanceCreatesRegistersAndSchemasAndLinksThem()
 
 	/**

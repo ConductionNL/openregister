@@ -82,6 +82,13 @@ class NotesObjectSourceProvider implements ObjectSourceProvider {
 	private const MAX_NOTES = 500;
 
 	/**
+	 * A note's name is its message, cut to this many characters.
+	 *
+	 * @var int
+	 */
+	private const NAME_LENGTH = 80;
+
+	/**
 	 * App availability checks.
 	 *
 	 * @var IAppManager
@@ -147,7 +154,7 @@ class NotesObjectSourceProvider implements ObjectSourceProvider {
 		foreach ($this->readRows(commentId: (int) $id) as $row) {
 			$note = $this->project(row: $row);
 			if ($note !== null) {
-				return $source->binding()->toEntity(uuid: $note['id'], data: $note);
+				return $this->toEntity(source: $source, note: $note);
 			}
 		}
 
@@ -180,13 +187,38 @@ class NotesObjectSourceProvider implements ObjectSourceProvider {
 			$notes[] = $note;
 		}
 
-		$page = array_slice($notes, $offset, $limit > 0 ? $limit : null);
+		$length = null;
+		if ($limit > 0) {
+			$length = $limit;
+		}
+
+		$page = array_slice($notes, $offset, $length);
 
 		return array_map(
-			static fn (array $note): ObjectEntity => $source->binding()->toEntity(uuid: $note['id'], data: $note),
+			fn (array $note): ObjectEntity => $this->toEntity(source: $source, note: $note),
 			$page
 		);
 	}//end findAll()
+
+	/**
+	 * A note as a virtual object, named after its first words so a list of
+	 * them reads as text rather than ids.
+	 *
+	 * @param SourcedTable         $source The register and schema the notes belong to.
+	 * @param array<string, mixed> $note   The note's data.
+	 *
+	 * @return ObjectEntity The virtual object (never saved).
+	 */
+	private function toEntity(SourcedTable $source, array $note): ObjectEntity {
+		$entity = $source->binding()->toEntity(uuid: $note['id'], data: $note);
+		$name = trim(preg_replace('/\s+/u', ' ', (string) $note['message']) ?? '');
+		if (mb_strlen($name) > self::NAME_LENGTH) {
+			$name = rtrim(mb_substr($name, 0, self::NAME_LENGTH - 1)) . '…';
+		}
+
+		$entity->setName($name);
+		return $entity;
+	}//end toEntity()
 
 	/**
 	 * The acting user's comment rows on OpenRegister objects, newest first.

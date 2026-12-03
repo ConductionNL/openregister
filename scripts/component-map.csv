@@ -3113,6 +3113,7 @@ Service/ObjectSource/FilesObjectSourceProvider.php,115,Service,Service,Service/O
 Service/ObjectSource/GroupObjectSourceProvider.php,100,Service,Service,Service/ObjectSource/GroupObjectSourceProvider.php,0,,Core
 Service/ObjectSource/InstalledAppCheck.php,13,Service,Service,Service/ObjectSource/InstalledAppCheck.php,0,,Core
 Service/ObjectSource/NcEntitySemanticMap.php,91,Service,Platform,Platform/Service/ObjectSource/NcEntitySemanticMap.php,0,,Core
+Service/ObjectSource/NotesObjectSourceProvider.php,157,Service,Service,Service/ObjectSource/NotesObjectSourceProvider.php,0,,Core
 Service/ObjectSource/ObjectSourceProvider.php,13,Service,Service,Service/ObjectSource/ObjectSourceProvider.php,0,,Core
 Service/ObjectSource/ObjectSourceRegistrar.php,169,Service,Service,Service/ObjectSource/ObjectSourceRegistrar.php,0,,Core
 Service/ObjectSource/ObjectSourceRegistry.php,40,Service,Service,Service/ObjectSource/ObjectSourceRegistry.php,0,,Core
