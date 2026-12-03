@@ -8000,3 +8000,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-03T13:20:09Z integrator-20261203T124604-77438124 GREEN tree e90d6ce0f3 on dev c9ebbcb574 prs 2 front=skip: Tests: 69449, Assertions: 247886, Errors: 5, Failures: 4, Warnings: 1, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 36.
 2026-12-03T13:20:16Z helper-portaliq-1-20261203T131908-2ed1f4f0 helper-portaliq-1 run end: no PR, nothing startable (first job + STILL TO BUILD verified merged; portaliq open tasks gated on drains/:8090; dossiq gated). Lease released [skip ci]
 2026-12-03T13:21:10Z demo-business-20261203T074023-200eed43 demo-business openregister#11628 merged cdead55e (lead lines written on stock PG16); HANDBACK 4 re-pinned for openregister [skip ci]
+2026-12-03T13:21:58Z session_01JPcaqXUJeM2NnGpfB2Jm2j helper-dossiq-1 follow-up: openregister#11629 merged by the coordinator; ticked capability-rows 1.23 in dossiq#8011 (merged). Lease released. [skip ci]
