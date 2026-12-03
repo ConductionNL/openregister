@@ -1,0 +1,16 @@
+disk free /mnt/c: 8 GB (before)
+checkout       16 s
+mode full (no kept image; no snapshot for seed key 04bd3546bfa3d1ac)
+seed_key 04bd3546bfa3d1ac image_key fa226600ef04ee38
+decide          0 s
+build-apps   2940 s
+disk free /mnt/c: 7 GB (after apps build)
+snapshot      899 s
+build-images  120 s
+disk free /mnt/c: 8 GB (after image build)
+start          66 s
+smoke          26 s
+compdiff      138 s
+teardown        0 s
+disk free /mnt/c: 8 GB (after)
+cache 3.1G in /home/rubenlinde/kvk-demo/measure/cache (WSL disk)

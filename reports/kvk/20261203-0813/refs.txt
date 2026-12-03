@@ -1,0 +1,13 @@
+demo kvk workspace-demo 331f5bbb54e9febc69e8cf357c50635407f2387e (WORKSPACE_DEMO_REF=331f5bbb54e9febc69e8cf357c50635407f2387e)
+design-system 58736cb37068387016830ce2426f3ff5b3f34cd7
+openregister 25cad552c3ae21796433e7ef13f0356dc154e439
+dossiq 43b31bc7bc05f2177c959fb6c50b8dcc08c1d06a
+pipelinq a720b30fd92097677f96df297de4087ba3766dab
+thematiq f143ed464721cfd1f22ce71d9ebdd279ba46d86a
+launchpad 52b0ed62da87a2f48322a106918547384c7886b8
+learniq 46933473b338d5a51f8860dd9dc95ae62a701679 (apps.env pin)
+decidiq 1b169b0b1e97b552f077d6518b0822e2693f7b34 (apps.env pin)
+compdiff spec kvk.tsv (8 boards), env kvk.env, baseline none
+mode full (no kept image; no snapshot for seed key 04bd3546bfa3d1ac)
+seed_key 04bd3546bfa3d1ac image_key fa226600ef04ee38
+token set after start: kvk
