@@ -468,3 +468,6 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=b3cc9bc0699e343bacb00bc3309ce17c462fdb17 THEMA
 - 2026-12-03T11:08Z run 79 ends (lease released). Next: lock bump once npm serves a release containing #2729 (6805ca4; coordinator's release check 11:12), then read MEASURED. Remaining: Team vandaag (KH).
 - 11:13 UTC coordinator: nextcloud-vue release run on main f6800af (contains #2729 6805ca48 and #2723 c59b30da) is in progress since 11:07; npm latest is still 2.310.0 until it lands. No extra release started.
 RUNNING 2026-12-03T11:15:17Z
+- 2026-12-03T11:20Z run 80: npm 2.311.0 (11:15) carries #2729 (showUnreadRows in dist) and #2723; deps equal 2.310.0. launchpad #3174 MERGED (squash 87a77f6c952142316f59029177dee0cf6b925a88, [skip ci], 11:19): ^2.310.0 -> ^2.311.0; npm ci + npm run build green. The kvk Termijnen showUnreadRows:false (#3172) and the Agenda start rows (#3166) are now both live in launchpad development.
+MEASURE-REQUEST kvk LAUNCHPAD_REF=87a77f6c952142316f59029177dee0cf6b925a88 THEMATIQ_REF=e015b79d8868f3e84b17a7f20540b37fa5079df7 boards=LpTeamLead
+- 2026-12-03T11:20Z run 80 ends (lease released). No buildable item left until a MEASURED report for LpTeamLead lands (newest kvk report is 0813; measuring paused for disk). Remaining: Team vandaag (KH).
