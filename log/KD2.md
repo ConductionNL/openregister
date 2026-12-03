@@ -399,3 +399,4 @@ RUNNING 2026-12-03T09:24Z
 - Warning orange on bars and dots: KVK orange rgb 245, 102, 0 (now rgb 166, 86, 0). Same token on the Dashboard and the team lead page. Not counted.
 - Mijn werkvoorraad: title "zaaktype, company" and meta with the step. Agenda rows 64px (now 54) with the full meta line. Werkinstructies cards 79px (now 85) with the meta on a 15px line height.
 - Done since 07:31: the greeting position, the orange "2" and the team strip title (three high), and Sanne and Ruud as badges.
+- 2026-12-03T09:36Z run 94 progress: 20261203-0813 measured launchpad 52b0ed6 (before f1d8f26/8382642), so its band.h and figure-font flags are already fixed. New: 8 team strip badges 34 vs 38px, NE missing and 3 other colleagues shown. Branch launchpad fix/kvk-registratie-team-strip-badges: --cn-people-avatars-size 38px, content.order the board's nine + limit 9 (nextcloud-vue 2.305.0 has order).
