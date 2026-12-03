@@ -381,3 +381,4 @@ NOTE KD3: thematiq 31fd213 lowers the kvk band rise to 11px for every kvk band: 
 NOTE PIN kvk LAUNCHPAD_REF=f1d8f26366ea3e4be75420c1cec80442cd97a68a THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751
 MEASURE-REQUEST kvk LAUNCHPAD_REF=f1d8f26366ea3e4be75420c1cec80442cd97a68a THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751 boards=kvk-LpStart
 - 2026-12-03T08:29Z run 92 ends (lease released). Next event: MEASURED kvk LpStart for launchpad >= f1d8f26 + thematiq >= 31fd213; then the coordinator's remaining mediums (Vandaag eerst items, Snel naar heading, top blocks height).
+- 2026-12-03T09:02Z coordinator: npm @conduction/nextcloud-vue 2.305.0 holds #2708, #2709, #2712, #2713 and #2715: bump launchpad's lock to ^2.305.0 now.
