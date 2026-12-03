@@ -403,3 +403,6 @@ RUNNING 2026-12-03T09:24Z
 - 2026-12-03T09:45Z run 94: launchpad #3157 OPEN (head fc5050f, fix/kvk-registratie-team-strip-badges): team strip --cn-people-avatars-size 38px + content.order the board's nine (SV YD IB MH PK TA NE LG RH) + limit 9; clears the 8 badge mediums and NE missing. Seed JSON parses and the new assertions hold against it; phpunit not run (composer install refused here: phpstan/phpstan is dist-only and api.github.com zipballs 403). Opened 09:4x, inside the :45-:59 merge pause, so not merged.
 - 2026-12-03T09:45Z run 94 ends (lease released). Next run: merge #3157 after 10:00 UTC (squash, [skip ci]), then NOTE PIN + MEASURE-REQUEST kvk at that head. Still open from the coordinator's 09:30 list: badge start x (496 vs 548) and team strip padding 18 vs 14 once badges are 38.
 RUNNING 2026-12-03T10:12:10Z
+- 2026-12-03T10:14Z run 95: MERGED (squash, [skip ci], head fc5050f verified) launchpad #3157 (3c847fe): kvk registratie team strip --cn-people-avatars-size 38px + content.order the board's nine (SV YD IB MH PK TA NE LG RH) + limit 9.
+NOTE PIN kvk LAUNCHPAD_REF=3c847fe6d343d6a563154db02f3c46b2fa8465a5 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751
+MEASURE-REQUEST kvk LAUNCHPAD_REF=3c847fe6d343d6a563154db02f3c46b2fa8465a5 THEMATIQ_REF=31fd213b2f3a87418ca5f8abbb5ae6bff164e751 boards=kvk-LpStart
