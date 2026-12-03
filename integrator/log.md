@@ -394,3 +394,4 @@
 2026-12-03T07:55:36Z GREEN prs=11624 main=9778432fcc integrator-cloud (solo; squash merge [skip ci]; main now 3a9ca4854c)
 2026-12-03T08:04:58Z GREEN prs=11625,11626 main=3a9ca4854c integrator-cloud (data-only example sets; squash merges [skip ci]; main now 25cad552c3)
 2026-12-03T08:24:40Z GREEN prs=11627 main=25cad552c3 integrator-cloud (access change reviewed by hand, APPROVE recorded; solo; squash merge [skip ci]; main now c9ebbcb574)
+2026-12-03T13:20:47Z GREEN prs=11628,11629 main=c9ebbcb574 integrator-cloud (tree e90d6ce0f3; PHP reds only inherited.re; floors pass, checker improved; squash merges [skip ci]; main now d3e7164154). #11570 out: its tree's only non-inherited red is jest branchyHelpers.golden 'parses Mail URLs' (mailboxId), red on plain main too; #11630 retried next tree; #11622 dirty (superseded)
