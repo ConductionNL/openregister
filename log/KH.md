@@ -479,3 +479,4 @@ RUNNING 2026-12-03T13:20:27Z
 - 2026-12-03T13:32:19Z run 87 end. Event needed: #8013 merged, or MEASURED kvk for the 12:22 request (smoke presence lines). Lease released.
 - 2026-12-03T13:35Z coordinator: dossiq#8013 MERGED beb575f5046c282b19f753a2f0ada76c7f30b506 [skip ci]; NEEDS-COORDINATOR cleared. NOTE PIN kvk DOSSIQ_REF=beb575f5046c282b19f753a2f0ada76c7f30b506 is yours.
 - 2026-12-03T13:35:58Z dossiq#8013 MERGED beb575f5 (by coordinator); NEEDS-COORDINATOR cleared. NOTE PIN kvk DOSSIQ_REF=beb575f5046c282b19f753a2f0ada76c7f30b506 (agenda place lines: Sanne's weekstart 'kamer 3.08 · Ruud Hofstede', Ruud's five LpTeamLead lines). Event needed: MEASURED kvk with this pin (and the 12:22 smoke presence lines).
+- 2026-12-03T13:50:34Z run 88: nothing KH can do right now; no new event since 13:35 (latest kvk report still 20261203-1134). Event needed: MEASURED kvk for the 12:22 request with DOSSIQ_REF >= beb575f5 (smoke presence lines). Lease not taken.
