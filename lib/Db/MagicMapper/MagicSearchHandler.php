@@ -2373,7 +2373,7 @@ class MagicSearchHandler {
 				continue;
 			}
 
-			$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $leaf);
+			$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $leaf, property: $propDef);
 			$conditions[] = $leaf->columnMatch(column: $quotedCol, likePattern: $leaf->quote(value: $pattern));
 		}
 
@@ -2439,18 +2439,28 @@ class MagicSearchHandler {
 	 * identifier column that declares `exact` should not answer to half an
 	 * identifier, whatever the caller typed around it.
 	 *
+	 * A list or object property is matched on its JSON text, so there `exact`
+	 * and `prefix` look for one whole (or starting) string value inside it.
+	 *
 	 * @param string     $matchType The resolved match type.
 	 * @param SearchLeaf $leaf      The term.
+	 * @param array      $property  The property definition.
 	 *
 	 * @return string The pattern to compare this column against.
 	 *
 	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/changes/free-text-reads-list-properties/specs/zoeken-filteren/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchGrammar::likeEscape() is a pure function over a
 	 *                                      string, shared so a declared match type escapes a
 	 *                                      user's `%` exactly as a parsed term does.
 	 */
-	private function patternForMatchType(string $matchType, SearchLeaf $leaf): string {
+	private function patternForMatchType(string $matchType, SearchLeaf $leaf, array $property=[]): string {
+		$structured = StructuredValuePattern::pattern(matchType: $matchType, literal: $leaf->literal, property: $property);
+		if ($structured !== null) {
+			return $structured;
+		}
+
 		if ($matchType === PropertySearchProfileInterface::MATCH_EXACT) {
 			return SearchGrammar::likeEscape(value: $leaf->literal);
 		}
@@ -5569,7 +5579,7 @@ class MagicSearchHandler {
 		$qb         = $run->qb();
 		$predicates = [];
 		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
-			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
+			if ($this->isFreeTextProperty(propertyConfig: $propertyConfig) === false) {
 				continue;
 			}
 
@@ -5584,11 +5594,65 @@ class MagicSearchHandler {
 				continue;
 			}
 
-			$predicates[] = $qb->expr()->like($qb->createFunction("LOWER(t.{$quotedCol})"), $columnPattern);
+			$column       = $this->substringColumnText(run: $run, quotedCol: $quotedCol, propertyConfig: $propertyConfig);
+			$predicates[] = $qb->expr()->like($qb->createFunction("LOWER({$column})"), $columnPattern);
 		}
 
 		return $predicates;
 	}//end propertySearchPredicates()
+
+	/**
+	 * Whether an operator-free term reads a property: the same properties the
+	 * parsed-term path reads (a list or object that declares a match type
+	 * included), or, for a handler built without a search profile, the text
+	 * properties this path has always read.
+	 *
+	 * @param mixed $propertyConfig The property definition.
+	 *
+	 * @return bool True when the property is scanned
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The profile's rule is a pure static reader, called
+	 *                                      through the instance MagicMapper passes in.
+	 *
+	 * @spec openspec/changes/free-text-reads-list-properties/specs/zoeken-filteren/spec.md
+	 */
+	private function isFreeTextProperty(mixed $propertyConfig): bool {
+		if (is_array($propertyConfig) === false) {
+			return false;
+		}
+
+		if ($this->searchProfile === null) {
+			return $this->isSubstringSearchable(propertyConfig: $propertyConfig);
+		}
+
+		return $this->searchProfile->participatesInFreeText(property: $propertyConfig);
+	}//end isFreeTextProperty()
+
+	/**
+	 * The column of one property as text on the substring path: a list,
+	 * object, number or boolean column is cast, a text column stays itself.
+	 *
+	 * @param SearchTermRun $run            The search: filter pass and leaf scope.
+	 * @param string        $quotedCol      The quoted column name.
+	 * @param array         $propertyConfig The property definition.
+	 *
+	 * @return string The column expression
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) StructuredValuePattern is a pure reader of the definition.
+	 *
+	 * @spec openspec/changes/free-text-reads-list-properties/specs/zoeken-filteren/spec.md
+	 */
+	private function substringColumnText(SearchTermRun $run, string $quotedCol, array $propertyConfig): string {
+		if (StructuredValuePattern::needsTextCast(property: $propertyConfig) === false) {
+			return "t.{$quotedCol}";
+		}
+
+		if ($run->scope->isPostgres === true) {
+			return "t.{$quotedCol}::text";
+		}
+
+		return "CAST(t.{$quotedCol} AS CHAR)";
+	}//end substringColumnText()
 
 	/**
 	 * The bound pattern one property compares with on the substring path: the
@@ -5620,7 +5684,7 @@ class MagicSearchHandler {
 
 		$leaf = $run->scope->term(pattern: (string)$pattern, literal: $run->term());
 
-		return $run->qb()->createNamedParameter($this->patternForMatchType(matchType: $matchType, leaf: $leaf));
+		return $run->qb()->createNamedParameter($this->patternForMatchType(matchType: $matchType, leaf: $leaf, property: $propertyConfig));
 	}//end substringColumnPattern()
 
 	/**
@@ -5783,7 +5847,7 @@ class MagicSearchHandler {
 				continue;
 			}
 
-			$columnPattern = $this->leafColumnPatternQbSql(run: $run, matchType: $matchType);
+			$columnPattern = $this->leafColumnPatternQbSql(run: $run, matchType: $matchType, property: $propertyConfig);
 			$conditions[]  = $this->leafMatchQbSql(run: $run, column: "t.{$quotedCol}", pattern: $columnPattern);
 		}
 
@@ -5811,7 +5875,9 @@ class MagicSearchHandler {
 
 	/**
 	 * One null-safe match of a column against a bound pattern on the QueryBuilder
-	 * leaf path: folded when the scope folds, else the historical lowered LIKE.
+	 * leaf path: folded when the scope folds, else the historical lowered LIKE,
+	 * on the column's text on PostgreSQL, where `COALESCE(json, '')` is not
+	 * valid for a list, object or number column.
 	 *
 	 * @param SearchLeafRun $run     The leaf: query builder, term and its bound pattern.
 	 * @param string        $column  The column reference, with its `t.` alias.
@@ -5826,6 +5892,10 @@ class MagicSearchHandler {
 			return $run->leaf->scope->folding->match(quotedColumn: $column, quotedPattern: $pattern, nullSafe: true);
 		}
 
+		if ($run->leaf->scope->isPostgres === true) {
+			return "LOWER(COALESCE({$column}::text, '')) LIKE {$pattern}";
+		}
+
 		return "LOWER(COALESCE({$column}, '')) LIKE {$pattern}";
 	}//end leafMatchQbSql()
 
@@ -5835,17 +5905,18 @@ class MagicSearchHandler {
 	 *
 	 * @param SearchLeafRun $run       The leaf: query builder, term and its bound pattern.
 	 * @param string        $matchType The property's match type.
+	 * @param array         $property  The property definition.
 	 *
 	 * @return string The bound parameter
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function leafColumnPatternQbSql(SearchLeafRun $run, string $matchType): string {
+	private function leafColumnPatternQbSql(SearchLeafRun $run, string $matchType, array $property=[]): string {
 		if ($matchType === PropertySearchProfileInterface::MATCH_FULLTEXT) {
 			return $run->patternParam;
 		}
 
-		return (string)$run->qb->createNamedParameter($this->patternForMatchType(matchType: $matchType, leaf: $run->leaf));
+		return (string)$run->qb->createNamedParameter($this->patternForMatchType(matchType: $matchType, leaf: $run->leaf, property: $property));
 	}//end leafColumnPatternQbSql()
 
 	/**

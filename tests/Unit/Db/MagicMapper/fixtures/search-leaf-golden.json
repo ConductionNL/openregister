@@ -18,6 +18,7 @@
         "or: like(LOWER(t.\"code\"),:p3=\"foo\")",
         "or: like(LOWER(t.\"prefixed\"),:p4=\"foo%\")",
         "or: like(LOWER(t.\"naam\"),:p1=\"%foo%\")",
+        "or: like(LOWER(t.\"flag\"::text),:p5=\"foo\")",
         "or: like(LOWER(t._name),:p1=\"%foo%\")",
         "or: like(LOWER(t._description),:p1=\"%foo%\")",
         "or: like(LOWER(t._summary),:p1=\"%foo%\")",
@@ -42,6 +43,7 @@
         "or: like(LOWER(t.\"code\"),:p3=\"o'brien\")",
         "or: like(LOWER(t.\"prefixed\"),:p4=\"o'brien%\")",
         "or: like(LOWER(t.\"naam\"),:p1=\"%o'brien%\")",
+        "or: like(LOWER(t.\"flag\"::text),:p5=\"o'brien\")",
         "or: like(LOWER(t._name),:p1=\"%o'brien%\")",
         "or: like(LOWER(t._description),:p1=\"%o'brien%\")",
         "or: like(LOWER(t._summary),:p1=\"%o'brien%\")",
@@ -60,7 +62,7 @@
         "(((COALESCE(\"title\"::text, '') ILIKE '%dak%' OR COALESCE(\"case\"::text, '') ILIKE '%dak%' OR COALESCE(\"code\"::text, '') ILIKE 'dak' OR similarity(COALESCE(\"naam\"::text, ''), 'dak') > 0.1 OR COALESCE(_name::text, '') ILIKE '%dak%' OR COALESCE(_description::text, '') ILIKE '%dak%' OR COALESCE(_summary::text, '') ILIKE '%dak%')) AND (NOT ((COALESCE(\"title\"::text, '') ILIKE '%geweigerd%' OR COALESCE(\"case\"::text, '') ILIKE '%geweigerd%' OR COALESCE(\"code\"::text, '') ILIKE 'geweigerd' OR similarity(COALESCE(\"naam\"::text, ''), 'geweigerd') > 0.1 OR COALESCE(_name::text, '') ILIKE '%geweigerd%' OR COALESCE(_description::text, '') ILIKE '%geweigerd%' OR COALESCE(_summary::text, '') ILIKE '%geweigerd%'))))"
     ],
     "qb pg fuzzy=false dak AND NOT geweigerd": [
-        "and: (((LOWER(COALESCE(t.\"title\", '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p2=\"dak\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p3=\"dak%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"dak\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p5=\"dak\" OR LOWER(COALESCE(t._name, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t._description, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p1=\"%dak%\")) AND (NOT ((LOWER(COALESCE(t.\"title\", '')) LIKE :p6=\"%geweigerd%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p6=\"%geweigerd%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p6=\"%geweigerd%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p7=\"geweigerd\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p8=\"geweigerd%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p9=\"geweigerd\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p10=\"geweigerd\" OR LOWER(COALESCE(t._name, '')) LIKE :p6=\"%geweigerd%\" OR LOWER(COALESCE(t._description, '')) LIKE :p6=\"%geweigerd%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p6=\"%geweigerd%\"))))"
+        "and: (((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p2=\"dak\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p3=\"dak%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"dak\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p5=\"dak\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p1=\"%dak%\")) AND (NOT ((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p6=\"%geweigerd%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p6=\"%geweigerd%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p6=\"%geweigerd%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p7=\"geweigerd\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p8=\"geweigerd%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p9=\"geweigerd\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p10=\"geweigerd\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p6=\"%geweigerd%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p6=\"%geweigerd%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p6=\"%geweigerd%\"))))"
     ],
     "union pg fuzzy=false dak* columns=null": [
         "_deleted IS NULL",
@@ -75,7 +77,7 @@
         "((COALESCE(\"title\"::text, '') ILIKE 'dak%' OR COALESCE(\"case\"::text, '') ILIKE 'dak%' OR COALESCE(\"code\"::text, '') ILIKE 'dak' OR similarity(COALESCE(\"naam\"::text, ''), 'dak') > 0.1 OR COALESCE(_name::text, '') ILIKE 'dak%' OR COALESCE(_description::text, '') ILIKE 'dak%' OR COALESCE(_summary::text, '') ILIKE 'dak%'))"
     ],
     "qb pg fuzzy=false dak*": [
-        "and: ((LOWER(COALESCE(t.\"title\", '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p2=\"dak\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p3=\"dak%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"dak\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p5=\"dak\" OR LOWER(COALESCE(t._name, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t._description, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p1=\"dak%\"))"
+        "and: ((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p2=\"dak\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p3=\"dak%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"dak\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p5=\"dak\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p1=\"dak%\"))"
     ],
     "union pg fuzzy=false \"twee woorden\" columns=null": [
         "_deleted IS NULL",
@@ -90,7 +92,7 @@
         "((COALESCE(\"title\"::text, '') ILIKE '%twee woorden%' OR COALESCE(\"case\"::text, '') ILIKE '%twee woorden%' OR COALESCE(\"code\"::text, '') ILIKE 'twee woorden' OR similarity(COALESCE(\"naam\"::text, ''), 'twee woorden') > 0.1 OR COALESCE(_name::text, '') ILIKE '%twee woorden%' OR COALESCE(_description::text, '') ILIKE '%twee woorden%' OR COALESCE(_summary::text, '') ILIKE '%twee woorden%'))"
     ],
     "qb pg fuzzy=false \"twee woorden\"": [
-        "and: ((LOWER(COALESCE(t.\"title\", '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p2=\"twee woorden\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p3=\"twee woorden%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"twee woorden\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p5=\"twee woorden\" OR LOWER(COALESCE(t._name, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t._description, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p1=\"%twee woorden%\"))"
+        "and: ((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p2=\"twee woorden\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p3=\"twee woorden%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"twee woorden\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p5=\"twee woorden\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p1=\"%twee woorden%\"))"
     ],
     "union pg fuzzy=false (a OR b) AND c columns=null": [
         "_deleted IS NULL",
@@ -105,7 +107,7 @@
         "((((COALESCE(\"title\"::text, '') ILIKE '%a%' OR COALESCE(\"case\"::text, '') ILIKE '%a%' OR COALESCE(\"code\"::text, '') ILIKE 'a' OR similarity(COALESCE(\"naam\"::text, ''), 'a') > 0.1 OR COALESCE(_name::text, '') ILIKE '%a%' OR COALESCE(_description::text, '') ILIKE '%a%' OR COALESCE(_summary::text, '') ILIKE '%a%')) OR ((COALESCE(\"title\"::text, '') ILIKE '%b%' OR COALESCE(\"case\"::text, '') ILIKE '%b%' OR COALESCE(\"code\"::text, '') ILIKE 'b' OR similarity(COALESCE(\"naam\"::text, ''), 'b') > 0.1 OR COALESCE(_name::text, '') ILIKE '%b%' OR COALESCE(_description::text, '') ILIKE '%b%' OR COALESCE(_summary::text, '') ILIKE '%b%'))) AND ((COALESCE(\"title\"::text, '') ILIKE '%c%' OR COALESCE(\"case\"::text, '') ILIKE '%c%' OR COALESCE(\"code\"::text, '') ILIKE 'c' OR similarity(COALESCE(\"naam\"::text, ''), 'c') > 0.1 OR COALESCE(_name::text, '') ILIKE '%c%' OR COALESCE(_description::text, '') ILIKE '%c%' OR COALESCE(_summary::text, '') ILIKE '%c%')))"
     ],
     "qb pg fuzzy=false (a OR b) AND c": [
-        "and: ((((LOWER(COALESCE(t.\"title\", '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p2=\"a\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p3=\"a%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"a\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p5=\"a\" OR LOWER(COALESCE(t._name, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t._description, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p1=\"%a%\")) OR ((LOWER(COALESCE(t.\"title\", '')) LIKE :p6=\"%b%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p6=\"%b%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p6=\"%b%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p7=\"b\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p8=\"b%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p9=\"b\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p10=\"b\" OR LOWER(COALESCE(t._name, '')) LIKE :p6=\"%b%\" OR LOWER(COALESCE(t._description, '')) LIKE :p6=\"%b%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p6=\"%b%\"))) AND ((LOWER(COALESCE(t.\"title\", '')) LIKE :p11=\"%c%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p11=\"%c%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p11=\"%c%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p12=\"c\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p13=\"c%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p14=\"c\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p15=\"c\" OR LOWER(COALESCE(t._name, '')) LIKE :p11=\"%c%\" OR LOWER(COALESCE(t._description, '')) LIKE :p11=\"%c%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p11=\"%c%\")))"
+        "and: ((((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p2=\"a\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p3=\"a%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"a\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p5=\"a\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p1=\"%a%\")) OR ((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p6=\"%b%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p6=\"%b%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p6=\"%b%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p7=\"b\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p8=\"b%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p9=\"b\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p10=\"b\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p6=\"%b%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p6=\"%b%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p6=\"%b%\"))) AND ((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p11=\"%c%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p11=\"%c%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p11=\"%c%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p12=\"c\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p13=\"c%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p14=\"c\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p15=\"c\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p11=\"%c%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p11=\"%c%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p11=\"%c%\")))"
     ],
     "union pg fuzzy=false x_% columns=null": [
         "_deleted IS NULL",
@@ -126,6 +128,7 @@
         "or: like(LOWER(t.\"code\"),:p3=\"x\\\\_\\\\%\")",
         "or: like(LOWER(t.\"prefixed\"),:p4=\"x\\\\_\\\\%%\")",
         "or: like(LOWER(t.\"naam\"),:p1=\"%x_%%\")",
+        "or: like(LOWER(t.\"flag\"::text),:p5=\"x\\\\_\\\\%\")",
         "or: like(LOWER(t._name),:p1=\"%x_%%\")",
         "or: like(LOWER(t._description),:p1=\"%x_%%\")",
         "or: like(LOWER(t._summary),:p1=\"%x_%%\")",
@@ -150,6 +153,7 @@
         "or: like(LOWER(t.\"code\"),:p3=\"foo\")",
         "or: like(LOWER(t.\"prefixed\"),:p4=\"foo%\")",
         "or: like(LOWER(t.\"naam\"),:p1=\"%foo%\")",
+        "or: like(LOWER(t.\"flag\"::text),:p5=\"foo\")",
         "or: like(LOWER(t._name),:p1=\"%foo%\")",
         "or: like(LOWER(t._description),:p1=\"%foo%\")",
         "or: like(LOWER(t._summary),:p1=\"%foo%\")",
@@ -175,6 +179,7 @@
         "or: like(LOWER(t.\"code\"),:p3=\"o'brien\")",
         "or: like(LOWER(t.\"prefixed\"),:p4=\"o'brien%\")",
         "or: like(LOWER(t.\"naam\"),:p1=\"%o'brien%\")",
+        "or: like(LOWER(t.\"flag\"::text),:p5=\"o'brien\")",
         "or: like(LOWER(t._name),:p1=\"%o'brien%\")",
         "or: like(LOWER(t._description),:p1=\"%o'brien%\")",
         "or: like(LOWER(t._summary),:p1=\"%o'brien%\")",
@@ -194,7 +199,7 @@
         "(((COALESCE(\"title\"::text, '') ILIKE '%dak%' OR COALESCE(\"case\"::text, '') ILIKE '%dak%' OR COALESCE(\"code\"::text, '') ILIKE 'dak' OR similarity(COALESCE(\"naam\"::text, ''), 'dak') > 0.1 OR COALESCE(_name::text, '') ILIKE '%dak%' OR COALESCE(_description::text, '') ILIKE '%dak%' OR COALESCE(_summary::text, '') ILIKE '%dak%' OR similarity(COALESCE(_name::text, ''), 'dak') > 0.1)) AND (NOT ((COALESCE(\"title\"::text, '') ILIKE '%geweigerd%' OR COALESCE(\"case\"::text, '') ILIKE '%geweigerd%' OR COALESCE(\"code\"::text, '') ILIKE 'geweigerd' OR similarity(COALESCE(\"naam\"::text, ''), 'geweigerd') > 0.1 OR COALESCE(_name::text, '') ILIKE '%geweigerd%' OR COALESCE(_description::text, '') ILIKE '%geweigerd%' OR COALESCE(_summary::text, '') ILIKE '%geweigerd%' OR similarity(COALESCE(_name::text, ''), 'geweigerd') > 0.1))))"
     ],
     "qb pg fuzzy=true dak AND NOT geweigerd": [
-        "and: (((LOWER(COALESCE(t.\"title\", '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p2=\"dak\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p3=\"dak%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"dak\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p5=\"dak\" OR LOWER(COALESCE(t._name, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t._description, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p1=\"%dak%\" OR similarity(COALESCE(t._name::text, ''), :p6=\"dak\") > 0.1)) AND (NOT ((LOWER(COALESCE(t.\"title\", '')) LIKE :p7=\"%geweigerd%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p7=\"%geweigerd%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p7=\"%geweigerd%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p8=\"geweigerd\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p9=\"geweigerd%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p10=\"geweigerd\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p11=\"geweigerd\" OR LOWER(COALESCE(t._name, '')) LIKE :p7=\"%geweigerd%\" OR LOWER(COALESCE(t._description, '')) LIKE :p7=\"%geweigerd%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p7=\"%geweigerd%\" OR similarity(COALESCE(t._name::text, ''), :p12=\"geweigerd\") > 0.1))))"
+        "and: (((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p2=\"dak\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p3=\"dak%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"dak\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p5=\"dak\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p1=\"%dak%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p1=\"%dak%\" OR similarity(COALESCE(t._name::text, ''), :p6=\"dak\") > 0.1)) AND (NOT ((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p7=\"%geweigerd%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p7=\"%geweigerd%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p7=\"%geweigerd%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p8=\"geweigerd\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p9=\"geweigerd%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p10=\"geweigerd\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p11=\"geweigerd\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p7=\"%geweigerd%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p7=\"%geweigerd%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p7=\"%geweigerd%\" OR similarity(COALESCE(t._name::text, ''), :p12=\"geweigerd\") > 0.1))))"
     ],
     "union pg fuzzy=true dak* columns=null": [
         "_deleted IS NULL",
@@ -209,7 +214,7 @@
         "((COALESCE(\"title\"::text, '') ILIKE 'dak%' OR COALESCE(\"case\"::text, '') ILIKE 'dak%' OR COALESCE(\"code\"::text, '') ILIKE 'dak' OR similarity(COALESCE(\"naam\"::text, ''), 'dak') > 0.1 OR COALESCE(_name::text, '') ILIKE 'dak%' OR COALESCE(_description::text, '') ILIKE 'dak%' OR COALESCE(_summary::text, '') ILIKE 'dak%' OR similarity(COALESCE(_name::text, ''), 'dak') > 0.1))"
     ],
     "qb pg fuzzy=true dak*": [
-        "and: ((LOWER(COALESCE(t.\"title\", '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p2=\"dak\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p3=\"dak%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"dak\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p5=\"dak\" OR LOWER(COALESCE(t._name, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t._description, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p1=\"dak%\" OR similarity(COALESCE(t._name::text, ''), :p6=\"dak\") > 0.1))"
+        "and: ((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p2=\"dak\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p3=\"dak%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"dak\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p5=\"dak\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p1=\"dak%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p1=\"dak%\" OR similarity(COALESCE(t._name::text, ''), :p6=\"dak\") > 0.1))"
     ],
     "union pg fuzzy=true \"twee woorden\" columns=null": [
         "_deleted IS NULL",
@@ -224,7 +229,7 @@
         "((COALESCE(\"title\"::text, '') ILIKE '%twee woorden%' OR COALESCE(\"case\"::text, '') ILIKE '%twee woorden%' OR COALESCE(\"code\"::text, '') ILIKE 'twee woorden' OR similarity(COALESCE(\"naam\"::text, ''), 'twee woorden') > 0.1 OR COALESCE(_name::text, '') ILIKE '%twee woorden%' OR COALESCE(_description::text, '') ILIKE '%twee woorden%' OR COALESCE(_summary::text, '') ILIKE '%twee woorden%' OR similarity(COALESCE(_name::text, ''), 'twee woorden') > 0.1))"
     ],
     "qb pg fuzzy=true \"twee woorden\"": [
-        "and: ((LOWER(COALESCE(t.\"title\", '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p2=\"twee woorden\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p3=\"twee woorden%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"twee woorden\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p5=\"twee woorden\" OR LOWER(COALESCE(t._name, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t._description, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p1=\"%twee woorden%\" OR similarity(COALESCE(t._name::text, ''), :p6=\"twee woorden\") > 0.1))"
+        "and: ((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p2=\"twee woorden\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p3=\"twee woorden%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"twee woorden\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p5=\"twee woorden\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p1=\"%twee woorden%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p1=\"%twee woorden%\" OR similarity(COALESCE(t._name::text, ''), :p6=\"twee woorden\") > 0.1))"
     ],
     "union pg fuzzy=true (a OR b) AND c columns=null": [
         "_deleted IS NULL",
@@ -239,7 +244,7 @@
         "((((COALESCE(\"title\"::text, '') ILIKE '%a%' OR COALESCE(\"case\"::text, '') ILIKE '%a%' OR COALESCE(\"code\"::text, '') ILIKE 'a' OR similarity(COALESCE(\"naam\"::text, ''), 'a') > 0.1 OR COALESCE(_name::text, '') ILIKE '%a%' OR COALESCE(_description::text, '') ILIKE '%a%' OR COALESCE(_summary::text, '') ILIKE '%a%' OR similarity(COALESCE(_name::text, ''), 'a') > 0.1)) OR ((COALESCE(\"title\"::text, '') ILIKE '%b%' OR COALESCE(\"case\"::text, '') ILIKE '%b%' OR COALESCE(\"code\"::text, '') ILIKE 'b' OR similarity(COALESCE(\"naam\"::text, ''), 'b') > 0.1 OR COALESCE(_name::text, '') ILIKE '%b%' OR COALESCE(_description::text, '') ILIKE '%b%' OR COALESCE(_summary::text, '') ILIKE '%b%' OR similarity(COALESCE(_name::text, ''), 'b') > 0.1))) AND ((COALESCE(\"title\"::text, '') ILIKE '%c%' OR COALESCE(\"case\"::text, '') ILIKE '%c%' OR COALESCE(\"code\"::text, '') ILIKE 'c' OR similarity(COALESCE(\"naam\"::text, ''), 'c') > 0.1 OR COALESCE(_name::text, '') ILIKE '%c%' OR COALESCE(_description::text, '') ILIKE '%c%' OR COALESCE(_summary::text, '') ILIKE '%c%' OR similarity(COALESCE(_name::text, ''), 'c') > 0.1)))"
     ],
     "qb pg fuzzy=true (a OR b) AND c": [
-        "and: ((((LOWER(COALESCE(t.\"title\", '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p2=\"a\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p3=\"a%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"a\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p5=\"a\" OR LOWER(COALESCE(t._name, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t._description, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p1=\"%a%\" OR similarity(COALESCE(t._name::text, ''), :p6=\"a\") > 0.1)) OR ((LOWER(COALESCE(t.\"title\", '')) LIKE :p7=\"%b%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p7=\"%b%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p7=\"%b%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p8=\"b\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p9=\"b%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p10=\"b\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p11=\"b\" OR LOWER(COALESCE(t._name, '')) LIKE :p7=\"%b%\" OR LOWER(COALESCE(t._description, '')) LIKE :p7=\"%b%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p7=\"%b%\" OR similarity(COALESCE(t._name::text, ''), :p12=\"b\") > 0.1))) AND ((LOWER(COALESCE(t.\"title\", '')) LIKE :p13=\"%c%\" OR LOWER(COALESCE(t.\"case\", '')) LIKE :p13=\"%c%\" OR LOWER(COALESCE(t.\"first_name\", '')) LIKE :p13=\"%c%\" OR LOWER(COALESCE(t.\"code\", '')) LIKE :p14=\"c\" OR LOWER(COALESCE(t.\"prefixed\", '')) LIKE :p15=\"c%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p16=\"c\") > 0.1 OR LOWER(COALESCE(t.\"flag\", '')) LIKE :p17=\"c\" OR LOWER(COALESCE(t._name, '')) LIKE :p13=\"%c%\" OR LOWER(COALESCE(t._description, '')) LIKE :p13=\"%c%\" OR LOWER(COALESCE(t._summary, '')) LIKE :p13=\"%c%\" OR similarity(COALESCE(t._name::text, ''), :p18=\"c\") > 0.1)))"
+        "and: ((((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p2=\"a\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p3=\"a%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p4=\"a\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p5=\"a\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p1=\"%a%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p1=\"%a%\" OR similarity(COALESCE(t._name::text, ''), :p6=\"a\") > 0.1)) OR ((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p7=\"%b%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p7=\"%b%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p7=\"%b%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p8=\"b\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p9=\"b%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p10=\"b\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p11=\"b\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p7=\"%b%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p7=\"%b%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p7=\"%b%\" OR similarity(COALESCE(t._name::text, ''), :p12=\"b\") > 0.1))) AND ((LOWER(COALESCE(t.\"title\"::text, '')) LIKE :p13=\"%c%\" OR LOWER(COALESCE(t.\"case\"::text, '')) LIKE :p13=\"%c%\" OR LOWER(COALESCE(t.\"first_name\"::text, '')) LIKE :p13=\"%c%\" OR LOWER(COALESCE(t.\"code\"::text, '')) LIKE :p14=\"c\" OR LOWER(COALESCE(t.\"prefixed\"::text, '')) LIKE :p15=\"c%\" OR similarity(COALESCE(t.\"naam\"::text, ''), :p16=\"c\") > 0.1 OR LOWER(COALESCE(t.\"flag\"::text, '')) LIKE :p17=\"c\" OR LOWER(COALESCE(t._name::text, '')) LIKE :p13=\"%c%\" OR LOWER(COALESCE(t._description::text, '')) LIKE :p13=\"%c%\" OR LOWER(COALESCE(t._summary::text, '')) LIKE :p13=\"%c%\" OR similarity(COALESCE(t._name::text, ''), :p18=\"c\") > 0.1)))"
     ],
     "union pg fuzzy=true x_% columns=null": [
         "_deleted IS NULL",
@@ -260,6 +265,7 @@
         "or: like(LOWER(t.\"code\"),:p3=\"x\\\\_\\\\%\")",
         "or: like(LOWER(t.\"prefixed\"),:p4=\"x\\\\_\\\\%%\")",
         "or: like(LOWER(t.\"naam\"),:p1=\"%x_%%\")",
+        "or: like(LOWER(t.\"flag\"::text),:p5=\"x\\\\_\\\\%\")",
         "or: like(LOWER(t._name),:p1=\"%x_%%\")",
         "or: like(LOWER(t._description),:p1=\"%x_%%\")",
         "or: like(LOWER(t._summary),:p1=\"%x_%%\")",
@@ -285,6 +291,7 @@
         "or: like(LOWER(t.`code`),:p3=\"foo\")",
         "or: like(LOWER(t.`prefixed`),:p4=\"foo%\")",
         "or: like(LOWER(t.`naam`),:p1=\"%foo%\")",
+        "or: like(LOWER(CAST(t.`flag` AS CHAR)),:p5=\"foo\")",
         "or: like(LOWER(t._name),:p1=\"%foo%\")",
         "or: like(LOWER(t._description),:p1=\"%foo%\")",
         "or: like(LOWER(t._summary),:p1=\"%foo%\")",
@@ -309,6 +316,7 @@
         "or: like(LOWER(t.`code`),:p3=\"o'brien\")",
         "or: like(LOWER(t.`prefixed`),:p4=\"o'brien%\")",
         "or: like(LOWER(t.`naam`),:p1=\"%o'brien%\")",
+        "or: like(LOWER(CAST(t.`flag` AS CHAR)),:p5=\"o'brien\")",
         "or: like(LOWER(t._name),:p1=\"%o'brien%\")",
         "or: like(LOWER(t._description),:p1=\"%o'brien%\")",
         "or: like(LOWER(t._summary),:p1=\"%o'brien%\")",
@@ -393,6 +401,7 @@
         "or: like(LOWER(t.`code`),:p3=\"x\\\\_\\\\%\")",
         "or: like(LOWER(t.`prefixed`),:p4=\"x\\\\_\\\\%%\")",
         "or: like(LOWER(t.`naam`),:p1=\"%x_%%\")",
+        "or: like(LOWER(CAST(t.`flag` AS CHAR)),:p5=\"x\\\\_\\\\%\")",
         "or: like(LOWER(t._name),:p1=\"%x_%%\")",
         "or: like(LOWER(t._description),:p1=\"%x_%%\")",
         "or: like(LOWER(t._summary),:p1=\"%x_%%\")",
@@ -417,6 +426,7 @@
         "or: like(LOWER(t.`code`),:p3=\"foo\")",
         "or: like(LOWER(t.`prefixed`),:p4=\"foo%\")",
         "or: like(LOWER(t.`naam`),:p1=\"%foo%\")",
+        "or: like(LOWER(CAST(t.`flag` AS CHAR)),:p5=\"foo\")",
         "or: like(LOWER(t._name),:p1=\"%foo%\")",
         "or: like(LOWER(t._description),:p1=\"%foo%\")",
         "or: like(LOWER(t._summary),:p1=\"%foo%\")",
@@ -442,6 +452,7 @@
         "or: like(LOWER(t.`code`),:p3=\"o'brien\")",
         "or: like(LOWER(t.`prefixed`),:p4=\"o'brien%\")",
         "or: like(LOWER(t.`naam`),:p1=\"%o'brien%\")",
+        "or: like(LOWER(CAST(t.`flag` AS CHAR)),:p5=\"o'brien\")",
         "or: like(LOWER(t._name),:p1=\"%o'brien%\")",
         "or: like(LOWER(t._description),:p1=\"%o'brien%\")",
         "or: like(LOWER(t._summary),:p1=\"%o'brien%\")",
@@ -527,6 +538,7 @@
         "or: like(LOWER(t.`code`),:p3=\"x\\\\_\\\\%\")",
         "or: like(LOWER(t.`prefixed`),:p4=\"x\\\\_\\\\%%\")",
         "or: like(LOWER(t.`naam`),:p1=\"%x_%%\")",
+        "or: like(LOWER(CAST(t.`flag` AS CHAR)),:p5=\"x\\\\_\\\\%\")",
         "or: like(LOWER(t._name),:p1=\"%x_%%\")",
         "or: like(LOWER(t._description),:p1=\"%x_%%\")",
         "or: like(LOWER(t._summary),:p1=\"%x_%%\")",
