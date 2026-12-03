@@ -421,3 +421,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=98220dcf35c6f1af4b0924a482da2f9df00255af board
 - Doorlooptijd per zaaktype: rows 36px apart (now 31), subtitle "werkdagen, afgesloten in november", slow bar in KVK orange, footnote as on the board. Agenda rows 64px (now 54) with the time small and petrol.
 - Team vandaag: present colleagues first, presence as a coloured dot with Aanwezig, Thuis or Verlof tot <date>. Depends on KH's roster and presence.
 - Done since 07:31: the orange 6 (one high) and the short roles.
+RUNNING 2026-12-03T09:45:46Z
