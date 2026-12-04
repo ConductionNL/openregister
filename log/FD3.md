@@ -155,3 +155,6 @@ NEEDS-COORDINATOR: merge thematiq#2864 squash with subject "fix(frankendesk): th
 2026-12-04T08:37:06Z thematiq#2864 MERGED as fa3d758b2b26e570116255d71c5b987bbdf8d4c4 (by coordinator): frankendesk DqCases list card square, row title ink, search grey field, chip 700 on #e3e3fd.
 NOTE PIN frankendesk THEMATIQ_REF=fa3d758b2b26e570116255d71c5b987bbdf8d4c4
 RUNNING 2026-12-04T09:30:05Z
+2026-12-04T09:32:45Z run 47298120189 failed before compdiff: seed refused the frankendesk example set (dossiq#8134/#8136 policy brief needs case type beleidsnota and cast lukas; seed installed neither, openregister pin c9ebbcb had no lukas). workspace-demo#100 MERGED as 45f674730b4159afa21bd2fdecdbdfdb6525bbd1 ([skip ci]): seed installs beleidsnota, adopts lukas + matteo, OPENREGISTER_REF=8e486b36 (openregister#11660). bash -n OK; full build not run here.
+MEASURING frankendesk run 47307481589 (boards frankendesk-DqCases,DqCase,LpToday,LpTeamLead; workspace-demo 45f6747, thematiq 84d7654, launchpad 635589c, dossiq 4a58e74, openregister 8e486b36 from apps.env)
+2026-12-04T09:32:45Z Lease released. Next run: read run 47307481589, then DqCases header structure, LpToday, LpTeamLead, DqCase structure per the flags.
