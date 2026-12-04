@@ -498,3 +498,4 @@ RUNNING 2026-12-04T07:15:09Z
 - 2026-12-04T08:15Z KD run 110: MEASURED kvk 20261204-0748 reports/kvk/20261204-0748 (run 47287209339, launchpad 15230cfa, thematiq 98e6ac2a, others apps.env pins): kvk-Dashboard 0/0, kvk-LpStart 24/5, kvk-LpTeamLead 26/5.
 - 2026-12-04T08:14Z NOTE from KD2: LpTeamLead 26/5 in 20261204-0748 was measured on the generic /apps/launchpad/start page (launchpad #3290 opens slug start for signed-in users). workspace-demo #87 (merged b1127de) measures it at /apps/launchpad/ now; re-measure: kvk run 47295715403 (LpStart, LpTeamLead).
 RUNNING 2026-12-04T08:15:12Z
+- 2026-12-04T08:16Z run 90: the 20261204-0748 LpTeamLead 26/5 was measured on /apps/launchpad/start (wrong page, per KD2), so I'm not acting on its flags. Re-measure kvk run 47295715403 (LpStart, LpTeamLead at /apps/launchpad/) in progress since 08:13. Nothing buildable. Next: read compdiff-kvk from 47295715403 when completed. Lease released.
