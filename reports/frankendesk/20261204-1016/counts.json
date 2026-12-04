@@ -1,0 +1,16 @@
+{
+ "boards": {
+  "frankendesk-Header": {
+   "high": 6,
+   "medium": 0
+  },
+  "frankendesk-Sidebar": {
+   "high": 12,
+   "medium": 0
+  },
+  "frankendesk-AppMenu": {
+   "high": 21,
+   "medium": 0
+  }
+ }
+}

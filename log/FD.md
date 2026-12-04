@@ -256,3 +256,4 @@ NEEDS-COORDINATOR: merge thematiq#2879 (squash, commit title "fix(frankendesk): 
 MEASURING frankendesk run 47310823303 (dispatched by FD 09:53Z: thematiq_ref=4e869cb = #2879 head, other refs = apps.env pins, boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Event needed: that run completes (next FD run publishes it) and #2879 merged. Lease released.
 - 2026-12-04T09:55Z coordinator: thematiq#2879 MERGED e334052206e241bda9043f43f8793be8903317c1 [skip ci]; NEEDS-COORDINATOR cleared.
 RUNNING 2026-12-04T10:27:02Z
+- 2026-12-04T10:27Z MEASURED frankendesk 20261204-1016 reports/frankendesk/20261204-1016: frankendesk-AppMenu 21/0, frankendesk-Header 6/0, frankendesk-Sidebar 12/0 (workspace-demo Image run 47310823303: thematiq 4e869cb = #2879 head, merged as e334052; Sidebar 20->12: inset, current 700 + rail, captions 700 now match)
