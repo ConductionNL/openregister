@@ -49,7 +49,7 @@ describe('register list from the page', () => {
 		delete global.fetch
 	})
 
-	it('the first list read takes the page copy without a request, in the same call', () => {
+	it('the first list read takes the page copy without a request, in the same call', async () => {
 		pageCarries(FROM_PAGE)
 		const fetchMock = mockListFetch()
 		const store = useRegisterStore()
@@ -59,15 +59,22 @@ describe('register list from the page', () => {
 		// Set before the first await, so a page mounting now renders the cards.
 		expect(store.registerList.map((register) => register.title)).toEqual(['From the page'])
 		expect(fetchMock).not.toHaveBeenCalled()
-		return expect(answer).resolves.toEqual({ response: null, data: FROM_PAGE.results })
+		await expect(answer).resolves.toEqual({ response: null, data: FROM_PAGE.results })
+		await new Promise((resolve) => setTimeout(resolve, 0))
 	})
 
-	it('a later read asks the endpoint again, so a refresh after a change is live', async () => {
+	it('reads while the page loads share the copy; a read after it asks the endpoint again', async () => {
 		pageCarries(FROM_PAGE)
 		const fetchMock = mockListFetch()
 		const store = useRegisterStore()
 
 		await store.refreshRegisterList()
+		// Still loading (a page mount, the shell's boot read): the same answer.
+		await expect(store.refreshRegisterList()).resolves.toEqual({ response: null, data: FROM_PAGE.results })
+		expect(fetchMock).not.toHaveBeenCalled()
+
+		// The page has loaded: a refresh after a change is live.
+		await new Promise((resolve) => setTimeout(resolve, 0))
 		await store.refreshRegisterList()
 
 		expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -86,6 +93,26 @@ describe('register list from the page', () => {
 		await store.refreshRegisterList()
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 		expect(store.registerList.map((register) => register.title)).toEqual(['From the page'])
+		await new Promise((resolve) => setTimeout(resolve, 0))
+	})
+
+	it('while the document is still loading, the copy is shared until its load event', async () => {
+		pageCarries(FROM_PAGE)
+		const fetchMock = mockListFetch()
+		const store = useRegisterStore()
+		const readyState = jest.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+
+		await store.refreshRegisterList()
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		await store.refreshRegisterList()
+		expect(fetchMock).not.toHaveBeenCalled()
+
+		readyState.mockReturnValue('complete')
+		window.dispatchEvent(new Event('load'))
+		await new Promise((resolve) => setTimeout(resolve, 0))
+		await store.refreshRegisterList()
+		expect(fetchMock).toHaveBeenCalledTimes(1)
+		readyState.mockRestore()
 	})
 
 	it('a page without the list reads the endpoint', async () => {

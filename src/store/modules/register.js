@@ -276,6 +276,22 @@ export function takeRegisterListFromPage() {
 }
 
 /**
+ * Run a callback once the page has finished loading (at once in a task when it
+ * already has).
+ *
+ * @param {Function} callback What to run.
+ * @return {void}
+ * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-a-list-page-renders-from-the-list-its-page-carries
+ */
+function untilPageLoaded(callback) {
+	if (typeof window === 'undefined' || document.readyState === 'complete') {
+		setTimeout(callback, 0)
+		return
+	}
+	window.addEventListener('load', () => setTimeout(callback, 0), { once: true })
+}
+
+/**
  * Forget that the page's copy was used (tests).
  *
  * @return {void}
@@ -375,7 +391,14 @@ export const useRegisterStore = defineStore('register', {
 			const fromPage = search === null ? takeRegisterListFromPage() : null
 			if (fromPage !== null) {
 				this.setRegisterList(fromPage)
-				return { response: null, data: fromPage }
+				// Every full-list read while the page is still loading (the
+				// page's own mount read, the shell's boot read, a sidebar) shares
+				// the copy, so the cards are not rebuilt by a repeat read.
+				inFlightRefresh = Promise.resolve({ response: null, data: fromPage })
+				untilPageLoaded(() => {
+					inFlightRefresh = null
+				})
+				return inFlightRefresh
 			}
 			const endpoint = registerListUrl(search)
 			const work = (async () => {
