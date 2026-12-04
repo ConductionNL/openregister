@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration;
 use OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals;
 use OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
 use OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser;
 use OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
@@ -217,6 +218,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private readonly SchemaRowCache $rowCache;
 
 	/**
+	 * The encoded parameterless list a signed-in reader gets, across requests.
+	 *
+	 * @var SchemaListAnswerCache
+	 */
+	private readonly SchemaListAnswerCache $listAnswers;
+
+	/**
 	 * Event dispatcher for schema events.
 	 *
 	 * @var IEventDispatcher
@@ -287,6 +295,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->validator          = $services->validator;
 		$this->logger             = $services->logger;
 		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
+		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
 
 		// Assign appConfig to trait's protected property.
 		$this->appConfig = $appConfig;
@@ -1035,6 +1044,56 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end clearFindCache()
 
 	/**
+	 * The cache of the encoded parameterless list a signed-in reader gets, or null when the host has none.
+	 *
+	 * @return SchemaListAnswerCache|null
+	 *
+	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function listAnswerCache(): ?SchemaListAnswerCache {
+		if ($this->listAnswers->isAvailable() === false) {
+			return null;
+		}
+
+		return $this->listAnswers;
+	}//end listAnswerCache()
+
+	/**
+	 * The cache key of the parameterless list for one kind of caller, or null when it must not be cached.
+	 *
+	 * Taken over every listed row's id and `updated` stamp (the rows findAll() lists without a
+	 * filter, page or tenancy, read narrowly), the mapper's write generation and the installed
+	 * version, so a write, a migration or an upgrade is a new key.
+	 *
+	 * @param string $caller The kind of caller the answer is built for.
+	 *
+	 * @return string|null The key, or null without a cache or when a row carries no stamp.
+	 *
+	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function listAnswerKey(string $caller): ?string {
+		if ($this->listAnswers->isAvailable() === false) {
+			return null;
+		}
+
+		$qb = $this->listedQuery(query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: null, filters: []));
+		$qb->select('id', 'updated')->orderBy('id', 'ASC');
+		$this->filterByOrganisation(qb: $qb, multitenancy: false);
+
+		$rows   = [];
+		$result = $qb->executeQuery();
+		while (($row = $result->fetch()) !== false) {
+			$rows[] = ['id' => ($row['id'] ?? null), 'updated' => ($row['updated'] ?? null)];
+		}
+
+		$result->closeCursor();
+
+		$version = (string) ($this->appConfig?->getValueString('openregister', 'installed_version') ?? '');
+
+		return $this->listAnswers->key(variant: $caller . ':' . $version, rows: $rows);
+	}//end listAnswerKey()
+
+	/**
 	 * Drop the raw `$ref` loads, the register-scoped lookups and the full list of this request.
 	 *
 	 * @return void
@@ -1045,6 +1104,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->refCache    = [];
 		$this->scopedCache = [];
 		$this->findCache->forgetAll();
+		$this->listAnswers->forget();
 	}//end forgetRequestLoads()
 
 	/**
@@ -1577,6 +1637,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->setOwnerOnCreate(entity: $entity);
 
 		$entity = parent::insert(entity: $entity);
+		$this->listAnswers->forget();
 
 		// Dispatch creation event.
 		$this->eventDispatcher->dispatchTyped(new SchemaCreatedEvent(schema: $entity));
@@ -1976,6 +2037,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$entity = parent::update(entity: $this->preparedOver(old: $oldSchema, schema: $entity));
 		$this->rowCache->forget(schemaId: (int)$entity->getId());
+		$this->listAnswers->forget();
 		$this->announceUpdate(old: $oldSchema, new: $entity);
 
 		return $entity;
@@ -2231,6 +2293,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// Proceed with deletion.
 		$result = parent::delete(entity: $entity);
 		$this->rowCache->forget(schemaId: (int)$entity->getId());
+		$this->listAnswers->forget();
 
 		// Dispatch deletion event.
 		$this->eventDispatcher->dispatchTyped(

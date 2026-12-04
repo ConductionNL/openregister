@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 
 /**
  * A JSON answer the browser may keep and must revalidate: an ETag over the
@@ -63,4 +64,21 @@ final class RevalidatedJson {
 		$response->addHeader('Cache-Control', 'private, no-cache');
 		return $response;
 	}//end response()
+
+	/**
+	 * The same answer for a body that is already encoded (a cached answer): same tag, same headers.
+	 *
+	 * @param string      $encoded The encoded body, as response() would have encoded it.
+	 * @param string|null $gzipped The body gzip-compressed for a client that accepts gzip, or null.
+	 *
+	 * @return Response The tagged answer (not a JSONResponse: see PrecompressedJson).
+	 *
+	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public static function fromEncoded(string $encoded, ?string $gzipped = null): Response {
+		$response = new PrecompressedJson(encoded: $encoded, gzipped: $gzipped);
+		$response->setETag(hash(algo: 'xxh128', data: $encoded));
+		$response->addHeader('Cache-Control', 'private, no-cache');
+		return $response;
+	}//end fromEncoded()
 }//end class
