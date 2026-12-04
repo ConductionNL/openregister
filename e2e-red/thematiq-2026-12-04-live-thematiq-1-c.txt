@@ -1,0 +1,5 @@
+# live-thematiq-1, 4 Dec 2026 ~05:25Z-06:00Z. Own rig: NC 34 (latest-34) + sqlite, php -S :8080 (8 workers, pcov off, router), OR main, thematiq development a21b3245 (after #2747 #2748 #2837 and #2746 groningen 8.1.0 token sync).
+# Why: the 03:54Z full sweep ran on 8b3e470; since then only kvk header CSS (css/token-overrides/kvk.css), groningen upstream 8.0.0 -> 8.1.0 and token-sets.json formatting changed.
+- Targeted run: token-sets, extended-token-sets, example-gemeente-set, hide-slogan, token-set-apply-persistence workflow: 82 passed, 0 failed, 0 skipped (8.0 min, CI=1, one worker).
+- Direct check: token_set=kvk serves tokens/kvk.css, tokens/dark/kvk.css and token-overrides/kvk.css on /apps/files; token_set=groningen serves tokens/groningen.css + dark variant. Both 200.
+# Result: no reds; no PR needed. Only open thematiq task is kvk-detail-header-card 3 (kvk-demo compdiff, lane PX).
