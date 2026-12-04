@@ -482,3 +482,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=13a4d49a30bae9f9a74268fd5dd46ef876066143 THEMA
 RUNNING 2026-12-04T07:12:12Z
 - 2026-12-04T07:12Z run 108: nothing to do now: kvk run 47287209339 (Dashboard, LpStart, LpTeamLead at launchpad 15230cfa) still in_progress; NEEDS-LOCAL lines (team strip heights 12:55Z, Snel naar heading colour 12:32Z) unanswered and now superseded by that report's live data. Needs: run 47287209339 completed, then read compdiff-kvk LpStart and fix the next flag. Ends (lease released).
 - 2026-12-04T08:15Z KD run 110: MEASURED kvk 20261204-0748 reports/kvk/20261204-0748 (run 47287209339, launchpad 15230cfa, thematiq 98e6ac2a, others apps.env pins): kvk-Dashboard 0/0, kvk-LpStart 24/5, kvk-LpTeamLead 26/5.
+RUNNING 2026-12-04T08:12:08Z
