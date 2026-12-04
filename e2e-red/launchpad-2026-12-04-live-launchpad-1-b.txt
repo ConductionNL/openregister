@@ -1,0 +1,9 @@
+# live-launchpad-1, 4 Dec 2026 ~03:15Z-05:20Z (session-20261204T031507-c79adfc8). Own rig: NC 34.0.6 (latest-34) + PostgreSQL 16 + Redis (distributed/locking) + APCu local, php -S :8095 (8 workers, pcov off, router), brute force off, language en; OR main, launchpad development c3b0fadc (after #3259 #3280 #3277). Seeds: tests/e2e/seed.sh + tests/integration/seed.sh, cron once. No dossiq, Deck, integriq, Mail.
+# Why: the 01:15Z first-half sweep ran on f3c39bf, before #3259 (page carries its boot reads) and #3280 (deep link by address).
+- Targeted run (14 specs touching the boot reads, deep links, demo seed, first paint, start page; 61 tests): 2 SPEC REDs from #3259, both fixed and merged:
+  - lpvandaag-start-page.spec.ts:287 (0/2 Vandaag eerst cards): the page carries /api/attention/sources, so the spec's route mock missed the first attention widget. launchpad#3293 answers the carried read in the served page; 10/10 live.
+  - announcements.spec.ts:152 (waitForResponse read-state timeout): the page carries the read state, no request goes out on reload. launchpad#3294 reads the carried read state and checks both notices confirmed/closed, then no banner; 5/5 live.
+- First-half sweep (165 files, activity-feed-integration .. groupfolder-storage-backend) with both fixes: pass 1 --workers=2 (1.0 h, 1384 tests): 1212 passed, 34 red, 22 skipped, 116 not run (33 files). The reds cluster round 03:48:34Z where a parallel spec's app upgrade/repair answered 503 for ~4 s, plus the known footer snapshot race.
+- Pass 2 (--workers=1, the 33 red files, 281 tests, 33 min): 280 passed, 1 skipped, 0 red.
+# Rig note: LAUNCHPAD_E2E_OCC must end in "php occ" (support/occ.ts); with the checkout in <server>/apps/launchpad leave it unset. Playwright 1.65 needs chromium 1255: PLAYWRIGHT_BROWSERS_PATH=<own dir> npx playwright install chromium.
+# Result: no app reds in the first half on c3b0fadc; the two spec reds #3259 caused are fixed on development (#3293, #3294).
