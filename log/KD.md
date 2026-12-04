@@ -481,3 +481,4 @@ RUNNING 2026-12-04T09:32:35Z
 - 2026-12-04T09:34Z KD: workspace-demo#98 MERGED (by coordinator); the `loading` input is on workspace-demo main. NEEDS-COORDINATOR for #98 answered. Run 47304847578 still the pending measurement.
 RUNNING 2026-12-04T09:52:38Z
 - 2026-12-04T09:52Z run 115: run 47304847578 still in Build (step 5, in_progress since 09:15Z; builds take 40-60 min). Nothing else open for KD (kvk-Dashboard 0/0, #6 done). Next event: run 47304847578 completed; judge artifact loading-zuiddrecht, then FOR workspace-demo: #4 DONE or fix. Lease released.
+RUNNING 2026-12-04T10:10:08Z
