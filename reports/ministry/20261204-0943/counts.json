@@ -1,0 +1,40 @@
+{
+ "boards": {
+  "rijkshuisstijl-Header": {
+   "high": 9,
+   "medium": 0
+  },
+  "rijkshuisstijl-Sidebar": {
+   "high": 8,
+   "medium": 0
+  },
+  "rijkshuisstijl-AppMenu": {
+   "high": 12,
+   "medium": 0
+  },
+  "rijkshuisstijl-SignIn": {
+   "high": 2,
+   "medium": 3
+  },
+  "rijkshuisstijl-LpToday": {
+   "high": 31,
+   "medium": 3
+  },
+  "rijkshuisstijl-LpTeamLead": {
+   "high": 22,
+   "medium": 0
+  },
+  "rijkshuisstijl-DqKamervragen": {
+   "high": 9,
+   "medium": 7
+  },
+  "rijkshuisstijl-DqDossier": {
+   "high": 16,
+   "medium": 12
+  },
+  "rijkshuisstijl-DqNota": {
+   "high": 19,
+   "medium": 11
+  }
+ }
+}
