@@ -2,6 +2,8 @@ KOPPELINGEN SIDEBAR (Ruben 4 Dec, designed on Fable): OpenRegister's mail sideba
 
 RUBEN OFFLINE (4 Dec, from 07:01Z, about two hours): keep building. Lanes decide their own questions (lane's recommendation, logged as DECISION in COORDINATOR-QUEUE.md); the coordinator decides anything that crosses lanes. Nothing waits for Ruben.
 
+PORTAL SCOPE (Ruben 4 Dec, confirmed via AskUserQuestion): in the workspace demos only PortalIQ portals with designed boards on /screens stay in scope: Mijn KVK (kvk-Pt*), the ministry's Mijn Overheid example (rijkshuisstijl-Pt*), Mijn Zuidwaard (zuidwaard-Pt*) and La Frankendesk's (frankendesk-Pt*). OUT for now: the Zuiddrecht citizens' portal, the school portal (vaartveld / Mijn Zuiddrecht) and the generic 'demo' portal. Do not build on the out-of-scope portals.
+
 FRANKENDESK MOVIE (Ruben 4 Dec): the ministry's 'working from the mailbox' in ENGLISH on La Frankendesk; brief in FRANKENDESK-MOVIE.md. Owner: demo-ministry (after its ministry TASKs); the English starting document is designed by demo-business-style. Hand back as `HANDBACK frankendesk-movie <repo>@<sha> <seed calls> <click path (en)>`.
 
 MINISTRY MOVIE (Ruben 3 Dec, via the workspace-demo session): 'working from the mailbox' on the ministry setup; brief in MINISTRY-MOVIE.md. Owner: lane demo-ministry (Deck board, mail note + task, mail to Deck card, document through a minimal decidiq path, Vandaag widgets). Other lanes help when it asks. Hand back as `HANDBACK ministry-movie <repo>@<sha> <seed calls> <click path>`.
