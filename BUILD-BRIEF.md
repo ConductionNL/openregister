@@ -212,3 +212,5 @@ No new movie round until this list is done. Per item, the owning lane writes `FO
 - #10 ministry demo matches the 17 rijkshuisstijl-* boards (RHP; DONE when its measurement says so)
 - #11 Baarn demo matches the 9 baarn boards (BHP; DONE when its measurement says so)
 
+RHP and BHP: as soon as the screens a movie shows (login, header, start/Vandaag page, app menu) look like their boards to a viewer, write `FOR workspace-demo: #10 GOOD ENOUGH TO FILM <pins>` (or #11), with the per-board high/medium of your last measurement; keep building toward 100% afterwards. Speed (Ruben 4 Dec): the coordinator fires the lanes of open items every 20 minutes; finish an item in as few runs as possible and write its DONE line the run it lands.
+
