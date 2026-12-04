@@ -1,0 +1,20 @@
+{
+ "boards": {
+  "DqHeader": {
+   "high": 2,
+   "medium": 0
+  },
+  "DqSidebar": {
+   "high": 15,
+   "medium": 0
+  },
+  "AppMenu": {
+   "high": 22,
+   "medium": 0
+  },
+  "NcLogin": {
+   "high": 2,
+   "medium": 4
+  }
+ }
+}

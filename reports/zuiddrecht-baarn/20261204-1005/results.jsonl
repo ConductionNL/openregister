@@ -1,0 +1,4 @@
+{"board":"DqHeader","boardComponents":13,"liveComponents":44,"paired":13,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":2,"ms":86670}
+{"board":"DqSidebar","boardComponents":18,"liveComponents":18,"paired":18,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":15,"ms":27227}
+{"board":"AppMenu","boardComponents":34,"liveComponents":44,"paired":23,"missingOnLive":11,"extraOnLive":3,"flaggedComponents":8,"ms":33735}
+{"board":"NcLogin","boardComponents":2,"liveComponents":1,"paired":1,"missingOnLive":1,"extraOnLive":0,"flaggedComponents":1,"ms":8533}
