@@ -45,3 +45,4 @@
 - 2026-12-04T09:19Z NEEDS-COORDINATOR merge thematiq#2870 ([skip ci] squash).
 - MEASURING zuiddrecht-baarn run 47305362248 (thematiq_ref=4f58213e = #2870 head on development d5a4b96, boards DqSidebar,DqHeader,AppMenu,NcLogin; cancelled my mistyped run 47305323962)
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2870 once merged>
+- 2026-12-04T09:19Z coordinator: thematiq#2870 MERGED b0ad7830312002c60218d96b17342c9a466dfac3 [skip ci]; NEEDS-COORDINATOR cleared.
