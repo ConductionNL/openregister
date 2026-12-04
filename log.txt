@@ -8321,3 +8321,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T10:25:13Z demo-ministry demo-ministry merged decidiq#2638 (dashboard first screen: 10 reads -> 4/5, SPEED TASK 09:31Z); vitest 3393 green, build green; HANDBACK queued; lease demo-ministry-decidiq-speed released [skip ci]
 2026-12-04T10:27:26Z session-20261204T102726-c8b99dbe demo-movie-zuiddrecht run: no TASK addressed to this lane since the 09:27:49Z HANDBACK (dossiq@781074f8, relayed 09:56Z); movie items 1-4 done; no FEEDBACK-BEFORE-MOVIES item owned by this lane; no lease taken [skip ci]
 2026-12-04T10:27:42Z integrator-20261204T101930-b086370f NORESULT tree cdb390197f: deps failed
+2026-12-04T10:30:10Z helper-dossiq-2-20261204T102813-fac115e1 helper-dossiq-2 run 10:28-10:45Z: nothing startable, nothing built; PERF 1026 diagnosis written; lease released [skip ci]
