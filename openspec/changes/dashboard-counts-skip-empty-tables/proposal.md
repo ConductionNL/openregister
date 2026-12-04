@@ -20,6 +20,11 @@ took 116-132 ms and `dashboard/panels` 105-130 ms against the 100 ms API rule.
   filtered count is built or run for it. Every other table is counted exactly as
   before. Inside a `rememberPairCounts()` window each table is probed once. A
   failed probe leaves every table to the counts of before.
+- Only the tables the database catalogue estimates at no rows are probed
+  (MySQL/MariaDB `information_schema` TABLE_ROWS, PostgreSQL `pg_class.reltuples`),
+  so a walk over tables that all hold rows pays one catalogue read (~3 ms), not a
+  probe per table. The estimate only picks what to probe; the exact count decides.
+  Without an estimate every table is probed.
 
 A filtered count only narrows its own table's rows, so an empty table counts 0
 for every reader; only the zero answers of the probe are used, so no count is

@@ -5,7 +5,8 @@
 ### Requirement: A dashboard table without rows is counted without its filters
 
 Before counting the tables of a totals or chart walk with their filters, the
-dashboard SHALL count the rows of those tables without filters in one statement
+dashboard SHALL count the rows of the tables the database catalogue estimates at
+no rows (all of them when there is no estimate) without filters, in one statement
 per 100 tables. A table without any row SHALL count 0 without a filtered count. Every other table SHALL be counted
 as before. When that statement fails, every table SHALL be counted as before.
 The answers SHALL be the same as before.
