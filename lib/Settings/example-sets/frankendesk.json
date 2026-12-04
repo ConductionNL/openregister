@@ -138,6 +138,46 @@
 				]
 			},
 			{
+				"key": "lukas",
+				"uid": "lukas",
+				"displayName": "Lukas Novák",
+				"givenName": "Lukas",
+				"prefix": "",
+				"familyName": "Novák",
+				"email": "lukas@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Hoofd Digital policy unit",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Hoofd Digital policy unit"
+				],
+				"$comment": "Launchpad's frankendesk-boards seed makes this account first; the demo installs the set with --adopt lukas. Signs off the policy brief in the La Frankendesk movie (decidiq's route, the Deck board)."
+			},
+			{
+				"key": "matteo",
+				"uid": "matteo",
+				"displayName": "Matteo Ferrante",
+				"givenName": "Matteo",
+				"prefix": "",
+				"familyName": "Ferrante",
+				"email": "matteo@joint-office.example",
+				"role": "employee",
+				"department": "Digital policy unit",
+				"function": "Juridisch adviseur",
+				"groups": [
+					"staff",
+					"digitalpolicy"
+				],
+				"roles": [
+					"Juridisch adviseur"
+				],
+				"$comment": "Launchpad's frankendesk-boards seed makes this account first; the demo installs the set with --adopt matteo. Gives the legal advice on the policy brief in the La Frankendesk movie (decidiq's route)."
+			},
+			{
 				"key": "mathilde",
 				"displayName": "Mathilde Lefèvre",
 				"givenName": "Mathilde",
