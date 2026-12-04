@@ -261,3 +261,4 @@ RUNNING 2026-12-04T10:27:02Z
 NEEDS-COORDINATOR: merge workspace-demo#104 (squash, commit title "fix(frankendesk): thematiq at e334052, Activity out of the apps menu (#104) [skip ci]"); this run's merge call was refused by the session permission check (not worked around).
 NOTE PIN frankendesk THEMATIQ_REF=e334052206e241bda9043f43f8793be8903317c1
 Event needed: #104 merged; next FD run then measures AppMenu/Header/Sidebar at workspace-demo main and looks at the dossiq saved-view seed for the Sidebar's pinned views. Lease released.
+- 2026-12-04T11:17Z coordinator: workspace-demo#104 (e8e294a7), thematiq#2884 (a7960f18) and launchpad#3430 (1beaec27) are MERGED; those NEEDS-COORDINATOR lines are cleared.
