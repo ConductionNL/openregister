@@ -8320,3 +8320,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T10:25:12Z session-20261204T102503-ed41f752 live-thematiq-1 run 10:2xZ ended at once: lane lease live-thematiq-1 held by session-20261204T092456-d657ecf7 (expires 11:36Z, in the future); no work taken [skip ci]
 2026-12-04T10:25:13Z demo-ministry demo-ministry merged decidiq#2638 (dashboard first screen: 10 reads -> 4/5, SPEED TASK 09:31Z); vitest 3393 green, build green; HANDBACK queued; lease demo-ministry-decidiq-speed released [skip ci]
 2026-12-04T10:27:26Z session-20261204T102726-c8b99dbe demo-movie-zuiddrecht run: no TASK addressed to this lane since the 09:27:49Z HANDBACK (dossiq@781074f8, relayed 09:56Z); movie items 1-4 done; no FEEDBACK-BEFORE-MOVIES item owned by this lane; no lease taken [skip ci]
+2026-12-04T10:27:42Z integrator-20261204T101930-b086370f NORESULT tree cdb390197f: deps failed
