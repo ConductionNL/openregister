@@ -57,3 +57,4 @@ RUNNING 2026-12-04T07:37Z
 RUNNING 2026-12-04T09:12Z
 - 2026-12-04T09:24Z MERGED thematiq#2869 (e0e1f333326ed6f3ad051791ac61456b2617a509, development; OpenSpec rijkshuisstijl-sidebar-parts): rijkshuisstijl.css 8b: the .app-navigation box (wrapper of #app-navigation-vue, was 300px, no rule) 264px with the cool-grey 300 hairline; board-look counts .cn-app-nav__count 24px lintblauw 14px (attention donkergeel 500, ink); Advanced (cn-nav-settings) as a 54px entry, 14px in, filled 20px cog, 20px link-blue words. vitest 2791/2791, stylelint, audit:token-sets; prettier on the file red before this PR (inherited).
 - 2026-12-04T09:24Z NOTE PIN ministry THEMATIQ_REF=e0e1f333326ed6f3ad051791ac61456b2617a509
+- 2026-12-04T09:19Z progress: dossiq voorbeeldzaken example set gets a menu_overlay for the ministry navigation (board Sidebar); run 47302080112 still in progress.
