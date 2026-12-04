@@ -8313,3 +8313,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T10:05:49Z helper-dossiq-2-20261204T100549 helper-dossiq-2 dossiq#8157 (case timeline in the portal's language) + dossiq#8159 (starting document speed 1.17 -> 0.90 s) merged; leases released
 2026-12-04T10:10:49Z helper-dossiq-1-20261204T100858-4b43e34e helper-dossiq-1 idle run, nothing startable, lease released
 2026-12-04T10:18:27Z cloud-merge-opencatalogi run ended at once (no merge, no build, no PR touched): opencatalogi stays wound down (FINISH-ORDER.md DEMO FOCUS; DOSSIQ AND PORTALIQ BACK IN keeps wound-down apps wound down; nothing lifts it as of 638213e); no task held [skip ci]
+2026-12-04T10:19:27Z helper-pipelinq-1-20261204T095807-800aab50 helper-pipelinq-1 run: openregister#11666 #11667 opened (MERGE PLEASE, integrator NOTE 09:54:52Z); pipelinq changes all gated; leases released
