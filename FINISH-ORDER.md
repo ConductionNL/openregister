@@ -2,6 +2,10 @@ KOPPELINGEN SIDEBAR (Ruben 4 Dec, designed on Fable): OpenRegister's mail sideba
 
 RUBEN OFFLINE (4 Dec, from 07:01Z, about two hours): keep building. Lanes decide their own questions (lane's recommendation, logged as DECISION in COORDINATOR-QUEUE.md); the coordinator decides anything that crosses lanes. Nothing waits for Ruben.
 
+FEEDBACK BEFORE MOVIES (Ruben 4 Dec): 'first build all our feedback, then make new movies'. The list with owners is FEEDBACK-BEFORE-MOVIES.md on this branch. Items owned by a lane here come first in that lane's queue; hand back with the item number. No movie is re-recorded until the list is done.
+
+NEXTCLOUD-VUE @dev PUBLISHING (4 Dec): merges carry [skip ci], so development does not publish by itself. The coordinator sweep now dispatches nextcloud-vue's Release on development every half hour when development moved; a lane waiting on a merged nc-vue change checks `npm view @conduction/nextcloud-vue dist-tags` and bumps its lockfile with `npm i @conduction/nextcloud-vue@dev` once the new -dev.N is out.
+
 PORTAL SCOPE (Ruben 4 Dec, confirmed via AskUserQuestion): in the workspace demos only PortalIQ portals with designed boards on /screens stay in scope: Mijn KVK (kvk-Pt*), the ministry's Mijn Overheid example (rijkshuisstijl-Pt*), Mijn Zuidwaard (zuidwaard-Pt*) and La Frankendesk's (frankendesk-Pt*). OUT for now: the Zuiddrecht citizens' portal, the school portal (vaartveld / Mijn Zuiddrecht) and the generic 'demo' portal. Do not build on the out-of-scope portals.
 
 FRANKENDESK MOVIE (Ruben 4 Dec): the ministry's 'working from the mailbox' in ENGLISH on La Frankendesk; brief in FRANKENDESK-MOVIE.md. Owner: demo-ministry (after its ministry TASKs); the English starting document is designed by demo-business-style. Hand back as `HANDBACK frankendesk-movie <repo>@<sha> <seed calls> <click path (en)>`.
