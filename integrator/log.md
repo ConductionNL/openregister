@@ -443,3 +443,4 @@
 2026-12-04T11:29:38Z NOTE prs=11668 main=29740df16c integrator-cloud (correction to the line above: main moved because #11668 itself was squash-merged by another lane as 29740df1; nothing merged by me, no rebuild)
 2026-12-04T11:45:13Z LEASE-HELD prs=- main=29740df16c integrator-cloud (lease held by integrator-20261204T101930-b086370f until 14:19:33Z, last tree 11:29Z; this run took nothing, holder keeps the Koppelingen/SPEED TASKs)
 2026-12-04T11:59:52Z GREEN prs=11669 main=29740df16c integrator-cloud (tree a5ff32ae6f GREEN, but #11669 was squash-merged by another lane as 8a81a926 while it ran; nothing merged by me)
+2026-12-04T12:18:16Z LEASE-HELD prs=- main=8a81a92679 integrator-cloud (lease held by integrator-20261204T101930-b086370f until 15:47:32Z, last tree 11:59Z; this run took nothing)
