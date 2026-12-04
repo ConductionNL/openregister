@@ -40,3 +40,4 @@
 - 2026-12-04T08:53Z coordinator: thematiq#2865 MERGED 2b250f6d, workspace-demo#94 MERGED 7f4a4603 (both [skip ci]); NEEDS-COORDINATOR cleared.
 - 2026-12-04T08:53Z thematiq#2865 merged (2b250f6d). FOR workspace-demo: baarn THEMATIQ_REF=2b250f6d. Still open: workspace-demo#94 (NEEDS-COORDINATOR merge).
 - 2026-12-04T08:53Z correction: workspace-demo#94 is MERGED (7f4a4603), nothing of BHP open. FOR workspace-demo: baarn THEMATIQ_REF=2b250f6d WORKSPACE_DEMO_REF=7f4a4603. Next run: DqSidebar, then AppMenu.
+- RUNNING 2026-12-04T09:12Z
