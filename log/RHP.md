@@ -134,3 +134,4 @@ RUNNING 2026-12-04T11:56Z
 - 2026-12-04T12:06Z coordinator: dossiq#8171 MERGED b146f8ff82377fc3849c4b69e7d09612a54ba58a [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-04T12:07Z MERGED dossiq#8171 (b146f8ff82377fc3849c4b69e7d09612a54ba58a, development; merged by the coordinator): the ministry nota's overview as board DqNota (Gevraagd besluit, Kerngegevens, Kern van de nota; generic cards hidden for beleidsnota only). NEEDS-COORDINATOR cleared.
 - 2026-12-04T12:07Z NOTE PIN ministry DOSSIQ_REF=b146f8ff82377fc3849c4b69e7d09612a54ba58a (beleidsnota package + voorbeeldzaken reinstall). Lease free.
+RUNNING 2026-12-04T12:32Z
