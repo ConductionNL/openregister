@@ -147,6 +147,13 @@ class ObjectAccessReport implements ObjectAccessReportInterface {
 	/**
 	 * The schema one reference names, or null when it cannot be resolved.
 	 *
+	 * The reference is the table of an object the caller already resolved and
+	 * may read, so the schema is loaded without the reader's organisation
+	 * filter and RBAC: a reader whose active organisation is not the one that
+	 * installed the schema still gets the rules that reach the object, as the
+	 * other RBAC readers load their schema (OrganisationSpecialRights,
+	 * SecondFactorReadGate).
+	 *
 	 * @param mixed $reference The id, uuid or slug.
 	 *
 	 * @return Schema|null The schema.
@@ -155,7 +162,7 @@ class ObjectAccessReport implements ObjectAccessReportInterface {
 	 */
 	public function schema(mixed $reference): ?Schema {
 		try {
-			return $this->sources->catalog->schemas()->find($reference);
+			return $this->sources->catalog->schemas()->find($reference, _rbac: false, _multitenancy: false);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -164,13 +171,16 @@ class ObjectAccessReport implements ObjectAccessReportInterface {
 	/**
 	 * The register one reference names, or null when it cannot be resolved.
 	 *
+	 * Loaded without the reader's organisation filter and RBAC, for the reason
+	 * {@see schema()} gives.
+	 *
 	 * @param mixed $reference The id, uuid or slug.
 	 *
 	 * @return Register|null The register.
 	 */
 	private function register(mixed $reference): ?Register {
 		try {
-			return $this->sources->catalog->registers()->find($reference);
+			return $this->sources->catalog->registers()->find($reference, _rbac: false, _multitenancy: false);
 		} catch (\Throwable $e) {
 			return null;
 		}
