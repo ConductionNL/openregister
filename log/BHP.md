@@ -86,3 +86,7 @@
 - NEEDS-COORDINATOR merge launchpad#3431 ([skip ci] squash, title "feat(demo): brand tiles in a demo seed; zuiddrecht Today gets the LpToday top row (#3431) [skip ci]")
 - MEASURING zuiddrecht-baarn run 47320450888 (launchpad_ref=99389548 = #3431 head on fbad2eac, thematiq_ref=29dc883d, all 9 boards; my two runs with mistyped shas 47320374986/47320415194 cancelled). Note: the demo must reload the seed (demo:load) for the new Today; the image build does that.
 - FOR workspace-demo: baarn LAUNCHPAD_REF=<squash of #3431 once merged> (also zuiddrecht: its Today follows LpToday)
+- 2026-12-04T10:59Z thematiq#2891 opened (head f5fb7d45): zuiddrecht.css only, the NOTE ZG item: list rows height/min-height 42px with :root strength, wrapper 15px/500/radius 8 (compdiff zuiddrecht 0846 DqSidebar: 34px/14px/400/square on every row). vitest 2807/2807, stylelint clean. Merge refused in this box (permission classifier).
+- NEEDS-COORDINATOR merge thematiq#2891 and launchpad#3431 (both [skip ci] squash, independent)
+- FOR workspace-demo: zuiddrecht THEMATIQ_REF=<squash of #2891 once merged>
+- 2026-12-04T10:59Z run 8 end (lease released). Next run: read run 47320450888 (all 9 Baarn boards at launchpad #3431 head + thematiq 29dc883d), publish it; then LpToday's remaining flags (maintenance banner announcement above the page, card borders/radius on Lp cards, live Woo announcement card vs board), and dispatch a zuiddrecht DqSidebar+LpToday run once #2891/#3431 are merged.
