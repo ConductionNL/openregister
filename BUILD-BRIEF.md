@@ -190,3 +190,15 @@ C: is at its 3 GB crash floor, so no local measurement runs until Ruben compacts
 ## Measurements run on GitHub runners from 4 December (Ruben)
 
 The laptop's C: drive cannot take local demo builds any more. The coordinator dispatches workspace-demo's Image workflow (push off) for each MEASURE-REQUEST and publishes the compdiff report to reports/<demo>/<stamp> with the usual MEASURED line. A run takes about 40-60 minutes. MEASURE-REQUEST lines stay as they are; pins are taken at the development heads unless the request names refs.
+
+## Lanes measure themselves from 4 December (Ruben: everything runs in the lanes)
+
+A lane no longer waits for the coordinator to measure. It dispatches the measurement itself and reads the result:
+
+1. `gh workflow run image.yml -R ConductionNL/workspace-demo --ref main -f demo=<kvk|zuiddrecht|frankendesk|ministry> [-f style=baarn] -f push=false -f boards="<spec row names, comma separated>" [-f launchpad_ref=<sha>] [-f thematiq_ref=<sha>] [-f dossiq_ref=<sha>] [-f pipelinq_ref=<sha>] [-f openregister_ref=<sha>]`. Unset refs use the demo's pins in apps.env; pass the development heads you need. Never `push=true`.
+2. Note the run id (`gh run list -R ConductionNL/workspace-demo --workflow image.yml -L 1`) in your log as `MEASURING <demo> run <id>`. Do not wait on it inside a run (no polling, no sleep): end the run; the next run reads it.
+3. When `gh run view <id> -R ConductionNL/workspace-demo --json status` says completed: `gh run download <id> -R ConductionNL/workspace-demo -n compdiff-<demo>[-<style>] -D /tmp/m`, read counts.md and the board/live PNGs, copy the folder to reports/<demo>[-<style>]/<UTC yyyymmdd-hhmm>/ on this branch and write `MEASURED <demo> <stamp> ...` in your log. A failed smoke test does not stop compdiff; read the report anyway.
+4. One run at a time per lane; cancel your own superseded run (`gh run cancel <id> -R ConductionNL/workspace-demo`), never another lane's.
+
+Merges: if a merge is refused in your box, write NEEDS-COORDINATOR as before; the coordinator merges when it is online.
+
