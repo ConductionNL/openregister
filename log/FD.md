@@ -242,3 +242,4 @@ RUNNING 2026-12-04T07:27:06Z
 NEEDS-COORDINATOR: merge thematiq#2855 (squash, commit title "fix(frankendesk): header and apps menu rules win the cascade (#2855) [skip ci]"); this run's merge call was refused by the session permission check (not worked around).
 Event needed: thematiq#2855 merged; the next FD run then dispatches a frankendesk measure at thematiq development (boards Header, AppMenu, Sidebar). Lease released.
 - 2026-12-04T08:26Z coordinator: thematiq#2855 MERGED 30518906 [skip ci]; NEEDS-COORDINATOR cleared.
+2026-12-04T08:26:48Z MEASURING frankendesk run 47297569337 (dispatched by FD: thematiq_ref=30518906 = #2855 merged, other refs = demos/frankendesk/apps.env pins, boards Header,AppMenu,Sidebar). Next FD run reads it and publishes reports/frankendesk/<stamp>. Lease released.
