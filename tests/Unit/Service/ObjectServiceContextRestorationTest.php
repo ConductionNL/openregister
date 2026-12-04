@@ -643,4 +643,67 @@ class ObjectServiceContextRestorationTest extends TestCase {
 		$this->assertSame(self::FLOW_REGISTER, $this->findAllScope['register']?->getSlug());
 		$this->assertSame(self::FLOW_SCHEMA, $this->findAllScope['schema']?->getSlug());
 	}//end testAReadThatNamesItsScopeUnderFiltersStillGetsIt()
+
+	/**
+	 * A count whose filters name one register and one schema counts that table.
+	 *
+	 * Unscoped, MagicMapper::countAll() probed every magic table and summed them
+	 * (pipelinq's blast list: 0.6 s, total 707 for 3 blasts). The pair reaches the
+	 * mapper as entities, as it does for findAll().
+	 *
+	 * @return void
+	 */
+	public function testACountThatNamesItsScopeUnderFiltersCountsThatTable(): void {
+		$seen = [];
+		$this->objectMapper->method('countAll')->willReturnCallback(
+			function (?array $_filters = null, ?Schema $schema = null, ?Register $register = null) use (&$seen): int {
+				$seen[] = ['register' => $register?->getSlug(), 'schema' => $schema?->getSlug()];
+				return 3;
+			}
+		);
+
+		$count = $this->service->count(
+			config: ['filters' => ['register' => self::FLOW_REGISTER, 'schema' => self::FLOW_SCHEMA, 'status' => 'open']]
+		);
+
+		$this->assertSame(3, $count);
+		$this->assertSame([['register' => self::FLOW_REGISTER, 'schema' => self::FLOW_SCHEMA]], $seen);
+	}//end testACountThatNamesItsScopeUnderFiltersCountsThatTable()
+
+	/**
+	 * A count that names its scope puts the caller's own context back.
+	 *
+	 * @return void
+	 */
+	public function testACountThatNamesItsScopeRestoresTheCallersContext(): void {
+		$this->objectMapper->method('countAll')->willReturn(0);
+		$this->service->setRegister(self::FLOW_REGISTER);
+		$this->service->setSchema(self::FLOW_SCHEMA);
+
+		$this->service->count(
+			config: ['filters' => ['register' => self::BROKER_REGISTER, 'schema' => self::BROKER_SCHEMA]]
+		);
+
+		$this->assertSame(self::FLOW_REGISTER, $this->service->getCurrentRegisterEntity()?->getSlug());
+		$this->assertSame(self::FLOW_SCHEMA, $this->service->getCurrentSchemaEntity()?->getSlug());
+	}//end testACountThatNamesItsScopeRestoresTheCallersContext()
+
+	/**
+	 * A count whose filters name a register that does not resolve counts as before.
+	 *
+	 * @return void
+	 */
+	public function testACountNamingAnUnknownRegisterFallsBackToTheUnscopedCount(): void {
+		$seen = [];
+		$this->objectMapper->method('countAll')->willReturnCallback(
+			function (?array $_filters = null, ?Schema $schema = null, ?Register $register = null) use (&$seen): int {
+				$seen[] = ['register' => $register, 'schema' => $schema];
+				return 0;
+			}
+		);
+
+		$this->service->count(config: ['filters' => ['register' => 'no-such-register', 'schema' => self::FLOW_SCHEMA]]);
+
+		$this->assertSame([['register' => null, 'schema' => null]], $seen);
+	}//end testACountNamingAnUnknownRegisterFallsBackToTheUnscopedCount()
 }//end class

@@ -602,3 +602,27 @@ same as before.
 - **WHEN** the schema is updated through the mapper
 - **THEN** the next bulk read SHALL hydrate the new row
 - @e2e exclude {covered by SchemaRowCacheTest}
+
+### Requirement: The parameterless schema list is served from a stamp-keyed cache
+
+GET /api/schemas without parameters for a signed-in reader SHALL answer with the same body,
+`ETag` and `Cache-Control` as when it is built, from a host-local cache of the encoded answer
+(and of its gzip variant for a client that accepts gzip) when one is available. The cache key
+SHALL cover every listed row's id and `updated` stamp, a generation every insert, update,
+delete and cache clear through the schema mapper changes, and the installed version; an entry
+SHALL live at most 300 seconds. A row without a stamp, an anonymous reader, any parameter, or
+a host without a local cache SHALL get the answer built as before. A cached answer SHALL NOT
+be compressed again by Nextcloud or the web server.
+
+#### Scenario: the boot schema read on a fleet install
+- **GIVEN** 397 schemas and a signed-in reader
+- **WHEN** an OpenRegister page reads the schema list a second time
+- **THEN** the answer SHALL come from the cache with the same body and ETag
+- **AND** a client that accepts gzip SHALL get the stored gzip body with `Content-Encoding: gzip`
+- @e2e exclude {a server read path with no screen of its own; covered by SchemasControllerTest, SchemaListAnswerCacheTest, PrecompressedJsonTest and the live byte comparison}
+
+#### Scenario: a schema is written
+- **GIVEN** a cached schema list
+- **WHEN** a schema is created, updated or deleted through the mapper
+- **THEN** the next parameterless read SHALL build the list again
+- @e2e exclude {covered by SchemaListAnswerCacheTest and SchemaMapperCompositionGoldenTest}
