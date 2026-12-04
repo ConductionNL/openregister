@@ -214,37 +214,17 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 		$this->checkDependsOn(spec: $spec, walk: $walk);
 		$walk->deps[$walk->name] = [];
 		$this->walk(expr: $spec['expression'], walk: $walk);
-		$this->allowStoredSelfRead(spec: $spec, walk: $walk);
-	}//end validateCalculation()
 
-	/**
-	 * Drop the self-edge of a materialised calculation that reads its own field.
-	 *
-	 * A materialised calculation reads the object as it is being saved, so its
-	 * own name is the value stored before this evaluation, never its own
-	 * result: a default (`coalesce(startDate, now)`) or a write-once stamp
-	 * (`coalesce(breachedAt, now)`), which is how OpenRegister's DSAR register
-	 * and the temporal sweep (ADR-031) keep a stamp. The evaluator always read
-	 * it that way; only this check called it a cycle. A virtual calculation
-	 * has no stored value to read, so its self-reference stays a cycle, and a
-	 * cycle through another calculation is refused as before.
-	 *
-	 * @param array<string, mixed> $spec The calculation spec.
-	 * @param CalculationWalk      $walk The validation state, named after the calculation.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/computed-fields/spec.md#requirement-circular-dependency-detection
-	 */
-	private function allowStoredSelfRead(array $spec, CalculationWalk $walk): void {
-		if (($spec['materialise'] ?? false) !== true) {
-			return;
+		// A materialised calculation reading its own name reads the value stored
+		// before this evaluation, never its own result: a default
+		// (coalesce(startDate, now)) or a write-once stamp (the DSAR breachedAt,
+		// ADR-031). The evaluator always read it so; only this check called it a
+		// cycle. A virtual self-reference, and any cycle through another
+		// calculation, is still refused.
+		if (($spec['materialise'] ?? false) === true) {
+			$walk->deps[$walk->name] = array_values(array_diff($walk->deps[$walk->name], [$walk->name]));
 		}
-
-		$walk->deps[$walk->name] = array_values(
-			array_filter($walk->deps[$walk->name], static fn (string $name): bool => $name !== $walk->name)
-		);
-	}//end allowStoredSelfRead()
+	}//end validateCalculation()
 
 	/**
 	 * Refuse a materialised calculation whose name is not a property.
