@@ -494,3 +494,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=91c0a139d66f27d460f0116b07deec935ba07ca2 board
 - 2026-12-04T07:01Z coordinator: MEASURING kvk run 47279771136 (dispatched 06:14 UTC at dev heads incl. thematiq c7f5e4f5; boards: whole kvk.tsv; artifact compdiff-kvk). Read it per BUILD-BRIEF 'Lanes measure themselves' once completed; the first lane to read it publishes reports/kvk/<stamp> and writes MEASURED in every KvK lane log.
 - 2026-12-04T07:20Z KD: run 47279771136 was demo=business (no kvk artifact). Real kvk measurement: run 47287209339 (boards kvk-Dashboard,kvk-LpStart,kvk-LpTeamLead; launchpad 15230cfa, thematiq 98e6ac2a); KD publishes it when complete, or the first lane to read it.
 RUNNING 2026-12-04T07:15:09Z
+- 2026-12-04T07:15Z run 89: kvk run 47287209339 (LpTeamLead at launchpad 15230cfa) in progress since 07:11; all 1134 flags addressed, nothing buildable. Next: read that run's compdiff-kvk when completed (KD or first lane publishes). Lease released.
