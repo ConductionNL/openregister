@@ -73,3 +73,6 @@
 - FOR workspace-demo: baarn THEMATIQ_REF=29dc883d
 - 2026-12-04T10:22Z run 7 progress: building launchpad generic `launchpad:demo:rename <from> <to>` (rewrites a name in the stored demo texts: dashboards, translations, widget placements, announcements) so ./demo style can turn Zuiddrecht into Baarn on a running demo (styles/<set>/rename).
 - 2026-12-04T10:31Z run 7 progress: launchpad demo:rename built, unit 12/12 green (composer blocked: api.github.com zipball/codeload 403 via proxy; phpunit.phar + OCP/symfony by git).
+- 2026-12-04T10:33Z launchpad#3428 MERGED fbad2eac [skip ci]: generic `occ launchpad:demo:rename <from> <to>` (REPLACE in the stored dashboard/translation/widget/announcement text columns; ids, links, users, groups untouched; names validated). phpunit 12/12 (phar; composer blocked by proxy 403 on api.github.com zipball/codeload), phpcs/phpstan not run. workspace-demo#105 MERGED e93d1690 [skip ci]: styles/<set>/rename applied by ./demo style (reverse when leaving the style); styles/baarn/rename = Zuiddrecht=Baarn.
+- FOR workspace-demo: baarn LAUNCHPAD_REF=fbad2eac WORKSPACE_DEMO_REF=e93d1690 THEMATIQ_REF=29dc883d
+- NOTE PIN zuiddrecht LAUNCHPAD_REF=fbad2eac (needed for styles/baarn/rename; zuiddrecht's own style has no rename file)
