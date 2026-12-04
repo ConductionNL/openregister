@@ -537,3 +537,4 @@ RUNNING 2026-12-04T09:20:09Z
 - 2026-12-04T09:21:35Z run 102: LpStart's 3 highs are the Werkinstructies cards paired by position: Vandaag eerst renders 3 rows not 4 (rect.h 321 vs board 420, -99px), so the cards below shift one slot. Seed order is right (launchpad kvk-boards.json). Cause: the measured pins predate launchpad #3324 (8970c69, row 4 from Sanne's calendar) and dossiq#8144 (c47de4a4, its meta line). AppMenu 0/0 confirms workspace-demo#89.
 - 2026-12-04T09:21:35Z MEASURING kvk run 47305738100 (launchpad_ref 98b1f5a4 = development head incl. #3324, dossiq_ref c47de4a4; workspace-demo main; boards kvk-LpStart,kvk-LpTeamLead,kvk-Dashboard,kvk-AppMenu). On LpStart 0 high with a clean smoke, KH writes NOTE PIN kvk DOSSIQ_REF=c47de4a4 LAUNCHPAD_REF=98b1f5a4.
 - 2026-12-04T09:21:35Z run 102 end. Event needed: run 47305738100 completed. Lease released.
+RUNNING 2026-12-04T09:48:39Z
