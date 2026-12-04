@@ -647,7 +647,7 @@ class MagicStatisticsHandler {
 		if (count($tables) > 0) {
 			try {
 				$found = (new EmptyTables(db: $this->sql->db))->among(tables: $tables);
-			} catch (Exception $e) {
+			} catch (\Throwable $e) {
 				$found = [];
 			}
 
