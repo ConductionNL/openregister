@@ -263,3 +263,4 @@ NOTE PIN frankendesk THEMATIQ_REF=e334052206e241bda9043f43f8793be8903317c1
 Event needed: #104 merged; next FD run then measures AppMenu/Header/Sidebar at workspace-demo main and looks at the dossiq saved-view seed for the Sidebar's pinned views. Lease released.
 - 2026-12-04T11:17Z coordinator: workspace-demo#104 (e8e294a7), thematiq#2884 (a7960f18) and launchpad#3430 (1beaec27) are MERGED; those NEEDS-COORDINATOR lines are cleared.
 RUNNING 2026-12-04T11:27:15Z
+2026-12-04T11:30:38Z progress: MEASURING frankendesk run 47325416529 (dispatched by FD 11:27Z at workspace-demo main 7a3390b pins: thematiq e334052, menu.hidden activity; boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Building Sidebar config: dossiq frankendesk menu_overlay (Werkvoorraad team, caption Gedeelde werkplekken, Personen, Hulp, Instellingen, Book icon, two default views) + Ines's pinned views. RUNNING 2026-12-04T11:30:38Z
