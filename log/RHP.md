@@ -101,3 +101,4 @@ RUNNING 2026-12-04T10:37Z
 - RUNNING 2026-12-04T11:17Z
 - 2026-12-04T11:17Z MEASURED ministry 20261204-1026 reports/ministry/20261204-1026 (run 47315886043; thematiq 2bf4ef6, launchpad 5de69f5, dossiq fe606f3): AppMenu 12/0, DqDossier 16/12, DqKamervragen 11/6, DqNota 19/11, Header 9/0, LpTeamLead 23/0, LpToday 32/3, Sidebar 8/0, SignIn 2/3.
 - 2026-12-04T11:18Z MEASURING ministry run 47323983627 (thematiq 42a41a7, dossiq a2a9cba, launchpad 1beaec2; DqDossier, DqKamervragen, DqNota, Header, LpToday, LpTeamLead, SignIn, Sidebar, AppMenu).
+- 2026-12-04T11:20Z progress: DqKamervragen chips 'Zaaktype: kamervragen / Status verborgen in lijsten: false / Concept: false' come from nc-vue CnIndexPage.appliedSavedView ignoring page default views (default:<slug>); fixing in nc-vue development.
