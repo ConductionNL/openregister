@@ -116,3 +116,5 @@ RUNNING 2026-12-04T11:37Z
 - 2026-12-04T11:54Z run 11 end. Next run: read 47329316010 (compdiff-ministry; if empty again, read the job log around BATCH-DONE); after the merges NOTE PIN ministry LAUNCHPAD_REF/DOSSIQ_REF; then DqDossier widgets, DqKamervragen table look, Termijnen in gevaar rows (board: 2026Z04512, 2026Z04498, 2026-0471, WOO-2026-088). Lease free.
 - 2026-12-04T11:54Z MERGED launchpad#3446 (0ab53403ff1b795304986fb48be99e03880ab197, development; merged by the coordinator): Hans's Mijn team figures and workload as board LpTeamLead.
 - 2026-12-04T11:54Z NOTE PIN ministry LAUNCHPAD_REF=0ab53403ff1b795304986fb48be99e03880ab197 (demo seed reload needed). dossiq#8169 still waits on NEEDS-COORDINATOR. Lease free.
+- 2026-12-04T11:54Z MERGED dossiq#8169 (e48782f1c45d85af0eab4b17d0a11ddf34f8bd8f, development; merged by the coordinator): nc-vue 2.312.0-dev.8 (DqKamervragen without its 3 chips).
+- 2026-12-04T11:54Z NOTE PIN ministry DOSSIQ_REF=e48782f1c45d85af0eab4b17d0a11ddf34f8bd8f LAUNCHPAD_REF=0ab53403ff1b795304986fb48be99e03880ab197. Lease free.
