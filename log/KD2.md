@@ -493,3 +493,4 @@ RUNNING 2026-12-04T08:12:08Z
 - Team strip: card 76px high (now 88) with the title 28.5px from the top (now 34.4). 1 high. Avatars start at x 496 (now 512).
 - Snel naar: heading in petrol rgb 0, 82, 110 (now rgb 52, 52, 52), 39px under the top blocks (now 56); icons as on the board; Werkinstructies cards 79px (now 85). Mijn werkvoorraad bars red rgb 188, 63, 56 and KVK orange rgb 245, 102, 0.
 - Launchpad #3290 changed what /apps/launchpad/start means for a signed-in user. If the KvK story or a link still sends people to /start for their own page, they now land on the generic "Vandaag" page. Check that this is intended.
+RUNNING 2026-12-04T08:35:02Z
