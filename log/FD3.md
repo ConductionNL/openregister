@@ -141,3 +141,4 @@ NOTE PIN frankendesk THEMATIQ_REF=98e6ac2aedd76d0ab847875a3a716c861daed0b9 DOSSI
 - 2026-12-04T07:01Z coordinator: MEASURING frankendesk run 47285433927 (thematiq 98e6ac2, dossiq c608236, all 9 boards; artifact compdiff-frankendesk). Read it per BUILD-BRIEF 'Lanes measure themselves'; first lane to read it publishes for both.
 - 07:31Z MEASURED frankendesk 20261204-0722 (published by FD from run 47285433927): DqCase 13/9, DqCases 8/11, LpTeamLead 13/2, LpToday 11/4, PqOrganisation 16/11
 RUNNING 2026-12-04T07:30:02Z
+2026-12-04T07:34:05Z progress: DqCases live (0722) still draws the view switch (table + disabled cards/board/map): board look lists un-offered modes as disabled unless viewSwitch names segments. dossiq branch fix/frankendesk-my-cases-no-view-switch (e2c39909) adds viewSwitch [table] to my-caseload; vitest 9 OK, eslint clean. PR being opened. RUNNING 2026-12-04T07:34:05Z
