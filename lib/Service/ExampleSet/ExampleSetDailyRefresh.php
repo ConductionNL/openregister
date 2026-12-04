@@ -145,7 +145,7 @@ class ExampleSetDailyRefresh implements ExampleSetDailyRefreshInterface, Example
 		return [
 			'ok'       => $result['ok'],
 			'refusals' => $result['refusals'],
-			'dropped'  => $result['dropped'],
+			'dropped'  => array_merge($result['dropped'], ($result['refusedFiles'] ?? [])),
 			'missing'  => $result['missing'],
 			'lost'     => $result['lost'],
 		];

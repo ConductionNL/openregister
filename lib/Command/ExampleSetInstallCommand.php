@@ -401,13 +401,40 @@ class ExampleSetInstallCommand extends Command {
 			$output->writeln('<comment>Skipped (optional): '.$line.'</comment>');
 		}
 
-		$problems = ['Not written: ' => $report['dropped'], 'Not on the instance: ' => $report['missing'], 'Written but not kept: ' => $report['lost']];
+		$problems = [
+			'Not written: '          => $report['dropped'],
+			'File refused: '         => ($report['refusedFiles'] ?? []),
+			'Not on the instance: '  => $report['missing'],
+			'Written but not kept: ' => $report['lost'],
+		];
 		foreach ($problems as $words => $lines) {
 			foreach ($lines as $line) {
 				$output->writeln('<error>'.$words.$line.'</error>');
 			}
 		}
+
+		$this->printRefusedFiles(refused: ($report['refusedFiles'] ?? []), output: $output);
 	}//end printOutstanding()
+
+	/**
+	 * Print how many of the set's files the instance refused, when any was.
+	 *
+	 * @param array<int, string> $refused One line per refused file, each naming the file and why.
+	 * @param OutputInterface    $output  The command output.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	private function printRefusedFiles(array $refused, OutputInterface $output): void {
+		if ($refused === []) {
+			return;
+		}
+
+		$output->writeln(
+			'<error>'.count($refused).' file(s) of the set refused; their objects were written without them.</error>'
+		);
+	}//end printRefusedFiles()
 
 	/**
 	 * The words for an outcome.

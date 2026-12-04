@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\ObjectFilesInterface;
 use Psr\Container\ContainerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -43,6 +44,16 @@ use Throwable;
  * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
  */
 class ExampleSetFiles {
+	/**
+	 * How a refusal the read-back found starts.
+	 */
+	private const REFUSED = 'refused by the instance: ';
+
+	/**
+	 * Where to look next, after a refusal the read-back found.
+	 */
+	private const HINT = ' (files_antivirus refuses every file while it cannot reach a scanner; see the Nextcloud log)';
+
 	/**
 	 * Constructor.
 	 *
@@ -246,13 +257,56 @@ class ExampleSetFiles {
 	 * @return array{id: string, name: string, shared: bool} The file as the record keeps it.
 	 */
 	private function add(FileAttachRun $run, LocalFile $file): array {
-		$added = $this->fileService()->addFile(
+		$content = (string) file_get_contents($file->path);
+		$added   = $this->fileService()->addFile(
 			target: new FileTarget(object: $run->objectId),
-			upload: new FileUpload(fileName: basename($file->path), content: (string) file_get_contents($file->path), share: $file->share)
+			upload: new FileUpload(fileName: basename($file->path), content: $content, share: $file->share)
 		);
+
+		$kept = new AttachedFile(id: (string) $added->getId(), name: basename($file->path));
+		$this->assertKept(added: $kept, objectId: $run->objectId, size: strlen($content));
 
 		return ['id' => (string) $added->getId(), 'name' => basename($file->path), 'shared' => $file->share];
 	}//end add()
+
+	/**
+	 * Read a just-written file back and refuse it when the instance did not keep all of it.
+	 *
+	 * A storage wrapper may take a file away after the write returned: files_antivirus removes, or leaves
+	 * empty, every file it cannot scan while no scanner answers, and the write itself reports no error. A
+	 * read-back that cannot run proves nothing either way and is not a refusal; nor is an id that cannot be
+	 * found while the object's folder still lists the file by its name (getFileById answers null on any error).
+	 *
+	 * @param AttachedFile $added    The id the write returned and the file's name.
+	 * @param string       $objectId The object's id.
+	 * @param int          $size     The number of bytes that were sent.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the file is gone or holds fewer or other bytes than were sent.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	private function assertKept(AttachedFile $added, string $objectId, int $size): void {
+		try {
+			$stored = $this->fileService()->getFileById(fileId: (int) $added->id);
+		} catch (Throwable) {
+			return;
+		}
+
+		if ($stored === null) {
+			if (in_array($added->name, $this->names(objectId: $objectId), true) === true) {
+				return;
+			}
+
+			throw new RuntimeException(self::REFUSED.'it was gone right after it was written'.self::HINT);
+		}
+
+		$kept = (int) $stored->getSize();
+		if ($kept !== $size) {
+			throw new RuntimeException(self::REFUSED.'it holds '.$kept.' of the '.$size.' bytes written'.self::HINT);
+		}
+	}//end assertKept()
 
 	/**
 	 * The real path of a file inside the fragment's folder, or null.
