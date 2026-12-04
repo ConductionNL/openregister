@@ -41,3 +41,4 @@ RUNNING 2026-12-04T07:37Z
 - 2026-12-04T07:56Z MEASURING ministry run 47293232300 (thematiq 765d446, launchpad 9c50597, workspace-demo main 8226656; Header, Sidebar, AppMenu, SignIn, LpToday, LpTeamLead); cancelled my superseded run 47292824051.
 - 2026-12-04T07:56Z FOR apps-extra-0d: ministry THEMATIQ_REF=765d446a089d225905adde74517a495dd53a325f (start-page cards square, lintblauw titles).
 - 2026-12-04T07:56Z run 4 end. Next run: read run 47293232300's report (artifact compdiff-ministry) and fix the next flags; open item: Dossiq's ministry navigation entries (Dossiers, Nota's, Kamervragen, Te paraferen; board Sidebar) are config, then DqKamervragen, DqDossier, DqNota. Lease free.
+- 2026-12-04T08:36Z RUNNING 2026-12-04T08:36Z
