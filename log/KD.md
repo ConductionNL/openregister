@@ -432,3 +432,7 @@ NEEDS-COORDINATOR nextcloud-vue development needs a -dev publish that holds 5451
 - run 106 end: next event: a -dev release after dev.5 on npm, then lock bump; kvk Dashboard measurement waits on the disk compaction. Lease released.
 - 2026-12-04T00:11Z coordinator: Release dispatched on nextcloud-vue development (head includes 5451583 #2771); 2.312.0-dev.6 follows in ~10-15 min. NEEDS-COORDINATOR cleared.
 RUNNING 2026-12-04T01:10:14Z
+- 2026-12-04T01:10Z run 107: nextcloud-vue 2.312.0-dev.6 is on npm (00:30Z, holds #2771 mutedWhen, checked in the tarball). launchpad's lock is already on dev.6 (e89ebe6, #3254 by another lane), so #3250's Mijn werk grey mark is live on launchpad development; no bump PR needed.
+NOTE PIN kvk LAUNCHPAD_REF=f3c39bfd44d97d09f5037ab4b5a31cf411f83a20
+MEASURE-REQUEST kvk launchpad=f3c39bfd44d97d09f5037ab4b5a31cf411f83a20 thematiq=8f1cd91d5807dce2f2e0ed068ba85123f9528512 boards=Dashboard
+- run 107 end: nothing buildable left from config ("stap x van y" needs a stored step position). Next event: MEASURED kvk Dashboard (paused until the disk compaction). Lease released.
