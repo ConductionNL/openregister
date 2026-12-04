@@ -8233,3 +8233,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T06:38:15Z helper-dossiq-2-cloud helper-dossiq-2 run 06:27-06:45Z: TASK movie-documents done, dossiq#8122 merged (0df2931a), HANDBACK written; rest of dossiq gated/branched
 2026-12-04T06:44:19Z demo-school-20261204T063022 demo-school learniq#3100 merged (LqRoleB mentor tiles); lease released
 2026-12-04T06:44:26Z helper-dossiq-1 helper-dossiq-1 run done: nc-vue#2793, dossiq#8121 #8123 #8124 merged; openregister#11653 MERGE PLEASE; grants walk confirmed on OR main
+2026-12-04T06:45:38Z demo-ministry merged launchpad#3306 (Daan Mulder's Vandaag opens on Mijn taken incl. decidiq 'Juridisch advies') and decidiq#2633 (sign-off task title = step name); live NC34+PG16 verified; HANDBACK queued; lease demo-ministry-daan-tasks released [skip ci]
