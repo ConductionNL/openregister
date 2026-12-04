@@ -167,7 +167,10 @@ function emptyStores() {
 		loading: false,
 		getSystemTotals: undefined,
 		chartData: {},
-		preload: fn('preload'),
+		registers: [],
+		preloadRegisters: fn('preloadRegisters'),
+		fetchAllPanels: fn('fetchAllPanels'),
+		fetchTotals: fn('fetchTotals'),
 		fetchAllChartData: fn('fetchAllChartData'),
 		fetchRegisters: fn('fetchRegisters'),
 		fetchAllStatistics: fn('fetchAllStatistics'),
@@ -462,11 +465,12 @@ describe('DashboardIndex actions', () => {
 	it('clears the flag when a refresh fails', async () => {
 		const wrapper = await mountPage()
 		log.length = 0
-		dashboardStore.preload.mockRejectedValueOnce(new Error('down'))
+		dashboardStore.fetchTotals.mockRejectedValueOnce(new Error('down'))
 		attrsOf(wrapper, 'NcButton').onClick()
 		await flushPromises()
 		expect(wrapper.vm.refreshing).toBe(false)
-		expect(log).toEqual([])
+		// The panels go out beside the totals; nothing after them runs.
+		expect(log).toEqual([['fetchAllPanels']])
 	})
 
 	it('keeps a layout the page reports', async () => {

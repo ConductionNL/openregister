@@ -1462,6 +1462,47 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end findAll()
 
 	/**
+	 * Every schema whose configuration carries a top-level key, without hydrating the rest.
+	 *
+	 * Reads the same rows as findAll() (same tenancy filter, same mapping), narrowed in
+	 * the database to configurations that mention the key's quoted name; the decoded
+	 * configuration then decides. A full list this request already read is reused.
+	 *
+	 * @param string $key           The configuration key, e.g. 'calendarProvider'.
+	 * @param bool   $_multitenancy Whether to apply multi-tenancy filtering (default: true).
+	 *
+	 * @return list<Schema> The schemas whose configuration has the key, by id.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same tenancy flag as findAll()
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
+	 */
+	public function findAllWithConfigurationKey(string $key, bool $_multitenancy = true): array {
+		$remembered = $this->findCache->all(multitenancy: $_multitenancy);
+		if ($remembered === null) {
+			$this->readTrace()->record(method: 'findAllWithConfigurationKey');
+			$qb = $this->listedQuery(query: new ListQuery(limit: ListQuery::UNBOUNDED));
+			$qb->andWhere(
+				$qb->expr()->like(
+					$qb->expr()->castColumn(column: 'configuration', type: IQueryBuilder::PARAM_STR),
+					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($key)) . '%', IQueryBuilder::PARAM_STR)
+				)
+			);
+			$this->filterByOrganisation(qb: $qb, multitenancy: $_multitenancy);
+			$remembered = $this->findEntities(query: $qb);
+		}
+
+		$withKey = [];
+		foreach ($remembered as $schema) {
+			if ($schema instanceof Schema && array_key_exists($key, ($schema->getConfiguration() ?? [])) === true) {
+				$withKey[] = $schema;
+			}
+		}
+
+		return $withKey;
+	}//end findAllWithConfigurationKey()
+
+	/**
 	 * Whether a list read asks for every row: no limit, offset, filter or search condition.
 	 *
 	 * @param int|null   $limit            The limit.

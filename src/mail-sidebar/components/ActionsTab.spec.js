@@ -131,6 +131,23 @@ describe('ActionsTab schemas', () => {
 		expect(wrapper.find('.or-tab-loading').exists()).toBe(false)
 	})
 
+	it('titles a section in the reader language and puts an offered schema first', async () => {
+		const notes = { ...NOTES, configuration: { ...NOTES.configuration, titles: { nl: 'Notities' } } }
+		serve([LEADS, notes, FILES, BARE])
+		window.OCA = { OpenRegister: { mailCreateDialogs: [{ register: 2, schema: 6, title: 'Notitie (app)', open: () => null }] } }
+		document.documentElement.lang = 'nl'
+		try {
+			const wrapper = await mountTab()
+			const labels = wrapper.findAll('.or-action-label').map((l) => l.text())
+			expect(labels).toEqual(['Notitie (app)', 'Leads'])
+			window.OCA.OpenRegister.mailCreateDialogs = []
+			expect(wrapper.vm.sectionTitle(notes)).toBe('Notities')
+		} finally {
+			delete window.OCA
+			document.documentElement.lang = ''
+		}
+	})
+
 	it('offers a create button only for a schema with a non-empty template', async () => {
 		const wrapper = await mountTab()
 		const buttons = wrapper.findAll('.or-action-create')

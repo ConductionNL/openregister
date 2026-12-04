@@ -530,31 +530,31 @@ class DeletedController extends Controller {
 	 * @return JSONResponse JSON response with deletion statistics
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-object-data/tasks.md#task-16
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function statistics(): JSONResponse {
 		try {
 			// Count soft-deleted rows across every magic table. countAll() with
 			// no register/schema context returns 0 (it cannot pick a table), so
 			// the dedicated cross-table count is required, read-scoped (#4078).
-			$scoped = ($this->services->access->authorizer->isCurrentUserAdmin() === false);
-			$totalDeleted = $this->services->store->objectEntityMapper->countDeletedAcrossAllMagicTables(_rbac: $scoped, _multitenancy: $scoped);
+			$scoped  = ($this->services->access->authorizer->isCurrentUserAdmin() === false);
+			$objects = $this->services->store->objectEntityMapper;
+			$totalDeleted = $objects->countDeletedAcrossAllMagicTables(_rbac: $scoped, _multitenancy: $scoped);
 
-			// Get deleted today count.
-			$today = (new DateTime())->format('Y-m-d');
-			$deletedToday = $this->services->store->objectEntityMapper->countAll(
-				_filters: [
-					'@self.deleted' => 'IS NOT NULL',
-					'@self.deleted.deleted' => '>=' . $today,
-				],
+			// Deleted today and in the last seven days: the same trash scan with a
+			// deletion window, so they count the rows totalDeleted counts.
+			// A filtered countAll() read one count per register/schema pair and,
+			// like every normal count, left the deleted rows out: always 0.
+			$today = new DateTimeImmutable('today');
+			$deletedToday = $objects->countDeletedAcrossAllMagicTables(
+				_rbac: $scoped,
+				_multitenancy: $scoped,
+				filter: new DeletedFilter(deletedSince: $today)
 			);
-
-			// Get deleted this week count.
-			$weekAgo = (new DateTime())->modify('-7 days')->format('Y-m-d');
-			$deletedThisWeek = $this->services->store->objectEntityMapper->countAll(
-				_filters: [
-					'@self.deleted' => 'IS NOT NULL',
-					'@self.deleted.deleted' => '>=' . $weekAgo,
-				],
+			$deletedThisWeek = $objects->countDeletedAcrossAllMagicTables(
+				_rbac: $scoped,
+				_multitenancy: $scoped,
+				filter: new DeletedFilter(deletedSince: $today->modify('-7 days'))
 			);
 
 			// Calculate oldest deletion (placeholder for now).

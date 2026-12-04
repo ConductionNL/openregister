@@ -81,6 +81,9 @@ class DestructionListRunBehaviourTest extends TestCase {
 	 */
 	private array $deleted = [];
 
+	/** @var list<bool> Whether each delete asked to destroy the row. */
+	private array $permanent = [];
+
 	/**
 	 * Uuids whose delete throws.
 	 *
@@ -252,6 +255,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 				}
 
 				$this->deleted[] = [$register, $schema, $uuid, $original, $rbac, $multitenancy];
+				$this->permanent[] = $request->options->permanent;
 				return true;
 			}
 		);
@@ -418,6 +422,8 @@ class DestructionListRunBehaviourTest extends TestCase {
 		);
 		$this->assertSame(['archiefnominatie' => 'vernietigen', 'archiefstatus' => RecordStateInterface::DESTROYED], $this->objects['a']->getRetention());
 		$this->assertSame([['7', '8', 'a', null, false, false]], $this->deleted);
+		// Destroyed, not tombstoned: a soft delete keeps the row and its files until the purge date.
+		$this->assertSame([true], $this->permanent);
 		$this->assertSame(1, $this->frames);
 		$this->assertSame(1, $this->updates[1]['destroyedCount']);
 	}

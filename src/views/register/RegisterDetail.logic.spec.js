@@ -22,7 +22,7 @@ jest.mock('vue-material-design-icons/Pencil.vue', () => ({}))
 jest.mock('vue-material-design-icons/TableEye.vue', () => ({}))
 jest.mock('../../modals/register/EditRegisterFormDialog.vue', () => ({}))
 jest.mock('./DetailChartGrid.vue', () => ({}))
-jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn() }))
+jest.mock('./activeRegister.js', () => ({ findActiveRegister: jest.fn(), isNumericId: jest.requireActual('./activeRegister.js').isNumericId }))
 jest.mock('@/services/getTheme.js', () => ({ getTheme: () => 'light' }))
 jest.mock('../../store/store.js', () => ({
 	configurationStore: { configurationList: [] },
@@ -84,24 +84,61 @@ describe('RegisterDetail mounting', () => {
 		registerStore.setRegisterItem.mockImplementation((item) => {
 			registerStore.getRegisterItem = item
 		})
-		const loadRegisterStats = jest.fn()
 		const loadSchemas = jest.fn()
 		const checkManagingConfiguration = jest.fn()
-		const vm = page({ $route: { params: { id: '7' } }, loadRegisterStats, loadSchemas, checkManagingConfiguration })
+		const vm = page({ $route: { params: { id: '7' } }, loadSchemas, checkManagingConfiguration })
 		await RegisterDetail.mounted.call(vm)
 		expect(registerStore.setRegisterItem).toHaveBeenCalledWith({ id: '7' })
 		expect(dashboardStore.fetchRegisters).toHaveBeenCalled()
 		expect(dashboardStore.fetchAllChartData).toHaveBeenCalled()
-		expect(loadRegisterStats).toHaveBeenCalled()
 		expect(loadSchemas).toHaveBeenCalled()
 		expect(checkManagingConfiguration).toHaveBeenCalled()
 		expect(vm.hydrating).toBe(false)
 	})
 
+	it('starts the charts and the schemas together once a slug register resolved', async () => {
+		registerStore.setRegisterItem.mockImplementation((item) => {
+			registerStore.getRegisterItem = item
+		})
+		let releaseSchemas
+		const loadSchemas = jest.fn(() => new Promise((resolve) => { releaseSchemas = resolve }))
+		const checkManagingConfiguration = jest.fn()
+		const vm = page({ $route: { params: { id: 'zaken' } }, loadSchemas, checkManagingConfiguration })
+		const mounting = RegisterDetail.mounted.call(vm)
+		await new Promise((resolve) => setTimeout(resolve, 0))
+
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalled()
+		expect(loadSchemas).toHaveBeenCalled()
+		expect(dashboardStore.fetchRegisters.mock.invocationCallOrder[0])
+			.toBeLessThan(dashboardStore.fetchAllChartData.mock.invocationCallOrder[0])
+
+		releaseSchemas()
+		await mounting
+		expect(checkManagingConfiguration).toHaveBeenCalled()
+	})
+
+	it('loads no charts when the register fetch fails for a slug', async () => {
+		registerStore.getRegisterItem = { id: 'zaken' }
+		dashboardStore.fetchRegisters.mockRejectedValueOnce(new Error('down'))
+		const vm = page({ $route: { params: { id: 'zaken' } }, loadSchemas: jest.fn(), checkManagingConfiguration: jest.fn() })
+		await RegisterDetail.mounted.call(vm)
+		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+	})
+
+	it('has the charts out beside the register read for a numeric id, once', async () => {
+		registerStore.getRegisterItem = { id: 7 }
+		dashboardStore.fetchRegisters.mockRejectedValueOnce(new Error('down'))
+		const vm = page({ $route: { params: { id: '7' } }, loadSchemas: jest.fn(), checkManagingConfiguration: jest.fn() })
+		await RegisterDetail.mounted.call(vm)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllChartData.mock.invocationCallOrder[0])
+			.toBeLessThan(dashboardStore.fetchRegisters.mock.invocationCallOrder[0])
+	})
+
 	it('keeps going when the register fetch fails, and skips it for a known register', async () => {
 		registerStore.getRegisterItem = { id: 7 }
 		dashboardStore.fetchRegisters.mockRejectedValueOnce(new Error('down'))
-		const vm = page({ $route: { params: { id: '7' } }, loadRegisterStats: jest.fn(), loadSchemas: jest.fn(), checkManagingConfiguration: jest.fn() })
+		const vm = page({ $route: { params: { id: '7' } }, loadSchemas: jest.fn(), checkManagingConfiguration: jest.fn() })
 		await RegisterDetail.mounted.call(vm)
 		expect(registerStore.setRegisterItem).not.toHaveBeenCalled()
 		expect(consoleError).toHaveBeenCalled()
@@ -122,26 +159,12 @@ describe('RegisterDetail mounting', () => {
 })
 
 describe('RegisterDetail stats', () => {
-	it('loads the stats of the current register', async () => {
-		registerStore.getRegisterItem = { id: 3 }
-		registerStore.getRegisterStats.mockResolvedValue({ objects: 10 })
-		const vm = page()
-		await vm.loadRegisterStats()
-		expect(registerStore.getRegisterStats).toHaveBeenCalledWith(3)
-		expect(vm.registerStats).toEqual({ objects: 10 })
-		expect(vm.statsLoading).toBe(false)
-	})
-
-	it('keeps the error of a failed stats load, and skips it without a register', async () => {
-		const vm = page()
-		await vm.loadRegisterStats()
-		expect(registerStore.getRegisterStats).not.toHaveBeenCalled()
-
-		registerStore.getRegisterItem = { id: 3 }
-		registerStore.getRegisterStats.mockRejectedValue(new Error('boom'))
-		await vm.loadRegisterStats()
-		expect(vm.statsError).toBe('boom')
-		expect(vm.statsLoading).toBe(false)
+	it('takes the statistics from the register\'s dashboard entry, with its schema count', () => {
+		const stats = RegisterDetail.computed.registerStats.call({ register: { stats: { objects: { total: 10 } }, schemas: [1, 2, 3] } })
+		expect(stats).toEqual({ objects: { total: 10 }, schemas: 3 })
+		expect(RegisterDetail.computed.registerStats.call({ register: { stats: { logs: {} } } })).toEqual({ logs: {}, schemas: 0 })
+		expect(RegisterDetail.computed.registerStats.call({ register: { id: 3 } })).toBe(null)
+		expect(RegisterDetail.computed.registerStats.call({ register: undefined })).toBe(null)
 	})
 
 	it('describes the schema pie chart', () => {

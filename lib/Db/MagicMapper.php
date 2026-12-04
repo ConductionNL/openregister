@@ -2277,7 +2277,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$stmt->execute();
 		$rows = $stmt->fetchAll();
 		if ($withTotal === true) {
-			$rows = $this->takeUnionRowTotal(rows: $rows);
+			$rows = $this->takeUnionRowTotal(rows: $rows, page: $this->unionPage(query: $query));
 		}
 
 		$this->logger->debug(
@@ -2296,14 +2296,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	/**
 	 * Record the window total a single-statement UNION carried and drop it from its rows.
 	 *
-	 * @param array $rows The rows, each with the total column.
+	 * An empty page carries no window. When it is the first page of a
+	 * non-zero size, nothing matched, so the total is 0 and the caller does
+	 * not run a second statement to count every table again; an empty later
+	 * page leaves the total unknown and the caller counts.
+	 *
+	 * @param array          $rows The rows, each with the total column.
+	 * @param MagicUnionPage $page The page the statement read.
 	 *
 	 * @return array The rows without it.
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
+	 * @spec openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.2
 	 */
-	private function takeUnionRowTotal(array $rows): array {
+	private function takeUnionRowTotal(array $rows, MagicUnionPage $page): array {
 		if ($rows === []) {
+			$this->unionRowTotal = $page->totalOfShortFirstPage(rowCount: 0);
 			return $rows;
 		}
 

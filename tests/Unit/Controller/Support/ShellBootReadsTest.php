@@ -22,6 +22,8 @@ use OCA\OpenRegister\Search\Controller\DashboardController;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
 use OCA\OpenRegister\Search\Service\DashboardService;
 use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use RuntimeException;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -63,7 +65,7 @@ class ShellBootReadsTest extends TestCase {
 		$this->appConfig    = $this->createMock(IAppConfig::class);
 	}
 
-	private function reads(): ShellBootReads {
+	private function reads(?OrganisationServiceInterface $organisations=null): ShellBootReads {
 		$demo = $this->createMock(DemoDataServiceInterface::class);
 		$demo->method('listChoices')->willReturn([['id' => 'gemeente', 'label' => 'Gemeente']]);
 
@@ -72,7 +74,9 @@ class ShellBootReadsTest extends TestCase {
 			$this->userSession,
 			$this->groupManager,
 			$this->config,
-			new SetupStatusReader($this->appConfig, $demo)
+			new SetupStatusReader($this->appConfig, $demo),
+			$organisations,
+			$this->createMock(LoggerInterface::class)
 		);
 	}
 
@@ -148,6 +152,44 @@ class ShellBootReadsTest extends TestCase {
 			],
 			$this->provided['setup_status']
 		);
+	}
+
+	public function testAUserPageCarriesWhatGetOrganisationsWouldAnswer(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+		$stats = [
+			'total'   => 1,
+			'active'  => ['uuid' => 'org-1', 'name' => 'Default Organisation'],
+			'results' => [['uuid' => 'org-1', 'name' => 'Default Organisation']],
+		];
+		$organisations = $this->createMock(OrganisationServiceInterface::class);
+		$organisations->expects($this->once())->method('getUserOrganisationStats')->willReturn($stats);
+
+		$this->reads($organisations)->provide();
+
+		$this->assertSame($stats, $this->provided['organisations']);
+	}
+
+	public function testAFailedOrganisationsReadIsLeftOutAndTheOtherReadsStay(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+		$organisations = $this->createMock(OrganisationServiceInterface::class);
+		$organisations->method('getUserOrganisationStats')->willThrowException(new RuntimeException('database gone'));
+
+		$this->reads($organisations)->provide();
+
+		$this->assertArrayNotHasKey('organisations', $this->provided);
+		$this->assertArrayHasKey('walkthrough_preferences', $this->provided);
+	}
+
+	public function testAGuestPageDoesNotReadOrganisations(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$organisations = $this->createMock(OrganisationServiceInterface::class);
+		$organisations->expects($this->never())->method('getUserOrganisationStats');
+
+		$this->reads($organisations)->provide();
+
+		$this->assertSame([], $this->provided);
 	}
 
 	public function testTheSpaRenderProvidesTheReads(): void {

@@ -7,7 +7,7 @@
 		</h4>
 		<div v-if="loading" class="or-tab-loading">
 			<NcLoadingIcon :size="20" />
-			<span>{{ t('openregister', 'Loading connections...') }}</span>
+			<span>{{ t('openregister', 'Loading connections…') }}</span>
 		</div>
 		<p v-else-if="objects.length === 0" class="or-mail-object-empty">
 			{{ t('openregister', 'Not connected to anything yet.') }}
@@ -52,12 +52,52 @@
 					class="or-mail-object-card__status"
 					:status="objectStatus(detail(obj))"
 					:handler="nameOf(objectHandler(detail(obj)))" />
+				<div class="or-mail-object-card__actions">
+					<NcButton
+						variant="tertiary"
+						size="small"
+						:data-testid="`or-mail-add-note-${obj.uuid}`"
+						@click="openAdd('note', obj)">
+						<template #icon>
+							<NoteEditOutline :size="16" />
+						</template>
+						{{ t('openregister', 'Add note') }}
+					</NcButton>
+					<NcButton
+						variant="tertiary"
+						size="small"
+						:data-testid="`or-mail-add-task-${obj.uuid}`"
+						@click="openAdd('task', obj)">
+						<template #icon>
+							<CheckboxMarkedCirclePlusOutline :size="16" />
+						</template>
+						{{ t('openregister', 'Add task') }}
+					</NcButton>
+					<NcButton
+						variant="tertiary"
+						size="small"
+						:data-testid="`or-mail-add-card-${obj.uuid}`"
+						@click="openAdd('card', obj)">
+						<template #icon>
+							<TableLargePlus :size="16" />
+						</template>
+						{{ t('openregister', 'Add card') }}
+					</NcButton>
+				</div>
 				<p v-if="dropTarget === obj.uuid" class="or-mail-object-card__drop">
 					<Paperclip :size="16" />
 					{{ t('openregister', 'Drop an attachment here to add it') }}
 				</p>
 			</div>
 		</div>
+
+		<AddToConnectedItemDialog
+			:kind="addKind"
+			:item="addTarget"
+			:name="addTarget ? displayName(addTarget) : ''"
+			:mail="addMail"
+			@added="closeAdd"
+			@cancel="closeAdd" />
 
 		<RemoveConnectionDialog
 			:show="removeTarget !== null"
@@ -82,12 +122,17 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
+import CheckboxMarkedCirclePlusOutline from 'vue-material-design-icons/CheckboxMarkedCirclePlusOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
+import NoteEditOutline from 'vue-material-design-icons/NoteEditOutline.vue'
 import Paperclip from 'vue-material-design-icons/Paperclip.vue'
+import TableLargePlus from 'vue-material-design-icons/TableLargePlus.vue'
+import AddToConnectedItemDialog from '../../dialogs/mail/AddToConnectedItemDialog.vue'
 import RemoveConnectionDialog from '../../dialogs/mail/RemoveConnectionDialog.vue'
 import ObjectStatus from './ObjectStatus.vue'
 import { mailMessageTab } from '../composables/mailMessageTab.js'
 import { ATTACHMENT_MIME } from '../composables/useAttachmentDrag.js'
+import { openMailUrl } from '../connectedItemActions.js'
 import { displayNameOf } from '../displayNames.js'
 import { objectHandler, objectIdentifier, objectStatus, objectSubline } from '../objectRow.js'
 
@@ -120,7 +165,11 @@ function uploadTargetOf(obj) {
 export default {
 	name: 'ObjectsTab',
 	components: {
+		AddToConnectedItemDialog,
+		CheckboxMarkedCirclePlusOutline,
 		NcButton,
+		NoteEditOutline,
+		TableLargePlus,
 		NcLoadingIcon,
 		Close,
 		ObjectStatus,
@@ -144,6 +193,10 @@ export default {
 			names: {},
 			// Each connected item as the object API renders it, by uuid.
 			details: {},
+			// What is being added to which connected item (null = dialog closed), with the mail it comes from.
+			addKind: null,
+			addTarget: null,
+			addMail: {},
 		}
 	},
 
@@ -177,6 +230,43 @@ export default {
 			const obj = this.objects.find((candidate) => !uuid || candidate.uuid === uuid)
 			if (!obj) return
 			await this.uploadDroppedAttachment(JSON.stringify(attachment), obj)
+		},
+
+		/**
+		 * Open the dialog that adds a note, a task or a Deck card to a connected
+		 * item, carrying the open mail's subject and address.
+		 *
+		 * @param {string} kind 'note', 'task' or 'card'.
+		 * @param {object} obj The connected item.
+		 * @spec openspec/specs/mail-sidebar/spec.md
+		 */
+		async openAdd(kind, obj) {
+			this.addMail = { subject: await this.mailSubject(), url: openMailUrl() }
+			this.addTarget = obj
+			this.addKind = kind
+		},
+
+		/**
+		 * Close the add dialog.
+		 */
+		closeAdd() {
+			this.addKind = null
+			this.addTarget = null
+		},
+
+		/**
+		 * The open mail's subject, as Mail's message API gives it; '' when it cannot be read.
+		 *
+		 * @return {Promise<string>}
+		 */
+		async mailSubject() {
+			try {
+				const response = await axios.get(generateUrl('/apps/mail/api/messages/{id}/body', { id: this.messageId }), { timeout: 10000 })
+				const envelope = response.data?.data || response.data
+				return envelope?.subject || ''
+			} catch {
+				return ''
+			}
 		},
 
 		/**

@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use Doctrine\DBAL\Platforms\PostgreSQL120Platform;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
 use OCA\OpenRegister\Db\Schema;
@@ -411,6 +412,33 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 	}//end testAnExactPropertyComparesTheWholeValueOnAPlainTerm()
 
 	/**
+	 * A list property that declares `exact` is searched by its elements: the whole
+	 * term must equal one element, or one value inside an element object, on the
+	 * plain term and on a parsed one. A list that declares nothing stays out.
+	 *
+	 * @return void
+	 */
+	public function testAnExactListPropertyMatchesAWholeElement(): void {
+		$properties = [
+			'formerReferences' => ['type' => 'array', 'matchType' => 'exact', 'items' => ['type' => 'object']],
+			'labels' => ['type' => 'array'],
+		];
+
+		$plain = $this->queryBuilderSql('WOO-2026-A1', $properties);
+		$this->assertStringContainsString('LOWER(t."former_references"::text) LIKE', $plain);
+		$this->assertStringContainsString('%"woo-2026-a1"%', $plain);
+		$this->assertStringNotContainsString('"labels"', $plain);
+
+		$this->captured = [];
+		$parsed = $this->queryBuilderSql('WOO-2026-A1 AND geweigerd', $properties);
+		// A json column has no '' value: it is compared as text, or PostgreSQL refuses the query.
+		$this->assertStringContainsString('LOWER(COALESCE(t."former_references"::text, \'\')) LIKE %"woo-2026-a1"%', $parsed);
+
+		$union = $this->unionSql('WOO-2026-A1 AND geweigerd', $properties);
+		$this->assertStringContainsString("ILIKE '%\"woo-2026-a1\"%'", $union);
+	}//end testAnExactListPropertyMatchesAWholeElement()
+
+	/**
 	 * A prefix column anchors the start on a plain term, and a `_` or `%` the
 	 * user typed is escaped so it matches itself, as on the parsed path.
 	 *
@@ -500,12 +528,45 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFuzzyPropertyUsesSimilarity(): void {
+		$this->trigram(available: true);
 		$properties = ['naam' => ['type' => 'string', 'matchType' => 'fuzzy']];
 
 		$sql = $this->unionSql('jansen AND open', $properties);
 		$this->assertStringContainsString('similarity(', $sql);
 		$this->assertStringContainsString("'jansen'", $sql);
 	}//end testAFuzzyPropertyUsesSimilarity()
+
+	/**
+	 * Without pg_trgm there is no similarity(): a fuzzy property keeps the
+	 * substring match, on both parsed paths, instead of a query PostgreSQL refuses.
+	 *
+	 * @return void
+	 */
+	public function testAFuzzyPropertyWithoutPgTrgmKeepsTheSubstring(): void {
+		$this->trigram(available: false);
+		$properties = ['naam' => ['type' => 'string', 'matchType' => 'fuzzy']];
+
+		$sql = $this->unionSql('jansen AND open', $properties);
+		$this->assertStringNotContainsString('similarity(', $sql);
+		$this->assertStringContainsString("COALESCE(\"naam\"::text, '') ILIKE '%jansen%'", $sql);
+
+		$qbSql = $this->queryBuilderSql('jansen AND open', $properties);
+		$this->assertStringNotContainsString('similarity(', $qbSql);
+		$this->assertStringContainsString('LOWER(COALESCE(t."naam", \'\')) LIKE %jansen%', $qbSql);
+	}//end testAFuzzyPropertyWithoutPgTrgmKeepsTheSubstring()
+
+	/**
+	 * Make the handler's pg_trgm probe answer as given.
+	 *
+	 * @param bool $available Whether pg_trgm is installed.
+	 *
+	 * @return void
+	 */
+	private function trigram(bool $available): void {
+		$probe = new MagicPgTrgmProbe($this->createMock(IDBConnection::class), $this->createMock(LoggerInterface::class));
+		(new \ReflectionProperty($probe, 'available'))->setValue($probe, $available);
+		(new \ReflectionProperty(MagicSearchHandler::class, 'trgmProbe'))->setValue($this->handler, $probe);
+	}//end trigram()
 
 	/**
 	 * A declaration can pull a column into the scan that the old rule left out.

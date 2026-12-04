@@ -36,9 +36,15 @@ trait CountsThroughFindAll {
 	 *
 	 * @return int The number of matching virtual objects.
 	 *
+	 * The count is of every match, not of the page asked for: the query's limit and offset are dropped, so a
+	 * request for one row (a figure's or a summary's count) does not count one. The provider's own read cap
+	 * still applies.
+	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-5.1
 	 */
 	public function count(SourcedTable $source, array $query = []): int {
+		unset($query['limit'], $query['offset']);
+
 		return count($this->findAll(source: $source, query: $query));
 	}//end count()
 }//end trait

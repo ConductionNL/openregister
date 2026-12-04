@@ -124,7 +124,7 @@ function mockStub(name) {
 	}
 }
 
-const { dashboardStore } = jest.requireMock('../../store/store.js')
+const { dashboardStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
 
 /**
  * Totals the way the dashboard store lists them.
@@ -170,6 +170,9 @@ function markup(wrapper) {
 async function mountWith(state) {
 	dashboardStore.loading = state.loading
 	dashboardStore.registers = state.registers
+	// The store's totals getters: the entry from the register list.
+	dashboardStore.getSystemTotals = state.registers.find((register) => register.title === 'System Totals')
+	dashboardStore.getOrphanedItems = state.registers.find((register) => register.title === 'Orphaned Items')
 	globalThis.mockStoreLog.length = 0
 	const wrapper = mount(DashboardSideBar)
 	await flushPromises()
@@ -202,6 +205,29 @@ describe('DashboardSideBar golden', () => {
 		expect(markup(wrapper)).toMatchSnapshot()
 		expect(globalThis.mockStoreLog).toMatchSnapshot()
 		expect(wrapper.emitted()).toEqual({})
+	})
+
+	it('counts from the register and schema lists when only the totals are read', async () => {
+		const leading = (wrapper) => wrapper.findAll('table.statisticsTable')[0].findAll('tbody tr')
+			.slice(0, 2).map((row) => [row.find('th').text(), row.find('td').text()])
+		registerStore.registerList = [{}, {}, {}]
+		schemaStore.schemaList = [{}, {}, {}, {}, {}]
+		const wrapper = await mountWith({ loading: false, registers: [] })
+		dashboardStore.getSystemTotals = totals('System Totals', 7)
+		await flushPromises()
+		expect(leading(wrapper)).toEqual([['t:Registers', '3'], ['t:Schemas', '5']])
+
+		registerStore.registerItem = { id: 1, schemas: [{}, {}] }
+		await flushPromises()
+		expect(leading(wrapper)).toEqual([['t:Registers', '1'], ['t:Schemas', '2']])
+
+		schemaStore.schemaItem = { id: 9 }
+		await flushPromises()
+		expect(leading(wrapper)).toEqual([['t:Registers', '1'], ['t:Schemas', '1']])
+		registerStore.registerItem = null
+		schemaStore.schemaItem = null
+		registerStore.registerList = []
+		schemaStore.schemaList = []
 	})
 
 	it('renders zeros for empty totals', async () => {
