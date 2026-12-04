@@ -431,3 +431,4 @@ RUNNING 2026-12-04T00:10:12Z
 NEEDS-COORDINATOR nextcloud-vue development needs a -dev publish that holds 5451583 (#2771): its Release run never started (0 runs on that sha) and the 3 later commits are [skip ci]. Once 2.312.0-dev.6+ is on npm, the next KD run bumps launchpad's lock (makes launchpad#3250's mutedWhen live).
 - run 106 end: next event: a -dev release after dev.5 on npm, then lock bump; kvk Dashboard measurement waits on the disk compaction. Lease released.
 - 2026-12-04T00:11Z coordinator: Release dispatched on nextcloud-vue development (head includes 5451583 #2771); 2.312.0-dev.6 follows in ~10-15 min. NEEDS-COORDINATOR cleared.
+RUNNING 2026-12-04T01:10:14Z
