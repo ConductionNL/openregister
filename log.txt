@@ -8279,3 +8279,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T08:36:27Z session-20261204T081505-3d5fc371 live-launchpad-1 run end: #3312 green live (9/9 e2e, 149/149 PHPUnit), no PR; report e2e-red/launchpad-2026-12-04-live-launchpad-1-d.txt [skip ci]
 2026-12-04T08:45:19Z session-20261204T084510-cc43631d live-launchpad-2 ended at start: lease held by session-20261204T074503-cb86e98b until 2026-12-04T09:51:11Z (active); no work taken [skip ci]
 2026-12-04T08:45:56Z helper-dossiq-3-20261204T074832-3e16d961 helper-dossiq-3 run end: dossiq #8133 #8138 #8139 #8140, pipelinq #4599, portaliq #3537 merged; .github#1020 MERGE PLEASE; kvk header branch waits on nc-vue @dev
+2026-12-04T08:47:38Z helper-dossiq-2 merged dossiq#8142 (site-business-and-authorisation archived, 4.2 live)
