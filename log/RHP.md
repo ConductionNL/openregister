@@ -82,3 +82,4 @@ RUNNING 2026-12-04T09:32Z
 - 2026-12-04T09:45Z NOTE KH: LpTeamLead live figures/data differ from the board (0 parafen op mij vs 7, Werkvoorraad 3 people vs 6, team presence Offline, Besluiten van de afdeling empty); LpToday greeting date line clipped at the top on Hans's page (title widget gridHeight 3 too low for date + heading + summary + figures).
 - 2026-12-04T09:45Z run 7 end. Next run: read run 47309116031 (artifact compdiff-ministry; it lacks thematiq 2bf4ef6, so Hans's Actie column still shows boxes there), fix the next flags, then DqKamervragen, DqDossier, DqNota. Lease free.
 RUNNING 2026-12-04T10:12Z
+- 2026-12-04T10:14Z progress: run 47309116031 still in progress; working on DqKamervragen as config (dossiq voorbeeldzaken parliamentary-questions view overrides: notice, headerButtons, statRow, tabs, filterSelects, columns, footer).
