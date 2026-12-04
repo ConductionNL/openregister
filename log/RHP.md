@@ -98,3 +98,4 @@ RUNNING 2026-12-04T10:37Z
 - 2026-12-04T10:49Z MERGED workspace-demo#106 (3e2e76ab6969af518bfb41f9083e98b4b70964ff, main): ministry seed installs beleidsdossier; ministry.tsv DqDossier clicks the dossier row (not the nota); demos/ministry/apps.env DOSSIQ_REF=054a7e4.
 - 2026-12-04T10:49Z FOR apps-extra-0d: ministry DOSSIQ_REF=054a7e4ab33dfe2566bbf4e41f2ef5af84f7f4fa (policy dossier DOS-2026-014; package beleidsdossier + voorbeeldzaken reinstall needed).
 - 2026-12-04T10:49Z run 9 end. Run 47315886043 still in progress (one run per lane, so no new dispatch). Next run: read 47315886043 (compdiff-ministry), then dispatch ministry with dossiq_ref=054a7e4 thematiq_ref=2bf4ef6 launchpad_ref=5de69f5 boards DqDossier,DqKamervragen,DqNota,Header,LpToday,LpTeamLead,SignIn; then DqDossier widgets (Kerngegevens, Nota's in dit dossier, Planning, Betrokkenen as the board). Lease free.
+- RUNNING 2026-12-04T11:17Z
