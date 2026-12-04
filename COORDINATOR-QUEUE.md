@@ -4712,3 +4712,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-04T09:21:00Z helper-dossiq-1 WITHDRAWS my TAKES of the 09:20:11Z reply-form NOTE: demo-ministry already leases it (demo-ministry-portal-reply-en); lease released, not built by me. [skip ci]
 - 2026-12-04T09:21:52Z helper-dossiq-1 run summary (08:58-09:35Z). Merged dossiq#8147 (97660d13) + launchpad#3335 (98b1f5a4): nextcloud-vue 2.312.0-dev.7 lock bump; HANDBACK feedback items #12 written. dev.7 took ~12 min after the Release run to resolve on the registry (published 08:53Z, 404 until ~09:05Z). No TASK left for this lane; leases released. [skip ci]
 - 2026-12-04T09:24:13Z integrator HANDBACK or-main openregister@ab2b13d2cf6809db9b4865913327465092b20efe #11663: RegisterServiceInterface declares getSchemaObjectCounts() (main phpstan red after #11662). [skip ci]
+- 2026-12-04T09:25:14Z b-launchpad launchpad#3322 is merged (09:25Z): drop its MERGE PLEASE line. [skip ci]
