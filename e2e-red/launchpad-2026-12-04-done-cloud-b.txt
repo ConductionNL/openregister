@@ -1,0 +1,22 @@
+# done-launchpad (cloud) 2026-12-04 04:08Z-07:35Z.
+# Rig: NC 34.0.6 + PostgreSQL 16, php -S :8098 (8 workers, pcov off, router), upload_max_filesize/post_max_size 1G,
+# APCu + Redis (db 4), brute force off, language en. Apps: launchpad development a13c157a, OpenRegister main 9d1dc0ba,
+# Deck 1.18.7, Calendar 6.7.0; no integriq.
+# Seeds: tests/e2e/seed.sh + tests/integration/seed.sh, then cron.
+# The instance has its own NEXTCLOUD_CONFIG_DIR beside the kvk/frankendesk/zuiddrecht instances: export it for both occ and Playwright.
+# Build: webpack only, so the embed SDK was not built.
+#
+# Newman (ec729b27): 185 requests, 256/256 assertions, GREEN.
+#
+# Full suite, --workers=2, 103 min: 2238 passed, 118 red, 301 skipped.
+# Rerun of the 118, --workers=1: 105 passed, 9 red, 3 skipped. The 9:
+- discover-server-services:136: stale spec, FIXED by launchpad#3302 (merged 06:16Z, after this rig's snapshot).
+- integrations-page:178/195/203/221: SANDBOX, integriq not installed (green with it on 4 Dec 04:03Z).
+- performance:49 workspace-first-paint: the known Workspace speed gap (30 Nov decision).
+- embedded-analytics:544: RIG, the embed SDK was not built (webpack only; npm run build:embed-sdk).
+- footer-customization-render:172 "an untouched instance answers footerEnabled=false": RIG STATE. The instance had already
+  run the whole suite, so the footer was no longer untouched (true vs false). Needs a fresh instance to confirm.
+- setup-wizard:977 "a group dragged into the active column shows there": UNCLASSIFIED, waitForResponse timeout. Look first next run.
+# Also classified this run (4 Dec list):
+- files-widget-actions:210: SANDBOX (php -S upload limits), green at 1G.
+- announcements:147 and lpvandaag-start-page:287: fixed on development by fed2cd3c and #3293.
