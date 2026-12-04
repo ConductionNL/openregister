@@ -30,3 +30,4 @@ RUNNING 2026-12-04T07:00Z
 - 2026-12-04T07:11Z MEASURE-REQUEST ministry LAUNCHPAD_REF=9c5059770abf7e4b5e28bff693a5d1387003b991 THEMATIQ_REF=448c51e21756b15686c20839b1520c8007fec1a1 boards=rijkshuisstijl-LpTeamLead,rijkshuisstijl-LpToday,rijkshuisstijl-SignIn,rijkshuisstijl-Header,rijkshuisstijl-AppMenu,rijkshuisstijl-Sidebar (supersedes 06:59).
 - 2026-12-04T07:11Z FOR apps-extra-0d: ministry LAUNCHPAD_REF=9c5059770abf7e4b5e28bff693a5d1387003b991; Hans's Mijn team lost "Doorlooptijd per zaaktype" (now Parafeertijd per stap) and "Team vandaag" is "Vandaag in de afdeling"; Besluiten van de afdeling moved to the bottom (gridY 24).
 - 2026-12-04T07:11Z run 3 end. Next run: Dq boards (DqKamervragen, DqDossier, DqNota), then DocNota, PqOrganisation, Pt*. Lease free.
+RUNNING 2026-12-04T07:37Z
