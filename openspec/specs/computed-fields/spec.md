@@ -651,7 +651,9 @@ Each calculation declaration MUST be an object with a `type` drawn from
 reference inside an expression MUST resolve either to a property declared on the schema,
 to a sibling calculation declared in the same annotation, or to an allowlisted
 `@self.<field>` system field (`id`, `uuid`, `register`, `schema`, `owner`, `created`,
-`updated`). Every operator key MUST be in the v1 vocabulary. The validator MUST detect
+`updated`). A dotted `prop` (`publishedValues.cpvCodes.label`) reads into its first
+segment, as the evaluator walks the path, so that first segment MUST resolve as above
+and is the dependency edge. Every operator key MUST be in the v1 vocabulary. The validator MUST detect
 cycles in the calc-to-calc dependency graph and report them.
 
 #### Scenario: Absent annotation produces no errors
@@ -674,6 +676,12 @@ cycles in the calc-to-calc dependency graph and report them.
 - **WHEN** `validate()` is called
 - **THEN** an error with code `calculation-prop-unknown` MUST be returned
 - **AND** a reference to a sibling calculation name MUST be accepted and recorded as a dependency edge
+
+#### Scenario: A dotted property reference is checked on its first segment
+- **GIVEN** a schema with property `publishedValues` and a calculation reading `{ "prop": "publishedValues.cpvCodes.label" }`
+- **WHEN** `validate()` is called
+- **THEN** no error MUST be returned and the dependency edge MUST be `publishedValues`
+- **AND** `{ "prop": "nope.value" }`, whose first segment is neither a property nor a calculation, MUST return `calculation-prop-unknown`
 
 #### Scenario: Unknown @self field is reported
 - **GIVEN** a calculation referencing `{ "prop": "@self.secret" }`
