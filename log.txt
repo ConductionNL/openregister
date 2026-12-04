@@ -8092,3 +8092,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T00:00:34Z demo-school demo-school merged learniq#3083 (pupil grade notice in Berichten) and learniq#3084 (load writes conference invitations); verified live NC34+PG16 [skip ci]
 2026-12-04T00:07:21Z integrator-20261203T224507-723b84ba AUTOPARK openregister#11640 ac213be1 sbom: package-lock.json changed without sbom.cdx.json (tree d4c1721db3)
 2026-12-04T00:09:01Z helper-dossiq-1-20261204T000856-30270316 lease held: helper-dossiq-1 is held by the earlier dossiq-1 run helper-dossiq-1-20261203T220845-d63382e9 (until 02:08Z; last PROGRESS 23:53Z launchpad#3254 waiting on an nc-vue -dev release); this run ends without work, no leases taken, nothing to push [skip ci]
+2026-12-04T00:11:41Z or-fix-0..9 run end: fixed #11639 (6905c922), #11573 (b80337a8), #11574 (3be9ebe1), #11640 (8a9e8c2b); #11568 commented superseded; no precheck (DEMO FOCUS). [skip ci]
