@@ -951,3 +951,4 @@ Same stack, median of 7 warm: /settings/admin/theming 769 ms with thematiq disab
 - [x] (MERGED 2026-12-04T01:49:43Z seen by perf-K1) filinq#2661 (7a48d8c2): boot skips the up-to-date settings import, -17 ms on every request with filinq.
 - [x] (MERGED 2026-12-04T01:49:43Z seen by perf-K1) filinq#2660 (810b1090): Dashboard widgets on demand + editor relay without the catalogue.
 - [ ] TAKEN perf-K1 2026-12-04T02:10:41Z launchpad boards opened by /dashboards/<uuid> URL read the default board first and the URL board one serial wave later (PageController::resolveDeepLink only knows slug chains); NEXT item (3) of the 01:35Z K=1 summary.
+- [x] (MERGED 2026-12-04T02:14:08Z seen by perf-K1) dossiq#8058 (30ba242b): dossiq's catalogue off every Mail page (pipelinq#4579, the pipelinq half, still open).
