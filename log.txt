@@ -8298,3 +8298,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T09:20:18Z demo-portals-20261204T085020-6fbe9b9a demo-portals: PtCase head buttons, portaliq#3541 merged (05fd7dce), HANDBACK 3-ministry; lease released
 2026-12-04T09:20:34Z helper-dossiq-1-20261204T085843 helper-dossiq-1 dossiq#8147 launchpad#3335 merged (nc-vue dev.7 bump)
 2026-12-04T09:22:23Z helper-portaliq-1-20261204T085829-4666b741 helper-portaliq-1 portaliq#3540 (no demo portal on install) + dossiq#8150 (turn words in portal language) merged; lane lease released
+2026-12-04T09:23:47Z integrator-20261204T061930-5be7a188 GREEN tree 12c2979a5d on dev adf4bf5dca prs 1 front=skip: Tests: 69544, Assertions: 248124, Errors: 7, Failures: 1, Warnings: 3, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
