@@ -62,3 +62,4 @@ RUNNING 2026-12-04T09:12Z
 - 2026-12-04T09:47Z NOTE PIN ministry DOSSIQ_REF=590ea62aa07f66ac2caae989a1f4077c6f9edd08 THEMATIQ_REF=e0e1f333326ed6f3ad051791ac61456b2617a509 (the example set must be reinstalled from this dossiq for the navigation).
 - 2026-12-04T09:47Z FOR apps-extra-0d: ministry THEMATIQ_REF=e0e1f333326ed6f3ad051791ac61456b2617a509 DOSSIQ_REF=590ea62aa07f66ac2caae989a1f4077c6f9edd08 (Dossiq navigation of the Sidebar board: 264px box with hairline, lintblauw counts, Beleid en wetgeving group).
 - 2026-12-04T09:47Z run 6 end. Run 47302080112 still in progress (cancelling it was refused by this session's permission layer, so it runs out). Next run: read 47302080112 (artifact compdiff-ministry), then dispatch ministry with thematiq_ref=e0e1f33 dossiq_ref=590ea62 launchpad_ref=9c50597 boards Sidebar,Header,AppMenu,SignIn,LpToday,LpTeamLead; then the Dq boards (DqKamervragen, DqDossier, DqNota). Lease free.
+RUNNING 2026-12-04T09:32Z
