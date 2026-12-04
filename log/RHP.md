@@ -20,3 +20,4 @@ RUNNING 2026-12-04T06:37Z
 - 2026-12-04T06:59Z NOTE PIN ministry LAUNCHPAD_REF=207d4738eefe1f42b9d2f6fa1ccf20906736d835 (launchpad#3307; merges from this session are refused by its permission layer, so please carry the pin).
 - 2026-12-04T06:59Z MEASURE-REQUEST ministry LAUNCHPAD_REF=207d4738eefe1f42b9d2f6fa1ccf20906736d835 THEMATIQ_REF=448c51e21756b15686c20839b1520c8007fec1a1 boards=rijkshuisstijl-LpToday,rijkshuisstijl-SignIn,rijkshuisstijl-Header,rijkshuisstijl-AppMenu,rijkshuisstijl-Sidebar (supersedes 06:29).
 - 2026-12-04T06:59Z FOR apps-extra-0d: ministry LAUNCHPAD_REF=207d4738eefe1f42b9d2f6fa1ccf20906736d835. Lease free.
+- 2026-12-04T07:00Z coordinator: 06:59 request dispatched as run 47285693764 (launchpad 207d473, thematiq 448c51e, 5 boards); run 47281839233 cancelled. Pin relayed to workspace-demo for the ministry movie and apps.env.
