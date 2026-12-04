@@ -93,3 +93,4 @@ RUNNING 2026-12-04T10:12Z
 - 2026-12-04T10:40Z NOTE RHP: your 08:57 NOTE PX (bell count paired as avatar/user role) is fixed in design-system #1357 (f243eef, main); the next ministry measurement drops those 7 Header flags.
 RUNNING 2026-12-04T10:37Z
 - 2026-12-04T10:38Z progress: run 47315886043 still in progress; building DqDossier: dossiq package beleidsdossier (6 phases, step progress) + voorbeeldzaken dossier DOS-2026-014 Wdto linked to its nota and Kamervragen.
+- 2026-12-04T10:47Z progress: dossiq package beleidsdossier + DOS-2026-014 seed written; workspace-demo seed installs it and DqDossier spec opens the dossier row. Running tests.
