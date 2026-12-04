@@ -974,3 +974,4 @@ Same stack, median of 7 warm: /settings/admin/theming 769 ms with thematiq disab
 - [x] (MERGED by the integrator 2026-12-04T03:36Z openregister #11648; perf-K2) revalidated list answers JSON-encoded once: boot registers read 188-196 -> 166-170 ms, schemas 134-135 -> 122-125 ms (fleet scale).
 - [x] (MERGED 2026-12-04T04:33Z filinq#2662 + learniq#3093; perf-K2) register info.description no longer a changelog (filinq 1.75 MB, learniq 59 KB): boot register read on a filinq install 199-202 -> 180-192 ms, 4.31 -> 2.55 MB. hermiq#2199 (6.6 MB) still queued.
 - [x] (MERGED 2026-12-04T04:36:53Z launchpad#3285 seen by perf-K1) hideable widgets read beside the REQ-TMPL-022 source question: kvk/Vandaag ~832 -> ~768 ms.
+- [x] (MERGED by the integrator 2026-12-04T04:41Z openregister #11646; perf-K2) Mail panel reads only mail-linked schemas and their registers: cold 409 -> 58 KB gzip, schema read 114-117 -> 69-72 ms.
