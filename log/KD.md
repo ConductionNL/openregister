@@ -453,3 +453,4 @@ RUNNING 2026-12-04T08:10:21Z
 - Recente bestanden: meta line app · case number · time ("Dossiq · HR-2026-0412 · 20 minuten geleden"); now only the time.
 - Mijn werk: a title column of about 245px (now cut after about 15 characters) with "zaaktype, company", and a meta line with the step that may wrap.
 - Done since 12:06: "Widgets aanpassen" instead of "Meer" (two medium), the summary sentence, no dot in Mijn werk and a grey bar for the case that waits on the company, mail "sender: subject" on one line, file and Agenda meta lines.
+RUNNING 2026-12-04T08:35:04Z
