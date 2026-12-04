@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
+use OCA\OpenRegister\Exception\TaskListAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\LinkedTaskDraft;
@@ -522,10 +523,14 @@ class TasksController extends Controller {
 			return new JSONResponse(data: ['error' => 'Task summary is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$task = $this->taskService->createObjectTask(
-			ref: new ObjectRef(register: (int)$object->getRegister(), schema: (int)$object->getSchema(), id: (string)$object->getUuid()),
-			draft: new LinkedTaskDraft(objectTitle: $object->getName() ?? $object->getUuid(), data: $data)
-		);
+		try {
+			$task = $this->taskService->createObjectTask(
+				ref: new ObjectRef(register: (int)$object->getRegister(), schema: (int)$object->getSchema(), id: (string)$object->getUuid()),
+				draft: new LinkedTaskDraft(objectTitle: $object->getName() ?? $object->getUuid(), data: $data)
+			);
+		} catch (TaskListAccessDeniedException $refused) {
+			return new JSONResponse(data: ['error' => $refused->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		}
 
 		return new JSONResponse(data: $task, statusCode: Http::STATUS_CREATED);
 	}//end createFor()

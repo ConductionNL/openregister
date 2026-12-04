@@ -4641,6 +4641,7 @@ Service/Translation/TranslationProviderResolver.php,,Service,,,,,Configuration
 Repair/ImportTranslationGlossaryRegister.php,,Repair,,,,,Platform
 Service/Task/ApprovalPositionForm.php,156,Service,Flows,Flows/Service/Task/ApprovalPositionForm.php,0,,Processes
 Service/Task/ApprovalPositionFormGuard.php,200,Service,Flows,Flows/Service/Task/ApprovalPositionFormGuard.php,0,,Processes
+Service/Task/ObjectTaskAssignment.php,82,Service,Work,Work/Service/Task/ObjectTaskAssignment.php,0,,Processes
 Service/Anonymisation/DetectorVersion.php,69,Service,Compliance,Compliance/Service/Anonymisation/DetectorVersion.php,0,,Compliance
 Service/Anonymisation/DetectorVersionHistory.php,51,Service,Compliance,Compliance/Service/Anonymisation/DetectorVersionHistory.php,0,,Compliance
 Service/Anonymisation/DetectorVersionReader.php,49,Service,Compliance,Compliance/Service/Anonymisation/DetectorVersionReader.php,0,,Compliance
@@ -5267,6 +5268,9 @@ Service/File/PublishedDownloadGuard.php,,Service,,,,,Files
 Service/File/PublishedFileChangedException.php,,Service,,,,,Files
 Listener/TaskDueSoonListener.php,,Listener,,,,,Processes
 Service/Task/TaskDueSoonWarning.php,,Service,,,,,Processes
+Service/Task/TaskListDirectory.php,133,Service,Work,Work/Service/Task/TaskListDirectory.php,0,,Processes
+Service/Task/TaskParty.php,40,Service,Work,Work/Service/Task/TaskParty.php,0,,Processes
+Service/Task/TaskTargetResolver.php,160,Service,Work,Work/Service/Task/TaskTargetResolver.php,0,,Processes
 Kernel/Contracts/CsvCell.php,,Kernel,,,,,Kernel
 Command/ApiConformanceCommand.php,130,Command,Service,Service/Command/ApiConformanceCommand.php,0,,Core
 Service/Oas/NlGovConformanceReport.php,200,Service,Service,Service/Oas/NlGovConformanceReport.php,0,,Core
@@ -5350,8 +5354,10 @@ Service/CapturedTime.php,143,Service,Integrations,Integrations/Service/CapturedT
 Service/TimeManagerRows.php,224,Service,Integrations,Integrations/Service/TimeManagerRows.php,0,,Integrations
 Service/TimeEntryCaptureService.php,236,Service,Integrations,Integrations/Service/TimeEntryCaptureService.php,0,,Integrations
 Controller/Support/TimeCaptureEndpoint.php,137,Controller,Integrations,Integrations/Controller/Support/TimeCaptureEndpoint.php,0,,Integrations
+Controller/TaskListsController.php,74,Controller,Work,Work/Controller/TaskListsController.php,0,,Processes
 Service/ExampleSet/ExampleSetPlannedTargets.php,88,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetPlannedTargets.php,0,,Configuration
 Exception/SourcedObjectNotFoundException.php,,Exception,,,,,Kernel
+Exception/TaskListAccessDeniedException.php,31,Exception,Exception,Exception/TaskListAccessDeniedException.php,0,,Kernel
 Db/MagicMapper/TranslatableValueMatch.php,,Db,,,,,Core
 Kernel/Contracts/Core/TranslationCompletenessBatchInterface.php,,Kernel,,,,,Core
 Service/RedactionPolicy/DetectionPolicy.php,,Service,,,,,Configuration
