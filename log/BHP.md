@@ -94,3 +94,4 @@
 - 2026-12-04T11:16Z coordinator: launchpad#3431 MERGED 378f0a13f577d50e51f162676a17c19166fe8bf2 [skip ci]; NEEDS-COORDINATOR cleared (thematiq#2891 already in, 02ef3ccf).
 - 2026-12-04T11:16Z launchpad#3431 MERGED 378f0a13. Nothing of BHP open. FOR workspace-demo: baarn LAUNCHPAD_REF=378f0a13 THEMATIQ_REF=29dc883d WORKSPACE_DEMO_REF=e93d1690; zuiddrecht LAUNCHPAD_REF=378f0a13 THEMATIQ_REF=02ef3ccf (Today follows LpToday; sidebar rows 42px). NEEDS-COORDINATOR cleared.
 - RUNNING 2026-12-04T11:32Z
+- MEASURED zuiddrecht-baarn 20261204-1132 reports/zuiddrecht-baarn/20261204-1132 (run 47320450888, launchpad 99389548=#3431 head, thematiq 29dc883d) AppMenu 22/0 DqHeader 3/0 DqSidebar 6/0 LpDepartment 10/5 LpIntranet1440 13/6 LpManagement1440 10/7 LpStart 13/4 LpToday 28/10 NcLogin 2/4

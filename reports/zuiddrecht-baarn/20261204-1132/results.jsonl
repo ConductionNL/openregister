@@ -1,0 +1,9 @@
+{"board":"DqHeader","boardComponents":13,"liveComponents":44,"paired":12,"missingOnLive":1,"extraOnLive":1,"flaggedComponents":1,"ms":73873}
+{"board":"DqSidebar","boardComponents":18,"liveComponents":18,"paired":18,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":6,"ms":21738}
+{"board":"AppMenu","boardComponents":34,"liveComponents":44,"paired":23,"missingOnLive":11,"extraOnLive":3,"flaggedComponents":8,"ms":29645}
+{"board":"NcLogin","boardComponents":2,"liveComponents":1,"paired":1,"missingOnLive":1,"extraOnLive":0,"flaggedComponents":1,"ms":7752}
+{"board":"LpStart","boardComponents":9,"liveComponents":30,"paired":4,"missingOnLive":2,"extraOnLive":7,"flaggedComponents":4,"ms":16570}
+{"board":"LpToday","boardComponents":25,"liveComponents":30,"paired":23,"missingOnLive":2,"extraOnLive":4,"flaggedComponents":22,"ms":15249}
+{"board":"LpDepartment","boardComponents":9,"liveComponents":11,"paired":9,"missingOnLive":0,"extraOnLive":2,"flaggedComponents":8,"ms":17749}
+{"board":"LpManagement1440","boardComponents":21,"liveComponents":13,"paired":13,"missingOnLive":4,"extraOnLive":0,"flaggedComponents":6,"ms":16658}
+{"board":"LpIntranet1440","boardComponents":19,"liveComponents":16,"paired":14,"missingOnLive":3,"extraOnLive":2,"flaggedComponents":8,"ms":18099}
