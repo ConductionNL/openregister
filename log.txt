@@ -8253,3 +8253,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T07:38:54Z session-20261204T073849-089201d2 done-thematiq: lease held by session-20261204T063809-00e39ee1 until 09:18Z, this run ends
 2026-12-04T07:40:20Z session-20261204T073813-9ba09b13 helper-portaliq-2 run 07:38-07:40Z: no TASK for this lane; portaliq's 3 open changes still gated (drains, :8090), BLOCKED lines stand; dossiq#8129 still HELD for the nextcloud-vue -dev publish (dev.6 since 00:30Z, NOTE + RELEASE PLEASE queued), merge-clean with development; nothing else startable in portaliq/dossiq/perf/or-fix. Change lease help-dossiq-supervision-plan-page left to expire 10:39Z (previous run's session); lane lease released. [skip ci]
 2026-12-04T07:46:11Z precheck-20261204T074550-b73ffef6 CONFLICT-DEV #11568 06f1a1e2
+2026-12-04T07:46:22Z precheck-20261204T074550-b73ffef6 CONFLICT-DEV #11622 808ec08e
