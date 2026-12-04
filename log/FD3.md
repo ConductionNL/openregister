@@ -185,3 +185,5 @@ NEEDS-COORDINATOR: merge dossiq#8165 squash with subject "fix(example-set): La F
 2026-12-04T12:22:36Z dossiq#8165 MERGED as 0965a3b1c6c413c01f2f4b0b61d790451084e184: frankendesk my-caseload header buttons Exporteren + Nieuwe zaak (no Downloaden/Acties). NEEDS-COORDINATOR for #8165 cleared.
 NOTE PIN frankendesk DOSSIQ_REF=0965a3b1c6c413c01f2f4b0b61d790451084e184
 RUNNING 2026-12-04T12:30:12Z
+- 2026-12-04T12:31:00Z MEASURED frankendesk 20261204-1136 reports/frankendesk/20261204-1136 (run 47323887564; dossiq pin 5eb5079 from apps.env, so none of #8125/#8132/#8165 were in it): frankendesk-DqCases 9/5 (medium 13->5), frankendesk-LpToday 13/2. Live DqCases still shows bulk band, view switch, row action column and UUIDs as case title/Stap/Status (old dossiq pin).
+MEASURING frankendesk run 47334928737 (boards DqCases,LpToday,LpTeamLead,DqCase; dossiq b72fe29, thematiq 52319e8, launchpad 20d7dc5, rest apps.env). RUNNING 2026-12-04T12:31:00Z
