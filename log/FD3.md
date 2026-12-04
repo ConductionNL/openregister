@@ -175,3 +175,4 @@ NOTE PIN frankendesk THEMATIQ_REF=a7960f1898a00d8592f5f83d2a7d0f2fe6b61eb5
 NOTE PIN frankendesk LAUNCHPAD_REF=1beaec272c074f1598e3dc88fddd28fbd14d419b
 MEASURING frankendesk run 47323887564 (boards frankendesk-DqCases,frankendesk-LpToday; thematiq a7960f1, launchpad 1beaec2, rest apps.env)
 2026-12-04T11:17:46Z Lease released. Next run: read run 47323887564 (card radius/title gone? Mijn zaken structure?), then DqCases header per the open list.
+RUNNING 2026-12-04T11:30:04Z
