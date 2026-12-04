@@ -6,3 +6,6 @@
 - img/ICONS.md was stale after #2857 (build regenerates it): thematiq#2878 (merged by the coordinator).
 - Merges of #2885 #2887 refused in this session: MERGE PLEASE queued.
 - Open thematiq tasks are coordinator/demo measures (ministry/zuiddrecht demo); done-thematiq holds them.
+# Sweep 2 (development 29dc883d + #2885 + #2887, both since merged): 654 passed, 2 failed, 22 skipped, 0 did not run (56.9 min). Functional suite green.
+- Only reds: performance budget Theming settings (+159 ms over floor, first content 1308 vs 1254) and Files (+680 ms, core DAV REPORT/PROPFIND 1.1-2.0 s): SANDBOX (php -S, sqlite), not app reds.
+- Merged this run: thematiq#2878 #2885 #2887. Run ends ~11:45Z; lease released.
