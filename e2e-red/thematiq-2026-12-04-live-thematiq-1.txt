@@ -3,3 +3,4 @@ Full sweep, one run, --global-timeout=0, retries 1: 661 passed, 1 failed, 16 ski
 REDS:
 - prometheus-metrics:415 (health 'openregister: unavailable'): SANDBOX, OpenRegister not installed on this instance (same as the 3 Dec sweep).
 Every spec touched by #2738/#2739 green; the 3 Dec sandbox reds first-time-setup:648 and the Theming settings performance budget pass here with imagick + APCu.
+Follow-up on development 6ffb5c62 (#2742 kvk.css late-case line + company tile): css-architecture, nextcloud-variable-mapping and every kvk-matching spec re-run, 54/54 passed.
