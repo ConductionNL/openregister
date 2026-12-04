@@ -475,3 +475,4 @@ RUNNING 2026-12-04T09:07:14Z
 - run 113 end: next event: run 47303946135 completed; then judge loading-zuiddrecht PNGs/numbers per style and write FOR workspace-demo: #4 DONE or fix the next difference. Lease released.
 - 2026-12-04T09:16Z run 113: run 47303946135 failed in Build (launchpad tarball 404: the short sha 8970c69b is not resolved by the Pins step; pass full SHAs). MEASURING zuiddrecht run 47304847578 (same inputs, launchpad 8970c69654afe9d920400fb69fd3a4161f0b585f, thematiq d5a4b96f, loading="zuiddrecht baarn kvk rijkshuisstijl"). Next event: it completes; judge artifact loading-zuiddrecht. Lease released.
 - 2026-12-04T09:21:35Z MEASURED kvk 20261204-0917 reports/kvk/20261204-0917 (run 47300997934, published by KH; dossiq 46fd90ec, launchpad 6aa2f934, workspace-demo 530f29e): kvk-AppMenu 0/0, kvk-Dashboard 0/0, kvk-LpTeamLead 0/0, kvk-LpStart 3/0.
+RUNNING 2026-12-04T09:32:35Z
