@@ -308,19 +308,6 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 		$this->assertGolden($actual, 'schema-mapper-extended-by-golden.json');
 	}//end testExtendedByMatchesGolden()
 
-	public function testFlagReadsMatchGolden(): void {
-		$actual = [];
-		foreach (['findNonSearchableIds', 'findSearchableIds', 'findSmartPickerEnabledIds'] as $read) {
-			$this->queryLog = [];
-			$this->builderCount = 0;
-			$this->parameterCount = 0;
-			$this->queuedRows = [[['id' => '3'], ['other' => 1], ['id' => 4]]];
-			$actual[$read] = ['ids' => $this->makeMapper()->$read(), 'queries' => $this->queryLog];
-		}
-
-		$this->assertGolden($actual, 'schema-mapper-flag-reads-golden.json');
-	}//end testFlagReadsMatchGolden()
-
 	/**
 	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
@@ -356,6 +343,19 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 		$this->assertContains('#1 select(id, updated)', $this->queryLog);
 		$this->assertContains('#1 executeQuery()', $this->queryLog);
 	}//end testListAnswerKeyReadsEveryStampOnce()
+
+	public function testFlagReadsMatchGolden(): void {
+		$actual = [];
+		foreach (['findNonSearchableIds', 'findSearchableIds', 'findSmartPickerEnabledIds'] as $read) {
+			$this->queryLog = [];
+			$this->builderCount = 0;
+			$this->parameterCount = 0;
+			$this->queuedRows = [[['id' => '3'], ['other' => 1], ['id' => 4]]];
+			$actual[$read] = ['ids' => $this->makeMapper()->$read(), 'queries' => $this->queryLog];
+		}
+
+		$this->assertGolden($actual, 'schema-mapper-flag-reads-golden.json');
+	}//end testFlagReadsMatchGolden()
 
 	public function testReferenceSearchMatchesGolden(): void {
 		$target = ['12', 'a0b1-uuid', 'zaak'];
