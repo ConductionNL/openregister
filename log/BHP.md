@@ -56,3 +56,4 @@
 - 2026-12-04T09:27Z NEEDS-COORDINATOR merge thematiq#2871 ([skip ci] squash). Run 47306100264 measures cec62322 = development b0ad783's CSS + #2871, still valid.
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2871 once merged>
 - 2026-12-04T09:27Z run 5 end (lease released).
+- 2026-12-04T09:26Z coordinator: thematiq#2871 MERGED 84d7654f23f181c540338c8de1d254236a56cbd9 [skip ci]; NEEDS-COORDINATOR cleared.
