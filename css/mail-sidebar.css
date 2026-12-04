@@ -404,141 +404,75 @@ body:has(.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle) .or-mail-connect
 	color: inherit;
 }
 
-/* The picked row keeps its tint while it is connected (MlConnectionsStates, state 4). */
-.or-action-picked {
+/* Koppelingen: one row with the search field, the magnifier and the plus. */
+.or-connect-row {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
 }
 
-.or-action-result--picked {
-	background: var(--color-primary-element-light);
-	cursor: default;
+.or-connect-row__bar {
+	display: flex;
+	align-items: flex-end;
+	gap: 8px;
 }
 
-.or-action-nomatch {
-	margin: 8px 0 0;
-	padding: 0 10px;
-	font-size: 14px;
-	line-height: 21px;
-	color: var(--color-main-text);
+.or-connect-row__field {
+	flex: 1 1 auto;
+	min-width: 0;
 }
 
-/* One block per kind of item: a label, a search field and a "+ New" row. */
-.or-tab-actions > div {
+.or-connect-row__create {
+	flex: none;
+}
+
+.or-connect-row__busy {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 4px 2px;
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+}
+
+/* The matches, grouped per kind, as rows in the panel, not a floating menu. */
+.or-connect-results {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	gap: 8px;
 }
 
-.or-mail-sidebar .or-action-label {
-	display: block;
-	font-size: 14px;
+.or-connect-results__title {
+	padding: 0 10px;
+	font-size: 12px;
 	font-weight: 600;
-	line-height: 20px;
-	color: var(--color-main-text);
-	margin-bottom: 8px;
-}
-
-.or-action-search {
-	position: relative;
-}
-
-.or-action-search__icon {
-	position: absolute;
-	inset-inline-start: 12px;
-	top: 10px;
 	color: var(--color-text-maxcontrast);
-	pointer-events: none;
 }
 
-/* Id, type and class outrank core's input rules; the theme's input height needs important. */
-#openregister-mail-sidebar input.or-action-input {
-	width: 100%;
-	height: 40px !important;
-	min-height: 40px;
-	margin: 0;
-	padding: 0 12px 0 38px;
-	box-sizing: border-box;
-	border: 1px solid var(--color-border-dark);
-	border-radius: var(--border-radius-large, 10px);
-	background: var(--color-main-background);
-	color: var(--color-main-text);
-	font-size: 15px;
-}
-
-#openregister-mail-sidebar input.or-action-input:focus {
-	border-color: var(--color-primary-element);
-	outline: 2px solid var(--color-primary-element-light);
-}
-
-/* Matches list under the field, as rows in the panel, not a floating menu. */
-.or-action-results {
-	max-height: 240px;
-	overflow-y: auto;
-	list-style: none;
-	margin: 8px 0 0;
-	padding: 0;
-}
-
-.or-action-result {
+.or-connect-results__option {
 	padding: 6px 10px;
 	border-radius: var(--border-radius-element, 8px);
 	cursor: pointer;
 	font-size: 14px;
 }
 
-/* The first match leads, tinted as the board tints the best match. */
-.or-action-result:first-child {
-	background: var(--color-primary-element-light);
-}
-
-.or-action-result:hover,
-.or-action-result:focus-visible {
+.or-connect-results__option:hover {
 	background: var(--color-background-hover);
 }
 
-.or-action-result:focus-visible {
+.or-connect-results__option--active {
+	background: var(--color-primary-element-light);
 	outline: 2px solid var(--color-primary-element);
 	outline-offset: -2px;
 }
 
-.or-action-result-name {
-	color: var(--color-main-text);
-}
-
-.or-action-searching {
-	font-size: 12px;
-	color: var(--color-text-maxcontrast);
-	padding: 4px 0;
-}
-
-/* "+ New ... from this mail" is a quiet row, not a filled button. */
-#openregister-mail-sidebar button.or-action-create {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	width: 100%;
-	height: 40px;
-	margin: 8px 0 0;
+.or-connect-results__note {
+	margin: 0;
 	padding: 0 10px;
-	border: 0;
-	border-radius: var(--border-radius-element, 8px);
-	background-color: transparent;
-	color: var(--color-primary-element);
 	font-size: 14px;
-	font-weight: 500;
-	text-align: start;
-	cursor: pointer;
-}
-
-#openregister-mail-sidebar button.or-action-create:hover:not(:disabled) {
-	background-color: var(--color-background-hover);
-}
-
-#openregister-mail-sidebar button.or-action-create:disabled {
-	opacity: 0.6;
-	cursor: default;
+	line-height: 21px;
+	color: var(--color-text-maxcontrast);
 }
 
 /* What was found in the mail folds out from one row, as Options on the board. */
@@ -591,20 +525,6 @@ body:has(.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle) .or-mail-connect
 	white-space: nowrap;
 	text-overflow: ellipsis;
 	color: var(--color-text-maxcontrast);
-}
-
-/* Spinner shown while a connection is being made / a record created */
-.or-action-connecting {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding: 8px 2px;
-	font-size: 13px;
-	color: var(--color-text-maxcontrast);
-}
-
-.or-action-block--busy {
-	opacity: 0.85;
 }
 
 /* Empty / loading states */

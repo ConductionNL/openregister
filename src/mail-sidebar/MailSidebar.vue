@@ -27,13 +27,12 @@
 					{{ subject }}
 				</h3>
 
-				<ObjectsTab
-					ref="objectsTab"
+				<ActionsTab
+					ref="actionsTab"
 					:accountId="accountId"
 					:messageId="messageId"
-					:kindNames="kindNames"
-					@count="objectsCount = $event"
-					@objects="connected = $event" />
+					@linked="onLinked"
+					@titles="kindNames = $event" />
 
 				<p v-if="justConnected" class="or-mail-panel__connected" role="status">
 					<Check :size="18" class="or-mail-panel__connected-icon" />
@@ -43,12 +42,13 @@
 					</button>
 				</p>
 
-				<ActionsTab
-					ref="actionsTab"
+				<ObjectsTab
+					ref="objectsTab"
 					:accountId="accountId"
 					:messageId="messageId"
-					@linked="onLinked"
-					@titles="kindNames = $event" />
+					:kindNames="kindNames"
+					@count="objectsCount = $event"
+					@objects="connected = $event" />
 
 				<div class="or-mail-panel__found">
 					<button
@@ -279,7 +279,8 @@ export default {
 		},
 
 		/**
-		 * Search the first kind of item for a value found in the mail.
+		 * Search every kind of item for a value found in the mail: the value
+		 * fills the Connect to row.
 		 *
 		 * @param {string} value The found value.
 		 * @spec openspec/specs/mail-sidebar/spec.md
