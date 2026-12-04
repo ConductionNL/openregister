@@ -8288,3 +8288,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T09:12:15Z integrator-20261204T061930-5be7a188 GREEN tree 7a896734a5 on dev 7ee61dce51 prs 1 front=ok: Tests: 69544, Assertions: 248124, Errors: 7, Failures: 1, Warnings: 4, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
 2026-12-04T09:12:22Z helper-portaliq-1-20261204T085829-4666b741 helper-portaliq-1 portaliq#3540 merged: no demo portal on fresh install (FEEDBACK #7)
 2026-12-04T09:12:29Z helper-pipelinq-1-20261204T085804-dee9833b helper-pipelinq-1 run end: pipelinq#4601 merged (nc-vue 2.312.0-dev.7, HANDBACK feedback item 12); other pipelinq changes gated; lease released [skip ci]
+2026-12-04T09:16:24Z session-20261204T085847-3004ba3e demo-school DONE TASK no-portal education: learniq#3105 bf1cfcb4, launchpad#3326 3b397290 merged; lease released
