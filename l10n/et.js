@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Toimingute õigused",
     "Action:" : "Toiming:",
     "Actions" : "Toimingud",
+    "Actions for {name}" : "Toimingud: {name}",
     "Active" : "Aktiivne",
     "Active Collections" : "Aktiivsed kollektsioonid",
     "Active Filters" : "Aktiivsed filtrid",

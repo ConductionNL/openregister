@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Aðgerðaréttindi",
     "Action:" : "Aðgerð:",
     "Actions" : "Aðgerðir",
+    "Actions for {name}" : "Aðgerðir fyrir {name}",
     "Active" : "Virkur",
     "Active Collections" : "Virkar söfn",
     "Active Filters" : "Virkir síar",

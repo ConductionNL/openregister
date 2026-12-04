@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Δικαιώματα ενεργειών",
     "Action:" : "Ενέργεια:",
     "Actions" : "Ενέργειες",
+    "Actions for {name}" : "Ενέργειες για {name}",
     "Active" : "Ενεργό",
     "Active Collections" : "Ενεργές συλλογές",
     "Active Filters" : "Ενεργά φίλτρα",

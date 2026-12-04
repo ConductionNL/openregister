@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Права на действия",
     "Action:" : "Действие:",
     "Actions" : "Действия",
+    "Actions for {name}" : "Действия для {name}",
     "Active" : "Активный",
     "Active Collections" : "Активные коллекции",
     "Active Filters" : "Активные фильтры",

@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Të drejtat e veprimeve",
     "Action:" : "Veprim:",
     "Actions" : "Veprime",
+    "Actions for {name}" : "Veprime për {name}",
     "Active" : "Aktiv",
     "Active Collections" : "Koleksionet Aktive",
     "Active Filters" : "Filtrat Aktiv",

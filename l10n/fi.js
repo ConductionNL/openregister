@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Toimintaoikeudet",
     "Action:" : "Toiminto:",
     "Actions" : "Toiminnot",
+    "Actions for {name}" : "Toiminnot: {name}",
     "Active" : "Aktiivinen",
     "Active Collections" : "Aktiiviset kokoelmat",
     "Active Filters" : "Aktiiviset suodattimet",

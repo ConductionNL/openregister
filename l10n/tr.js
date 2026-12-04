@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Eylem hakları",
     "Action:" : "Eylem:",
     "Actions" : "Eylemler",
+    "Actions for {name}" : "{name} için eylemler",
     "Active" : "Etkin",
     "Active Collections" : "Etkin Koleksiyonlar",
     "Active Filters" : "Etkin Filtreler",

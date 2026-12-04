@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Veiksmų teisės",
     "Action:" : "Veiksmas:",
     "Actions" : "Veiksmai",
+    "Actions for {name}" : "Veiksmai: {name}",
     "Active" : "Aktyvus",
     "Active Collections" : "Aktyvios kolekcijos",
     "Active Filters" : "Aktyvūs filtrai",

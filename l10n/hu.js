@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Műveleti jogok",
     "Action:" : "Művelet:",
     "Actions" : "Műveletek",
+    "Actions for {name}" : "Műveletek: {name}",
     "Active" : "Aktív",
     "Active Collections" : "Aktív gyűjtemények",
     "Active Filters" : "Aktív szűrők",

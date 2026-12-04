@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Drittijiet tal-azzjonijiet",
     "Action:" : "Azzjoni:",
     "Actions" : "Azzjonijiet",
+    "Actions for {name}" : "Azzjonijiet għal {name}",
     "Active" : "Attiv",
     "Active Collections" : "Ġabriet Attivi",
     "Active Filters" : "Filtri Attivi",

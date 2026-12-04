@@ -3,7 +3,7 @@
 		class="or-tab-objects"
 		:aria-label="t('openregister', 'Connected to')">
 		<h4 class="or-mail-panel__section-title">
-			{{ t('openregister', 'Connected to') }}
+			{{ t('openregister', 'Connected to') }}<span v-if="objects.length > 0" class="or-mail-panel__count"> · {{ objects.length }}</span>
 		</h4>
 		<div v-if="loading" class="or-tab-loading">
 			<NcLoadingIcon :size="20" />
@@ -13,82 +13,22 @@
 			{{ t('openregister', 'Not connected to anything yet.') }}
 		</p>
 		<div v-else class="or-mail-object-list">
-			<div
+			<ConnectedCard
 				v-for="obj in objects"
 				:key="obj.uuid"
-				class="or-mail-object-card"
-				:class="{ 'or-mail-object-card--drop-target': dropTarget === obj.uuid }"
+				:kind="kindOf(obj)"
+				:identifier="String(objectIdentifier(detail(obj)) || '')"
+				:name="String(displayName(obj))"
+				:status="objectStatus(detail(obj))"
+				:handler="nameOf(objectHandler(detail(obj)))"
+				:href="objectUrl(obj)"
+				:dropTarget="dropTarget === obj.uuid"
+				:testId="obj.uuid"
+				@add="openAdd($event, obj)"
+				@unlink="promptUnlink(obj)"
 				@dragover.prevent="onAttachmentDragOver($event, obj)"
 				@dragleave="onAttachmentDragLeave(obj)"
-				@drop.prevent="onAttachmentDrop($event, obj)">
-				<div class="or-mail-object-card__header">
-					<span class="or-mail-object-card__kind">
-						<span class="or-mail-object-card__schema">{{ kindOf(obj) }}</span>
-						<span v-if="objectIdentifier(detail(obj))" class="or-mail-object-card__id">#{{ objectIdentifier(detail(obj)) }}</span>
-					</span>
-					<NcButton
-						variant="tertiary"
-						:aria-label="
-							t('openregister', 'Remove connection to {name}', {
-								name: displayName(obj),
-							})
-						"
-						@click="promptUnlink(obj)">
-						<template #icon>
-							<Close :size="20" />
-						</template>
-					</NcButton>
-				</div>
-				<a
-					class="or-mail-object-card__title"
-					:href="objectUrl(obj)"
-					:title="t('openregister', 'Open connected item')">
-					{{ displayName(obj) }}
-				</a>
-				<p v-if="objectSubline(detail(obj))" class="or-mail-object-card__sub">
-					{{ objectSubline(detail(obj)) }}
-				</p>
-				<ObjectStatus
-					class="or-mail-object-card__status"
-					:status="objectStatus(detail(obj))"
-					:handler="nameOf(objectHandler(detail(obj)))" />
-				<div class="or-mail-object-card__actions">
-					<NcButton
-						variant="tertiary"
-						size="small"
-						:data-testid="`or-mail-add-note-${obj.uuid}`"
-						@click="openAdd('note', obj)">
-						<template #icon>
-							<NoteEditOutline :size="16" />
-						</template>
-						{{ t('openregister', 'Add note') }}
-					</NcButton>
-					<NcButton
-						variant="tertiary"
-						size="small"
-						:data-testid="`or-mail-add-task-${obj.uuid}`"
-						@click="openAdd('task', obj)">
-						<template #icon>
-							<CheckboxMarkedCirclePlusOutline :size="16" />
-						</template>
-						{{ t('openregister', 'Add task') }}
-					</NcButton>
-					<NcButton
-						variant="tertiary"
-						size="small"
-						:data-testid="`or-mail-add-card-${obj.uuid}`"
-						@click="openAdd('card', obj)">
-						<template #icon>
-							<TableLargePlus :size="16" />
-						</template>
-						{{ t('openregister', 'Add card') }}
-					</NcButton>
-				</div>
-				<p v-if="dropTarget === obj.uuid" class="or-mail-object-card__drop">
-					<Paperclip :size="16" />
-					{{ t('openregister', 'Drop an attachment here to add it') }}
-				</p>
-			</div>
+				@drop.prevent="onAttachmentDrop($event, obj)" />
 		</div>
 
 		<AddToConnectedItemDialog
@@ -121,20 +61,15 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
  */
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
-import CheckboxMarkedCirclePlusOutline from 'vue-material-design-icons/CheckboxMarkedCirclePlusOutline.vue'
-import Close from 'vue-material-design-icons/Close.vue'
-import NoteEditOutline from 'vue-material-design-icons/NoteEditOutline.vue'
-import Paperclip from 'vue-material-design-icons/Paperclip.vue'
-import TableLargePlus from 'vue-material-design-icons/TableLargePlus.vue'
+import { NcLoadingIcon } from '@nextcloud/vue'
 import AddToConnectedItemDialog from '../../dialogs/mail/AddToConnectedItemDialog.vue'
 import RemoveConnectionDialog from '../../dialogs/mail/RemoveConnectionDialog.vue'
-import ObjectStatus from './ObjectStatus.vue'
+import ConnectedCard from './ConnectedCard.vue'
 import { mailMessageTab } from '../composables/mailMessageTab.js'
 import { ATTACHMENT_MIME } from '../composables/useAttachmentDrag.js'
 import { openMailUrl } from '../connectedItemActions.js'
 import { displayNameOf } from '../displayNames.js'
-import { objectHandler, objectIdentifier, objectStatus, objectSubline } from '../objectRow.js'
+import { objectHandler, objectIdentifier, objectStatus } from '../objectRow.js'
 
 /**
  * The toast for an attachment added to an object.
@@ -166,14 +101,8 @@ export default {
 	name: 'ObjectsTab',
 	components: {
 		AddToConnectedItemDialog,
-		CheckboxMarkedCirclePlusOutline,
-		NcButton,
-		NoteEditOutline,
-		TableLargePlus,
+		ConnectedCard,
 		NcLoadingIcon,
-		Close,
-		ObjectStatus,
-		Paperclip,
 		RemoveConnectionDialog,
 	},
 
@@ -242,7 +171,6 @@ export default {
 
 		t,
 		objectIdentifier,
-		objectSubline,
 		objectStatus,
 		objectHandler,
 

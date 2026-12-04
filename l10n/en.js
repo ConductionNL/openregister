@@ -111,6 +111,7 @@ OC.L10N.register(
     "Actions" : "Actions",
     "Actions for this destruction list" : "Actions for this destruction list",
     "Actions for this transfer" : "Actions for this transfer",
+    "Actions for {name}" : "Actions for {name}",
     "Active" : "Active",
     "Active Collections" : "Active Collections",
     "Active Filters" : "Active Filters",

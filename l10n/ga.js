@@ -95,6 +95,7 @@ OC.L10N.register(
     "Action rights" : "Cearta gníomhaíochta",
     "Action:" : "Gníomh:",
     "Actions" : "Gníomhartha",
+    "Actions for {name}" : "Gníomhartha do {name}",
     "Active" : "Gníomhach",
     "Active Collections" : "Bailiúcháin Ghníomhacha",
     "Active Filters" : "Scagairí Gníomhacha",
