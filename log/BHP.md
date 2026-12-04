@@ -8,3 +8,4 @@
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2852 once merged>
 - 2026-12-04T07:17Z run 1 end (lease released). Next: launchpad pages (LpStart, LpToday, LpDepartment, LpManagement1440, LpIntranet1440) with ds=baarn vs live once MEASURED lands; seed texts still say Zuiddrecht in launchpad content (Ruben: Baarn in every text) - to check against the report.
 - RUNNING 2026-12-04T07:42Z
+- MEASURED zuiddrecht-baarn 20261204-0649 reports/zuiddrecht-baarn/20261204-0649 (run 47279957601, dev heads, before #2851/#2852/#83) AppMenu 45/0 DqHeader 12/0 DqSidebar 18/0 LpDepartment 11/5 LpIntranet1440 18/6 LpManagement1440 17/7 LpStart 14/6 LpToday 28/13 NcLogin 2/4

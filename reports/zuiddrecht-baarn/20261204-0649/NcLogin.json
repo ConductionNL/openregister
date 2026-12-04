@@ -1,0 +1,1164 @@
+{
+ "board": "NcLogin",
+ "url": "/login",
+ "height": 1020,
+ "measuredAt": "2026-12-04T06:47:24.693Z",
+ "exempted": {
+  "kinds": [
+   "banner"
+  ],
+  "board": [],
+  "live": []
+ },
+ "counts": {
+  "boardComponents": 2,
+  "liveComponents": 1,
+  "paired": 1,
+  "missingOnLive": 1,
+  "extraOnLive": 0,
+  "flaggedComponents": 1
+ },
+ "page": {
+  "board": {
+   "background": "rgb(244, 244, 244)",
+   "share": 100
+  },
+  "live": {
+   "background": "rgb(244, 244, 244)",
+   "share": 100
+  }
+ },
+ "components": [
+  {
+   "name": "Sign in to the workplace",
+   "role": "card",
+   "matchedBy": "title",
+   "board": {
+    "role": "card",
+    "rect": {
+     "x": 509,
+     "y": 223,
+     "w": 422,
+     "h": 610.5
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 0,
+      "bottom": 32,
+      "left": 0,
+      "right": 0
+     },
+     "margin": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(226, 232, 240)",
+     "borderRadius": 12,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "rgba(27, 28, 29, 0.06) 0px 2px 12px 0px",
+     "gap": null
+    },
+    "title": "Sign in to the workplace",
+    "header": {
+     "fontSize": 24,
+     "fontWeight": 300,
+     "lineHeight": 36,
+     "color": "rgb(26, 122, 191)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Calibri",
+     "titleInsetLeft": 33,
+     "titleInsetTop": 41,
+     "rowPadding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "rowBorderBottom": 0,
+     "rowHeight": 62.5,
+     "actions": 0,
+     "separator": 0,
+     "separatorColor": null
+    },
+    "content": {
+     "firstRowInsetLeft": 93,
+     "minInsetLeft": 33,
+     "gapBelowTitle": 61.5,
+     "insetTop": null,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 16,
+      "fontWeight": 600,
+      "lineHeight": 24,
+      "color": "rgb(255, 255, 255)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Calibri"
+     }
+    },
+    "cls": "main",
+    "libClass": null
+   },
+   "live": {
+    "role": "card",
+    "rect": {
+     "x": 509,
+     "y": 242.5,
+     "w": 422,
+     "h": 576
+    },
+    "frame": "border",
+    "depth": 0,
+    "props": {
+     "padding": {
+      "top": 36,
+      "bottom": 32,
+      "left": 32,
+      "right": 32
+     },
+     "margin": {
+      "top": 0,
+      "right": 39,
+      "bottom": 0,
+      "left": 39
+     },
+     "border": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+     },
+     "borderColor": "rgb(226, 232, 240)",
+     "borderRadius": 16,
+     "background": "rgb(255, 255, 255)",
+     "boxShadow": "rgba(51, 51, 51, 0.12) 0px 2px 12px 0px",
+     "gap": 18
+    },
+    "title": "Sign in to the workplace",
+    "header": {
+     "fontSize": 24,
+     "fontWeight": 700,
+     "lineHeight": 28.8,
+     "color": "rgb(26, 122, 191)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Calibri",
+     "titleInsetLeft": 33,
+     "titleInsetTop": 37,
+     "rowPadding": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+     },
+     "rowBorderBottom": 0,
+     "rowHeight": 51,
+     "actions": 0,
+     "separator": 0,
+     "separatorColor": null
+    },
+    "content": {
+     "firstRowInsetLeft": 93,
+     "minInsetLeft": 30,
+     "gapBelowTitle": 53,
+     "insetTop": null,
+     "centred": false,
+     "firstRowFont": {
+      "fontSize": 16,
+      "fontWeight": 600,
+      "lineHeight": 21,
+      "color": "rgb(255, 255, 255)",
+      "letterSpacing": 0,
+      "textTransform": "none",
+      "fontFamily": "Calibri"
+     }
+    },
+    "cls": "guest-box.login-box",
+    "libClass": null
+   },
+   "cropMismatchPct": 11.4,
+   "rows": [
+    {
+     "prop": "rect.w",
+     "board": 422,
+     "live": 422,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "rect.h",
+     "board": 610.5,
+     "live": 576,
+     "delta": -34.5,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.top",
+     "board": 0,
+     "live": 36,
+     "delta": 36,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.bottom",
+     "board": 32,
+     "live": 32,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.left",
+     "board": 0,
+     "live": 32,
+     "delta": 32,
+     "flag": null
+    },
+    {
+     "prop": "props.padding.right",
+     "board": 0,
+     "live": 32,
+     "delta": 32,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.top",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.right",
+     "board": 0,
+     "live": 39,
+     "delta": 39,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.bottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.margin.left",
+     "board": 0,
+     "live": 39,
+     "delta": 39,
+     "flag": null
+    },
+    {
+     "prop": "props.border.top",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.right",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.bottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.border.left",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(226, 232, 240)",
+     "live": "rgb(226, 232, 240)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 12,
+     "live": 16,
+     "delta": 4,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "rgba(27, 28, 29, 0.06) 0px 2px 12px 0px",
+     "live": "rgba(51, 51, 51, 0.12) 0px 2px 12px 0px",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.gap",
+     "board": null,
+     "live": 18,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontSize",
+     "board": 24,
+     "live": 24,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.fontWeight",
+     "board": 300,
+     "live": 700,
+     "delta": 400,
+     "flag": "weight"
+    },
+    {
+     "prop": "header.lineHeight",
+     "board": 36,
+     "live": 28.8,
+     "delta": -7.2,
+     "flag": "spacing"
+    },
+    {
+     "prop": "header.color",
+     "board": "rgb(26, 122, 191)",
+     "live": "rgb(26, 122, 191)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontFamily",
+     "board": "Calibri",
+     "live": "Calibri",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetLeft",
+     "board": 33,
+     "live": 33,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.titleInsetTop",
+     "board": 41,
+     "live": 37,
+     "delta": -4,
+     "flag": "spacing"
+    },
+    {
+     "prop": "header.rowBorderBottom",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.actions",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.separator",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "content.firstRowInsetLeft",
+     "board": 93,
+     "live": 93,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "content.minInsetLeft",
+     "board": 33,
+     "live": 30,
+     "delta": -3,
+     "flag": "spacing"
+    },
+    {
+     "prop": "content.gapBelowTitle",
+     "board": 61.5,
+     "live": 53,
+     "delta": -8.5,
+     "flag": "spacing"
+    },
+    {
+     "prop": "content.insetTop",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 6,
+   "score": 11.3
+  }
+ ],
+ "elements": [
+  {
+   "kind": "button",
+   "label": "Sign in with your municipal account",
+   "inControl": null,
+   "matchedBy": "label",
+   "board": {
+    "inRow": false,
+    "kind": "button",
+    "label": "Sign in with your municipal account",
+    "inControl": null,
+    "interactive": true,
+    "container": 1,
+    "rect": {
+     "x": 542,
+     "y": 341.5,
+     "w": 356,
+     "h": 46
+    },
+    "props": {
+     "h": 46,
+     "borderRadius": 0,
+     "border": 0,
+     "borderColor": null,
+     "background": "rgb(26, 122, 191)",
+     "color": "rgb(255, 255, 255)",
+     "fontSize": 16,
+     "fontWeight": 600,
+     "paddingLeft": 0,
+     "paddingRight": 0,
+     "textInsetLeft": 60,
+     "icon": false,
+     "text": true,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "live": {
+    "inRow": false,
+    "kind": "button",
+    "label": "Sign in with your municipal account",
+    "inControl": null,
+    "interactive": true,
+    "container": 1,
+    "rect": {
+     "x": 542,
+     "y": 348.5,
+     "w": 356,
+     "h": 46
+    },
+    "props": {
+     "h": 46,
+     "borderRadius": 0,
+     "border": 0,
+     "borderColor": null,
+     "background": "rgb(26, 122, 191)",
+     "color": "rgb(255, 255, 255)",
+     "fontSize": 16,
+     "fontWeight": 600,
+     "paddingLeft": 16,
+     "paddingRight": 16,
+     "textInsetLeft": 60,
+     "icon": false,
+     "text": true,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "cropMismatchPct": 0,
+   "rows": [
+    {
+     "prop": "h",
+     "board": 46,
+     "live": 46,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "paddingLeft",
+     "board": 0,
+     "live": 16,
+     "delta": 16,
+     "flag": null
+    },
+    {
+     "prop": "paddingRight",
+     "board": 0,
+     "live": 16,
+     "delta": 16,
+     "flag": "spacing"
+    },
+    {
+     "prop": "border",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "background",
+     "board": "rgb(26, 122, 191)",
+     "live": "rgb(26, 122, 191)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "color",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "fontSize",
+     "board": 16,
+     "live": 16,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "fontWeight",
+     "board": 600,
+     "live": 600,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "icon",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "badge",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 1
+  },
+  {
+   "kind": "field",
+   "label": "Username or email",
+   "inControl": null,
+   "matchedBy": "label",
+   "board": {
+    "inRow": false,
+    "kind": "field",
+    "label": "Username or email",
+    "inControl": null,
+    "interactive": false,
+    "container": 1,
+    "rect": {
+     "x": 542,
+     "y": 471.5,
+     "w": 356,
+     "h": 44
+    },
+    "props": {
+     "h": 44,
+     "borderRadius": 0,
+     "border": 1,
+     "borderColor": "rgb(135, 135, 135)",
+     "innerBorder": 0,
+     "innerBorderColor": null,
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "paddingLeft": 12,
+     "paddingRight": 12,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "live": {
+    "inRow": false,
+    "kind": "field",
+    "label": "Username or email",
+    "inControl": null,
+    "interactive": false,
+    "container": 2,
+    "rect": {
+     "x": 542,
+     "y": 470.5,
+     "w": 356,
+     "h": 44
+    },
+    "props": {
+     "h": 44,
+     "borderRadius": 0,
+     "border": 1,
+     "borderColor": "rgb(135, 135, 135)",
+     "innerBorder": 0,
+     "innerBorderColor": null,
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(51, 51, 51)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "paddingLeft": 12,
+     "paddingRight": 12,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "cropMismatchPct": 0,
+   "rows": [
+    {
+     "prop": "h",
+     "board": 44,
+     "live": 44,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "border",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderColor",
+     "board": "rgb(135, 135, 135)",
+     "live": "rgb(135, 135, 135)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "innerBorder",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "icon",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "badge",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0
+  },
+  {
+   "kind": "field",
+   "label": "Password",
+   "inControl": null,
+   "matchedBy": "label",
+   "board": {
+    "inRow": false,
+    "kind": "field",
+    "label": "Password",
+    "inControl": null,
+    "interactive": false,
+    "container": 1,
+    "rect": {
+     "x": 542,
+     "y": 560.5,
+     "w": 356,
+     "h": 44
+    },
+    "props": {
+     "h": 44,
+     "borderRadius": 0,
+     "border": 1,
+     "borderColor": "rgb(135, 135, 135)",
+     "innerBorder": 0,
+     "innerBorderColor": null,
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "paddingLeft": 12,
+     "paddingRight": 12,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "live": {
+    "inRow": false,
+    "kind": "field",
+    "label": "Password",
+    "inControl": null,
+    "interactive": false,
+    "container": 2,
+    "rect": {
+     "x": 542,
+     "y": 555.5,
+     "w": 356,
+     "h": 44
+    },
+    "props": {
+     "h": 44,
+     "borderRadius": 0,
+     "border": 1,
+     "borderColor": "rgb(135, 135, 135)",
+     "innerBorder": 0,
+     "innerBorderColor": null,
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(51, 51, 51)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "paddingLeft": 12,
+     "paddingRight": 44,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "cropMismatchPct": 0.2,
+   "rows": [
+    {
+     "prop": "h",
+     "board": 44,
+     "live": 44,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "border",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderColor",
+     "board": "rgb(135, 135, 135)",
+     "live": "rgb(135, 135, 135)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "innerBorder",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "icon",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "badge",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0
+  },
+  {
+   "kind": "toggle",
+   "label": "Remember me",
+   "inControl": null,
+   "matchedBy": "label",
+   "board": {
+    "inRow": false,
+    "kind": "toggle",
+    "label": "Remember me",
+    "inControl": null,
+    "interactive": false,
+    "container": 1,
+    "rect": {
+     "x": 542,
+     "y": 624,
+     "w": 18,
+     "h": 18
+    },
+    "props": {
+     "h": 18,
+     "borderRadius": 0,
+     "border": 0,
+     "borderColor": null,
+     "background": null,
+     "native": true,
+     "color": "rgb(0, 0, 0)",
+     "fontSize": 13.3333,
+     "fontWeight": 400,
+     "paddingLeft": 0,
+     "paddingRight": 0,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "live": {
+    "inRow": false,
+    "kind": "toggle",
+    "label": "Remember me",
+    "inControl": null,
+    "interactive": true,
+    "container": 2,
+    "rect": {
+     "x": 539,
+     "y": 614.5,
+     "w": 24,
+     "h": 24
+    },
+    "props": {
+     "h": 24,
+     "borderRadius": null,
+     "border": 0,
+     "borderColor": null,
+     "background": null,
+     "color": "rgb(26, 122, 191)",
+     "fontSize": 15,
+     "fontWeight": 500,
+     "paddingLeft": 0,
+     "paddingRight": 0,
+     "icon": false,
+     "text": false,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "cropMismatchPct": 52.2,
+   "rows": [
+    {
+     "prop": "h",
+     "board": 18,
+     "live": 24,
+     "delta": 6,
+     "flag": "spacing"
+    },
+    {
+     "prop": "background",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "badge",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 1
+  },
+  {
+   "kind": "button",
+   "label": "Sign in",
+   "inControl": null,
+   "matchedBy": "label",
+   "board": {
+    "inRow": false,
+    "kind": "button",
+    "label": "Sign in",
+    "inControl": null,
+    "interactive": true,
+    "container": 1,
+    "rect": {
+     "x": 542,
+     "y": 661.5,
+     "w": 356,
+     "h": 46
+    },
+    "props": {
+     "h": 46,
+     "borderRadius": 0,
+     "border": 1,
+     "borderColor": "rgb(135, 135, 135)",
+     "background": "rgb(255, 255, 255)",
+     "color": "rgb(51, 51, 51)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "paddingLeft": 6,
+     "paddingRight": 6,
+     "textInsetLeft": 158,
+     "icon": false,
+     "text": true,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "live": {
+    "inRow": false,
+    "kind": "button",
+    "label": "Sign in",
+    "inControl": null,
+    "interactive": true,
+    "container": 2,
+    "rect": {
+     "x": 542,
+     "y": 653.5,
+     "w": 356,
+     "h": 46
+    },
+    "props": {
+     "h": 46,
+     "borderRadius": 0,
+     "border": 1,
+     "borderColor": "rgb(26, 122, 191)",
+     "background": "rgb(26, 122, 191)",
+     "color": "rgb(255, 255, 255)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "paddingLeft": 16,
+     "paddingRight": 16,
+     "textInsetLeft": 158,
+     "icon": false,
+     "text": true,
+     "badge": false,
+     "gapNext": null
+    }
+   },
+   "cropMismatchPct": 99.5,
+   "rows": [
+    {
+     "prop": "h",
+     "board": 46,
+     "live": 46,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "paddingLeft",
+     "board": 6,
+     "live": 16,
+     "delta": 10,
+     "flag": null
+    },
+    {
+     "prop": "paddingRight",
+     "board": 6,
+     "live": 16,
+     "delta": 10,
+     "flag": "spacing"
+    },
+    {
+     "prop": "border",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "borderColor",
+     "board": "rgb(135, 135, 135)",
+     "live": "rgb(26, 122, 191)",
+     "delta": null,
+     "flag": "color"
+    },
+    {
+     "prop": "background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(26, 122, 191)",
+     "delta": null,
+     "flag": "color"
+    },
+    {
+     "prop": "color",
+     "board": "rgb(51, 51, 51)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": "color"
+    },
+    {
+     "prop": "fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "icon",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "badge",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 4
+  }
+ ],
+ "missingElements": [],
+ "extraElements": [
+  {
+   "kind": "button",
+   "label": "Show password",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 826,
+    "y": 555.5,
+    "w": 70,
+    "h": 44
+   },
+   "props": {
+    "h": 44,
+    "borderRadius": 0,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(26, 122, 191)",
+    "fontSize": 15,
+    "fontWeight": 400,
+    "paddingLeft": 16,
+    "paddingRight": 16,
+    "icon": true,
+    "text": false,
+    "badge": false,
+    "gapNext": null
+   }
+  }
+ ],
+ "notMeasured": [],
+ "icons": [],
+ "missingOnLive": [
+  {
+   "role": "pageHeader",
+   "title": "Sign in to the workplace",
+   "rect": {
+    "x": 542,
+    "y": 261,
+    "w": 356,
+    "h": 62.5
+   }
+  }
+ ],
+ "blockedWrites": [],
+ "extraOnLive": [],
+ "timings": {
+  "launch": 116,
+  "board": 1524,
+  "login": 68,
+  "load": 2446,
+  "steps": 0,
+  "settle": 1512,
+  "tables": 2021,
+  "screenshot": 44,
+  "extract": 38,
+  "compare": 158,
+  "write": 3,
+  "total": 7930
+ }
+}

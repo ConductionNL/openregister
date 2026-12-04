@@ -1,0 +1,588 @@
+{
+ "board": "DqHeader",
+ "url": "/apps/dossiq/",
+ "chrome": true,
+ "height": 68,
+ "measuredAt": "2026-12-04T06:46:21.674Z",
+ "exempted": {
+  "kinds": [
+   "banner"
+  ],
+  "board": [],
+  "live": []
+ },
+ "counts": {
+  "boardComponents": 13,
+  "liveComponents": 19,
+  "paired": 4,
+  "missingOnLive": 9,
+  "extraOnLive": 1,
+  "flaggedComponents": 2
+ },
+ "page": {
+  "board": null,
+  "live": null
+ },
+ "components": [
+  {
+   "name": "header: bar",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: bar",
+    "title": "header: bar",
+    "label": null,
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 68
+    },
+    "props": {
+     "h": 68,
+     "background": "rgb(255, 255, 255)",
+     "borderBottom": 1,
+     "borderBottomColor": "rgb(226, 232, 240)",
+     "boxShadow": "none"
+    },
+    "cls": "header",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: bar",
+    "title": "header: bar",
+    "label": null,
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 68
+    },
+    "props": {
+     "h": 68,
+     "background": "rgb(255, 255, 255)",
+     "borderBottom": 1,
+     "borderBottomColor": "rgb(226, 232, 240)",
+     "boxShadow": "none"
+    },
+    "cls": "header",
+    "libClass": null
+   },
+   "cropMismatchPct": 5.8,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: bar",
+     "live": "header: bar",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 68,
+     "live": 68,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderBottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderBottomColor",
+     "board": "rgb(226, 232, 240)",
+     "live": "rgb(226, 232, 240)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: band",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: band",
+    "title": "header: band",
+    "label": null,
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 4
+    },
+    "props": {
+     "h": 4,
+     "gradient": "gradient",
+     "background": null
+    },
+    "cls": "header",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: band",
+    "title": "header: band",
+    "label": null,
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 4
+    },
+    "props": {
+     "h": 4,
+     "gradient": "gradient",
+     "background": null
+    },
+    "cls": "header",
+    "libClass": null
+   },
+   "cropMismatchPct": 0,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: band",
+     "live": "header: band",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 4,
+     "live": 4,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.gradient",
+     "board": "gradient",
+     "live": "gradient",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "header: logo",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: logo",
+    "title": "header: logo",
+    "label": null,
+    "rect": {
+     "x": 20,
+     "y": 16.5,
+     "w": 34,
+     "h": 34
+    },
+    "props": {
+     "w": 34,
+     "h": 34,
+     "insetLeft": 20,
+     "middle": 0
+    },
+    "cls": "img",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: logo",
+    "title": "header: logo",
+    "label": null,
+    "rect": {
+     "x": 14,
+     "y": 1,
+     "w": 200,
+     "h": 65
+    },
+    "props": {
+     "w": 200,
+     "h": 65,
+     "insetLeft": 14,
+     "middle": 0
+    },
+    "cls": "logo.logo-icon",
+    "libClass": null
+   },
+   "cropMismatchPct": 75.9,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: logo",
+     "live": "header: logo",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 34,
+     "live": 200,
+     "delta": 166,
+     "flag": "size"
+    },
+    {
+     "prop": "props.h",
+     "board": 34,
+     "live": 65,
+     "delta": 31,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 20,
+     "live": 14,
+     "delta": -6,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 3,
+   "score": 7.8
+  },
+  {
+   "name": "header: search",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "header: search",
+    "title": "header: search",
+    "label": null,
+    "rect": {
+     "x": 437,
+     "y": 11.5,
+     "w": 560,
+     "h": 44
+    },
+    "props": {
+     "w": 560,
+     "h": 44,
+     "borderRadius": 0,
+     "border": 1,
+     "borderColor": "rgb(135, 135, 135)",
+     "borderBottom": 1,
+     "background": "rgb(244, 244, 244)",
+     "fontSize": 15,
+     "textInsetLeft": 42,
+     "iconSize": 18,
+     "middle": 0
+    },
+    "cls": "input",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "header: search",
+    "title": "header: search",
+    "label": null,
+    "rect": {
+     "x": 468,
+     "y": 11.5,
+     "w": 501,
+     "h": 44
+    },
+    "props": {
+     "w": 501,
+     "h": 44,
+     "borderRadius": 22,
+     "border": 1,
+     "borderColor": "rgb(135, 135, 135)",
+     "borderBottom": 1,
+     "background": "rgb(244, 244, 244)",
+     "fontSize": 15,
+     "textInsetLeft": 153,
+     "iconSize": 20,
+     "middle": 0
+    },
+    "cls": "unified-search-input__button",
+    "libClass": null
+   },
+   "cropMismatchPct": 5.9,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "header: search",
+     "live": "header: search",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 560,
+     "live": 501,
+     "delta": -59,
+     "flag": "size"
+    },
+    {
+     "prop": "props.h",
+     "board": 44,
+     "live": 44,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 22,
+     "delta": 22,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.border",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderColor",
+     "board": "rgb(135, 135, 135)",
+     "live": "rgb(135, 135, 135)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderBottom",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(244, 244, 244)",
+     "live": "rgb(244, 244, 244)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 153,
+     "delta": 111,
+     "flag": "spacing"
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 18,
+     "live": 20,
+     "delta": 2,
+     "flag": null
+    },
+    {
+     "prop": "props.middle",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 3,
+   "score": 9
+  }
+ ],
+ "elements": [],
+ "missingElements": [],
+ "extraElements": [],
+ "notMeasured": [],
+ "icons": [],
+ "missingOnLive": [
+  {
+   "role": "chrome",
+   "title": "header: organisation",
+   "rect": {
+    "x": 64,
+    "y": 15.7,
+    "w": 89.2,
+    "h": 14.9
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "header: app name",
+   "rect": {
+    "x": 64,
+    "y": 30.6,
+    "w": 89.2,
+    "h": 20.7
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "header: separator 1",
+   "rect": {
+    "x": 263,
+    "y": 19.5,
+    "w": 1,
+    "h": 28
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "header: separator 2",
+   "rect": {
+    "x": 1231.5,
+    "y": 19.5,
+    "w": 1,
+    "h": 28
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "header: icon button All apps",
+   "rect": {
+    "x": 276,
+    "y": 13.5,
+    "w": 40,
+    "h": 40
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "header: icon button Create",
+   "rect": {
+    "x": 1075.5,
+    "y": 11.5,
+    "w": 44,
+    "h": 44
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "header: icon button Notifications",
+   "rect": {
+    "x": 1125.5,
+    "y": 11.5,
+    "w": 44,
+    "h": 44
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "header: icon button Contacts",
+   "rect": {
+    "x": 1175.5,
+    "y": 11.5,
+    "w": 44,
+    "h": 44
+   }
+  },
+  {
+   "role": "chrome",
+   "title": "header: button PJ Pieter Jansen Woo coordinator",
+   "rect": {
+    "x": 1244.5,
+    "y": 9.5,
+    "w": 175.5,
+    "h": 48
+   }
+  }
+ ],
+ "blockedWrites": [
+  "PUT /ocs/v2.php/apps/user_status/api/v1/heartbeat?format=json",
+  "POST /apps/openregister/api/v1/objects/reads",
+  "POST /apps/openregister/api/v1/objects/counts",
+  "POST /apps/openregister/api/v1/objects/reads"
+ ],
+ "extraOnLive": [
+  {
+   "role": "chrome",
+   "title": "header: avatar",
+   "rect": {
+    "x": 1378,
+    "y": 17.5,
+    "w": 32,
+    "h": 32
+   }
+  }
+ ],
+ "timings": {
+  "launch": 523,
+  "board": 1749,
+  "login": 30804,
+  "load": 19883,
+  "steps": 0,
+  "settle": 1521,
+  "tables": 2031,
+  "screenshot": 93,
+  "extract": 105,
+  "compare": 134,
+  "write": 4,
+  "total": 56847
+ }
+}

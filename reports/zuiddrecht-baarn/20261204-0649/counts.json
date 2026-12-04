@@ -1,0 +1,40 @@
+{
+ "boards": {
+  "DqHeader": {
+   "high": 12,
+   "medium": 0
+  },
+  "DqSidebar": {
+   "high": 18,
+   "medium": 0
+  },
+  "AppMenu": {
+   "high": 45,
+   "medium": 0
+  },
+  "NcLogin": {
+   "high": 2,
+   "medium": 4
+  },
+  "LpStart": {
+   "high": 14,
+   "medium": 6
+  },
+  "LpToday": {
+   "high": 28,
+   "medium": 13
+  },
+  "LpDepartment": {
+   "high": 11,
+   "medium": 5
+  },
+  "LpManagement1440": {
+   "high": 17,
+   "medium": 7
+  },
+  "LpIntranet1440": {
+   "high": 18,
+   "medium": 6
+  }
+ }
+}
