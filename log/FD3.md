@@ -176,3 +176,4 @@ NOTE PIN frankendesk LAUNCHPAD_REF=1beaec272c074f1598e3dc88fddd28fbd14d419b
 MEASURING frankendesk run 47323887564 (boards frankendesk-DqCases,frankendesk-LpToday; thematiq a7960f1, launchpad 1beaec2, rest apps.env)
 2026-12-04T11:17:46Z Lease released. Next run: read run 47323887564 (card radius/title gone? Mijn zaken structure?), then DqCases header per the open list.
 RUNNING 2026-12-04T11:30:04Z
+2026-12-04T11:32:50Z progress: dossiq#8165 opened (fix/frankendesk-my-cases-header-buttons, 0077df6): my-caseload overrides headerButtons [export 'Export' icon Upload, add primary] so DqCases' header reads Exporteren + Nieuwe zaak, no Downloaden/Acties. OpenSpec frankendesk-my-cases-header-buttons; vitest frankendeskCaseList 10 OK, eslint clean. Merge call hit a 502, GitHub reports merge in progress. Run 47323887564 still in progress. RUNNING 2026-12-04T11:32:50Z
