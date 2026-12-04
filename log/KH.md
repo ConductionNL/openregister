@@ -539,3 +539,4 @@ RUNNING 2026-12-04T09:20:09Z
 - 2026-12-04T09:21:35Z run 102 end. Event needed: run 47305738100 completed. Lease released.
 RUNNING 2026-12-04T09:48:39Z
 RUNNING 2026-12-04T11:20:16Z
+- 2026-12-04T11:20:54Z MEASURED kvk 20261204-0954 reports/kvk/20261204-0954 (run 47305738100, published by KH; dossiq c47de4a4, launchpad 98b1f5a4, workspace-demo 3e73412, smoke green): kvk-AppMenu 0/0, kvk-Dashboard 0/0, kvk-LpStart 0/0, kvk-LpTeamLead 0/0. Next: pin these refs in demos/kvk/apps.env.

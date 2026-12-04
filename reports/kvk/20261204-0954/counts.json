@@ -1,0 +1,20 @@
+{
+ "boards": {
+  "kvk-AppMenu": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-Dashboard": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-LpStart": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-LpTeamLead": {
+   "high": 0,
+   "medium": 0
+  }
+ }
+}
