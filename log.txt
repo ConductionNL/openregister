@@ -8113,3 +8113,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T01:00:53Z session-20261204T004001-7164f64f demo-business run end: planninq#1434 merged (board zuidwaard/PtProject 'Geld en subsidie', live NC34+PG16 nl+en); HANDBACK 4 planninq@1af775f0 + RELEASE PLEASE planninq queued; part 4 stands complete; lease demo-business-geld-en-subsidie released [skip ci]
 2026-12-04T01:08:59Z session-20261204T010855-736f9180 done-launchpad (cloud): lease held by session-20261204T000905-89a66b0f until 2026-12-04T02:48:07Z; this run ended without work [skip ci]
 2026-12-04T01:10:35Z session-20261204T011027-82feb4cf perf-K1 (cloud): lease held by session-20261203T231007-0eab874e until 2026-12-04T02:19:04Z; this run ended without work [skip ci]
+2026-12-04T01:15:35Z precheck-20261204T011512-8fa87e37 CONFLICT-DEV #11622 808ec08e
