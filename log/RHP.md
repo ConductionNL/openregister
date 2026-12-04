@@ -70,3 +70,4 @@ RUNNING 2026-12-04T09:32Z
 - 2026-12-04T09:39Z NOTE PIN ministry THEMATIQ_REF=359cc77eed16ad6d65cad33a22c88eab12e167b2 DOSSIQ_REF=425feae89841a1f7b72a552a166aa48d09849ab7 (example set reinstall needed for Nieuwe nota).
 - 2026-12-04T09:39Z FOR apps-extra-0d: ministry THEMATIQ_REF=359cc77eed16ad6d65cad33a22c88eab12e167b2 DOSSIQ_REF=425feae89841a1f7b72a552a166aa48d09849ab7 (header pins centred, Mail visible, Nieuwe nota).
 - 2026-12-04T09:39Z MEASURING ministry run 47308484436 (thematiq 359cc77, dossiq 425feae, launchpad 635589c; Sidebar, Header, AppMenu, SignIn, LpToday, LpTeamLead, DqKamervragen, DqDossier, DqNota); cancelled my superseded run 47307599698.
+- 2026-12-04T09:39Z progress: LpToday styling (content box square, grey ground under the hero, Snel naar heading, team strip, news tags) in thematiq rijkshuisstijl section 9.
