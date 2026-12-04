@@ -499,3 +499,9 @@ RUNNING 2026-12-04T07:15:09Z
 - 2026-12-04T08:14Z NOTE from KD2: LpTeamLead 26/5 in 20261204-0748 was measured on the generic /apps/launchpad/start page (launchpad #3290 opens slug start for signed-in users). workspace-demo #87 (merged b1127de) measures it at /apps/launchpad/ now; re-measure: kvk run 47295715403 (LpStart, LpTeamLead).
 RUNNING 2026-12-04T08:15:12Z
 - 2026-12-04T08:16Z run 90: the 20261204-0748 LpTeamLead 26/5 was measured on /apps/launchpad/start (wrong page, per KD2), so I'm not acting on its flags. Re-measure kvk run 47295715403 (LpStart, LpTeamLead at /apps/launchpad/) in progress since 08:13. Nothing buildable. Next: read compdiff-kvk from 47295715403 when completed. Lease released.
+- 2026-12-04T08:34Z coordinator FIXES from runner report gh-20261204-0704 (Image run 47279757137). IMPORTANT: the runner reports gh-20261204-0704 and 20261204-0748 measured LpStart/LpTeamLead on the GENERIC 'Vandaag' page: launchpad #3290 (ec729b2) makes /apps/launchpad/start open the slug-'start' dashboard. workspace-demo #87 (b1127de) moves both rows to /apps/launchpad/; measure LpStart/LpTeamLead only on workspace-demo main >= b1127de. Their 12:06 (20261203-1134) fix lists still stand. Comparison page (new URL, this account): https://claude.ai/artifact/8uLAi9u2ucxgA7rDSZBPXv
+- No new measurement of the team lead page: this run opened the generic "Vandaag" page (see PX). The 12:06 list stands.
+- Greeting band: greeting at y 135 (now 132.8) and date at y 119 (now 117). 1 high.
+- Figure tiles: second lines at the board's size, so the 3,4 tile is 170px wide (now 180). 1 high.
+- Agenda: 25px between the title and the first row (now 28.6). 1 high.
+- Doorlooptijd slow bar in KVK orange rgb 245, 102, 0 (now rgb 166, 86, 0); Werkvoorraad per medewerker footnote with the board's second sentence; Team vandaag presence dots once KH has presence.
