@@ -54,3 +54,4 @@ RUNNING 2026-12-04T07:37Z
 - 2026-12-04T08:57Z FOR apps-extra-0d: ministry THEMATIQ_REF=f489426bf0df66635163f978cf55281673d41084 with workspace-demo main >= 6993aef (AppMenu board, full-height header tabs, red bell count).
 - 2026-12-04T08:59Z FOR apps-extra-b9: the map mark at the left of the ministry header: thematiq f489426bf0df66635163f978cf55281673d41084 draws it once (the set's emblem img/logos/rijkshuisstijl-emblem.svg from #2857, 40x48; the 7b ::before fallback now only when no emblem). The 07:56 measurement (thematiq 765d446) already showed the map; d25f71d/8d66d5d7 need f489426 for a single mark.
 - 2026-12-04T08:57Z run 5 end. Next run: read run 47302080112 (artifact compdiff-ministry) and fix the next flags (Sidebar Mijn werk/Geavanceerd, LpToday cards); then Dossiq navigation entries and the Dq boards. Lease free.
+RUNNING 2026-12-04T09:12Z
