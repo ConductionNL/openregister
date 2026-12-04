@@ -2379,12 +2379,54 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // travel in $config['filters'] and are applied within the scoped table(s).
         unset($config['limit']);
 
+        $named = $this->countNamedTable(config: $config);
+        if ($named !== null) {
+            return $named;
+        }
+
         return $this->objectMapper->countAll(
             _filters: $config['filters'] ?? [],
             schema: $this->currentSchema,
             register: $this->currentRegister
         );
     }//end count()
+
+    /**
+     * Count the one table a count's filters name, as findAll() reads it.
+     *
+     * Without it a count whose filters name one register and one schema, but that
+     * set no context, probed every magic table (pipelinq's blast list: 0.6 s for 3 rows).
+     * The caller's context is put back afterwards.
+     *
+     * @param array $config The count() configuration.
+     *
+     * @return int|null The count, or null when the filters do not name one resolvable table.
+     *
+     * @spec openspec/specs/object-interactions/spec.md
+     */
+    private function countNamedTable(array $config): ?int
+    {
+        $register = $this->scalarFilter(config: $config, key: 'register');
+        $schema   = $this->scalarFilter(config: $config, key: 'schema');
+        if ($register === null || $schema === null) {
+            return null;
+        }
+
+        try {
+            return $this->preservingScope(
+                operation: function () use ($config, $register, $schema): int {
+                    $this->applyScope(register: $register, schema: $schema);
+                    return $this->objectMapper->countAll(
+                        _filters: ($config['filters'] ?? []),
+                        schema: $this->currentSchema,
+                        register: $this->currentRegister
+                    );
+                }
+            );
+        } catch (OcpDoesNotExistException | SchemaNotInRegisterException $e) {
+            return null;
+        }
+    }//end countNamedTable()
 
     /**
      * Find objects by their relations.
