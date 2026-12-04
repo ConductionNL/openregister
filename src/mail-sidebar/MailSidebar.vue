@@ -31,6 +31,7 @@
 					ref="objectsTab"
 					:accountId="accountId"
 					:messageId="messageId"
+					:kindNames="kindNames"
 					@count="objectsCount = $event"
 					@objects="connected = $event" />
 
@@ -46,7 +47,8 @@
 					ref="actionsTab"
 					:accountId="accountId"
 					:messageId="messageId"
-					@linked="onLinked" />
+					@linked="onLinked"
+					@titles="kindNames = $event" />
 
 				<div class="or-mail-panel__found">
 					<button
@@ -149,7 +151,7 @@ export default {
 		const connected = ref([])
 		const objectsTab = ref(null)
 		const addLabel = computed(() => (connected.value.length > 0
-			? t('openregister', 'Add to {name}', { name: sentenceName(connected.value[0].schema) })
+			? t('openregister', 'Add to {name}', { name: sentenceName(connected.value[0].kind || connected.value[0].schema) })
 			: ''))
 		useAddToObject(addLabel, (attachment) => objectsTab.value?.addAttachment(attachment))
 		useSubjectLine(connected)
@@ -165,6 +167,8 @@ export default {
 			objectsCount: null,
 			// The connection just made, for the "Connected to" line with Undo.
 			justConnected: null,
+			// What the reader calls each kind of item, by schema id (the create sections' names).
+			kindNames: {},
 		}
 	},
 
@@ -177,7 +181,7 @@ export default {
 		justConnectedText() {
 			const link = this.justConnected
 			if (!link) return ''
-			const name = sentenceName(link.schema?.title || '')
+			const name = link.name || sentenceName(link.schema?.title || '')
 			const number = objectIdentifier(link.object)
 			return number
 				? t('openregister', 'Connected to {name} #{number}', { name, number })
