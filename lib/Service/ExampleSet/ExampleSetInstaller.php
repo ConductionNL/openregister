@@ -309,6 +309,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		}
 
 		try {
+			// Before an adopted account's files are set up, or the set's files raise no file events.
+			$this->writers->files->setUpOwnAccountFirst();
 			// Every write of the run is the set's import, its run the set, so a history can leave the set's upkeep
 			// out and the trail can find one load. A row the set declares with its own cause keeps that cause.
 			return WriteCause::runAs(

@@ -266,4 +266,26 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 
 		$this->assertSame('locked', $this->files()->deleteAttached(new AttachedFile('9', 'a.pdf'), 'obj-1'));
 	}
+	public function testTheOwnFilesAccountIsSetUpBeforeAnyOther(): void {
+		$account = $this->createMock(\OCP\IUser::class);
+		$service = $this->createMock(FileService::class);
+		$service->method('getUser')->willReturn($account);
+		$setup = $this->createMock(\OCP\Files\ISetupManager::class);
+		$setup->expects($this->once())->method('setupForUser')->with($account);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap([
+			[FileService::class, $service],
+			[\OCP\Files\ISetupManager::class, $setup],
+		]);
+
+		(new ExampleSetFiles($container))->setUpOwnAccountFirst();
+	}
+
+	public function testSettingUpTheOwnFilesAccountNeverThrows(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no account'));
+
+		(new ExampleSetFiles($container))->setUpOwnAccountFirst();
+		$this->addToAssertionCount(1);
+	}
 }//end class

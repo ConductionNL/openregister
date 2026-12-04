@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCP\Files\IRootFolder;
+use OCP\Files\ISetupManager;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
@@ -65,6 +67,39 @@ class ExampleSetFiles {
 		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
+
+	/**
+	 * Set up OpenRegister's own files account before any other account in this process.
+	 *
+	 * Nextcloud raises its file events (NodeCreatedEvent and the rest) only for
+	 * files under the account whose files a process set up first. A set's files
+	 * are written into OpenRegister's account, so an install that set up an
+	 * adopted account first (an appointment, a profile) wrote them without a
+	 * single event, and an app that acts on a new file in the register tree
+	 * (dossiq homes a document into its case) never heard of them: on a fresh
+	 * instance with the accounts adopted, MVZ-2026-4021's nota stayed in its
+	 * record's folder, while a second run, or one without --adopt, homed it.
+	 * In a web request the signed-in account is already set up and this
+	 * changes nothing. It never throws: attach reports a failing file itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	public function setUpOwnAccountFirst(): void {
+		try {
+			$account = $this->container->get(FileService::class)->getUser();
+			if (interface_exists(ISetupManager::class) === true) {
+				$this->container->get(ISetupManager::class)->setupForUser($account);
+				return;
+			}
+
+			// Before Nextcloud 34: the user folder is set up on its first real use.
+			$this->container->get(IRootFolder::class)->getUserFolder($account->getUID())->getStorage();
+		} catch (Throwable) {
+			return;
+		}
+	}//end setUpOwnAccountFirst()
 
 	/**
 	 * Why the files of an object cannot be attached: each file that is not a
