@@ -99,3 +99,4 @@ RUNNING 2026-12-04T10:37Z
 - 2026-12-04T10:49Z FOR apps-extra-0d: ministry DOSSIQ_REF=054a7e4ab33dfe2566bbf4e41f2ef5af84f7f4fa (policy dossier DOS-2026-014; package beleidsdossier + voorbeeldzaken reinstall needed).
 - 2026-12-04T10:49Z run 9 end. Run 47315886043 still in progress (one run per lane, so no new dispatch). Next run: read 47315886043 (compdiff-ministry), then dispatch ministry with dossiq_ref=054a7e4 thematiq_ref=2bf4ef6 launchpad_ref=5de69f5 boards DqDossier,DqKamervragen,DqNota,Header,LpToday,LpTeamLead,SignIn; then DqDossier widgets (Kerngegevens, Nota's in dit dossier, Planning, Betrokkenen as the board). Lease free.
 - RUNNING 2026-12-04T11:17Z
+- 2026-12-04T11:17Z MEASURED ministry 20261204-1026 reports/ministry/20261204-1026 (run 47315886043; thematiq 2bf4ef6, launchpad 5de69f5, dossiq fe606f3): AppMenu 12/0, DqDossier 16/12, DqKamervragen 11/6, DqNota 19/11, Header 9/0, LpTeamLead 23/0, LpToday 32/3, Sidebar 8/0, SignIn 2/3.
