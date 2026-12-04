@@ -117,3 +117,4 @@
 - FOR workspace-demo: baarn THEMATIQ_REF=a2b56511 LAUNCHPAD_REF=8151b3ab WORKSPACE_DEMO_REF=e93d1690 (design-system main cd6180ab for the boards); zuiddrecht LAUNCHPAD_REF=8151b3ab (notice off its Today, same boards)
 - 2026-12-04T12:08Z run 11: cancelling run 47326751156 (thematiq 85c14c32) was refused in this box, so it runs on; no new dispatch this run (one run per lane).
 - 2026-12-04T12:08Z run 11 end (lease released). Next run: read run 47326751156 and publish; then dispatch zuiddrecht style=baarn boards=LpToday,LpStart,LpDepartment,DqHeader,AppMenu launchpad_ref=8151b3ab thematiq_ref=a2b56511 (design-system cd6180ab squares LpToday's cards); if LpToday then reads as its board, write FOR workspace-demo: #11 GOOD ENOUGH TO FILM. Then LpToday's acknowledgement card vs the board's announcement card, Today first heading.
+- RUNNING 2026-12-04T12:32Z
