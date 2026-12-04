@@ -1057,6 +1057,7 @@ components:
       - ".*/lib/Service/Rbac/GrantConstraints[.]php"
       - ".*/lib/Service/Rbac/GrantDeclaration[.]php"
       - ".*/lib/Service/Rbac/GrantHolder[.]php"
+      - ".*/lib/Service/Rbac/GrantHolderCeiling[.]php"
       - ".*/lib/Service/Rbac/GrantLookup[.]php"
       - ".*/lib/Service/Rbac/GrantManageGuard[.]php"
       - ".*/lib/Service/Rbac/GrantReportSources[.]php"
