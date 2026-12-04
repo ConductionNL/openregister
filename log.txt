@@ -8356,3 +8356,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T12:18:19Z cloud-merge-opencatalogi run ended at once (no merge, no build, no PR touched): opencatalogi stays wound down (FINISH-ORDER.md DEMO FOCUS; DOSSIQ AND PORTALIQ BACK IN keeps wound-down apps wound down; nothing lifts it as of 041a561); no task held [skip ci]
 2026-12-04T12:19:05Z cloud-merge-stackiq run: triage only (DEMO FOCUS, stackiq wound down); nothing merged or closed; open: #2419 (dependabot, base main), #1323 #1318 (beta); no task held [skip ci]
 2026-12-04T12:18:42Z session-20261204T121842-8580f498 helper-portaliq-1 run 12:1xZ ended at once: lane lease held by helper-portaliq-1-20261204T111823-803266cc (expires 13:31Z, active: took help-portaliq-form-in-reader-language 12:01:35Z); no work taken [skip ci]
+2026-12-04T12:19:28Z helper-portaliq-1-20261204T111823-803266cc helper-portaliq-1 merged portaliq#3552 (form in the page's language)
