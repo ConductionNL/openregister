@@ -1,7 +1,5 @@
 KOPPELINGEN SIDEBAR (Ruben 4 Dec, designed on Fable): OpenRegister's mail sidebar gets one 'Koppelen aan' row (cross-schema search, magnifier, + create menu), compact linked cards with one actions menu, and the task dialog gains assignee + task list. Spec: KOPPELINGEN-SIDEBAR.md; its 'Ruben's decisions' section overrides the open questions above it. Owner: the integrator. Hand back as `HANDBACK koppelingen-sidebar openregister@<sha>` (main).
 
-COORDINATOR AWAY (4 Dec, from 10:03Z: Ruben's laptop on standby, local sessions stopped): lanes keep running hourly and write HANDBACK lines here as usual; workspace-demo picks them up later. Merge your own PRs as always; a MERGE PLEASE waits for the next coordinator sweep, so take the next task meanwhile. Decide your own questions (DECISION line); nothing waits.
-
 FEEDBACK BEFORE MOVIES (Ruben 4 Dec): 'first build all our feedback, then make new movies'. The list with owners is FEEDBACK-BEFORE-MOVIES.md on this branch. Items owned by a lane here come first in that lane's queue; hand back with the item number. No movie is re-recorded until the list is done.
 
 NEXTCLOUD-VUE @dev PUBLISHING (4 Dec): merges carry [skip ci], so development does not publish by itself. The coordinator sweep now dispatches nextcloud-vue's Release on development every half hour when development moved; a lane waiting on a merged nc-vue change checks `npm view @conduction/nextcloud-vue dist-tags` and bumps its lockfile with `npm i @conduction/nextcloud-vue@dev` once the new -dev.N is out.
