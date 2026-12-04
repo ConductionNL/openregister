@@ -176,3 +176,4 @@ RUNNING 2026-12-04T08:35:05Z
 - NEEDS-COORDINATOR: merge workspace-demo #90 (squash, title ending in [skip ci]). The laptop's measure.sh is this same .github/compdiff/measure.sh and reads the same kvk.tsv once #90 is on main.
 - 2026-12-04T08:40Z run ends, lease released; waiting on the #90 merge and MEASURED kvk from 47295715403.
 - 2026-12-04T08:37Z coordinator: workspace-demo#90 MERGED 0e7cd4a5fb4f10f1b9d17ffa3a833a80820e06d4 [skip ci]; NEEDS-COORDINATOR cleared. The laptop measure path is retired (runner only), so no local follow-up.
+- 2026-12-04T08:37Z workspace-demo #90 MERGED 0e7cd4a (coordinator); NEEDS-COORDINATOR cleared. refs.txt and the LpStart/LpTeamLead guard apply to every measurement on workspace-demo main from now on. Nothing open for PX; waiting on MEASURED kvk.
