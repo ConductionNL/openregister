@@ -90,3 +90,4 @@
 - NEEDS-COORDINATOR merge thematiq#2891 and launchpad#3431 (both [skip ci] squash, independent)
 - FOR workspace-demo: zuiddrecht THEMATIQ_REF=<squash of #2891 once merged>
 - 2026-12-04T10:59Z run 8 end (lease released). Next run: read run 47320450888 (all 9 Baarn boards at launchpad #3431 head + thematiq 29dc883d), publish it; then LpToday's remaining flags (maintenance banner announcement above the page, card borders/radius on Lp cards, live Woo announcement card vs board), and dispatch a zuiddrecht DqSidebar+LpToday run once #2891/#3431 are merged.
+- 2026-12-04T11:09Z thematiq#2891 MERGED 02ef3ccf. FOR workspace-demo: zuiddrecht THEMATIQ_REF=02ef3ccf. Still open: launchpad#3431 (NEEDS-COORDINATOR merge).
