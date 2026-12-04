@@ -348,6 +348,13 @@
     ],
     "refs-not-array": [],
     "scalar-expression": [],
+    "self-default-in-a-cycle": [
+        {
+            "code": "calculation-cycle",
+            "message": "Calculation cycle detected: a -> b -> a."
+        }
+    ],
+    "self-default-materialised": [],
     "self-ok": [],
     "self-unknown": [
         {
