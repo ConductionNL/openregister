@@ -6,7 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\GrantHolderCeiling;
@@ -41,7 +41,7 @@ class GrantHolderCeilingTest extends TestCase {
 	 */
 	#[DataProvider('rules')]
 	public function testTheCeilingIsWhatTheSchemasRulesGiveAskedWithoutTheRecord(array $give, int $expected): void {
-		$schemas = $this->createMock(SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn(new Schema());
 		$asked = [];
 		$rules = $this->createMock(PermissionHandlerInterface::class);
@@ -59,7 +59,7 @@ class GrantHolderCeilingTest extends TestCase {
 	}//end testTheCeilingIsWhatTheSchemasRulesGiveAskedWithoutTheRecord()
 
 	public function testASchemaThatCannotBeLoadedHoldsNothing(): void {
-		$schemas = $this->createMock(SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willThrowException(new DoesNotExistException('gone'));
 		$rules = $this->createMock(PermissionHandlerInterface::class);
 		$rules->method('hasPermission')->willReturn(true);

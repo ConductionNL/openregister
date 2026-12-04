@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
@@ -47,11 +47,11 @@ final class GrantHolderCeiling {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapper               $schemas     Loads the record's schema.
+	 * @param SchemaMapperInterface      $schemas     Loads the record's schema.
 	 * @param PermissionHandlerInterface $permissions Answers what the schema's rules give a user.
 	 */
 	public function __construct(
-		private readonly SchemaMapper $schemas,
+		private readonly SchemaMapperInterface $schemas,
 		private readonly PermissionHandlerInterface $permissions,
 	) {
 	}//end __construct()
