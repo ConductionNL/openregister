@@ -146,3 +146,4 @@ RUNNING 2026-12-04T07:30:02Z
 NOTE PIN frankendesk DOSSIQ_REF=ea40a174147a6d8524652a234dfa91bfad6e4ccc
 MEASURING frankendesk run 47290370182 (boards DqCases; dossiq ea40a17, thematiq 98e6ac2, launchpad 9c50597, pipelinq 01408e9, openregister badb253; artifact compdiff-frankendesk)
 2026-12-04T07:35:07Z Lease released. Next run: read run 47290370182 (DqCases: view switch gone?), then DqCases header (breadcrumb above title, Kolommen/Exporteren header buttons, Status/Sortering selects, grey search field, cell colour #161616, card radius 0), then LpToday 11/4, LpTeamLead 13/2, DqCase structure (6 generic steps vs onboarding package's 5).
+RUNNING 2026-12-04T08:29:59Z
