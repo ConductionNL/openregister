@@ -107,6 +107,10 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 			'one schema id as a single value' => [['params' => ['schema' => '1']]],
 			'holding filter is paged after it narrows' => [['params' => ['schema' => [2, 3], '_limit' => 1, '_offset' => 1]]],
 			'holding filter with stats' => [['params' => ['schema' => [500]] + $stats]],
+			'schema totals keep the schema ids' => [['params' => ['_extend' => ['@self.stats', '@self.schemaStats']]]],
+			'schema totals for a non-admin' => [['params' => ['_extend' => ['@self.stats', '@self.schemaStats']], 'admin' => false]],
+			'schema totals without stats change nothing' => [['params' => ['_extend' => ['@self.schemaStats']]]],
+			'schema totals with schemas expand as before' => [['params' => ['_extend' => ['schemas', '@self.stats', '@self.schemaStats']]]],
 		];
 	}
 

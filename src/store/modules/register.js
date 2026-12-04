@@ -11,6 +11,7 @@ import {
 } from '../../services/listPage.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions, listStateFields } from './listState.js'
+import { joinRegisterSchemas } from './registerSchemaJoin.js'
 
 /**
  * The schema a CSV import goes into: the selected schema, for a .csv file only.
@@ -191,6 +192,54 @@ function registerListUrl(search) {
 }
 
 /**
+ * The register list the pages boot with: schema ids with their object totals, which
+ * joinRegisterSchemas() expands from the schema list read in the same wave.
+ */
+const REGISTER_BOOT_LIST =
+	'/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats'
+
+/**
+ * The schema list for the join: the schema store's own read (in flight at boot, so
+ * shared), or null when it fails.
+ *
+ * @return {Promise<Array<object>|null>} The schema list items.
+ */
+async function schemaListForJoin() {
+	try {
+		const { useSchemaStore } = await import('./schema.js')
+		const result = await useSchemaStore().refreshSchemaList()
+		return Array.isArray(result?.data) ? result.data : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * Read the register list. Without a search: the boot read joined with the schema
+ * list; when the join cannot place every schema (or a read fails), the expanded list.
+ *
+ * @param {string|null} search The search text.
+ * @return {Promise<{response: Response, data: Array<object>}>} The answer and the registers.
+ * @spec openspec/specs/register-service-extensions/spec.md#requirement-the-registers-boot-read-carries-schema-ids-with-their-object-totals
+ */
+async function readRegisterList(search) {
+	if (search === null || search === '') {
+		const [response, schemas] = await Promise.all([
+			fetch(REGISTER_BOOT_LIST, { method: 'GET' }),
+			schemaListForJoin(),
+		])
+		if (response.ok && schemas !== null) {
+			const joined = joinRegisterSchemas((await response.json()).results, schemas)
+			if (joined !== null) {
+				return { response, data: joined }
+			}
+		}
+	}
+	const response = await fetch(registerListUrl(search), { method: 'GET' })
+	return { response, data: (await response.json()).results }
+}
+
+/**
  * The URL of one register, or of the list for a new one.
  *
  * @param {object} registerItem The register.
@@ -328,10 +377,8 @@ export const useRegisterStore = defineStore('register', {
 			if (search === null && inFlightRefresh) {
 				return inFlightRefresh
 			}
-			const endpoint = registerListUrl(search)
 			const work = (async () => {
-				const response = await fetch(endpoint, { method: 'GET' })
-				const data = (await response.json()).results
+				const { response, data } = await readRegisterList(search)
 				this.setRegisterList(data)
 				return { response, data }
 			})()
