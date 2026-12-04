@@ -171,12 +171,16 @@ class PublicPageResolverTest extends TestCase {
 			$answer = $this->resolver()->respond(appId: 'dossiq', path: '/public/status/Ab12');
 			$this->assertInstanceOf(PublicTemplateResponse::class, $answer);
 		} catch (Error $outsideNextcloud) {
-			// `PublicTemplateResponse` loads scripts through `OCP\\Util`, which
+			// `PublicTemplateResponse`'s constructor reaches into the server, which
 			// needs a running Nextcloud that a unit test does not have. Getting
 			// as far as that failure is the proof the shell branch was taken;
 			// the login redirect never constructs one. The shell itself is
 			// asserted over real HTTP in tests/e2e/ci/public-pages.spec.ts.
-			$this->assertStringContainsString('AppScriptDependency', $outsideNextcloud->getMessage());
+			$this->assertContains(
+				needle: PublicTemplateResponse::class.'::__construct',
+				haystack: array_map(static fn (array $frame): string => ($frame['class'] ?? '').'::'.$frame['function'], $outsideNextcloud->getTrace()),
+				message: $outsideNextcloud->getMessage()
+			);
 		}
 	}
 

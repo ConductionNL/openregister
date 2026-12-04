@@ -411,13 +411,43 @@ if (class_exists(\OC\AppFramework\Routing\RouteConfig::class) === false) {
 // -----------------------------------------------------------------
 // OC\AppScriptDependency / OC\AppScriptSort
 // -----------------------------------------------------------------
+// OCP\Util::addScript() builds one per app and calls addDep() on the second
+// script of the same app, so the stub mirrors the server's class.
 if (class_exists(\OC\AppScriptDependency::class) === false) {
 	eval('namespace OC;
-    class AppScriptDependency {}');
+    class AppScriptDependency {
+        public function __construct(private string $id, private array $deps = [], private bool $visited = false) {}
+        public function getId(): string { return $this->id; }
+        public function getDeps(): array { return $this->deps; }
+        public function addDep(string $dep): void {
+            if (in_array($dep, $this->deps, true) === false) {
+                $this->deps[] = $dep;
+            }
+        }
+        public function isVisited(): bool { return $this->visited; }
+        public function setVisited(bool $visited): void { $this->visited = $visited; }
+    }');
 }//end if
 if (class_exists(\OC\AppScriptSort::class) === false) {
 	eval('namespace OC;
     class AppScriptSort {}');
+}//end if
+
+// -----------------------------------------------------------------
+// OC_Util (OCP\Util::addStyle() forwards to it)
+// -----------------------------------------------------------------
+if (class_exists(\OC_Util::class) === false) {
+	eval('class OC_Util {
+        public static array $styles = [];
+        public static function addStyle(string $application, ?string $file = null, bool $prepend = false): void {
+            $path = $application.\'/css/\'.($file ?? $application);
+            if ($prepend === true) {
+                array_unshift(self::$styles, $path);
+            } else {
+                self::$styles[] = $path;
+            }
+        }
+    }');
 }//end if
 
 // -----------------------------------------------------------------

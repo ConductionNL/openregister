@@ -69,9 +69,13 @@ class PublicFormPageControllerTest extends TestCase {
 		try {
 			$page = $controller->show(formId: 'form-1');
 		} catch (Error $outsideNextcloud) {
-			// PublicTemplateResponse loads core scripts through OCP\Util, which
+			// PublicTemplateResponse's constructor reaches into the server, which
 			// needs a running Nextcloud (as in AccessLinkPageControllerTest).
-			$this->assertStringContainsString('AppScriptDependency', $outsideNextcloud->getMessage());
+			$this->assertContains(
+				needle: PublicTemplateResponse::class.'::__construct',
+				haystack: array_map(static fn (array $frame): string => ($frame['class'] ?? '').'::'.$frame['function'], $outsideNextcloud->getTrace()),
+				message: $outsideNextcloud->getMessage()
+			);
 			$page = null;
 		}
 
