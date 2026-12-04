@@ -180,10 +180,29 @@ describe('SchemaDetails loading', () => {
 		expect(wrapper.vm.statsError).toBe(null)
 	})
 
+	it('reads the stats while the charts are still loading, not after them', async () => {
+		dashboardStore.chartData = {}
+		let chartsDone
+		dashboardStore.fetchAllChartData.mockReturnValueOnce(new Promise((resolve) => { chartsDone = resolve }))
+		schemaStore.getSchemaStats.mockResolvedValue({ registers: 2 })
+		const wrapper = await mountPage()
+
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+		expect(wrapper.vm.schemaStats).toEqual({ registers: 2 })
+		chartsDone()
+	})
+
 	it('keeps chart data that is already loaded', async () => {
 		await mountPage()
 
 		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+	})
+
+	it('loads the chart data when every chart key is still empty (the store\'s initial state)', async () => {
+		dashboardStore.chartData = { auditTrailActions: null, objectsByRegister: null, objectsBySize: null }
+		await mountPage()
+
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
 	})
 
 	it('fetches chart data when the store holds none at all', async () => {

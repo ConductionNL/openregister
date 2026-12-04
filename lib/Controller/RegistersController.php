@@ -35,6 +35,7 @@ use OCA\OpenRegister\Controller\Support\RegistersControllerServices;
 use OCA\OpenRegister\Controller\Support\RegisterStatistics;
 use OCA\OpenRegister\Controller\Support\RegisterUpdate;
 use OCA\OpenRegister\Controller\Support\RequestListPage;
+use OCA\OpenRegister\Controller\Support\RevalidatedJson;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
@@ -320,7 +321,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		$extend = $this->extendList(extend: ($params['_extend'] ?? []));
 		$registers = $this->anonymousVisible(registers: $this->listedRegisters(params: $params));
 
-		return new JSONResponse(data: ['results' => $this->serializedList(registers: $registers, extend: $extend)]);
+		return RevalidatedJson::response(data: ['results' => $this->serializedList(registers: $registers, extend: $extend)]);
 	}//end index()
 
 	/**

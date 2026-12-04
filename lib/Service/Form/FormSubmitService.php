@@ -566,11 +566,34 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			'register' => $this->register(reference: $write['register'] ?? null),
 			'schema' => $schema,
 			'mapping' => $mapping,
-			'object' => (new NestedIdentityGuard())->strip(object: $object, schema: $schema),
+			'object' => $this->withExtendingValues(object: (new NestedIdentityGuard())->strip(object: $object, schema: $schema), schema: $schema),
 			'files' => $files,
 			'tokens' => $tokens,
 		];
 	}//end planOne()
+
+	/**
+	 * Fold answers to an extending form's definitions into the array the schema keeps them in.
+	 *
+	 * A field that names no top-level property of a schema that declares
+	 * `x-openregister-extends-form.values` (mode array) lands there as a
+	 * `{name, value}` entry; any other schema gets the object back unchanged.
+	 *
+	 * @param array<string, mixed> $object The mapped object.
+	 * @param Schema               $schema The destination schema.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/form-answers-land-in-the-extending-array/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
+	 */
+	private function withExtendingValues(array $object, Schema $schema): array {
+		$values = ExtendingFormValues::fromProperties(properties: $schema->getProperties());
+		if ($values === null) {
+			return $object;
+		}
+
+		return $values->fold(object: $object);
+	}//end withExtendingValues()
 
 	/**
 	 * A write's name: its `as`, else `write<index>`.

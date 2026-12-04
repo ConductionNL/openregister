@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Listener\CalendarObjectChangedListener;
+use OCA\OpenRegister\Listener\MailMessageLinksListener;
 use OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Calendar\Events\CalendarObjectUpdatedEvent;
@@ -368,4 +369,25 @@ class IntegrationWiringTest extends TestCase {
 			$listeners
 		);
 	}//end testTheInboundCalendarLinkListenersAreRegistered()
+
+	/**
+	 * Mail's message events reach the email link listener after Mail's own listeners.
+	 *
+	 * @return void
+	 */
+	public function testTheMailMessageLinkListenerIsRegisteredAfterMail(): void {
+		$listeners = [];
+		$context   = $this->createMock(IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			static function (string $event, string $listener, int $priority = 0) use (&$listeners): void {
+				$listeners[] = [$event, $listener, $priority];
+			}
+		);
+
+		IntegrationWiring::register($context);
+
+		foreach (MailMessageLinksListener::EVENTS as $event) {
+			$this->assertContains([$event, MailMessageLinksListener::class, -1], $listeners);
+		}
+	}//end testTheMailMessageLinkListenerIsRegisteredAfterMail()
 }//end class

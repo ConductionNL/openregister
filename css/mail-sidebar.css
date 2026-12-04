@@ -257,6 +257,14 @@ body:has(.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle) .or-mail-connect
 	margin-top: 4px;
 }
 
+/* Add a note, a task or a Deck card to the item, with this mail in it. */
+.or-mail-object-card__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 6px 0 0 -8px;
+}
+
 /* While an attachment is dragged over a card, the card tints, its edge turns
  * dashed and a white line says where to drop (MlConnectionsStates, state 6). */
 .or-mail-object-card--drop-target {

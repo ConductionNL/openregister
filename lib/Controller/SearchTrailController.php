@@ -517,6 +517,55 @@ class SearchTrailController extends Controller {
 	}//end show()
 
 	/**
+	 * The search-trail sidebar's five statistics in one answer.
+	 *
+	 * The sidebar read the statistics, popular terms, register/schema
+	 * statistics, user agents and activity as five requests at once; each paid
+	 * Nextcloud's whole per-request cost for a few milliseconds of work and
+	 * shared the page's php-fpm workers with its other reads. This answers them
+	 * from one request with the same parameters (period, `interval`, `limit`),
+	 * each panel carrying the status and body its own endpoint answers, so one
+	 * failing panel does not fail the others.
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 */
+	public function panels(): JSONResponse {
+		$denial = $this->requireAdmin();
+		if ($denial !== null) {
+			return $denial;
+		}
+
+		$answers = [];
+		foreach ($this->panelReads() as $panel => $read) {
+			$response        = $read();
+			$answers[$panel] = ['status' => $response->getStatus(), 'data' => $response->getData()];
+		}
+
+		return new JSONResponse(data: $answers);
+	}//end panels()
+
+	/**
+	 * Each sidebar panel's read, by panel key, through its own endpoint.
+	 *
+	 * @return array<string, \Closure(): JSONResponse>
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 */
+	private function panelReads(): array {
+		return [
+			'statistics'          => fn (): JSONResponse => $this->statistics(),
+			'popularTerms'        => fn (): JSONResponse => $this->popularTerms(),
+			'registerSchemaStats' => fn (): JSONResponse => $this->registerSchemaStats(),
+			'userAgentStats'      => fn (): JSONResponse => $this->userAgentStats(),
+			'activity'            => fn (): JSONResponse => $this->activity(),
+		];
+	}//end panelReads()
+
+	/**
 	 * Get search statistics for a given period
 	 *
 	 * @NoCSRFRequired

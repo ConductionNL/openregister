@@ -62,6 +62,13 @@ class TimelineEntryService {
 	use OptionalPayloadString;
 
 	/**
+	 * The groups an entry is for and the reader's.
+	 *
+	 * @var TimelineAudience
+	 */
+	private readonly TimelineAudience $audience;
+
+	/**
 	 * The audit action of a withdrawal.
 	 */
 	public const WITHDRAW_AUDIT_ACTION = 'timeline.entry.withdrawn';
@@ -74,6 +81,8 @@ class TimelineEntryService {
 	 * @param IUserSession              $userSession The caller.
 	 * @param LoggerInterface           $logger      Logger for the fail-open paths.
 	 * @param EntryClosureCheckInterface|null $closures Refuses an entry on an object closed to new entries; none is refused without it.
+	 * @param TimelineAudience|null     $audience    The groups an entry is for and the reader's; without it an entry names no
+	 *                                               groups and no entry that names groups is read.
 	 *
 	 * @return void
 	 */
@@ -83,7 +92,9 @@ class TimelineEntryService {
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 		private readonly ?EntryClosureCheckInterface $closures = null,
+		?TimelineAudience $audience = null,
 	) {
+		$this->audience = ($audience ?? new TimelineAudience(userSession: $userSession, groups: null));
 	}//end __construct()
 
 	/**
@@ -117,6 +128,7 @@ class TimelineEntryService {
 		$entry->setKind($kind);
 		$entry->setFields($accepted);
 		$this->writeText(entry: $entry, data: $data);
+		$this->audience->writeRequested(entry: $entry, data: $data);
 		$this->writeInbound(entry: $entry, data: $data);
 
 		if ($this->records->kinds->carriesFollowUp(kindSlug: $kind) === true) {
@@ -256,7 +268,8 @@ class TimelineEntryService {
 			visibility: ($query->filters['visibility'] ?? null),
 			limit: $query->limit,
 			offset: ($query->offset ?? 0),
-			includeWithdrawn: (($query->filters['withdrawn'] ?? false) === true)
+			includeWithdrawn: (($query->filters['withdrawn'] ?? false) === true),
+			readerGroups: $this->audience->readerGroups()
 		);
 	}//end listForObject()
 
@@ -359,6 +372,11 @@ class TimelineEntryService {
 	public function get(ObjectEntity $object, string $entryUuid): ?TimelineEntry {
 		$entry = $this->records->entryMapper->findByUuid(uuid: $entryUuid);
 		if ($entry === null || $entry->getObjectUuid() !== (string)$object->getUuid()) {
+			return null;
+		}
+
+		// An entry for named groups does not exist for a reader outside them (404, not 403).
+		if ($this->audience->mayRead(entry: $entry) === false) {
 			return null;
 		}
 

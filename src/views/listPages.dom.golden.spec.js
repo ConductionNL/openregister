@@ -296,7 +296,22 @@ async function open(page) {
 		},
 	)
 	await flushPromises()
+	await wakeRowMenus(wrapper)
 	return { log, vm: wrapper.vm.$.proxy, wrapper }
+}
+
+/**
+ * Point at every row-menu stand-in (ActionMenu mounts row menus on demand),
+ * so the page shows and runs the same menus as before.
+ *
+ * @param {object} wrapper The mounted page
+ * @return {Promise<void>}
+ */
+async function wakeRowMenus(wrapper) {
+	for (const standIn of wrapper.findAll('button.actionMenuStandIn')) {
+		await standIn.trigger('pointerenter')
+	}
+	await flushPromises()
 }
 
 /**
@@ -443,6 +458,7 @@ describe.each(Object.keys(PAGES))('list page %s', (name) => {
 		Object.assign(filled.vm, entry.rows || {})
 		filled.vm.loading = false
 		await flushPromises()
+		await wakeRowMenus(filled.wrapper)
 		shown.filled = body(filled.wrapper)
 		expect(shown.filled).toContain('x-ncactionbutton')
 		expect(shown).toMatchSnapshot()

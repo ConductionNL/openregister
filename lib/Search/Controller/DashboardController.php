@@ -660,6 +660,7 @@ class DashboardController extends Controller {
 	 * @param int|null    $schemaId   Optional schema ID.
 	 * @param int|null    $hours      Look-back hours of the statistics (default: 24).
 	 * @param int|null    $limit      Number of most active objects (default: 10).
+	 * @param string|null $panels     Comma-separated panel keys to answer (default: every panel).
 	 *
 	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
 	 *
@@ -674,20 +675,48 @@ class DashboardController extends Controller {
 		?int $schemaId = null,
 		?int $hours = 24,
 		?int $limit = 10,
+		?string $panels = null,
 	): JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {
 			return new JSONResponse(['error' => 'Admin privileges required'], 403);
 		}
 
+		$reads = self::onlyPanels(
+			reads: $this->panelReads(from: $from, till: $till, scope: [$registerId, $schemaId], window: [$hours, $limit]),
+			panels: $panels
+		);
+
 		// The two object charts count the same tables: count each once.
 		return new JSONResponse(
 			data: $this->dashboardService->countingPairsOnce(
-				work: fn (): array => self::answersOf(
-					reads: $this->panelReads(from: $from, till: $till, scope: [$registerId, $schemaId], window: [$hours, $limit])
-				)
+				work: fn (): array => self::answersOf(reads: $reads)
 			)
 		);
 	}//end getPanels()
+
+	/**
+	 * The panel reads a caller asked for.
+	 *
+	 * A page that shows only the charts (register and schema details) asks for
+	 * those four and is not made to wait for the statistics it does not show.
+	 * No list (or an empty one) asks for every panel; a key that names no panel
+	 * is left out.
+	 *
+	 * @param array<string, \Closure(): JSONResponse> $reads  The panel reads by key.
+	 * @param string|null                             $panels Comma-separated panel keys, or null.
+	 *
+	 * @return array<string, \Closure(): JSONResponse>
+	 *
+	 * @spec openspec/specs/built-in-dashboards/spec.md
+	 */
+	private static function onlyPanels(array $reads, ?string $panels): array {
+		$wanted = array_filter(array_map('trim', explode(',', (string) $panels)), static fn (string $key): bool => $key !== '');
+		if ($wanted === []) {
+			return $reads;
+		}
+
+		return array_intersect_key($reads, array_flip($wanted));
+	}//end onlyPanels()
 
 	/**
 	 * Each dashboard panel's read, by panel key, through its own endpoint.

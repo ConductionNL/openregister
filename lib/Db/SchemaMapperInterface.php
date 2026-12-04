@@ -299,6 +299,25 @@ interface SchemaMapperInterface {
 	): array;
 
 	/**
+	 * Every schema whose configuration carries a top-level key, without hydrating the rest.
+	 *
+	 * The same rows findAll() returns, kept to those whose decoded configuration
+	 * has the key. The database narrows on the key's quoted name first, so a
+	 * caller looking for one rare section (the calendar provider asks this on
+	 * every calendar read) no longer builds every schema of the instance.
+	 *
+	 * @param string $key           The configuration key, e.g. 'calendarProvider'.
+	 * @param bool   $_multitenancy Whether to apply multi-tenancy filtering (default: true).
+	 *
+	 * @return list<Schema> The schemas whose configuration has the key, by id.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same tenancy flag as findAll()
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
+	 */
+	public function findAllWithConfigurationKey(string $key, bool $_multitenancy = true): array;
+
+	/**
 	 * Inserts a schema entity into the database
 	 *
 	 * @param Schema $entity The entity to insert

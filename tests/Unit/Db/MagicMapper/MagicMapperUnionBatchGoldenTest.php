@@ -341,7 +341,9 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 	}//end testAStatementAskedForItsTotalCarriesItInAWindow()
 
 	/**
-	 * An empty page carries no total, so the caller counts on its own; a statement not asked for one carries no window.
+	 * An empty first page means nothing matched: total 0, so the caller does not count again
+	 * (openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.2). An empty later
+	 * page carries no total, so the caller counts on its own; a statement not asked for one carries no window.
 	 *
 	 * @return void
 	 */
@@ -351,7 +353,10 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$pairs  = [$this->pair(name: 'a'), $this->pair(name: 'b')];
 		$method = new \ReflectionMethod(MagicMapper::class, 'runUnionBatch');
 
-		$this->assertSame([], $method->invoke($mapper, ['_search' => 'zaak'], $pairs, [], true));
+		$this->assertSame([], $method->invoke($mapper, ['_search' => 'zaak', '_limit' => 20], $pairs, [], true));
+		$this->assertSame(0, $this->unionRowTotal(mapper: $mapper));
+
+		$this->assertSame([], $method->invoke($mapper, ['_search' => 'zaak', '_limit' => 20, '_offset' => 40], $pairs, [], true));
 		$this->assertNull($this->unionRowTotal(mapper: $mapper));
 
 		$this->events = [];

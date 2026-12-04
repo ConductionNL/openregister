@@ -136,6 +136,33 @@ final class MagicUnionPage {
 	}//end cut()
 
 	/**
+	 * The total of a search whose page came back with this many rows, when
+	 * the page alone tells it: a page that starts at the first row and holds
+	 * fewer rows than its size holds every match. Otherwise null, and the
+	 * caller counts.
+	 *
+	 * A page size of 0 reads no row whatever matches, so it never tells.
+	 *
+	 * @param int $rowCount The rows the page came back with.
+	 *
+	 * @return int|null The total, or null when the page does not tell it.
+	 *
+	 * @spec openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.1
+	 */
+	public function totalOfShortFirstPage(int $rowCount): ?int {
+		if ($this->offset() !== 0) {
+			return null;
+		}
+
+		$size = $this->size();
+		if ($size !== null && $rowCount >= $size) {
+			return null;
+		}
+
+		return $rowCount;
+	}//end totalOfShortFirstPage()
+
+	/**
 	 * The offset, never negative.
 	 *
 	 * @return int

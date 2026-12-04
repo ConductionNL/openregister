@@ -28,7 +28,10 @@ exports[`DashboardIndex actions opens the register and schema behind a row 1`] =
 exports[`DashboardIndex actions refreshes in order and clears the flag 1`] = `
 [
   [
-    "preload",
+    "fetchTotals",
+  ],
+  [
+    "fetchAllPanels",
   ],
   [
     "fetchAllChartData",
@@ -777,7 +780,10 @@ exports[`DashboardIndex markup renders the refresh button while refreshing 1`] =
 exports[`DashboardIndex mount falls back to empty search data when popular terms fail 1`] = `
 [
   [
-    "preload",
+    "preloadRegisters",
+  ],
+  [
+    "fetchAllPanels",
   ],
   [
     "fetchAllChartData",
@@ -838,7 +844,10 @@ exports[`DashboardIndex mount falls back to empty search data when popular terms
 exports[`DashboardIndex mount falls back to empty search data when statistics fail 1`] = `
 [
   [
-    "preload",
+    "preloadRegisters",
+  ],
+  [
+    "fetchAllPanels",
   ],
   [
     "fetchAllChartData",
@@ -895,7 +904,10 @@ exports[`DashboardIndex mount falls back to empty search data when statistics fa
 exports[`DashboardIndex mount fetches everything for all time 1`] = `
 [
   [
-    "preload",
+    "preloadRegisters",
+  ],
+  [
+    "fetchAllPanels",
   ],
   [
     "fetchAllChartData",
@@ -935,7 +947,10 @@ exports[`DashboardIndex mount restores a stored range and fetches for it 1`] = `
 exports[`DashboardIndex mount restores a stored range and fetches for it 2`] = `
 [
   [
-    "preload",
+    "preloadRegisters",
+  ],
+  [
+    "fetchAllPanels",
   ],
   [
     "fetchAllChartData",

@@ -177,6 +177,57 @@ beforeEach(() => {
 	}
 })
 
+describe('SearchTrailSideBar panels in one read', () => {
+	/**
+	 * Give the store mock the one-read action, answering from its state.
+	 *
+	 * @param {Array<string>} failed The panels the read reports as not answered
+	 * @return {void}
+	 */
+	function withPanels(failed) {
+		Object.assign(stores.searchTrailStore, {
+			fetchSidebarPanels: jest.fn().mockResolvedValue(failed),
+			statistics: { total: 12, totalResults: 300, averageResultsPerSearch: 24.6, averageExecutionTime: 41.2, successRate: 0.875, uniqueSearchTerms: 5, avgSearchesPerSession: 2, avgObjectViewsPerSession: 3, queryComplexity: { simple: 6, medium: 3, complex: 3 } },
+			popularTerms: [{ term: 'dogs', count: 2 }],
+			registerSchemaStats: [{ register: 1, schema: 2, count: 3 }],
+			userAgentStats: [{ user_agent: 'curl/8', count: 1 }],
+			activity: { daily: ACTIVITY },
+		})
+	}
+
+	it('shows every panel from the one read, without the five per-panel reads', async () => {
+		withPanels([])
+		const wrapper = await mounted()
+
+		expect(stores.searchTrailStore.fetchSidebarPanels).toHaveBeenCalledTimes(1)
+		for (const read of ['getStatistics', 'getPopularTerms', 'getRegisterSchemaStats', 'getUserAgentStats', 'getActivity']) {
+			expect(stores.searchTrailStore[read]).not.toHaveBeenCalled()
+		}
+		expect(wrapper.findAll('x-SidebarStatCard').map((card) => card.attributes('value'))[0]).toBe('12')
+		expect(counts(wrapper, 'popularTermsSection')).toEqual([['dogs', '2 searches']])
+		expect(wrapper.vm.currentActivityData).toEqual(ACTIVITY)
+	})
+
+	it('loads a panel that did not answer through its own read', async () => {
+		withPanels(['popularTerms'])
+		const wrapper = await mounted()
+
+		expect(stores.searchTrailStore.getPopularTerms).toHaveBeenCalledTimes(1)
+		expect(stores.searchTrailStore.getStatistics).not.toHaveBeenCalled()
+		expect(counts(wrapper, 'popularTermsSection')).toEqual([['cats', '4 searches']])
+	})
+
+	it('falls back to the five per-panel reads when the one read fails', async () => {
+		withPanels([])
+		stores.searchTrailStore.fetchSidebarPanels.mockRejectedValue(new Error('down'))
+		await mounted()
+
+		for (const read of ['getStatistics', 'getPopularTerms', 'getRegisterSchemaStats', 'getUserAgentStats', 'getActivity']) {
+			expect(stores.searchTrailStore[read]).toHaveBeenCalledTimes(1)
+		}
+	})
+})
+
 describe('SearchTrailSideBar mounted', () => {
 	it('renders the statistics and the complexity bars', async () => {
 		const wrapper = await mounted()

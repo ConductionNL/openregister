@@ -53,7 +53,7 @@ Declared values SHALL support `{{cast:<key>.<field>}}` (a dot path into a cast p
 - **WHEN** the set is checked
 - **THEN** the placeholder SHALL be refused; `beta` must use a lookup on a business key
 
-An object MAY be marked `"optional": true`. When a lookup of an optional object finds no row, because the app that holds the row is not installed or the row is not there, the check and the install SHALL leave that object out and name it as skipped (`Skipped (optional)`), instead of refusing the set; the rest of the set SHALL be checked and written as without it, and the install SHALL still prove itself. Every other refusal of an optional object (a lookup that more than one row answers, an unresolvable placeholder, a value its schema refuses) SHALL still refuse the set. An object not marked optional SHALL keep refusing the set when a lookup finds nothing.
+An object MAY be marked `"optional": true`. When a lookup of an optional object finds no row, because the app that holds the row is not installed or the row is not there, the check and the install SHALL leave that object out and name it as skipped (`Skipped (optional)`), instead of refusing the set; the rest of the set SHALL be checked and written as without it, and the install SHALL still prove itself. Every other refusal of an optional object (a lookup that more than one row answers, an unresolvable placeholder, a value its schema refuses) SHALL still refuse the set. An object not marked optional SHALL keep refusing the set when a lookup finds nothing. The same holds for an optional object whose own register and schema the instance does not have, and for a change marked `"optional": true` that names no object of its own fragment and finds no object to change: both SHALL be named as skipped instead of refusing the set; a change that more than one object answers SHALL still refuse it.
 
 #### Scenario: An optional publication in a set whose catalogue app is absent
 - **GIVEN** a set whose fragment declares a publication marked `"optional": true` with a lookup on a theme in a register of an app that is not installed
@@ -64,6 +64,11 @@ An object MAY be marked `"optional": true`. When a lookup of an optional object 
 - **GIVEN** the same optional publication, and two themes with its slug on the instance
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused naming the count, as for any lookup that more than one row answers
+
+#### Scenario: An optional object or change whose app is absent
+- **GIVEN** a set whose fragment declares an object marked `"optional": true` in a register of an app that is not installed, and a change marked `"optional": true` on an object of another app that is not installed
+- **WHEN** the set is checked and installed
+- **THEN** both SHALL be named as skipped, the set SHALL not be refused, and every other object and change of the set SHALL be written
 
 ### Requirement: Accounts and groups come from the cast and are never taken over (REQ-EXS-003)
 
@@ -698,6 +703,25 @@ An `openregisterOrganisations` entry MAY declare a `quota` (`storage`, `requests
 - **WHEN** the install reports the refusal
 - **THEN** Waterland SHALL be recorded as made by the set, so removing the set deletes it
 
+### Requirement: A cast organisation may declare its TOOI identifier
+
+An `openregisterOrganisations` entry MAY declare `tooi`, a TOOI organisation identifier (`https://identifier.overheid.nl/tooi/id/<type>/<code>`). An organisation the install creates SHALL carry it. An organisation the set made that holds no TOOI identifier SHALL gain it on a later install; one it holds SHALL never change. The catalogue SHALL refuse a value that is not such an identifier. A Woo publication of the organisation names its publisher by this identifier, so a set whose publications carry a Woo category declares one. Example sets use codes no real organisation has (`gemeente/gm9999`, `ministerie/mnre9999`).
+
+#### Scenario: The example municipality publishes its Woo documents
+- **GIVEN** the cast declares Gemeente Zuiddrecht with `tooi` `https://identifier.overheid.nl/tooi/id/gemeente/gm9999` and its publications carry a Woo category
+- **WHEN** the set is installed
+- **THEN** Gemeente Zuiddrecht SHALL carry that TOOI identifier, and its publications SHALL be written with Gemeente Zuiddrecht as publisher
+
+#### Scenario: An earlier install gains the identifier
+- **GIVEN** the set made Gemeente Zuiddrecht before its cast declared a TOOI identifier
+- **WHEN** the set is installed again
+- **THEN** Gemeente Zuiddrecht SHALL carry the declared identifier
+
+#### Scenario: A malformed identifier refuses the set
+- **GIVEN** the cast declares an organisation with `tooi` `gm9999`
+- **WHEN** the catalogue reads the set
+- **THEN** it SHALL refuse the set, naming the organisation and that `tooi` must be a TOOI identifier
+
 ### Requirement: A fragment may give a task its engine key and organisation
 
 A fragment's task MAY declare `taskKey` and `organisation`. Install SHALL write the task with `taskKey` as its engine key when declared, and with the set's own key otherwise. It SHALL write `organisation` as the task's organisation.
@@ -1083,6 +1107,12 @@ A change the record holds SHALL be proved and removed only on the fields its dec
 - **GIVEN** a change wrote a list of rules to an object, and the store gives it back with the keys of each rule in another order
 - **WHEN** the declaration now sets other rules and an install runs with `--refresh`
 - **THEN** the field is written with the declared rules, the record holds them as its new value, and the change is reported as refreshed
+
+#### Scenario: the changed object was removed and another took its place
+- **GIVEN** a held change on the portal with slug `mijn-zuidwaard`, and that portal was removed (soft-deleted) and a new one with the same slug installed
+- **WHEN** the set is installed again, with or without `--refresh`
+- **THEN** the change is made on the new portal, the record holds the new portal's id, and the removed portal is not written again, so exactly one live object matches the change's `where`
+- **AND** when nothing took the removed object's place, the held entry is kept as it was
 
 ### Requirement: A fragment may write Collectives pages
 

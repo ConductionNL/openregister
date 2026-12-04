@@ -135,7 +135,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 	public function testASchemaDeclaringNoDateKindsKeepsTodaysVirtualCalendar(): void {
 		$config = ['enabled' => true, 'dtstart' => 'datum', 'titleTemplate' => '{{naam}}'];
 		$schema = $this->schema(42, $config);
-		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([$schema]);
 		$this->views->method('findAll')->willReturn([]);
 
 		$register = new Register();
@@ -173,7 +173,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 	}
 
 	public function testASchemaDeclaringDateKindsBecomesAGeneratedCalendarUnderTheSameUri(): void {
-		$this->schemaMapper->method('findAll')->willReturn([
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([
 			$this->schema(
 				9,
 				[
@@ -198,7 +198,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 	}
 
 	public function testSavedCalendarViewsAreListedAndFilteredByUri(): void {
-		$this->schemaMapper->method('findAll')->willReturn([
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([
 			$this->schema(42, ['enabled' => true, 'dtstart' => 'datum', 'titleTemplate' => '{{naam}}']),
 		]);
 
@@ -222,7 +222,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 
 	public function testANonUserPrincipalGetsNoCalendarsAndNoViewsAreListed(): void {
 		$this->views->expects($this->never())->method('findAll');
-		$this->schemaMapper->expects($this->never())->method('findAll');
+		$this->schemaMapper->expects($this->never())->method('findAllWithConfigurationKey');
 
 		$this->assertSame([], $this->provider->getCalendars('principals/groups/admin'));
 	}
