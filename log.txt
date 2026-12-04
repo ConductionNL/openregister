@@ -8346,3 +8346,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T11:46:09Z demo-school learniq#3109 merged (occ learniq:setup --segment), handback written; lease released
 2026-12-04T11:47:02Z helper-dossiq-2-20261204T112818-0c657101 helper-dossiq-2 run end: dossiq#8167 merged, openregister#11669 MERGE PLEASE (frankendesk Policy brief raw i18n)
 2026-12-04T11:51:33Z helper-dossiq-3-20261204T114848-a52699b1 helper-dossiq-3 run end: nothing startable in dossiq (all 28 open changes gated), no PR; NOTE for done-thematiq on DqCompany Meer (portaliq Create account on the movie stack, board call); PERF 981 closed; lease released [skip ci]
+2026-12-04T11:52:53Z helper-portaliq-2 decidiq#2639 merged (server l10n split); portaliq gated
