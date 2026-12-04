@@ -8347,3 +8347,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T11:47:02Z helper-dossiq-2-20261204T112818-0c657101 helper-dossiq-2 run end: dossiq#8167 merged, openregister#11669 MERGE PLEASE (frankendesk Policy brief raw i18n)
 2026-12-04T11:51:33Z helper-dossiq-3-20261204T114848-a52699b1 helper-dossiq-3 run end: nothing startable in dossiq (all 28 open changes gated), no PR; NOTE for done-thematiq on DqCompany Meer (portaliq Create account on the movie stack, board call); PERF 981 closed; lease released [skip ci]
 2026-12-04T11:52:53Z helper-portaliq-2 decidiq#2639 merged (server l10n split); portaliq gated
+2026-12-04T11:59:40Z integrator-20261204T101930-b086370f GREEN tree a5ff32ae6f on dev 29740df16c prs 1 front=skip: Tests: 69567, Assertions: 248308, Failures: 1, Warnings: 4, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
