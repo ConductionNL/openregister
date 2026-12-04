@@ -191,3 +191,5 @@ MEASURING frankendesk run 47334928737 (boards DqCases,LpToday,LpTeamLead,DqCase;
 NEEDS-COORDINATOR: merge thematiq#2911 squash with subject "fix(frankendesk): the case list's page head as board DqCases (#2911) [skip ci]" (the merge call was refused in this box's permission layer).
 2026-12-04T12:37:56Z Lease released. MEASURING frankendesk run 47334928737 stands (DqCases, LpToday, LpTeamLead, DqCase at dossiq b72fe29 with #8125/#8132/#8165; predates #2911). Next run: read run 47334928737 (UUIDs as case title/Stap/Status gone with current dossiq?), then DqCases row action column, header sort/filter icons, Status/Sortering selects; LpToday flat page + white head band; LpTeamLead; DqCase.
 - 2026-12-04T12:38Z coordinator: thematiq#2911 MERGED 84dfd5de6e9e94d6fc014943a0047a873e27b88d [skip ci]; NEEDS-COORDINATOR cleared.
+2026-12-04T12:38:48Z thematiq#2911 MERGED as 84dfd5de6e9e94d6fc014943a0047a873e27b88d (by coordinator): frankendesk DqCases page head (flat page, trail above title, 36px title line). NEEDS-COORDINATOR for #2911 cleared.
+NOTE PIN frankendesk THEMATIQ_REF=84dfd5de6e9e94d6fc014943a0047a873e27b88d
