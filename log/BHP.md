@@ -100,3 +100,5 @@
 - MEASURING zuiddrecht-baarn run 47326751156 (thematiq 85c14c32, launchpad 378f0a13, all 9 boards)
 - 2026-12-04T11:36Z run 9 end (lease released). Next run: read run 47326751156, publish; then LpToday's maintenance announcement (style-scoped: hide in styles/baarn or seed), the Woo announcement card, and AppMenu 22 high.
 - RUNNING 2026-12-04T11:42Z
+- 2026-12-04T11:50Z run 10: run 47326751156 still in_progress. DqHeader/AppMenu [+] still measured rgb(51,51,51) after #2883: thematiq#2905 MERGED a2b56511 [skip ci] (baarn.css: plus colour at :root body:not(#x):not(#y) on button + svg, as rijkshuisstijl/kvk). vitest 2823/2823, stylelint. AppMenu study: the AppMenu board pins Launchpad/Pipelinq/Calendar in the bar while DqHeader's board pins none (styles/baarn/menu.json pinned []): board conflict on the same page, kept DqHeader's; Decidiq/Learniq/Thematiq tiles and 3 of 5 Create entries missing are the demo's installed apps (zuiddrecht has the same 20-23 high).
+- FOR workspace-demo: baarn THEMATIQ_REF=a2b56511 LAUNCHPAD_REF=378f0a13 WORKSPACE_DEMO_REF=e93d1690
