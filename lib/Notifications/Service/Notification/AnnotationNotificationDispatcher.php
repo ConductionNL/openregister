@@ -2151,10 +2151,11 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * Reads `core.lang` from the user's NC config — the same value
 	 * Nextcloud's own UI consults for translations. Returns the bare
 	 * 2-letter language code (`nl`, `en`, …) so the result aligns with
-	 * the per-locale subject map keys. Returns null when the IConfig
-	 * dependency is absent (older test fixtures) or when the user has
-	 * no preference set; callers fall through to the default locale
-	 * fallback chain in `resolveLocalizedSubject()`.
+	 * the per-locale subject map keys. A user without a preference of
+	 * their own reads the instance's `default_language`, as Nextcloud's
+	 * own UI does. Returns null when the IConfig dependency is absent
+	 * (older test fixtures) or when neither is set; callers fall through
+	 * to the default locale fallback chain in `resolveLocalizedSubject()`.
 	 *
 	 * @param string $uid Nextcloud user identifier.
 	 *
@@ -2167,6 +2168,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 
 		try {
 			$raw = $this->audience->config->getUserValue($uid, 'core', 'lang', '');
+			if ($raw === '') {
+				$raw = $this->audience->config->getSystemValueString('default_language', '');
+			}
 		} catch (\Throwable $e) {
 			return null;
 		}
