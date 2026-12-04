@@ -1395,6 +1395,349 @@
             ]
         }
     },
+    "holding filter is paged after it narrows": {
+        "calls": [
+            {
+                "registerService.findAll": [
+                    null,
+                    null,
+                    [],
+                    [],
+                    [],
+                    [],
+                    false
+                ]
+            }
+        ],
+        "status": 200,
+        "data": {
+            "results": [
+                {
+                    "id": 2,
+                    "uuid": null,
+                    "slug": null,
+                    "title": "Private",
+                    "version": null,
+                    "description": null,
+                    "schemas": [
+                        2,
+                        3,
+                        500
+                    ],
+                    "source": null,
+                    "tablePrefix": null,
+                    "folder": null,
+                    "updated": null,
+                    "created": null,
+                    "owner": null,
+                    "application": null,
+                    "organisation": null,
+                    "authorization": {
+                        "read": [
+                            "staff"
+                        ]
+                    },
+                    "sharedWith": [],
+                    "groups": [],
+                    "type": null,
+                    "languages": null,
+                    "configuration": [],
+                    "quota": {
+                        "storage": null,
+                        "bandwidth": null,
+                        "requests": null,
+                        "users": null,
+                        "groups": null
+                    },
+                    "usage": {
+                        "storage": 0,
+                        "bandwidth": 0,
+                        "requests": 0,
+                        "users": 0,
+                        "groups": 0
+                    },
+                    "deleted": null,
+                    "_mail": null,
+                    "_contacts": null,
+                    "_notes": null,
+                    "_todos": null,
+                    "_calendar": null,
+                    "_talk": null,
+                    "_deck": null
+                }
+            ]
+        }
+    },
+    "holding filter with stats": {
+        "calls": [
+            {
+                "registerService.findAll": [
+                    null,
+                    null,
+                    [],
+                    [],
+                    [],
+                    [],
+                    false
+                ]
+            },
+            {
+                "schemaMapper.findMultipleOptimized": [
+                    [
+                        2,
+                        3,
+                        500
+                    ]
+                ]
+            },
+            {
+                "registerService.getSchemaObjectCounts": [
+                    2,
+                    [
+                        2,
+                        3
+                    ]
+                ]
+            },
+            {
+                "schemaMapper.findMultipleOptimized": [
+                    [
+                        500
+                    ]
+                ]
+            },
+            {
+                "schemaMapper.find": 500
+            },
+            {
+                "auditTrailMapper.statisticsTotalsPerPair": [
+                    2
+                ]
+            }
+        ],
+        "status": 200,
+        "data": {
+            "results": [
+                {
+                    "id": 2,
+                    "uuid": null,
+                    "slug": null,
+                    "title": "Private",
+                    "version": null,
+                    "description": null,
+                    "schemas": [
+                        {
+                            "id": 2,
+                            "uuid": null,
+                            "uri": null,
+                            "slug": null,
+                            "title": "Schema 2",
+                            "description": null,
+                            "version": null,
+                            "summary": null,
+                            "icon": null,
+                            "required": [],
+                            "properties": [],
+                            "archive": [],
+                            "source": null,
+                            "hardValidation": true,
+                            "immutable": false,
+                            "appendOnly": false,
+                            "searchable": true,
+                            "smartPickerEnabled": false,
+                            "updated": null,
+                            "created": null,
+                            "maxDepth": 0,
+                            "owner": null,
+                            "application": null,
+                            "organisation": null,
+                            "groups": [],
+                            "authorization": [],
+                            "sharedWith": [],
+                            "deleted": null,
+                            "configuration": null,
+                            "exportable": false,
+                            "allOf": null,
+                            "oneOf": null,
+                            "anyOf": null,
+                            "facets": null,
+                            "hooks": null,
+                            "_mail": null,
+                            "_contacts": null,
+                            "_notes": null,
+                            "_todos": null,
+                            "_calendar": null,
+                            "_talk": null,
+                            "_deck": null,
+                            "draft": null,
+                            "stats": {
+                                "objects": {
+                                    "total": 20
+                                }
+                            }
+                        },
+                        {
+                            "id": 3,
+                            "uuid": null,
+                            "uri": null,
+                            "slug": null,
+                            "title": "Schema 3",
+                            "description": null,
+                            "version": null,
+                            "summary": null,
+                            "icon": null,
+                            "required": [],
+                            "properties": [],
+                            "archive": [],
+                            "source": null,
+                            "hardValidation": true,
+                            "immutable": false,
+                            "appendOnly": false,
+                            "searchable": true,
+                            "smartPickerEnabled": false,
+                            "updated": null,
+                            "created": null,
+                            "maxDepth": 0,
+                            "owner": null,
+                            "application": null,
+                            "organisation": null,
+                            "groups": [],
+                            "authorization": [],
+                            "sharedWith": [],
+                            "deleted": null,
+                            "configuration": null,
+                            "exportable": false,
+                            "allOf": null,
+                            "oneOf": null,
+                            "anyOf": null,
+                            "facets": null,
+                            "hooks": null,
+                            "_mail": null,
+                            "_contacts": null,
+                            "_notes": null,
+                            "_todos": null,
+                            "_calendar": null,
+                            "_talk": null,
+                            "_deck": null,
+                            "draft": null,
+                            "stats": {
+                                "objects": {
+                                    "total": 30
+                                }
+                            }
+                        },
+                        {
+                            "id": 500,
+                            "uuid": null,
+                            "uri": null,
+                            "slug": null,
+                            "title": "Schema 500",
+                            "description": null,
+                            "version": null,
+                            "summary": null,
+                            "icon": null,
+                            "required": [],
+                            "properties": [],
+                            "archive": [],
+                            "source": null,
+                            "hardValidation": true,
+                            "immutable": false,
+                            "appendOnly": false,
+                            "searchable": true,
+                            "smartPickerEnabled": false,
+                            "updated": null,
+                            "created": null,
+                            "maxDepth": 0,
+                            "owner": null,
+                            "application": null,
+                            "organisation": null,
+                            "groups": [],
+                            "authorization": [],
+                            "sharedWith": [],
+                            "deleted": null,
+                            "configuration": null,
+                            "exportable": false,
+                            "allOf": null,
+                            "oneOf": null,
+                            "anyOf": null,
+                            "facets": null,
+                            "hooks": null,
+                            "_mail": null,
+                            "_contacts": null,
+                            "_notes": null,
+                            "_todos": null,
+                            "_calendar": null,
+                            "_talk": null,
+                            "_deck": null,
+                            "draft": null,
+                            "stats": {
+                                "objects": {
+                                    "total": 0
+                                }
+                            }
+                        }
+                    ],
+                    "source": null,
+                    "tablePrefix": null,
+                    "folder": null,
+                    "updated": null,
+                    "created": null,
+                    "owner": null,
+                    "application": null,
+                    "organisation": null,
+                    "authorization": {
+                        "read": [
+                            "staff"
+                        ]
+                    },
+                    "sharedWith": [],
+                    "groups": [],
+                    "type": null,
+                    "languages": null,
+                    "configuration": [],
+                    "quota": {
+                        "storage": null,
+                        "bandwidth": null,
+                        "requests": null,
+                        "users": null,
+                        "groups": null
+                    },
+                    "usage": {
+                        "storage": 0,
+                        "bandwidth": 0,
+                        "requests": 0,
+                        "users": 0,
+                        "groups": 0
+                    },
+                    "deleted": null,
+                    "_mail": null,
+                    "_contacts": null,
+                    "_notes": null,
+                    "_todos": null,
+                    "_calendar": null,
+                    "_talk": null,
+                    "_deck": null,
+                    "stats": {
+                        "objects": {
+                            "total": 48,
+                            "size": 200,
+                            "invalid": 4,
+                            "deleted": 2,
+                            "locked": 0
+                        },
+                        "logs": {
+                            "total": 3,
+                            "size": 0
+                        },
+                        "files": {
+                            "total": 0,
+                            "size": 0
+                        }
+                    }
+                }
+            ]
+        }
+    },
     "limit and offset": {
         "calls": [
             {
@@ -1850,6 +2193,203 @@
                     "application": null,
                     "organisation": null,
                     "authorization": null,
+                    "sharedWith": [],
+                    "groups": [],
+                    "type": null,
+                    "languages": null,
+                    "configuration": [],
+                    "quota": {
+                        "storage": null,
+                        "bandwidth": null,
+                        "requests": null,
+                        "users": null,
+                        "groups": null
+                    },
+                    "usage": {
+                        "storage": 0,
+                        "bandwidth": 0,
+                        "requests": 0,
+                        "users": 0,
+                        "groups": 0
+                    },
+                    "deleted": null,
+                    "_mail": null,
+                    "_contacts": null,
+                    "_notes": null,
+                    "_todos": null,
+                    "_calendar": null,
+                    "_talk": null,
+                    "_deck": null
+                },
+                {
+                    "id": 5,
+                    "uuid": null,
+                    "slug": null,
+                    "title": "Public too",
+                    "version": null,
+                    "description": null,
+                    "schemas": [
+                        3
+                    ],
+                    "source": null,
+                    "tablePrefix": null,
+                    "folder": null,
+                    "updated": null,
+                    "created": null,
+                    "owner": null,
+                    "application": null,
+                    "organisation": null,
+                    "authorization": {
+                        "read": [
+                            "staff",
+                            "public"
+                        ]
+                    },
+                    "sharedWith": [],
+                    "groups": [],
+                    "type": null,
+                    "languages": null,
+                    "configuration": [],
+                    "quota": {
+                        "storage": null,
+                        "bandwidth": null,
+                        "requests": null,
+                        "users": null,
+                        "groups": null
+                    },
+                    "usage": {
+                        "storage": 0,
+                        "bandwidth": 0,
+                        "requests": 0,
+                        "users": 0,
+                        "groups": 0
+                    },
+                    "deleted": null,
+                    "_mail": null,
+                    "_contacts": null,
+                    "_notes": null,
+                    "_todos": null,
+                    "_calendar": null,
+                    "_talk": null,
+                    "_deck": null
+                }
+            ]
+        }
+    },
+    "one schema id as a single value": {
+        "calls": [
+            {
+                "registerService.findAll": [
+                    null,
+                    null,
+                    [],
+                    [],
+                    [],
+                    [],
+                    false
+                ]
+            }
+        ],
+        "status": 200,
+        "data": {
+            "results": [
+                {
+                    "id": 1,
+                    "uuid": null,
+                    "slug": null,
+                    "title": "Public",
+                    "version": null,
+                    "description": null,
+                    "schemas": [
+                        1,
+                        2
+                    ],
+                    "source": null,
+                    "tablePrefix": null,
+                    "folder": null,
+                    "updated": null,
+                    "created": null,
+                    "owner": null,
+                    "application": null,
+                    "organisation": null,
+                    "authorization": {
+                        "read": [
+                            "public"
+                        ]
+                    },
+                    "sharedWith": [],
+                    "groups": [],
+                    "type": null,
+                    "languages": null,
+                    "configuration": [],
+                    "quota": {
+                        "storage": null,
+                        "bandwidth": null,
+                        "requests": null,
+                        "users": null,
+                        "groups": null
+                    },
+                    "usage": {
+                        "storage": 0,
+                        "bandwidth": 0,
+                        "requests": 0,
+                        "users": 0,
+                        "groups": 0
+                    },
+                    "deleted": null,
+                    "_mail": null,
+                    "_contacts": null,
+                    "_notes": null,
+                    "_todos": null,
+                    "_calendar": null,
+                    "_talk": null,
+                    "_deck": null
+                }
+            ]
+        }
+    },
+    "only the registers holding a schema": {
+        "calls": [
+            {
+                "registerService.findAll": [
+                    null,
+                    null,
+                    [],
+                    [],
+                    [],
+                    [],
+                    false
+                ]
+            }
+        ],
+        "status": 200,
+        "data": {
+            "results": [
+                {
+                    "id": 2,
+                    "uuid": null,
+                    "slug": null,
+                    "title": "Private",
+                    "version": null,
+                    "description": null,
+                    "schemas": [
+                        2,
+                        3,
+                        500
+                    ],
+                    "source": null,
+                    "tablePrefix": null,
+                    "folder": null,
+                    "updated": null,
+                    "created": null,
+                    "owner": null,
+                    "application": null,
+                    "organisation": null,
+                    "authorization": {
+                        "read": [
+                            "staff"
+                        ]
+                    },
                     "sharedWith": [],
                     "groups": [],
                     "type": null,

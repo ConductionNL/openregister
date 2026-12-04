@@ -319,7 +319,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		// Note: search parameter not currently used in this endpoint.
 		$extend = $this->extendList(extend: ($params['_extend'] ?? []));
-		$registers = $this->anonymousVisible(registers: $this->listedRegisters(params: $params));
+		$registers = $this->anonymousVisible(registers: $this->holdingListing(params: $params));
 
 		return RevalidatedJson::response(data: ['results' => $this->serializedList(registers: $registers, extend: $extend)]);
 	}//end index()
@@ -338,6 +338,44 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		return $extend;
 	}//end extendList()
+
+	/**
+	 * The registers a list request asks for, narrowed to those holding a named schema when `?schema=` is given.
+	 *
+	 * `schema` is one schema id or a list of them (`schema[]=12&schema[]=40`); a register matches
+	 * when its schema list holds any of them. A caller that knows its schemas (the Mail panel)
+	 * reads just their registers instead of every register. The page (`_limit`, `_page`,
+	 * `_offset`) applies to the matching registers.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<int, Register> The registers.
+	 *
+	 * @spec openspec/specs/mail-sidebar/spec.md#requirement-the-mail-panel-reads-only-the-schemas-linked-to-mail
+	 */
+	private function holdingListing(array $params): array {
+		$wanted = ($params['schema'] ?? null);
+		if (is_string($wanted) === true || is_int($wanted) === true) {
+			$wanted = [$wanted];
+		}
+
+		if (is_array($wanted) === false || $wanted === []) {
+			return $this->listedRegisters(params: $params);
+		}
+
+		$wanted = array_map('strval', array_filter($wanted, 'is_scalar'));
+		$unpaged = $params;
+		unset($unpaged['_limit'], $unpaged['_page'], $unpaged['_offset']);
+		$holding = array_values(
+			array_filter(
+				$this->listedRegisters(params: $unpaged),
+				static fn (Register $register): bool => array_intersect(array_map('strval', array_filter($register->getSchemas(), 'is_scalar')), $wanted) !== []
+			)
+		);
+		$page = $this->listPage(params: $params);
+
+		return array_slice($holding, ($page['offset'] ?? 0), $page['limit']);
+	}//end holdingListing()
 
 	/**
 	 * The page of registers a list request asks for.

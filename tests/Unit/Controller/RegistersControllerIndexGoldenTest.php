@@ -103,6 +103,10 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 			'anonymous with a forged userId' => [['params' => ['userId' => 'alice', 'requestedBy' => 'alice'], 'anonymous' => true]],
 			'anonymous with stats' => [['params' => $stats, 'anonymous' => true]],
 			'signed-in non-admin with stats' => [['params' => $stats, 'admin' => false]],
+			'only the registers holding a schema' => [['params' => ['schema' => ['3']]]],
+			'one schema id as a single value' => [['params' => ['schema' => '1']]],
+			'holding filter is paged after it narrows' => [['params' => ['schema' => [2, 3], '_limit' => 1, '_offset' => 1]]],
+			'holding filter with stats' => [['params' => ['schema' => [500]] + $stats]],
 		];
 	}
 

@@ -178,10 +178,29 @@ describe('ActionsTab schemas', () => {
 			u.endsWith('/api/v1/schemas'),
 		)
 		expect(schemaCalls.map(([, c]) => c.params)).toEqual([
-			{ _limit: 500, _page: 1 },
-			{ _limit: 500, _page: 2 },
+			{ linkedType: 'mail', _limit: 500, _page: 1 },
+			{ linkedType: 'mail', _limit: 500, _page: 2 },
 		])
 		expect(wrapper.vm.schemas).toEqual([NOTES])
+	})
+
+	it('reads only the registers that hold the mail-linked schemas', async () => {
+		await mountTab()
+		const registerCalls = axios.get.mock.calls.filter(([u]) =>
+			u.endsWith('/api/v1/registers'),
+		)
+		expect(registerCalls).toHaveLength(1)
+		expect(registerCalls[0][1].params.schema).toEqual([LEADS.id, NOTES.id])
+	})
+
+	it('reads no register when no schema is linked to mail', async () => {
+		serve([FILES, BARE])
+		const wrapper = await mountTab()
+		const registerCalls = axios.get.mock.calls.filter(([u]) =>
+			u.endsWith('/api/v1/registers'),
+		)
+		expect(registerCalls).toHaveLength(0)
+		expect(wrapper.vm.schemas).toEqual([])
 	})
 
 	it('ends up empty, not loading, when the schemas request fails', async () => {

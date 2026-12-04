@@ -380,7 +380,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		$extend = $this->extendList(extend: ($params['_extend'] ?? []));
 
-		$schemas    = $this->visibleSchemas(schemas: $this->listSchemas(params: $params));
+		$schemas    = $this->visibleSchemas(schemas: $this->linkedTypeListing(params: $params));
 		$schemasArr = $this->withExtendedBy(schemasArr: array_map(fn ($schema) => $this->forCaller(schema: $schema->jsonSerialize()), $schemas));
 
 		// If '@self.stats' is requested, attach statistics to each schema.
@@ -480,6 +480,38 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			_multitenancy: false
 		);
 	}//end listSchemas()
+
+	/**
+	 * The schemas a list request asks for, narrowed to one linked type when `?linkedType=` names one.
+	 *
+	 * A schema matches when its `configuration.linkedTypes` holds the value (e.g. `mail`), so a
+	 * caller that only wants the schemas offered beside a Nextcloud entity (the Mail panel) reads
+	 * those instead of every schema in full. The page (`_limit`, `_page`, `_offset`) applies to
+	 * the matching schemas.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<int, Schema> The schemas.
+	 *
+	 * @spec openspec/specs/mail-sidebar/spec.md#requirement-the-mail-panel-reads-only-the-schemas-linked-to-mail
+	 */
+	private function linkedTypeListing(array $params): array {
+		$linkedType = ($params['linkedType'] ?? null);
+		if (is_string($linkedType) === false || $linkedType === '') {
+			return $this->listSchemas(params: $params);
+		}
+
+		$unpaged = $params;
+		unset($unpaged['_limit'], $unpaged['_page'], $unpaged['_offset']);
+		$linked = array_values(
+			array_filter(
+				$this->listSchemas(params: $unpaged),
+				static fn (Schema $schema): bool => in_array($linkedType, $schema->getLinkedTypes(), true)
+			)
+		);
+
+		return array_slice($linked, ($this->listOffset(params: $params) ?? 0), $this->intParam(params: $params, key: '_limit'));
+	}//end linkedTypeListing()
 
 	/**
 	 * A request parameter as an integer, or null when it is not set.
