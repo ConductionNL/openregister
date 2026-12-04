@@ -455,6 +455,12 @@ for an agent to page deliberately.
 - **THEN** the payload MUST be limited to the page size
 - **AND** the response MUST indicate more results exist (has-more / total count)
 
+#### Scenario: Derived reads carry the schema's virtual calculations
+- **GIVEN** a schema declaring `x-openregister-calculations` with `materialise: false` (for example a lead's `daysSinceActivity`)
+- **WHEN** an agent calls the derived `search` or `get` tool
+- **THEN** each returned object MUST carry those calculated values, as the REST read gives them with `_extend=calculations`
+- **AND** an agent MUST NOT need a separate aggregation tool to read a value the schema already declares
+
 ### Requirement: REQ-DERIVED-005 — Writes go through ObjectService with RBAC intact
 
 The derived `create` / `update` / `delete` tools MUST perform their writes
