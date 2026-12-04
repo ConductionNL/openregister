@@ -207,7 +207,7 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 	private static function noteRow(array $comment, ?object $object): array {
 		$registerId = null;
 		$schemaId = null;
-		if (is_numeric($object?->getRegister()) === true && is_numeric($object?->getSchema()) === true) {
+		if ($object !== null && is_numeric($object->getRegister()) === true && is_numeric($object->getSchema()) === true) {
 			$registerId = (int)$object->getRegister();
 			$schemaId = (int)$object->getSchema();
 		}
