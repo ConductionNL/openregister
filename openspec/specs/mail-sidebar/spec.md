@@ -383,6 +383,20 @@ Each item the open mail is connected to SHALL offer three actions under its stat
 - **WHEN** the person picks Add card and confirms with that board and list
 - **THEN** the card is on Binnengekomen, linked to the case, with the mail as a link in its description
 
+### Requirement: The Mail panel reads only the schemas linked to mail
+
+The panel SHALL learn which schemas it offers by asking the schema list for `linkedType=mail` (`GET /api/v1/schemas?linkedType=mail`), which the server SHALL answer with only the schemas whose `configuration.linkedTypes` holds `mail`, the page parameters applying to those. It SHALL then ask the register list for just the registers holding those schemas (`GET /api/v1/registers?schema[]=<id>`), which the server SHALL answer with only the registers whose schema list holds one of the given ids. With no mail-linked schema the panel SHALL read no register. A Mail page SHALL therefore not download every schema and register of the instance.
+
+#### Scenario: an instance with many schemas, two linked to mail
+- **GIVEN** 297 schemas, of which Leads (register Sales) and Notes (register Office) list `mail` among their linked types
+- **WHEN** a person opens a mail and the panel loads
+- **THEN** the schema read answers Leads and Notes only, and the register read asks for those two schemas and answers Sales and Office only
+
+#### Scenario: no schema linked to mail
+- **GIVEN** no schema lists `mail` among its linked types
+- **WHEN** the panel loads
+- **THEN** it reads the (empty) mail-linked schema list and no register, and says there is nothing set up to connect the mail to
+
 ### Requirement: Webpack entry point for mail sidebar bundle
 
 The system SHALL build the mail sidebar as a separate webpack entry point (`mail-sidebar`) that produces an independent JavaScript bundle. This bundle MUST NOT import or depend on the main OpenRegister application bundle. It MUST only include the Vue components, composables, and API utilities needed for the sidebar panel.

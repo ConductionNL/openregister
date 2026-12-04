@@ -153,14 +153,31 @@ import { offeredFirst, schemaTitle } from '../schemaTitles.js'
 import { itemName } from '../sentenceName.js'
 
 /**
- * Fetch the registers, to find the register of each schema.
+ * Fetch the registers that hold the given schemas, to find the register of each schema.
  *
+ * The server answers only the registers holding one of the schemas (`schema[]`), so the
+ * panel does not read every register on every Mail page.
+ *
+ * @param {Array<object>} schemas The schemas the panel offers.
  * @return {Promise<object>} The axios response.
+ * @spec openspec/specs/mail-sidebar/spec.md#requirement-the-mail-panel-reads-only-the-schemas-linked-to-mail
  */
-function fetchRegisters() {
+function fetchRegisters(schemas) {
 	return axios.get(generateUrl('/apps/openregister/api/v1/registers'), {
-		params: { _limit: 500 },
+		params: { _limit: 500, schema: schemas.map((schema) => schema.id) },
 	})
+}
+
+/**
+ * Whether a schema lists mail among its linked types. Kept on the client too, so a
+ * server that ignores `linkedType` still yields only the mail-linked schemas.
+ *
+ * @param {object} schema The schema.
+ * @return {boolean}
+ * @spec openspec/specs/mail-sidebar/spec.md#requirement-the-mail-panel-reads-only-the-schemas-linked-to-mail
+ */
+function isMailLinked(schema) {
+	return (schema.configuration?.linkedTypes || []).includes('mail')
 }
 
 /**
@@ -326,15 +343,16 @@ export default {
 		async loadSchemas() {
 			this.loading = true
 			try {
-				// Load schemas (paged — instances can hold many hundreds of
-				// schemas and the API result order is not by id, so a single
-				// first page would miss mail-linked schemas) and registers.
-				const [allSchemas, regResponse] = await Promise.all([
-					this.fetchAllSchemas(),
-					fetchRegisters(),
-				])
-				this.cacheRegisters(regResponse.data?.results || regResponse.data || [])
-				this.showMailSchemas(allSchemas)
+				// Load the mail-linked schemas (paged, as before: the server
+				// narrows the list to linkedType=mail, so one page holds them),
+				// then only the registers that hold them. No mail schema: no
+				// register read at all.
+				const mailSchemas = (await this.fetchAllSchemas()).filter(isMailLinked)
+				if (mailSchemas.length > 0) {
+					const regResponse = await fetchRegisters(mailSchemas)
+					this.cacheRegisters(regResponse.data?.results || regResponse.data || [])
+				}
+				this.showMailSchemas(mailSchemas)
 			} catch (err) {
 				console.error('[ActionsTab] Failed to load schemas:', err)
 			} finally {
@@ -365,10 +383,7 @@ export default {
 		 */
 		showMailSchemas(allSchemas) {
 			this.schemas = offeredFirst(
-				allSchemas.filter((s) => {
-					const lt = s.configuration?.linkedTypes || []
-					return lt.includes('mail')
-				}),
+				allSchemas.filter(isMailLinked),
 				(s) => this.offeredDialog(s),
 			)
 			for (const schema of this.schemas) {
@@ -518,7 +533,8 @@ export default {
 		},
 
 		/**
-		 * Fetch every schema page by page (capped at 10 pages of 500).
+		 * Fetch every mail-linked schema page by page (capped at 10 pages of
+		 * 500); the server narrows the list with `linkedType=mail`.
 		 *
 		 * @spec openspec/specs/integration-email/spec.md
 		 */
@@ -529,7 +545,7 @@ export default {
 				const response = await axios.get(
 					generateUrl('/apps/openregister/api/v1/schemas'),
 					{
-						params: { _limit: limit, _page: page },
+						params: { linkedType: 'mail', _limit: limit, _page: page },
 						timeout: 15000,
 					},
 				)
