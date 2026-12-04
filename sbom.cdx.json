@@ -28410,8 +28410,8 @@
     {
       "type": "library",
       "name": "vue-codemirror6",
-      "version": "1.7.0",
-      "bom-ref": "openregister@1.0.0|vue-codemirror6@1.7.0",
+      "version": "1.8.2",
+      "bom-ref": "openregister@1.0.0|vue-codemirror6@1.8.2",
       "licenses": [
         {
           "license": {
@@ -28419,15 +28419,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/vue-codemirror6@1.7.0",
+      "purl": "pkg:npm/vue-codemirror6@1.8.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/vue-codemirror6/-/vue-codemirror6-1.7.0.tgz",
+          "url": "https://registry.npmjs.org/vue-codemirror6/-/vue-codemirror6-1.8.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "38f5e824ddd2f0d0aaeb195de2bea8e48bb3570819278e9bee453a6c4abbbb04d090b5beb610bca17a766725b2f097d2551a14444c69691cea2b8715e7e201ea"
+              "content": "05b3fd35b26fa344c77933327f1bae08984c4c4f8c03fd5e7c17af9675421b57a9c20d9ab9f474c320cd135e2fab59805a6f625e183241d3dd8ddf281c24557d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
