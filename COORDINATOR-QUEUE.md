@@ -4553,3 +4553,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-04T06:56:01Z coordinator relayed HANDBACK ministry-movie thematiq@cdd862631b9547334f87994ac52c8f50a4b6e61c to workspace-demo (apps-extra-1d)
 - 2026-12-04T06:56:01Z coordinator relayed HANDBACK movie-documents dossiq@0df2931a to workspace-demo (apps-extra-1d)
 - 2026-12-04T06:56:01Z coordinator relayed HANDBACK part2 learniq@1c1dd4c838df782b1738eb0ceeb4b0af7245509a to workspace-demo (apps-extra-1d)
+- 2026-12-04T07:01:31Z coordinator: RUBEN OFFLINE ~2h (4 Dec): lanes keep building and decide their own questions; coordinator decides cross-lane ones and logs each as DECISION. Lane check: all 14 coordinator lanes fired in the last hour and are scheduled. [skip ci]
