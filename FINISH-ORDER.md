@@ -1,4 +1,4 @@
-RUBEN ASLEEP (3 Dec, from 22:11Z): Ruben said 'finish everything and make all decisions yourself'. Lanes decide their own questions (lane's recommendation, logged as DECISION in COORDINATOR-QUEUE.md) and keep building; the coordinator answers anything that crosses lanes. Nothing waits for Ruben until he lifts this note.
+KOPPELINGEN SIDEBAR (Ruben 4 Dec, designed on Fable): OpenRegister's mail sidebar gets one 'Koppelen aan' row (cross-schema search, magnifier, + create menu), compact linked cards with one actions menu, and the task dialog gains assignee + task list. Spec: KOPPELINGEN-SIDEBAR.md; its 'Ruben's decisions' section overrides the open questions above it. Owner: the integrator. Hand back as `HANDBACK koppelingen-sidebar openregister@<sha>` (main).
 
 MINISTRY MOVIE (Ruben 3 Dec, via the workspace-demo session): 'working from the mailbox' on the ministry setup; brief in MINISTRY-MOVIE.md. Owner: lane demo-ministry (Deck board, mail note + task, mail to Deck card, document through a minimal decidiq path, Vandaag widgets). Other lanes help when it asks. Hand back as `HANDBACK ministry-movie <repo>@<sha> <seed calls> <click path>`.
 
