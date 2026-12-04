@@ -1903,6 +1903,7 @@ components:
       - ".*/lib/Db/Configuration/[^/]*"
       - ".*/lib/Db/ExportProfile/[^/]*"
       - ".*/lib/Db/JobRun/[^/]*"
+      - ".*/lib/Event/(ExampleSetInstalledEvent)[.]php"
       - ".*/lib/Exception/(BuiltinPackSlugLockedException|ConsistencyCheckWouldWriteException|InvalidPackDefinitionException|JobRunRefusedException|MigrationPackRefusedException|MigrationPackRequestException|PackChangedException|PackSlugExistsException|RecordTemplateRefused|RepairRefusedException)[.]php"
       - ".*/lib/Listener/(DetectionPatternValidationListener|RedactionPolicyCacheListener|ReferenceCardDeclarationCheckListener|ShareableConfigTypeRegistrationListener)[.]php"
       - ".*/lib/Listener/Registrar/ConfigurationListenerRegistrar[.]php"

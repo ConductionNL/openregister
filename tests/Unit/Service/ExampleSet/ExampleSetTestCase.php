@@ -193,6 +193,13 @@ abstract class ExampleSetTestCase extends TestCase {
 	/** Locks held by the runs under test and by the "other process" a test plays. */
 	protected FakeLockingProvider $locks;
 
+	/**
+	 * The events the installer dispatched, in order.
+	 *
+	 * @var array<int, object>
+	 */
+	protected array $dispatched = [];
+
 	protected FakeExampleSetRegisters $registers;
 
 	/** @var array<string, array<string, string>> App config of the apps a fragment configures: app, key, value. */
@@ -468,7 +475,8 @@ abstract class ExampleSetTestCase extends TestCase {
 					)
 				),
 			),
-			lock: new ExampleSetLock(locks: $this->locks)
+			lock: new ExampleSetLock(locks: $this->locks),
+			events: $this->eventsOfTheInstall()
 		);
 		$this->remover   = new ExampleSetRemover(
 			objects: new ExampleSetRemoverObjects(store: $this->store, record: $this->record, files: $files, changes: $changes),
@@ -1615,5 +1623,19 @@ abstract class ExampleSetTestCase extends TestCase {
 		}
 
 		rmdir($path);
+	}
+
+	/**
+	 * A dispatcher that keeps what the installer announces.
+	 *
+	 * @return \OCP\EventDispatcher\IEventDispatcher
+	 */
+	protected function eventsOfTheInstall(): \OCP\EventDispatcher\IEventDispatcher {
+		$events = $this->createMock(originalClassName: \OCP\EventDispatcher\IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(function (object $event): void {
+			$this->dispatched[] = $event;
+		});
+
+		return $events;
 	}
 }
