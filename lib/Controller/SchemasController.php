@@ -425,7 +425,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return Response|null The answer, or null to build it.
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	private function cachedPlainList(array $params): ?Response {
 		unset($params['_route']);
@@ -469,7 +469,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return string|null The compressed answer, or null to send it as it is.
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	private function gzippedFor(SchemaListAnswerCache $cache, string $key, string $encoded): ?string {
 		if (preg_match('/(^|,)\\s*gzip\\s*(;\\s*q=(1(\\.0*)?|0\\.0*[1-9]\\d*))?\\s*(,|$)/i', (string) $this->request->getHeader('Accept-Encoding')) !== 1) {

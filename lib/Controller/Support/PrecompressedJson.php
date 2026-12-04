@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
  */
 
 declare(strict_types=1);
@@ -51,15 +51,15 @@ final class PrecompressedJson extends Response {
 	 * @param string      $encoded The encoded JSON body.
 	 * @param string|null $gzipped The same body gzip-compressed, sent instead when given.
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function __construct(string $encoded, ?string $gzipped = null) {
 		parent::__construct();
 		$this->body = ($gzipped ?? $encoded);
-		$this->addHeader('Content-Type', 'application/json; charset=utf-8');
-		$this->addHeader('Vary', 'Accept-Encoding');
+		$this->addHeader(name: 'Content-Type', value: 'application/json; charset=utf-8');
+		$this->addHeader(name: 'Vary', value: 'Accept-Encoding');
 		if ($gzipped !== null) {
-			$this->addHeader('Content-Encoding', 'gzip');
+			$this->addHeader(name: 'Content-Encoding', value: 'gzip');
 		}
 	}//end __construct()
 
@@ -68,7 +68,7 @@ final class PrecompressedJson extends Response {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	#[\Override]
 	public function render(): string {

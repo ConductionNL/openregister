@@ -146,7 +146,9 @@ class SchemaMapperRowCacheTest extends TestCase {
 		$mapper->clearFindCache(schemaId: 7);
 
 		self::assertSame(['row:7:'], $this->store->cleared);
-		self::assertSame([], $this->store->values);
+		self::assertSame([], array_filter($this->store->values, static fn (string $key): bool => $key !== 'generation', ARRAY_FILTER_USE_KEY));
+		// The same local store backs the schema list answer cache: its generation moved, so a cached list is unreachable.
+		self::assertArrayHasKey('generation', $this->store->values);
 	}
 
 	public function testWithoutALocalCacheTheArmsReadWholeRows(): void {

@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
  */
 
 declare(strict_types=1);
@@ -83,7 +83,7 @@ final class SchemaListAnswerCache {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function isAvailable(): bool {
 		return $this->cache !== null;
@@ -97,7 +97,7 @@ final class SchemaListAnswerCache {
 	 *
 	 * @return string|null The key, or null when the answer must not be cached.
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function key(string $variant, array $rows): ?string {
 		if ($this->cache === null) {
@@ -125,7 +125,7 @@ final class SchemaListAnswerCache {
 	 *
 	 * @return string|null The encoded answer.
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function get(string $key): ?string {
 		try {
@@ -149,7 +149,7 @@ final class SchemaListAnswerCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function put(string $key, string $encoded): void {
 		try {
@@ -165,7 +165,7 @@ final class SchemaListAnswerCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function forget(): void {
 		try {
@@ -188,7 +188,11 @@ final class SchemaListAnswerCache {
 			return '';
 		}
 
-		return is_string($generation) === true ? $generation : '';
+		if (is_string($generation) === false) {
+			return '';
+		}
+
+		return $generation;
 	}//end generation()
 
 	/**

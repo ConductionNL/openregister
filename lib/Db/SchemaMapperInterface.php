@@ -244,7 +244,7 @@ interface SchemaMapperInterface {
 	 *
 	 * @return SchemaListAnswerCache|null
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function listAnswerCache(): ?SchemaListAnswerCache;
 
@@ -255,7 +255,7 @@ interface SchemaMapperInterface {
 	 *
 	 * @return string|null The key, or null without a cache or when a row carries no stamp.
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function listAnswerKey(string $caller): ?string;
 

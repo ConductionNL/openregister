@@ -73,7 +73,7 @@ final class RevalidatedJson {
 	 *
 	 * @return Response The tagged answer (not a JSONResponse: see PrecompressedJson).
 	 *
-	 * @spec openspec/specs/schema-list-read/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public static function fromEncoded(string $encoded, ?string $gzipped = null): Response {
 		$response = new PrecompressedJson(encoded: $encoded, gzipped: $gzipped);
