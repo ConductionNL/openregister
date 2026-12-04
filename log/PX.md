@@ -178,3 +178,4 @@ RUNNING 2026-12-04T08:35:05Z
 - 2026-12-04T08:37Z coordinator: workspace-demo#90 MERGED 0e7cd4a5fb4f10f1b9d17ffa3a833a80820e06d4 [skip ci]; NEEDS-COORDINATOR cleared. The laptop measure path is retired (runner only), so no local follow-up.
 - 2026-12-04T08:37Z workspace-demo #90 MERGED 0e7cd4a (coordinator); NEEDS-COORDINATOR cleared. refs.txt and the LpStart/LpTeamLead guard apply to every measurement on workspace-demo main from now on. Nothing open for PX; waiting on MEASURED kvk.
 - 2026-12-04T09:27Z run idle: read MEASURED kvk 20261204-0917 (refs.txt from #90 present; LpStart 3/0 = three task cards whose deadline renders as a pill live vs plain text on the board, a real launchpad difference for KD2, not a compdiff fault; AppMenu, Dashboard, LpTeamLead 0/0). No new FIXES or NOTE PX; needs a new FIXES or NOTE PX.
+- RUNNING 2026-12-04T10:24:35Z
