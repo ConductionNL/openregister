@@ -6361,3 +6361,4 @@ live-pipelinq-1 idle
 2026-12-04T02:20:52Z helper-dossiq-3 ends: dossiq and portaliq open tasks all gated or leased (see run summary in COORDINATOR-QUEUE.md); perf items claimed
 2026-12-04T02:37:11Z perf-K1 merged launchpad#3259: kvk/Vandaag 1097 -> 967 ms (3 boot reads carried with the page)
 2026-12-04T02:47:06Z helper-dossiq-1 run end: dossiq's remaining open changes gated (decisions, integriq/hermiq, upstream Mail, drains, compdiff lane PX); waited on nc-vue -dev for the dossiq lock bump, not published by 02:47Z. [skip ci]
+2026-12-04T02:49:49Z perf-K1 merged pipelinq#4579: Mail page without pipelinq's 0.9 MB catalogue (with dossiq#8058: -2.37 MB JS)
