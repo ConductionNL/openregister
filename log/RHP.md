@@ -81,3 +81,4 @@ RUNNING 2026-12-04T09:32Z
 - 2026-12-04T09:45Z FOR apps-extra-0d: ministry THEMATIQ_REF=2bf4ef635ae47b3cfe1f0d2b6749579404a4723d (Hans's Actie column readable).
 - 2026-12-04T09:45Z NOTE KH: LpTeamLead live figures/data differ from the board (0 parafen op mij vs 7, Werkvoorraad 3 people vs 6, team presence Offline, Besluiten van de afdeling empty); LpToday greeting date line clipped at the top on Hans's page (title widget gridHeight 3 too low for date + heading + summary + figures).
 - 2026-12-04T09:45Z run 7 end. Next run: read run 47309116031 (artifact compdiff-ministry; it lacks thematiq 2bf4ef6, so Hans's Actie column still shows boxes there), fix the next flags, then DqKamervragen, DqDossier, DqNota. Lease free.
+RUNNING 2026-12-04T10:12Z
