@@ -176,6 +176,17 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 		$this->assertStringStartsWith('file "docs/brief.txt": refused by the instance: it holds 0 of the 12 bytes written', $result['errors'][0]);
 	}
 
+	public function testAnIdThatCannotBeFoundIsNotARefusalWhileTheFolderListsTheFile(): void {
+		$this->fileService->method('addFile')->willReturn($this->named(name: 'brief.txt', id: 7));
+		$this->fileService->method('getFileById')->willReturn(null);
+		$this->fileService->method('getFiles')->with('obj-1')->willReturn([$this->named('brief.txt')]);
+
+		$result = $this->files()->attach($this->dir, ['files' => [['path' => 'docs/brief.txt']]], 'obj-1');
+
+		$this->assertSame([['id' => '7', 'name' => 'brief.txt', 'shared' => false]], $result['files']);
+		$this->assertSame([], $result['errors']);
+	}
+
 	public function testAReadBackThatCannotRunDoesNotRefuseTheFile(): void {
 		$this->fileService->method('addFile')->willReturn($this->named(name: 'brief.txt', id: 7));
 		$this->fileService->method('getFileById')->willThrowException(new \RuntimeException('no user folder'));

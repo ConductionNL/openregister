@@ -263,7 +263,8 @@ class ExampleSetFiles {
 			upload: new FileUpload(fileName: basename($file->path), content: $content, share: $file->share)
 		);
 
-		$this->assertKept(fileId: (int) $added->getId(), size: strlen($content));
+		$kept = new AttachedFile(id: (string) $added->getId(), name: basename($file->path));
+		$this->assertKept(added: $kept, objectId: $run->objectId, size: strlen($content));
 
 		return ['id' => (string) $added->getId(), 'name' => basename($file->path), 'shared' => $file->share];
 	}//end add()
@@ -273,10 +274,12 @@ class ExampleSetFiles {
 	 *
 	 * A storage wrapper may take a file away after the write returned: files_antivirus removes, or leaves
 	 * empty, every file it cannot scan while no scanner answers, and the write itself reports no error. A
-	 * read-back that cannot run proves nothing either way and is not a refusal.
+	 * read-back that cannot run proves nothing either way and is not a refusal; nor is an id that cannot be
+	 * found while the object's folder still lists the file by its name (getFileById answers null on any error).
 	 *
-	 * @param int $fileId The id the write returned.
-	 * @param int $size   The number of bytes that were sent.
+	 * @param AttachedFile $added    The id the write returned and the file's name.
+	 * @param string       $objectId The object's id.
+	 * @param int          $size     The number of bytes that were sent.
 	 *
 	 * @return void
 	 *
@@ -284,14 +287,18 @@ class ExampleSetFiles {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
 	 */
-	private function assertKept(int $fileId, int $size): void {
+	private function assertKept(AttachedFile $added, string $objectId, int $size): void {
 		try {
-			$stored = $this->fileService()->getFileById(fileId: $fileId);
+			$stored = $this->fileService()->getFileById(fileId: (int) $added->id);
 		} catch (Throwable) {
 			return;
 		}
 
 		if ($stored === null) {
+			if (in_array($added->name, $this->names(objectId: $objectId), true) === true) {
+				return;
+			}
+
 			throw new RuntimeException(self::REFUSED.'it was gone right after it was written'.self::HINT);
 		}
 
