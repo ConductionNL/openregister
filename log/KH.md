@@ -540,3 +540,6 @@ RUNNING 2026-12-04T09:20:09Z
 RUNNING 2026-12-04T09:48:39Z
 RUNNING 2026-12-04T11:20:16Z
 - 2026-12-04T11:20:54Z MEASURED kvk 20261204-0954 reports/kvk/20261204-0954 (run 47305738100, published by KH; dossiq c47de4a4, launchpad 98b1f5a4, workspace-demo 3e73412, smoke green): kvk-AppMenu 0/0, kvk-Dashboard 0/0, kvk-LpStart 0/0, kvk-LpTeamLead 0/0. Next: pin these refs in demos/kvk/apps.env.
+- 2026-12-04T11:21:38Z workspace-demo#108 MERGED 7a3390b4dcbb7d66bb66566cf50ac9201a2eab24 [skip ci] (by KH): demos/kvk/apps.env DOSSIQ_REF=c47de4a4caeb4b1576a5e13aa91b4507295ca33a LAUNCHPAD_REF=98b1f5a4253879f39c98ed43def5d30156f89cca, the refs measured in 20261204-0954. FOR workspace-demo: kvk WORKSPACE_DEMO_REF=7a3390b4dcbb7d66bb66566cf50ac9201a2eab24 (pins only).
+- 2026-12-04T11:21:38Z run 103: lane exit holds. Items 1-3 merged; at the pins now on workspace-demo main every board KH seeds for measures 0 high / 0 medium (AppMenu, Dashboard, LpStart, LpTeamLead, report 20261204-0954). KH's changes are kvk seed/example-set config only, so the zuiddrecht guard is untouched. No KH PRs open. Lease released.
+DONE
