@@ -152,3 +152,5 @@ RUNNING 2026-12-04T08:29:59Z
 NEEDS-COORDINATOR: merge thematiq#2864 squash with subject "fix(frankendesk): the case list's card, row title, search and person chip as board DqCases (#2864) [skip ci]" (the merge call was refused in this box's permission layer).
 2026-12-04T08:36:22Z Lease released. MEASURING frankendesk run 47298120189 stands (boards DqCases, DqCase, LpToday, LpTeamLead; it predates #2864). Next run: read run 47298120189, then DqCases header structure (breadcrumb above title, Kolommen/Exporteren tertiary header buttons, Status/Sortering selects, status as dot + text, no row action column, no white rounded content panel), LpToday 11/4, LpTeamLead 13/2, DqCase structure.
 - 2026-12-04T08:36Z coordinator: thematiq#2864 MERGED fa3d758b2b26e570116255d71c5b987bbdf8d4c4 [skip ci]; NEEDS-COORDINATOR cleared.
+2026-12-04T08:37:06Z thematiq#2864 MERGED as fa3d758b2b26e570116255d71c5b987bbdf8d4c4 (by coordinator): frankendesk DqCases list card square, row title ink, search grey field, chip 700 on #e3e3fd.
+NOTE PIN frankendesk THEMATIQ_REF=fa3d758b2b26e570116255d71c5b987bbdf8d4c4
