@@ -2645,7 +2645,6 @@ OC.L10N.register(
     "Remove avatar" : "Avatar verwijderen",
     "Remove column {number}" : "Kolonn {number} ewechhuelen",
     "Remove connection" : "Verbindung ewechhuelen",
-    "Remove connection to {name}" : "Verbindung mat {name} ewechhuelen",
     "Remove contact" : "Kontakt ewechhuelen",
     "Remove Deck card" : "Deck-Kaart ewechhuelen",
     "Remove filter" : "Filter ewechhuelen",

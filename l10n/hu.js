@@ -2645,7 +2645,6 @@ OC.L10N.register(
     "Remove avatar" : "Profilkép eltávolítása",
     "Remove column {number}" : "{number}. oszlop eltávolítása",
     "Remove connection" : "Remove connection",
-    "Remove connection to {name}" : "Remove connection to {name}",
     "Remove contact" : "Kapcsolat eltávolítása",
     "Remove Deck card" : "Deck-kártya eltávolítása",
     "Remove filter" : "Szűrő eltávolítása",

@@ -2645,7 +2645,6 @@ OC.L10N.register(
     "Remove avatar" : "Remover avatar",
     "Remove column {number}" : "Remover a coluna {number}",
     "Remove connection" : "Remover a ligação",
-    "Remove connection to {name}" : "Remover a ligação a {name}",
     "Remove contact" : "Remover contacto",
     "Remove Deck card" : "Remover cartão do Deck",
     "Remove filter" : "Remover filtro",

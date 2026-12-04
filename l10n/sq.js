@@ -2645,7 +2645,6 @@ OC.L10N.register(
     "Remove avatar" : "Hiq avatarin",
     "Remove column {number}" : "Hiq kolonën {number}",
     "Remove connection" : "Hiq lidhjen",
-    "Remove connection to {name}" : "Hiq lidhjen me {name}",
     "Remove contact" : "Hiq kontaktin",
     "Remove Deck card" : "Hiq kartën Deck",
     "Remove filter" : "Hiq filtrin",

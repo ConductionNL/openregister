@@ -2645,7 +2645,6 @@ OC.L10N.register(
     "Remove avatar" : "Bain an abhatár",
     "Remove column {number}" : "Bain colún {number}",
     "Remove connection" : "Bain an ceangal",
-    "Remove connection to {name}" : "Bain an ceangal le {name}",
     "Remove contact" : "Bain teagmháil",
     "Remove Deck card" : "Bain cárta Deck",
     "Remove filter" : "Bain scagaire",

@@ -2645,7 +2645,6 @@ OC.L10N.register(
     "Remove avatar" : "Eemalda avatar",
     "Remove column {number}" : "Eemalda veerg {number}",
     "Remove connection" : "Eemalda seos",
-    "Remove connection to {name}" : "Eemalda seos objektiga {name}",
     "Remove contact" : "Eemalda kontakt",
     "Remove Deck card" : "Eemalda Deck kaart",
     "Remove filter" : "Eemalda filter",

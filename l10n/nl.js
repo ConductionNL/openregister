@@ -2909,7 +2909,6 @@ OC.L10N.register(
     "Remove avatar" : "Avatar verwijderen",
     "Remove column {number}" : "Kolom {number} verwijderen",
     "Remove connection" : "Koppeling verwijderen",
-    "Remove connection to {name}" : "Koppeling met {name} verwijderen",
     "Remove contact" : "Contact verwijderen",
     "Remove Deck card" : "Deck-kaart verwijderen",
     "Remove filter" : "Filter verwijderen",

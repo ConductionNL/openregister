@@ -2645,7 +2645,6 @@ OC.L10N.register(
     "Remove avatar" : "Fjarlægja líkneskar",
     "Remove column {number}" : "Fjarlægja dálk {number}",
     "Remove connection" : "Fjarlægja tengingu",
-    "Remove connection to {name}" : "Fjarlægja tengingu við {name}",
     "Remove contact" : "Fjarlægja tengilið",
     "Remove Deck card" : "Fjarlægja Deck kort",
     "Remove filter" : "Fjarlægja sía",

@@ -2645,7 +2645,6 @@ OC.L10N.register(
     "Remove avatar" : "Ta bort avatar",
     "Remove column {number}" : "Ta bort kolumn {number}",
     "Remove connection" : "Ta bort anslutning",
-    "Remove connection to {name}" : "Ta bort anslutning till {name}",
     "Remove contact" : "Ta bort kontakt",
     "Remove Deck card" : "Ta bort Deck-kort",
     "Remove filter" : "Ta bort filter",
