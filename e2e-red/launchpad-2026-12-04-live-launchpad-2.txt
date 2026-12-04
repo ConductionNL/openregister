@@ -1,0 +1,9 @@
+# live-launchpad-2, 4 Dec 2026 ~00:15Z-02:15Z. Own rig: NC 34.0.6 (latest-34) + PostgreSQL 16 + Redis locking + APCu, php -S :8095 (8 workers, pcov off, router), brute-force protection off, OR main 0854c258, launchpad development 4d50ee1 (Playwright 1.65.1, nextcloud-vue 2.312.0-dev.5). No integriq, Deck, Mail, dossiq.
+# Scope: header-search-is-core.spec.ts to the end (169 files, 1229 tests); lane 1 holds the first half.
+- Pass 1 (--workers=2 --global-timeout=0, 1.1 h): 1035 passed, 73 red, 38 skipped, 83 did not run. Load timing on php -S with two workers.
+- Pass 2 (--workers=1, the 43 non-sandbox files with a red, 42 min): 464 passed, 7 red, 13 skipped.
+- Pass 3 (isolation): tile-launch-types, widget-calculated-fields, widgets-placements-api, wiki-widget, work-packages-widget 36 passed / 3 skipped (the pass-2 reds were 401s for fresh accounts late in a long run: rig state). public-start-page 8/8 after setting 'recipient' to the spec's default password Recipient-e2e-A1! (rig fixture).
+- Sandbox, not app: integrations-page.spec.ts x4 (integriq not installed), header-search-is-core.spec.ts:135 (Deck not installed), performance.spec.ts ADR-124 budget (php -S; perf lanes own the measurement).
+# Result: no app or spec reds from header-search-is-core.spec.ts to the end on 4d50ee1.
+# Lane notes: Playwright 1.65.1 (launchpad#3178) needs chromium-headless-shell 1255, which /opt/pw-browsers does not hold; `npx playwright install chromium` with PLAYWRIGHT_BROWSERS_PATH pointing at the download (the environment sets it to /opt/pw-browsers). Create 'recipient' with password Recipient-e2e-A1!.
+# Also: launchpad#3245 (perf, shell greeting heading) head c8be1c2: first-paint/title/runtime-shell e2e 34/34 and 12 start-page/shell files 66 passed / 2 skipped (NOTE in COORDINATOR-QUEUE 00:0xZ).
