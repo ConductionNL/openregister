@@ -118,3 +118,4 @@
 - 2026-12-04T12:08Z run 11: cancelling run 47326751156 (thematiq 85c14c32) was refused in this box, so it runs on; no new dispatch this run (one run per lane).
 - 2026-12-04T12:08Z run 11 end (lease released). Next run: read run 47326751156 and publish; then dispatch zuiddrecht style=baarn boards=LpToday,LpStart,LpDepartment,DqHeader,AppMenu launchpad_ref=8151b3ab thematiq_ref=a2b56511 (design-system cd6180ab squares LpToday's cards); if LpToday then reads as its board, write FOR workspace-demo: #11 GOOD ENOUGH TO FILM. Then LpToday's acknowledgement card vs the board's announcement card, Today first heading.
 - RUNNING 2026-12-04T12:32Z
+- MEASURED zuiddrecht-baarn 20261204-1216 reports/zuiddrecht-baarn/20261204-1216 (run 47326751156, thematiq 85c14c32, launchpad 378f0a13) AppMenu 22/0 DqHeader 3/0 DqSidebar 6/0 LpDepartment 10/5 LpIntranet1440 13/6 LpManagement1440 10/7 LpStart 13/4 LpToday 26/10 NcLogin 2/4
