@@ -188,6 +188,22 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->assertStringNotContainsString('generated-', $this->config['example_set_demo'], 'a password is never in the record');
 	}
 
+	/**
+	 * A finished install is announced once, naming the set and the apps that brought fragments.
+	 *
+	 * @return void
+	 */
+	public function testAFinishedInstallIsAnnouncedOnceWithItsApps(): void {
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$installed = array_values(array: $this->installAnnouncements());
+		$this->assertCount(expectedCount: 1, haystack: $installed);
+		$this->assertSame(expected: 'demo', actual: $installed[0]->getSet());
+		$this->assertTrue(condition: $installed[0]->isComplete());
+		$this->assertNotSame(expected: [], actual: $installed[0]->getApps());
+		$this->assertTrue(condition: $installed[0]->brought(app: $installed[0]->getApps()[0]));
+	}
+
 	public function testAReadErrorOnAKeptObjectWritesNothingAndKeepsTheRecordedId(): void {
 		$plan = $this->catalogue->gather(set: 'demo');
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
@@ -241,6 +257,7 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$this->assertCount(1, $report['refusals']);
 		$this->assertSame(0, $this->store->creates, 'a refused set writes nothing');
+		$this->assertSame(expected: [], actual: $this->installAnnouncements(), message: 'a refused set is not announced');
 	}
 
 	public function testASecondInstallWritesNothingAndSaysAlreadyThere(): void {
@@ -606,5 +623,17 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 
 		$this->assertSame([], $check['skipped']);
 		$this->assertCount(1, $check['refusals']);
+	}
+
+	/**
+	 * The install announcements among the dispatched events.
+	 *
+	 * @return array<int, \OCA\OpenRegister\Event\ExampleSetInstalledEvent>
+	 */
+	private function installAnnouncements(): array {
+		return array_filter(
+			array: $this->dispatched,
+			callback: static fn (object $event): bool => $event instanceof \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+		);
 	}
 }

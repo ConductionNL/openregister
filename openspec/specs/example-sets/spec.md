@@ -1498,3 +1498,22 @@ written and MUST be reported as a gap.
 - WHEN a fragment declares `"{{cast:firm.loop}}"`
 - THEN the value is `["{{cast:sanne.bsn}}"]` as written
 - AND `{{cast:sanne.bsn}}` is reported as a gap
+
+### Requirement: An app hears that a set was installed (REQ-EXS-025)
+
+A set writes its rows inside a system operation, so no object lifecycle event is dispatched for
+them and an app that keeps derived state beside its objects (per-object grants, audit anchors,
+projections) never hears of them. Once an install has finished, OpenRegister SHALL dispatch one
+`ExampleSetInstalledEvent` carrying the set's name, the apps whose fragments it wrote and whether
+the install proved complete. A refused install wrote nothing and SHALL NOT be announced. A
+listener that fails SHALL NOT fail the install.
+
+#### Scenario: An app brings its derived state up to date after a set
+- **GIVEN** an app that shares a case's private records with the people on the case when its own writers create them
+- **WHEN** a set that wrote such records through OpenRegister finishes installing
+- **THEN** the app SHALL receive `ExampleSetInstalledEvent` naming the set and itself among the apps
+- **AND** it MAY reconcile its derived state once for the whole set
+
+#### Scenario: A refused install is not announced
+- **WHEN** an install is refused before it writes anything
+- **THEN** no `ExampleSetInstalledEvent` SHALL be dispatched

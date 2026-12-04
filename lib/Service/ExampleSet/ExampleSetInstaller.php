@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Event\ExampleSetInstalledEvent;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -40,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\WriteCause;
+use OCP\EventDispatcher\IEventDispatcher;
 use Throwable;
 
 /**
@@ -92,6 +94,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @param ExampleSetInstallerSetup   $setup   Accounts, prerequisites, app config and user preferences.
 	 * @param ExampleSetInstallerWriters $writers Changes, files, engine rows and the refresh rewriter.
 	 * @param ExampleSetLock|null        $lock    One install or removal of a set at a time; null holds nothing.
+	 * @param IEventDispatcher|null      $events  Announces a finished install; null announces nothing.
 	 * @return void
 	 */
 	public function __construct(
@@ -99,6 +102,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		private readonly ExampleSetInstallerSetup $setup,
 		private readonly ExampleSetInstallerWriters $writers,
 		private readonly ?ExampleSetLock $lock=null,
+		private readonly ?IEventDispatcher $events=null,
 	) {
 	}//end __construct()
 
@@ -313,14 +317,50 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$this->writers->files->setUpOwnAccountFirst();
 			// Every write of the run is the set's import, its run the set, so a history can leave the set's upkeep
 			// out and the trail can find one load. A row the set declares with its own cause keeps that cause.
-			return WriteCause::runAs(
+			$report = WriteCause::runAs(
 				frame: new CauseFrame(cause: WriteCause::IMPORT, run: 'example-set:'.$set),
 				operation: fn (): array => $this->installHeld(request: $request, report: $report)
 			);
 		} finally {
 			$this->lock?->release(set: $set);
 		}
+
+		$this->announce(plan: $request->plan, report: $report);
+
+		return $report;
 	}//end installRequested()
+
+	/**
+	 * Tell the apps a set was written, once, after the whole install.
+	 *
+	 * The set's rows raise no lifecycle events (they are written as a system
+	 * operation), so this is the one moment an app hears of them. A refused
+	 * install wrote nothing and is not announced. A listener that fails never
+	 * fails the install: the set is written either way.
+	 *
+	 * @param array<string, mixed> $plan   The set's plan.
+	 * @param array<string, mixed> $report The finished report.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-app-hears-that-a-set-was-installed-req-exs-025
+	 */
+	private function announce(array $plan, array $report): void {
+		if ($this->events === null || ($report['refusals'] ?? []) !== []) {
+			return;
+		}
+
+		$apps = array_values(
+			array_map(static fn (array $fragment): string => (string) ($fragment['app'] ?? ''), (array) ($plan['fragments'] ?? []))
+		);
+
+		try {
+			$this->events->dispatchTyped(new ExampleSetInstalledEvent(set: (string) $plan['set'], apps: $apps, ok: (($report['ok'] ?? false) === true)));
+		} catch (Throwable) {
+			// The set is written; an app that could not catch up says so in its own log.
+			return;
+		}
+	}//end announce()
 
 	/**
 	 * Install a set this run holds: check, then write what the record lacks, then prove it.
