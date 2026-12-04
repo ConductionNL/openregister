@@ -23,3 +23,4 @@
 - 2026-12-04T08:40Z run 3: merged development into thematiq#2852 (head 3a64262; conflicts only in generated docs, regenerated: shell-catalogue + token-sets/baarn.md) and into #2860 (head 9d6d7d7, = #2852 + app_menu). Local: vitest 2776/2776, lint clean, PHPUnit filter TokenSet|Golden|CssInjection|AppMenu|ShellCatalogue|TokenReference = the 9 inherited golden reds. My merge was refused again.
 - 2026-12-04T08:40Z NEEDS-COORDINATOR merge, in order: thematiq#2852 then thematiq#2860 (both [skip ci] squash; #2860 contains #2852, so merge #2852 first or only #2860).
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2860 once merged>
+- 2026-12-04T08:41Z coordinator: thematiq#2852 was already MERGED eb6163d3 (08:29); thematiq#2860 MERGED 5d6bb828 [skip ci]. NEEDS-COORDINATOR cleared.
