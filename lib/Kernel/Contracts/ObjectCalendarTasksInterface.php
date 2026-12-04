@@ -50,6 +50,19 @@ interface ObjectCalendarTasksInterface {
 	public function createObjectTask(ObjectRef $ref, LinkedTaskDraft $draft): ?array;
 
 	/**
+	 * The task lists of `$owner` the session user may write to: their own, or the ones shared with them with write access.
+	 *
+	 * @param string $owner Whose lists; blank means the session user.
+	 *
+	 * @return list<array{id: int, uri: string, displayName: string, color: string|null, owner: string, shared: bool}> The lists.
+	 *
+	 * @throws \Exception If no user is logged in
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function writableTaskLists(string $owner): array;
+
+	/**
 	 * Get all tasks linked to a specific OpenRegister object.
 	 *
 	 * Loads all VTODOs from the user's calendars and filters by

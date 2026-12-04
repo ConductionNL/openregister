@@ -540,7 +540,8 @@ final class FlowWiring {
 				userSession: $container->get('OCP\IUserSession'),
 				logger: $container->get('Psr\Log\LoggerInterface'),
 				urlGenerator: $container->get('OCP\IURLGenerator'),
-				gate: $gate
+				gate: $gate,
+				userManager: $container->get('OCP\IUserManager')
 			);
 	}//end buildTaskService()
 }//end class
