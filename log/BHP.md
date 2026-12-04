@@ -46,3 +46,8 @@
 - MEASURING zuiddrecht-baarn run 47305362248 (thematiq_ref=4f58213e = #2870 head on development d5a4b96, boards DqSidebar,DqHeader,AppMenu,NcLogin; cancelled my mistyped run 47305323962)
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2870 once merged>
 - 2026-12-04T09:19Z coordinator: thematiq#2870 MERGED b0ad7830312002c60218d96b17342c9a466dfac3 [skip ci]; NEEDS-COORDINATOR cleared.
+- 2026-12-04T09:24Z thematiq#2870 gained the AppMenu part (head cec62322): baarn.css section 5 squares the menu panel, tiles, app icons, Create chips and settings button, "Apps" title 300 in --nldesign-color-primary, panel 34px left via --thematiq-app-menu-shift-x (appMenuShift.spec.js now allows baarn). vitest 2799/2799, lint + stylelint clean. Remaining AppMenu gaps not styling: Decidiq/Learniq/Thematiq tiles and the spreadsheet/presentation/whiteboard Create items need those apps in the demo; active tile/entry board wash #FCEDEC is an unmapped Zuiddrecht literal in the board (design-system flatten.py ROLES), kept the gold wash.
+- 2026-12-04T09:24Z NEEDS-COORDINATOR merge thematiq#2870 ([skip ci] squash; head cec62322). My API merge was refused.
+- MEASURING zuiddrecht-baarn run 47306100264 (thematiq_ref=cec62322 = #2870 head, boards DqSidebar,AppMenu,DqHeader,NcLogin; supersedes run 47305362248, cancelled)
+- FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2870 once merged>
+- 2026-12-04T09:24Z run 5 end (lease released). Next run: read run 47306100264 (DqSidebar/AppMenu), then the launchpad pages (LpToday 28/13 first).
