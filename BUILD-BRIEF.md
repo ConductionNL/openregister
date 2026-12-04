@@ -186,3 +186,7 @@ All nc-vue PRs: `gh pr create --base development`. Retarget your own open nc-vue
 ## Measurements paused, night of 3 to 4 December (coordinator, 23:20 UTC)
 
 C: is at its 3 GB crash floor, so no local measurement runs until Ruben compacts the WSL and Docker disks in the morning. A lane that only waits for a MEASURED report ends its run at once without new work. Work that needs no report (code, seed data, PRs) goes on as usual; the coordinator merges NEEDS-COORDINATOR requests through the night. The first runs after the compaction: kvk (Dashboard, LpStart, LpTeamLead at the newest launchpad, dossiq and thematiq), then zuiddrecht STYLE=baarn, then frankendesk, one at a time.
+
+## Measurements run on GitHub runners from 4 December (Ruben)
+
+The laptop's C: drive cannot take local demo builds any more. The coordinator dispatches workspace-demo's Image workflow (push off) for each MEASURE-REQUEST and publishes the compdiff report to reports/<demo>/<stamp> with the usual MEASURED line. A run takes about 40-60 minutes. MEASURE-REQUEST lines stay as they are; pins are taken at the development heads unless the request names refs.
