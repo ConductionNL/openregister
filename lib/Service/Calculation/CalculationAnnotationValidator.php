@@ -380,7 +380,10 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 			return;
 		}
 
-		if ($name === '' || in_array($name, $walk->allRefs, true) === false) {
+		// A dotted name reads into its first segment (the evaluator walks the
+		// path), so that segment is what must exist and what it depends on.
+		$head = explode('.', $name)[0];
+		if ($head === '' || in_array($head, $walk->allRefs, true) === false) {
 			$walk->fail(
 				code: 'calculation-prop-unknown',
 				message: sprintf('Calculation "%s": prop "%s" is not a property or calculation.', $walk->name, $name)
@@ -388,7 +391,7 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 			return;
 		}
 
-		$walk->dependOn(dependency: $name);
+		$walk->dependOn(dependency: $head);
 	}//end walkProp()
 
 	/**
