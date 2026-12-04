@@ -217,14 +217,8 @@
     }
   },
   "src/mail-sidebar/components/ObjectsTab.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    },
     "no-console": {
       "count": 3
-    },
-    "vue/custom-event-name-casing": {
-      "count": 2
     }
   },
   "src/mail-sidebar/composables/useAttachmentDrag.js": {
