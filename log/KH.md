@@ -503,3 +503,4 @@ RUNNING 2026-12-03T22:59:16Z
 - 2026-12-04T07:00:41Z FOR workspace-demo: kvk WORKSPACE_DEMO_REF=fab16350c3f9555a2dd1d5e68ea29bb8377227cd (workspace-demo#82; no app pin change). Re-run the kvk Image on main >= fab16350.
 - 2026-12-04T07:00:41Z run 96 end. Event needed: MEASURED kvk (14:20 request) or the next kvk Image result. Lease released.
 - 2026-12-04T07:01Z coordinator: MEASURING kvk run 47279771136 (dispatched 06:14 UTC at dev heads incl. thematiq c7f5e4f5; boards: whole kvk.tsv; artifact compdiff-kvk). Read it per BUILD-BRIEF 'Lanes measure themselves' once completed; the first lane to read it publishes reports/kvk/<stamp> and writes MEASURED in every KvK lane log.
+RUNNING 2026-12-04T07:20:05Z
