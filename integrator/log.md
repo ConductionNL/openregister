@@ -407,3 +407,6 @@
 2026-12-03T23:40:15Z GREEN prs=11635,11576,11577,11578 main=ebb14b818a integrator-cloud (tree 4a26426cb1; squash merged 91da5457 2c9a643f 54adc40f 0854c258 [skip ci])
 2026-12-03T23:51:08Z GREEN prs=11634 main=0854c25832 integrator-cloud (tree 327a67fd75; squash merged 8f6329f6 [skip ci])
 2026-12-04T00:17:46Z GREEN prs=11641,11637 main=32461c7546 integrator-cloud (tree 341f3b1129; squash merged 6be698c6 36c5afdc [skip ci]); tree d4c1721db3 AUTOPARK #11640 (sbom)
+2026-12-04T00:43:49Z GREEN prs=11573,11574,11640 main=91ffeffc41 integrator-cloud (tree 7a6b66d834; squash merged 9a3fc816 64eb6c11 246a8e23 [skip ci]); tree ef78b7fa7f (11643,11573,11574,11640) GREEN but main moved (#11643 merged elsewhere), rebuilt
+2026-12-04T00:44:08Z IDLE prs=- main=246a8e23b4 integrator-cloud run end: 13 merges this run (#11570; #11554 #11569 #11572; #11635 #11576 #11577 #11578; #11634; #11641 #11637; #11573 #11574 #11640); left: #11568 superseded by #11554, #11622 never land; lease released
+2026-12-04T00:44:21Z NOTE integrator-cloud correction to the run-end line above: 14 merges this run, not 13 (the list there is complete)
