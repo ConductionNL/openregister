@@ -1,0 +1,28 @@
+{
+ "boards": {
+  "rijkshuisstijl-Header": {
+   "high": 14,
+   "medium": 0
+  },
+  "rijkshuisstijl-Sidebar": {
+   "high": 23,
+   "medium": 0
+  },
+  "rijkshuisstijl-AppMenu": {
+   "high": 30,
+   "medium": 0
+  },
+  "rijkshuisstijl-SignIn": {
+   "high": 2,
+   "medium": 3
+  },
+  "rijkshuisstijl-LpToday": {
+   "high": 37,
+   "medium": 3
+  },
+  "rijkshuisstijl-LpTeamLead": {
+   "high": 28,
+   "medium": 0
+  }
+ }
+}
