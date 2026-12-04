@@ -219,6 +219,9 @@ abstract class ExampleSetTestCase extends TestCase {
 	/** @var array<int, int> File ids whose delete throws. */
 	protected array $undeletableFiles = [];
 
+	/** @var array<int, string> File names a storage wrapper takes away right after the write, as files_antivirus does without a scanner. */
+	protected array $scannerRefusesFiles = [];
+
 	/** @var array<string, Task> The task engine's tasks, by uuid. */
 	protected array $engineTasks = [];
 
@@ -1507,7 +1510,10 @@ abstract class ExampleSetTestCase extends TestCase {
 			function (FileTarget $target, FileUpload $upload): File {
 				[$objectEntity, $fileName, $content, $share] = [(string) $target->object, $upload->fileName, $upload->content, $upload->share];
 				$id = (string) (count($this->files, COUNT_RECURSIVE) + 100);
-				$this->files[$objectEntity][$id] = ['name' => $fileName, 'shared' => $share, 'content' => (string) $content];
+				if (in_array($fileName, $this->scannerRefusesFiles, true) === false) {
+					$this->files[$objectEntity][$id] = ['name' => $fileName, 'shared' => $share, 'content' => (string) $content];
+				}
+
 				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn((int) $id);
 				return $file;
@@ -1530,6 +1536,7 @@ abstract class ExampleSetTestCase extends TestCase {
 				if (isset($files[(string) $fileId]) === true) {
 					$node = $this->createMock(File::class);
 					$node->method('getId')->willReturn($fileId);
+					$node->method('getSize')->willReturn(strlen($files[(string) $fileId]['content']));
 					return $node;
 				}
 			}
