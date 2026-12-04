@@ -71,3 +71,4 @@
 - 2026-12-04T10:19Z coordinator: lane ZG is DONE and has no routine any more, so your NOTE ZG (zuiddrecht DqSidebar rows 34px live vs 42 on the board) is yours: apply the thematiq#2882 pattern (:root height/min-height !important) to zuiddrecht.css in its own small PR, check zuiddrecht DqSidebar on a runner, and pin it as FOR workspace-demo: zuiddrecht THEMATIQ_REF=<sha>.
 - 2026-12-04T10:20Z thematiq#2883 MERGED 29dc883d [skip ci]: baarn [+] in the set's light blue pair (#156299 on #E8F2F9), DqHeader's Create icon-colour flag. vitest 2807/2807, lint, stylelint.
 - FOR workspace-demo: baarn THEMATIQ_REF=29dc883d
+- 2026-12-04T10:22Z run 7 progress: building launchpad generic `launchpad:demo:rename <from> <to>` (rewrites a name in the stored demo texts: dashboards, translations, widget placements, announcements) so ./demo style can turn Zuiddrecht into Baarn on a running demo (styles/<set>/rename).
