@@ -316,7 +316,9 @@ class DashboardService {
 	 */
 	private function validCombinations(): array {
 		$combinations = [];
-		foreach ($this->mappers->catalog->registers()->findAll() as $register) {
+		$registers    = $this->mappers->catalog->registers()->findAll();
+		$this->preloadRegisterSchemas(registers: $registers);
+		foreach ($registers as $register) {
 			foreach ($this->mappers->catalog->registers()->getSchemasOfRegister(register: $register) as $schema) {
 				$combinations[] = ['register' => $register->getId(), 'schema' => $schema->getId()];
 			}
@@ -324,6 +326,41 @@ class DashboardService {
 
 		return $combinations;
 	}//end validCombinations()
+
+	/**
+	 * Load the schemas of every register in one query, before the walk finds them one by one.
+	 *
+	 * The statistics walk no longer reads the schemas of tables without rows,
+	 * so the register entries and the orphaned walk would otherwise read each
+	 * linked schema with its own query (~380 on a fleet install). A failed bulk
+	 * read leaves each to its own read.
+	 *
+	 * @param array<int, \OCA\OpenRegister\Db\Register> $registers The registers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.3
+	 */
+	private function preloadRegisterSchemas(array $registers): void {
+		$ids = [];
+		foreach ($registers as $register) {
+			foreach (($register->getSchemas() ?? []) as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$ids[(int) $schemaId] = (int) $schemaId;
+				}
+			}
+		}
+
+		if (count($ids) < 2) {
+			return;
+		}
+
+		try {
+			$this->mappers->catalog->schemas()->preloadUnfiltered(ids: array_values($ids));
+		} catch (\Exception $e) {
+			return;
+		}
+	}//end preloadRegisterSchemas()
 
 	/**
 	 * Get all registers with their schemas and statistics
@@ -441,6 +478,7 @@ class DashboardService {
 		$registers = $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters());
 
 		$this->readAuditPairTotals(registers: $registers);
+		$this->preloadRegisterSchemas(registers: $registers);
 
 		$result = [$this->totalsEntry(scope: $scope)];
 		foreach ($registers as $register) {
