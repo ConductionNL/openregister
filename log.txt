@@ -8343,3 +8343,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T11:35:42Z demo-ministry ministry-movie: decidiq#2638 verified live NC34+PG16 (first screen 35->30 API calls, named reads 10->4, 0 page errors); HANDBACK note queued; no PRs; lease demo-ministry-decidiq-live released [skip ci]
 2026-12-04T11:40:08Z session-20261204T114007-76d583bd perf-K2 (cloud): lease held by session-20261204T104016-fff7f376 until 2026-12-04T12:10:19Z (taken 10:40Z); this run ended without work [skip ci]
 2026-12-04T11:42:05Z helper-dossiq-1-20261204T110916-2e25b0f8 helper-dossiq-1 run end: merged design-system#1360 + dossiq#8168 (supervision plan categories and capacity on the VTH tab, last drawn gap of supervision-plan-page 4); leases released
+2026-12-04T11:46:09Z demo-school learniq#3109 merged (occ learniq:setup --segment), handback written; lease released
