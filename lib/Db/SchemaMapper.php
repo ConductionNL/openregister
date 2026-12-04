@@ -1044,21 +1044,6 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end clearFindCache()
 
 	/**
-	 * The cache of the encoded parameterless list a signed-in reader gets, or null when the host has none.
-	 *
-	 * @return SchemaListAnswerCache|null
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
-	 */
-	public function listAnswerCache(): ?SchemaListAnswerCache {
-		if ($this->listAnswers->isAvailable() === false) {
-			return null;
-		}
-
-		return $this->listAnswers;
-	}//end listAnswerCache()
-
-	/**
 	 * The cache key of the parameterless list for one kind of caller, or null when it must not be cached.
 	 *
 	 * Taken over every listed row's id and `updated` stamp (the rows findAll() lists without a
@@ -1092,6 +1077,33 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		return $this->listAnswers->key(variant: $caller . ':' . $version, rows: $rows);
 	}//end listAnswerKey()
+
+	/**
+	 * The encoded answer kept under a key from listAnswerKey(), or null.
+	 *
+	 * @param string $key The key (a variant suffix such as `:gzip` may follow it).
+	 *
+	 * @return string|null The kept answer.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function cachedListAnswer(string $key): ?string {
+		return $this->listAnswers->get(key: $key);
+	}//end cachedListAnswer()
+
+	/**
+	 * Keep an encoded answer under a key from listAnswerKey().
+	 *
+	 * @param string $key     The key (a variant suffix such as `:gzip` may follow it).
+	 * @param string $encoded The encoded answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function keepListAnswer(string $key, string $encoded): void {
+		$this->listAnswers->put(key: $key, encoded: $encoded);
+	}//end keepListAnswer()
 
 	/**
 	 * Drop the raw `$ref` loads, the register-scoped lookups and the full list of this request.

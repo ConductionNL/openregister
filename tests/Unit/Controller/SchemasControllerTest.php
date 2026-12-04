@@ -216,24 +216,17 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexReturnsSchemas()
 
 	/**
-	 * A list answer cache over an array.
+	 * The mapper's list answer store over an array.
 	 *
-	 * @param array<string, mixed> $stored The entries, by key.
+	 * @param array<string, string> $stored The kept answers, by key.
 	 */
-	private function listAnswerCache(array &$stored): \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache {
-		$local = $this->createMock(\OCP\ICache::class);
-		$local->method('get')->willReturnCallback(function (string $key) use (&$stored) {
+	private function keepListAnswersIn(array &$stored): void {
+		$this->schemaMapper->method('cachedListAnswer')->willReturnCallback(function (string $key) use (&$stored) {
 			return $stored[$key] ?? null;
 		});
-		$local->method('set')->willReturnCallback(function (string $key, $value) use (&$stored) {
-			$stored[$key] = $value;
-			return true;
+		$this->schemaMapper->method('keepListAnswer')->willReturnCallback(function (string $key, string $encoded) use (&$stored): void {
+			$stored[$key] = $encoded;
 		});
-		$factory = $this->createMock(\OCP\ICacheFactory::class);
-		$factory->method('isLocalCacheAvailable')->willReturn(true);
-		$factory->method('createLocal')->willReturn($local);
-
-		return new \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache(cacheFactory: $factory);
 	}
 
 	/**
@@ -245,7 +238,7 @@ class SchemasControllerTest extends TestCase {
 		$stored = [];
 		$this->request->method('getParams')->willReturn(['_route' => 'openregister.schemas.index']);
 		$this->request->method('getHeader')->willReturnCallback(fn (string $name) => $name === 'Accept-Encoding' ? 'gzip, deflate, br' : '');
-		$this->schemaMapper->method('listAnswerCache')->willReturn($this->listAnswerCache(stored: $stored));
+		$this->keepListAnswersIn(stored: $stored);
 		$this->schemaMapper->method('listAnswerKey')->with('signed-in')->willReturn('list:k1');
 		$this->schemaMapper->expects($this->once())->method('findAll')->willReturn([$schema]);
 		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
@@ -272,7 +265,7 @@ class SchemasControllerTest extends TestCase {
 		$stored = [];
 		$this->request->method('getParams')->willReturn([]);
 		$this->request->method('getHeader')->willReturn('');
-		$this->schemaMapper->method('listAnswerCache')->willReturn($this->listAnswerCache(stored: $stored));
+		$this->keepListAnswersIn(stored: $stored);
 		$this->schemaMapper->method('listAnswerKey')->willReturn('list:k2');
 		$this->schemaMapper->method('findAll')->willReturn([]);
 		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
@@ -313,7 +306,7 @@ class SchemasControllerTest extends TestCase {
 	public function testIndexBuildsTheListWhenTheRowsCannotBeKeyed(): void {
 		$stored = [];
 		$this->request->method('getParams')->willReturn([]);
-		$this->schemaMapper->method('listAnswerCache')->willReturn($this->listAnswerCache(stored: $stored));
+		$this->keepListAnswersIn(stored: $stored);
 		$this->schemaMapper->method('listAnswerKey')->willReturn(null);
 		$this->schemaMapper->method('findAll')->willReturn([]);
 

@@ -36,7 +36,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterface;
 use OCA\OpenRegister\Controller\Support\EncodedJsonResponse;
 use OCA\OpenRegister\Controller\Support\RevalidatedJson;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
 use OCA\OpenRegister\Controller\Support\SchemaRemoval;
 use OCA\OpenRegister\Controller\Support\SchemasControllerServices;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
@@ -433,17 +432,12 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return null;
 		}
 
-		$cache = $this->schemaMapper->listAnswerCache();
-		if ($cache === null) {
-			return null;
-		}
-
 		$key = $this->schemaMapper->listAnswerKey(caller: 'signed-in');
 		if ($key === null) {
 			return null;
 		}
 
-		$encoded = $cache->get(key: $key);
+		$encoded = $this->schemaMapper->cachedListAnswer(key: $key);
 		if ($encoded === null) {
 			try {
 				$encoded = (new EncodedJsonResponse(data: ['results' => $this->listedSchemas(params: [], extend: [])]))->encoded();
@@ -451,39 +445,38 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 				return null;
 			}
 
-			$cache->put(key: $key, encoded: $encoded);
+			$this->schemaMapper->keepListAnswer(key: $key, encoded: $encoded);
 		}
 
-		return RevalidatedJson::fromEncoded(encoded: $encoded, gzipped: $this->gzippedFor(cache: $cache, key: $key, encoded: $encoded));
+		return RevalidatedJson::fromEncoded(encoded: $encoded, gzipped: $this->gzippedFor(key: $key, encoded: $encoded));
 	}//end cachedPlainList()
 
 	/**
 	 * The cached answer gzip-compressed when the client accepts gzip, kept beside it; else null.
 	 *
-	 * The web server would otherwise compress the whole list again on every read (~30 ms of
-	 * CPU for 1.9 MB at level 4, ~60 ms of the read's wall time on the reference stack).
+	 * The answer would otherwise be compressed again on every read: Nextcloud gzips every
+	 * JSONResponse in PHP at level 6 (~60 ms for 1.9 MB on the reference stack).
 	 *
-	 * @param SchemaListAnswerCache $cache   The answer cache.
-	 * @param string                $key     The answer's key.
-	 * @param string                $encoded The encoded answer.
+	 * @param string $key     The answer's key.
+	 * @param string $encoded The encoded answer.
 	 *
 	 * @return string|null The compressed answer, or null to send it as it is.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
-	private function gzippedFor(SchemaListAnswerCache $cache, string $key, string $encoded): ?string {
+	private function gzippedFor(string $key, string $encoded): ?string {
 		if (preg_match('/(^|,)\\s*gzip\\s*(;\\s*q=(1(\\.0*)?|0\\.0*[1-9]\\d*))?\\s*(,|$)/i', (string) $this->request->getHeader('Accept-Encoding')) !== 1) {
 			return null;
 		}
 
-		$gzipped = $cache->get(key: $key . ':gzip');
+		$gzipped = $this->schemaMapper->cachedListAnswer(key: $key . ':gzip');
 		if ($gzipped === null) {
 			$gzipped = gzencode($encoded, 4);
 			if ($gzipped === false) {
 				return null;
 			}
 
-			$cache->put(key: $key . ':gzip', encoded: $gzipped);
+			$this->schemaMapper->keepListAnswer(key: $key . ':gzip', encoded: $gzipped);
 		}
 
 		return $gzipped;
