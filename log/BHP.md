@@ -7,3 +7,4 @@
 - MEASURE-REQUEST zuiddrecht STYLE=baarn THEMATIQ_REF=5146049 WORKSPACE_DEMO_REF=2c3d56f boards=NcLogin,DqHeader,DqSidebar,AppMenu,LpStart (first Baarn counts with the workplace bar, arms, name and login stripe; refs are the branch heads of #2852 and workspace-demo#83)
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2852 once merged>
 - 2026-12-04T07:17Z run 1 end (lease released). Next: launchpad pages (LpStart, LpToday, LpDepartment, LpManagement1440, LpIntranet1440) with ds=baarn vs live once MEASURED lands; seed texts still say Zuiddrecht in launchpad content (Ruben: Baarn in every text) - to check against the report.
+- RUNNING 2026-12-04T07:42Z
