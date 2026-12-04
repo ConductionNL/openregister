@@ -26,3 +26,6 @@
 - 2026-12-04T08:41Z coordinator: thematiq#2852 was already MERGED eb6163d3 (08:29); thematiq#2860 MERGED 5d6bb828 [skip ci]. NEEDS-COORDINATOR cleared.
 - FOR workspace-demo: baarn THEMATIQ_REF=5d6bb828 (thematiq#2851+#2852+#2860 merged; workspace-demo#83 merged)
 - RUNNING 2026-12-04T08:42Z
+- 2026-12-04T08:58Z run 3: LpToday report read. Zuiddrecht still shows in Baarn texts: weather location, intranet menu "Work at Zuiddrecht", news "Municipality of Zuiddrecht", work packages "Gemeente Zuiddrecht", mail addresses. First piece: workspace-demo#93 (generic styles/<set>/weather.json applied by `./demo style`; baarn = Baarn 52.2117/5.2878). bash -n ok; not live-checked (no docker).
+- 2026-12-04T08:58Z NEEDS-COORDINATOR merge workspace-demo#93 ([skip ci] squash).
+- 2026-12-04T08:58Z run 3 end (lease released). Next run: read run 47293579488's report; then the other Zuiddrecht texts (intranet menu, news, work packages: launchpad demo:load / openregister example set; plan a generic per-style text option), then LpToday layout (top row welcome banner + tiles, no apps bar).
