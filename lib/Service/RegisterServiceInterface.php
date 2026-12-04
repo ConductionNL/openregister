@@ -132,4 +132,19 @@ interface RegisterServiceInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function delete(Register $register): Register;
+
+	/**
+	 * Object counts per schema for a register, read in one query over the magic tables.
+	 *
+	 * The registers list with stats (RegisterStatistics::schemaCounts()) calls this
+	 * through the interface, so the interface has to declare it.
+	 *
+	 * @param int   $registerId The register id to count for.
+	 * @param array $schemas    The register's schemas.
+	 *
+	 * @return array<int, array{total: int}> Counts by schema id.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 */
+	public function getSchemaObjectCounts(int $registerId, array $schemas): array;
 }//end interface
