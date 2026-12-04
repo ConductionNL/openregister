@@ -1,0 +1,11 @@
+# live-launchpad-2, 4 Dec 2026 ~02:45Z-05:05Z. Own rig: NC 34.0.6 (latest-34) + PostgreSQL 16 + APCu local + Redis distributed/locking, php -S :8095 (8 workers, pcov off, router), brute force off, OR main, launchpad development c3b0fadc + #3290. No dossiq, Deck, integriq, Mail.
+# Scope: header-search-is-core.spec.ts to the end (167 files, 1205 tests); lane 1 holds the first half.
+- Pass 1 (--workers=2, 58 min): 1071 passed, 65 red, 28 skipped, 41 did not run (40 files).
+- Pass 2 (--workers=1, the 40 red files, 32 min): 386 passed, 10 red, 13 skipped.
+- Pass 3 (alone): widgets-placements-api, wiki-widget, work-packages-widget green (32 passed; the pass-2 reds were late-run 401s, rig state as on 4d50ee1).
+- SPEC RED: lpvandaag-start-page.spec.ts:287 (0 of 2 cards): since #3259 the page carries /api/attention/sources, so the spec's browser route was never hit. Same fix already on development as 97da34bd (live-launchpad-1, #3293); mine dropped. Green 5/5 with that change.
+- Sandbox, not app: header-search-is-core:135 (Deck), integrations-page x4 (integriq), performance ADR-124 Workspace budget (php -S).
+- APP RED fixed: a signed-in user reloading /apps/launchpad/start (the default group's start dashboard, slug start) got the PUBLIC start page while it was on; launchpad#3290 MERGED (PageController::start renders the workspace for a signed-in user). Same PR: every e2e login goes to /index.php/login?direct=1, so a start page left on by an interrupted public-start-page run no longer breaks the next global setup or other workers (live-launchpad-1's 4 Dec suite finding, reproduced first).
+# Newman on development a13c157a: 185 requests, 256/256 assertions, 0 failed.
+# Rig notes: LAUNCHPAD_E2E_OCC='env -C <server> php occ' works when the checkout is symlinked into apps/; composer dev deps via bin/composer-cloud.sh.
+# Result: no app or spec reds left in the second half beyond the one already fixed on development.
