@@ -517,3 +517,7 @@ RUNNING 2026-12-04T09:12:07Z
 - 2026-12-04T09:12Z run 115: nothing to do now: kvk run 47303546604 (LpStart, LpTeamLead at launchpad 8970c69 incl. #3324 calendar row) still in_progress (started 09:07); no other open LpStart flag. Needs: run 47303546604 completed, then publish reports/kvk/<stamp>, write MEASURED and fix the next flag. Ends (lease released).
 - 2026-12-04T09:21:35Z MEASURED kvk 20261204-0917 reports/kvk/20261204-0917 (run 47300997934, published by KH; dossiq 46fd90ec, launchpad 6aa2f934, workspace-demo 530f29e): kvk-AppMenu 0/0, kvk-Dashboard 0/0, kvk-LpTeamLead 0/0, kvk-LpStart 3/0.
 RUNNING 2026-12-04T10:12:12Z
+- 2026-12-04T10:13Z MEASURED kvk 20261204-0937 reports/kvk/20261204-0937 (run 47303546604, launchpad 8970c69, others apps.env pins): kvk-LpStart 0/0, kvk-LpTeamLead 0/0 (published by KD2).
+- 2026-12-04T10:13Z run 116: LpStart 0/0 on Sanne's own page (Vandaag eerst 4 rows incl. 15:30 from #3324; Werkinstructies pair). MERGED workspace-demo #102 (a2b9faa, squash, [skip ci]): demos/kvk/apps.env LAUNCHPAD_REF=8970c69654afe9d920400fb69fd3a4161f0b585f, so kvk main carries the measured pin. Zuiddrecht: launchpad #3317 only restores the user's own start page at a signed-in /start (pre-#3290 behaviour) and #3324 adds an opt-in source kind used only by the kvk seed; both neutral for the zuiddrecht set. QUIET kvk-demo zuiddrecht frankendesk (nothing open).
+FOR workspace-demo: #5 DONE LAUNCHPAD_REF=8970c69654afe9d920400fb69fd3a4161f0b585f (pinned in demos/kvk/apps.env by #102; LpStart 0/0, LpTeamLead 0/0 at 20261204-0937)
+DONE
