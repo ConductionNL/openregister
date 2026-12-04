@@ -27,12 +27,14 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\RevalidatedJson;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A list answer the browser keeps and revalidates.
  *
  * @covers \OCA\OpenRegister\Controller\Support\RevalidatedJson
+ * @covers \OCA\OpenRegister\Controller\Support\EncodedJsonResponse
  */
 class RevalidatedJsonTest extends TestCase {
 	public function testTheAnswerCarriesItsPayloadAnETagAndRevalidation(): void {
@@ -41,7 +43,7 @@ class RevalidatedJsonTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($data, $response->getData());
-		$this->assertSame(hash('xxh128', json_encode($data)), $response->getETag());
+		$this->assertSame(hash('xxh128', json_encode($data, JSON_HEX_TAG)), $response->getETag());
 		$this->assertSame('private, no-cache', $response->getHeaders()['Cache-Control']);
 		$this->assertStringNotContainsString('no-store', $response->getHeaders()['Cache-Control']);
 	}
@@ -62,6 +64,24 @@ class RevalidatedJsonTest extends TestCase {
 
 		$this->assertNotSame($before->getETag(), $after->getETag());
 		$this->assertNotSame($before->getETag(), $fewer->getETag());
+	}
+
+	public function testTheBodyIsTheTaggedJsonEncodedOnce(): void {
+		$data     = ['results' => [['id' => 1, 'title' => '<b>Case</b>', 'path' => 'a/b']]];
+		$response = RevalidatedJson::response(data: $data);
+		$plain    = new JSONResponse(data: $data);
+
+		$this->assertSame($plain->render(), $response->render());
+		$this->assertSame(hash('xxh128', $response->render()), $response->getETag());
+		$this->assertSame($response->render(), $response->render());
+	}
+
+	public function testANewPayloadIsEncodedAnew(): void {
+		$response = RevalidatedJson::response(data: ['results' => [['id' => 1]]]);
+		$response->render();
+		$response->setData(['results' => [['id' => 2]]]);
+
+		$this->assertSame('{"results":[{"id":2}]}', $response->render());
 	}
 
 	public function testAPayloadThatCannotBeEncodedGoesOutUntaggedAndUnstored(): void {
