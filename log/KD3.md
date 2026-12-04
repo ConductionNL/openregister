@@ -505,3 +505,4 @@ RUNNING 2026-12-04T08:15:12Z
 - Figure tiles: second lines at the board's size, so the 3,4 tile is 170px wide (now 180). 1 high.
 - Agenda: 25px between the title and the first row (now 28.6). 1 high.
 - Doorlooptijd slow bar in KVK orange rgb 245, 102, 0 (now rgb 166, 86, 0); Werkvoorraad per medewerker footnote with the board's second sentence; Team vandaag presence dots once KH has presence.
+RUNNING 2026-12-04T08:35:09Z
