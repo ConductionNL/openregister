@@ -24,3 +24,4 @@
 - 2026-12-04T08:40Z NEEDS-COORDINATOR merge, in order: thematiq#2852 then thematiq#2860 (both [skip ci] squash; #2860 contains #2852, so merge #2852 first or only #2860).
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2860 once merged>
 - 2026-12-04T08:41Z coordinator: thematiq#2852 was already MERGED eb6163d3 (08:29); thematiq#2860 MERGED 5d6bb828 [skip ci]. NEEDS-COORDINATOR cleared.
+- FOR workspace-demo: baarn THEMATIQ_REF=5d6bb828 (thematiq#2851+#2852+#2860 merged; workspace-demo#83 merged)
