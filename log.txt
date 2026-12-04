@@ -8335,3 +8335,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T11:18:20Z cloud-merge-opencatalogi run ended at once (no merge, no build, no PR touched): opencatalogi stays wound down (FINISH-ORDER.md DEMO FOCUS; DOSSIQ AND PORTALIQ BACK IN keeps wound-down apps wound down; nothing lifts it as of a657ddc); no task held [skip ci]
 2026-12-04T11:18:07Z demo-portals-cloud-20261204T105026 demo-portals ptstart-lower done: portaliq#3547 merged ce191947; lease released
 2026-12-04T11:19:00Z cloud-merge-stackiq run: triage only (DEMO FOCUS, stackiq wound down); nothing merged or closed; open: #2419 (dependabot, base main), #1323 #1318 (beta); no task held [skip ci]
+2026-12-04T11:18:55Z cloud-merge-hermiq run ended (no merge, no build, no PR touched): hermiq stays wound down (DEMO FOCUS); open set unchanged since 08:45Z; no release-bump PR on development; no MERGE PLEASE for hermiq since; no task held [skip ci]
