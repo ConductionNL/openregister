@@ -1,2 +1,8 @@
 # live-thematiq-1, 4 Dec 2026 ~09:25Z-. Own rig: NC 34.0.6 + sqlite, php -S :8080 (8 workers, pcov off, router, APCu, imagick), OR main ab2b13d2, thematiq development b0ad7830.
 # Why: since the ~08:00Z sweep (98e6ac2) development took #2857 #2860 #2865 #2866 #2868 #2869 #2870 (baarn and rijkshuisstijl board work). Full sweep running (workers 1, CI=1).
+# Result (full sweep, NC 34, development b0ad7830, workers 1, CI=1, --global-timeout=0): 644 passed, 2 failed, 22 skipped, 10 did not run (56 min).
+- css-architecture.spec.ts:866 (login, rijkshuisstijl): the submit is outlined since #2858 (board SignIn measured). Spec to board: thematiq#2885, 43/43 (the 10 'did not run' were this describe's serial rest).
+- rendered-surface-contrast.spec.ts:273 (rijkshuisstijl greeting 2.92:1): own QUESTION decided (a) under RUBEN OFFLINE; greeting reads --color-background-plain-text: thematiq#2887, 4/4; synced ground: greeting #000, panel titles unchanged; shell specs 34/34.
+- img/ICONS.md was stale after #2857 (build regenerates it): thematiq#2878 (merged by the coordinator).
+- Merges of #2885 #2887 refused in this session: MERGE PLEASE queued.
+- Open thematiq tasks are coordinator/demo measures (ministry/zuiddrecht demo); done-thematiq holds them.
