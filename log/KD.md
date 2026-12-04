@@ -427,3 +427,6 @@ NEEDS-COORDINATOR merge nextcloud-vue#2771 into development (squash, title "feat
 - 2026-12-03T23:19Z run 105: launchpad#3250 MERGED 216ead4cd152d8187695e3b2f5a1e5d253321f43 (by coordinator); NEEDS-COORDINATOR of run 105 void. Seed mutedWhen inert until the lock bump to the -dev release after dev.5 (next KD run).
 NOTE PIN kvk LAUNCHPAD_REF=216ead4cd152d8187695e3b2f5a1e5d253321f43
 RUNNING 2026-12-04T00:10:12Z
+- 2026-12-04T00:10Z run 106: no -dev release holds nextcloud-vue#2771: dist-tag dev is still 2.312.0-dev.5 (14:46Z 3 Dec). The #2771 merge commit 5451583 has NO workflow runs at all (0 runs, 0 check-runs for that sha), and every later development commit (#2772-#2774) carries [skip ci], so the -dev publish never fired. I may not trigger workflows myself.
+NEEDS-COORDINATOR nextcloud-vue development needs a -dev publish that holds 5451583 (#2771): its Release run never started (0 runs on that sha) and the 3 later commits are [skip ci]. Once 2.312.0-dev.6+ is on npm, the next KD run bumps launchpad's lock (makes launchpad#3250's mutedWhen live).
+- run 106 end: next event: a -dev release after dev.5 on npm, then lock bump; kvk Dashboard measurement waits on the disk compaction. Lease released.
