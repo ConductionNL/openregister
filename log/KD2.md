@@ -494,3 +494,4 @@ RUNNING 2026-12-04T08:12:08Z
 - Snel naar: heading in petrol rgb 0, 82, 110 (now rgb 52, 52, 52), 39px under the top blocks (now 56); icons as on the board; Werkinstructies cards 79px (now 85). Mijn werkvoorraad bars red rgb 188, 63, 56 and KVK orange rgb 245, 102, 0.
 - Launchpad #3290 changed what /apps/launchpad/start means for a signed-in user. If the KvK story or a link still sends people to /start for their own page, they now land on the generic "Vandaag" page. Check that this is intended.
 RUNNING 2026-12-04T08:35:02Z
+- 2026-12-04T08:35Z run 112: nothing to do now: kvk run 47295715403 (LpStart, LpTeamLead on the real role page at launchpad 6aa2f934) still in_progress (started 08:13); the team strip height fix needs its live data. Needs: run 47295715403 completed, then publish reports/kvk/<stamp>, write MEASURED and fix the next LpStart flag. Ends (lease released).
