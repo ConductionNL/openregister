@@ -514,3 +514,4 @@ RUNNING 2026-12-04T08:20:02Z
 - Case data and agenda as in the 12:06 list: an overdue case for Iris Brouwer, the termijnen that make the summary read "Zes termijnen ..., twee daarvan zijn al over tijd", Sem de Bruijn (HR-2026-0414) in Mijn werkvoorraad, news meta lines "servicedesk" and "vrijdag · kantoor Utrecht".
 - The generic "Vandaag" page shows a "Gesprek" card with "Could not load this integration" on the runner. Not on a board, but a visitor who opens /apps/launchpad/start sees it.
 - Done since 12:06: the Dashboard summary reads "1 afspraak aan de balie", the fourth Mijn werk case waits on the company, and the Agenda meta lines carry their second part.
+RUNNING 2026-12-04T08:35:09Z
