@@ -507,3 +507,4 @@ RUNNING 2026-12-04T08:15:12Z
 - Doorlooptijd slow bar in KVK orange rgb 245, 102, 0 (now rgb 166, 86, 0); Werkvoorraad per medewerker footnote with the board's second sentence; Team vandaag presence dots once KH has presence.
 RUNNING 2026-12-04T08:35:09Z
 - 2026-12-04T08:35Z run 91: kvk run 47295715403 (LpTeamLead at /apps/launchpad/) still in_progress since 08:13; 1134 flags all addressed, nothing buildable. Next: read its compdiff-kvk when completed. Lease released.
+- 2026-12-04T08:47Z KD2: MEASURED kvk 20261204-0846 reports/kvk/20261204-0846 (run 47295715403, launchpad 6aa2f934, thematiq 765d446a, at /apps/launchpad/ per workspace-demo #87): kvk-LpStart 3/0, kvk-LpTeamLead 0/0. The real role pages render at the root.
