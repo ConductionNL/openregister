@@ -133,7 +133,8 @@ class LeafScriptListener implements IEventListener {
 
 		try {
 			foreach ($this->leafAppsForThisPage() as $providingApp) {
-				EntryScripts::add(appId: $providingApp, entry: self::LEAF_ENTRY, fallbackScript: $providingApp . '-' . self::LEAF_ENTRY);
+				$script = $this->leafScriptFor(providingApp: $providingApp);
+				EntryScripts::add(appId: $providingApp, entry: substr($script, strlen($providingApp) + 1), fallbackScript: $script);
 			}
 		} catch (Throwable $e) {
 			// A page must render even when the catalogue cannot be read. The
@@ -205,6 +206,25 @@ class LeafScriptListener implements IEventListener {
 
 		return array_values(array_unique(array_filter($apps, static fn (?string $app): bool => $app !== null)));
 	}//end leafAppsFor()
+
+	/**
+	 * The script that carries a providing app's leaves, without `.js`.
+	 *
+	 * `<app>-leaves-l10nOnDemand` when the app ships it: Nextcloud then does not
+	 * add the app's whole l10n catalogue to the page, the bundle loads it itself.
+	 * Otherwise `<app>-leaves`, as before.
+	 *
+	 * @param string $providingApp The providing app (one leafAppsFor() returned).
+	 *
+	 * @return string The script name.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leaf-bundle-that-loads-its-own-translations-does-not-carry-its-catalogue
+	 */
+	public function leafScriptFor(string $providingApp): string {
+		$script = LeafBundles::forApps(appManager: $this->appManager)->scriptFor(appId: $providingApp);
+
+		return ($script ?? $providingApp . '-' . self::LEAF_ENTRY);
+	}//end leafScriptFor()
 
 	/**
 	 * Whether an app's pages can host leaves: not OpenRegister itself, and it ships a register descriptor.

@@ -337,3 +337,21 @@ register descriptor of their own, which have no objects for a leaf to attach to.
 - WHEN a Files page is rendered
 - THEN no leaf bundle MUST be enqueued
 - @e2e exclude Scope rule, asserted by PHPUnit; a browser check would prove only one app at a time.
+
+### Requirement: A leaf bundle that loads its own translations does not carry its catalogue
+
+Nextcloud adds a providing app's whole l10n catalogue to the page for every script of that app whose name does not contain `l10n`. A providing app MAY therefore ship its leaf bundle as `js/<app>-leaves-l10nOnDemand.js`, declaring that the bundle loads its own catalogue when it needs it. When that file exists the system MUST enqueue `<app>-leaves-l10nOnDemand` instead of `<app>-leaves` (never both), and MUST treat the app as shipping a leaf bundle even when the plain `js/<app>-leaves.js` is absent. An app MAY ship both files so an older OpenRegister still finds the plain one.
+
+#### Scenario: The on-demand bundle wins
+- GIVEN filinq declares a `render-surface` leaf and ships both `js/filinq-leaves.js` and `js/filinq-leaves-l10nOnDemand.js`
+- AND launchpad ships a register descriptor of its own
+- WHEN a launchpad page is rendered for a logged-in Dutch reader
+- THEN `filinq-leaves-l10nOnDemand` MUST be enqueued and `filinq-leaves` MUST NOT
+- AND filinq's `l10n/nl.js` MUST NOT be added to the page by that enqueue
+- @e2e exclude Script enqueuing is asserted by PHPUnit against the decision rule.
+
+#### Scenario: Only the on-demand bundle is shipped
+- GIVEN filinq ships `js/filinq-leaves-l10nOnDemand.js` and no `js/filinq-leaves.js`
+- WHEN a launchpad page is rendered
+- THEN `filinq-leaves-l10nOnDemand` MUST be enqueued
+- @e2e exclude Asserted by PHPUnit.

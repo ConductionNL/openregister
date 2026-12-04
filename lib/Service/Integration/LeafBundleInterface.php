@@ -31,9 +31,20 @@ interface LeafBundleInterface {
 	 *
 	 * @param string $appId The providing app.
 	 *
-	 * @return bool Whether `js/<app>-leaves.js` exists.
+	 * @return bool Whether `js/<app>-leaves.js` or `js/<app>-leaves-l10nOnDemand.js` exists.
 	 *
 	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
 	 */
 	public function existsFor(string $appId): bool;
+
+	/**
+	 * The leaf script to put on a page for an app, without `.js`: the on-demand bundle when it ships one.
+	 *
+	 * @param string $appId The providing app.
+	 *
+	 * @return string|null `<app>-leaves-l10nOnDemand`, `<app>-leaves`, or null when the app ships neither.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leaf-bundle-that-loads-its-own-translations-does-not-carry-its-catalogue
+	 */
+	public function scriptFor(string $appId): ?string;
 }//end interface

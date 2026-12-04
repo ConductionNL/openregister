@@ -65,10 +65,11 @@ class LeafScriptListenerTest extends TestCase {
 	 * @param string  $appId    The app.
 	 * @param boolean $register Whether it ships lib/Settings/<app>_register.json.
 	 * @param boolean $bundle   Whether it ships js/<app>-leaves.js.
+	 * @param boolean $onDemand Whether it ships js/<app>-leaves-l10nOnDemand.js.
 	 *
 	 * @return void
 	 */
-	private function makeApp(string $appId, bool $register, bool $bundle): void {
+	private function makeApp(string $appId, bool $register, bool $bundle, bool $onDemand = false): void {
 		$base = $this->root . '/' . $appId;
 		mkdir($base . '/lib/Settings', 0777, true);
 		mkdir($base . '/js', 0777, true);
@@ -77,6 +78,9 @@ class LeafScriptListenerTest extends TestCase {
 		}
 		if ($bundle === true) {
 			file_put_contents($base . '/js/' . $appId . '-leaves.js', '// built');
+		}
+		if ($onDemand === true) {
+			file_put_contents($base . '/js/' . $appId . '-leaves-l10nOnDemand.js', '// built');
 		}
 	}
 
@@ -136,6 +140,35 @@ class LeafScriptListenerTest extends TestCase {
 		);
 
 		$this->assertSame(['planninq'], $listener->leafAppsFor('pipelinq'));
+	}
+
+	public function testAnOnDemandBundleIsLoadedInsteadOfThePlainOne(): void {
+		$this->makeApp('launchpad', register: true, bundle: false);
+		$this->makeApp('filinq', register: true, bundle: true, onDemand: true);
+
+		$listener = $this->listener([$this->leaf('filinq-files', 'filinq')], ['filinq', 'launchpad']);
+
+		$this->assertSame(['filinq'], $listener->leafAppsFor('launchpad'));
+		$this->assertSame('filinq-leaves-l10nOnDemand', $listener->leafScriptFor('filinq'));
+	}
+
+	public function testAnAppShippingOnlyTheOnDemandBundleIsLoaded(): void {
+		$this->makeApp('launchpad', register: true, bundle: false);
+		$this->makeApp('filinq', register: true, bundle: false, onDemand: true);
+
+		$listener = $this->listener([$this->leaf('filinq-files', 'filinq')], ['filinq', 'launchpad']);
+
+		$this->assertSame(['filinq'], $listener->leafAppsFor('launchpad'));
+		$this->assertSame('filinq-leaves-l10nOnDemand', $listener->leafScriptFor('filinq'));
+	}
+
+	public function testThePlainBundleIsLoadedAsBefore(): void {
+		$this->makeApp('pipelinq', register: true, bundle: false);
+		$this->makeApp('planninq', register: true, bundle: true);
+
+		$listener = $this->listener([$this->leaf('planninq-projects', 'planninq')], ['planninq', 'pipelinq']);
+
+		$this->assertSame('planninq-leaves', $listener->leafScriptFor('planninq'));
 	}
 
 	/**

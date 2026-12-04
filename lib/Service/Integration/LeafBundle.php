@@ -51,6 +51,18 @@ class LeafBundle implements LeafBundleInterface {
 	public const ENTRY = 'leaves';
 
 	/**
+	 * The entry name of a leaf bundle that loads its own translations.
+	 *
+	 * Nextcloud's `Util::addScript()` adds the providing app's WHOLE l10n
+	 * catalogue to the page for every script whose name does not contain
+	 * `l10n` (filinq's: 519 KB for a 242 KB leaf bundle, on every consuming
+	 * page of a non-English reader). A bundle built as
+	 * `js/<app>-leaves-l10nOnDemand.js` declares that it loads its catalogue
+	 * itself when it needs it, so the page does not carry it.
+	 */
+	public const ON_DEMAND_ENTRY = 'leaves-l10nOnDemand';
+
+	/**
 	 * The app manager, for resolving an app's path.
 	 *
 	 * @param IAppManager $appManager The app manager.
@@ -78,18 +90,41 @@ class LeafBundle implements LeafBundleInterface {
 	 *
 	 * @param string $appId The providing app.
 	 *
-	 * @return bool Whether `js/<app>-leaves.js` exists.
+	 * @return bool Whether `js/<app>-leaves.js` or `js/<app>-leaves-l10nOnDemand.js` exists.
 	 *
 	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
 	 */
 	public function existsFor(string $appId): bool {
+		return $this->scriptFor(appId: $appId) !== null;
+	}//end existsFor()
+
+	/**
+	 * The leaf script to put on a page for an app, without `.js`: the on-demand bundle when it ships one.
+	 *
+	 * `js/<app>-leaves-l10nOnDemand.js` wins over `js/<app>-leaves.js`, so an
+	 * app can ship both (older OpenRegister versions look for the plain name
+	 * only) and newer pages skip its catalogue.
+	 *
+	 * @param string $appId The providing app.
+	 *
+	 * @return string|null The script name, or null when the app ships neither bundle.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leaf-bundle-that-loads-its-own-translations-does-not-carry-its-catalogue
+	 */
+	public function scriptFor(string $appId): ?string {
 		$path = $this->pathFor(appId: $appId);
 		if ($path === null) {
-			return false;
+			return null;
 		}
 
-		return file_exists($path . '/js/' . $this->expectedFileName(appId: $appId));
-	}//end existsFor()
+		foreach ([self::ON_DEMAND_ENTRY, self::ENTRY] as $entry) {
+			if (file_exists($path . '/js/' . $appId . '-' . $entry . '.js') === true) {
+				return $appId . '-' . $entry;
+			}
+		}
+
+		return null;
+	}//end scriptFor()
 
 	/**
 	 * An app's filesystem path, or null when it cannot be resolved.

@@ -81,6 +81,43 @@ class LeafBundleTest extends TestCase {
 	}//end testTheBundleIsFoundOnDisk()
 
 	/**
+	 * A bundle that loads its own translations is found alone, and wins over the plain one.
+	 *
+	 * @return void
+	 */
+	public function testTheOnDemandBundleIsFoundAndWins(): void {
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getAppPath')->with('acme')->willReturn($this->app);
+		$bundle = new LeafBundle($apps);
+
+		$this->assertNull($bundle->scriptFor('acme'));
+
+		touch($this->app . '/js/acme-leaves.js');
+		$this->assertSame('acme-leaves', $bundle->scriptFor('acme'));
+
+		touch($this->app . '/js/acme-leaves-l10nOnDemand.js');
+		$this->assertSame('acme-leaves-l10nOnDemand', $bundle->scriptFor('acme'));
+
+		unlink($this->app . '/js/acme-leaves.js');
+		$this->assertSame('acme-leaves-l10nOnDemand', $bundle->scriptFor('acme'));
+		$this->assertTrue($bundle->existsFor('acme'));
+
+	}//end testTheOnDemandBundleIsFoundAndWins()
+
+	/**
+	 * An app the app manager cannot locate has no script either.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownAppHasNoScript(): void {
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getAppPath')->willThrowException(new AppPathNotFoundException('acme'));
+
+		$this->assertNull((new LeafBundle($apps))->scriptFor('acme'));
+
+	}//end testAnUnknownAppHasNoScript()
+
+	/**
 	 * An app the app manager cannot locate has no path and no bundle.
 	 *
 	 * @return void
