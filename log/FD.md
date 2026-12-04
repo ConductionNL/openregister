@@ -245,3 +245,4 @@ Event needed: thematiq#2855 merged; the next FD run then dispatches a frankendes
 2026-12-04T08:26:48Z MEASURING frankendesk run 47297569337 (dispatched by FD: thematiq_ref=30518906 = #2855 merged, other refs = demos/frankendesk/apps.env pins, boards Header,AppMenu,Sidebar). Next FD run reads it and publishes reports/frankendesk/<stamp>. Lease released.
 RUNNING 2026-12-04T08:27:01Z
 2026-12-04T08:27:12Z frankendesk run 47297569337 still in progress (started 08:26:40Z, takes 40-60 min); nothing else open for FD. Event needed: that run completes; next FD run downloads compdiff-frankendesk and publishes reports/frankendesk/<stamp>. Lease released.
+RUNNING 2026-12-04T09:27:03Z
