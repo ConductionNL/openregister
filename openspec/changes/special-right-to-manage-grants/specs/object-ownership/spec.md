@@ -40,7 +40,25 @@ logged at error level and MUST NOT undo the change that was stored.
 - **GIVEN** a private record owned by a handler, of schema `private-note` in register `records`
 - **AND** the record's organisation lists `{"group": "records-service", "register": "records", "schemas": ["private-note"]}` under `grant_manage`
 - **WHEN** a caller in group `records-service` adds a read grant for user `reviewer`
-- **THEN** the grant is stored, with the caller as the one who shared
+- **THEN** the grant is stored, in the name of the account that owns the record's folder, and its audit row names the caller as the one who acted
+
+A holder is not admitted to the record, so its own read of a private record
+cannot be the ceiling of its grant: that read is what the grant opens for
+somebody else. A grant made by a holder admitted by the special right alone
+MUST carry no more than the schema's rules give the holder, asked without the
+record (read opens read; update opens update and create; delete opens delete;
+no read, no grant). The holder MUST NOT get a view of the record's folder to
+make it: the share is made in the name of the account that owns the folder.
+
+#### Scenario: A holder may grant what the schema's rules give it, on a private record it cannot read
+- **GIVEN** the same entry, and schema `private-note`'s rules give `records-service` read and update
+- **WHEN** a caller in group `records-service` adds a read-and-update grant for user `reviewer` on a private record it is not otherwise admitted to
+- **THEN** the grant is stored and the caller is given no share of the record's folder
+
+#### Scenario: A holder's grant cannot carry more than the schema's rules give it
+- **GIVEN** the same entry, and schema `private-note`'s rules give `records-service` no delete
+- **WHEN** a caller in group `records-service` adds a grant carrying delete
+- **THEN** the request is refused and nothing is written
 
 #### Scenario: The right does not reach a schema it does not name
 - **GIVEN** the same entry
