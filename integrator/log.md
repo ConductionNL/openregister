@@ -433,3 +433,4 @@
 2026-12-04T08:59:13Z GREEN prs=11662 main=0e1d765f1a integrator-cloud (tree ac3061f657 GREEN front=ok, not merged: main moved to 7ee61dce (coordinator merged #11654-#11657); rebuilding)
 2026-12-04T09:12:36Z GREEN prs=11662 main=7ee61dce51 integrator-cloud (tree 7a896734a5 front=ok, squash-merged by hand adf4bf5d [skip ci]; reds are the sandbox's own: ComponentDependencyRules baseline, Mail/PushClient script listeners with js/ built, ReservedColumnNames upstream 404)
 2026-12-04T09:24:13Z GREEN prs=11663 main=adf4bf5dca integrator-cloud (tree 12c2979a5d, squash-merged by hand ab2b13d2 [skip ci]; clears the K21 binding warning #11662 left; reds are the sandbox's own)
+2026-12-04T09:45:53Z LEASE-HELD prs=- main=ab2b13d2cf integrator-cloud (lease held by integrator-20261204T061930-5be7a188 until 12:26:44Z, last tree 09:24Z; this run took nothing, holder keeps the 09:31Z SPEED TASK)
