@@ -612,6 +612,10 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		$share->setNode($folder);
 		$share->setShareType($shareType);
 		$share->setSharedBy($sharer);
+		if ($sharer !== $uid) {
+			// Core mails an unset share by default: "openregister shared <uuid> with you", from no person.
+			$share->setMailSend(false);
+		}
 
 		return $share;
 	}//end shareOnFolder()

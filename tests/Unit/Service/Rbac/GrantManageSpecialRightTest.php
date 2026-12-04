@@ -328,6 +328,22 @@ class GrantManageSpecialRightTest extends TestCase {
 		$this->sharing->grantWithTerms(object: $this->record, request: new GrantRequest(type: 'user', shareWith: 'reviewer', terms: new GrantTerms(permissions: 1)));
 	}//end testAHolderTheSchemasRulesDoNotLetReadGrantsNothing()
 
+	public function testAHoldersGrantSendsNoShareMail(): void {
+		$this->signIn('service-account', [self::SERVICE_GROUP]);
+		$share = $this->shareManagerStoresAShare();
+		$share->expects($this->once())->method('setMailSend')->with(false);
+
+		$this->sharing->grantWithTerms(object: $this->record, request: new GrantRequest(type: 'user', shareWith: 'reviewer', terms: new GrantTerms(permissions: 3)));
+	}//end testAHoldersGrantSendsNoShareMail()
+
+	public function testAnOwnersGrantLeavesTheShareMailToCore(): void {
+		$this->signIn('handler', ['staff']);
+		$share = $this->shareManagerStoresAShare();
+		$share->expects($this->never())->method('setMailSend');
+
+		$this->sharing->grantWithTerms(object: $this->record, request: new GrantRequest(type: 'user', shareWith: 'reviewer', terms: new GrantTerms(permissions: 1)));
+	}//end testAnOwnersGrantLeavesTheShareMailToCore()
+
 	public function testAnOwnersGrantStillGoesThroughTheSharerView(): void {
 		$this->signIn('handler', ['staff']);
 		$share = $this->shareManagerStoresAShare();
