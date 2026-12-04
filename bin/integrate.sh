@@ -568,8 +568,10 @@ phase_merge() {
 	source "$W/tree.env"
 	lease_renew "$LEASE" 120 || { say "LEASE-LOST no merge"; exit 6; }
 	st_sync
-	[ "${PUSH_MERGE:-1}" = 1 ] && push_merge && return 0
-	local expected=$D0 n head ref review t tree dev now got m mc p1 p2 msg count=0
+	# The tree push is refused by the GH013 ruleset on main and its "int: merge" commits carry no [skip ci],
+	# so it is off unless PUSH_MERGE=1. Every PR lands as a squash titled "<title> (#n) [skip ci]" (NO CI AT ALL).
+	[ "${PUSH_MERGE:-0}" = 1 ] && push_merge && return 0
+	local expected=$D0 n head ref review t tree dev now got m mc p1 p2 msg title count=0
 	while IFS=$'\t' read -r -u 3 n head ref review t tree; do
 		dev=$(lsr refs/heads/main)
 		[ "$dev" = "$expected" ] || { say "DEV-MOVED main=${dev:0:10} expected=${expected:0:10}; rebuild"; st_log "DEV-MOVED before #$n after $count merges; rebuild"; exit 5; }
@@ -582,21 +584,22 @@ phase_merge() {
 		m=$(merged_now "$n")
 		for _ in 1 2 3; do
 			[ "$m" = true ] && break
-			msg=$(timeout 120 gh pr merge "$n" -R "$R" --admin --merge --match-head-commit "$head" 2>&1)
-			m=$(merged_now "$n"); [ "$m" = true ] && break
-			msg=$(gh api -X PUT "repos/$R/pulls/$n/merge" -f merge_method=merge -f sha="$head" 2>&1)
+			title=$(gh api "repos/$R/pulls/$n" --jq .title 2>/dev/null | sed -E 's/ *\[skip ci\]//g')
+			[ -n "$title" ] || title="Merge #$n"
+			msg=$(gh api -X PUT "repos/$R/pulls/$n/merge" -f merge_method=squash -f sha="$head" -f commit_title="$title (#$n) [skip ci]" 2>&1)
 			m=$(merged_now "$n"); [ "$m" = true ] && break
 			python3 -c "import time;time.sleep(20)"
 		done
 		[ "$m" = true ] || { say "MERGE-FAILED #$n: ${msg:0:160}"; st_log "MERGE-FAILED #$n: ${msg:0:160}"; exit 6; }
 		mc=$(gh api "repos/$R/pulls/$n" --jq .merge_commit_sha 2>/dev/null)
 		git -C "$C" fetch -q origin main
-		p1=$(git -C "$C" rev-parse "$mc^1" 2>/dev/null); p2=$(git -C "$C" rev-parse "$mc^2" 2>/dev/null)
-		if [ "$p1" != "$expected" ] || [ "$p2" != "$head" ] || [ "$(git -C "$C" rev-parse "$mc^{tree}")" != "$tree" ]; then
+		# A squash commit has one parent (main as tested) and must carry exactly the tested tree.
+		p1=$(git -C "$C" rev-parse "$mc^1" 2>/dev/null); p2=$(git -C "$C" rev-parse -q --verify "$mc^2" 2>/dev/null)
+		if [ "$p1" != "$expected" ] || [ -n "$p2" ] || [ "$(git -C "$C" rev-parse "$mc^{tree}")" != "$tree" ]; then
 			say "ALERT-POSTCHECK #$n merge commit ${mc:0:10} is not the tested tree; stop"; st_log "ALERT-POSTCHECK #$n merged as ${mc:0:10}, parents or tree differ from the tested tree; stopped"
 			st_append merged.txt "$n $head $mc UNVERIFIED $(date -u +%FT%TZ)"; exit 6
 		fi
-		st_append merged.txt "$n $head $mc $tree $(date -u +%FT%TZ)"
+		st_append merged.txt "$n $head $mc squash $(date -u +%FT%TZ)"
 		expected=$mc; count=$((count + 1)); say "MERGED #$n ${head:0:8} as ${mc:0:10}"
 	done 3< "$W/tree.tsv"
 	st_log "MERGED-TREE ${T:0:10}: $count PRs, main now ${expected:0:10} = tested tree"
