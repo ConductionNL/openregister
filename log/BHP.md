@@ -99,3 +99,4 @@
 - FOR workspace-demo: baarn THEMATIQ_REF=85c14c32 LAUNCHPAD_REF=378f0a13 WORKSPACE_DEMO_REF=e93d1690
 - MEASURING zuiddrecht-baarn run 47326751156 (thematiq 85c14c32, launchpad 378f0a13, all 9 boards)
 - 2026-12-04T11:36Z run 9 end (lease released). Next run: read run 47326751156, publish; then LpToday's maintenance announcement (style-scoped: hide in styles/baarn or seed), the Woo announcement card, and AppMenu 22 high.
+- RUNNING 2026-12-04T11:42Z
