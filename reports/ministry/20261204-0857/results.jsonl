@@ -1,0 +1,6 @@
+{"board":"rijkshuisstijl-Header","boardComponents":15,"liveComponents":18,"paired":10,"missingOnLive":5,"extraOnLive":3,"flaggedComponents":5,"ms":37766}
+{"board":"rijkshuisstijl-Sidebar","boardComponents":18,"liveComponents":17,"paired":10,"missingOnLive":8,"extraOnLive":7,"flaggedComponents":8,"ms":14733}
+{"board":"rijkshuisstijl-AppMenu","boardComponents":26,"liveComponents":19,"paired":18,"missingOnLive":8,"extraOnLive":1,"flaggedComponents":3,"ms":19915}
+{"board":"rijkshuisstijl-SignIn","boardComponents":6,"liveComponents":6,"paired":6,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":2,"ms":8661}
+{"board":"rijkshuisstijl-LpToday","boardComponents":38,"liveComponents":41,"paired":32,"missingOnLive":5,"extraOnLive":5,"flaggedComponents":26,"ms":18538}
+{"board":"rijkshuisstijl-LpTeamLead","boardComponents":29,"liveComponents":27,"paired":22,"missingOnLive":6,"extraOnLive":4,"flaggedComponents":17,"ms":17984}
