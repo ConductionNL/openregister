@@ -45,6 +45,11 @@ use Psr\Log\NullLogger;
  */
 class AuditTrailCountTrailTest extends TestCase {
 
+	/**
+	 * The mapper under test, on a migrated in-memory SQLite table.
+	 *
+	 * @var AuditTrailMapper
+	 */
 	private AuditTrailMapper $mapper;
 
 	protected function setUp(): void {
@@ -104,6 +109,13 @@ class AuditTrailCountTrailTest extends TestCase {
 	}
 
 	/**
+	 * The count equals the number of rows the unbounded list returns.
+	 *
+	 * @param array<string, mixed> $filters  The list filters.
+	 * @param int                  $expected The number of matching rows.
+	 *
+	 * @return void
+	 *
 	 * @dataProvider filters
 	 */
 	public function testTheCountIsTheNumberOfRowsTheListReturns(array $filters, int $expected): void {
