@@ -1,0 +1,2 @@
+# live-thematiq-1, 4 Dec 2026 ~09:25Z-. Own rig: NC 34.0.6 + sqlite, php -S :8080 (8 workers, pcov off, router, APCu, imagick), OR main ab2b13d2, thematiq development b0ad7830.
+# Why: since the ~08:00Z sweep (98e6ac2) development took #2857 #2860 #2865 #2866 #2868 #2869 #2870 (baarn and rijkshuisstijl board work). Full sweep running (workers 1, CI=1).
