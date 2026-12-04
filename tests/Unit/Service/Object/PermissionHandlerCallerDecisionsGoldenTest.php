@@ -72,6 +72,17 @@ use Throwable;
  */
 class PermissionHandlerCallerDecisionsGoldenTest extends TestCase {
 
+	/**
+	 * Every run starts as a new request: the once-per-request refusal memory is static,
+	 * so a test run earlier in the same process must not decide which log lines are recorded.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
+	}//end setUp()
+
 	private const GOLDEN = __DIR__.'/../../../fixtures/permission-handler/caller-decisions-golden.json';
 
 	private const GROUPS = ['alice' => ['editors'], 'root' => ['admin'], 'bob' => ['staff', 'editors']];
@@ -282,6 +293,10 @@ class PermissionHandlerCallerDecisionsGoldenTest extends TestCase {
 
 	public function testEveryCallerIsAnsweredAsRecorded(): void {
 		$recording = $this->record();
+		if (getenv('RECORD_GOLDEN') === 'caller-decisions') {
+			file_put_contents(self::GOLDEN, json_encode($recording, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+		}
+
 		$golden    = json_decode((string) file_get_contents(self::GOLDEN), true, 512, JSON_THROW_ON_ERROR);
 
 		$this->assertSame([], array_keys(array_diff_assoc($recording, $golden)), 'Cases answering differently from the recording.');

@@ -71,6 +71,17 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  */
 class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 
+	/**
+	 * Every run starts as a new request: the once-per-request refusal memory is static,
+	 * so a test run earlier in the same process must not decide which log lines are recorded.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
+	}//end setUp()
+
 	private const FIXTURE = __DIR__ . '/fixtures/rbac-has-permission-golden.json';
 
 	private array $calls = [];

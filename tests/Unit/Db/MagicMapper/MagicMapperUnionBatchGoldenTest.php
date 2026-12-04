@@ -141,6 +141,17 @@ use Psr\Log\LoggerInterface;
  */
 class MagicMapperUnionBatchGoldenTest extends TestCase {
 
+	/**
+	 * Every run starts as a new request: the once-per-request refusal memory is static,
+	 * so a test run earlier in the same process must not decide which log lines are recorded.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
+	}//end setUp()
+
 	private const FIXTURE = __DIR__ . '/fixtures/union-batch-golden.json';
 
 	private array $events = [];
