@@ -56,6 +56,13 @@ final class SchemasControllerLinkedTypeListTest extends TestCase {
 	private array $findAllCalls = [];
 
 	/**
+	 * The arguments each SchemaMapper::findAllWithConfigurationKey call received.
+	 *
+	 * @var list<array<int|string, mixed>>
+	 */
+	private array $keyCalls = [];
+
+	/**
 	 * A schema with the given linked types.
 	 *
 	 * @param int               $id          The id.
@@ -86,16 +93,21 @@ final class SchemasControllerLinkedTypeListTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
+		$all = [
+			$this->schema(1, ['mail']),
+			$this->schema(2, ['file']),
+			$this->schema(3, ['file', 'mail']),
+			$this->schema(4, null),
+			$this->schema(5, ['mail']),
+		];
 		$mapper = $this->createMock(SchemaMapper::class);
-		$mapper->method('findAll')->willReturnCallback(function (...$args) {
+		$mapper->method('findAll')->willReturnCallback(function (...$args) use ($all) {
 			$this->findAllCalls[] = $args;
-			return [
-				$this->schema(1, ['mail']),
-				$this->schema(2, ['file']),
-				$this->schema(3, ['file', 'mail']),
-				$this->schema(4, null),
-				$this->schema(5, ['mail']),
-			];
+			return $all;
+		});
+		$mapper->method('findAllWithConfigurationKey')->willReturnCallback(function (...$args) use ($all) {
+			$this->keyCalls[] = $args;
+			return array_values(array_filter($all, static fn (Schema $schema): bool => $schema->getConfiguration() !== null));
 		});
 		$mapper->method('findAllExtendedBy')->willReturn([]);
 
@@ -132,10 +144,22 @@ final class SchemasControllerLinkedTypeListTest extends TestCase {
 		$this->assertSame([1, 3, 5], $this->listedIds(['linkedType' => 'mail']));
 	}
 
-	public function testThePageAppliesToTheMatchingSchemasAndTheMapperIsAskedUnpaged(): void {
+	public function testOnlyTheSchemasDeclaringLinkedTypesAreRead(): void {
+		$this->listedIds(['linkedType' => 'mail']);
+		$this->assertSame([['linkedTypes', false]], array_map('array_values', $this->keyCalls));
+		$this->assertSame([], $this->findAllCalls);
+	}
+
+	public function testThePageAppliesToTheMatchingSchemas(): void {
 		$this->assertSame([3], $this->listedIds(['linkedType' => 'mail', '_limit' => '1', '_page' => '2']));
+	}
+
+	public function testColumnFiltersKeepTheGeneralListUnpaged(): void {
+		$this->assertSame([1, 3, 5], $this->listedIds(['linkedType' => 'mail', 'filters' => ['title' => 'x'], '_limit' => '5']));
+		$this->assertSame([], $this->keyCalls);
 		$this->assertNull($this->findAllCalls[0]['limit'] ?? $this->findAllCalls[0][0] ?? null);
 		$this->assertNull($this->findAllCalls[0]['offset'] ?? $this->findAllCalls[0][1] ?? null);
+		$this->assertSame(['title' => 'x'], $this->findAllCalls[0]['filters'] ?? $this->findAllCalls[0][2] ?? null);
 	}
 
 	public function testAnOffsetPastTheMatchesAnswersNothing(): void {

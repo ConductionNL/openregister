@@ -486,8 +486,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * A schema matches when its `configuration.linkedTypes` holds the value (e.g. `mail`), so a
 	 * caller that only wants the schemas offered beside a Nextcloud entity (the Mail panel) reads
-	 * those instead of every schema in full. The page (`_limit`, `_page`, `_offset`) applies to
-	 * the matching schemas.
+	 * those instead of every schema in full, and the server hydrates only the schemas that
+	 * declare linked types. The page (`_limit`, `_page`, `_offset`) applies to the matching schemas.
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 *
@@ -501,17 +501,38 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return $this->listSchemas(params: $params);
 		}
 
-		$unpaged = $params;
-		unset($unpaged['_limit'], $unpaged['_page'], $unpaged['_offset']);
 		$linked = array_values(
 			array_filter(
-				$this->listSchemas(params: $unpaged),
+				$this->linkedTypeCandidates(params: $params),
 				static fn (Schema $schema): bool => in_array($linkedType, $schema->getLinkedTypes(), true)
 			)
 		);
 
 		return array_slice($linked, ($this->listOffset(params: $params) ?? 0), $this->intParam(params: $params, key: '_limit'));
 	}//end linkedTypeListing()
+
+	/**
+	 * The schemas a linked-type list picks from: those declaring `linkedTypes` at all.
+	 *
+	 * The schema rows are narrowed in SQL (SchemaMapper::findAllWithConfigurationKey); with
+	 * column filters the general list is read instead, unpaged. The exact match on the type
+	 * is made on the decoded configuration by the caller.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<int, Schema> The candidate schemas.
+	 *
+	 * @spec openspec/specs/mail-sidebar/spec.md#requirement-the-mail-panel-reads-only-the-schemas-linked-to-mail
+	 */
+	private function linkedTypeCandidates(array $params): array {
+		if (empty($params['filters']) === true) {
+			return $this->schemaMapper->findAllWithConfigurationKey(key: 'linkedTypes', _multitenancy: false);
+		}
+
+		$unpaged = $params;
+		unset($unpaged['_limit'], $unpaged['_page'], $unpaged['_offset']);
+		return $this->listSchemas(params: $unpaged);
+	}//end linkedTypeCandidates()
 
 	/**
 	 * A request parameter as an integer, or null when it is not set.
