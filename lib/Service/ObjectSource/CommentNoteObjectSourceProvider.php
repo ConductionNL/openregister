@@ -35,10 +35,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectSource;
 
-use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -52,8 +50,6 @@ use Throwable;
  */
 class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 
-	use CountsThroughFindAll;
-	use ReadsRowsById;
 	use InstalledAppCheck;
 
 	/**
@@ -83,6 +79,13 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 	 * @var int
 	 */
 	private const LOOKUP_CHUNK = 25;
+
+	/**
+	 * The acting user's comments, read once per request, by uid.
+	 *
+	 * @var array<string, array<int, array<string, mixed>>>
+	 */
+	private array $commentsByUser = [];
 
 	/**
 	 * Constructor.
@@ -116,35 +119,106 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 	}//end getId()
 
 	/**
-	 * The acting user's own notes on objects, newest first; empty when nobody
-	 * is signed in or the read fails.
+	 * {@inheritDoc}
 	 *
-	 * @return array<int, array<string, mixed>> The note rows.
+	 * Pages the comments first and reads the noted objects' titles for that page only: the title lookup scans
+	 * every magic table, so reading it for all notes made a one-note read cost seconds on a large install.
 	 *
-	 * @spec openspec/specs/object-source-providers/spec.md
+	 * @param SourcedTable         $source The register, the sourced schema and its object-source `config` block.
+	 * @param array<string, mixed> $query  Query (limit/offset).
+	 *
+	 * @return ObjectEntity[] The virtual objects, newest first.
+	 *
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-a-persons-own-notes-on-objects-as-a-read-only-source
 	 */
-	protected function readRows(): array {
+	public function findAll(SourcedTable $source, array $query = []): array {
+		$limit  = (int)($query['limit'] ?? self::READ_CAP);
+		$offset = (int)($query['offset'] ?? 0);
+
+		return $this->noteEntities(source: $source, comments: array_slice($this->comments(), $offset, $limit));
+	}//end findAll()
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Every note of the acting user up to the read cap, counted from the comments alone (no title lookup).
+	 *
+	 * @param SourcedTable         $source The register, the sourced schema and its object-source `config` block.
+	 * @param array<string, mixed> $query  Query; limit and offset do not narrow a count.
+	 *
+	 * @return int The number of notes.
+	 *
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-a-persons-own-notes-on-objects-as-a-read-only-source
+	 */
+	public function count(SourcedTable $source, array $query = []): int {
+		return count($this->comments());
+	}//end count()
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param SourcedTable $source The register, the sourced schema and its object-source `config` block.
+	 * @param string       $id     The note's comment id.
+	 *
+	 * @return ObjectEntity|null The note, or null when it is not one of the acting user's.
+	 *
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-a-persons-own-notes-on-objects-as-a-read-only-source
+	 */
+	public function find(SourcedTable $source, string $id): ?ObjectEntity {
+		foreach ($this->comments() as $comment) {
+			if ((string)($comment['id'] ?? '') === $id) {
+				return $this->noteEntities(source: $source, comments: [$comment])[0];
+			}
+		}
+
+		return null;
+	}//end find()
+
+	/**
+	 * The given notes as virtual objects, each with its noted object's title.
+	 *
+	 * @param SourcedTable                     $source   The register and schema the notes belong to.
+	 * @param array<int, array<string, mixed>> $comments The comment rows.
+	 *
+	 * @return ObjectEntity[] The virtual objects, in the order given.
+	 */
+	private function noteEntities(SourcedTable $source, array $comments): array {
+		$objects = $this->objectsByUuid(uuids: array_column($comments, 'object_id'));
+
+		$projection = new CommentNoteRow();
+		$entities   = [];
+		foreach ($comments as $comment) {
+			$row = $projection->project(comment: $comment, object: ($objects[(string)$comment['object_id']] ?? null));
+			$entities[] = $source->binding()->toEntity(uuid: $row['id'], data: $row);
+		}
+
+		return $entities;
+	}//end noteEntities()
+
+	/**
+	 * The acting user's own notes on objects, newest first, read once per request; empty when nobody is signed
+	 * in or the read fails.
+	 *
+	 * @return array<int, array<string, mixed>> The comment rows.
+	 */
+	private function comments(): array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return [];
 		}
 
-		try {
-			$comments = $this->ownComments(userId: $user->getUID());
-		} catch (Throwable $e) {
-			$this->logger->warning('[ObjectSource:notes-source] could not read notes: ' . $e->getMessage());
-			return [];
+		$userId = $user->getUID();
+		if (isset($this->commentsByUser[$userId]) === false) {
+			try {
+				$this->commentsByUser[$userId] = $this->ownComments(userId: $userId);
+			} catch (Throwable $e) {
+				$this->logger->warning('[ObjectSource:notes-source] could not read notes: ' . $e->getMessage());
+				return [];
+			}
 		}
 
-		$objects = $this->objectsByUuid(uuids: array_column($comments, 'object_id'));
-
-		$rows = [];
-		foreach ($comments as $comment) {
-			$rows[] = self::noteRow(comment: $comment, object: ($objects[(string)$comment['object_id']] ?? null));
-		}
-
-		return $rows;
-	}//end readRows()
+		return $this->commentsByUser[$userId];
+	}//end comments()
 
 	/**
 	 * The user's comments on OpenRegister objects, newest first.
@@ -195,54 +269,4 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 
 		return $found;
 	}//end objectsByUuid()
-
-	/**
-	 * One note row from its comment and the object it is on.
-	 *
-	 * @param array<string, mixed> $comment The comment row.
-	 * @param object|null          $object  The noted object, or null when not found.
-	 *
-	 * @return array<string, mixed> The note row.
-	 */
-	private static function noteRow(array $comment, ?object $object): array {
-		$registerId = null;
-		$schemaId = null;
-		if (is_numeric($object?->getRegister()) === true && is_numeric($object?->getSchema()) === true) {
-			$registerId = (int)$object->getRegister();
-			$schemaId = (int)$object->getSchema();
-		}
-
-		return [
-			'id' => (string)$comment['id'],
-			'message' => (string)($comment['message'] ?? ''),
-			'objectId' => (string)($comment['object_id'] ?? ''),
-			'objectTitle' => (string)($object?->getName() ?? ''),
-			'registerId' => $registerId,
-			'schemaId' => $schemaId,
-			'created' => self::moment(value: ($comment['creation_timestamp'] ?? null)),
-		];
-	}//end noteRow()
-
-	/**
-	 * A stored comment timestamp (UTC, as the comments table keeps it) as ISO-8601.
-	 *
-	 * @param mixed $value The column value.
-	 *
-	 * @return string|null The ISO-8601 moment, or null when there is none.
-	 */
-	private static function moment(mixed $value): ?string {
-		if ($value instanceof DateTimeInterface) {
-			return $value->format(DateTimeInterface::ATOM);
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return (new DateTimeImmutable($value, new DateTimeZone('UTC')))->format(DateTimeInterface::ATOM);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end moment()
 }//end class

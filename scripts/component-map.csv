@@ -3095,6 +3095,7 @@ Service/ObjectServiceMapperAdapter.php,142,Service,Service,Service/ObjectService
 Service/ObjectSource/CalDavVtodoObjectSourceProvider.php,101,Service,Service,Service/ObjectSource/CalDavVtodoObjectSourceProvider.php,0,,Core
 Service/ObjectSource/CalendarEventObjectSourceProvider.php,72,Service,Service,Service/ObjectSource/CalendarEventObjectSourceProvider.php,0,,Core
 Service/ObjectSource/CommentNoteObjectSourceProvider.php,150,Service,Service,Service/ObjectSource/CommentNoteObjectSourceProvider.php,0,,Core
+Service/ObjectSource/CommentNoteRow.php,88,Service,Service,Service/ObjectSource/CommentNoteRow.php,0,,Core
 Service/ObjectSource/ContactsObjectSourceProvider.php,91,Service,Service,Service/ObjectSource/ContactsObjectSourceProvider.php,0,,Core
 Service/ObjectSource/ContainerServiceLookup.php,20,Service,Service,Service/ObjectSource/ContainerServiceLookup.php,0,,Core
 Service/ObjectSource/CountsThroughFindAll.php,10,Service,Service,Service/ObjectSource/CountsThroughFindAll.php,0,,Core

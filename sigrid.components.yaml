@@ -888,6 +888,7 @@ components:
       - ".*/lib/Service/ObjectSource/CalDavVtodoObjectSourceProvider[.]php"
       - ".*/lib/Service/ObjectSource/CalendarEventObjectSourceProvider[.]php"
       - ".*/lib/Service/ObjectSource/CommentNoteObjectSourceProvider[.]php"
+      - ".*/lib/Service/ObjectSource/CommentNoteRow[.]php"
       - ".*/lib/Service/ObjectSource/ContactsObjectSourceProvider[.]php"
       - ".*/lib/Service/ObjectSource/ContainerServiceLookup[.]php"
       - ".*/lib/Service/ObjectSource/CountsThroughFindAll[.]php"

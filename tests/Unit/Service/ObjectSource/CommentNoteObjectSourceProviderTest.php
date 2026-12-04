@@ -54,6 +54,20 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 	private array $bound = [];
 
 	/**
+	 * The uuid chunks the noted-object lookup was asked for, in order.
+	 *
+	 * @var array<int, array<int, string>>
+	 */
+	private array $lookedUp = [];
+
+	/**
+	 * How many comment queries ran.
+	 *
+	 * @var int
+	 */
+	private int $queries = 0;
+
+	/**
 	 * A provider over the given comment rows and noted objects.
 	 *
 	 * @param array<int, array<string, mixed>> $comments The comment rows the query returns.
@@ -95,14 +109,20 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 		if ($dbFails === true) {
 			$qb->method('executeQuery')->willThrowException(new RuntimeException('no table'));
 		} else {
-			$qb->method('executeQuery')->willReturn($result);
+			$qb->method('executeQuery')->willReturnCallback(function () use ($result): IResult {
+				$this->queries++;
+				return $result;
+			});
 		}
 
 		$db = $this->createMock(originalClassName: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$reader = $this->createMock(originalClassName: MagicCrossTableReaderInterface::class);
-		$reader->method('findMultipleAcrossAllMagicTables')->willReturn($objects);
+		$reader->method('findMultipleAcrossAllMagicTables')->willReturnCallback(function (array $uuids) use ($objects): array {
+			$this->lookedUp[] = $uuids;
+			return array_values(array_filter($objects, fn (ObjectEntity $o): bool => in_array($o->getUuid(), $uuids, true)));
+		});
 
 		return new CommentNoteObjectSourceProvider(
 			appManager: $appManager,
@@ -199,6 +219,36 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 		$this->assertNull(actual: $provider->find($this->source(), '99'));
 		$this->assertSame(expected: 2, actual: $provider->count($this->source()));
 	}//end testFindAndCount()
+
+	/**
+	 * A one-note page looks up that note's object only, and the count looks up none: the lookup scans every
+	 * magic table, so a 'my notes' widget read of one note must not pay it for every note.
+	 *
+	 * @return void
+	 */
+	public function testAPageLooksUpOnlyItsOwnObjects(): void {
+		$comments = [];
+		$objects  = [];
+		for ($i = 60; $i > 0; $i--) {
+			$comments[] = ['id' => $i, 'message' => 'n' . $i, 'object_id' => 'case-' . $i, 'creation_timestamp' => '2026-12-01 10:00:00'];
+			$objects[]  = self::object(uuid: 'case-' . $i, name: 'Case ' . $i);
+		}
+
+		$provider = $this->provider(comments: $comments, objects: $objects);
+
+		$page = $provider->findAll($this->source(), ['limit' => 1]);
+		$this->assertCount(expectedCount: 1, haystack: $page);
+		$this->assertSame(expected: 'Case 60', actual: $page[0]->getObject()['objectTitle']);
+		$this->assertSame(expected: [['case-60']], actual: $this->lookedUp);
+
+		$this->assertSame(expected: 60, actual: $provider->count($this->source(), ['limit' => 1]));
+		$this->assertSame(expected: [['case-60']], actual: $this->lookedUp, message: 'count reads no titles');
+
+		$this->assertSame(expected: 'Case 2', actual: $provider->findAll($this->source(), ['limit' => 1, 'offset' => 58])[0]->getObject()['objectTitle']);
+		$this->assertSame(expected: 'n7', actual: $provider->find($this->source(), '7')?->getObject()['message']);
+		$this->assertSame(expected: [['case-60'], ['case-2'], ['case-7']], actual: $this->lookedUp);
+		$this->assertSame(expected: 1, actual: $this->queries, message: 'the comments are read once per request');
+	}//end testAPageLooksUpOnlyItsOwnObjects()
 
 	/**
 	 * Nobody signed in, or a failing read, is an empty list.
