@@ -8114,3 +8114,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T01:08:59Z session-20261204T010855-736f9180 done-launchpad (cloud): lease held by session-20261204T000905-89a66b0f until 2026-12-04T02:48:07Z; this run ended without work [skip ci]
 2026-12-04T01:10:35Z session-20261204T011027-82feb4cf perf-K1 (cloud): lease held by session-20261203T231007-0eab874e until 2026-12-04T02:19:04Z; this run ended without work [skip ci]
 2026-12-04T01:15:35Z precheck-20261204T011512-8fa87e37 CONFLICT-DEV #11622 808ec08e
+2026-12-04T01:17:58Z cloud-merge-keepiq run ended at once (no merge, no build, no PR touched): keepiq stays wound down (FINISH-ORDER.md: DEMO FOCUS lists keepiq out of focus, DOSSIQ AND PORTALIQ BACK IN keeps wound-down apps wound down; nothing lifts it as of 5593ec6); no task held [skip ci]
