@@ -159,3 +159,7 @@ RUNNING 2026-12-04T09:30:05Z
 MEASURING frankendesk run 47307481589 (boards frankendesk-DqCases,DqCase,LpToday,LpTeamLead; workspace-demo 45f6747, thematiq 84d7654, launchpad 635589c, dossiq 4a58e74, openregister 8e486b36 from apps.env)
 2026-12-04T09:32:45Z Lease released. Next run: read run 47307481589, then DqCases header structure, LpToday, LpTeamLead, DqCase structure per the flags.
 RUNNING 2026-12-04T10:30:11Z
+- 2026-12-04T10:35:55Z MEASURED frankendesk 20261204-0957 reports/frankendesk/20261204-0957 (run 47307481589; thematiq 84d7654, launchpad 635589c, dossiq 4a58e74): frankendesk-DqCase 13/9, frankendesk-DqCases 7/2, frankendesk-LpTeamLead 13/2, frankendesk-LpToday 15/1
+2026-12-04T10:35:55Z thematiq#2884 opened (fix/frankendesk-case-list-card-title): #2864's card/title rules missed the live DOM (card is .cn-index-page__main--table rounded by --cn-board-card-radius; underline is on td.cn-table-col--title). frankendesk set only: --cn-board-card-radius 0, index card square, title cell ink no underline. OpenSpec frankendesk-case-list-card-title; full vitest 2807 OK, stylelint/eslint clean.
+NEEDS-COORDINATOR: merge thematiq#2884 squash with subject "fix(frankendesk): the case list's index card square and the title cell in the ink (#2884) [skip ci]" (the merge call was refused in this box's permission layer).
+RUNNING 2026-12-04T10:35:55Z
