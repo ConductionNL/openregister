@@ -367,11 +367,13 @@ class LogService {
 	 *
 	 * @psalm-return int<0, max>
 	 *
-	 * @spec exclude Thin delegation to AuditTrailMapper::findAll + count(); no business logic.
+	 * Counted in the database with the listing's filters (it read and hydrated
+	 * every matching row before, ~60 ms for 4,000 rows and growing with the trail).
+	 *
+	 * @spec openspec/changes/audit-trail-list-counts-in-the-database/tasks.md#task-1.2
 	 */
 	public function countAllLogs(array $filters = []): int {
-		$logs = $this->auditTrailMapper->findTrail(query: ListQuery::unbounded(filters: $filters, sort: ['created' => 'DESC']));
-		return count($logs);
+		return max(0, $this->auditTrailMapper->countTrail(filters: $filters));
 	}//end countAllLogs()
 
 	/**

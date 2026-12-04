@@ -187,6 +187,17 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	public function findTrail(ListQuery $query): array;
 
 	/**
+	 * The number of audit trails a listing's filters match (findTrail()'s filters; no search, sort or page).
+	 *
+	 * @param array $filters The filters, keyed by column.
+	 *
+	 * @return int The number of matching rows.
+	 *
+	 * @spec openspec/changes/audit-trail-list-counts-in-the-database/tasks.md#task-1.1
+	 */
+	public function countTrail(array $filters): int;
+
+	/**
 	 * Creates an audit trail for object changes
 	 *
 	 * @param ObjectEntity|null $old The old state of the object

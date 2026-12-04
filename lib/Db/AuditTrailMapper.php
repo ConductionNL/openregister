@@ -643,6 +643,35 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	}//end findTrail()
 
 	/**
+	 * The number of audit trails a listing's filters match, counted in the database.
+	 *
+	 * The same filters as findTrail() (system variables and unknown columns
+	 * ignored, FILTER_ALIASES applied, `created` ranges); no search, sort or
+	 * page. Before, the count read and hydrated every matching row.
+	 *
+	 * @param array $filters The filters, keyed by column.
+	 *
+	 * @return int The number of matching rows.
+	 *
+	 * @throws InvalidArgumentException When a `created` bound uses an unsupported operator.
+	 *
+	 * @spec openspec/changes/audit-trail-list-counts-in-the-database/tasks.md#task-1.1
+	 */
+	public function countTrail(array $filters): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from('openregister_audit_trails');
+
+		$this->applyFindFilters(qb: $qb, filters: $filters);
+
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countTrail()
+
+	/**
 	 * Find all audit trails with filters and sorting.
 	 *
 	 * The released signature, kept for apps written against it; it answers
