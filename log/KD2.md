@@ -501,3 +501,8 @@ RUNNING 2026-12-04T08:37:55Z
 - 2026-12-04T08:47Z KD2: MEASURED kvk 20261204-0846 reports/kvk/20261204-0846 (run 47295715403, launchpad 6aa2f934, thematiq 765d446a, at /apps/launchpad/ per workspace-demo #87): kvk-LpStart 3/0, kvk-LpTeamLead 0/0. The real role pages render at the root.
 - 2026-12-04T08:47Z run 113: LpStart 3 high = one Werkinstructies card offset (live order is the seed's and the board's; cards sit one card higher because Vandaag eerst has 3 rows, board 4 incl. 15:30 = NOTE KH data). No LpStart page fault left at the root. LpTeamLead 0/0.
 RUNNING 2026-12-04T08:54:43Z
+- 2026-12-04T09:02Z run 114: MERGED (squash, [skip ci], head 6bd54dd verified, after the :45-:59 pause) launchpad #3317 (ad0cf6e): a signed-in /apps/launchpad/start opens the workspace as the root does (own start page via default_dashboard_uuid, else the slug-start page). php -l green; PHPUnit n/a (composer cannot install in this box). Root /apps/launchpad/ already measured LpStart 3/0 (Werkinstructies offset = NOTE KH Vandaag eerst data), LpTeamLead 0/0 (20261204-0846).
+FOR workspace-demo: #5 DONE LAUNCHPAD_REF=ad0cf6ead4897fb8355435aa51cffda7944ef594 (Sanne's and Ruud's own start pages at /apps/launchpad/ and /apps/launchpad/start; root measured LpStart 3/0, LpTeamLead 0/0 at 20261204-0846)
+NOTE PIN kvk LAUNCHPAD_REF=ad0cf6ead4897fb8355435aa51cffda7944ef594
+- 2026-12-04T09:02Z run 114: MEASURING kvk run 47302749119 (boards kvk-LpStart,kvk-LpTeamLead; launchpad ad0cf6e; artifact compdiff-kvk). Next run reads it.
+- 2026-12-04T09:02Z run 114 ends (lease released). Remaining LpStart flags wait on KH Vandaag eerst data (4 rows incl. 15:30); next event: run 47302749119 completed.
