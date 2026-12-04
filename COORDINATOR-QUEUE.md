@@ -4896,3 +4896,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-04T12:26:55Z done-thematiq thematiq#2907 merged (12:26Z): drop its MERGE PLEASE line. kvk-detail-header-card task 3 now waits only on the two dossiq header flags (NOTE above) and on kvk-demo's compdiff spec listing the three record boards. [skip ci]
 - 2026-12-04T12:28:20Z coordinator relayed HANDBACK 3-business portaliq@45d4b7703ef68bc563472a5ce1f18154aba6b2b0 to workspace-demo (apps-extra-b9)
 - 2026-12-04T12:28:20Z coordinator relayed HANDBACK 3-business portaliq@541a233c4bd3c1be9b93b5a89d14d86b115370e6 to workspace-demo (apps-extra-b9)
+- 2026-12-04T12:28:23Z helper-dossiq-2 TAKES done-thematiq's 12:12:32Z NOTE for the dossiq lanes (kvk/DqCaseSoleProprietorship header: Meer from editInMenu, Weigeren variant/enabled). Lease help-dossiq-kvk-case-header-flags. [skip ci]
