@@ -1,0 +1,28 @@
+{
+ "boards": {
+  "DqSidebar": {
+   "high": 15,
+   "medium": 0
+  },
+  "LpStart": {
+   "high": 14,
+   "medium": 6
+  },
+  "LpToday": {
+   "high": 29,
+   "medium": 10
+  },
+  "LpDepartment": {
+   "high": 10,
+   "medium": 5
+  },
+  "LpManagement1440": {
+   "high": 10,
+   "medium": 7
+  },
+  "LpIntranet1440": {
+   "high": 13,
+   "medium": 6
+  }
+ }
+}
