@@ -204,11 +204,8 @@
     }
   },
   "src/mail-sidebar/components/ActionsTab.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 3
-    },
     "no-console": {
-      "count": 6
+      "count": 5
     }
   },
   "src/mail-sidebar/components/EntitiesTab.vue": {
