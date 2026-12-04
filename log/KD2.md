@@ -514,3 +514,4 @@ NEEDS-COORDINATOR: squash-merge ConductionNL/launchpad #3317 into development (h
 - 2026-12-04T09:07Z coordinator: launchpad#3324 MERGED 8970c69654afe9d920400fb69fd3a4161f0b585f [skip ci]; NEEDS-COORDINATOR cleared (#3317 was already in, ad0cf6e).
 - 2026-12-04T09:07Z KD2: launchpad #3324 MERGED (8970c69). MEASURING kvk run 47303546604 (boards kvk-LpStart,kvk-LpTeamLead; launchpad_ref 8970c69654afe9d920400fb69fd3a4161f0b585f; artifact compdiff-kvk). NEEDS-COORDINATOR for #3324 answered. NOTE PIN kvk LAUNCHPAD_REF=8970c69654afe9d920400fb69fd3a4161f0b585f. Next run: read 47303546604 when completed.
 RUNNING 2026-12-04T09:12:07Z
+- 2026-12-04T09:12Z run 115: nothing to do now: kvk run 47303546604 (LpStart, LpTeamLead at launchpad 8970c69 incl. #3324 calendar row) still in_progress (started 09:07); no other open LpStart flag. Needs: run 47303546604 completed, then publish reports/kvk/<stamp>, write MEASURED and fix the next flag. Ends (lease released).
