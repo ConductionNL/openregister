@@ -214,6 +214,16 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 		$this->checkDependsOn(spec: $spec, walk: $walk);
 		$walk->deps[$walk->name] = [];
 		$this->walk(expr: $spec['expression'], walk: $walk);
+
+		// A materialised calculation reading its own name reads the value stored
+		// before this evaluation, never its own result: a default
+		// (coalesce(startDate, now)) or a write-once stamp (the DSAR breachedAt,
+		// ADR-031). The evaluator always read it so; only this check called it a
+		// cycle. A virtual self-reference, and any cycle through another
+		// calculation, is still refused.
+		if (($spec['materialise'] ?? false) === true) {
+			$walk->deps[$walk->name] = array_values(array_diff($walk->deps[$walk->name], [$walk->name]));
+		}
 	}//end validateCalculation()
 
 	/**

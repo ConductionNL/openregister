@@ -80,6 +80,8 @@ class CalculationAnnotationValidatorGoldenTest extends TestCase {
 			'cycle-after-finished-branch' => $calc(['a' => $num(['max' => [['prop' => 'x'], ['prop' => 'b']]]), 'b' => $num(['prop' => 'a']), 'x' => $num(['lit' => 1])]),
 			'cycle-two' => $calc(['a' => $num(['prop' => 'b']), 'b' => $num(['prop' => 'a'])]),
 			'cycle-self' => $calc(['a' => $num(['prop' => 'a'])]),
+			'self-default-materialised' => [['properties' => ['a' => []], 'x-openregister-calculations' => ['a' => $num(['coalesce' => [['prop' => 'a'], ['lit' => 1]]]) + ['materialise' => true]]]],
+			'self-default-in-a-cycle' => [['properties' => ['a' => [], 'b' => []], 'x-openregister-calculations' => ['a' => $num(['coalesce' => [['prop' => 'a'], ['prop' => 'b']]]) + ['materialise' => true], 'b' => $num(['prop' => 'a']) + ['materialise' => true]]]],
 			'cycle-three' => $calc(['x' => $num(['prop' => 'amount']), 'a' => $num(['prop' => 'b']), 'b' => $num(['max' => [['prop' => 'c'], ['prop' => 'x']]]), 'c' => $num(['prop' => 'a'])]),
 			'chain-no-cycle' => $calc(['a' => $num(['prop' => 'b']), 'b' => $num(['prop' => 'c']), 'c' => $num(['prop' => 'amount'])]),
 			'diamond' => $calc(['a' => $num(['max' => [['prop' => 'b'], ['prop' => 'c']]]), 'b' => $num(['prop' => 'd']), 'c' => $num(['prop' => 'd']), 'd' => $num(['lit' => 1])]),

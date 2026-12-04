@@ -268,12 +268,25 @@ Expression evaluation errors MUST NOT prevent object save or read operations. Co
 ### Requirement: Circular Dependency Detection
 The system MUST detect circular dependencies between computed fields before evaluation and MUST refuse to evaluate fields involved in cycles. A computed field that depends on itself (directly or transitively) MUST produce a null value and a logged error.
 
+One exception: a MATERIALISED calculation (`materialise: true`) that reads its own name directly reads the value stored before this evaluation, not its own result, so that self-edge MUST NOT count as a cycle. This is how a default (`coalesce(startDate, now)`) and a write-once stamp (`coalesce(breachedAt, now)`, the DSAR register under ADR-031) are written. A virtual calculation has no stored value, so its self-reference stays a cycle, and a materialised calculation that reaches itself through another calculation is still refused.
+
 #### Scenario: Direct self-reference
 - **GIVEN** a computed field `a` with expression `{{ a + 1 }}`
 - **WHEN** ComputedFieldHandler evaluates the field
 - **THEN** the field MUST NOT enter an infinite loop
 - **AND** the value MUST be null
 - **AND** a warning MUST be logged: circular dependency detected
+
+#### Scenario: A materialised calculation may read its own stored value
+- **GIVEN** a materialised calculation `startDate` with expression `{ "coalesce": [ { "prop": "startDate" }, { "now": [] } ] }`
+- **WHEN** the schema's `x-openregister-calculations` annotation is validated on import or save
+- **THEN** no `calculation-cycle` error MUST be reported and nothing MUST be logged as invalid
+- **AND** on save the calculation MUST keep a stored `startDate` and fill in today when there is none
+
+#### Scenario: A stored self-read inside a real cycle is still refused
+- **GIVEN** materialised calculations `a` = `coalesce(a, b)` and `b` = `a`
+- **WHEN** the annotation is validated
+- **THEN** the cycle `a -> b -> a` MUST be reported as `calculation-cycle`
 
 #### Scenario: Indirect circular reference (A depends on B, B depends on A)
 - **GIVEN** computed field `a` with expression `{{ b * 2 }}` and computed field `b` with expression `{{ a + 1 }}`
