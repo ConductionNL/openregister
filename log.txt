@@ -8141,3 +8141,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T02:08:51Z session-20261204T020841-2db3651b lease held: helper-dossiq-1 is held by the earlier dossiq-1 run dossiq-1-20261204T010839-3b56556d (until 05:08Z; last entry 02:08:12Z MERGED dossiq#8075, still active); this run ends without work, no leases taken [skip ci]
 2026-12-04T02:08:56Z session-20261204T020850-eadd098c done-launchpad (cloud): lease held by session-20261204T000905-89a66b0f until 2026-12-04T03:50:44Z; this run ended without work [skip ci]
 2026-12-04T02:15:15Z session-20261204T021506-2f0d9dcc live-launchpad-1 ended at start: lease held by session-20261204T011456-061a62cd until 2026-12-04T03:27:39Z (active, first-half e2e pass); no work taken [skip ci]
+2026-12-04T02:16:21Z precheck-20261204T021553-14da8467 CONFLICT-DEV #11622 808ec08e
