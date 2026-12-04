@@ -8345,3 +8345,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T11:42:05Z helper-dossiq-1-20261204T110916-2e25b0f8 helper-dossiq-1 run end: merged design-system#1360 + dossiq#8168 (supervision plan categories and capacity on the VTH tab, last drawn gap of supervision-plan-page 4); leases released
 2026-12-04T11:46:09Z demo-school learniq#3109 merged (occ learniq:setup --segment), handback written; lease released
 2026-12-04T11:47:02Z helper-dossiq-2-20261204T112818-0c657101 helper-dossiq-2 run end: dossiq#8167 merged, openregister#11669 MERGE PLEASE (frankendesk Policy brief raw i18n)
+2026-12-04T11:51:33Z helper-dossiq-3-20261204T114848-a52699b1 helper-dossiq-3 run end: nothing startable in dossiq (all 28 open changes gated), no PR; NOTE for done-thematiq on DqCompany Meer (portaliq Create account on the movie stack, board call); PERF 981 closed; lease released [skip ci]
