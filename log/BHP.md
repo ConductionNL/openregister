@@ -62,3 +62,4 @@
 - 2026-12-04T09:46Z run 6: run 47306100264 still in_progress (no report yet). Built the Lp boards' common flag: thematiq#2877 (baarn.css section 6: launchpad card/page/section headings 300 in --nldesign-color-primary, card titles 24px line, launchpad cards square; openspec baarn-launchpad-headings). vitest 2803/2803, lint, stylelint, token-set-coverage green. MERGED 3171f835 [skip ci] (API merge worked this run).
 - FOR workspace-demo: baarn THEMATIQ_REF=3171f835
 - 2026-12-04T09:46Z run 6 end (lease released). Next run: read run 47306100264 (DqSidebar/AppMenu/DqHeader/NcLogin); then dispatch the Lp boards (LpToday,LpStart,LpDepartment,LpManagement1440,LpIntranet1440) at thematiq 3171f835; then LpToday layout (top row banner + tiles, no apps bar) and Zuiddrecht texts in seed (intranet menu, news, work packages, mail addresses).
+- RUNNING 2026-12-04T10:12Z
