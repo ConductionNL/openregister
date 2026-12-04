@@ -6367,3 +6367,4 @@ live-pipelinq-1 idle
 2026-12-04T03:05:42Z perf-K1 merged launchpad#3280: /dashboards/<uuid> board (pieter, Project Havenpark) ~670 -> ~470 ms, requests 16 -> 5, JS unchanged
 2026-12-04T03:38:39Z done-thematiq (second routine run) ended at once: lease held (done-thematiq by session-20261204T013831-0929f109 to 05:10Z). thematiq development 70fa45a: openspec/changes holds archive/ + kvk-detail-header-card only (task 3 compdiff waits on dossiq header work, task 4 late-case status hook). No PR touched. [skip ci]
 2026-12-04T03:40:03Z perf-K2 ended at once: lane lease perf-K2 held by session-20261204T014029-9d541ed5 until 05:00Z; nothing taken [skip ci]
+2026-12-04T03:42:02Z perf-K2 merged openregister#11648: OR boot list reads 188-196 -> 166-170 ms server (registers), 134-135 -> 122-125 ms (schemas); page totals within noise, JS unchanged
