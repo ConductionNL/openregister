@@ -516,3 +516,4 @@ NEEDS-COORDINATOR: squash-merge ConductionNL/launchpad #3317 into development (h
 RUNNING 2026-12-04T09:12:07Z
 - 2026-12-04T09:12Z run 115: nothing to do now: kvk run 47303546604 (LpStart, LpTeamLead at launchpad 8970c69 incl. #3324 calendar row) still in_progress (started 09:07); no other open LpStart flag. Needs: run 47303546604 completed, then publish reports/kvk/<stamp>, write MEASURED and fix the next flag. Ends (lease released).
 - 2026-12-04T09:21:35Z MEASURED kvk 20261204-0917 reports/kvk/20261204-0917 (run 47300997934, published by KH; dossiq 46fd90ec, launchpad 6aa2f934, workspace-demo 530f29e): kvk-AppMenu 0/0, kvk-Dashboard 0/0, kvk-LpTeamLead 0/0, kvk-LpStart 3/0.
+RUNNING 2026-12-04T10:12:12Z
