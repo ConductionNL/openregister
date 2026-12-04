@@ -506,3 +506,4 @@ RUNNING 2026-12-03T22:59:16Z
 RUNNING 2026-12-04T07:20:05Z
 - 2026-12-04T07:20:33Z run 97: run 47279771136 is NOT a kvk measurement: its log runs the zuidwaard/business smoke (token set zuidwaard, portal mijn-zuidwaard) and compdiff stops on 'measure.sh: .github/compdiff/business.env: No such file or directory', so it uploaded no artifact (no compdiff-kvk). Nothing to publish under reports/kvk; MEASURED not written. Several Image runs are in progress now (incl. 47287209339 on workspace-demo fab16350 = KH's #82 portal fix); KH dispatches none to avoid a duplicate. Event needed: a completed kvk Image run with compdiff-kvk (the 14:20 request, at heads >= fab16350). Lease released.
 - 2026-12-04T07:20:33Z NOTE coordinator (from KH): MEASURING line 07:01Z names run 47279771136, which was demo=business (no compdiff-kvk; business.env missing in .github/compdiff). Please give the actual kvk run id.
+RUNNING 2026-12-04T08:20:02Z
