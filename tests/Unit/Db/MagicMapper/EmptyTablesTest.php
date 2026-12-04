@@ -48,6 +48,37 @@ class EmptyTablesTest extends TestCase {
 		$this->assertStringNotContainsString('WHERE', $this->statements[0], 'an unfiltered count');
 	}
 
+	public function testOfPairsProbesOnlyTablesEstimatedEmptyAndRemembersInAWindow(): void {
+		$rows = ['openregister_table_1_10' => 0, 'openregister_table_1_11' => 4, 'openregister_table_2_10' => 0];
+		$tables = new EmptyTables($this->db($rows, ['openregister_table_1_10', 'openregister_table_2_10']));
+		$tables->remember();
+
+		$this->assertSame(['1:10' => true, '2:10' => true], $tables->ofPairs([[1, 10], [1, 11], [2, 10]]));
+		$this->assertStringNotContainsString('openregister_table_1_11', $this->statements[0], 'estimated full: not probed');
+		$this->assertSame(['1:10' => true, '2:10' => true], $tables->ofPairs([[1, 10], [1, 11], [2, 10]]));
+		$this->assertCount(1, $this->statements, 'probed once inside the window');
+		$this->assertSame([[1, 11]], $tables->idsWithRows([[1, 10], [1, 11], [2, 10]], ['1:10' => true, '2:10' => true]));
+	}
+
+	public function testWithoutAnEstimateEveryTableIsProbed(): void {
+		$rows = ['openregister_table_1_10' => 0, 'openregister_table_1_11' => 4];
+
+		$this->assertSame(['1:10' => true], (new EmptyTables($this->db($rows, null)))->ofPairs([[1, 10], [1, 11]]));
+		$this->assertStringContainsString('openregister_table_1_11', $this->statements[0]);
+	}
+
+	public function testATableEstimatedEmptyThatHoldsRowsIsNotReported(): void {
+		$rows = ['openregister_table_1_10' => 0, 'openregister_table_1_11' => 4];
+		$estimate = ['openregister_table_1_10', 'openregister_table_1_11'];
+
+		$this->assertSame(['1:10' => true], (new EmptyTables($this->db($rows, $estimate)))->ofPairs([[1, 10], [1, 11]]));
+	}
+
+	public function testASinglePairIsNotProbed(): void {
+		$this->assertSame([], (new EmptyTables($this->db(['openregister_table_1_10' => 0])))->ofPairs([[1, 10]]));
+		$this->assertSame([], $this->statements);
+	}
+
 	public function testAFailedStatementReportsNoTableAsEmpty(): void {
 		$db = $this->db(null);
 
@@ -58,11 +89,12 @@ class EmptyTablesTest extends TestCase {
 	 * A connection whose query builders render `SELECT COUNT(*) AS count FROM <table>`
 	 * and whose statement answers the given row counts (null: the statement fails).
 	 *
-	 * @param array<string, int>|null $rows Rows per table.
+	 * @param array<string, int>|null $rows     Rows per table.
+	 * @param array<int, string>|null $estimate Tables the catalogue estimates at no rows; null: the read fails.
 	 *
 	 * @return IDBConnection
 	 */
-	private function db(?array $rows): IDBConnection {
+	private function db(?array $rows, ?array $estimate = null): IDBConnection {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(function (): IQueryBuilder {
 			$table = '';
@@ -80,19 +112,29 @@ class EmptyTablesTest extends TestCase {
 			$query->method('getParameterTypes')->willReturn([]);
 			return $query;
 		});
-		$db->method('executeQuery')->willReturnCallback(function (string $sql) use ($rows): IResult {
+		$db->method('executeQuery')->willReturnCallback(function (string $sql) use ($rows, $estimate): IResult {
+			$result = $this->createMock(IResult::class);
+			if (str_contains($sql, 'information_schema') === true) {
+				if ($estimate === null) {
+					throw new \RuntimeException('no catalogue');
+				}
+
+				$result->method('fetchAll')->willReturn(array_map(static fn (string $t): array => ['table_name' => 'oc_' . $t], $estimate));
+				return $result;
+			}
+
 			$this->statements[] = $sql;
 			if ($rows === null) {
 				throw new \RuntimeException('statement failed');
 			}
 
-			preg_match_all('/SELECT (\d+) AS pair_index, c\d+\.\* FROM \(SELECT COUNT\(\*\) AS `count` FROM `oc_([a-z0-9_]+)`\)/', $sql, $parts, PREG_SET_ORDER);
+			$pattern = '/SELECT (\d+) AS pair_index, c\d+\.\* FROM \(SELECT COUNT\(\*\) AS `count` FROM `oc_([a-z0-9_]+)`\)/';
+			preg_match_all($pattern, $sql, $parts, PREG_SET_ORDER);
 			$answer = [];
 			foreach ($parts as [, $index, $table]) {
 				$answer[] = ['pair_index' => (int) $index, 'count' => (string) $rows[$table]];
 			}
 
-			$result = $this->createMock(IResult::class);
 			$result->method('fetchAll')->willReturn($answer);
 			return $result;
 		});

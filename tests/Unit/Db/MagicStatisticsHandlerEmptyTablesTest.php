@@ -34,8 +34,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * A walk's tables without any row count 0 without their schema being read or
- * a filtered count being built; the other tables are counted as before.
+ * A walk's tables without any row count 0 without a filtered count being
+ * built or run; the other tables are counted as before.
  */
 class MagicStatisticsHandlerEmptyTablesTest extends TestCase {
 
@@ -44,7 +44,24 @@ class MagicStatisticsHandlerEmptyTablesTest extends TestCase {
 	 *
 	 * @var array<string, int>|null
 	 */
-	private ?array $rows = ['openregister_table_1_10' => 0, 'openregister_table_1_11' => 3, 'openregister_table_2_10' => 0, 'openregister_table_2_11' => 5];
+	private ?array $rows = [
+		'openregister_table_1_10' => 0,
+		'openregister_table_1_11' => 3,
+		'openregister_table_2_10' => 0,
+		'openregister_table_2_11' => 5,
+	];
+
+	/**
+	 * Rows per table as the database catalogue estimates them.
+	 *
+	 * @var array<string, int>
+	 */
+	private array $estimate = [
+		'openregister_table_1_10' => 0,
+		'openregister_table_1_11' => 3,
+		'openregister_table_2_10' => 0,
+		'openregister_table_2_11' => 5,
+	];
 
 	/**
 	 * Probe statements run.
@@ -128,7 +145,6 @@ class MagicStatisticsHandlerEmptyTablesTest extends TestCase {
 		$this->assertSame(4, $total, 'two tables with rows count 2 each, the empty ones 0');
 		$this->assertSame([['1:11', '2:11']], $this->batches, 'only tables with rows are counted with their filters');
 		$this->assertSame([], $this->single);
-		$this->assertNotContains(10, $this->schemaReads, 'the schema of the empty tables is not read');
 		$this->assertCount(1, $this->probes);
 	}
 
@@ -150,6 +166,30 @@ class MagicStatisticsHandlerEmptyTablesTest extends TestCase {
 		$this->assertSame(4, $total);
 		$this->assertSame([2, 2], $chart['series']);
 		$this->assertCount(1, $this->probes, 'the chart walk reuses the totals walk probe');
+	}
+
+	public function testOnlyTablesEstimatedEmptyAreProbed(): void {
+		$this->estimate['openregister_table_2_10'] = 4;
+
+		$this->assertSame(6, $this->handler()->getStatistics(new StatisticsScope())['total'], 'a stale estimate only costs the filtered count');
+		$this->assertSame([['1:11', '2:10', '2:11']], $this->batches);
+		$this->assertStringNotContainsString('openregister_table_2_10', $this->probes[0]);
+		$this->assertStringNotContainsString('openregister_table_1_11', $this->probes[0]);
+	}
+
+	public function testAWalkOverTablesEstimatedFullRunsNoProbe(): void {
+		$this->estimate = array_map(static fn (int $rows): int => 1, $this->estimate);
+
+		$this->assertSame(8, $this->handler()->getStatistics(new StatisticsScope())['total']);
+		$this->assertSame([], $this->probes);
+		$this->assertSame([['1:10', '1:11', '2:10', '2:11']], $this->batches);
+	}
+
+	public function testAnEstimateOfZeroForATableWithRowsIsCorrectedByTheProbe(): void {
+		$this->estimate = array_map(static fn (int $rows): int => 0, $this->estimate);
+
+		$this->assertSame(4, $this->handler()->getStatistics(new StatisticsScope())['total']);
+		$this->assertSame([['1:11', '2:11']], $this->batches);
 	}
 
 	public function testAFailedProbeCountsEveryTableAsBefore(): void {
@@ -179,18 +219,25 @@ class MagicStatisticsHandlerEmptyTablesTest extends TestCase {
 			return $query;
 		});
 		$db->method('executeQuery')->willReturnCallback(function (string $sql): IResult {
+			$result = $this->createMock(IResult::class);
+			if (str_contains($sql, 'information_schema') === true) {
+				$estimated = array_keys(array_filter($this->estimate, static fn (int $rows): bool => $rows === 0));
+				$result->method('fetchAll')->willReturn(array_map(static fn (string $t): array => ['table_name' => 'oc_' . $t], $estimated));
+				return $result;
+			}
+
 			$this->probes[] = $sql;
 			if ($this->rows === null) {
 				throw new \RuntimeException('statement failed');
 			}
 
-			preg_match_all('/SELECT (\d+) AS pair_index, c\d+\.\* FROM \(SELECT COUNT\(\*\) AS `count` FROM `oc_([a-z0-9_]+)`\)/', $sql, $parts, PREG_SET_ORDER);
+			$pattern = '/SELECT (\d+) AS pair_index, c\d+\.\* FROM \(SELECT COUNT\(\*\) AS `count` FROM `oc_([a-z0-9_]+)`\)/';
+			preg_match_all($pattern, $sql, $parts, PREG_SET_ORDER);
 			$answer = [];
 			foreach ($parts as [, $index, $table]) {
 				$answer[] = ['pair_index' => (int) $index, 'count' => (string) $this->rows[$table]];
 			}
 
-			$result = $this->createMock(IResult::class);
 			$result->method('fetchAll')->willReturn($answer);
 			return $result;
 		});

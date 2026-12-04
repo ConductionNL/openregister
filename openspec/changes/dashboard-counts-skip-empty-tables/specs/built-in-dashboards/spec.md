@@ -2,12 +2,11 @@
 
 ## ADDED Requirements
 
-### Requirement: A dashboard table without rows is counted without its schema or filters
+### Requirement: A dashboard table without rows is counted without its filters
 
 Before counting the tables of a totals or chart walk with their filters, the
 dashboard SHALL count the rows of those tables without filters in one statement
-per 100 tables. A table without any row SHALL count 0 without its schema being
-read for the walk and without a filtered count. Every other table SHALL be counted
+per 100 tables. A table without any row SHALL count 0 without a filtered count. Every other table SHALL be counted
 as before. When that statement fails, every table SHALL be counted as before.
 The answers SHALL be the same as before.
 

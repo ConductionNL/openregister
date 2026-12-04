@@ -36,7 +36,6 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -94,13 +93,11 @@ class MagicStatisticsHandler {
 	private ?array $pairCountMemo = null;
 
 	/**
-	 * Whether each probed pair's table holds no row, kept only inside rememberPairCounts().
+	 * Finds the walk's tables without rows (one probe per table inside a window).
 	 *
-	 * The totals walk and the chart walk of one answer probe the same tables.
-	 *
-	 * @var array<string, bool>|null
+	 * @var EmptyTables
 	 */
-	private ?array $emptyTableMemo = null;
+	private EmptyTables $emptyTables;
 
 	/**
 	 * Registers already fetched this request, keyed by id.
@@ -160,6 +157,7 @@ class MagicStatisticsHandler {
 	 * @param SchemaCatalogInterface       $catalog             The register and schema mappers for lookups
 	 * @param DateTimeNormalizerInterface  $dateTimeNormalizer  Normaliser for user-supplied datetime values
 	 * @param SchemaTypeConverterInterface $schemaTypeConverter Schema-driven type converter for row values
+	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
@@ -168,6 +166,7 @@ class MagicStatisticsHandler {
 		private readonly SchemaTypeConverterInterface $schemaTypeConverter,
 	) {
 		$this->columnRoles = new MagicMetadataColumn();
+		$this->emptyTables = new EmptyTables(db: $sql->db);
 	}//end __construct()
 
 	/**
@@ -259,19 +258,20 @@ class MagicStatisticsHandler {
 	 * @template T
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	public function rememberPairCounts(callable $work): mixed {
 		if ($this->pairCountMemo !== null) {
 			return $work();
 		}
 
-		$this->pairCountMemo  = [];
-		$this->emptyTableMemo = [];
+		$this->pairCountMemo = [];
+		$this->emptyTables->remember();
 		try {
 			return $work();
 		} finally {
-			$this->pairCountMemo  = null;
-			$this->emptyTableMemo = null;
+			$this->pairCountMemo = null;
+			$this->emptyTables->forget();
 		}
 	}//end rememberPairCounts()
 
@@ -577,6 +577,7 @@ class MagicStatisticsHandler {
 	 * @return array Statistics array with keys: total, size, invalid, deleted, locked.
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	private function pairStatistics(StatisticsPairFilter $filter): array {
 		$total = 0;
@@ -594,11 +595,11 @@ class MagicStatisticsHandler {
 			return ['total' => $remembered, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
 		}
 
-		// A table without rows counts 0 for every reader: no schema read, no filtered count.
-		$empty = $this->emptyPairs(pairs: $matching);
-		$this->preloadRegisters(pairs: $this->withRows(pairs: $pairs, empty: $empty));
-		$this->preloadSchemas(pairs: $this->withRows(pairs: $pairs, empty: $empty));
-		$prefetched = $this->prefetchCounts(pairs: array_values(array_filter($matching, static fn (array $ids): bool => isset($empty[$ids[0].':'.$ids[1]]) === false)), prefix: '');
+		// A table without rows counts 0 for every reader: no filtered count is built or run for it.
+		$this->preloadRegisters(pairs: $pairs);
+		$this->preloadSchemas(pairs: $pairs);
+		$empty = $this->emptyTables->ofPairs(pairs: $matching);
+		$prefetched = $this->prefetchCounts(pairs: $this->emptyTables->idsWithRows(ids: $matching, empty: $empty), prefix: '');
 		foreach ($matching as $ids) {
 			$key = $ids[0].':'.$ids[1];
 			if (isset($empty[$key]) === true) {
@@ -610,76 +611,6 @@ class MagicStatisticsHandler {
 
 		return ['total' => $total, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
 	}//end pairStatistics()
-
-	/**
-	 * The pairs of a walk whose table holds no row at all, keyed "<register>:<schema>".
-	 *
-	 * One plain COUNT(*) per table, sent together (EmptyTables). Only for a walk
-	 * of two pairs or more, as the batched counts; inside a window each table is
-	 * probed once. A failed probe leaves its pairs to the counts of before.
-	 *
-	 * @param array<int, array{0: int, 1: int}> $pairs The walk's register and schema ids (tables in the table list).
-	 *
-	 * @return array<string, true> The keys of the pairs whose table is empty.
-	 *
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
-	 */
-	private function emptyPairs(array $pairs): array {
-		if (count($pairs) < 2) {
-			return [];
-		}
-
-		$empty  = [];
-		$tables = [];
-		foreach ($pairs as $ids) {
-			$key = $ids[0].':'.$ids[1];
-			if (isset($this->emptyTableMemo[$key]) === true) {
-				if ($this->emptyTableMemo[$key] === true) {
-					$empty[$key] = true;
-				}
-
-				continue;
-			}
-
-			$tables[$key] = MagicMapperInterface::TABLE_PREFIX.$ids[0].'_'.$ids[1];
-		}
-
-		if (count($tables) > 0) {
-			try {
-				$found = (new EmptyTables(db: $this->sql->db))->among(tables: $tables);
-			} catch (\Throwable $e) {
-				$found = [];
-			}
-
-			foreach (array_keys($tables) as $key) {
-				if ($this->emptyTableMemo !== null) {
-					$this->emptyTableMemo[$key] = isset($found[$key]);
-				}
-			}
-
-			$empty += $found;
-		}
-
-		return $empty;
-	}//end emptyPairs()
-
-	/**
-	 * The pairs whose table is not known to be empty.
-	 *
-	 * @param array<array{registerId: int|string, schemaId: int|string}> $pairs The register-schema pairs.
-	 * @param array<string, true>                                         $empty Keys "<register>:<schema>" of empty tables.
-	 *
-	 * @return array<array{registerId: int|string, schemaId: int|string}> The other pairs.
-	 *
-	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
-	 */
-	private function withRows(array $pairs, array $empty): array {
-		if ($empty === []) {
-			return $pairs;
-		}
-
-		return array_values(array_filter($pairs, static fn (array $pair): bool => isset($empty[$pair['registerId'].':'.$pair['schemaId']]) === false));
-	}//end withRows()
 
 	/**
 	 * The total of pairs whose counts the rememberPairCounts() window already
@@ -896,6 +827,7 @@ class MagicStatisticsHandler {
 	 * @return array<int, array{registerId: int, schemaId: int, register: Register, schema: Schema, count: int}>
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 * @spec openspec/changes/dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	private function countedPairs(RegisterSchemaFilter $filter): array {
 		$counted = [];
@@ -912,8 +844,8 @@ class MagicStatisticsHandler {
 		}
 
 		// A chart still names an empty table's register and schema; it only skips the filtered count.
-		$empty = $this->emptyPairs(pairs: $matching);
-		$prefetched = $this->prefetchCounts(pairs: array_values(array_filter($matching, static fn (array $ids): bool => isset($empty[$ids[0].':'.$ids[1]]) === false)), prefix: 'chart:');
+		$empty = $this->emptyTables->ofPairs(pairs: $matching);
+		$prefetched = $this->prefetchCounts(pairs: $this->emptyTables->idsWithRows(ids: $matching, empty: $empty), prefix: 'chart:');
 		foreach ($matching as $ids) {
 			$key = 'chart:'.$ids[0].':'.$ids[1];
 			if (isset($empty[$ids[0].':'.$ids[1]]) === true) {

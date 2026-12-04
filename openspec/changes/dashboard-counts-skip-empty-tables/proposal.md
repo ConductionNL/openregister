@@ -1,4 +1,4 @@
-# A dashboard table without rows counts 0 without its schema or filtered count
+# A dashboard table without rows counts 0 without a filtered count
 
 ## What was wrong
 
@@ -16,20 +16,20 @@ took 116-132 ms and `dashboard/panels` 105-130 ms against the 100 ms API rule.
 - `EmptyTables` counts the rows of a walk's tables with one plain `COUNT(*)` per
   table, sent together through `UnionCounts`, and reports the tables without rows.
 - The totals walk and the chart walk of `MagicStatisticsHandler` probe their
-  tables first (walks of two tables or more). A table without rows counts 0: its
-  schema is not preloaded for the walk and no filtered count is built for it.
-  Every other table is counted exactly as before. Inside a `rememberPairCounts()`
-  window each table is probed once. A failed probe leaves every table to the
-  counts of before.
-- `DashboardService` loads the schemas of every register in one query before the
-  register entries and the orphaned walk, which find them one by one and relied
-  on the statistics walk having loaded them.
+  tables first (walks of two tables or more). A table without rows counts 0 and no
+  filtered count is built or run for it. Every other table is counted exactly as
+  before. Inside a `rememberPairCounts()` window each table is probed once. A
+  failed probe leaves every table to the counts of before.
 
 A filtered count only narrows its own table's rows, so an empty table counts 0
 for every reader; only the zero answers of the probe are used, so no count is
 revealed that the reader's filters would hide. The answers are byte-identical.
 
 ## Out of scope
+
+- The walk's bulk schema read stays: the dashboard's register entries and its
+  orphaned walk find every linked schema anyway (measured: skipping it for empty
+  tables moved ~380 single schema reads into those walks).
 
 - Answering the filtered counts of tables with rows faster (the 4 Dec QUESTION on
   an unfiltered fast path for readers without RBAC or tenancy filters).
