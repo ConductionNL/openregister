@@ -138,3 +138,4 @@ RUNNING 2026-12-04T12:32Z
 - 2026-12-04T12:34Z MEASURED ministry run 47329316010: EMPTY again. Cause found: boards were passed as bare names (LpTeamLead,...) but ministry.tsv rows are rijkshuisstijl-<Board>, so compdiff matched none (same for 47323983627). Always pass boards=rijkshuisstijl-<Board>.
 - 2026-12-04T12:34Z MEASURING ministry run 47335266243 (dossiq ea37c66 incl. #8171, thematiq 52319e8, launchpad 20d7dc5; rijkshuisstijl-DqNota, -LpTeamLead, -LpToday, -DqKamervragen, -DqDossier, -Header).
 - 2026-12-04T12:34Z progress: DqNota header actions (Terug naar opsteller / Paraaf met opmerking / Paraaf zetten) as beleidsnota config.
+- 2026-12-04T12:35Z progress: DqNota buttons as beleidsnota transitionActions; making caseType.transitionActions translatable (nl/en) so La Frankendesk's English use of beleidsnota gets English labels.
