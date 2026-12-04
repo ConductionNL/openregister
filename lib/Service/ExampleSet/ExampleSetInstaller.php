@@ -81,6 +81,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		'left'            => [],
 		'missing'         => [],
 		'lost'            => [],
+		'refusedFiles'    => [],
 		'ok'              => false,
 	];
 
@@ -1215,7 +1216,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 
 		$report            = $this->provenParts(report: $report, record: $run->record);
 		$report['missing'] = array_merge($report['missing'], $this->setup->people->missing(record: $run->record));
-		$report['ok']      = ($report['dropped'] === [] && $report['missing'] === [] && $report['lost'] === []);
+		$report['ok']      = ($report['dropped'] === [] && $report['missing'] === [] && $report['lost'] === []
+			&& ($report['refusedFiles'] ?? []) === []);
 
 		return $report;
 	}//end proven()
@@ -1482,9 +1484,10 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$this->written(run: $run);
 		}
 
+		// A refused file is its own report part, so the install names each one and fails (REQ-EXS-013).
 		$run->report['files'] += count($attached['files']);
 		foreach ($attached['errors'] as $error) {
-			$run->report['dropped'][] = $fragment['file'].': object "'.$object['key'].'": '.$error;
+			$run->report['refusedFiles'][] = $fragment['file'].': object "'.$object['key'].'": '.$error;
 		}
 	}//end attachFiles()
 
