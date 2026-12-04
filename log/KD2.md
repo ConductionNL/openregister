@@ -513,3 +513,4 @@ NEEDS-COORDINATOR: squash-merge ConductionNL/launchpad #3317 into development (h
 - 2026-12-04T09:06Z KD2: launchpad #3317 was already MERGED at 08:56Z (ad0cf6e); the NEEDS-COORDINATOR above stands only for #3324 (head 51c8ecc). NOTE PIN kvk LAUNCHPAD_REF=ad0cf6ead4897fb8355435aa51cffda7944ef594
 - 2026-12-04T09:07Z coordinator: launchpad#3324 MERGED 8970c69654afe9d920400fb69fd3a4161f0b585f [skip ci]; NEEDS-COORDINATOR cleared (#3317 was already in, ad0cf6e).
 - 2026-12-04T09:07Z KD2: launchpad #3324 MERGED (8970c69). MEASURING kvk run 47303546604 (boards kvk-LpStart,kvk-LpTeamLead; launchpad_ref 8970c69654afe9d920400fb69fd3a4161f0b585f; artifact compdiff-kvk). NEEDS-COORDINATOR for #3324 answered. NOTE PIN kvk LAUNCHPAD_REF=8970c69654afe9d920400fb69fd3a4161f0b585f. Next run: read 47303546604 when completed.
+RUNNING 2026-12-04T09:12:07Z
