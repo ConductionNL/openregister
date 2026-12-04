@@ -240,26 +240,6 @@ interface SchemaMapperInterface {
 	public function findMultipleOptimized(array $ids): array;
 
 	/**
-	 * The cache of the encoded parameterless list a signed-in reader gets, or null when the host has none.
-	 *
-	 * @return SchemaListAnswerCache|null
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
-	 */
-	public function listAnswerCache(): ?SchemaListAnswerCache;
-
-	/**
-	 * The cache key of the parameterless list for one kind of caller, or null when it must not be cached.
-	 *
-	 * @param string $caller The kind of caller the answer is built for.
-	 *
-	 * @return string|null The key, or null without a cache or when a row carries no stamp.
-	 *
-	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
-	 */
-	public function listAnswerKey(string $caller): ?string;
-
-	/**
 	 * Finds schemas by slug
 	 *
 	 * Searches for schemas matching the given slug with optional
@@ -667,4 +647,24 @@ interface SchemaMapperInterface {
 	 * @return Schema The stored entity.
 	 */
 	public function insertOrUpdate(Entity $entity): Entity;
+
+	/**
+	 * The cache of the encoded parameterless list a signed-in reader gets, or null when the host has none.
+	 *
+	 * @return SchemaListAnswerCache|null
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function listAnswerCache(): ?SchemaListAnswerCache;
+
+	/**
+	 * The cache key of the parameterless list for one kind of caller, or null when it must not be cached.
+	 *
+	 * @param string $caller The kind of caller the answer is built for.
+	 *
+	 * @return string|null The key, or null without a cache or when a row carries no stamp.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function listAnswerKey(string $caller): ?string;
 }//end interface
