@@ -246,3 +246,5 @@ Event needed: thematiq#2855 merged; the next FD run then dispatches a frankendes
 RUNNING 2026-12-04T08:27:01Z
 2026-12-04T08:27:12Z frankendesk run 47297569337 still in progress (started 08:26:40Z, takes 40-60 min); nothing else open for FD. Event needed: that run completes; next FD run downloads compdiff-frankendesk and publishes reports/frankendesk/<stamp>. Lease released.
 RUNNING 2026-12-04T09:27:03Z
+2026-12-04T09:27:49Z Run 47297569337 completed but measured 0 boards: I passed boards=Header,AppMenu,Sidebar and measure.sh keeps tsv rows by full name (frankendesk-Header ...), so the filter matched nothing; nothing to publish (counts.md empty, "not measured" vs baseline is the empty filter, not a regression). Re-dispatched with full names.
+MEASURING frankendesk run 47306692473 (dispatched by FD 09:27Z: thematiq_ref=30518906 = #2855 merged, other refs = demos/frankendesk/apps.env pins, boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Event needed: that run completes; next FD run downloads compdiff-frankendesk and publishes reports/frankendesk/<stamp>. Lease released.
