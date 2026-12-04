@@ -426,3 +426,4 @@ NEEDS-COORDINATOR merge nextcloud-vue#2771 into development (squash, title "feat
 - 2026-12-03T23:18Z run 105: nextcloud-vue#2771 MERGED 5451583 (by coordinator); NEEDS-COORDINATOR for #2771 void (launchpad#3250 still open). dev is 2.312.0-dev.5; next KD run bumps launchpad's lock to the first -dev release after it (dev.6+).
 - 2026-12-03T23:19Z run 105: launchpad#3250 MERGED 216ead4cd152d8187695e3b2f5a1e5d253321f43 (by coordinator); NEEDS-COORDINATOR of run 105 void. Seed mutedWhen inert until the lock bump to the -dev release after dev.5 (next KD run).
 NOTE PIN kvk LAUNCHPAD_REF=216ead4cd152d8187695e3b2f5a1e5d253321f43
+RUNNING 2026-12-04T00:10:12Z
