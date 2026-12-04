@@ -6342,3 +6342,4 @@ live-pipelinq-1 idle
 2026-12-04T00:45:07Z live-launchpad-2 duplicate run ended: lease held by session-20261203T234500-a423c67b until 02:10:05Z [skip ci]
 2026-12-04T00:52:34Z perf-K2 run end: no merge; openregister #11644 (Registers list in page) built, measured slower, closed with numbers; OR K=2 page/API levers exhausted on the reference stack, remaining ones wait on the queued route-table and unsupported-browser decisions
 2026-12-04T00:59:01Z helper-portaliq-2 run end (not idle): portaliq 3 open tasks gated; helped dossiq (#8048 #8053 #8055), nextcloud-vue (#2777), openregister (#11642 open for the integrator). Left: kvk-detail-header-card items 3-5, supervision-plan-page toggle/map, page-topology-cleanup G2/G3 (coordinator proposal).
+2026-12-04T01:02:50Z helper-dossiq-2 ended: merged dossiq #8050 #8054 #8057; nothing else startable in dossiq without a decision, another app or a lease.
