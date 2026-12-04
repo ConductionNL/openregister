@@ -496,3 +496,4 @@ RUNNING 2026-12-03T22:59:16Z
 - 2026-12-03T23:01:27Z run 92 end. Event needed: MEASURED kvk for the 14:20 request. Lease released.
 - 2026-12-03T23:20:10Z run 93: nothing KH can do right now; no new event since 23:01 (latest kvk report still 20261203-1134; measurements paused tonight for disk compaction). Event needed: MEASURED kvk for the 14:20 request. Lease not taken.
 - 2026-12-04T00:19:58Z run 94: nothing KH can do right now; no new event since 23:20 (latest kvk report still 20261203-1134; measurements paused tonight for disk compaction; no new NOTE KH). Event needed: MEASURED kvk for the 14:20 request. Lease not taken.
+- 2026-12-04T01:20:13Z run 95: nothing KH can do right now; no new event since 00:19 (latest kvk report still 20261203-1134; measurements paused tonight for disk compaction; no new NOTE KH). Event needed: MEASURED kvk for the 14:20 request. Lease not taken.
