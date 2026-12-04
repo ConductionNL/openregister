@@ -1,0 +1,9 @@
+# live-launchpad-1, 4 Dec 2026 ~08:15Z-09:00Z (session-20261204T081505-3d5fc371). Own rig: NC 34 (latest-34) + PostgreSQL 16 + Redis locking, php -S :8095 (8 workers, pcov off, router, upload 200M), brute force + rate limit off, language en; OR main, launchpad development 6aa2f934 (#3312). No dossiq, decidiq, pipelinq, Tasks, Notes, Deck apps, xwiki.
+# Why: #3312 (frankendesk-boards: Inês's Today row My tasks / My notes / Hot-desking policy Deck cards / My papers for decision; Lukas opens Digital policy unit with Decisions of the unit) was the only change after lane 1's 07:57Z sweep (9c505977); seed data only.
+- occ launchpad:demo:load --seed=frankendesk-boards: loads clean (9 users, 6 groups, 6 boards; only skips = mail/calendar/talk/contacts/deck tiles whose apps are absent, SANDBOX).
+- API (Basic auth, en + nl): ines active board Today, 20 placements incl. object-list tasks/nc-task, notes/nc-note, deck/nc-card, decidiq/decision; lukas active board Digital policy unit, 18 placements incl. object-list decidiq/decision.
+- Browser (1440x1000): Inês's Today renders My tasks, My notes, Hot-desking policy; Lukas's Digital policy unit renders its widgets; the decidiq lists stay hidden (hideWhenUnavailable, decidiq absent). Failed requests only probes of absent registers (dossiq/case, decidiq/decision, pipelinq/ticket 404) and xwiki 503: SANDBOX.
+- e2e (--workers=1): demo-seed-boards 3/3, demo-showcase-case-handler 4/4, demo-showcase-zuiddrecht 2/2 = 9/9 green.
+- phpunit --filter DemoSeed: 149/149 green (21146 assertions).
+# Rig note: do NOT set LAUNCHPAD_E2E_OCC to "php /path/occ" or a wrapper: the support code requires the prefix to end in " php occ"; leaving it unset resolves the server root two levels above apps/launchpad.
+# Result: #3312 green live; no app or spec reds; no PR needed.
