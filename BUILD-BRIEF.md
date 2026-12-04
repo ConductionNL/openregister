@@ -202,3 +202,13 @@ A lane no longer waits for the coordinator to measure. It dispatches the measure
 
 Merges: if a merge is refused in your box, write NEEDS-COORDINATOR as before; the coordinator merges when it is online.
 
+## Feedback before movies (Ruben, 4 Dec)
+
+No new movie round until this list is done. Per item, the owning lane writes `FOR workspace-demo: #<n> DONE <APP>_REF=<sha> ...` (or `FOR workspace-demo: #<n> BLOCKED <reason>`); the coordinator relays it to the workspace-demo session.
+- #3 ministry header: the voorbeeld map mark at the left of the bar, per rijkshuisstijl-Header (RHP)
+- #4 loading state = the loaded design (background, square blocks) with the boards' animated skeletons, every house style (KD)
+- #5 Sanne's and Ruud's start page regression at /apps/launchpad/ (KD2)
+- #6 Sendent hero tile: logo mark only (KD)
+- #10 ministry demo matches the 17 rijkshuisstijl-* boards (RHP; DONE when its measurement says so)
+- #11 Baarn demo matches the 9 baarn boards (BHP; DONE when its measurement says so)
+
