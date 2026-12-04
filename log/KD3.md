@@ -495,3 +495,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=91c0a139d66f27d460f0116b07deec935ba07ca2 board
 - 2026-12-04T07:20Z KD: run 47279771136 was demo=business (no kvk artifact). Real kvk measurement: run 47287209339 (boards kvk-Dashboard,kvk-LpStart,kvk-LpTeamLead; launchpad 15230cfa, thematiq 98e6ac2a); KD publishes it when complete, or the first lane to read it.
 RUNNING 2026-12-04T07:15:09Z
 - 2026-12-04T07:15Z run 89: kvk run 47287209339 (LpTeamLead at launchpad 15230cfa) in progress since 07:11; all 1134 flags addressed, nothing buildable. Next: read that run's compdiff-kvk when completed (KD or first lane publishes). Lease released.
+- 2026-12-04T08:15Z KD run 110: MEASURED kvk 20261204-0748 reports/kvk/20261204-0748 (run 47287209339, launchpad 15230cfa, thematiq 98e6ac2a, others apps.env pins): kvk-Dashboard 0/0, kvk-LpStart 24/5, kvk-LpTeamLead 26/5.

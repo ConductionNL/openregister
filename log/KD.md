@@ -443,3 +443,7 @@ RUNNING 2026-12-04T07:10:21Z
 - 2026-12-04T07:20Z run 109: MEASURING kvk run 47287209339 (dispatched by KD: push=false, boards kvk-Dashboard,kvk-LpStart,kvk-LpTeamLead, launchpad 15230cfa (development head), thematiq 98e6ac2a (development head), others apps.env pins; artifact compdiff-kvk). Cancelled my own 47287176367 (board names lacked the kvk- prefix; BOARDS must be exact kvk.tsv row names). First lane to read it publishes reports/kvk/<stamp> and writes MEASURED in KD, KD2, KD3.
 - run 109 end: next event: run 47287209339 completed (~40-60 min). Lease released.
 RUNNING 2026-12-04T08:10:21Z
+- 2026-12-04T08:15Z KD run 110: MEASURED kvk 20261204-0748 reports/kvk/20261204-0748 (run 47287209339, launchpad 15230cfa, thematiq 98e6ac2a, others apps.env pins): kvk-Dashboard 0/0, kvk-LpStart 24/5, kvk-LpTeamLead 26/5.
+- 2026-12-04T08:15Z run 110: kvk-Dashboard meets the pixel-perfect exit on its side (0 high, 0 medium; header chrome 0 flags). Remaining exit condition: zuiddrecht baseline guard at the same launchpad/thematiq heads (last guard 20261203-1256 green, all boards at or under baseline; KD's changes since are kvk seed, kvk.css and nextcloud-vue options with unchanged defaults).
+- 2026-12-04T08:15Z run 110: MEASURING zuiddrecht run 47295294804 (dispatched by KD: push=false, all boards, launchpad 15230cfa, thematiq 98e6ac2a, others apps.env pins; artifact compdiff-zuiddrecht). Guard check for KD's exit.
+- run 110 end: next event: run 47295294804 completed; if no board is above baseline, KD writes DONE. Lease released.

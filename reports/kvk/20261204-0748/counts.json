@@ -1,0 +1,16 @@
+{
+ "boards": {
+  "kvk-Dashboard": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-LpStart": {
+   "high": 24,
+   "medium": 5
+  },
+  "kvk-LpTeamLead": {
+   "high": 26,
+   "medium": 5
+  }
+ }
+}

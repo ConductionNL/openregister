@@ -1,0 +1,7 @@
+# Per board
+
+| board | paired | flagged | missing on live | extra on live | not measured | worst components (flagged deltas) |
+|---|---|---|---|---|---|---|
+| kvk-Dashboard | 26 | 0 | 0 | 4 | 0 |  |
+| kvk-LpStart | 22 | 4 | 11 | 27 | 0 | **card: Mijn werkvoorraad** (header (title row) present→absent, rect.w 367.5→186.7, props.border.top 4→0, props.border.right 1→0, props.border.bottom 1→0)<br>**pageHeader: Goedemorgen, Sanne ~ Vandaag** (header.fontSize 40→28, header.lineHeight 48→32.2, header.color rgb(0, 82, 110)→rgb(52, 52, 52), header.titleY 135→215.7, subtitle.fontSize 17→15)<br>**card: Goedemorgen, Sanne** (rect.w 1440→393.3, props.border.bottom 1→0, props.borderRadius 0→12, props.background rgb(230, 242, 245)→rgb(0, 82, 110), header.color rgb(0, 82, 110)→rgb(255, 255, 255)) |
+| kvk-LpTeamLead | 22 | 4 | 11 | 27 | 0 | **pageHeader: Goedemorgen, Ruud ~ Vandaag** (header.fontSize 40→28, header.lineHeight 48→32.2, header.color rgb(0, 82, 110)→rgb(52, 52, 52), header.titleY 135→215.7, subtitle.fontSize 17→15)<br>**card: Agenda ~ Agenda vandaag** (props.border.top 1→4, props.borderColor rgb(217, 217, 217)→rgb(255, 147, 0), props.borderRadius 8→0, header.fontSize 18→20, header.lineHeight 21.6→24)<br>**card: Goedemorgen, Ruud** (rect.w 1440→393.3, props.border.bottom 1→0, props.borderRadius 0→12, props.background rgb(230, 242, 245)→rgb(0, 82, 110), header.color rgb(0, 82, 110)→rgb(255, 255, 255)) |
