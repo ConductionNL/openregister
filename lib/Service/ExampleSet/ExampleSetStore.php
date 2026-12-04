@@ -477,7 +477,8 @@ class ExampleSetStore {
 
 	/**
 	 * The top-level properties a schema types as text only: a value of one that reads back as a structure (JSON text
-	 * the register decodes on read) is to be written as text again.
+	 * the register decodes on read) is to be written as text again. A translatable text is not one of them: it reads
+	 * back as its language map, and sent as JSON text it would be stored as that text in every language.
 	 *
 	 * @param string $register The register slug.
 	 * @param string $schema   The schema slug.
@@ -502,6 +503,11 @@ class ExampleSetStore {
 
 		$text = [];
 		foreach (array_filter((array) $entity?->getProperties(), 'is_array') as $name => $definition) {
+			// A translatable text reads back as a language map, which is its stored shape: not JSON text to encode.
+			if (($definition['translatable'] ?? false) === true) {
+				continue;
+			}
+
 			$type = (array) ($definition['type'] ?? []);
 			if (in_array('string', $type, true) === true && array_diff($type, ['string', 'null']) === []) {
 				$text[] = (string) $name;
