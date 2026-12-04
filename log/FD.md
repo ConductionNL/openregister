@@ -273,3 +273,6 @@ RUNNING 2026-12-04T12:27:12Z
 NEEDS-COORDINATOR: merge thematiq#2909 (squash, commit title "fix(frankendesk): navigation counts in the chip grey, settings foldout as an entry (#2909) [skip ci]"); this run's merge call was refused by the session permission check (not worked around).
 MEASURING frankendesk run 47335229450 (dispatched by FD 12:32Z: thematiq_ref=8249161 = #2909 head, other refs = demos/frankendesk/apps.env pins at workspace-demo main, boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Event needed: that run completes (next FD run publishes it) and #2909 merged (then NOTE PIN frankendesk THEMATIQ_REF). Lease released.
 - 2026-12-04T12:33Z coordinator: thematiq#2909 MERGED 0c0214c25f3ce4a2b82331856a33832b02872eb4 [skip ci]; NEEDS-COORDINATOR cleared.
+2026-12-04T12:34:00Z thematiq#2909 MERGED 0c0214c25f3ce4a2b82331856a33832b02872eb4; NEEDS-COORDINATOR for #2909 cleared.
+NOTE PIN frankendesk THEMATIQ_REF=0c0214c25f3ce4a2b82331856a33832b02872eb4
+Run 47335229450 (at #2909 head 8249161, same tree) still measuring; next FD run publishes it. Lease released.
