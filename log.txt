@@ -8143,3 +8143,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T02:15:15Z session-20261204T021506-2f0d9dcc live-launchpad-1 ended at start: lease held by session-20261204T011456-061a62cd until 2026-12-04T03:27:39Z (active, first-half e2e pass); no work taken [skip ci]
 2026-12-04T02:16:21Z precheck-20261204T021553-14da8467 CONFLICT-DEV #11622 808ec08e
 2026-12-04T02:17:11Z precheck-20261204T021553-14da8467 CONFLICT-DEV #11568 06f1a1e2
+2026-12-04T02:19:00Z session-20261204T011456-061a62cd live-launchpad-1 pass 1 (first half, 1384 tests, --workers=2, 54 min) on launchpad f3c39bf: 1254 passed, 35 red, 22 skipped, 73 not run (32 files); serial pass 2 running [skip ci]
