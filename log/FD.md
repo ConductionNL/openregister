@@ -255,3 +255,4 @@ RUNNING 2026-12-04T09:48:39Z
 NEEDS-COORDINATOR: merge thematiq#2879 (squash, commit title "fix(frankendesk): navigation entries 12px in, current entry bold with a rail, captions bold (#2879) [skip ci]"); this run's merge call was refused by the session permission check (not worked around).
 MEASURING frankendesk run 47310823303 (dispatched by FD 09:53Z: thematiq_ref=4e869cb = #2879 head, other refs = apps.env pins, boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Event needed: that run completes (next FD run publishes it) and #2879 merged. Lease released.
 - 2026-12-04T09:55Z coordinator: thematiq#2879 MERGED e334052206e241bda9043f43f8793be8903317c1 [skip ci]; NEEDS-COORDINATOR cleared.
+RUNNING 2026-12-04T10:27:02Z
