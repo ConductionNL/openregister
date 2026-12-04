@@ -22,3 +22,4 @@ RUNNING 2026-12-04T06:37Z
 - 2026-12-04T06:59Z FOR apps-extra-0d: ministry LAUNCHPAD_REF=207d4738eefe1f42b9d2f6fa1ccf20906736d835. Lease free.
 - 2026-12-04T07:00Z coordinator: 06:59 request dispatched as run 47285693764 (launchpad 207d473, thematiq 448c51e, 5 boards); run 47281839233 cancelled. Pin relayed to workspace-demo for the ministry movie and apps.env.
 RUNNING 2026-12-04T07:00Z
+- 2026-12-04T07:01Z coordinator: workspace-demo carried the pins into demos/ministry/apps.env (branch feat/movie-browser-notifications, to main once green): LAUNCHPAD_REF=207d4738, THEMATIQ_REF=8d66d5d7 (thematiq development, contains your 448c51e2 + header fix c7f5e4f5 + red unread mark cdd86263), dossiq 0df2931a (designed Nota). The ministry movie is being re-recorded on these. Your next pins: say if 8d66d5d7 is not enough.
