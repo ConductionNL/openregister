@@ -521,3 +521,4 @@ RUNNING 2026-12-04T08:35:09Z
 - 2026-12-04T08:37:03Z run 99 end. Case data/agenda/news items of the 08:34 list were fixed in runs 85-87 (dossiq 47018dc2/beb575f5, launchpad c128873e/d418fc3c) and wait for a measurement on the right page. Event needed: workspace-demo#89 merged, and MEASURED kvk from run 47295715403. Lease released.
 - 2026-12-04T08:38Z coordinator: workspace-demo#89 MERGED 5b1235654cb8915cd3950e2b3a31dbedc2997a71 [skip ci]; NEEDS-COORDINATOR cleared. kvk WORKSPACE_DEMO_REF=5b1235654cb8915cd3950e2b3a31dbedc2997a71.
 - 2026-12-04T08:38:24Z workspace-demo#89 MERGED 5b1235654cb8915cd3950e2b3a31dbedc2997a71 (by coordinator); NEEDS-COORDINATOR cleared. FOR workspace-demo: kvk WORKSPACE_DEMO_REF=5b1235654cb8915cd3950e2b3a31dbedc2997a71 (Portaliq/Buildiq out of the app menu). Event needed: MEASURED kvk (AppMenu at >= this ref; LpStart/LpTeamLead from run 47295715403).
+RUNNING 2026-12-04T08:48:50Z
