@@ -8323,3 +8323,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T10:27:42Z integrator-20261204T101930-b086370f NORESULT tree cdb390197f: deps failed
 2026-12-04T10:30:10Z helper-dossiq-2-20261204T102813-fac115e1 helper-dossiq-2 run 10:28-10:45Z: nothing startable, nothing built; PERF 1026 diagnosis written; lease released [skip ci]
 2026-12-04T10:40:21Z integrator-20261204T101930-b086370f GREEN tree cdb390197f on dev ab2b13d2cf prs 3 front=skip: Tests: 69547, Assertions: 248237, Failures: 1, Warnings: 4, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 37.
+2026-12-04T10:45:55Z session-20261204T103843-782f99cd helper-portaliq-2 run 10:38Z: portaliq#3546 merged (rijkshuisstijl list size on MijnOverheid voorbeeld); portaliq changes gated; leases released
