@@ -72,3 +72,4 @@
 - 2026-12-04T10:20Z thematiq#2883 MERGED 29dc883d [skip ci]: baarn [+] in the set's light blue pair (#156299 on #E8F2F9), DqHeader's Create icon-colour flag. vitest 2807/2807, lint, stylelint.
 - FOR workspace-demo: baarn THEMATIQ_REF=29dc883d
 - 2026-12-04T10:22Z run 7 progress: building launchpad generic `launchpad:demo:rename <from> <to>` (rewrites a name in the stored demo texts: dashboards, translations, widget placements, announcements) so ./demo style can turn Zuiddrecht into Baarn on a running demo (styles/<set>/rename).
+- 2026-12-04T10:31Z run 7 progress: launchpad demo:rename built, unit 12/12 green (composer blocked: api.github.com zipball/codeload 403 via proxy; phpunit.phar + OCP/symfony by git).
