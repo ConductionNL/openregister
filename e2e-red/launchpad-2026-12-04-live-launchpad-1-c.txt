@@ -1,0 +1,12 @@
+# live-launchpad-1, 4 Dec 2026 ~06:15Z-08:15Z (session-20261204T061503-d4cee1fd). Own rig: NC 34.0.6 (latest-34) + PostgreSQL 16 + Redis (distributed/locking) + APCu local, php -S :8095 (8 workers, pcov off, router), brute force + rate limit off, language en; OR main, launchpad development c0705bca (after #3285 #3290 #3293 #3294). Seeds: tests/e2e/seed.sh (BASE_URL set) + tests/integration/seed.sh, cron once. No dossiq, Deck, integriq, Mail.
+# Why: the 05:17Z first-half sweep ran on c3b0fadc, before #3285 (hideable widgets read beside the source question).
+- Targeted run (template-hides-missing-register, admin-templates-ui, phone-hidden-widgets-many/-named, dashboards-personal-layer, lpvandaag-start-page, announcements, initial-state-contract; 36 tests, 2 workers): 35 passed; phone-hidden-widgets-named:92 red only in parallel (another spec's default dashboard), 1/1 green alone.
+- First-half sweep (165 files, active-dashboard-resolution .. groupfolder-storage-backend, 1384 tests):
+  - pass 1 --workers=2: 855 passed, 13 red, 22 skipped, 494 not run (config globalTimeout 38 min hit; reds = 503 burst during a parallel spec's app upgrade + principal/session races).
+  - pass 2 --workers=2 --global-timeout 100 min (61 files): 470 passed, 11 red, 1 skipped, 48 not run (footer/files-widget/first-paint parallel races).
+  - pass 3 --workers=1 (11 files, 127 tests): 121 passed, 1 red, 5 not run (serial siblings).
+  - The red: files-widget-actions:210 50 MB upload -> 413 = php -S default post_max_size (SANDBOX). Server restarted with upload_max_filesize/post_max_size 200M: files-widget-actions 8/8 green.
+- development moved to 9c505977 (#3296 #3298 #3302 #3306 #3307 #3309 #3291: demo-seed data + @spec annotations only in src/): demo-seed-boards, demo-showcase-case-handler, demo-showcase-zuiddrecht, discover-server-services, title-date-line-parts: 11 passed, 1 skipped.
+# Newman on 9c505977-era rig: 185 requests, 256/256 assertions, 0 failed.
+# Rig note: the suite's 38-min globalTimeout cuts a 2-worker first half short; pass --global-timeout=6000000 for a sweep.
+# Result: no app or spec reds in the first half on c0705bca/9c505977; nothing to fix.
