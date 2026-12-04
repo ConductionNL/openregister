@@ -200,7 +200,7 @@ class ShareGrantAttributes {
 		}
 
 		try {
-			if ($share->getNodeType() !== 'folder') {
+			if ($share->getNodeType() !== 'folder' || self::cachedNameNamesNoObject(share: $share) === true) {
 				return null;
 			}
 
@@ -226,5 +226,36 @@ class ShareGrantAttributes {
 
 		return $name;
 	}//end objectUuidOf()
+
+	/**
+	 * Whether the share's own file-cache entry already shows a folder name that is no object's.
+	 *
+	 * Core loads a received share together with its file-cache row, name included.
+	 * A reader's ordinary shared folders ('Vergunningen', 'Projects') are the common
+	 * case, and getNode() sets up the owner's file system for each of them on every
+	 * object read, only for the name to be dropped as not UUID-shaped. This answers
+	 * that from the row already in hand. It only ever REJECTS: a UUID-shaped name,
+	 * or a share without a cached entry, still goes through getNode() and the
+	 * folder-id admission exactly as before.
+	 *
+	 * @param IShare $share The share to inspect.
+	 *
+	 * @return bool True when the cached name is known and is not UUID-shaped.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 */
+	private static function cachedNameNamesNoObject(IShare $share): bool {
+		try {
+			$entry = $share->getNodeCacheEntry();
+		} catch (Throwable $e) {
+			return false;
+		}
+
+		if ($entry === null) {
+			return false;
+		}
+
+		return UuidFormat::isCanonical(value: (string)$entry->getName()) === false;
+	}//end cachedNameNamesNoObject()
 
 }//end class
