@@ -135,3 +135,6 @@ RUNNING 2026-12-04T11:56Z
 - 2026-12-04T12:07Z MERGED dossiq#8171 (b146f8ff82377fc3849c4b69e7d09612a54ba58a, development; merged by the coordinator): the ministry nota's overview as board DqNota (Gevraagd besluit, Kerngegevens, Kern van de nota; generic cards hidden for beleidsnota only). NEEDS-COORDINATOR cleared.
 - 2026-12-04T12:07Z NOTE PIN ministry DOSSIQ_REF=b146f8ff82377fc3849c4b69e7d09612a54ba58a (beleidsnota package + voorbeeldzaken reinstall). Lease free.
 RUNNING 2026-12-04T12:32Z
+- 2026-12-04T12:34Z MEASURED ministry run 47329316010: EMPTY again. Cause found: boards were passed as bare names (LpTeamLead,...) but ministry.tsv rows are rijkshuisstijl-<Board>, so compdiff matched none (same for 47323983627). Always pass boards=rijkshuisstijl-<Board>.
+- 2026-12-04T12:34Z MEASURING ministry run 47335266243 (dossiq ea37c66 incl. #8171, thematiq 52319e8, launchpad 20d7dc5; rijkshuisstijl-DqNota, -LpTeamLead, -LpToday, -DqKamervragen, -DqDossier, -Header).
+- 2026-12-04T12:34Z progress: DqNota header actions (Terug naar opsteller / Paraaf met opmerking / Paraaf zetten) as beleidsnota config.
