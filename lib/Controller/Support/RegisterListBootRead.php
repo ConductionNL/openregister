@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Controller\RegistersController;
+use OCA\OpenRegister\Kernel\Contracts\RegisterListBootReadInterface;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -45,7 +46,7 @@ use Throwable;
  *
  * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-a-list-page-renders-from-the-list-its-page-carries
  */
-class RegisterListBootRead {
+class RegisterListBootRead implements RegisterListBootReadInterface {
 	/**
 	 * The initial-state key the register store reads.
 	 */

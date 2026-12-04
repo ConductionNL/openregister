@@ -7,8 +7,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Controller\Support\RegisterListBootRead;
 use OCA\OpenRegister\Controller\UiController;
+use OCA\OpenRegister\Kernel\Contracts\RegisterListBootReadInterface;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -196,7 +196,7 @@ class UiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheRegistersPageCarriesTheRegisterList(): void {
-		$registerList = $this->createMock(RegisterListBootRead::class);
+		$registerList = $this->createMock(RegisterListBootReadInterface::class);
 		$controller = new UiController('openregister', $this->request, null, $registerList);
 
 		$registerList->expects($this->once())->method('provide');

@@ -17,7 +17,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\RegisterListBootRead;
+use OCA\OpenRegister\Kernel\Contracts\RegisterListBootReadInterface;
 use OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -59,10 +59,10 @@ class UiController extends Controller {
 	 * Initializes controller with application name and request object.
 	 * Calls parent constructor to set up base controller functionality.
 	 *
-	 * @param string                       $appName      The application name
-	 * @param IRequest                     $request      The HTTP request object
-	 * @param ShellBootReadsInterface|null $bootReads    The shell reads the page carries; null renders without them
-	 * @param RegisterListBootRead|null    $registerList The register list the Registers page carries; null renders without it
+	 * @param string                             $appName      The application name
+	 * @param IRequest                           $request      The HTTP request object
+	 * @param ShellBootReadsInterface|null       $bootReads    The shell reads the page carries; null renders without them
+	 * @param RegisterListBootReadInterface|null $registerList The register list the Registers page carries; null renders without it
 	 *
 	 * @return void
 	 *
@@ -72,7 +72,7 @@ class UiController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly ?ShellBootReadsInterface $bootReads=null,
-		private readonly ?RegisterListBootRead $registerList=null,
+		private readonly ?RegisterListBootReadInterface $registerList=null,
 	) {
 		// Call parent constructor to initialize base controller.
 		parent::__construct(appName: $appName, request: $request);
