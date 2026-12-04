@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { markRaw } from 'vue'
 import { Register } from '../../entities/index.js'
 import {
 	getJson,
@@ -312,8 +313,10 @@ export const useRegisterStore = defineStore('register', {
 		 * @spec exclude Client state mutator — maps the register list to entities. No backend contract.
 		 */
 		setRegisterList(registerList) {
-			this.registerList = registerList.map(
-				(registerItem) => new Register(registerItem),
+			// A list row is replaced, never edited in place, so it is held raw:
+			// no reactive proxy per register, schema and property.
+			this.registerList = registerList.map((registerItem) =>
+				markRaw(new Register(registerItem)),
 			)
 		},
 		...listStateActions(14),

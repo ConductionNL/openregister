@@ -10,6 +10,7 @@ import {
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
+import { markRaw, toRaw } from 'vue'
 import { Schema } from '../../entities/index.js'
 import { getJson, objectAnswer, okJson, sendJson } from '../../services/listPage.js'
 import { withRequestToken } from '../../services/requestToken.js'
@@ -314,14 +315,18 @@ export const useSchemaStore = defineStore('schema', {
 		 * @spec exclude store setter (local list state + presentation normalization)
 		 */
 		setSchemaList(schemas) {
+			const previous = new Map(
+				toRaw(this.schemaList).map((item) => [item.id, item]),
+			)
 			this.schemaList = schemas.map((schema) => {
-				const existing =
-					this.schemaList.find((item) => item.id === schema.id) || {}
+				const existing = previous.get(schema.id) || {}
 				// Convert properties array to object if needed (backend sometimes returns array when empty)
 				const normalizedProperties = Array.isArray(schema.properties)
 					? {}
 					: schema.properties || {}
-				return {
+				// A list row is replaced, never edited in place, so it is held
+				// raw: no reactive proxy per schema and per nested property.
+				return markRaw({
 					...schema,
 					properties: normalizedProperties,
 					// keep previously toggled value if available, otherwise default false
@@ -329,7 +334,7 @@ export const useSchemaStore = defineStore('schema', {
 						typeof existing.showProperties === 'boolean'
 							? existing.showProperties
 							: false,
-				}
+				})
 			})
 		},
 		...listStateActions(14),
