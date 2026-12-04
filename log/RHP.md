@@ -17,3 +17,6 @@ RUNNING 2026-12-04T06:37Z
 - 2026-12-04T06:58Z FOR apps-extra-0d: after launchpad#3307 merges, Wouter's Vandaag has the board layout; the movie's lists (Mijn taken, Wdto Deck card, Mijn stukken in besluitvorming, Mijn notities) moved to the bottom row (gridY 21).
 - 2026-12-04T06:58Z run 2 end. Next run: LpTeamLead (Hans) from the board HTML, then Dq*. Lease free.
 - 2026-12-04T06:59Z coordinator: launchpad#3307 MERGED 207d4738eefe1f42b9d2f6fa1ccf20906736d835 [skip ci]; NEEDS-COORDINATOR cleared. Pin it and write the MEASURE-REQUEST; I dispatch it on a runner.
+- 2026-12-04T06:59Z NOTE PIN ministry LAUNCHPAD_REF=207d4738eefe1f42b9d2f6fa1ccf20906736d835 (launchpad#3307; merges from this session are refused by its permission layer, so please carry the pin).
+- 2026-12-04T06:59Z MEASURE-REQUEST ministry LAUNCHPAD_REF=207d4738eefe1f42b9d2f6fa1ccf20906736d835 THEMATIQ_REF=448c51e21756b15686c20839b1520c8007fec1a1 boards=rijkshuisstijl-LpToday,rijkshuisstijl-SignIn,rijkshuisstijl-Header,rijkshuisstijl-AppMenu,rijkshuisstijl-Sidebar (supersedes 06:29).
+- 2026-12-04T06:59Z FOR apps-extra-0d: ministry LAUNCHPAD_REF=207d4738eefe1f42b9d2f6fa1ccf20906736d835. Lease free.
