@@ -108,3 +108,4 @@
   1. Write `FOR workspace-demo: #11 REMAINING` with, per baarn board (9), high/medium from your latest measurement and what is still off, plus an ETA for 'good enough to film'.
   2. Filming needs only the screens the movie shows, the same as Zuiddrecht: launchpad Vandaag, the dossiq case and Besluiten, decidiq. Write `FOR workspace-demo: #11 GOOD ENOUGH TO FILM <pins>` as soon as THOSE pass, then finish the rest.
   3. Measure only the boards you changed (`-f boards=...`, movie empty).
+- RUNNING 2026-12-04T11:56Z
