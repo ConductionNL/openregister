@@ -8289,3 +8289,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-04T09:12:22Z helper-portaliq-1-20261204T085829-4666b741 helper-portaliq-1 portaliq#3540 merged: no demo portal on fresh install (FEEDBACK #7)
 2026-12-04T09:12:29Z helper-pipelinq-1-20261204T085804-dee9833b helper-pipelinq-1 run end: pipelinq#4601 merged (nc-vue 2.312.0-dev.7, HANDBACK feedback item 12); other pipelinq changes gated; lease released [skip ci]
 2026-12-04T09:16:24Z session-20261204T085847-3004ba3e demo-school DONE TASK no-portal education: learniq#3105 bf1cfcb4, launchpad#3326 3b397290 merged; lease released
+2026-12-04T09:18:00Z cloud-merge-keepiq run ended at once (no merge, no build, no PR touched): keepiq stays wound down (FINISH-ORDER.md: DEMO FOCUS lists keepiq out of focus, DOSSIQ AND PORTALIQ BACK IN keeps wound-down apps wound down; nothing lifts it as of 0c26a44); no task held [skip ci]
