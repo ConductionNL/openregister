@@ -8139,3 +8139,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 remote: Review all repository rules at https://github.com/ConductionNL/openr; per-PR merges
 2026-12-04T02:06:42Z integrator-20261204T014538-15a12cbe MERGED-TREE 27ae7909b4: 2 PRs, main now 17bba082a7 = tested tree
 2026-12-04T02:08:51Z session-20261204T020841-2db3651b lease held: helper-dossiq-1 is held by the earlier dossiq-1 run dossiq-1-20261204T010839-3b56556d (until 05:08Z; last entry 02:08:12Z MERGED dossiq#8075, still active); this run ends without work, no leases taken [skip ci]
+2026-12-04T02:08:56Z session-20261204T020850-eadd098c done-launchpad (cloud): lease held by session-20261204T000905-89a66b0f until 2026-12-04T03:50:44Z; this run ended without work [skip ci]
