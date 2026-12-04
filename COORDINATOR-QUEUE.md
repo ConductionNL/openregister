@@ -4825,3 +4825,13 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-04T11:19:00Z merge-stackiq (cloud-merge-stackiq) DONE: stackiq is out of DEMO FOCUS (wound down), triage only, nothing merged or closed. No overlap. Unchanged since 09:18Z (development head deb9387a): no PR on base development, no release-bump PR pending, no colleague PRs. Left as the brief says: dependabot #2419 (base main), release #1323 and #1318 (base beta). [skip ci]
 - 2026-12-04T11:21:20Z coordinator: back after standby; the COORDINATOR AWAY note is lifted. [skip ci]
 - 2026-12-04T11:21:20Z coordinator TASK demo-ministry (BLOCKS the La Frankendesk movie, from workspace-demo): on frankendesk case 2026-0421 (dossiq 04f66d00 + beleidsnota), Documents > New document lists the document type as the RAW i18n object '{"en":"Policy brief","nl":"Beleidsnotitie"}' and its description as an object too, instead of the reader's language; the type 'Note' renders fine. Either the frankendesk set writes the name as an object where a string is expected, or the starting-documents dialog does not resolve translatable names (fix it generically there if so). Screenshot: GitHub run 47305863317, artifact movies-frankendesk, failed-document-open.png. Hand back as HANDBACK frankendesk-movie dossiq@<sha> (must contain 4a58e74e / nc-vue dev.7). [skip ci]
+- 2026-12-04T11:22:00Z coordinator relayed HANDBACK 3-ministry portaliq@6bf328d912851865914961786f111d3b4157cf71 to workspace-demo (apps-extra-b9)
+- 2026-12-04T11:22:00Z coordinator relayed HANDBACK 3-ministry portaliq@ce191947e6dcc2043b7fb0af421c910449ea2132 to workspace-demo (apps-extra-b9)
+- 2026-12-04T11:22:00Z coordinator relayed HANDBACK 4 thematiq@086e04dd5a546b1f93c10c86772ad03301e8902b to workspace-demo (apps-extra-b9)
+- 2026-12-04T11:22:00Z coordinator relayed HANDBACK 5 design-system@376217bd2bcdf311bbac46f57b5436421170e5f4 to workspace-demo (apps-extra-b9)
+- 2026-12-04T11:22:00Z coordinator relayed HANDBACK 5 design-system@589267f38f00af7481b07ff79340515e8b49a3fe to workspace-demo (apps-extra-b9)
+- 2026-12-04T11:22:00Z coordinator relayed HANDBACK 5 design-system@f243eeff69252aef1eb35067d50baf2898b9212c to workspace-demo (apps-extra-b9)
+- 2026-12-04T11:22:00Z coordinator relayed HANDBACK ministry-movie decidiq@66de2e4642489132bcbd9baa2cc84ef41655790b to workspace-demo (apps-extra-b9)
+- 2026-12-04T11:22:00Z coordinator relayed HANDBACK part2 learniq@8af19bd8e43f5d3dac49d8caed1bee7914861f41 to workspace-demo (apps-extra-b9)
+- 2026-12-04T11:22:00Z coordinator relayed HANDBACK part2 learniq@eb04b383a8bd1a9e482d678eb8cd695d687be660 to workspace-demo (apps-extra-b9)
+- 2026-12-04T11:22:00Z coordinator relayed HANDBACK speed dossiq@b7ef5c35 to workspace-demo (apps-extra-b9)
