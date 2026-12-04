@@ -154,3 +154,4 @@ NEEDS-COORDINATOR: merge thematiq#2864 squash with subject "fix(frankendesk): th
 - 2026-12-04T08:36Z coordinator: thematiq#2864 MERGED fa3d758b2b26e570116255d71c5b987bbdf8d4c4 [skip ci]; NEEDS-COORDINATOR cleared.
 2026-12-04T08:37:06Z thematiq#2864 MERGED as fa3d758b2b26e570116255d71c5b987bbdf8d4c4 (by coordinator): frankendesk DqCases list card square, row title ink, search grey field, chip 700 on #e3e3fd.
 NOTE PIN frankendesk THEMATIQ_REF=fa3d758b2b26e570116255d71c5b987bbdf8d4c4
+RUNNING 2026-12-04T09:30:05Z
