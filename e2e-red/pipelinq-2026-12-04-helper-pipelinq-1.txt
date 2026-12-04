@@ -1,0 +1,45 @@
+# pipelinq e2e full run, helper-pipelinq-1, 2026-12-04 ~03:15Z: development 9246c59a (+#4580/#4584), OR main 246a8e23, NC 34.0.6 + PostgreSQL 16, php -S, ci-seed.sh, 2 workers, retries 0. 526 passed, 43 failed, 15 skipped, 9 did not run.
+# sandbox-caused (not app reds): performance.js x6 (php -S), integrations-page x6 (integriq absent), projects-leaf (planninq), mobile-timer (TimeManager), messaging-saved-replies Mail; incoming-call-card (this instance has the call mirror switched on with mirrored calls from the kcc-agent-panel live check); dossiq+opencatalogi+zuiddrecht set installed on the same instance (extra data can move counts, e.g. queue fewer-rows, lead scoring lists). Not triaged one by one.
+tests/e2e/backoffice-keyboard.spec.ts:276:2 › back office keyboard walk › a KCC employee opens a ticket and closes its edit dialog with the keyboard only 
+tests/e2e/client-retention.spec.ts:108:2 › Retention review: approve a destruction list of clients › the list shows the clients, Approve confirms, and OpenRegister records the approval 
+tests/e2e/clients-bulk-change.spec.ts:149:2 › bulk change a field on clients and undo it › Change a field sets Industry on three clients, and Undo puts the old value back 
+tests/e2e/collaboration-leaves.spec.ts:125:2 › collaboration leaves on the deal and client pages › LeadDetail renders the Deal room, Board and Intake forms tabs 
+tests/e2e/collaboration-leaves.spec.ts:138:2 › collaboration leaves on the deal and client pages › ClientDetail renders the Client room 
+tests/e2e/contact-moment-draft.spec.ts:133:2 › contact moment draft › a draft survives a closed page and is gone after saving 
+tests/e2e/incoming-call-card.spec.ts:26:2 › incoming-call card without telephony › no card shows and the endpoint says telephony is off 
+tests/e2e/integrations-page.spec.ts:122:2 › Integrations › lists the ten declared connections in declared order 
+tests/e2e/integrations-page.spec.ts:153:2 › Integrations › the settings entry opens the page preset to pipelinq 
+tests/e2e/integrations-page.spec.ts:170:2 › Integrations › Berichtenbox reads not configured and names the keys it waits for 
+tests/e2e/integrations-page.spec.ts:198:2 › Integrations › sends Add integration to integriq instead of offering a form 
+tests/e2e/integrations-page.spec.ts:215:2 › Integrations › a CTI Test connection reaches the cti row 
+tests/e2e/integrations-page.spec.ts:234:2 › Integrations › opening Social accounts reports every network 
+tests/e2e/lead-rotation.spec.ts:281:2 › lead rotation › three leads for the skill are shared two and one, each with its reason 
+tests/e2e/mail-add-in.spec.ts:222:2 › the Outlook add-in › an unknown sender from a known organisation is added as its contact, and the mail is logged on them 
+tests/e2e/messaging-saved-replies.spec.ts:133:2 › saved replies and send again › a contact lists its messages and a failed SMS is sent again once 
+tests/e2e/messaging-saved-replies.spec.ts:189:2 › saved replies and send again › a closed WhatsApp window turns Send again into the composer 
+tests/e2e/messaging-saved-replies.spec.ts:215:2 › saved replies and send again › a team lead adds a saved reply and an agent uses it on SMS, not on WhatsApp 
+tests/e2e/messaging-saved-replies.spec.ts:301:2 › saved replies and send again › an agent writes an email in Mail from a saved reply 
+tests/e2e/mobile-timer.spec.ts:85:2 › mobile timer at 375 px, offline and back › fits a phone: no horizontal scroll, Start and Stop at least 48 px, a home screen manifest 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Sales is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Operational is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › My Work is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Clients is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Contacts is usable within its budget 
+node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › All tickets is usable within its budget 
+tests/e2e/pipeline-stage-limit.spec.ts:216:2 › stage limit › the lead edit form is held to the same limit 
+tests/e2e/projects-leaf.spec.ts:102:2 › client projects come from planninq › a planninq project for this client renders on the pipelinq client page 
+tests/e2e/spec-coverage/contactmoment-client-contact-cascade.spec.ts:68:1 › the quick-log contact picker unlocks once a client is set 
+tests/e2e/spec-coverage/contactmoment-client-contact-cascade.spec.ts:92:1 › the quick-log client picker searches the server and can create 
+tests/e2e/spec-coverage/declarative-view-system.spec.ts:619:2 › Declarative detail pages (client 360 + contact) › Client 360 renders its KPI figures, related lists and in-body sections 
+tests/e2e/spec-coverage/lead-score-call-first.spec.ts:120:1 › the lead list opens Call first: highest score first with their band 
+tests/e2e/spec-coverage/lead-score-call-first.spec.ts:164:1 › the explanation lists what added points and the total 
+tests/e2e/spec-coverage/lead-scoring-win-probability.spec.ts:109:1 › the Leads index shows the served win chance in the Win chance column 
+tests/e2e/spec-coverage/marketing-campaigns.spec.ts:130:2 › Campaigns page › the Marketing group reaches a Campaigns page listing the seeded campaign 
+tests/e2e/spec-coverage/marketing-journeys.spec.ts:266:2 › Weekly review › the Reports page carries the card and the page names its missing source 
+tests/e2e/spec-coverage/marketing-journeys.spec.ts:294:2 › Weekly review › the whole review arrives in one response 
+tests/e2e/spec-coverage/marketing-lists.spec.ts:678:2 › Subscriptions on a contact › a contact page shows a Subscriptions section 
+tests/e2e/spec-coverage/marketing-search-intelligence.spec.ts:210:2 › Search intelligence pages › the Connection audit page is reachable and issues one read 
+tests/e2e/spec-coverage/marketing-transports.spec.ts:30:2 › Deliverability panel › the admin settings page lists the seeded mail transports with their state 
+tests/e2e/spec-coverage/marketing.spec.ts:738:2 › Segments › the Segment builder holds save until the rules are complete and valid, then estimates 
+tests/e2e/spec-coverage/queue.spec.ts:60:1 › Queue: holds strictly fewer rows than the unfiltered ticket index 
+tests/e2e/spec-coverage/social-publishing.spec.ts:139:2 › Social accounts page › an account no application may post to says so instead of offering a Connect button 
