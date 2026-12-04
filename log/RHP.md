@@ -44,3 +44,4 @@ RUNNING 2026-12-04T07:37Z
 - 2026-12-04T08:36Z RUNNING 2026-12-04T08:36Z
 - 2026-12-04T08:37Z MEASURED ministry 20261204-0756 reports/ministry/20261204-0756 (run 47293232300; thematiq 765d446, launchpad 9c50597): AppMenu 30/0, Header 14/0, LpTeamLead 28/0, LpToday 37/3, Sidebar 23/0, SignIn 2/3.
 - 2026-12-04T08:39Z working: thematiq feat/rijkshuisstijl-app-menu-board (AppMenu tiles/panel, app_menu title key, header pins 72px, bell count, no double map) + workspace-demo ministry app_menu seed.
+- 2026-12-04T08:45Z progress: thematiq feat/rijkshuisstijl-app-menu-board pushed (vitest 2784 green after appMenuShift guard update); workspace-demo feat/ministry-app-menu-board pushed; PHPUnit pending (composer install).
