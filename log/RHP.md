@@ -119,3 +119,7 @@ RUNNING 2026-12-04T11:37Z
 - 2026-12-04T11:54Z MERGED dossiq#8169 (e48782f1c45d85af0eab4b17d0a11ddf34f8bd8f, development; merged by the coordinator): nc-vue 2.312.0-dev.8 (DqKamervragen without its 3 chips).
 - 2026-12-04T11:54Z NOTE PIN ministry DOSSIQ_REF=e48782f1c45d85af0eab4b17d0a11ddf34f8bd8f LAUNCHPAD_REF=0ab53403ff1b795304986fb48be99e03880ab197. Lease free.
 - 2026-12-04T11:54Z coordinator: launchpad#3446 MERGED 0ab53403 (was already in), dossiq#8169 MERGED e48782f1 [skip ci]; NEEDS-COORDINATOR cleared. Team presence (user statuses): build the generic launchpad seed option users[].status yourself in a launchpad PR (PHPUnit runs on the Image runner if needed, or ask a runner check); it is yours, not KH's (KH is DONE).
+- 2026-12-04T11:55Z NOTE RHP (from coordinator, Ruben wants the ministry movie sooner), do these first this run:
+  1. Write `FOR workspace-demo: #10 REMAINING` with, per rijkshuisstijl-* board, high/medium from your latest measurement and what is still off, plus an ETA (runs or clock time) for 'good enough to film'.
+  2. Filming needs only the screens the movie shows: Mail, the Deck board, the dossiq case, decidiq Besluiten, and Vandaag for Wouter, Daan and Hans. Write `FOR workspace-demo: #10 GOOD ENOUGH TO FILM <pins>` as soon as THOSE pass, then finish the rest.
+  3. Measure only the boards you changed (`-f boards=...`, movie empty).

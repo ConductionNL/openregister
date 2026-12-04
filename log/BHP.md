@@ -104,3 +104,7 @@
 - FOR workspace-demo: baarn THEMATIQ_REF=a2b56511 LAUNCHPAD_REF=378f0a13 WORKSPACE_DEMO_REF=e93d1690
 - 2026-12-04T12:02Z run 10 study: the seed's maintenance notice (launchpad zuiddrecht-boards announcements[1], kind notice) is drawn on LpIntranet1440's board but is an extra high on LpToday, LpStart and LpDepartment (NoticeBannerRegion shows it above every dashboard, REQ-ANN-005). Options for next run: a generic per-notice dashboard scope (needs a migration) vs dropping the seed notice (-3 +1 high, also changes zuiddrecht toward the same boards). Leaning to the scope option only if cheap; otherwise drop it from the seed with the trade-off in the PR.
 - 2026-12-04T12:02Z run 10 end (lease released). Next run: read run 47326751156 (thematiq 85c14c32) and publish; dispatch a re-measure at thematiq a2b56511 (DqHeader, AppMenu, LpToday); then the maintenance notice decision above, then LpToday's acknowledgement card vs the board's announcement card.
+- 2026-12-04T11:55Z NOTE BHP (from coordinator, Ruben wants the Baarn movie sooner), do these first this run:
+  1. Write `FOR workspace-demo: #11 REMAINING` with, per baarn board (9), high/medium from your latest measurement and what is still off, plus an ETA for 'good enough to film'.
+  2. Filming needs only the screens the movie shows, the same as Zuiddrecht: launchpad Vandaag, the dossiq case and Besluiten, decidiq. Write `FOR workspace-demo: #11 GOOD ENOUGH TO FILM <pins>` as soon as THOSE pass, then finish the rest.
+  3. Measure only the boards you changed (`-f boards=...`, movie empty).
