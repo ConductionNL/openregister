@@ -123,3 +123,4 @@ RUNNING 2026-12-04T11:37Z
   1. Write `FOR workspace-demo: #10 REMAINING` with, per rijkshuisstijl-* board, high/medium from your latest measurement and what is still off, plus an ETA (runs or clock time) for 'good enough to film'.
   2. Filming needs only the screens the movie shows: Mail, the Deck board, the dossiq case, decidiq Besluiten, and Vandaag for Wouter, Daan and Hans. Write `FOR workspace-demo: #10 GOOD ENOUGH TO FILM <pins>` as soon as THOSE pass, then finish the rest.
   3. Measure only the boards you changed (`-f boards=...`, movie empty).
+RUNNING 2026-12-04T11:56Z
