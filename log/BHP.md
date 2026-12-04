@@ -52,3 +52,7 @@
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2870 once merged>
 - 2026-12-04T09:24Z run 5 end (lease released). Next run: read run 47306100264 (DqSidebar/AppMenu), then the launchpad pages (LpToday 28/13 first).
 - 2026-12-04T09:24Z coordinator: thematiq#2870 was already MERGED b0ad7830 (at head 4f58213e, which contains cec62322); this NEEDS-COORDINATOR is void.
+- 2026-12-04T09:27Z correction: thematiq#2870 was MERGED b0ad7830 at 09:19 with only the sidebar commit (head 4f58213e); the AppMenu commit came after. FOR workspace-demo: baarn THEMATIQ_REF=b0ad7830. Opened thematiq#2871 (head 8aacaf5d = the AppMenu commit on development b0ad783): vitest 2799/2799, lint + stylelint clean.
+- 2026-12-04T09:27Z NEEDS-COORDINATOR merge thematiq#2871 ([skip ci] squash). Run 47306100264 measures cec62322 = development b0ad783's CSS + #2871, still valid.
+- FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2871 once merged>
+- 2026-12-04T09:27Z run 5 end (lease released).
