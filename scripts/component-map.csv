@@ -4073,6 +4073,7 @@ Event/AgentRunDispatch.php,,Event,,,,,Processes
 Event/AgentRunInstruction.php,,Event,,,,,Processes
 Event/CustomScopeAccessors.php,,Event,,,,,Core
 Event/EvaluatedSchemaActionAccessors.php,,Event,,,,,Core
+Event/ExampleSetInstalledEvent.php,,Event,,,,,Configuration
 Event/FlowEmailItem.php,,Event,,,,,Processes
 Event/FlowEmailMessage.php,,Event,,,,,Processes
 Event/FlowEmailOrigin.php,,Event,,,,,Processes
