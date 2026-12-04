@@ -1,0 +1,6 @@
+live-thematiq-1, 4 Dec 2026 ~02:25-03:55Z. Fresh sandbox: Nextcloud 34.0.6, sqlite, php -S (8 workers), APCu local cache, php-imagick, OpenRegister main 17bba082 installed and enabled. Code: thematiq development 8b3e470 (after #2743 #2744, kvk.css only since the 02:19Z sweep on 96e44912).
+Full sweep, one run, workers 1 (config), --global-timeout=0, retries 1: 660 passed, 1 failed, 17 skipped (1.1 h). No flaky tests.
+REDS:
+- performance budget, Theming settings (1232 ms median vs 1210 ms target on php -S; alone, Files and Theming both over): SANDBOX (php -S, sqlite). Not counted per LIVE-LANE 2.4; done-thematiq's 01:56Z reference-stack measurement (4/4 green) stands, code since then is kvk.css only.
+CLOSED: prometheus-metrics:415 (health 'openregister: unavailable') passes with OpenRegister installed: it was a sandbox red, as the 3 and 4 Dec sweeps said.
+Note for the next live lane: do not pass --workers (playwright.config.ts pins workers 1; with 2 the shared theming state makes ~8 unrelated specs red).
