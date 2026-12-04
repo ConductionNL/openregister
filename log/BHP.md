@@ -14,3 +14,4 @@
 - MEASURING zuiddrecht-baarn run 47293579488 (ref feat/baarn-arms-and-name = workspace-demo#83, thematiq_ref=f9a0afc = #2851+#2852+#2860, all 9 boards; supersedes my 07:17 MEASURE-REQUEST)
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2860 once merged>
 - 2026-12-04T07:59Z run 2 end (lease released). Next run: read run 47293579488's report, then the launchpad pages (LpToday 28 high first) and the Zuiddrecht texts in launchpad seed content.
+- 2026-12-04T08:26Z coordinator: thematiq#2851 MERGED 3bbc8aa9, workspace-demo#83 MERGED 8fbdb04f (both [skip ci]). thematiq#2852 and #2860 now CONFLICT (they were stacked on #2851, which was squashed): merge development into each, resolve, verify, then ask again with NEEDS-COORDINATOR.
