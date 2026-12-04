@@ -51,3 +51,4 @@
 - MEASURING zuiddrecht-baarn run 47306100264 (thematiq_ref=cec62322 = #2870 head, boards DqSidebar,AppMenu,DqHeader,NcLogin; supersedes run 47305362248, cancelled)
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2870 once merged>
 - 2026-12-04T09:24Z run 5 end (lease released). Next run: read run 47306100264 (DqSidebar/AppMenu), then the launchpad pages (LpToday 28/13 first).
+- 2026-12-04T09:24Z coordinator: thematiq#2870 was already MERGED b0ad7830 (at head 4f58213e, which contains cec62322); this NEEDS-COORDINATOR is void.
