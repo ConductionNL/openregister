@@ -190,6 +190,8 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 		$response = $controller->index();
 		$actual = ['calls' => $this->calls, 'status' => $response->getStatus(), 'data' => $response->getData()];
 		$this->compare($this->dataName(), $actual);
+		// The Registers page carries listAnswer(); it must equal the endpoint's body.
+		$this->assertSame($response->getData(), $controller->listAnswer(params: $case['params']));
 	}
 
 	private function registerService(): RegisterService {

@@ -317,12 +317,29 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		// Get request parameters for filtering and searching.
 		$params = $this->request->getParams();
 
+		return RevalidatedJson::response(data: $this->listAnswer(params: $params));
+	}//end index()
+
+	/**
+	 * What GET /api/registers answers for the given request parameters.
+	 *
+	 * The list endpoint and the Registers page (which carries the answer as
+	 * initial state, RegisterListBootRead) both build it here, so the two can
+	 * never differ.
+	 *
+	 * @param array<string, mixed> $params The request parameters (`_extend`, paging, `filters`).
+	 *
+	 * @return array{results: array<int, array<string, mixed>>} The answer body.
+	 *
+	 * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-a-list-page-renders-from-the-list-its-page-carries
+	 */
+	public function listAnswer(array $params): array {
 		// Note: search parameter not currently used in this endpoint.
 		$extend = $this->extendList(extend: ($params['_extend'] ?? []));
 		$registers = $this->anonymousVisible(registers: $this->listedRegisters(params: $params));
 
-		return RevalidatedJson::response(data: ['results' => $this->serializedList(registers: $registers, extend: $extend)]);
-	}//end index()
+		return ['results' => $this->serializedList(registers: $registers, extend: $extend)];
+	}//end listAnswer()
 
 	/**
 	 * An `_extend` value as a list.

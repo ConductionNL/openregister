@@ -172,3 +172,19 @@ sidebar a route shows MUST NOT change.
 - **GIVEN** the schemas list route
 - **WHEN** the page renders
 - **THEN** no route sidebar SHALL be shown
+
+### Requirement: A list page renders from the list its page carries
+
+The Registers page (`/registers`) MUST carry what `GET /api/registers?_extend[]=schemas&_extend[]=@self.stats`
+answers the signed-in user as the `registers_list` initial state, built by the same code the endpoint
+answers with. The register store's first full-list read of a page load MUST take that copy instead of a
+request, synchronously, so the page's cards render in the app's mount; every later read, a search read,
+and a page without the copy MUST read the endpoint. A guest gets no copy, and a copy that cannot be built
+MUST be left out so the page reads the endpoint as before.
+
+#### Scenario: The Registers page renders its cards without waiting for the list read
+- **GIVEN** a signed-in user opens `/index.php/apps/openregister/registers`
+- **WHEN** the page renders
+- **THEN** the page carries `registers_list` with the same `results` the list endpoint answers that user
+- **AND** the register store's first list read sets the list without a request
+- **AND** a refresh after a change reads the endpoint

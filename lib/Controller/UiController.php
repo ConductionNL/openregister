@@ -17,6 +17,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\RegisterListBootRead;
 use OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -58,9 +59,10 @@ class UiController extends Controller {
 	 * Initializes controller with application name and request object.
 	 * Calls parent constructor to set up base controller functionality.
 	 *
-	 * @param string                       $appName   The application name
-	 * @param IRequest                     $request   The HTTP request object
-	 * @param ShellBootReadsInterface|null $bootReads The shell reads the page carries; null renders without them
+	 * @param string                       $appName      The application name
+	 * @param IRequest                     $request      The HTTP request object
+	 * @param ShellBootReadsInterface|null $bootReads    The shell reads the page carries; null renders without them
+	 * @param RegisterListBootRead|null    $registerList The register list the Registers page carries; null renders without it
 	 *
 	 * @return void
 	 *
@@ -70,6 +72,7 @@ class UiController extends Controller {
 		string $appName,
 		IRequest $request,
 		private readonly ?ShellBootReadsInterface $bootReads=null,
+		private readonly ?RegisterListBootRead $registerList=null,
 	) {
 		// Call parent constructor to initialize base controller.
 		parent::__construct(appName: $appName, request: $request);
@@ -119,12 +122,15 @@ class UiController extends Controller {
 	 *
 	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
 	 *
-	 * @spec exclude Trivial SPA-mount route stub: delegates to makeSpaResponse() for client-side routing.
-	 *   SPA-mount contract owned by no-code-app-builder via retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-1.
+	 * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-a-list-page-renders-from-the-list-its-page-carries
 	 */
 	public function registers(): TemplateResponse {
 		// Return SPA template response (routing handled client-side).
-		return $this->makeSpaResponse();
+		$response = $this->makeSpaResponse();
+		// The page's register list rides along, so its cards render at mount.
+		$this->registerList?->provide();
+
+		return $response;
 	}//end registers()
 
 	/**

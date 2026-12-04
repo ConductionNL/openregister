@@ -1,3 +1,4 @@
+import { loadState } from '@nextcloud/initial-state'
 import { defineStore } from 'pinia'
 import { Register } from '../../entities/index.js'
 import {
@@ -249,6 +250,41 @@ function importAndRefresh(store, request) {
 	})
 }
 
+// Whether this page load's copy of the register list was used.
+let pageListTaken = false
+
+/**
+ * The register list the page was rendered with (`registers_list` initial
+ * state: what GET /api/registers?_extend[]=schemas&_extend[]=@self.stats
+ * answers the signed-in user; only the Registers page carries it), once per
+ * page load. Every later read, and a page without it, asks the endpoint.
+ *
+ * @return {Array<object>|null} The registers, or null when there are none to take.
+ * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-a-list-page-renders-from-the-list-its-page-carries
+ */
+export function takeRegisterListFromPage() {
+	if (pageListTaken) {
+		return null
+	}
+	pageListTaken = true
+	try {
+		const data = loadState('openregister', 'registers_list', null)
+		return data !== null && typeof data === 'object' && Array.isArray(data.results) ? data.results : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * Forget that the page's copy was used (tests).
+ *
+ * @return {void}
+ * @spec exclude Test seam: resets module state between tests.
+ */
+export function resetRegisterListFromPage() {
+	pageListTaken = false
+}
+
 // Module-scoped single-flight token for refreshRegisterList. The endpoint is
 // expensive (~5-16s with _extend=schemas + @self.stats on dev envs with 100+
 // registers), and every sidebar mount + AppInitializationService both call
@@ -318,15 +354,28 @@ export const useRegisterStore = defineStore('register', {
 		},
 		...listStateActions(14),
 		/**
-		 * @spec exclude Thin API passthrough — GET /api/registers list; observable contract owned by the register lifecycle backend capability.
+		 * Read the register list into the store. The first read of a page
+		 * load takes the copy the page was rendered with, when it has one.
+		 *
+		 * @param {string|null} search A search term, or null for the full list.
+		 * @return {Promise<{response: Response|null, data: Array<object>}>} The answer (`response` is null for the page's copy)
+		 * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-a-list-page-renders-from-the-list-its-page-carries
 		 */
-		/* istanbul ignore next */ // ignore this for Jest until moved into a service
+		/* istanbul ignore next */ // the endpoint read; the page's copy is covered by takeRegisterListFromPage's tests
 		async refreshRegisterList(search = null) {
 			// Single-flight: callers that pass the same `search` (or none)
 			// while a fetch is in flight share the same promise. CRUD-driven
 			// callers that pass a custom search bypass the cache.
 			if (search === null && inFlightRefresh) {
 				return inFlightRefresh
+			}
+			// The first list read of a page load takes the list the page
+			// carries (the Registers page), so its cards render in the mount
+			// instead of after the read answers behind the page's boot work.
+			const fromPage = search === null ? takeRegisterListFromPage() : null
+			if (fromPage !== null) {
+				this.setRegisterList(fromPage)
+				return { response: null, data: fromPage }
 			}
 			const endpoint = registerListUrl(search)
 			const work = (async () => {

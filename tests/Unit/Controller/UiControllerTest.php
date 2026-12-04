@@ -7,6 +7,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Controller\Support\RegisterListBootRead;
 use OCA\OpenRegister\Controller\UiController;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
@@ -187,6 +188,22 @@ class UiControllerTest extends TestCase {
 		$this->assertSpaShell($detail);
 		$this->assertSame($list->getTemplateName(), $detail->getTemplateName());
 		$this->assertSame($list->getStatus(), $detail->getStatus());
+	}
+
+	/**
+	 * The Registers page carries its register list; other pages do not ask for it.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheRegistersPageCarriesTheRegisterList(): void {
+		$registerList = $this->createMock(RegisterListBootRead::class);
+		$controller = new UiController('openregister', $this->request, null, $registerList);
+
+		$registerList->expects($this->once())->method('provide');
+
+		$this->assertSpaShell($controller->registers());
+		$this->assertSpaShell($controller->registersDetails());
+		$this->assertSpaShell($controller->schemas());
 	}
 
 	/**
