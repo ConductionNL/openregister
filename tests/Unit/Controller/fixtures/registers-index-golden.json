@@ -3025,13 +3025,13 @@
                 ]
             },
             {
-                "schemaMapper.findMultipleOptimized": [
-                    [
-                        1,
-                        2,
-                        3,
-                        500
-                    ]
+                "schemaMapper.existingIds": [
+                    1,
+                    2,
+                    2,
+                    3,
+                    500,
+                    3
                 ]
             },
             {
@@ -3460,13 +3460,13 @@
                 ]
             },
             {
-                "schemaMapper.findMultipleOptimized": [
-                    [
-                        1,
-                        2,
-                        3,
-                        500
-                    ]
+                "schemaMapper.existingIds": [
+                    1,
+                    2,
+                    2,
+                    3,
+                    500,
+                    3
                 ]
             },
             {

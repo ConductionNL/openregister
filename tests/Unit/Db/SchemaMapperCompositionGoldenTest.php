@@ -321,6 +321,24 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 		$this->assertGolden($actual, 'schema-mapper-flag-reads-golden.json');
 	}//end testFlagReadsMatchGolden()
 
+	public function testExistingIdsMatchesGolden(): void {
+		$cases = [
+			'ids, numeric strings, a slug and a repeat' => [[3, '4', 'zaak', 3, 999], [[['id' => '3'], ['id' => 4]]]],
+			'no ids reads nothing' => [[], []],
+			'only a slug reads nothing' => [['zaak'], []],
+		];
+		$actual = [];
+		foreach ($cases as $name => [$ids, $rows]) {
+			$this->queryLog = [];
+			$this->builderCount = 0;
+			$this->parameterCount = 0;
+			$this->queuedRows = $rows;
+			$actual[$name] = ['ids' => $this->makeMapper()->existingIds($ids), 'queries' => $this->queryLog];
+		}
+
+		$this->assertGolden($actual, 'schema-mapper-existing-ids-golden.json');
+	}//end testExistingIdsMatchesGolden()
+
 	public function testReferenceSearchMatchesGolden(): void {
 		$target = ['12', 'a0b1-uuid', 'zaak'];
 		$cases = [

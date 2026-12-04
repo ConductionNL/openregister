@@ -142,6 +142,17 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 
 			return $found;
 		});
+		$schemaMapper->method('existingIds')->willReturnCallback(function (array $ids) {
+			$this->calls[] = ['schemaMapper.existingIds' => $ids];
+			$found = [];
+			foreach ($ids as $id) {
+				if ((int)$id < 100) {
+					$found[(int)$id] = (int)$id;
+				}
+			}
+
+			return $found;
+		});
 		$schemaMapper->method('find')->willReturnCallback(function ($id) {
 			$this->calls[] = ['schemaMapper.find' => $id];
 			return $this->schema((int)$id);
@@ -213,10 +224,11 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 			];
 		});
 		$service->method('getSchemaObjectCounts')->willReturnCallback(function (...$args) {
-			$this->calls[] = ['registerService.getSchemaObjectCounts' => [$args[0], array_map(fn (Schema $s) => $s->getId(), $args[1])]];
+			$this->calls[] = ['registerService.getSchemaObjectCounts' => [$args[0], array_map(fn (Schema|int $s) => $s instanceof Schema ? $s->getId() : $s, $args[1])]];
 			$counts = [];
 			foreach ($args[1] as $schema) {
-				$counts[$schema->getId()] = ['total' => 10 * $schema->getId(), 'deleted' => 1, 'invalid' => 2, 'locked' => 0, 'size' => 100];
+				$id = $schema instanceof Schema ? $schema->getId() : $schema;
+				$counts[$id] = ['total' => 10 * $id, 'deleted' => 1, 'invalid' => 2, 'locked' => 0, 'size' => 100];
 			}
 
 			return $counts;

@@ -1146,6 +1146,38 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end findMultipleOptimized()
 
 	/**
+	 * Which of the given schema ids exist, without reading the schemas.
+	 *
+	 * The register list's per-schema totals need only the ids of the schemas a register
+	 * still names; hydrating every schema for that was ~19 ms of a fleet-scale boot read
+	 * (397 schemas). Same scope as findMultipleOptimized(): no organisation or RBAC filter.
+	 *
+	 * @param array<int, mixed> $ids The schema ids.
+	 *
+	 * @return array<int, int> The existing ids, keyed by themselves.
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md#requirement-the-registers-boot-read-carries-schema-ids-with-their-object-totals
+	 */
+	public function existingIds(array $ids): array {
+		$wanted = array_values(array_unique(array_map('intval', array_filter($ids, 'is_numeric'))));
+		$found  = [];
+		foreach (array_chunk($wanted, self::MAX_IN_LIST_SIZE) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('id')
+				->from('openregister_schemas')
+				->where($qb->expr()->in('id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+			$result = $qb->executeQuery();
+			while (($row = $result->fetch()) !== false) {
+				$found[(int) $row['id']] = (int) $row['id'];
+			}
+
+			$result->closeCursor();
+		}
+
+		return $found;
+	}//end existingIds()
+
+	/**
 	 * The schemas with the given ids, keyed by id, unresolved.
 	 *
 	 * @param array<int, mixed> $ids The ids, at most MAX_IN_LIST_SIZE.

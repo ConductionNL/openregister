@@ -442,9 +442,13 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		$wantsSchemaStats = ($wantsStats === true && in_array('@self.schemaStats', $extend, true) === true);
 		$statsByRegisterId = null;
 		$schemasById = [];
-		if ($wantsStats === true && (in_array('schemas', $extend, true) === true || $wantsSchemaStats === true)) {
+		if ($wantsStats === true && in_array('schemas', $extend, true) === true) {
 			// One batched schema read for the counts and the expansion alike.
 			$schemasById = $this->statistics->schemasOf(registers: $registers);
+			$statsByRegisterId = $this->statistics->schemaCounts(registers: $registers, schemasById: $schemasById);
+		} else if ($wantsSchemaStats === true) {
+			// Totals without the expansion: the counts need only the ids of the schemas that exist.
+			$schemasById = $this->statistics->schemaIdsOf(registers: $registers);
 			$statsByRegisterId = $this->statistics->schemaCounts(registers: $registers, schemasById: $schemasById);
 		}
 
@@ -475,7 +479,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * A schema id the batched read did not resolve (an orphan, a uuid or slug) gets no entry.
 	 *
 	 * @param array<int, array<string, mixed>> $registers         The serialized registers.
-	 * @param array<int, mixed>                $schemasById       The schemas of the page, by id.
+	 * @param array<int, mixed>                $schemasById       The page's existing schema ids (or schemas), by id.
 	 * @param array<int, array>|null           $statsByRegisterId The schema counts per register id.
 	 *
 	 * @return array<int, array<string, mixed>> The registers with a `schemaStats` map.
