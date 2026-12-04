@@ -268,3 +268,4 @@ RUNNING 2026-12-04T11:27:15Z
 NOTE PIN frankendesk DOSSIQ_REF=ebf2b627e0bd337fc960c203e9e27c5fd283bc35
 MEASURING frankendesk run 47327669446 (dispatched by FD 11:42Z at workspace-demo main 979e48c pins: thematiq e334052, dossiq ebf2b62; boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Left open on Sidebar: Instellingen colour/filled gear (set CSS) after the re-measure. Event needed: that run completes; next FD run publishes it. Lease released.
 RUNNING 2026-12-04T12:27:12Z
+- 2026-12-04T12:27Z MEASURED frankendesk 20261204-1157 reports/frankendesk/20261204-1157: frankendesk-AppMenu 21/0, frankendesk-Header 6/0, frankendesk-Sidebar 3/0 (workspace-demo Image run 47327669446 at main 979e48c: thematiq e334052, dossiq ebf2b62; Sidebar 12->3: Personen/Hulp/Instellingen, caption, pinned views, counts now present)
