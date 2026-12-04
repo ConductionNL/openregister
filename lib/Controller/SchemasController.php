@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterface;
+use OCA\OpenRegister\Controller\Support\EncodedJsonResponse;
 use OCA\OpenRegister\Controller\Support\RevalidatedJson;
 use OCA\OpenRegister\Controller\Support\SchemaRemoval;
 use OCA\OpenRegister\Controller\Support\SchemasControllerServices;
@@ -101,6 +102,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\DB\Exception as DBException;
 use OCP\IRequest;
 use Psr\Container\ContainerInterface;
@@ -355,7 +357,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @PublicPage
 	 *
-	 * @return JSONResponse JSON response with array of schemas
+	 * @return Response JSON response with array of schemas (a cached plain list is not a JSONResponse)
 	 *
 	 * @psalm-return JSONResponse<200,
 	 *     array{results: list<array<string, mixed>>}, array<never, never>>
@@ -371,7 +373,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
-	public function index(): JSONResponse {
+	public function index(): Response {
 		// Get request parameters for filtering and searching.
 		$params = $this->withClassificationFilter(params: $this->request->getParams());
 		if ($params instanceof JSONResponse) {
@@ -380,6 +382,23 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		$extend = $this->extendList(extend: ($params['_extend'] ?? []));
 
+		$cached = $this->cachedPlainList(params: $params);
+		if ($cached !== null) {
+			return $cached;
+		}
+
+		return RevalidatedJson::response(data: ['results' => $this->listedSchemas(params: $params, extend: $extend)]);
+	}//end index()
+
+	/**
+	 * The listed schemas as the answer carries them.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 * @param mixed                $extend The `_extend` list.
+	 *
+	 * @return array<int, array<string, mixed>> The serialized schemas.
+	 */
+	private function listedSchemas(array $params, mixed $extend): array {
 		$schemas    = $this->visibleSchemas(schemas: $this->linkedTypeListing(params: $params));
 		$schemasArr = $this->withExtendedBy(schemasArr: array_map(fn ($schema) => $this->forCaller(schema: $schema->jsonSerialize()), $schemas));
 
@@ -388,8 +407,80 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			$schemasArr = $this->withSchemaStats(schemasArr: $schemasArr);
 		}
 
-		return RevalidatedJson::response(data: ['results' => $schemasArr]);
-	}//end index()
+		return $schemasArr;
+	}//end listedSchemas()
+
+	/**
+	 * The parameterless list of a signed-in reader, from the host-local answer cache.
+	 *
+	 * Every OpenRegister page reads it at boot, and it is the same answer for every signed-in
+	 * reader: every stored schema, no tenancy filter, nothing caller-dependent (visibleSchemas()
+	 * and forCaller() narrow only anonymous reads). The encoded answer is kept under a key of
+	 * every row's id and `updated` stamp and the mapper's write generation; a miss builds it as
+	 * before and keeps it. Anonymous readers, any parameter, and a host without a local cache
+	 * get the answer built as before.
+	 *
+	 * @param array<string, mixed> $params The request parameters (after the classification check).
+	 *
+	 * @return Response|null The answer, or null to build it.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	private function cachedPlainList(array $params): ?Response {
+		unset($params['_route']);
+		if ($params !== [] || $this->isAnonymousRequest() === true) {
+			return null;
+		}
+
+		$key = $this->schemaMapper->listAnswerKey(caller: 'signed-in');
+		if ($key === null) {
+			return null;
+		}
+
+		$encoded = $this->schemaMapper->cachedListAnswer(key: $key);
+		if ($encoded === null) {
+			try {
+				$encoded = (new EncodedJsonResponse(data: ['results' => $this->listedSchemas(params: [], extend: [])]))->encoded();
+			} catch (\JsonException) {
+				return null;
+			}
+
+			$this->schemaMapper->keepListAnswer(key: $key, encoded: $encoded);
+		}
+
+		return RevalidatedJson::fromEncoded(encoded: $encoded, gzipped: $this->gzippedFor(key: $key, encoded: $encoded));
+	}//end cachedPlainList()
+
+	/**
+	 * The cached answer gzip-compressed when the client accepts gzip, kept beside it; else null.
+	 *
+	 * The answer would otherwise be compressed again on every read: Nextcloud gzips every
+	 * JSONResponse in PHP at level 6 (~60 ms for 1.9 MB on the reference stack).
+	 *
+	 * @param string $key     The answer's key.
+	 * @param string $encoded The encoded answer.
+	 *
+	 * @return string|null The compressed answer, or null to send it as it is.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	private function gzippedFor(string $key, string $encoded): ?string {
+		if (preg_match('/(^|,)\\s*gzip\\s*(;\\s*q=(1(\\.0*)?|0\\.0*[1-9]\\d*))?\\s*(,|$)/i', (string) $this->request->getHeader('Accept-Encoding')) !== 1) {
+			return null;
+		}
+
+		$gzipped = $this->schemaMapper->cachedListAnswer(key: $key . ':gzip');
+		if ($gzipped === null) {
+			$gzipped = gzencode($encoded, 4);
+			if ($gzipped === false) {
+				return null;
+			}
+
+			$this->schemaMapper->keepListAnswer(key: $key . ':gzip', encoded: $gzipped);
+		}
+
+		return $gzipped;
+	}//end gzippedFor()
 
 	/**
 	 * Pass a `classification` filter to the list only when it is one of the vocabulary values.
