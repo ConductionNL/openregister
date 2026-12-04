@@ -58,3 +58,4 @@
 - 2026-12-04T09:27Z run 5 end (lease released).
 - 2026-12-04T09:26Z coordinator: thematiq#2871 MERGED 84d7654f23f181c540338c8de1d254236a56cbd9 [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-04T09:27Z thematiq#2871 MERGED 84d7654f. Nothing of BHP open. FOR workspace-demo: baarn THEMATIQ_REF=84d7654f. Next run: read MEASURING run 47306100264, then LpToday.
+- RUNNING 2026-12-04T09:42Z
