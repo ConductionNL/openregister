@@ -455,3 +455,4 @@ RUNNING 2026-12-04T08:10:21Z
 - Done since 12:06: "Widgets aanpassen" instead of "Meer" (two medium), the summary sentence, no dot in Mijn werk and a grey bar for the case that waits on the company, mail "sender: subject" on one line, file and Agenda meta lines.
 RUNNING 2026-12-04T08:35:04Z
 - 2026-12-04T08:35Z run 111: zuiddrecht guard run 47295294804 still in_progress (started 08:10Z). Coordinator's 08:34 fix list is from gh-20261204-0704; 20261204-0748 already shows kvk-Dashboard 0/0, so nothing to build. Next event: run 47295294804 completed; if no zuiddrecht board is above baseline, KD writes DONE. Lease released.
+- 2026-12-04T08:37Z NOTE KD (from coordinator, Ruben): launchpad's default dashboard hero tiles show the Sendent logo WITH its wordmark; it must match the Conduction and Nextcloud tiles: logo mark only, no wordmark (launchpad default dashboard seed/assets). Small fix, own PR.
