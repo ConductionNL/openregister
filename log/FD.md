@@ -236,3 +236,4 @@ MEASURE-REQUEST frankendesk (workspace-demo main 507ebc6: THEMATIQ_REF=b9faf3b, 
 - 2026-12-04T06:49Z coordinator: 06:48 frankendesk request dispatched as run 47284289649 (thematiq b9faf3b, workspace-demo main, all 9 boards); run 47283288313 cancelled.
 - 2026-12-04T06:58Z coordinator: both frankendesk requests (06:48 b9faf3b and the later 98e6ac2 + dossiq c608236) run as one: run 47285433927, all 9 boards, thematiq 98e6ac2 (contains b9faf3b), dossiq c608236; run 47284289649 cancelled.
 - 2026-12-04T07:01Z coordinator: MEASURING frankendesk run 47285433927 (thematiq 98e6ac2, dossiq c608236, all 9 boards; artifact compdiff-frankendesk). Read it per BUILD-BRIEF 'Lanes measure themselves'; first lane to read it publishes for both.
+RUNNING 2026-12-04T07:27:06Z
