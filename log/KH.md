@@ -532,3 +532,4 @@ RUNNING 2026-12-04T09:07:53Z
 - 2026-12-04T09:09:03Z run 101 end. Event needed: dossiq#8144 merged and run 47300997934 completed. Lease released.
 - 2026-12-04T09:10Z coordinator: dossiq#8144 MERGED c47de4a4caeb4b1576a5e13aa91b4507295ca33a [skip ci]; NEEDS-COORDINATOR cleared. NOTE PIN kvk DOSSIQ_REF=c47de4a4caeb4b1576a5e13aa91b4507295ca33a is yours.
 - 2026-12-04T09:10:07Z dossiq#8144 MERGED c47de4a4caeb4b1576a5e13aa91b4507295ca33a (by coordinator); NEEDS-COORDINATOR cleared. NOTE PIN kvk DOSSIQ_REF=c47de4a4caeb4b1576a5e13aa91b4507295ca33a (Sanne's UBO session meta line; supersedes 46fd90ec in the run-100 apps.env plan). Event needed: run 47300997934 completed.
+RUNNING 2026-12-04T09:20:09Z
