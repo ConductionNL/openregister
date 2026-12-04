@@ -36,3 +36,4 @@
 - MEASURE-REQUEST (newest wins) zuiddrecht STYLE=baarn THEMATIQ_REF=7950eb4 WORKSPACE_DEMO_REF=c4c2c65 boards=DqHeader,DqSidebar,AppMenu,NcLogin
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2865 once merged>
 - 2026-12-04T08:52Z run 4 end (lease released). Next run: DqSidebar 18 high (report reports/zuiddrecht-baarn of run 47293579488, not yet published to this branch: download artifact compdiff-zuiddrecht-baarn of run 47293579488), then AppMenu 27 high; another run took the Zuiddrecht texts.
+- MEASURED zuiddrecht-baarn 20261204-0833 reports/zuiddrecht-baarn/20261204-0833 (run 47293579488, thematiq f9a0afc = #2851+#2852+#2860, workspace-demo#83) AppMenu 27/0 DqHeader 12/0 DqSidebar 18/0 LpDepartment 11/5 LpIntranet1440 18/6 LpManagement1440 17/7 LpStart 14/6 LpToday 28/13 NcLogin 2/4
