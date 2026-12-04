@@ -477,3 +477,4 @@ RUNNING 2026-12-04T09:07:14Z
 - 2026-12-04T09:21:35Z MEASURED kvk 20261204-0917 reports/kvk/20261204-0917 (run 47300997934, published by KH; dossiq 46fd90ec, launchpad 6aa2f934, workspace-demo 530f29e): kvk-AppMenu 0/0, kvk-Dashboard 0/0, kvk-LpTeamLead 0/0, kvk-LpStart 3/0.
 RUNNING 2026-12-04T09:32:35Z
 - 2026-12-04T09:32Z run 114: run 47304847578 still in Build (in_progress since 09:15Z). workspace-demo#98 merge refused again in this box; NEEDS-COORDINATOR merge workspace-demo#98 ([skip ci] squash) stands. Next event: run 47304847578 completed; judge artifact loading-zuiddrecht. Lease released.
+- 2026-12-04T09:34Z coordinator: workspace-demo#98 MERGED 55ab7f2d7b4f5fecb3207abf6f5e9a671751483a [skip ci]; NEEDS-COORDINATOR cleared.
