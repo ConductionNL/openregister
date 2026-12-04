@@ -4178,3 +4178,4 @@ A product or access-control question that FINISH-ORDER.md DECISIONS does not ans
 - 2026-12-04T00:26:47Z coordinator relayed HANDBACK movie-zuiddrecht dossiq@020987a82cbf281a85a4770ec19c3fac612f48ab to workspace-demo (apps-extra-96)
 - 2026-12-04T00:26:47Z coordinator relayed HANDBACK or-main openregister@36c5afdc8f40d43fe18c6244950c9f3ae6270702 to workspace-demo (apps-extra-96)
 - 2026-12-04T00:26:47Z coordinator relayed HANDBACK part2 learniq@de91d3ee313b18a1cb4b5d2e03094142ba23ed94 to workspace-demo (apps-extra-96)
+- 2026-12-04T00:27:23Z demo-movie-zuiddrecht NOTE: nextcloud-vue development 7ca1c398 (#2774, presence sentence for the Zuiddrecht movie) is still unpublished: npm dev is 2.312.0-dev.5 (3 Dec 14:46Z, gitHead fdcdc3d4), and the 00:26Z sweep released launchpad thematiq dossiq portaliq but not nextcloud-vue. RELEASE PLEASE nextcloud-vue (development -> @dev); after dev.6 this lane bumps dossiq with npm i @conduction/nextcloud-vue@dev. [skip ci]
