@@ -6345,3 +6345,7 @@ live-pipelinq-1 idle
 2026-12-04T01:02:50Z helper-dossiq-2 ended: merged dossiq #8050 #8054 #8057; nothing else startable in dossiq without a decision, another app or a lease.
 2026-12-04T01:04:40Z b-launchpad opened launchpad#3261 (archives kvk-dashboard-work-muted-mark, ticks kvk-team-lead-team-plain lock bump; both unblocked by #3254's 2.312.0-dev.6 lock), MERGE PLEASE queued (merge refused here). Rest open in launchpad: compdiff/re-measure (coordinator, lane PX), standard-navigation 1.3 (gate-107), title-cell-end-trim thematiq band, nc-widget-items-on-the-declared-api 2.1 (perf-K1, waits on nc-vue#2775 in a -dev release). [skip ci]
 2026-12-04T01:21:45Z helper-dossiq-3 run end: no startable dossiq or portaliq change left (dossiq: remaining tasks wait on demo-host drains, integriq/shillinq installs, Ruben's answers or other lanes (frankendesk FD, tenders/supervision held by dossiq-2/5); portaliq: 4.3/5.5/T05 wait on the demo-host drain; demo-ministry tasks leased by demo-ministry).
+2026-12-04T01:30:43Z perf-K1 merged dossiq#8042: floor Dashboard (Dutch reader, + pipelinq#4575) 694 -> 652 ms, -2.4 MB decoded JS
+2026-12-04T01:30:43Z perf-K1 merged pipelinq#4575: (same pair as dossiq#8042) floor Dashboard 694 -> 652 ms
+2026-12-04T01:30:43Z perf-K1 merged launchpad#3257: kvk/Dashboard 1420 -> 1351 ms, kvk/Vandaag 1034 -> 1018 ms
+2026-12-04T01:30:43Z perf-K1 merged launchpad#3255: kvk/Dashboard 1267 -> 1216 ms (effective once nextcloud-vue#2775 is merged and raised)
