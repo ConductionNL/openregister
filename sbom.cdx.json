@@ -1250,10 +1250,10 @@
       ]
     },
     {
-      "bom-ref": "opis/json-schema-2.6.2.0",
+      "bom-ref": "opis/json-schema-2.6.3.0",
       "type": "library",
       "name": "json-schema",
-      "version": "2.6.2",
+      "version": "2.6.3",
       "group": "opis",
       "description": "Json Schema Validator for PHP",
       "author": "Sorin Sarca, Marius Sarca",
@@ -1264,17 +1264,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/json-schema@2.6.2",
+      "purl": "pkg:composer/opis/json-schema@2.6.3",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/json-schema/zipball/b87b424da3fbeaab09567910fda48dc88d9dcbd8",
-          "comment": "dist reference: b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "url": "https://api.github.com/repos/opis/json-schema/zipball/fa37275e1604aee00d2868a22c432302e4455751",
+          "comment": "dist reference: fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/json-schema.git",
-          "comment": "source reference: b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "comment": "source reference: fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "type": "website",
@@ -1288,18 +1288,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/json-schema/tree/2.6.2",
+          "url": "https://github.com/opis/json-schema/tree/2.6.3",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "value": "fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "b87b424da3fbeaab09567910fda48dc88d9dcbd8"
+          "value": "fa37275e1604aee00d2868a22c432302e4455751"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1308,10 +1308,10 @@
       ]
     },
     {
-      "bom-ref": "opis/string-2.1.0.0",
+      "bom-ref": "opis/string-2.2.0.0",
       "type": "library",
       "name": "string",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "group": "opis",
       "description": "Multibyte strings as objects",
       "author": "Marius Sarca, Sorin Sarca",
@@ -1322,17 +1322,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/string@2.1.0",
+      "purl": "pkg:composer/opis/string@2.2.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/string/zipball/3e4d2aaff518ac518530b89bb26ed40f4503635e",
-          "comment": "dist reference: 3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "url": "https://api.github.com/repos/opis/string/zipball/56523d2610f4bf77b7400644b4cadf578b157a11",
+          "comment": "dist reference: 56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/string.git",
-          "comment": "source reference: 3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "comment": "source reference: 56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "type": "website",
@@ -1346,18 +1346,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/string/tree/2.1.0",
+          "url": "https://github.com/opis/string/tree/2.2.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "value": "56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "3e4d2aaff518ac518530b89bb26ed40f4503635e"
+          "value": "56523d2610f4bf77b7400644b4cadf578b157a11"
         },
         {
           "name": "cdx:composer:package:type",
@@ -1366,10 +1366,10 @@
       ]
     },
     {
-      "bom-ref": "opis/uri-1.1.0.0",
+      "bom-ref": "opis/uri-1.2.0.0",
       "type": "library",
       "name": "uri",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "group": "opis",
       "description": "Build, parse and validate URIs and URI-templates",
       "author": "Marius Sarca, Sorin Sarca",
@@ -1380,17 +1380,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/opis/uri@1.1.0",
+      "purl": "pkg:composer/opis/uri@1.2.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/opis/uri/zipball/0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a",
-          "comment": "dist reference: 0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "url": "https://api.github.com/repos/opis/uri/zipball/d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47",
+          "comment": "dist reference: d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "type": "vcs",
           "url": "https://github.com/opis/uri.git",
-          "comment": "source reference: 0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "comment": "source reference: d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "type": "website",
@@ -1404,18 +1404,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/opis/uri/tree/1.1.0",
+          "url": "https://github.com/opis/uri/tree/1.2.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "value": "d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "0f3ca49ab1a5e4a6681c286e0b2cc081b93a7d5a"
+          "value": "d3d5d7fd43acb178d5dc16d2e1b18b2ab8235c47"
         },
         {
           "name": "cdx:composer:package:type",
@@ -2527,10 +2527,10 @@
       ]
     },
     {
-      "bom-ref": "smalot/pdfparser-2.13.1.0",
+      "bom-ref": "smalot/pdfparser-2.14.0.0",
       "type": "library",
       "name": "pdfparser",
-      "version": "v2.13.1",
+      "version": "v2.14.0",
       "group": "smalot",
       "description": "Pdf parser library. Can read and extract information from pdf file.",
       "author": "Sebastien MALOT",
@@ -2541,17 +2541,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/smalot/pdfparser@v2.13.1",
+      "purl": "pkg:composer/smalot/pdfparser@v2.14.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/smalot/pdfparser/zipball/a71c6dd38e60a995fdb4d36e4433b8b3557c65dc",
-          "comment": "dist reference: a71c6dd38e60a995fdb4d36e4433b8b3557c65dc"
+          "url": "https://api.github.com/repos/smalot/pdfparser/zipball/7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38",
+          "comment": "dist reference: 7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38"
         },
         {
           "type": "vcs",
           "url": "https://github.com/smalot/pdfparser.git",
-          "comment": "source reference: a71c6dd38e60a995fdb4d36e4433b8b3557c65dc"
+          "comment": "source reference: 7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38"
         },
         {
           "type": "website",
@@ -2565,18 +2565,18 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/smalot/pdfparser/tree/v2.13.1",
+          "url": "https://github.com/smalot/pdfparser/tree/v2.14.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "a71c6dd38e60a995fdb4d36e4433b8b3557c65dc"
+          "value": "7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "a71c6dd38e60a995fdb4d36e4433b8b3557c65dc"
+          "value": "7bc5b066b32d1d749a64f9bdfa8bbc60c6990a38"
         },
         {
           "name": "cdx:composer:package:type",
@@ -3501,10 +3501,10 @@
       ]
     },
     {
-      "bom-ref": "web-token/jwt-library-4.2.8.0",
+      "bom-ref": "web-token/jwt-library-4.3.0.0",
       "type": "library",
       "name": "jwt-library",
-      "version": "4.2.8",
+      "version": "4.3.0",
       "group": "web-token",
       "description": "JWT library",
       "author": "Florent Morselli, All contributors",
@@ -3515,17 +3515,17 @@
           }
         }
       ],
-      "purl": "pkg:composer/web-token/jwt-library@4.2.8",
+      "purl": "pkg:composer/web-token/jwt-library@4.3.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://api.github.com/repos/web-token/jwt-library/zipball/a1909b6b7c9171529f65e6bb6ecae615cd8a92ed",
-          "comment": "dist reference: a1909b6b7c9171529f65e6bb6ecae615cd8a92ed"
+          "url": "https://api.github.com/repos/web-token/jwt-library/zipball/62e5cad9675b9147522ad8d09e1addbea0887708",
+          "comment": "dist reference: 62e5cad9675b9147522ad8d09e1addbea0887708"
         },
         {
           "type": "vcs",
           "url": "https://github.com/web-token/jwt-library.git",
-          "comment": "source reference: a1909b6b7c9171529f65e6bb6ecae615cd8a92ed"
+          "comment": "source reference: 62e5cad9675b9147522ad8d09e1addbea0887708"
         },
         {
           "type": "website",
@@ -3534,18 +3534,124 @@
         },
         {
           "type": "vcs",
-          "url": "https://github.com/web-token/jwt-library/tree/4.2.8",
+          "url": "https://github.com/web-token/jwt-library/tree/4.3.0",
           "comment": "as detected from Composer manifest 'support.source'"
         }
       ],
       "properties": [
         {
           "name": "cdx:composer:package:distReference",
-          "value": "a1909b6b7c9171529f65e6bb6ecae615cd8a92ed"
+          "value": "62e5cad9675b9147522ad8d09e1addbea0887708"
         },
         {
           "name": "cdx:composer:package:sourceReference",
-          "value": "a1909b6b7c9171529f65e6bb6ecae615cd8a92ed"
+          "value": "62e5cad9675b9147522ad8d09e1addbea0887708"
+        },
+        {
+          "name": "cdx:composer:package:type",
+          "value": "library"
+        }
+      ]
+    },
+    {
+      "bom-ref": "web-token/jwt-rsa15-4.3.0.0",
+      "type": "library",
+      "name": "jwt-rsa15",
+      "version": "4.3.0",
+      "group": "web-token",
+      "description": "The RSA1_5 key encryption algorithm for the JWT Framework.",
+      "author": "Florent Morselli, All contributors",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:composer/web-token/jwt-rsa15@4.3.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.github.com/repos/web-token/jwt-rsa15/zipball/a5b6ab912f9d9d775a09612e504a9d97c98bb644",
+          "comment": "dist reference: a5b6ab912f9d9d775a09612e504a9d97c98bb644"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/web-token/jwt-rsa15.git",
+          "comment": "source reference: a5b6ab912f9d9d775a09612e504a9d97c98bb644"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/web-token",
+          "comment": "as detected from Composer manifest 'homepage'"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/web-token/jwt-rsa15/tree/4.3.0",
+          "comment": "as detected from Composer manifest 'support.source'"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:composer:package:distReference",
+          "value": "a5b6ab912f9d9d775a09612e504a9d97c98bb644"
+        },
+        {
+          "name": "cdx:composer:package:sourceReference",
+          "value": "a5b6ab912f9d9d775a09612e504a9d97c98bb644"
+        },
+        {
+          "name": "cdx:composer:package:type",
+          "value": "library"
+        }
+      ]
+    },
+    {
+      "bom-ref": "web-token/jwt-unsecured-4.3.0.0",
+      "type": "library",
+      "name": "jwt-unsecured",
+      "version": "4.3.0",
+      "group": "web-token",
+      "description": "Unsecured JWS (the \"none\" algorithm) for the JWT Framework.",
+      "author": "Florent Morselli, All contributors",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:composer/web-token/jwt-unsecured@4.3.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.github.com/repos/web-token/jwt-unsecured/zipball/0e092afc284993f80d57f7645385c212bb04f929",
+          "comment": "dist reference: 0e092afc284993f80d57f7645385c212bb04f929"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/web-token/jwt-unsecured.git",
+          "comment": "source reference: 0e092afc284993f80d57f7645385c212bb04f929"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/web-token",
+          "comment": "as detected from Composer manifest 'homepage'"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/web-token/jwt-unsecured/tree/4.3.0",
+          "comment": "as detected from Composer manifest 'support.source'"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:composer:package:distReference",
+          "value": "0e092afc284993f80d57f7645385c212bb04f929"
+        },
+        {
+          "name": "cdx:composer:package:sourceReference",
+          "value": "0e092afc284993f80d57f7645385c212bb04f929"
         },
         {
           "name": "cdx:composer:package:type",
@@ -4629,8 +4735,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.259.3",
-      "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.259.3",
+      "version": "2.284.0",
+      "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.284.0",
       "licenses": [
         {
           "license": {
@@ -4638,15 +4744,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.259.3",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.284.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.259.3.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.284.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e2d9653069b07fda15888dc2d60bd3324aefcaefb1f7d67f59c26a30e27c14480da705f4b79450bd75ea2f1fb84ebe05e8720f9d2651003d57030003e8bcc29b"
+              "content": "fcaa2e45dbbcc8ebddce1e94b1bdbb97e28ac127734bb5e962aece7e0da25b3ab1b7983793a4c26f028d8c39eb406118d79fe2fb387c8e2df05317e7e1cf7eb6"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4664,7 +4770,7 @@
           "name": "dialogs",
           "group": "@nextcloud",
           "version": "7.6.0",
-          "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.259.3|@nextcloud/dialogs@7.6.0",
+          "bom-ref": "openregister@1.0.0|@conduction/nextcloud-vue@2.284.0|@nextcloud/dialogs@7.6.0",
           "licenses": [
             {
               "license": {
@@ -11465,8 +11571,8 @@
       "type": "library",
       "name": "node",
       "group": "@types",
-      "version": "26.6.6",
-      "bom-ref": "openregister@1.0.0|@types/node@26.6.6",
+      "version": "26.6.11",
+      "bom-ref": "openregister@1.0.0|@types/node@26.6.11",
       "licenses": [
         {
           "license": {
@@ -11474,15 +11580,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40types/node@26.6.6",
+      "purl": "pkg:npm/%40types/node@26.6.11",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@types/node/-/node-26.6.6.tgz",
+          "url": "https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "333423fbc2b1dd7238d0e994004e90a21e7c64c36cb4d34cc27da77dddea5ac7deee70cd4aa24dcdeb389e3873e801f0ad21ce7df48bc1753ac9be3be10e1aa2"
+              "content": "b94c90d972c4cfe117877e25992dc684aae4aa7ffc154eca522291a64df8ec0b766e69cc556b2ce39cb3f1be051bfb54b66575b55ffe4d59084c8b4f44ec9e79"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -19002,8 +19108,8 @@
     {
       "type": "library",
       "name": "graphql",
-      "version": "16.15.0",
-      "bom-ref": "openregister@1.0.0|graphql@16.15.0",
+      "version": "17.1.0",
+      "bom-ref": "openregister@1.0.0|graphql@17.1.0",
       "licenses": [
         {
           "license": {
@@ -19011,15 +19117,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/graphql@16.15.0",
+      "purl": "pkg:npm/graphql@17.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/graphql/-/graphql-16.15.0.tgz",
+          "url": "https://registry.npmjs.org/graphql/-/graphql-17.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "df6933f4579ca210e20bfb607158b09d15ccec71415533e25bba473be0e290a388e4a8e153f8cd50b391797b2b16ab7658061b13dc455ec4df7c9c3a8933bcab"
+              "content": "24a08e6bbad240dae47adfc9161bae6bcea196350ef88229c941df2b194a0fa1447dbacb5fc8dcd450eb03428f288facf0eb2904217fe67a5871c0080875cfa5"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -29637,7 +29743,7 @@
         "psr/log-3.0.2.0",
         "spomky-labs/base64url-2.0.4.0",
         "symfony/polyfill-php83-1.43.0.0",
-        "web-token/jwt-library-4.2.8.0"
+        "web-token/jwt-library-4.3.0.0"
       ]
     },
     {
@@ -29670,19 +29776,19 @@
       ]
     },
     {
-      "ref": "opis/json-schema-2.6.2.0",
+      "ref": "opis/json-schema-2.6.3.0",
       "dependsOn": [
-        "opis/string-2.1.0.0",
-        "opis/uri-1.1.0.0"
+        "opis/string-2.2.0.0",
+        "opis/uri-1.2.0.0"
       ]
     },
     {
-      "ref": "opis/string-2.1.0.0"
+      "ref": "opis/string-2.2.0.0"
     },
     {
-      "ref": "opis/uri-1.1.0.0",
+      "ref": "opis/uri-1.2.0.0",
       "dependsOn": [
-        "opis/string-2.1.0.0"
+        "opis/string-2.2.0.0"
       ]
     },
     {
@@ -29781,7 +29887,7 @@
       "ref": "react/promise-3.3.0.0"
     },
     {
-      "ref": "smalot/pdfparser-2.13.1.0",
+      "ref": "smalot/pdfparser-2.14.0.0",
       "dependsOn": [
         "symfony/polyfill-mbstring-1.43.3.0"
       ]
@@ -29858,7 +29964,7 @@
         "psr/http-client-1.0.3.0",
         "psr/http-message-2.0.0.0",
         "psr/log-3.0.2.0",
-        "smalot/pdfparser-2.13.1.0",
+        "smalot/pdfparser-2.14.0.0",
         "yethee/tiktoken-0.10.0.0"
       ]
     },
@@ -29871,12 +29977,26 @@
       ]
     },
     {
-      "ref": "web-token/jwt-library-4.2.8.0",
+      "ref": "web-token/jwt-library-4.3.0.0",
       "dependsOn": [
         "brick/math-1.0.0.0",
         "psr/clock-1.0.0.0",
         "spomky-labs/pki-framework-1.6.3.0",
-        "symfony/deprecation-contracts-3.8.1.0"
+        "symfony/deprecation-contracts-3.8.1.0",
+        "web-token/jwt-rsa15-4.3.0.0",
+        "web-token/jwt-unsecured-4.3.0.0"
+      ]
+    },
+    {
+      "ref": "web-token/jwt-rsa15-4.3.0.0",
+      "dependsOn": [
+        "web-token/jwt-library-4.3.0.0"
+      ]
+    },
+    {
+      "ref": "web-token/jwt-unsecured-4.3.0.0",
+      "dependsOn": [
+        "web-token/jwt-library-4.3.0.0"
       ]
     },
     {
@@ -29922,20 +30042,20 @@
         "guzzlehttp/guzzle-7.17.0.0",
         "jwadhams/json-logic-php-1.5.1.0",
         "minishlink/web-push-11.0.0.0",
-        "opis/json-schema-2.6.2.0",
+        "opis/json-schema-2.6.3.0",
         "phpoffice/phpspreadsheet-5.12.0.0",
         "phpseclib/phpseclib-4.0.4.0",
         "react/async-4.3.0.0",
         "react/event-loop-1.6.0.0",
         "react/promise-3.3.0.0",
-        "smalot/pdfparser-2.13.1.0",
+        "smalot/pdfparser-2.14.0.0",
         "symfony/process-6.4.49.0",
         "symfony/uid-6.4.32.0",
         "symfony/workflow-6.4.37.0",
         "symfony/yaml-7.4.24.0",
         "theodo-group/llphant-1.10.12.0",
         "twig/twig-3.31.1.0",
-        "web-token/jwt-library-4.2.8.0",
+        "web-token/jwt-library-4.3.0.0",
         "webonyx/graphql-php-15.39.0.0",
         "zbateson/mail-mime-parser-3.0.9.0"
       ]
