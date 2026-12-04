@@ -239,6 +239,20 @@ interface SchemaMapperInterface {
 	public function findMultipleOptimized(array $ids): array;
 
 	/**
+	 * Which of the given schema ids exist, without reading the schemas.
+	 *
+	 * Like findMultipleOptimized(), no organisation or RBAC filter applies: it answers
+	 * which ids a register's list still resolves, for callers that need only the ids.
+	 *
+	 * @param array<int, mixed> $ids The schema ids.
+	 *
+	 * @return array<int, int> The existing ids, keyed by themselves.
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md#requirement-the-registers-boot-read-carries-schema-ids-with-their-object-totals
+	 */
+	public function existingIds(array $ids): array;
+
+	/**
 	 * Finds schemas by slug
 	 *
 	 * Searches for schemas matching the given slug with optional

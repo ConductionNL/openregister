@@ -172,3 +172,29 @@ each register SHALL be counted on its own. The answer SHALL be the same as befor
 - **WHEN** a signed-in non-admin lists the registers with stats
 - **THEN** no audit trail SHALL be read and each register's audit totals SHALL be zero
 - @e2e exclude {covered by RegistersControllerTest}
+
+### Requirement: The registers boot read carries schema ids with their object totals
+
+A list of registers asked with `_extend[]=@self.stats` and `_extend[]=@self.schemaStats`
+(without `schemas`) SHALL keep each register's schema ids as ids and SHALL add a
+`schemaStats` map from each schema id the batched schema read resolved to
+`{objects: {total}}`, the same total the expanded read attaches to that schema. The
+register `stats` block SHALL be the one the expanded read with `@self.stats` returns.
+`@self.schemaStats` without `@self.stats`, or together with `schemas`, SHALL change
+nothing. OpenRegister's own pages SHALL read the registers this way and put the schemas
+in place from the schema list they read in the same wave; when that list does not hold
+a schema a register names (one hidden from the reader, or an orphan id), or either read
+fails, they SHALL read the expanded list instead, so the register list they hold is the
+same as before.
+
+#### Scenario: the Registers page on a fleet install
+- **GIVEN** 32 registers with 397 schemas
+- **WHEN** an OpenRegister page boots
+- **THEN** the register read SHALL carry schema ids and their totals instead of every schema in full
+- **AND** the register list the page holds SHALL equal the expanded read's
+- @e2e exclude {a transport change with no screen of its own; covered by RegistersControllerIndexGoldenTest, registerSchemaJoin.spec.js and the live answer comparison}
+
+#### Scenario: a register names a schema the reader's schema list does not hold
+- **WHEN** a register lists a schema id that is not in the schema list
+- **THEN** the page SHALL read the registers with `_extend[]=schemas` and `_extend[]=@self.stats`
+- @e2e exclude {covered by registerSchemaJoin.spec.js}

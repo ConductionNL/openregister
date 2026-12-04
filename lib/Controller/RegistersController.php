@@ -67,6 +67,7 @@ use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
+use OCA\OpenRegister\Service\Serializer\SchemaObjectCounts;
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -438,11 +439,16 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function serializedList(array $registers, mixed $extend): array {
 		$wantsStats = in_array('@self.stats', $extend, true);
+		$wantsSchemaStats = ($wantsStats === true && in_array('@self.schemaStats', $extend, true) === true);
 		$statsByRegisterId = null;
 		$schemasById = [];
 		if ($wantsStats === true && in_array('schemas', $extend, true) === true) {
 			// One batched schema read for the counts and the expansion alike.
 			$schemasById = $this->statistics->schemasOf(registers: $registers);
+			$statsByRegisterId = $this->statistics->schemaCounts(registers: $registers, schemasById: $schemasById);
+		} else if ($wantsSchemaStats === true) {
+			// Totals without the expansion: the counts need only the ids of the schemas that exist.
+			$schemasById = $this->statistics->schemaIdsOf(registers: $registers);
 			$statsByRegisterId = $this->statistics->schemaCounts(registers: $registers, schemasById: $schemasById);
 		}
 
@@ -450,12 +456,54 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			$registers,
 			new RegisterListExtension(extend: $extend, schemaStatsByRegisterId: $statsByRegisterId, schemasById: $schemasById)
 		);
-		if ($wantsStats === true) {
-			return $this->withRegisterStats(registers: $serialized, statsByRegisterId: $statsByRegisterId);
+		if ($wantsStats === false) {
+			return $serialized;
+		}
+
+		$serialized = $this->withRegisterStats(registers: $serialized, statsByRegisterId: $statsByRegisterId);
+		if ($wantsSchemaStats === true && in_array('schemas', $extend, true) === false) {
+			return $this->withSchemaTotals(registers: $serialized, schemasById: $schemasById, statsByRegisterId: $statsByRegisterId);
 		}
 
 		return $serialized;
 	}//end serializedList()
+
+	/**
+	 * Attach each register's per-schema object totals, keyed by schema id, next to its schema ids.
+	 *
+	 * `_extend[]=@self.schemaStats` (with `@self.stats`, without `schemas`) is the boot read of
+	 * OpenRegister's own pages: they load the schema list in the same wave, so expanding every
+	 * schema into every register sent the same schemas twice (2.1 MB of the 2.1 MB register
+	 * answer on a fleet install). The schema ids stay ids; `schemaStats` carries the one number
+	 * per schema the expansion added (`stats.objects.total`), so the client joins the two lists.
+	 * A schema id the batched read did not resolve (an orphan, a uuid or slug) gets no entry.
+	 *
+	 * @param array<int, array<string, mixed>> $registers         The serialized registers.
+	 * @param array<int, mixed>                $schemasById       The page's existing schema ids (or schemas), by id.
+	 * @param array<int, array>|null           $statsByRegisterId The schema counts per register id.
+	 *
+	 * @return array<int, array<string, mixed>> The registers with a `schemaStats` map.
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md#requirement-the-registers-boot-read-carries-schema-ids-with-their-object-totals
+	 */
+	private function withSchemaTotals(array $registers, array $schemasById, ?array $statsByRegisterId): array {
+		foreach ($registers as &$register) {
+			$counts = new SchemaObjectCounts(totals: ($statsByRegisterId[(int) $register['id']] ?? null));
+			$totals = [];
+			foreach (($register['schemas'] ?? []) as $schemaId) {
+				if (is_numeric($schemaId) === false || isset($schemasById[(int) $schemaId]) === false) {
+					continue;
+				}
+
+				$totals[(string) (int) $schemaId] = ['objects' => ['total' => $counts->totalFor(schemaId: (int) $schemaId)]];
+			}
+
+			$register['schemaStats'] = (object) $totals;
+		}
+
+		unset($register);
+		return $registers;
+	}//end withSchemaTotals()
 
 	/**
 	 * The limit and offset a list request asks for; a page with a limit sets the offset.
