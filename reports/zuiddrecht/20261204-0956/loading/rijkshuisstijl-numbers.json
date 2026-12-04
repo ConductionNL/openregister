@@ -1,0 +1,103 @@
+{
+  "board": "LpToday",
+  "route": "/apps/launchpad/",
+  "width": 1920,
+  "loaded": {
+    "shell": false,
+    "shellGround": null,
+    "contentGround": "rgb(255, 255, 255)",
+    "bodyGround": "rgb(245, 246, 247)",
+    "card": {
+      "class": "cn-widget-wrapper cn-widget-wrapper--borderless cn-widget-wrapper--flush launchpad-widget__wrapper",
+      "radius": "0px",
+      "borderTop": "0px none rgb(15, 23, 42)",
+      "padding": "0px",
+      "background": "rgba(0, 0, 0, 0)",
+      "animation": "none"
+    },
+    "animated": 1,
+    "status": null
+  },
+  "shell": {
+    "shell": false,
+    "shellGround": null,
+    "contentGround": "rgb(255, 255, 255)",
+    "bodyGround": "rgb(245, 246, 247)",
+    "card": {
+      "class": "cn-widget-wrapper cn-widget-wrapper--borderless cn-widget-wrapper--flush launchpad-widget__wrapper",
+      "radius": "0px",
+      "borderTop": "0px none rgb(15, 23, 42)",
+      "padding": "0px",
+      "background": "rgba(0, 0, 0, 0)",
+      "animation": "none"
+    },
+    "animated": 28,
+    "status": "Still loading 2 widgets"
+  },
+  "wait": {
+    "1500": {
+      "shell": false,
+      "shellGround": null,
+      "contentGround": "rgb(255, 255, 255)",
+      "bodyGround": "rgb(245, 246, 247)",
+      "card": {
+        "class": "cn-widget-wrapper cn-widget-wrapper--borderless cn-widget-wrapper--flush launchpad-widget__wrapper",
+        "radius": "0px",
+        "borderTop": "0px none rgb(15, 23, 42)",
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "animation": "none"
+      },
+      "animated": 49,
+      "status": "Loading widgets"
+    },
+    "4000": {
+      "shell": false,
+      "shellGround": null,
+      "contentGround": "rgb(255, 255, 255)",
+      "bodyGround": "rgb(245, 246, 247)",
+      "card": {
+        "class": "cn-widget-wrapper cn-widget-wrapper--borderless cn-widget-wrapper--flush launchpad-widget__wrapper",
+        "radius": "0px",
+        "borderTop": "0px none rgb(15, 23, 42)",
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "animation": "none"
+      },
+      "animated": 49,
+      "status": "Loading widgets"
+    },
+    "8000": {
+      "shell": false,
+      "shellGround": null,
+      "contentGround": "rgb(255, 255, 255)",
+      "bodyGround": "rgb(245, 246, 247)",
+      "card": {
+        "class": "cn-widget-wrapper cn-widget-wrapper--borderless cn-widget-wrapper--flush launchpad-widget__wrapper",
+        "radius": "0px",
+        "borderTop": "0px none rgb(15, 23, 42)",
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "animation": "none"
+      },
+      "animated": 42,
+      "status": "Still loading 4 widgets"
+    },
+    "14000": {
+      "shell": false,
+      "shellGround": null,
+      "contentGround": "rgb(255, 255, 255)",
+      "bodyGround": "rgb(245, 246, 247)",
+      "card": {
+        "class": "cn-widget-wrapper cn-widget-wrapper--borderless cn-widget-wrapper--flush launchpad-widget__wrapper",
+        "radius": "0px",
+        "borderTop": "0px none rgb(15, 23, 42)",
+        "padding": "0px",
+        "background": "rgba(0, 0, 0, 0)",
+        "animation": "none"
+      },
+      "animated": 42,
+      "status": "Still loading 4 widgets"
+    }
+  }
+}
