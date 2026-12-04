@@ -1,0 +1,8 @@
+clickIf: .cn-walkthrough__close not shown, nothing to click
+clickIf: .cn-walkthrough__close not shown, nothing to click
+compdiff error: page.click: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('tbody tr:has-text("Stadt Freiburg")')
+
+    at playSteps (/home/runner/work/workspace-demo/workspace-demo/design-system/scripts/screens/compdiff/steps.mjs:155:15)
+    at async file:///home/runner/work/workspace-demo/workspace-demo/design-system/scripts/screens/compdiff/compdiff.mjs:325:2
