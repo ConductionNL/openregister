@@ -125,3 +125,4 @@
 - FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2910 once merged, else a2b56511> LAUNCHPAD_REF=8151b3ab WORKSPACE_DEMO_REF=e93d1690
 - 2026-12-04T12:40Z run 12 end (lease released). Next run: read the measurement run (LpToday at 8151b3ab/a2b56511) and publish; if LpToday reads as its board (no notice bar, square cards), write FOR workspace-demo: #11 GOOD ENOUGH TO FILM with the pins. Then LpToday's acknowledgement card vs the board's announcement card, page-title arms logo, "More" button weight 600 vs 400.
 - 2026-12-04T12:36Z coordinator: thematiq#2910 MERGED 7be1e5b3334d1c4d4d0ca2df20007a7e7999cd7c [skip ci]; NEEDS-COORDINATOR cleared.
+- 2026-12-04T12:37Z thematiq#2910 MERGED 7be1e5b3 (coordinator); NEEDS-COORDINATOR cleared. FOR workspace-demo: baarn THEMATIQ_REF=7be1e5b3 LAUNCHPAD_REF=8151b3ab WORKSPACE_DEMO_REF=e93d1690
