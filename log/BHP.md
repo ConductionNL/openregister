@@ -29,3 +29,4 @@
 - 2026-12-04T08:58Z run 3: LpToday report read. Zuiddrecht still shows in Baarn texts: weather location, intranet menu "Work at Zuiddrecht", news "Municipality of Zuiddrecht", work packages "Gemeente Zuiddrecht", mail addresses. First piece: workspace-demo#93 (generic styles/<set>/weather.json applied by `./demo style`; baarn = Baarn 52.2117/5.2878). bash -n ok; not live-checked (no docker).
 - 2026-12-04T08:58Z NEEDS-COORDINATOR merge workspace-demo#93 ([skip ci] squash).
 - 2026-12-04T08:58Z run 3 end (lease released). Next run: read run 47293579488's report; then the other Zuiddrecht texts (intranet menu, news, work packages: launchpad demo:load / openregister example set; plan a generic per-style text option), then LpToday layout (top row welcome banner + tiles, no apps bar).
+- 2026-12-04T08:43Z coordinator: workspace-demo#93 MERGED 530f29e2becc6468cfead5f589b7110371c7b41b [skip ci]; NEEDS-COORDINATOR cleared.
