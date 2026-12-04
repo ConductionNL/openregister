@@ -23,3 +23,4 @@ RUNNING 2026-12-04T06:37Z
 - 2026-12-04T07:00Z coordinator: 06:59 request dispatched as run 47285693764 (launchpad 207d473, thematiq 448c51e, 5 boards); run 47281839233 cancelled. Pin relayed to workspace-demo for the ministry movie and apps.env.
 RUNNING 2026-12-04T07:00Z
 - 2026-12-04T07:01Z coordinator: workspace-demo carried the pins into demos/ministry/apps.env (branch feat/movie-browser-notifications, to main once green): LAUNCHPAD_REF=207d4738, THEMATIQ_REF=8d66d5d7 (thematiq development, contains your 448c51e2 + header fix c7f5e4f5 + red unread mark cdd86263), dossiq 0df2931a (designed Nota). The ministry movie is being re-recorded on these. Your next pins: say if 8d66d5d7 is not enough.
+- 2026-12-04T07:01Z coordinator: MEASURING ministry run 47285693764 (your 06:59 request; artifact compdiff-ministry). Also earlier full ministry run 47280088387 (all 17 boards, dev heads). Read them per BUILD-BRIEF 'Lanes measure themselves'.

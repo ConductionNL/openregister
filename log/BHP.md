@@ -1,3 +1,4 @@
 - 2026-12-04T06:18Z coordinator: lane created (Ruben 4 Dec, via workspace-demo). Wait for the MEASURED zuiddrecht-baarn line, or start on the login from the board HTML.
 - RUNNING 2026-12-04T06:42Z
 - 2026-12-04T06:46Z run 1: no MEASURED yet; started from the boards (ds=baarn). Gaps found: baarn layout has no workplace header (bar = NC default), no 264 nav, no emblem (set ships no logo; demo uploads the full wordmark as header logo), theming name stays Gemeente Zuiddrecht. Building thematiq PR (baarn layout + bar logo from uploaded header logo) and workspace-demo PR (header logo = arms emblem, name Gemeente Baarn).
+- 2026-12-04T07:01Z coordinator: MEASURING zuiddrecht-baarn run 47279957601 (style=baarn, dev heads; artifact compdiff-zuiddrecht-baarn). Read it per BUILD-BRIEF 'Lanes measure themselves'.

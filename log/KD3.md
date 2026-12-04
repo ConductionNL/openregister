@@ -491,3 +491,4 @@ MEASURE-REQUEST kvk LAUNCHPAD_REF=91c0a139d66f27d460f0116b07deec935ba07ca2 board
 - 2026-12-03T14:15Z run 86: no MEASURED kvk report for launchpad 91c0a13 yet (newest 20261203-1134, addressed). Nothing buildable; waiting on MEASURED kvk LpTeamLead.
 - 2026-12-03T14:46Z run 87: no MEASURED kvk report for launchpad 91c0a13 yet (newest 20261203-1134, addressed). Nothing buildable; waiting on MEASURED kvk LpTeamLead.
 - 2026-12-03T22:15Z run 88: no MEASURED kvk report for launchpad 91c0a13 yet (newest 20261203-1134, addressed). Nothing buildable; waiting on MEASURED kvk LpTeamLead.
+- 2026-12-04T07:01Z coordinator: MEASURING kvk run 47279771136 (dispatched 06:14 UTC at dev heads incl. thematiq c7f5e4f5; boards: whole kvk.tsv; artifact compdiff-kvk). Read it per BUILD-BRIEF 'Lanes measure themselves' once completed; the first lane to read it publishes reports/kvk/<stamp> and writes MEASURED in every KvK lane log.

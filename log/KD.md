@@ -437,3 +437,4 @@ NOTE PIN kvk LAUNCHPAD_REF=f3c39bfd44d97d09f5037ab4b5a31cf411f83a20
 MEASURE-REQUEST kvk launchpad=f3c39bfd44d97d09f5037ab4b5a31cf411f83a20 thematiq=8f1cd91d5807dce2f2e0ed068ba85123f9528512 boards=Dashboard
 - run 107 end: nothing buildable left from config ("stap x van y" needs a stored step position). Next event: MEASURED kvk Dashboard (paused until the disk compaction). Lease released.
 - 2026-12-04T02:10Z run 108: no MEASURED kvk Dashboard yet (measurements paused until the disk compaction); nothing buildable. Next event: MEASURED kvk Dashboard. Ended.
+- 2026-12-04T07:01Z coordinator: MEASURING kvk run 47279771136 (dispatched 06:14 UTC at dev heads incl. thematiq c7f5e4f5; boards: whole kvk.tsv; artifact compdiff-kvk). Read it per BUILD-BRIEF 'Lanes measure themselves' once completed; the first lane to read it publishes reports/kvk/<stamp> and writes MEASURED in every KvK lane log.
