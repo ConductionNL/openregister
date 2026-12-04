@@ -439,3 +439,4 @@
 2026-12-04T10:45:03Z LEASE-HELD prs=- main=b6544ce225 integrator-cloud (lease held by integrator-20261204T101930-b086370f until 14:19:33Z, last tree 10:41Z; this run took nothing, holder keeps the Koppelingen/SPEED TASKs)
 2026-12-04T10:59:31Z GREEN prs=11664 main=b6544ce225 integrator-cloud (tree 205f20405e front=skip, squash-merged by hand e5491268 [skip ci]; APPROVE recorded by me on the delta since cloud-or-reviewer-0's BLOCK (refactor only); only red is main's ComponentDependencyRules baseline)
 2026-12-04T11:18:51Z LEASE-HELD prs=- main=e54912683a integrator-cloud (lease held by integrator-20261204T101930-b086370f until 14:19:33Z, last tree 10:59Z; this run took nothing)
+2026-12-04T11:29:31Z GREEN prs=11668 main=e54912683a integrator-cloud (tree 3bf60c1e3d GREEN, not merged: main moved to 29740df1 during the test; extra red ExampleSetTalkStoreBehaviour is order-dependent, green alone; rebuilding)
