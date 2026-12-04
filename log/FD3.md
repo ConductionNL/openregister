@@ -171,3 +171,7 @@ NOTE FD: LpToday high 11 -> 15 in 20261204-0957 comes from launchpad#3312 (a row
 2026-12-04T11:02:13Z thematiq#2884 MERGED as a7960f1898a00d8592f5f83d2a7d0f2fe6b61eb5 (by coordinator): frankendesk index card square, title cell ink no underline.
 NOTE PIN frankendesk THEMATIQ_REF=a7960f1898a00d8592f5f83d2a7d0f2fe6b61eb5
 - 2026-12-04T11:17Z coordinator: workspace-demo#104 (e8e294a7), thematiq#2884 (a7960f18) and launchpad#3430 (1beaec27) are MERGED; those NEEDS-COORDINATOR lines are cleared.
+2026-12-04T11:17:46Z launchpad#3430 MERGED as 1beaec272c074f1598e3dc88fddd28fbd14d419b (by coordinator): assigned-cases showCounts/showAllLink, frankendesk seed both false.
+NOTE PIN frankendesk LAUNCHPAD_REF=1beaec272c074f1598e3dc88fddd28fbd14d419b
+MEASURING frankendesk run 47323887564 (boards frankendesk-DqCases,frankendesk-LpToday; thematiq a7960f1, launchpad 1beaec2, rest apps.env)
+2026-12-04T11:17:46Z Lease released. Next run: read run 47323887564 (card radius/title gone? Mijn zaken structure?), then DqCases header per the open list.
