@@ -125,3 +125,4 @@ MEASURE-REQUEST frankendesk DOSSIQ_REF=2c874715892f91830955a42bb033932707b3c02b 
 2026-12-03T21:30:15Z idle: no MEASURED frankendesk report newer than 20261201-1841 (MEASURE-REQUEST 14:21:04Z stands). Next run needs that report.
 2026-12-03T22:30:02Z idle: no MEASURED frankendesk report newer than 20261201-1841 (MEASURE-REQUEST 14:21:04Z stands). Next run needs that report.
 - 2026-12-04T06:36Z MEASURED frankendesk 20261204-0636 reports/frankendesk/20261204-0636: frankendesk-AppMenu 33/0, frankendesk-DqCase 13/10, frankendesk-DqCases 9/14, frankendesk-Header 13/0, frankendesk-LpTeamLead 13/2, frankendesk-LpToday 11/5, frankendesk-PqOrganisation notmeasured, frankendesk-Sidebar 20/0, frankendesk-SignIn 2/4 (GitHub runner, workspace-demo Image run 47279962620, app dev heads of 4 Dec 06:14 UTC)
+RUNNING 2026-12-04T06:37:52Z
