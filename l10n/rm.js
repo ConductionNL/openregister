@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Schema da destinaziun",
     "Target Type*" : "Tipo de destino*",
     "Task" : "Incumbensa",
+    "Task list" : "Glista d'incumbensas",
     "Tasks" : "Incumbensas",
     "Technical Description" : "Descripziun tecnica",
     "Technical description for developers and administrators" : "Descripziun tecnica per sviluppaders ed administraturs",

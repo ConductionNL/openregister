@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Mērķa shēma",
     "Target Type*" : "Mērķa tips*",
     "Task" : "Uzdevums",
+    "Task list" : "Uzdevumu saraksts",
     "Tasks" : "Uzdevumi",
     "Technical Description" : "Tehniskais apraksts",
     "Technical description for developers and administrators" : "Tehniskais apraksts izstrādātājiem un administratoriem",

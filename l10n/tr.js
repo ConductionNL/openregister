@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Hedef şema",
     "Target Type*" : "Hedef Tür*",
     "Task" : "Görev",
+    "Task list" : "Görev listesi",
     "Tasks" : "Görevler",
     "Technical Description" : "Teknik Açıklama",
     "Technical description for developers and administrators" : "Geliştiriciler ve yöneticiler için teknik açıklama",

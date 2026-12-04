@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Cél séma",
     "Target Type*" : "Céltípus*",
     "Task" : "Feladat",
+    "Task list" : "Feladatlista",
     "Tasks" : "Feladatok",
     "Technical Description" : "Műszaki leírás",
     "Technical description for developers and administrators" : "Műszaki leírás fejlesztők és adminisztrátorok számára",

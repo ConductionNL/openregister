@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Skema fil-mira",
     "Target Type*" : "Tip fil-Mira*",
     "Task" : "Kompitu",
+    "Task list" : "Lista ta' kompiti",
     "Tasks" : "Kompiti",
     "Technical Description" : "Deskrizzjoni Teknika",
     "Technical description for developers and administrators" : "Deskrizzjoni teknika għall-iżviluppaturi u l-amministraturi",

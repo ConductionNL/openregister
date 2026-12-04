@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Cieľová schéma",
     "Target Type*" : "Typ cieľa*",
     "Task" : "Úloha",
+    "Task list" : "Zoznam úloh",
     "Tasks" : "Úlohy",
     "Technical Description" : "Technický popis",
     "Technical description for developers and administrators" : "Technický popis pre vývojárov a správcov",

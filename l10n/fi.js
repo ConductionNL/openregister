@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Kohdeskeema",
     "Target Type*" : "Kohteen tyyppi*",
     "Task" : "Tehtävä",
+    "Task list" : "Tehtävälista",
     "Tasks" : "Tehtävät",
     "Technical Description" : "Tekninen kuvaus",
     "Technical description for developers and administrators" : "Tekninen kuvaus kehittäjille ja järjestelmänvalvojille",

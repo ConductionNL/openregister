@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Skema e synuar",
     "Target Type*" : "Lloji i Synuar*",
     "Task" : "Detyrë",
+    "Task list" : "Lista e detyrave",
     "Tasks" : "Detyra",
     "Technical Description" : "Përshkrim Teknik",
     "Technical description for developers and administrators" : "Përshkrim teknik për zhvilluesit dhe administratorët",

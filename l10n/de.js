@@ -3256,6 +3256,7 @@ OC.L10N.register(
     "Target schema" : "Zielschema",
     "Target Type*" : "Zieltyp*",
     "Task" : "Aufgabe",
+    "Task list" : "Aufgabenliste",
     "Tasks" : "Aufgaben",
     "Technical Description" : "Technische Beschreibung",
     "Technical description for developers and administrators" : "Technische Beschreibung für Entwickler und Administratoren",

@@ -49,6 +49,18 @@ describe('connectedItemActions', () => {
 		expect(addRequest('card', item, { title: 'x', boardId: 3 }, mail)).toBeNull()
 	})
 
+	it('sends the assignee and the task list a task is for', () => {
+		const request = addRequest('task', item, { title: 'Bel terug', assignee: 'annemiek', calendarId: 10 }, mail)
+		expect(request.body.assignee).toBe('annemiek')
+		expect(request.body.calendarId).toBe(10)
+	})
+
+	it('leaves assignee and list out when none is picked', () => {
+		const request = addRequest('task', item, { title: 'Bel terug' }, mail)
+		expect(request.body).not.toHaveProperty('assignee')
+		expect(request.body).not.toHaveProperty('calendarId')
+	})
+
 	it('refuses an unknown kind and an untitled task', () => {
 		expect(addRequest('poll', item, { title: 'x' }, mail)).toBeNull()
 		expect(addRequest('task', item, { title: '' }, mail)).toBeNull()

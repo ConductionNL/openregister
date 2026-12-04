@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Scéimre sprice",
     "Target Type*" : "Cineál Sprice*",
     "Task" : "Tasc",
+    "Task list" : "Liosta tascanna",
     "Tasks" : "Tascanna",
     "Technical Description" : "Cur Síos Teicniúil",
     "Technical description for developers and administrators" : "Cur síos teicniúil d'fhorbróirí agus do riarthóirí",

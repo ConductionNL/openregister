@@ -46,7 +46,8 @@ export function mailReference(mail) {
  *
  * @param {string} kind One of ADD_KINDS.
  * @param {object} obj The connected item.
- * @param {object} form What the person filled in: text, title, due (YYYY-MM-DD), boardId, stackId.
+ * @param {object} form What the person filled in: text, title, due (YYYY-MM-DD), boardId, stackId; for a task
+ *   also assignee (uid) and calendarId (the task list).
  * @param {{subject?: string, url?: string}} mail The open mail.
  * @return {{url: string, body: object}|null} The POST to make, or null when something required is missing.
  */
@@ -74,6 +75,8 @@ export function addRequest(kind, obj, form, mail) {
 		const body = { summary: title }
 		if (reference) body.description = reference
 		if (form.due) body.due = form.due
+		if (form.assignee) body.assignee = form.assignee
+		if (form.calendarId) body.calendarId = form.calendarId
 		return {
 			url: generateUrl('/apps/openregister/api/objects/{register}/{schema}/{id}/tasks', route),
 			body,

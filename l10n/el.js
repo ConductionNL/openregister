@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Σχήμα προορισμού",
     "Target Type*" : "Τύπος στόχου*",
     "Task" : "Εργασία",
+    "Task list" : "Λίστα εργασιών",
     "Tasks" : "Εργασίες",
     "Technical Description" : "Τεχνική περιγραφή",
     "Technical description for developers and administrators" : "Τεχνική περιγραφή για προγραμματιστές και διαχειριστές",

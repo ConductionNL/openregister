@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Ciljna shema",
     "Target Type*" : "Ciljna vrsta*",
     "Task" : "Naloga",
+    "Task list" : "Seznam nalog",
     "Tasks" : "Naloge",
     "Technical Description" : "Tehnički opis",
     "Technical description for developers and administrators" : "Tehnički opis za razvojne programere in administratore",
