@@ -165,3 +165,4 @@ RUNNING 2026-12-03T13:05:03Z
 - 2026-12-03T14:05Z run idle: no MEASURED kvk since 20261203-1134 and no new FIXES or NOTE PX; needs a new FIXES or NOTE PX.
 - 2026-12-03T22:25Z run idle: no MEASURED kvk since 20261203-1134 (measurements paused tonight) and no new FIXES or NOTE PX; needs a new FIXES or NOTE PX.
 - 2026-12-04T07:01Z coordinator: MEASURING kvk run 47279771136 (dispatched 06:14 UTC at dev heads incl. thematiq c7f5e4f5; boards: whole kvk.tsv; artifact compdiff-kvk). Read it per BUILD-BRIEF 'Lanes measure themselves' once completed; the first lane to read it publishes reports/kvk/<stamp> and writes MEASURED in every KvK lane log.
+- 2026-12-04T07:25Z run idle: 07:01 MEASURING named run 47279771136, which was demo=business (no compdiff-kvk; KH/KD noted it). The real kvk run 47287209339 is still in progress (KD publishes it). No new FIXES or NOTE PX; needs a new FIXES or NOTE PX, or MEASURED kvk from 47287209339.
