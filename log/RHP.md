@@ -64,3 +64,4 @@ RUNNING 2026-12-04T09:12Z
 - 2026-12-04T09:47Z run 6 end. Run 47302080112 still in progress (cancelling it was refused by this session's permission layer, so it runs out). Next run: read 47302080112 (artifact compdiff-ministry), then dispatch ministry with thematiq_ref=e0e1f33 dossiq_ref=590ea62 launchpad_ref=9c50597 boards Sidebar,Header,AppMenu,SignIn,LpToday,LpTeamLead; then the Dq boards (DqKamervragen, DqDossier, DqNota). Lease free.
 RUNNING 2026-12-04T09:32Z
 - 2026-12-04T09:32Z MEASURED ministry 20261204-0857 reports/ministry/20261204-0857 (run 47302080112; thematiq f489426, launchpad 9c50597): AppMenu 12/0, Header 13/0, LpTeamLead 27/0, LpToday 36/3, Sidebar 23/0, SignIn 2/3.
+- 2026-12-04T09:33Z MEASURING ministry run 47307599698 (dev heads: thematiq 84d7654, dossiq 4a58e74, launchpad 635589c; Sidebar, Header, AppMenu, SignIn, LpToday, LpTeamLead, DqKamervragen, DqDossier, DqNota). Next in this run: the Header flags from 0857, then DqKamervragen.
