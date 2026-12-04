@@ -9,3 +9,8 @@
 - 2026-12-04T07:17Z run 1 end (lease released). Next: launchpad pages (LpStart, LpToday, LpDepartment, LpManagement1440, LpIntranet1440) with ds=baarn vs live once MEASURED lands; seed texts still say Zuiddrecht in launchpad content (Ruben: Baarn in every text) - to check against the report.
 - RUNNING 2026-12-04T07:42Z
 - MEASURED zuiddrecht-baarn 20261204-0649 reports/zuiddrecht-baarn/20261204-0649 (run 47279957601, dev heads, before #2851/#2852/#83) AppMenu 45/0 DqHeader 12/0 DqSidebar 18/0 LpDepartment 11/5 LpIntranet1440 18/6 LpManagement1440 17/7 LpStart 14/6 LpToday 28/13 NcLogin 2/4
+- 2026-12-04T07:59Z run 2: first report read (published reports/zuiddrecht-baarn/20261204-0649; measured before #2851/#2852/#83, so the bar/arms/login gaps there are what those PRs fix). AppMenu 45 high = Nextcloud's one grid: the baarn set had no app_menu block. Opened thematiq#2860 (stacked on #2852): baarn app_menu = zuiddrecht's arrangement with Baarn texts. Local: vitest 2767/2767, lint clean, PHPUnit filter TokenSet|Golden|CssInjection|AppMenu = 9 inherited reds, identical without the change. My API merge was refused again.
+- 2026-12-04T07:59Z NEEDS-COORDINATOR merge, in order: thematiq#2851, thematiq#2852, thematiq#2860, workspace-demo#83. All [skip ci] squash.
+- MEASURING zuiddrecht-baarn run 47293579488 (ref feat/baarn-arms-and-name = workspace-demo#83, thematiq_ref=f9a0afc = #2851+#2852+#2860, all 9 boards; supersedes my 07:17 MEASURE-REQUEST)
+- FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2860 once merged>
+- 2026-12-04T07:59Z run 2 end (lease released). Next run: read run 47293579488's report, then the launchpad pages (LpToday 28 high first) and the Zuiddrecht texts in launchpad seed content.
