@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Sihtskeem",
     "Target Type*" : "Sihtmärgi tüüp*",
     "Task" : "Ülesanne",
+    "Task list" : "Ülesannete loend",
     "Tasks" : "Ülesanded",
     "Technical Description" : "Tehniline kirjeldus",
     "Technical description for developers and administrators" : "Tehniline kirjeldus arendajatele ja administraatoritele",

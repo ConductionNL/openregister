@@ -3449,6 +3449,7 @@ OC.L10N.register(
     "Target Type*" : "Target Type*",
     "Target:" : "Target:",
     "Task" : "Task",
+    "Task list" : "Task list",
     "Tasks" : "Tasks",
     "Technical Description" : "Technical Description",
     "Technical description for developers and administrators" : "Technical description for developers and administrators",

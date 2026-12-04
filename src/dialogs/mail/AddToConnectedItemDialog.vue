@@ -39,6 +39,24 @@ SPDX-License-Identifier: EUPL-1.2
 					label="title"
 					data-testid="or-add-to-item-stack" />
 			</template>
+			<template v-if="kind === 'task'">
+				<NcSelectUsers
+					v-model="assignee"
+					:options="people"
+					:inputLabel="t('openregister', 'Assignee')"
+					:loading="searchingPeople"
+					data-testid="or-add-to-item-assignee"
+					@search="searchPeople" />
+				<NcSelect
+					v-model="list"
+					:options="lists"
+					:inputLabel="t('openregister', 'Task list')"
+					:clearable="false"
+					:disabled="!assignee"
+					:loading="loadingLists"
+					label="displayName"
+					data-testid="or-add-to-item-list" />
+			</template>
 			<NcTextField
 				v-model="form.due"
 				type="date"
@@ -70,24 +88,26 @@ SPDX-License-Identifier: EUPL-1.2
 
 <script>
 /**
- * Adds a note, a task with a due date or a Deck card to an item the open mail
+ * Adds a note, a task (for a person, in one of their task lists the signed-in
+ * person may write to, with a due date) or a Deck card to an item the open mail
  * is connected to, with the mail's subject and address in it. Lives in its own
  * file (ADR-004 modal-isolation); the parent opens it by setting `kind` and
  * hears `added` or `cancel`.
  *
  * @spec openspec/specs/mail-sidebar/spec.md
  */
+import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcLoadingIcon, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
+import { generateOcsUrl, generateUrl } from '@nextcloud/router'
+import { NcButton, NcDialog, NcLoadingIcon, NcSelect, NcSelectUsers, NcTextArea, NcTextField } from '@nextcloud/vue'
 import EmailOutline from 'vue-material-design-icons/EmailOutline.vue'
 import { addRequest } from '../../mail-sidebar/connectedItemActions.js'
 
 export default {
 	name: 'AddToConnectedItemDialog',
-	components: { EmailOutline, NcButton, NcDialog, NcLoadingIcon, NcSelect, NcTextArea, NcTextField },
+	components: { EmailOutline, NcButton, NcDialog, NcLoadingIcon, NcSelect, NcSelectUsers, NcTextArea, NcTextField },
 
 	props: {
 		/** 'note', 'task' or 'card'; null keeps the dialog closed. */
@@ -110,6 +130,12 @@ export default {
 			board: null,
 			stack: null,
 			loadingBoards: false,
+			assignee: null,
+			people: [],
+			searchingPeople: false,
+			lists: [],
+			list: null,
+			loadingLists: false,
 			saving: false,
 		}
 	},
@@ -126,6 +152,8 @@ export default {
 				...this.form,
 				boardId: this.board?.id,
 				stackId: this.stack?.id,
+				assignee: this.assignee?.id,
+				calendarId: this.list?.id,
 			}, this.mail)
 		},
 	},
@@ -136,7 +164,14 @@ export default {
 			handler(kind) {
 				this.form = { text: '', title: kind && kind !== 'note' ? (this.mail.subject || '') : '', due: '' }
 				if (kind === 'card') this.loadBoards()
+				if (kind === 'task') this.startTask()
 			},
+		},
+
+		assignee(person) {
+			this.list = null
+			this.lists = []
+			if (person) this.loadLists(person.id)
 		},
 
 		board(board) {
@@ -144,6 +179,10 @@ export default {
 			this.stacks = []
 			if (board) this.loadStacks(board.id)
 		},
+	},
+
+	beforeUnmount() {
+		clearTimeout(this.peopleTimer)
 	},
 
 	methods: {
@@ -199,6 +238,81 @@ export default {
 			}
 		},
 
+		/**
+		 * A task is for the signed-in person by default.
+		 */
+		startTask() {
+			const me = meOption()
+			this.people = me ? [me] : []
+			this.assignee = me
+		},
+
+		/**
+		 * The people whose name or id matches, from the autocomplete any
+		 * signed-in user may ask; the signed-in person stays first.
+		 *
+		 * @param {string} term What was typed.
+		 */
+		searchPeople(term) {
+			clearTimeout(this.peopleTimer)
+			this.peopleTimer = setTimeout(() => this.findPeople(term), 250)
+		},
+
+		/**
+		 * Run the people search now.
+		 *
+		 * @param {string} term What was typed.
+		 */
+		async findPeople(term) {
+			const me = meOption()
+			const query = (term || '').trim()
+			const mine = me && (!query || matches(me, query)) ? [me] : []
+			if (query.length < 2) {
+				this.people = mine
+				return
+			}
+			this.searchingPeople = true
+			try {
+				const response = await axios.get(generateOcsUrl('core/autocomplete/get'), {
+					params: { search: query, itemType: ' ', itemId: ' ', 'shareTypes[]': 0, limit: 10 },
+					headers: { 'OCS-APIRequest': 'true' },
+				})
+				const found = (response.data?.ocs?.data || [])
+					.filter((entry) => entry.id && entry.id !== me?.id)
+					.map((entry) => personOption(entry.id, entry.label || entry.id))
+				this.people = [...mine, ...found]
+			} catch {
+				this.people = mine
+			} finally {
+				this.searchingPeople = false
+			}
+		},
+
+		/**
+		 * The task lists of a person that the signed-in person may write to; the
+		 * first one picked. For someone who shared no list, the signed-in
+		 * person's own lists: the task goes there with the assignee set.
+		 *
+		 * @param {string} uid The assignee.
+		 */
+		async loadLists(uid) {
+			this.loadingLists = true
+			try {
+				let lists = await fetchLists(uid)
+				const me = getCurrentUser()?.uid
+				if (lists.length === 0 && uid !== me) {
+					lists = await fetchLists(me)
+				}
+				if (this.assignee?.id !== uid) return
+				this.lists = lists
+				this.list = lists[0] || null
+			} catch {
+				this.lists = []
+			} finally {
+				this.loadingLists = false
+			}
+		},
+
 		async save() {
 			const request = this.request
 			if (!request) return
@@ -214,6 +328,52 @@ export default {
 			}
 		},
 	},
+}
+
+/**
+ * The task lists of a person the signed-in person may write to.
+ *
+ * @param {string} uid The person.
+ * @return {Promise<Array<object>>}
+ */
+async function fetchLists(uid) {
+	const response = await axios.get(generateUrl('/apps/openregister/api/integrations/tasks/lists'), { params: { user: uid } })
+	return Array.isArray(response.data) ? response.data : []
+}
+
+/**
+ * A person as the user picker shows one: avatar, name and a second line.
+ *
+ * @param {string} uid The user id.
+ * @param {string} displayName The name.
+ * @param {string} [subname] The second line.
+ * @return {object}
+ */
+function personOption(uid, displayName, subname = '') {
+	return { id: uid, user: uid, displayName, subname, label: displayName }
+}
+
+/**
+ * The signed-in person as an option, marked as "You".
+ *
+ * @return {object|null}
+ */
+function meOption() {
+	const me = getCurrentUser()
+	if (!me?.uid) return null
+	return personOption(me.uid, me.displayName || me.uid, t('openregister', 'You'))
+}
+
+/**
+ * Whether a person's name or id contains what was typed.
+ *
+ * @param {object} person The option.
+ * @param {string} query What was typed.
+ * @return {boolean}
+ */
+function matches(person, query) {
+	const needle = query.toLowerCase()
+	return person.displayName.toLowerCase().includes(needle) || person.id.toLowerCase().includes(needle)
 }
 
 /**

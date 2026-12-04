@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Schemă țintă",
     "Target Type*" : "Tip țintă*",
     "Task" : "Sarcină",
+    "Task list" : "Listă de sarcini",
     "Tasks" : "Sarcini",
     "Technical Description" : "Descriere tehnică",
     "Technical description for developers and administrators" : "Descriere tehnică pentru dezvoltatori și administratori",

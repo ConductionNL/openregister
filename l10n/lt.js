@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Paskirties schema",
     "Target Type*" : "Tikslo tipas*",
     "Task" : "Užduotis",
+    "Task list" : "Užduočių sąrašas",
     "Tasks" : "Užduotys",
     "Technical Description" : "Techninis aprašymas",
     "Technical description for developers and administrators" : "Techninis aprašymas, skirtas programuotojams ir administratoriams",

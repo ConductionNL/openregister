@@ -3544,6 +3544,7 @@ OC.L10N.register(
     "Target Type*" : "Doeltype*",
     "Target:" : "Doel:",
     "Task" : "Taak",
+    "Task list" : "Takenlijst",
     "Tasks" : "Taken",
     "Technical Description" : "Technische beschrijving",
     "Technical description for developers and administrators" : "Technische beschrijving voor ontwikkelaars en beheerders",

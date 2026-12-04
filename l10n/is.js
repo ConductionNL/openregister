@@ -3226,6 +3226,7 @@ OC.L10N.register(
     "Target schema" : "Markskema",
     "Target Type*" : "Markstegund*",
     "Task" : "Verkefni",
+    "Task list" : "Verkefnalisti",
     "Tasks" : "Verkefni",
     "Technical Description" : "Tæknileg lýsing",
     "Technical description for developers and administrators" : "Tæknileg lýsing fyrir þróunaraðila og stjórnendur",
