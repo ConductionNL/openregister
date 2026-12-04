@@ -10,3 +10,11 @@
   - The red: embedded-analytics:544 = RIG (my webpack-only rebuild after the dev.7 lockfile wiped the embed SDK). After npm run build:embed-sdk the whole file: 11/11 green.
 - Newman on 635589c2: 185 requests, 256/256 assertions green.
 # Result: no app or spec reds in the first half on 635589c2 (nc-vue dev.7); one app red fixed (#3423).
+- Second-half sweep (lane 2 ended at 10:49Z; its sweep ran on 3a919f6, before nc-vue dev.7 #3325 and #3313 navigation) on fbad2eac (after #3313 #3424 #3425 #3426 #3427 #3428; webpack + embed SDK rebuilt), header-search-is-core .. end (167 files, 1205 tests):
+  - pass 1 --workers=2 (56.9 min): 1063 passed, 61 red, 28 skipped, 53 not run.
+  - pass 2 --workers=1 (37 files without integrations-page, 454 tests, 35.6 min): 404 passed, 9 red, 11 skipped, 30 not run.
+  - SANDBOX: header-search-is-core:135 (Deck not installed), integrations-page x4 (integriq not installed), nc-vue testing/performance.js 'Workspace is usable within its budget' (php -S; known Workspace speed gap, perf lanes measure).
+  - RIG: public-share-client-ip:315/335/356 (my rig ran with ratelimit.protection + bruteforce off): with both on, 5/5 green.
+  - RIG STATE: widget-calculated-fields:226, widgets-placements-api:339, wiki-widget:132, work-packages-widget:132 = 401 / '(unknown)' principal late in the long run (as lane 2 saw); the four files alone 32 passed, 3 skipped.
+  - SPEC RED (known): setup-wizard:977, fixed by launchpad#3429 (lane 2's, still open, MERGE PLEASE queued by lane 2).
+# Result whole suite on 635589c2/fbad2eac: no app reds left; the only app red of this run (attention when column 12-hour in en) fixed in #3423.
