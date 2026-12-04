@@ -100,6 +100,15 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	private const TRUNCATE_LENGTH = 500;
 
 	/**
+	 * What a derived read renders beyond the stored row: the schema's virtual
+	 * (`materialise: false`) calculations, as `_extend=calculations` gives on REST.
+	 * Without it an agent never sees a declared value such as a lead's staleness.
+	 *
+	 * @var list<string>
+	 */
+	private const READ_EXTEND = ['calculations'];
+
+	/**
 	 * The `id` input property of the verbs that address one object.
 	 *
 	 * @var array<string, string>
@@ -505,6 +514,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'limit' => $window->pageSize,
 			'offset' => $window->offset(),
 			'filters' => $filters,
+			'extend' => self::READ_EXTEND,
 		];
 	}//end windowConfig()
 
@@ -628,7 +638,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 
 		$object = WriteCause::asLookup(fn () => $this->objectService->find(
 			id: $arguments['id'],
-			options: new ObjectFindOptions(register: $register, schema: $schema)
+			options: new ObjectFindOptions(register: $register, schema: $schema, extend: self::READ_EXTEND)
 		));
 
 		return $object->jsonSerialize();
