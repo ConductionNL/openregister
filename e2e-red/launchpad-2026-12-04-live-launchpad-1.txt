@@ -1,0 +1,8 @@
+# live-launchpad-1, 4 Dec 2026 ~01:15Z-03:10Z (session-20261204T011456-061a62cd). Own rig: NC 34.0.6 (latest-34) + PostgreSQL 16 + Redis (distributed/locking) + APCu local, php -S :8095 (8 workers, pcov off, router, post_max_size 200M), brute force off, language en; OR main 246a8e23, launchpad development f3c39bf. Seeds: tests/e2e/seed.sh + tests/integration/seed.sh, cron once. No dossiq, Deck, integriq, Mail.
+# Scope: first half of the suite (165 files, activity-feed-integration .. groupfolder-storage-backend); lane 2 holds header-search-is-core to the end.
+- Pass 1 (--workers=2 --global-timeout=0, 54 min, 1384 tests): 1254 passed, 35 red, 22 skipped, 73 not run (32 files). Mostly load timing and beforeAll timeouts on php -S with two workers.
+- Pass 2 (--workers=1, the 32 red files, 282 tests, 29 min): 278 passed, 2 red, 1 skipped, 1 not run.
+- SPEC RED fixed: dashboard-view-analytics-history.spec.ts:684 listed background jobs once with --limit=10000; 41,956 core UpdateSingleMetadata jobs (no cron) pushed SaltRotationJob past it. Pages with --offset now: launchpad#3283, green live.
+- SUITE (not app): footer-customization-render.spec.ts:172 read footerEnabled=true left by pass 1's parallel footer specs (override-defects + render-defects snapshot/restore race on the instance-wide footer on two workers). Reset to off, footer-customization*.spec.ts + the analytics file serially: 61/61 green. Run the footer specs on one worker.
+- Sandbox, not app: discover-server-services (Deck not installed) green-or-skipped serially.
+# Result: no app reds in the first half on f3c39bf.
