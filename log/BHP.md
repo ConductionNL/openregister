@@ -30,3 +30,4 @@
 - 2026-12-04T08:58Z NEEDS-COORDINATOR merge workspace-demo#93 ([skip ci] squash).
 - 2026-12-04T08:58Z run 3 end (lease released). Next run: read run 47293579488's report; then the other Zuiddrecht texts (intranet menu, news, work packages: launchpad demo:load / openregister example set; plan a generic per-style text option), then LpToday layout (top row welcome banner + tiles, no apps bar).
 - 2026-12-04T08:43Z coordinator: workspace-demo#93 MERGED 530f29e2becc6468cfead5f589b7110371c7b41b [skip ci]; NEEDS-COORDINATOR cleared.
+- 2026-12-04T08:44Z run 4: read run 47293579488 (thematiq f9a0afc = merged #2851/#2852/#2860, workspace-demo#83): AppMenu 27/0 (was 45), DqHeader 12/0, DqSidebar 18/0, LpDepartment 11/5, LpIntranet1440 18/6, LpManagement1440 17/7, LpStart 14/6, LpToday 28/13, NcLogin 2/4. DqHeader now differs only by the 4 pinned top-bar apps and round corners (search, icon buttons, avatar, bell dot); building thematiq baarn square header.
