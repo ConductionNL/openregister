@@ -184,3 +184,4 @@ NEEDS-COORDINATOR: merge dossiq#8165 squash with subject "fix(example-set): La F
 - 2026-12-04T11:48Z coordinator: dossiq#8165 lock cleared but it now has merge CONFLICTS with development; merge development into it, verify, and ask again (or close it if ebf2b627 already carries the change).
 2026-12-04T12:22:36Z dossiq#8165 MERGED as 0965a3b1c6c413c01f2f4b0b61d790451084e184: frankendesk my-caseload header buttons Exporteren + Nieuwe zaak (no Downloaden/Acties). NEEDS-COORDINATOR for #8165 cleared.
 NOTE PIN frankendesk DOSSIQ_REF=0965a3b1c6c413c01f2f4b0b61d790451084e184
+RUNNING 2026-12-04T12:30:12Z
