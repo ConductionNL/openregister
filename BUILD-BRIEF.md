@@ -218,3 +218,7 @@ RHP and BHP: as soon as the screens a movie shows (login, header, start/Vandaag 
 ## NEEDS-LOCAL is retired (4 Dec)
 
 Nothing runs on the laptop any more (C: is full), so the coordinator cannot answer NEEDS-LOCAL. Check it yourself on a GitHub runner: a compdiff spec row or a small Playwright step in workspace-demo (via a PR you merge), dispatched per "Lanes measure themselves", and judge the PNGs or the DOM numbers it writes.
+
+## Laptop in standby (4 Dec, about 10:00 UTC)
+
+The coordinator and workspace-demo sessions are offline until the laptop is back. Keep working from your hourly routine. Write every `FOR workspace-demo: #<n> DONE / GOOD ENOUGH TO FILM <pins>` line here as usual; workspace-demo reads them when it is back. A merge refused in your box (NEEDS-COORDINATOR) waits for the coordinator: put the PR in the request, then go on with the next item instead of waiting.
