@@ -20,3 +20,6 @@
 - 2026-12-04T08:29Z workspace-demo#83 merged (8fbdb04). Still open: thematiq#2852 (NEEDS-COORDINATOR merge).
 - 2026-12-04T08:29Z coordinator: thematiq#2852 MERGED eb6163d3 [skip ci]. workspace-demo#83 was already MERGED 8fbdb04f at 08:26. Left: #2860 (conflicts; merge development in, then ask again).
 - 2026-12-04T08:29Z thematiq#2852 merged (eb6163d). All BHP PRs of run 1 merged. FOR workspace-demo: baarn THEMATIQ_REF=eb6163d WORKSPACE_DEMO_REF=8fbdb04. MEASURE-REQUEST (newest wins) zuiddrecht STYLE=baarn THEMATIQ_REF=eb6163d boards=NcLogin,DqHeader,DqSidebar,AppMenu,LpStart. Next run: launchpad pages once MEASURED lands.
+- 2026-12-04T08:40Z run 3: merged development into thematiq#2852 (head 3a64262; conflicts only in generated docs, regenerated: shell-catalogue + token-sets/baarn.md) and into #2860 (head 9d6d7d7, = #2852 + app_menu). Local: vitest 2776/2776, lint clean, PHPUnit filter TokenSet|Golden|CssInjection|AppMenu|ShellCatalogue|TokenReference = the 9 inherited golden reds. My merge was refused again.
+- 2026-12-04T08:40Z NEEDS-COORDINATOR merge, in order: thematiq#2852 then thematiq#2860 (both [skip ci] squash; #2860 contains #2852, so merge #2852 first or only #2860).
+- FOR workspace-demo: baarn THEMATIQ_REF=<squash of #2860 once merged>
