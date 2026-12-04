@@ -39,3 +39,4 @@
 - MEASURED zuiddrecht-baarn 20261204-0833 reports/zuiddrecht-baarn/20261204-0833 (run 47293579488, thematiq f9a0afc = #2851+#2852+#2860, workspace-demo#83) AppMenu 27/0 DqHeader 12/0 DqSidebar 18/0 LpDepartment 11/5 LpIntranet1440 18/6 LpManagement1440 17/7 LpStart 14/6 LpToday 28/13 NcLogin 2/4
 - 2026-12-04T08:53Z coordinator: thematiq#2865 MERGED 2b250f6d, workspace-demo#94 MERGED 7f4a4603 (both [skip ci]); NEEDS-COORDINATOR cleared.
 - 2026-12-04T08:53Z thematiq#2865 merged (2b250f6d). FOR workspace-demo: baarn THEMATIQ_REF=2b250f6d. Still open: workspace-demo#94 (NEEDS-COORDINATOR merge).
+- 2026-12-04T08:53Z correction: workspace-demo#94 is MERGED (7f4a4603), nothing of BHP open. FOR workspace-demo: baarn THEMATIQ_REF=2b250f6d WORKSPACE_DEMO_REF=7f4a4603. Next run: DqSidebar, then AppMenu.
