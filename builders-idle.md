@@ -6350,3 +6350,5 @@ live-pipelinq-1 idle
 2026-12-04T01:30:43Z perf-K1 merged launchpad#3257: kvk/Dashboard 1420 -> 1351 ms, kvk/Vandaag 1034 -> 1018 ms
 2026-12-04T01:30:43Z perf-K1 merged launchpad#3255: kvk/Dashboard 1267 -> 1216 ms (effective once nextcloud-vue#2775 is merged and raised)
 2026-12-04T01:33:25Z b-thematiq run end, nothing taken: thematiq development 96e44912; no cloud/b-thematiq PR open; openspec/changes holds archive/ + kvk-detail-header-card only, its 2 tasks held by leases (task 3 compdiff: done-thematiq to 02:42Z / lane PX; task 4 late-case status hook: help-ncvue-kvk-detail-header-rest, helper-dossiq-1 to 05:09Z). Merge-first: #2740 release bump = coordinator; SudoThijn's 16 and remko48's PRs are colleagues'; #1973 #1962 beta/main; dependabot left. NEVER IDLE: launchpad all one-task compdiff/gate-107 (b-launchpad 01:04Z), dossiq/portaliq pinned helpers, other apps wound down. [skip ci]
+2026-12-04T01:49:43Z perf-K1 merged filinq#2661: plain API request with filinq 62 -> 45 ms, floor Dashboard 635 -> 575 ms, kvk/Vandaag 898 -> 804 ms
+2026-12-04T01:49:43Z perf-K1 merged filinq#2660: floor Dashboard 737 -> 691 ms, 20.88 -> 15.21 MB JS; Files 2235 -> 2160 ms
