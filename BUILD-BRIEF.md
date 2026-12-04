@@ -214,3 +214,7 @@ No new movie round until this list is done. Per item, the owning lane writes `FO
 
 RHP and BHP: as soon as the screens a movie shows (login, header, start/Vandaag page, app menu) look like their boards to a viewer, write `FOR workspace-demo: #10 GOOD ENOUGH TO FILM <pins>` (or #11), with the per-board high/medium of your last measurement; keep building toward 100% afterwards. Speed (Ruben 4 Dec): the coordinator fires the lanes of open items every 20 minutes; finish an item in as few runs as possible and write its DONE line the run it lands.
 
+
+## NEEDS-LOCAL is retired (4 Dec)
+
+Nothing runs on the laptop any more (C: is full), so the coordinator cannot answer NEEDS-LOCAL. Check it yourself on a GitHub runner: a compdiff spec row or a small Playwright step in workspace-demo (via a PR you merge), dispatched per "Lanes measure themselves", and judge the PNGs or the DOM numbers it writes.
