@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * answers it from the copy's file metadata and is bound to this contract in
  * its own registrar.
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 interface RedactionVerdictReaderInterface {
 
@@ -38,7 +38,7 @@ interface RedactionVerdictReaderInterface {
 	 *
 	 * @return string|null The verdict, or null.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public function verdictOf(int $fileId): ?string;
 }//end interface
