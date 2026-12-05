@@ -38,9 +38,10 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeInterface;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
+use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Symfony\Component\Console\Output\NullOutput;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -53,7 +54,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * @spec openspec/specs/computed-fields/spec.md
  */
-class CalculationRematerialiser {
+class CalculationRematerialiser implements CalculationRecomputeInterface {
 
 	/**
 	 * The most objects the endpoint recomputes within the request; more are queued.
@@ -65,10 +66,10 @@ class CalculationRematerialiser {
 	/**
 	 * Wire the stores, the evaluator and, for a run on behalf of a user, the permission handler.
 	 *
-	 * @param RematerialiseStorage            $storage     Register, schema and object stores.
-	 * @param RematerialiseEvaluation         $evaluation  Evaluator and reference pre-resolvers.
-	 * @param SchemaTypeConverterInterface    $types       Restores the stored form of `type: string` values the read decoded.
-	 * @param PermissionHandlerInterface|null $permissions Answers the update right of a run with an actor; null refuses every such row.
+	 * @param RematerialiseStorage               $storage    Register, schema and object stores.
+	 * @param RematerialiseEvaluation            $evaluation Evaluator and reference pre-resolvers.
+	 * @param StringTypedValuesRestorerInterface $types      Restores the stored form of `type: string` values the read decoded.
+	 * @param ObjectUpdateRightsInterface|null   $rights     Answers the update right of a run with an actor; null refuses every such row.
 	 *
 	 * @return void
 	 *
@@ -77,8 +78,8 @@ class CalculationRematerialiser {
 	public function __construct(
 		private readonly RematerialiseStorage $storage,
 		private readonly RematerialiseEvaluation $evaluation,
-		private readonly SchemaTypeConverterInterface $types,
-		private readonly ?PermissionHandlerInterface $permissions=null,
+		private readonly StringTypedValuesRestorerInterface $types,
+		private readonly ?ObjectUpdateRightsInterface $rights=null,
 	) {
 	}//end __construct()
 
@@ -110,6 +111,44 @@ class CalculationRematerialiser {
 
 		return RecomputeResult::fromRun(run: $run);
 	}//end run()
+
+	/**
+	 * The register and the schema inside it, by slug, uuid or id.
+	 *
+	 * @param int|string $register The register.
+	 * @param int|string $schema   The schema, looked up inside the register first.
+	 *
+	 * @return RegisterSchema The pair.
+	 *
+	 * @throws \Throwable When either is not found.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public function table(int|string $register, int|string $schema): RegisterSchema {
+		$found = $this->storage->registerMapper->find($register, _multitenancy: false);
+		return new RegisterSchema(
+			register: $found,
+			schema: (new SchemaRefInRegister(schemas: $this->storage->schemaMapper))
+				->find(schemaRef: $schema, register: $found, _multitenancy: false)
+		);
+	}//end table()
+
+	/**
+	 * Recompute the selection a queued argument names, as its actor or the system.
+	 *
+	 * @param array<string, mixed> $argument `{register, schema, ids|filters, actor, dryRun}`.
+	 *
+	 * @return array{touched: int, unchanged: int, failed: array<int, array{id: string, reason: string}>} The counts.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	public function recomputeQueued(array $argument): array {
+		return $this->run(
+			table: $this->table(register: $argument['register'], schema: $argument['schema']),
+			selection: RecomputeSelection::fromArgument(argument: $argument),
+			dryRun: (($argument['dryRun'] ?? false) === true)
+		)->toArray();
+	}//end recomputeQueued()
 
 	/**
 	 * How many objects a selection holds, counted up to one past the limit.
@@ -187,15 +226,11 @@ class CalculationRematerialiser {
 			return true;
 		}
 
-		if ($this->permissions === null) {
+		if ($this->rights === null) {
 			return false;
 		}
 
-		return $this->permissions->hasPermission(
-			ask: (new PermissionAsk(schema: $run->schema, action: 'update'))
-				->askedBy(userId: $run->actor, objectOwner: $entity->getOwner())
-				->about(object: $entity, register: null)
-		);
+		return $this->rights->mayUpdateObject(uuid: (string)$entity->getUuid(), userId: $run->actor);
 	}//end mayUpdate()
 
 	/**

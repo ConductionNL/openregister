@@ -25,12 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 use OCA\OpenRegister\Command\RematerialiseCalculationsCommand;
 use OCA\OpenRegister\Controller\RecomputeController;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Service\Calculation\CalculationRematerialiser;
 use OCA\OpenRegister\Service\Calculation\RecomputeResult;
 use OCA\OpenRegister\Service\Calculation\RecomputeSelection;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCP\BackgroundJob\IJobList;
+use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -47,13 +46,13 @@ class CalculationRematerialiserTest extends TestCase {
 	 * The rematerialiser over a fixture.
 	 *
 	 * @param RecomputeFixture                $fixture     The fixture.
-	 * @param PermissionHandlerInterface|null $permissions The permission handler.
+	 * @param ObjectUpdateRightsInterface|null $permissions The permission handler.
 	 *
 	 * @return CalculationRematerialiser The service.
 	 */
-	private function rematerialiser(RecomputeFixture $fixture, ?PermissionHandlerInterface $permissions=null): CalculationRematerialiser {
+	private function rematerialiser(RecomputeFixture $fixture, ?ObjectUpdateRightsInterface $permissions=null): CalculationRematerialiser {
 		[$storage, $evaluation, $types] = $fixture->wiring(test: $this);
-		return new CalculationRematerialiser(storage: $storage, evaluation: $evaluation, types: $types, permissions: $permissions);
+		return new CalculationRematerialiser(storage: $storage, evaluation: $evaluation, types: $types, rights: $permissions);
 	}//end rematerialiser()
 
 	/**
@@ -125,8 +124,8 @@ class CalculationRematerialiserTest extends TestCase {
 		$this->assertSame(0, $code);
 		$this->assertStringContainsString('Touched 3, unchanged 1, failed 0', $output->fetch());
 
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
-		$permissions->method('hasPermission')->willReturn(true);
+		$permissions = $this->createMock(ObjectUpdateRightsInterface::class);
+		$permissions->method('mayUpdateObject')->willReturn(true);
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('officer');
 		$session = $this->createMock(IUserSession::class);
@@ -137,9 +136,8 @@ class CalculationRematerialiserTest extends TestCase {
 		);
 		$controller = new RecomputeController(
 			$request,
-			new CalculationRematerialiser(storage: $storage, evaluation: $evaluation, types: $types, permissions: $permissions),
-			new SchemaCatalog($storage->registerMapper, $storage->schemaMapper, $storage->magicMapper),
-			$this->createMock(IJobList::class),
+			new CalculationRematerialiser(storage: $storage, evaluation: $evaluation, types: $types, rights: $permissions),
+			$this->createMock(CalculationRecomputeQueueInterface::class),
 			$session
 		);
 

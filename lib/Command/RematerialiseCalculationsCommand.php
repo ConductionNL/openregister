@@ -37,7 +37,7 @@ use OCA\OpenRegister\Command\Support\RematerialiseStorage;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Calculation\CalculationRematerialiser;
 use OCA\OpenRegister\Service\Calculation\RecomputeSelection;
-use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -66,7 +66,7 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @param RematerialiseStorage    $storage    Register, schema and object stores.
 	 * @param RematerialiseEvaluation $evaluation Evaluator and reference pre-resolvers.
-	 * @param SchemaTypeConverterInterface $types      Restores the stored form of `type: string` values the read decoded.
+	 * @param StringTypedValuesRestorerInterface $types      Restores the stored form of `type: string` values the read decoded.
 	 *
 	 * @return void
 	 *
@@ -77,7 +77,7 @@ class RematerialiseCalculationsCommand extends Command {
 	public function __construct(
 		private readonly RematerialiseStorage $storage,
 		RematerialiseEvaluation $evaluation,
-		SchemaTypeConverterInterface $types,
+		StringTypedValuesRestorerInterface $types,
 	) {
 		parent::__construct();
 		$this->rematerialiser = new CalculationRematerialiser(storage: $storage, evaluation: $evaluation, types: $types);

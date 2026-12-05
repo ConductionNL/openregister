@@ -37,7 +37,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Calculation;
 
-use OCA\OpenRegister\BackgroundJob\CalculationRecomputeJob;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -46,7 +45,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCP\BackgroundJob\IJobList;
+use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -93,13 +92,13 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @param SchemaCatalogInterface $catalog   The registers, the schemas and the rows that find the referring objects.
 	 * @param ContainerInterface     $container Hands out the object service on first use.
 	 * @param LoggerInterface        $logger    The logger.
-	 * @param IJobList|null          $jobList   Queues the recompute of a set larger than SYNC_LIMIT; null only logs it.
+	 * @param CalculationRecomputeQueueInterface|null $recomputeQueue Queues the recompute of a set larger than SYNC_LIMIT; null only logs it.
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly ?IJobList $jobList=null,
+		private readonly ?CalculationRecomputeQueueInterface $recomputeQueue=null,
 	) {
 	}//end __construct()
 
@@ -501,7 +500,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * Queue one recorded recompute over every object that points at the updated one, unless one is pending.
 	 *
 	 * Ten quick edits of a parent make one run: the argument names the parent,
-	 * so a run still waiting for it is found and not added again.
+	 * so the queue finds a run still waiting for it and does not add it again.
 	 *
 	 * @param RegisterSchema   $table   The register and the pointing schema.
 	 * @param ReferencePointer $pointer The pointing field and the updated object's uuid.
@@ -511,7 +510,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
 	 */
 	private function queueRecompute(RegisterSchema $table, ReferencePointer $pointer): bool {
-		if ($this->jobList === null) {
+		if ($this->recomputeQueue === null) {
 			$this->logger->warning(
 				'[ReferencedCalculationRefresher] more objects point at '.$pointer->uuid
 					.' than one save refreshes; run occ openregister:rematerialise-calculations for the rest',
@@ -524,10 +523,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 			RecomputeSelection::ofFilters(filters: $pointer->filters(), actor: null)->toArgument(),
 			['register' => $table->register->getId(), 'schema' => $table->schema->getId(), 'dryRun' => false]
 		);
-		if ($this->jobList->has(CalculationRecomputeJob::class, $argument) === false) {
-			$this->jobList->add(CalculationRecomputeJob::class, $argument);
-		}
-
+		$this->recomputeQueue->queue(argument: $argument);
 		return true;
 	}//end queueRecompute()
 

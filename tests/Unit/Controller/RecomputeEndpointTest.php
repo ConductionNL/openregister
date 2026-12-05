@@ -22,16 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\BackgroundJob\CalculationRecomputeJob;
 use OCA\OpenRegister\Controller\RecomputeController;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Service\Calculation\CalculationRematerialiser;
 use OCA\OpenRegister\Service\Calculation\RecomputeResult;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Calculation\RecomputeFixture;
 use OCP\AppFramework\Http;
-use OCP\BackgroundJob\IJobList;
+use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -44,11 +41,11 @@ use PHPUnit\Framework\TestCase;
 class RecomputeEndpointTest extends TestCase {
 
 	/**
-	 * The job list the controller queues on.
+	 * The queue the controller hands a large recompute to.
 	 *
-	 * @var IJobList&MockObject
+	 * @var CalculationRecomputeQueueInterface&MockObject
 	 */
-	private IJobList $jobList;
+	private CalculationRecomputeQueueInterface $queue;
 
 	/**
 	 * The update right asked, per object uuid.
@@ -68,11 +65,10 @@ class RecomputeEndpointTest extends TestCase {
 	 */
 	private function controller(RecomputeFixture $fixture, array $body, array $forbidden=[]): RecomputeController {
 		[$storage, $evaluation, $types] = $fixture->wiring(test: $this);
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
-		$permissions->method('hasPermission')->willReturnCallback(
-			function (PermissionAsk $ask) use ($forbidden): bool {
-				$uuid          = (string) $ask->object?->getUuid();
-				$this->asked[] = $ask->userId . ':' . $ask->action . ':' . $uuid;
+		$permissions = $this->createMock(ObjectUpdateRightsInterface::class);
+		$permissions->method('mayUpdateObject')->willReturnCallback(
+			function (string $uuid, string $userId) use ($forbidden): bool {
+				$this->asked[] = $userId . ':update:' . $uuid;
 				return in_array($uuid, $forbidden, true) === false;
 			}
 		);
@@ -84,13 +80,12 @@ class RecomputeEndpointTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, $default=null) => $body[$key] ?? $default
 		);
-		$this->jobList = $this->createMock(IJobList::class);
+		$this->queue = $this->createMock(CalculationRecomputeQueueInterface::class);
 
 		return new RecomputeController(
 			$request,
-			new CalculationRematerialiser(storage: $storage, evaluation: $evaluation, types: $types, permissions: $permissions),
-			new SchemaCatalog($storage->registerMapper, $storage->schemaMapper, $storage->magicMapper),
-			$this->jobList,
+			new CalculationRematerialiser(storage: $storage, evaluation: $evaluation, types: $types, rights: $permissions),
+			$this->queue,
 			$session
 		);
 	}//end controller()
@@ -154,8 +149,7 @@ class RecomputeEndpointTest extends TestCase {
 
 		$fixture    = new RecomputeFixture(rows: $rows);
 		$controller = $this->controller(fixture: $fixture, body: ['filters' => ['type' => 'x']]);
-		$this->jobList->expects($this->once())->method('add')->with(
-			CalculationRecomputeJob::class,
+		$this->queue->expects($this->once())->method('queue')->with(
 			$this->callback(
 				static fn (array $argument): bool => $argument['filters'] === ['type' => 'x']
 					&& $argument['actor'] === 'officer'

@@ -85,7 +85,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		});
 	}
 
-	private function refresher(?\OCP\BackgroundJob\IJobList $jobList=null): ReferencedCalculationRefresher {
+	private function refresher(?\OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface $queue=null): ReferencedCalculationRefresher {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($this->objects);
 
@@ -93,7 +93,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registers, schemas: $this->schemas, tables: $this->rows),
 			$container,
 			$this->logger,
-			$jobList
+			$queue
 		);
 	}
 
@@ -300,10 +300,8 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 		$this->rows->method('findAllInRegisterSchemaTable')->willReturn($batch);
 		$this->objects->expects($this->never())->method('saveObject');
 		$this->logger->expects($this->never())->method('warning');
-		$jobList = $this->createMock(\OCP\BackgroundJob\IJobList::class);
-		$jobList->method('has')->willReturn(false);
-		$jobList->expects($this->once())->method('add')->with(
-			\OCA\OpenRegister\BackgroundJob\CalculationRecomputeJob::class,
+		$queue = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
+		$queue->expects($this->once())->method('queue')->with(
 			$this->callback(
 				static fn (array $argument): bool => $argument['filters'] === ['caseType' => 'type-1']
 					&& $argument['ids'] === null
@@ -312,7 +310,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 			)
 		);
 
-		$this->assertSame(0, $this->refresher($jobList)->refresh($this->caseType(['startableFlows' => [1]]), null));
+		$this->assertSame(0, $this->refresher($queue)->refresh($this->caseType(['startableFlows' => [1]]), null));
 	}
 
 	/**
@@ -338,7 +336,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 				$queued[] = $argument;
 			}
 		);
-		$refresher = $this->refresher($jobList);
+		$refresher = $this->refresher(new \OCA\OpenRegister\BackgroundJob\CalculationRecomputeQueue($jobList));
 		for ($edit = 0; $edit < 10; $edit++) {
 			$refresher->refresh($this->caseType(['startableFlows' => [$edit]]), null);
 		}

@@ -29,17 +29,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\BackgroundJob\CalculationRecomputeJob;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationRematerialiser;
 use OCA\OpenRegister\Service\Calculation\RecomputeSelection;
-use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Throwable;
@@ -52,12 +49,11 @@ use Throwable;
 class RecomputeController extends Controller {
 
 	/**
-	 * Wire the rematerialiser, the catalogue that names the register and schema, the job list and the session.
+	 * Wire the rematerialiser, the recompute queue and the session.
 	 *
 	 * @param IRequest                  $request        The request.
 	 * @param CalculationRematerialiser $rematerialiser Re-evaluates and saves the rows.
-	 * @param SchemaCatalogInterface    $catalog        Finds the register and schema.
-	 * @param IJobList                  $jobList        Queues a run above the synchronous limit.
+	 * @param CalculationRecomputeQueueInterface $recomputeQueue Queues a recorded run above the synchronous limit.
 	 * @param IUserSession              $userSession    The signed-in user, whose update right each object needs.
 	 *
 	 * @return void
@@ -67,8 +63,7 @@ class RecomputeController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly CalculationRematerialiser $rematerialiser,
-		private readonly SchemaCatalogInterface $catalog,
-		private readonly IJobList $jobList,
+		private readonly CalculationRecomputeQueueInterface $recomputeQueue,
 		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -101,7 +96,7 @@ class RecomputeController extends Controller {
 		}
 
 		try {
-			$table = $this->table(register: $register, schema: $schema);
+			$table = $this->rematerialiser->table(register: $register, schema: $schema);
 		} catch (Throwable $e) {
 			return new JSONResponse(['error' => 'Register or schema not found'], Http::STATUS_NOT_FOUND);
 		}
@@ -143,27 +138,6 @@ class RecomputeController extends Controller {
 	}//end selection()
 
 	/**
-	 * The register and the schema inside it that the route names.
-	 *
-	 * @param string $register The register slug, uuid or id.
-	 * @param string $schema   The schema slug, uuid or id.
-	 *
-	 * @return RegisterSchema The pair.
-	 *
-	 * @throws Throwable When either is not found.
-	 *
-	 * @spec openspec/specs/computed-fields/spec.md
-	 */
-	private function table(string $register, string $schema): RegisterSchema {
-		$found = $this->catalog->registers()->find($register, _multitenancy: false);
-		return new RegisterSchema(
-			register: $found,
-			schema: (new SchemaRefInRegister(schemas: $this->catalog->schemas()))
-				->find(schemaRef: $schema, register: $found, _multitenancy: false)
-		);
-	}//end table()
-
-	/**
 	 * Queue the recompute as a recorded run; the operations console lists it with its counts.
 	 *
 	 * @param RegisterSchema     $table     The register and schema.
@@ -185,9 +159,9 @@ class RecomputeController extends Controller {
 				'dryRun'   => $dryRun,
 			]
 		);
-		$this->jobList->add(CalculationRecomputeJob::class, $argument);
+		$this->recomputeQueue->queue(argument: $argument);
 		return new JSONResponse(
-			['run' => ['queued' => true, 'job' => CalculationRecomputeJob::class, 'register' => $argument['register'], 'schema' => $argument['schema']]],
+			['run' => ['queued' => true, 'register' => $argument['register'], 'schema' => $argument['schema']]],
 			Http::STATUS_ACCEPTED
 		);
 	}//end queue()
