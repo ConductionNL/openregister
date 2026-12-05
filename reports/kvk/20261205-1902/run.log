@@ -1,0 +1,7 @@
+clickIf: .cn-walkthrough__close not shown, nothing to click
+compdiff error: page.waitForSelector: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid=mijn-home]') to be visible
+
+    at playSteps (/home/runner/work/workspace-demo/workspace-demo/design-system/scripts/screens/compdiff/steps.mjs:173:15)
+    at /home/runner/work/workspace-demo/workspace-demo/design-system/scripts/screens/compdiff/compdiff.mjs:325:8

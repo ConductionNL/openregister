@@ -1,0 +1,13 @@
+board	paired	flagged	missing	extra	worst
+kvk-AppMenu	21	0	0	0	
+kvk-CreateMenu	26	0	0	0	
+kvk-Dashboard	26	0	0	4	
+kvk-Header	20	0	0	0	
+kvk-LpStart	41	3	0	4	card:card@929,1027[structure meta / deadline>meta / deadline pill] || card:card@929,1117[structure meta / deadline pill>meta] || card:card@929,1297[structure meta>meta / deadline]
+kvk-LpTeamLead	32	0	1	5	
+kvk-PtCompany	4	4	13	10	card:card@0,0[header (title row) absent>present; rect.w 1440>1212; props.border.top 0>2349; props.border.right 0>2349] || pageHeader:Bakkerij De Gouden Korst ~ Inloggen bij Mijn KVK[header.fontSize 36>44; header.lineHeight 43.2>52; header.titleX 138>114; header.titleY 242>215] || card:Contact[content.firstRowInsetLeft 114>566]
+kvk-PtMessages	4	5	15	10	pageHeader:Berichten ~ Inloggen bij Mijn KVK[header.fontSize 36>44; header.lineHeight 43.2>52; header.titleX 138>114] || card:card@0,1776[content.firstRowInsetLeft 138>114; content.minInsetLeft 138>114] || card:Contact[content.firstRowInsetLeft 114>566]
+kvk-PtSignIn	6	3	8	4	card:Met je KVK-account[content.gapBelowTitle 14>56.5] || card:Contact[content.firstRowInsetLeft 114>566] || element button:button "Bel of chat"[h 48>44]
+kvk-PtStart	13	5	5	4	card:Inloggen bij Mijn KVK[rect.w 1440>1260; props.border.top 0>1640; props.border.right 0>1640; props.border.bottom 0>1640] || card:Contact[content.firstRowInsetLeft 114>566] || card:card@114,1504[header (title row) absent>present]
+kvk-Sidebar	18	0	0	0	
+kvk-SignIn	6	0	0	1	
