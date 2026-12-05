@@ -234,3 +234,4 @@ NOTE PIN frankendesk DOSSIQ_REF=fbfefcdf7849c8dcad7f1a4d368f2f330665653f
 NOTE PIN frankendesk THEMATIQ_REF=a673d7260829078bf5d47ebe983b508415867052
 MEASURING frankendesk run 47491174106 (boards DqCases,LpToday,LpTeamLead,DqCase; thematiq a673d72 incl. #2918, dossiq fbfefcd = #8199, launchpad 20d7dc5)
 2026-12-05T06:52:47Z Lease released. Next run: read run 47491174106 (DqCases titleY ~119? tabs full width? toolbar 20 under tabs? no row actions/column filters? Kolommen first?). Remaining DqCases: toolbar 5 vs 7 controls (board's Status: Open and Sortering: Termijn selects; nc-vue dropped the toolbar sort select, a Status select would duplicate the tabs: decide generic option), status as dot + text (board derives Termijn vandaag/Wacht op organisatie). Then LpToday 15/1, LpTeamLead 13/2, DqCase 13/9.
+RUNNING 2026-12-05T07:17:18Z
