@@ -348,3 +348,6 @@ RUNNING 2026-12-05T13:39:33Z
 2026-12-05T13:41:53Z thematiq#2975 MERGED as 3c58b3db03bec5f112c68af020a134cc9719588b (by FD3): frankendesk set only, DqCase stage strip as board .f-step (6px square bars done #18753c / current #000091 / open #ddd, gap 0 + 12px right pad, name 14/500 ink, open muted, meta 12 muted). Full vitest 2880 OK, stylelint/eslint clean.
 NOTE PIN frankendesk THEMATIQ_REF=3c58b3db03bec5f112c68af020a134cc9719588b
 RUNNING 2026-12-05T13:41:53Z
+2026-12-05T13:49:30Z launchpad#3539 MERGED as f197292813d39a04d997b9123a3bf069c3318082 (by FD3): frankendesk-boards Team today as board LpTeamLead (listAvatar initials 32px #e3e3fd/#000091 12px, gap 12, rows 9px 0, name 14/500, sub 12, statusMarker dot, statusIcons false, profileLinks false; the kvk seed's options with frankendesk tokens). JSON OK; PHPUnit not run (composer).
+NOTE PIN frankendesk LAUNCHPAD_REF=f197292813d39a04d997b9123a3bf069c3318082
+RUNNING 2026-12-05T13:49:30Z
