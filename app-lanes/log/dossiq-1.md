@@ -9,3 +9,8 @@ PHASE 3 TESTING
 - 2026-12-05T13:07:44Z MERGED method-decomposition-testing dossiq#8264 (8c9d369b): credential resolver phpcs fix and settings test parameter name
 - 2026-12-05T13:07:56Z START zgw-service-split-by-concern branch app-lane/dossiq-1/zgw-service-split-by-concern (build was skipped in phase 1; done now)
 - 2026-12-05T13:30:19Z PR zgw-service-split-by-concern task 2 dossiq#8273 (verified, merge refused: MERGE PLEASE queued); tasks 1,3-8 open
+- 2026-12-05T13:30:14Z TESTING done: dossiq#8264 merged (8c9d369b: ApiCredentialResolver injected container, live-verified 401 'API key is not known'; CaseReferenceCardDeclarationTest named arg). Unit 20,843 green; lint 0 errors; e2e smoke/task/decision 16 passed, 7 red outside this change (6 case-page Tasks tab missing, 1 sandbox mail sender)
+PHASE 4 ARCHIVE
+- 2026-12-05T13:30:14Z MERGED archive dossiq#8274 (84b12b25): method-decomposition archived, spec synced to openspec/specs/method-decomposition, @spec refs rewritten; follow-up change zgw-service-split-by-concern open
+- method-decomposition: all four phases done in this run; zgw-service-split-by-concern continues on its own branch
+- 2026-12-05T13:37:40Z TESTING found red: case schema rejected by OR main (undeclared handle verb from #8266); fix PR dossiq#8278 verified live, merge refused, MERGE PLEASE queued

@@ -12,3 +12,6 @@ PHASE 1 BUILD
 - 2026-12-05T13:08:40Z run 1 end: PHASE 1 BUILD continues next run with case-access 4.2 (Playwright: handler/team/assignedGroup/stranger/deelzaak on the live stack), then procedures T02+ / duplication clusters. Leases: help-dossiq-case-access-declared-not-guarded renewed.
 - 2026-12-05T13:19:49Z run 2 started (session_01D6npeRvQZADZcUDiGbnDAs), PHASE 1 BUILD continues
 - 2026-12-05T13:19:49Z MERGED dossiq#8271 ticks procedures T02 (installer + packages present, 22/24 seeders gone, 2 kept as upgrade migrations) and case-access 4.3
+- 2026-12-05T13:34:02Z MERGED dossiq#8276 procedures T13 filename half (45-sub-case-demo.json, 70-documents-of-the-case.json, test renamed; schema slugs stay as ZGW standard names)
+- 2026-12-05T13:34:02Z MERGED dossiq#8277 duplication 1.4 retired (consumer documents-on-the-case 3.3 rescoped+archived), 1.5 ticked; 3.x/4.x/5.x tracked by dossiq-3 changes, umbrella owns no code
+- 2026-12-05T13:34:02Z NOTE live stack up: NC34 + PG16 (embedded-postgres 16.14.0-beta.17 as pgu, /srv/pgdata :54329), OR main 723bae8f, dossiq development; unit suite 20823 tests, 6 errors only in CaseTypeRightsRowsListenerTest (its eval stub collides with OR's real MatrixRowsRequestedEvent when OR is on the autoload path; not in CI)
