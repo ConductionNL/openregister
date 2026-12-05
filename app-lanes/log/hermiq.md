@@ -48,3 +48,4 @@ DONE
 - 2026-12-05T19:45:00Z ARCHIVED OVERFLOW openregister/leaf-mount-render-escape-hatch: openregister#12405 merged from MERGE PLEASE (new spec leaf-mount-render). Lease released.
 - 2026-12-05T19:52:15Z OVERFLOW run start
 - 2026-12-05T19:52:15Z START OVERFLOW nextcloud-vue/form-conditions-from-schema (filed 19:50Z, unleased; OR/dossiq tails all blocked per 19:2x surveys) branch app-lane/hermiq/form-conditions-from-schema
+- 2026-12-05T19:58:24Z MERGED OVERFLOW nextcloud-vue#2927 (686e7c50) form-conditions-from-schema 1, 2, 5, 7-implement: schema x-openregister-visible-when/required-when to visibleWhen/requiredWhen (endpoint/source dropped), one predicate for both forms ({field,op,value} via evaluateVisibleWhenLocal), CnFormPage requiredWhen, OR rule refusals under their fields, root export + docs. jest 14 new green, mutation check 5/11 red, wider suites 4719 green (same 5 reds as on development).
