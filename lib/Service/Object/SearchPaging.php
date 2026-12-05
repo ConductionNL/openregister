@@ -45,7 +45,7 @@ final class SearchPaging {
 	 */
 	public function window(array $query): array {
 		$limit  = min(max(0, (int) ($query['_limit'] ?? QueryHandler::DEFAULT_PAGE_SIZE)), QueryHandler::MAX_PAGE_SIZE);
-		$offset = $query['_offset'] ?? null;
+		$offset = $this->numeric(value: ($query['_offset'] ?? null));
 		$page   = $query['_page'] ?? null;
 
 		if ($page === null) {
@@ -56,6 +56,21 @@ final class SearchPaging {
 
 		return ['limit' => $limit, 'offset' => $offset ?? (($page - 1) * $limit), 'page' => $page];
 	}//end window()
+
+	/**
+	 * A numeric query value as an integer, so the answer echoes `offset` as a number.
+	 *
+	 * @param mixed $value The asked value.
+	 *
+	 * @return mixed The integer, or the value as it came when it is not numeric.
+	 */
+	private function numeric(mixed $value): mixed {
+		if (is_string($value) === true && is_numeric($value) === true) {
+			return (int) $value;
+		}
+
+		return $value;
+	}//end numeric()
 
 	/**
 	 * The page an asked page stands for.
