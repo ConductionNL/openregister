@@ -20,4 +20,5 @@
 
 ## 3. Live check
 
-- [ ] 3.1 On a throwaway instance: `bea`, who may read a case, sees its files in the browser; a person who may not read it does not.
+- [x] 3.1 On a throwaway instance: `bea`, who may read a case, sees its files in the browser; a person who may not read it does not.
+  - 5 Dec 2026, throwaway Nextcloud 34 + PostgreSQL 16 with OpenRegister main: `tests/e2e/ci/object-folder-browser.spec.ts` 8 passed, as real accounts over the endpoints `CnFilesBrowser`'s OpenRegister source calls: a reader (`e2e-other`, in the role of `bea`) lists the case folder and its subfolder and may not change it, no share is created for the reader, and once the rule no longer admits the reader the next request is refused. Checked at the endpoint the browser reads, not by opening the rendered page.
