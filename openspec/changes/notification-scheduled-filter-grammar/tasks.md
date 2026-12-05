@@ -98,10 +98,14 @@
       their register annotations import unchanged and their scheduled rules
       dispatch the same objects as before. Record the expected first-scan burst
       in the 22 revived rules and confirm per-object dedupe caps it.
+      Open (or-x4, 5 Dec): needs opencatalogi and softwarecatalog installed on one stack; lanes do not touch
+      softwarecatalog. The import half is covered by 6.1 for their filters (all parse, same selection).
 - [ ] 6.3 Open the follow-up issues: openconnector `job.job-overdue` plus its
       two `created` rules (`openconnector_register.json:1154`, `:1940`, `:2114`);
       and the deferred `created`-vs-`scheduled` comparison-semantics convergence
       (design Decision 4) with a before/after census as its entry criterion.
+      Open (or-x4, 5 Dec): the openconnector half is moot, its job-overdue filter is already rewritten (see 6.1);
+      the convergence issue is a decision to file, queued as a NOTE in COORDINATOR-QUEUE.md.
 
 ## Acceptance criteria
 
