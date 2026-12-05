@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Ihr Export des Prüfprotokolls mit %1$s Einträgen wurde unter %2$s%3$s gespeichert.",
         "Open Files": "Dateien öffnen",
         "Its ancestor %1$s has appraisal %2$s": "Das übergeordnete Objekt %1$s hat die Bewertung %2$s",
-        "Its ancestor %s could not be read": "Das übergeordnete Objekt %s konnte nicht gelesen werden"
+        "Its ancestor %s could not be read": "Das übergeordnete Objekt %s konnte nicht gelesen werden",
+        "OpenRegister operations": "OpenRegister-Betrieb",
+        "Only administrators see the OpenRegister operations figures.": "Nur Administratoren sehen die Betriebskennzahlen von OpenRegister.",
+        "Server errors in the last %s minutes": "Serverfehler in den letzten %s Minuten",
+        "no requests": "keine Anfragen",
+        "Average response time in the last %s minutes": "Durchschnittliche Antwortzeit in den letzten %s Minuten",
+        "No OpenRegister figures are available yet.": "Es sind noch keine Kennzahlen von OpenRegister verfügbar.",
+        "OpenRegister error rate is over its alert threshold": "Die Fehlerquote von OpenRegister liegt über dem Alarmschwellenwert",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% der Anfragen in den letzten %2$s Minuten sind mit einem Serverfehler fehlgeschlagen; der Schwellenwert liegt bei %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Die Antwortzeit von OpenRegister liegt über dem Alarmschwellenwert",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Die Antwortzeit im 95. Perzentil lag in den letzten %1$s Minuten bei %2$s ms; der Schwellenwert liegt bei %3$s ms.",
+        "This file changed after it was published and is not served": "Diese Datei wurde nach der Veröffentlichung geändert und wird nicht ausgeliefert",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Schema \"%1$s\" wurde so geändert, dass Ihre Nutzung davon nicht mehr funktionieren kann (Version %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Eine inkompatible Änderung an Schema \"%1$s\" wurde als Version %2$s übernommen. Prüfen Sie das Änderungsprotokoll vor Ihrem nächsten Aufruf.",
+        "Note from the administrator: %s": "Hinweis des Administrators: %s",
+        "Open changelog": "Änderungsprotokoll öffnen",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Ihre gespeicherten Ansichten und die Objekte, denen Sie folgen. Die Objekte selbst bleiben bei Ihrer Organisation.",
+        "Scheduled report \"%s\"": "Geplanter Bericht \"%s\"",
+        "all schemas": "alle Schemas",
+        "Source: %1$s / %2$s.": "Quelle: %1$s / %2$s.",
+        "Schedule: %s.": "Zeitplan: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Der Export (%1$s) überschreitet das E-Mail-Anhangslimit von %2$s MB und wurde nicht angehängt. Er wurde stattdessen in Ihren Nextcloud-Dateien unter %3$s%4$s gespeichert.",
+        "LICENSE_PLATE": "KENNZEICHEN",
+        "New note on \"%1$s\"": "Neue Notiz zu \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Neue Notiz zu \"%1$s\" in Register \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Ihr geplanter Bericht \"%s\" wurde ausgeführt und hat %n Zeile geliefert.",
+            "Ihr geplanter Bericht \"%s\" wurde ausgeführt und hat %n Zeilen geliefert."
+        ],
+        "_%n record_::_%n records_": [
+            "%n Datensatz",
+            "%n Datensätze"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n Kategorie",
+            "%n Kategorien"
+        ],
+        "Awaiting approval": "Wartet auf Genehmigung",
+        "Awaiting second approval": "Wartet auf zweite Genehmigung",
+        "Destroyed": "Vernichtet",
+        "Transferring": "Wird übertragen",
+        "Transferred": "Übertragen",
+        "Partly failed": "Teilweise fehlgeschlagen",
+        "Stored": "Gespeichert",
+        "Destruction list": "Vernichtungsliste",
+        "Destruction list of %s": "Vernichtungsliste vom %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
