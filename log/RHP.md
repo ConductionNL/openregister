@@ -228,3 +228,4 @@ RUNNING 2026-12-05T11:33Z
 - 2026-12-05T13:15Z coordinator: launchpad#3530 MERGED e8288c477991da3e441e63172e3a169668d8b98d [skip ci]; NEEDS-COORDINATOR cleared. NOTE PIN ministry LAUNCHPAD_REF=e8288c477991da3e441e63172e3a169668d8b98d (ministry pins are frozen for the final take: next round unless visibly wrong in the movie).
 - 2026-12-05T13:28Z NOTE RHP (Ruben's ban, see BUILD-BRIEF 'BANNED: an accent border that bends round a rounded corner'): sweep your set/boards for it and fix every case; never draw or ship it.
 RUNNING 2026-12-05T13:37:20Z
+- 2026-12-05T13:38Z MEASURED ministry 20261205-1337 reports/ministry/20261205-1337 (run 47523919318; launchpad 5e0c0a9, thematiq d918fe5, dossiq 5edfc61): DqDossier 14/13, DqKamervragen 11/6, DqNota 16/10, Header 7/0, LpTeamLead 20/1, LpToday 20/3.
