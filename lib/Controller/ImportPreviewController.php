@@ -462,7 +462,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @throws InvalidArgumentException When NocoDB refuses or the input is incomplete.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private function baseSource(): array|JSONResponse {
 		$uploadedFile = $this->request->getUploadedFile('file');
@@ -496,7 +496,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private static function forget(array|JSONResponse|null $source): void {
 		if (is_array($source) === true && $source['temporary'] === true && is_file($source['path']) === true) {
@@ -512,7 +512,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the job and `report.rolledBack`, or 400 / 401 / 403 / 503.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	#[NoAdminRequired]
 	public function rollbackBase(int $id): JSONResponse {

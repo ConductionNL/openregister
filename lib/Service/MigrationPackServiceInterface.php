@@ -204,7 +204,7 @@ interface MigrationPackServiceInterface {
 	 *
 	 * @throws InvalidPackDefinitionException When the definition is structurally invalid.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function importDefinition(array $definition, ?string $ownerUid = null): MigrationPackImportResult;
 }//end interface

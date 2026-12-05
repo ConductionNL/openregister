@@ -89,7 +89,8 @@ class DepartmentMatrixCompiler {
 	public const ACTIONS = ['read', 'create', 'update', 'delete', 'share', 'handle', 'readFiles', 'addFiles', 'deleteFiles'];
 
 	/**
-	 * The verb `handle` falls back to when no voter claims it.
+	 * The verb `handle` falls back to when neither a voter nor the schema's own
+	 * declared actions claim it.
 	 *
 	 * @var string
 	 */
@@ -517,7 +518,10 @@ class DepartmentMatrixCompiler {
 				continue;
 			}
 
-			$actions[] = $this->resolveAction(action: $action);
+			// A schema that declares `handle` in x-openregister-action has
+			// claimed the verb and enforces it under its own key, so a row
+			// granting it compiles to `handle`; elsewhere it stays `update`.
+			$actions[] = $this->resolveAction(action: $action, claimedVerbs: $this->declaredActions);
 		}
 
 		return array_values(array_unique($actions));

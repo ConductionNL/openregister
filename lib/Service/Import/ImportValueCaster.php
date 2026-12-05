@@ -117,15 +117,15 @@ class ImportValueCaster {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function dateTime(string $value): string {
-		if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/', $value) === 1) {
+		if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/D', $value) === 1) {
 			return $this->parsedDateTime(value: $value, zone: new DateTimeZone('UTC'));
 		}
 
-		if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/', $value) === 1) {
+		if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/D', $value) === 1) {
 			return $this->parsedDateTime(value: $value, zone: null);
 		}
 
-		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value) === 1) {
 			return $value . ' 00:00:00';
 		}
 

@@ -425,7 +425,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @psalm-return   bool
 	 * @phpstan-return bool
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function isCurrentUserAdmin(): bool {
 		$user = $this->userSession->getUser();

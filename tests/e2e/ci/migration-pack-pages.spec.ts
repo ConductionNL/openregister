@@ -18,7 +18,7 @@ import type { APIRequestContext, APIResponse, Page, Request } from '@playwright/
  *
  * Every test names the scenario it proves with an `@e2e` anchor of the form
  * `migration-mapping-packs::<scenario-slug>`, resolved against
- * openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md
+ * openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md
  * (and, for the four CRUD scenarios the change carries as MODIFIED, the main
  * spec). The log-line behaviour of that change has no anchor here: a browser
  * cannot read the Nextcloud log, so MigrationPacksControllerTest proves it.

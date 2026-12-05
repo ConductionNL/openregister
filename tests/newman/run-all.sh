@@ -120,6 +120,7 @@ DOMAIN_ORDER=(
     "file-text-anonymisation"
     "file-text-read"
     "frozen-files"
+    "files-create-from-url"
     "referential-integrity"
     "schema-migration"
     "flow-engine"
@@ -192,6 +193,10 @@ declare -A DOMAIN_COLLECTIONS=(
     # readable, and after an unfreeze the upload goes through (object-archive-state W.4).
     # Needs files_antivirus with a working scanner, as every upload does.
     [frozen-files]="$REPO_ROOT/tests/integration/openregister-frozen-files.postman_collection.json"
+    # A file created on an object from a URL: stored with sourceUrl, fetchedAt and sha256,
+    # a loopback address refused 422, content with source 400 (files-create-from-url 1.3).
+    # Fetches `sourceFileUrl` (default: a public raw.githubusercontent.com file), so it needs outbound HTTPS.
+    [files-create-from-url]="$REPO_ROOT/tests/integration/openregister-files-create-from-url.postman_collection.json"
     [agent-cms]="$REPO_ROOT/tests/newman/agent-cms-testing.postman_collection.json"
     # Needs an embedding endpoint (tests/integration/stubs/ollama-embed-stub.py stands in) and a
     # malware scanner for its uploads; not in DOMAIN_ORDER, run with COLLECTIONS=vector-search.

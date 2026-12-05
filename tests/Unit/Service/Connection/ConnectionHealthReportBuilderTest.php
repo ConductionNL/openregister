@@ -243,6 +243,18 @@ final class ConnectionHealthReportBuilderTest extends TestCase {
 	}//end testTheCsvIsFormulaSafe()
 
 	/**
+	 * A cell starting with a tab is prefixed too: some spreadsheets skip it before reading a formula.
+	 *
+	 * @return void
+	 */
+	public function testALeadingTabIsFormulaSafe(): void {
+		$report = $this->build(['app_connection' => [['app' => "\t=1+1", 'key' => 'k', 'title' => 'Zaken', 'status' => 'error']]]);
+		$lines = explode("\n", trim(substr($report->csv, 3)));
+
+		$this->assertStringStartsWith("attention,\"'\t=1+1\",,Zaken,error", $lines[1]);
+	}//end testALeadingTabIsFormulaSafe()
+
+	/**
 	 * A source's configuration never reaches the mail or the CSV.
 	 *
 	 * @return void

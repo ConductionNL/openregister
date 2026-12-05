@@ -28,7 +28,7 @@
 							<template #icon>
 								<Pencil :size="20" />
 							</template>
-							Edit
+							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
 						<NcActionButton
 							v-if="!lockInfo"
@@ -37,7 +37,7 @@
 							<template #icon>
 								<LockOutline :size="20" />
 							</template>
-							Lock
+							{{ t('openregister', 'Lock') }}
 						</NcActionButton>
 						<NcActionButton
 							v-if="lockInfo"
@@ -48,7 +48,7 @@
 							<template #icon>
 								<LockOpenOutline :size="20" />
 							</template>
-							Unlock
+							{{ t('openregister', 'Unlock') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -56,7 +56,7 @@
 							<template #icon>
 								<TrashCanOutline :size="20" />
 							</template>
-							Delete
+							{{ t('openregister', 'Delete') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -65,7 +65,7 @@
 							<template #icon>
 								<FolderOutline :size="20" />
 							</template>
-							Open Folder
+							{{ t('openregister', 'Open folder') }}
 						</NcActionButton>
 						<NcActionButton
 							v-if="canTranslateObject"
@@ -104,7 +104,7 @@
 							<template #icon>
 								<EmailMarkAsUnread :size="20" />
 							</template>
-							Mark as unread
+							{{ t('openregister', 'Mark as unread') }}
 						</NcActionButton>
 					</NcActions>
 				</div>
@@ -116,17 +116,10 @@
 					<template #icon>
 						<LockOutline :size="20" />
 					</template>
-					This object is locked by {{ lockInfo.user }}
 					{{
 						lockInfo.process
-							? `for process "${lockInfo.process}"`
-							: ''
-					}}
-					until
-					{{
-						new Date(
-							lockInfo.expiration,
-						).toLocaleString()
+							? t('openregister', 'This object is locked by {user} for process {process} until {date}', { user: lockInfo.user, process: lockInfo.process, date: new Date(lockInfo.expiration).toLocaleString() })
+							: t('openregister', 'This object is locked by {user} until {date}', { user: lockInfo.user, date: new Date(lockInfo.expiration).toLocaleString() })
 					}}
 				</NcNoteCard>
 
@@ -142,7 +135,7 @@
 					:published="objectStore.objectItem" />
 
 				<span
-					><b>Uri:</b>
+					><b>{{ t('openregister', 'Object URI:') }}</b>
 					{{
 						objectStore.objectItem['@self']?.uri
 						|| objectStore.objectItem.uri
@@ -150,7 +143,7 @@
 				>
 				<div class="detailGrid">
 					<div class="gridContent gridFullWidth">
-						<b>Register:</b>
+						<b>{{ t('openregister', 'Register:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.register
@@ -159,7 +152,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Schema:</b>
+						<b>{{ t('openregister', 'Schema:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.schema
@@ -168,7 +161,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Folder:</b>
+						<b>{{ t('openregister', 'Folder:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.folder
@@ -178,7 +171,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Updated:</b>
+						<b>{{ t('openregister', 'Updated:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.updated
@@ -187,7 +180,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Created:</b>
+						<b>{{ t('openregister', 'Created:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.created
@@ -350,13 +343,13 @@
 										</div>
 									</template>
 									<template #subname>
-										{{ attachment?.type || 'Geen type' }}
+										{{ attachment?.type || t('openregister', 'No type') }}
 										<!-- The SHA-256 sealed when the file was published (published-file-digest 2.5). -->
 										<span
 											v-if="attachment?.publishedDigest?.sha256"
 											class="fileDigest"
 											:title="attachment.publishedDigest.sha256">
-											SHA-256 {{ attachment.publishedDigest.sha256.slice(0, 12) }}…
+											{{ `SHA-256 ${attachment.publishedDigest.sha256.slice(0, 12)}…` }}
 										</span>
 									</template>
 									<template #actions>
@@ -366,7 +359,7 @@
 											<template #icon>
 												<OpenInNew :size="20" />
 											</template>
-											Bekijk bestand
+											{{ t('openregister', 'View file') }}
 										</NcActionButton>
 									</template>
 								</NcListItem>
@@ -390,7 +383,7 @@
 							</div>
 
 							<div v-if="objectStore.files?.results?.length === 0">
-								Nog geen bijlage toegevoegd
+								{{ t('openregister', 'No attachments yet') }}
 							</div>
 
 							<div
@@ -403,7 +396,7 @@
 									:size="64"
 									class="loadingIcon"
 									appearance="dark"
-									name="Bijlagen aan het laden" />
+									:name="t('openregister', 'Loading attachments…')" />
 							</div>
 						</AppTab>
 						<AppTab :title="t('openregister', 'Syncs')">
@@ -418,9 +411,9 @@
 								{{ t('openregister', 'No synchronizations found') }}
 							</div>
 						</AppTab>
-						<AppTab v-if="relationContext" title="Emails">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Emails')">
 							<template #title>
-								Emails
+								{{ t('openregister', 'Emails') }}
 								<NcCounterBubble
 									v-if="unreadBadges.emails"
 									class="tab-unread"
@@ -431,9 +424,9 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Events">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Events')">
 							<template #title>
-								Events
+								{{ t('openregister', 'Events') }}
 								<NcCounterBubble
 									v-if="unreadBadges.events"
 									class="tab-unread"
@@ -444,9 +437,9 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Contacts">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Contacts')">
 							<template #title>
-								Contacts
+								{{ t('openregister', 'Contacts') }}
 								<NcCounterBubble
 									v-if="unreadBadges.contacts"
 									class="tab-unread"
@@ -457,9 +450,9 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Deck">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Deck')">
 							<template #title>
-								Deck
+								{{ t('openregister', 'Deck') }}
 								<NcCounterBubble
 									v-if="unreadBadges.deck"
 									class="tab-unread"
@@ -470,7 +463,7 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Relations">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Relations')">
 							<RelationsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
@@ -628,7 +621,7 @@
 											<template #icon>
 												<Eye :size="20" />
 											</template>
-											View details
+											{{ t('openregister', 'View Details') }}
 										</NcActionButton>
 									</template>
 								</NcListItem>
@@ -652,7 +645,7 @@
 									" />
 							</div>
 							<div v-if="!objectStore.auditTrails?.results?.length">
-								No audit trails found
+								{{ t('openregister', 'No audit trails found') }}
 							</div>
 						</AppTab>
 						<!--
