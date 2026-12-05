@@ -23,3 +23,4 @@
 ## 5. Consumers
 - [ ] 5.1 portaliq Zuiddrecht fragment: Sanne's link, the change that names it on the `caseShare`, and the Juridische zaken grant by Pieter
 - [ ] 5.2 Re-measure DqZaakBetrokkenen Toegang after a window with the set refreshed
+      > Blocked (or-04, 5 Dec): 5.1 is portaliq's Zuiddrecht fragment and 5.2 a measurement on the demo stack with dossiq; both outside this lane, queued in COORDINATOR-QUEUE.md.

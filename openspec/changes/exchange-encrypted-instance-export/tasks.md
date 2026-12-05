@@ -27,7 +27,7 @@
 
 - [x] 5.1 Document the format, the two key kinds, key rotation, the lost-key rule, the field-encryption rule and the destruction setting in `docs/features/data-import-export.md`. Verify: `npm run build` in `docs/` succeeds.
       **Built** (2026-11-25): "Encrypted Instance Sets" in `docs/features/data-import-export.md`; `npm run build` in `docs/` succeeds.
-- [ ] 5.2 Add `tests/e2e/ci/encrypted-instance-export.spec.ts`: an administrator exports a register encrypted with a passphrase, sees that the file does not contain a known record title in the clear, loads it with the wrong passphrase and is refused with nothing written, then loads it with the right one. Verify: the spec runs green in the Playwright CI project.
+- [ ] 5.2 (Blocked, or-04 5 Dec: 3.1, 4.1's screen half and this spec wait on `import-preview-and-conflict-policy` 5.1 and 5.2, still open: the set is not yet reachable from an endpoint or loadable.) Add `tests/e2e/ci/encrypted-instance-export.spec.ts`: an administrator exports a register encrypted with a passphrase, sees that the file does not contain a known record title in the clear, loads it with the wrong passphrase and is refused with nothing written, then loads it with the right one. Verify: the spec runs green in the Playwright CI project.
 
 ## Acceptance
 
