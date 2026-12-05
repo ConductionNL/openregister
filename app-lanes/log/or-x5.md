@@ -9,3 +9,4 @@
 - 2026-12-05T12:33:41Z MERGED file-hits-open-in-their-app filinq#2676 (filinq bound no deep link listener; live red fixed) + openregister#11933 (3.1 ticked live, ARCHIVED)
 - 2026-12-05T12:35:48Z START identifier-match-seam branch app-lane/or-x5/identifier-match-seam-dossiq (3.1 live; dossiq's brpPerson BSN carries no identifier annotation)
 - 2026-12-05T12:46:21Z MERGED identifier-match-seam pipelinq#4645 (KvK elsewhere matches live; pipelinq container has() false for the seam) + openregister#11944 (3.1 state). 3.1 open: BSN waits on the privacy question; drafts openregister#11942 + dossiq#8258 hold the code
+- 2026-12-05T12:47:23Z START a-portal-task-names-the-app-that-completes-it (2.1 live with dossiq)
