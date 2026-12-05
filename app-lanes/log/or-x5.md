@@ -4,3 +4,4 @@
 - 2026-12-05T12:06:17Z START a-file-text-read-for-consuming-apps (only 3.1 hydra-gates contracts open)
 - 2026-12-05T12:09:02Z MERGED or-flow-scheduled-trigger + organisation-capability-halt openregister#11922 (last tasks done in hermiq #45/#71, #2206/#2208; all tasks ticked)
 - 2026-12-05T12:09:02Z PR a-file-text-read-for-consuming-apps .github#1022 (3.1 contract shipped; merge refused, MERGE PLEASE queued)
+- 2026-12-05T12:10:13Z ARCHIVED openregister#11923: or-flow-scheduled-trigger, organisation-capability-halt
