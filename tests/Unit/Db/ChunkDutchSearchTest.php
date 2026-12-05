@@ -41,7 +41,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class ChunkDutchSearchTest extends TestCase {
 

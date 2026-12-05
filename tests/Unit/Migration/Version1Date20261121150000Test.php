@@ -38,7 +38,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Migration\Version1Date20261121150000
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class Version1Date20261121150000Test extends TestCase {
 
