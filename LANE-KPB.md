@@ -11,3 +11,6 @@ Rules: BUILD-BRIEF.md applies.
 
 ## Also: the portal's own sign-in page (Ruben, 5 Dec 13:27)
 Build the in-portal sign-in from KPD's `kvk-PtSignIn` board, so that "Inloggen" on Mijn KVK no longer opens the Nextcloud workplace login. It must be a page in the portal (the portal app's own route and template, in the kvk seed or style) that signs the demo entrepreneur in and returns them to Mijn KVK. The workplace login (kvk-SignIn) stays as it is for staff. Add `kvk-PtSignIn` to kvk.tsv and measure it. Tell the movie session in your FOR workspace-demo line that the KvK movie's portal login now goes through this page.
+
+## Also: the Mijn KVK environment (Ruben, 5 Dec 13:40)
+After KPD, wait for log/KMY.md DONE too, then build KMY's Mijn boards (PtHome, PtStatus, PtMessages, PtCompany) in the KvK portal with the kvk seed (Fenna, Bakkerij De Gouden Korst), add them to kvk.tsv and measure them. Your #13 line lists the routes, so the movie can show Fenna's Mijn KVK. It may go out in two parts: #13a for portal start + sign-in when KPD is built, #13b for the Mijn pages.
