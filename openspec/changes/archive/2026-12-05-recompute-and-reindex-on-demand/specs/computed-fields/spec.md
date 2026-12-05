@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: archived
 ---
 
 # computed-fields
@@ -37,14 +37,14 @@ On every object update, OpenRegister SHALL determine, from the declared calculat
 - **THEN** every case's `typeLabel` holds the new name and is found by searching it: within the save for up to 200 cases, and above that after the recompute run that appears on the operations console ends
 
 #### Scenario: an unrelated change queues nothing
-<!-- @e2e exclude Covered by PHPUnit CalculationDependencyListenerTest::testAnUnreadPropertyChangeQueuesNothing with the real ObjectUpdatedEvent. -->
+<!-- @e2e exclude Covered by PHPUnit ReferencedCalculationRefresherTest::testAChangeNoCalculationReadsReSavesNothing and ReferencedCalculationRefresherBranchesTest::testOnlyDependentsReadingAChangedFieldAreReSaved. -->
 
 - **GIVEN** the same case type
 - **WHEN** a property no calculation reads changes
 - **THEN** no run is queued
 
 #### Scenario: ten quick edits make one run
-<!-- @e2e exclude Covered by PHPUnit CalculationDependencyListenerTest::testRunsAreDedupedPerParent. -->
+<!-- @e2e exclude Covered by PHPUnit ReferencedCalculationRefresherBranchesTest::testRunsAreDedupedPerParent. -->
 
 - **GIVEN** ten updates to the same parent before the queued run starts
 - **WHEN** the listener handles them

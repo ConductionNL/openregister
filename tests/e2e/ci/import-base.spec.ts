@@ -234,5 +234,19 @@ test.describe('the whole-base screen follows its board', () => {
 
 		const done = await (await admin.get(`${API}/bulk-jobs/${job.id}`)).json()
 		written = { register: done.report.register, schemas: done.report.schemas }
+
+		// Rolling back removes the five objects the import created; the register and its types stay.
+		await expect(page.locator('.wholeBaseFootnote')).toContainText('Rolling back is possible until 7 days after the task finished.')
+		await page.locator('[data-test="base-rollback"]').click()
+		await expect(page.locator('[data-test="base-rollback-confirm"]')).toBeVisible()
+		await page.locator('[data-test="base-rollback-do"]').click()
+		await expect(page.locator('[data-test="base-rolled-back"]')).toContainText('Records removed: 5')
+		await page.screenshot({ path: test.info().outputPath('whole-base-rolled-back.png') })
+		for (const schemaId of Object.values(written.schemas)) {
+			const listing = await (await admin.get(`${API}/objects/${written.register}/${schemaId}?_limit=50`)).json()
+			expect(listing.results ?? []).toHaveLength(0)
+		}
+		const again = await admin.post(`${API}/import-previews/base/${job.id}/rollback`)
+		expect(again.status()).toBe(400)
 	})
 })
