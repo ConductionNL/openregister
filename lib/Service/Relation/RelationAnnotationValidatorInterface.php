@@ -44,7 +44,7 @@ interface RelationAnnotationValidatorInterface {
 	 * @return array<int, array{code: string, message: string}> The refusals,
 	 *         empty when the declarations are valid.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function validate(array $schema): array;
 }//end interface

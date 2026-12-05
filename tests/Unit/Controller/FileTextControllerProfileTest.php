@@ -134,6 +134,7 @@ class FileTextControllerProfileTest extends TestCase {
 			$this->anything(),
 			$this->callback(
 				static fn (DocumentAnonymization $run): bool => array_column($run->entities, 'text') === ['NL91ABNA0417164300', 'Piet Klokkenluider']
+					&& ($run->profile['slug'] ?? null) === 'finance'
 			)
 		)->willReturn($out);
 

@@ -1638,7 +1638,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string|null The quoted user id.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function quotedDraftOwner(): ?string {
 		$userId = $this->rbacHandler->getCurrentUserId();
@@ -3697,7 +3697,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-table-that-cannot-be-healed-degrades-quietly-req-mth-002
 	 */
 	private function applyBasicFilters(TableFilterRun $run): void {
@@ -3776,7 +3776,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function applyDraftFilter(TableFilterRun $run, LifecycleColumns $columns): void {
 		$qb     = $run->qb;
@@ -3816,7 +3816,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string|null The parameter placeholder.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function boundDraftOwner(IQueryBuilder $qb): ?string {
 		$userId = $this->rbacHandler->getCurrentUserId();

@@ -67,7 +67,10 @@ final class ProfileApplier implements RedactionProfileApplierInterface {
 	 * @param array<string, mixed>             $policyContext The caller's `policyContext`.
 	 * @param string|null                      $documentType  The file's own document type.
 	 *
-	 * @return array{entities: array<int, array<string, mixed>>, profile: array{slug: string, name: string, chosenBy: string, method: string}}
+	 * @return array{
+	 *     entities: array<int, array<string, mixed>>,
+	 *     profile: array{slug: string, name: string, chosenBy: string, method: string, maskForms: array<string, string>}
+	 * }
 	 *
 	 * @throws \InvalidArgumentException When the call names an unknown profile, or two profiles bind the type.
 	 *
@@ -91,10 +94,11 @@ final class ProfileApplier implements RedactionProfileApplierInterface {
 		return [
 			'entities' => array_values($kept),
 			'profile'  => [
-				'slug'     => self::slugOf(profile: $profile),
-				'name'     => (string) ($profile['name'] ?? ''),
-				'chosenBy' => (string) $chosen['chosenBy'],
-				'method'   => (string) ($profile['method'] ?? 'placeholder'),
+				'slug'      => self::slugOf(profile: $profile),
+				'name'      => (string) ($profile['name'] ?? ''),
+				'chosenBy'  => (string) $chosen['chosenBy'],
+				'method'    => (string) ($profile['method'] ?? 'placeholder'),
+				'maskForms' => self::maskFormsOf(profile: $profile),
 			],
 		];
 	}//end apply()
@@ -139,6 +143,24 @@ final class ProfileApplier implements RedactionProfileApplierInterface {
 
 		return $types;
 	}//end types()
+
+	/**
+	 * The profile's mask form per entity type.
+	 *
+	 * @param array<string, mixed> $profile The profile.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function maskFormsOf(array $profile): array {
+		$forms = [];
+		foreach ((array) ($profile['maskForms'] ?? []) as $type => $form) {
+			if (is_string($form) === true && trim($form) !== '') {
+				$forms[self::typeOf(type: $type)] = trim($form);
+			}
+		}
+
+		return $forms;
+	}//end maskFormsOf()
 
 	/**
 	 * One entity type, upper-cased, trimmed and with its alias resolved.

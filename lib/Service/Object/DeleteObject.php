@@ -581,7 +581,12 @@ class DeleteObject {
 		$schema = $request->schema;
 
 		// A machine delete names the human it acts for, when the instance or schema requires it (REQ-SAT-006).
-		$this->actingHuman?->assertMayWrite(schema: ($schema instanceof Schema) ? $schema : null);
+		$writtenSchema = null;
+		if ($schema instanceof Schema) {
+			$writtenSchema = $schema;
+		}
+
+		$this->actingHuman?->assertMayWrite(schema: $writtenSchema);
 
 		if ($schema instanceof Schema && $schema->getObjectSource() !== null) {
 			return $this->delegateObjectSourceDelete(schema: $schema, request: $request);
@@ -789,7 +794,12 @@ class DeleteObject {
 
 		$this->refuseUnreachedDependents(run: $run, analysis: $analysis, children: $children);
 
-		return $this->executeIntegrityTransaction(run: $run, analysis: self::withChildren(analysis: $analysis, children: $children), children: $children, permanent: $permanent);
+		return $this->executeIntegrityTransaction(
+			run: $run,
+			analysis: self::withChildren(analysis: $analysis, children: $children),
+			children: $children,
+			permanent: $permanent
+		);
 	}//end handleIntegrityDeletion()
 
 	/**

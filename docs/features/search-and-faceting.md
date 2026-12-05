@@ -334,6 +334,23 @@ Key behaviours:
   the first batch's. On an instance with 1,272 searchable schemas the single
   statement was the failure: it exceeded the database's statement bounds and
   the magnifier answered nothing.
+- **The search index (PostgreSQL, off by default)** keeps one row per object
+  with all of its searchable text. With it on, one query over that index tells
+  unified search which searchable schemas can hold a hit, and only those tables
+  are searched; how a hit is matched, who may see it, and how the page is
+  ordered stay exactly as above. Measured on 300 searchable schemas with 60,000
+  objects: a term found in one schema went from about 3.1 s to about 30 ms above
+  the Nextcloud floor, and a term found nowhere to about 20 ms. A term found in
+  every schema costs what it did. Switch it on with
+  `occ config:app:set openregister search_index_enabled --value=true`; the
+  background job `SearchIndexSyncJob` fills the index in chunks every 15
+  minutes, and a schema is narrowed only once every table of it is filled.
+  Saves through OpenRegister update the index at once; a write that skips
+  OpenRegister's events (a direct database edit) is picked up by the next run
+  of the job. Terms with operators (`AND`, `OR`, `NOT`, quotes, brackets, `*`),
+  terms the administered dictionary widens with synonyms, and schemas holding
+  an object whose text was cut at 64 KB are not narrowed. The index needs the
+  `pg_trgm` extension; without it the index query reads the whole table.
 
 Apps declare their result URLs, icons, and display names via the boot-time
 deep-link registry (`DeepLinkRegistrationEvent`); the registry's optional

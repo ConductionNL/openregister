@@ -78,7 +78,8 @@ class NoteJournalExporter {
 	 * @param string                           $title The object's title for the heading.
 	 * @param array<int, array<string, mixed>> $notes The notes as NoteService lists them.
 	 *
-	 * @return array{title: string, columns: array<string, string>, rows: array<int, array<string, string>>, wholeCells: bool} The sheet's table, as the PDF table renderer takes it.
+	 * @return array{title: string, columns: array<string, string>, rows: array<int, array<string, string>>, wholeCells: bool} The sheet's table,
+	 *                      as the PDF table renderer takes it.
 	 *
 	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */

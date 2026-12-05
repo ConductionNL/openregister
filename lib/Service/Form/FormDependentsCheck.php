@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Assess the dependent forms of a proposed schema, then apply the outcome.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
  */
 class FormDependentsCheck implements FormDependentsCheckInterface {
 
@@ -115,7 +115,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function claim(int $schemaId): void {
 		$this->claimed[$schemaId] = true;
@@ -128,7 +128,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	 *
 	 * @return bool True when it was claimed in this request.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function isClaimed(int $schemaId): bool {
 		return isset($this->claimed[$schemaId]);
@@ -143,7 +143,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	 *
 	 * @psalm-return array{refused: bool, schema: string, affected: list<array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function assess(Schema $schema): array {
 		$event = new FormDestinationDependentsEvent(schema: $schema);
@@ -204,7 +204,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each affected form (id, app, title, outcome, findings), for the save response.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function apply(array $assessment): array {
 		$listed = [];

@@ -86,6 +86,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		'anonymized' => ['setAnonymized', 'bool', false],
 		'skipAnonymization' => ['setSkipAnonymization', 'bool', false],
 		'bases' => ['setBases', 'raw', false],
+		'capacity' => ['setCapacity', '?string', true],
+		'capacitySource' => ['setCapacitySource', '?string', true],
 	];
 
 	/**
