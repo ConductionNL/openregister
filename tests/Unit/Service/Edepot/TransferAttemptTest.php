@@ -57,6 +57,7 @@ class TransferAttemptTest extends TestCase {
 		$list = $attempt->recordOutcome(outcome: 'completed', error: null);
 
 		$this->assertCount(1, $list['attempts']);
-		$this->assertNull($list['attempts'][0]['error']);
+		// A clean attempt carries no `error`: the schema types it as a string, and null failed validation.
+		$this->assertArrayNotHasKey('error', $list['attempts'][0]);
 	}
 }//end class
