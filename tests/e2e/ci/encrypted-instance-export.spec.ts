@@ -16,7 +16,9 @@
  * HERMETIC BY CONSTRUCTION. Its register and schema carry a run suffix and are
  * removed at the end; the loads recreate only what the backup holds.
  */
-import { expect, request as pwRequest, test, type APIRequestContext } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
+
+import { expect, request as pwRequest, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolveBaseUrl } from '../base-url.ts'
 
@@ -107,7 +109,8 @@ test.describe('an encrypted instance export', () => {
 			}
 		})
 		await page.goto('/index.php/apps/openregister/configurations')
-		await page.getByRole('button', { name: 'Make an encrypted backup' }).first().click()
+		// OrConfigurations board: the backup actions stand as their own row of outlined buttons.
+		await page.getByRole('button', { name: 'Make an encrypted backup' }).click()
 		const dialog = page.getByRole('dialog', { name: 'Make an encrypted backup' })
 		await dialog.getByLabel('Passphrase', { exact: true }).fill(PASSPHRASE)
 		await dialog.getByLabel('Repeat the passphrase').fill(PASSPHRASE)

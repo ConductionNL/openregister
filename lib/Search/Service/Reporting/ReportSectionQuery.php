@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ class ReportSectionQuery {
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the section's schema.
 	 * @throws \RuntimeException When the section's register or schema does not exist.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period): array {
 		$type = (string)($section['type'] ?? 'grouped');
@@ -97,7 +97,7 @@ class ReportSectionQuery {
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function metricData(ReportSectionSource $source, array $section, array $filter): array {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
@@ -141,7 +141,7 @@ class ReportSectionQuery {
 	 *
 	 * @throws \InvalidArgumentException When no date reader is wired.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function dateDifference(ReportSectionSource $source, array $filter, array $dates): ?float {
 		if ($this->dates === null) {

@@ -490,7 +490,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @return DataDownloadResponse The file.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
 	 */
 	private function odsExport(ObjectExport $export): DataDownloadResponse {
 		$spreadsheet = $this->exportService->exportToExcel(

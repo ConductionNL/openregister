@@ -109,7 +109,29 @@
       43.8 ms median end to end with an app password (a bare Nextcloud capabilities request: 41.8 ms), and a
       create in between evicted it (MISS, the new count). Without a memory cache configured
       (`memcache.local`) every request is a MISS, as the capability spec says.
-- [ ] Implement: The system MUST support WOO transparency reporting
+- [x] Implement: The system MUST support WOO transparency reporting
+      DONE (5 Dec, or-06): `GET /api/reports/woo-compliance?register=<r>[&schema=<s>]&year=<YYYY>` (`WooReportController`,
+      `WooComplianceReport`) reads the documents with the caller's rights (`ReportRowReader`: object search with RBAC and
+      multi-tenancy, a property the report reads but the caller may not is a 403, above 50,000 documents a 400) and
+      judges each against its deadline: on time (published on or before the deadline day), late, not yet published
+      (of which overdue), or published without a deadline. A document belongs to the year of its deadline, else its
+      publication date, else its creation; a publication date in the future is not published. Per category and in
+      total: `total, onTime, late, notPublished, overdue, publishedWithoutDeadline, compliance` with compliance
+      `onTime / total * 100`, one decimal. Field names are configuration (`categoryField`, `publishedField`,
+      `deadlineField`, `titleField`; defaults `categorie`, `publicatiedatum`, `wettelijke_deadline`, `titel`).
+      Categories match the TOOI Woo information categories (the 17 of `tooi-informatiecategorieen`, where the spec
+      names 11) by URI or label. `format=pdf|html|xlsx|ods|csv` writes the annual report through the report writers
+      (which now render a table with named columns): every category with its counts, timeliness, the previous year
+      beside this one, and the documents with their status. `format=plooi` downloads the publication package: every
+      document of the year with a publication date, with identifier, title, category, publication date and document
+      reference, and its metadata under the DiWoo element names (`identifiers`, `titelcollectie.officieleTitel`,
+      `classificatiecollectie.informatiecategorieen` with the TOOI resource); it is not a full DiWoo XML document
+      (that also needs the publisher and an MDTO block). Pinned in `WooComplianceReportTest`,
+      `ReportColumnTableTest` and `ReportDateDifferenceTest`. Live on Nextcloud 34 + PostgreSQL 16 (5 Dec): 6
+      documents of 2025 in three categories (by label, by TOOI URI, by lower-case label) gave 3 on time, 1 late, 1
+      overdue, 1 without deadline, compliance 50.0; html and xlsx annual reports with all 17 categories and the 2024
+      comparison; the package listed the 5 published documents; a user who may not read `wettelijke_deadline` got a
+      403. PDF needs an office server, which the sandbox lacks (501, as for every PDF report here).
 - [x] Implement: The system MUST support audit report generation
       DONE: `GET /api/reports/audit` (`AuditReportController`, administrators only through the in-body administrator check:
       401 without a user, 403 for anyone else, before anything is read) takes `register` (slug or id; unknown is a

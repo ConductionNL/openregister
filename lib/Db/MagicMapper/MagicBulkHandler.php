@@ -42,6 +42,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -129,11 +130,13 @@ class MagicBulkHandler {
 	 * @param MagicTableSql               $sql                The connection, the table prefix and the logger
 	 * @param IEventDispatcher            $eventDispatcher    Event dispatcher for business logic hooks
 	 * @param DateTimeNormalizerInterface $dateTimeNormalizer Normaliser for user-supplied datetime input
+	 * @param ObjectIndexMapper|null      $objectIndex        The object index the upserted and purged rows are kept current in
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
 		private readonly IEventDispatcher $eventDispatcher,
 		private readonly DateTimeNormalizerInterface $dateTimeNormalizer,
+		private readonly ?ObjectIndexMapper $objectIndex=null,
 	) {
 		// The packet size is read on the first bulk write (packetSizeBuffer()), not here:
 		// every OpenRegister request builds this handler and almost none writes in bulk.
@@ -533,6 +536,8 @@ class MagicBulkHandler {
 			$this->sql->db->beginTransaction();
 			try {
 				$chunkResults = $this->executeUpsertChunk(run: $command->chunkRun(chunkNumber: ($chunkIndex + 1)), chunk: $chunk);
+				// The read-back rows carry the slug as stored (a managed slug may be frozen).
+				$this->objectIndex?->recordMany(tableName: $tableName, rows: $chunkResults);
 
 				$this->sql->db->commit();
 			} catch (\Throwable $e) {
@@ -1048,6 +1053,9 @@ class MagicBulkHandler {
 		}
 
 		$purged = $qb->executeStatement();
+		if ($purged > 0) {
+			$this->objectIndex?->resync(tableName: $tableName);
+		}
 
 		// Info, not debug: this is destruction, and the count is the only record of it.
 		$this->sql->logger->info(

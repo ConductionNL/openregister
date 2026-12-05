@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface;
 
 /**
  * The domain services of the file text API.
@@ -40,6 +41,7 @@ final class FileTextDomain {
 	 * @param FileServiceInterface           $fileService         File service for file operations
 	 * @param ManualEntityService   $manualEntityService Orchestrator for the manual-entity write path
 	 * @param ?FileReadScope        $fileReadScope       The object read rule for an object's file.
+	 * @param ?RedactionProfileApplierInterface $profiles The redaction profile an anonymisation runs under.
 	 *
 	 * @spec openspec/specs/api-test-coverage/spec.md
 	 */
@@ -48,6 +50,7 @@ final class FileTextDomain {
 		public readonly FileServiceInterface $fileService,
 		public readonly ManualEntityService $manualEntityService,
 		public readonly ?FileReadScope $fileReadScope = null,
+		public readonly ?RedactionProfileApplierInterface $profiles = null,
 	) {
 	}//end __construct()
 }//end class

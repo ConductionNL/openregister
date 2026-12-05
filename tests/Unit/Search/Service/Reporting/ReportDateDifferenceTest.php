@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
@@ -71,11 +72,13 @@ final class ReportDateDifferenceTest extends TestCase {
 
 	private function service(): ReportDateDifference {
 		return new ReportDateDifference(
-			registers: $this->registers,
-			schemas: $this->schemas,
-			objects: $this->objects,
-			permissions: $this->permissions,
-			propertyRbac: $this->propertyRbac
+			reader: new ReportRowReader(
+				registers: $this->registers,
+				schemas: $this->schemas,
+				objects: $this->objects,
+				permissions: $this->permissions,
+				propertyRbac: $this->propertyRbac
+			)
 		);
 	}
 
@@ -165,10 +168,10 @@ final class ReportDateDifferenceTest extends TestCase {
 	public function testTheFilterSpellingAndAnExactValue(): void {
 		$this->assertSame(
 			['status' => 'open', '@self' => ['owner' => 'jan', 'updated' => ['gt' => '2026-01-01']]],
-			ReportDateDifference::searchParams(filter: ['status' => ['eq' => 'open'], '_owner' => 'jan', '@self.updated' => ['gt' => '2026-01-01']])
+			ReportRowReader::searchParams(filter: ['status' => ['eq' => 'open'], '_owner' => 'jan', '@self.updated' => ['gt' => '2026-01-01']])
 		);
 
 		$this->expectException(InvalidArgumentException::class);
-		ReportDateDifference::searchParams(filter: ['_created' => ['eq' => '2026-01-01', 'gte' => '2026-01-01']]);
+		ReportRowReader::searchParams(filter: ['_created' => ['eq' => '2026-01-01', 'gte' => '2026-01-01']]);
 	}
 }//end class

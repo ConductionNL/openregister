@@ -38,7 +38,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use InvalidArgumentException;
 /**
  * Parses a metric expression once and evaluates it through an aggregation callback.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 final class ReportMetricExpression {
 	/**
@@ -100,7 +100,7 @@ final class ReportMetricExpression {
 	 *
 	 * @throws InvalidArgumentException When it does not parse.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function __construct(string $expression) {
 		$this->tokens = self::tokenize(expression: $expression);
@@ -120,7 +120,7 @@ final class ReportMetricExpression {
 	 *
 	 * @return float|null The value, or null when it divides by zero or an aggregation has no value.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function evaluate(callable $aggregate): ?float {
 		return self::value(node: $this->tree, aggregate: $aggregate);
