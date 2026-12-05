@@ -28,3 +28,4 @@ DONE
 - 2026-12-05T15:58:33Z OVERFLOW run end: no lease held; branch app-lane/larpinq/or-main-jest-red pushed.
 - 2026-12-05T18:55:21Z OVERFLOW run start
 - 2026-12-05T18:59:15Z START OVERFLOW openregister/published-file-digest 1.2 (the window's opening is publishFile: test testTheWindowOpeningRecordsTheDigest) + V.2/V.3 branch app-lane/larpinq/published-file-digest (lease overflow-openregister-published-file-digest)
+- 2026-12-05T19:13:56Z PR OVERFLOW openregister/published-file-digest openregister#12386 (1.2 ticked with testTheWindowOpeningRecordsTheDigest + DECISION; V.1-V.3 ticked: before/after on 9 test files, full unit suite 70,979 tests on NC34; V.4 gates running)
