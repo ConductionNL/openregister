@@ -129,6 +129,27 @@ class ObjectTaskReaderTest extends TestCase {
 	}//end testAnOpenStepHasNoDecisionYet()
 
 	/**
+	 * A task carries its kind and due date, so a consuming app can pick out one kind of work and tell when it is late.
+	 *
+	 * @return void
+	 */
+	public function testATaskCarriesItsKindAndDueDate(): void {
+		$this->mapper->method('findByObjectUuid')->willReturn(
+			[
+				self::task(fields: ['Uuid' => 't-5', 'Title' => 'Welstandsadvies', 'State' => 'available', 'IsTerminal' => false, 'Kind' => 'advice', 'DueAt' => new DateTime('2026-11-20T00:00:00+00:00')]),
+				self::task(fields: ['Uuid' => 't-6', 'Title' => 'Check the file', 'State' => 'available', 'IsTerminal' => false]),
+			]
+		);
+
+		[$advice, $plain] = $this->reader->tasksOnObject(objectUuid: 'case-7');
+
+		$this->assertSame('advice', $advice->kind);
+		$this->assertSame('2026-11-20', $advice->dueAt?->format('Y-m-d'));
+		$this->assertNull($plain->kind);
+		$this->assertNull($plain->dueAt);
+	}//end testATaskCarriesItsKindAndDueDate()
+
+	/**
 	 * An object without tasks, or a blank uuid, answers an empty list; a blank uuid asks nothing.
 	 *
 	 * @return void
