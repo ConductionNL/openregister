@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  * Uses ICU transliteration; without the intl extension it degrades to case
  * folding only, rather than failing.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 class TextFolder {
 
@@ -53,7 +53,7 @@ class TextFolder {
 	 *
 	 * @return string The folded value.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function fold(string $value): string {
 		return trim($this->foldPart(value: $value));
@@ -67,7 +67,7 @@ class TextFolder {
 	 *
 	 * @return array<int, array{start: int, length: int, text: string}> Character offsets into the original text.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function occurrences(string $text, string $term): array {
 		$needle = $this->fold(value: $term);

@@ -27,7 +27,7 @@ use OCP\IRequest;
 /**
  * The `policyContext` an extraction or anonymise call passes, read from the request.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
  */
 final class PolicyContextParam {
 
@@ -38,7 +38,7 @@ final class PolicyContextParam {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public function from(IRequest $request): array {
 		$context = $request->getParam('policyContext', []);
