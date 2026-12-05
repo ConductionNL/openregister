@@ -801,6 +801,7 @@ final class ListenerRegistrar {
 		// object's (register, schema) scope so the next facet read cannot serve a
 		// bucket list computed before the write (openregister#3560).
 		CoreListenerRegistrar::facetCache(context: $context);
+		CoreListenerRegistrar::searchIndex(context: $context);
 
 		// A transition becomes an interval a history filter can join. The
 		// listener never fails the move: the projection is derived and
