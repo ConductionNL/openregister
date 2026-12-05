@@ -951,6 +951,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // Incoming-webhook flow triggers (flow-calendar-and-webhook-triggers):
         // public, signed with the trigger's secret; #[PublicPage] in the controller.
         ['name' => 'flowWebhook#receive', 'url' => '/api/flows/hooks/{token}', 'verb' => 'POST', 'requirements' => ['token' => '[0-9a-f]{32}']],
+        // The same address with a path after the token, bound as `request.path` / `request.segments` (flow-parity-mapping-and-webhooks).
+        ['name' => 'flowWebhook#receive', 'url' => '/api/flows/hooks/{token}/{path}', 'verb' => 'POST', 'requirements' => ['token' => '[0-9a-f]{32}', 'path' => '.+'], 'postfix' => 'path'],
         ['name' => 'flow#run',     'url' => '/api/flows/{id}/run', 'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         // Try a flow against an object without effect (flow-dry-run): the `flow.update` right.
         ['name' => 'flowDryRun#dryRun', 'url' => '/api/flows/{id}/dry-run', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],

@@ -36,20 +36,20 @@ list is long.
 
 ## 3. Webhook request binding
 
-- [ ] 3.1 Bind path, query, headers and decoded body into the run context under
+- [x] 3.1 Bind path, query, headers and decoded body into the run context under (lib/Service/Flow/FlowWebhookRequest.php, `context.request`; route /api/flows/hooks/{token}/{path}; docs/Features/flow-triggers.md)
       one documented key.
-- [ ] 3.2 Ensure a manual run with the same context behaves identically to a
+- [x] 3.2 Ensure a manual run with the same context behaves identically to a (tests/Unit/Service/Flow/FlowWebhookRequestTest.php)
       triggered one — no ambient request state.
-- [ ] 3.3 Test a lookup by an id carried in the path.
+- [x] 3.3 Test a lookup by an id carried in the path. (FlowWebhookRequestTest, FlowWebhookControllerTest::testTheCallIsBoundUnderRequest...)
 
 ## 4. Webhook authentication
 
-- [ ] 4.1 Add an authentication declaration to the webhook trigger: `none`,
+- [x] 4.1 Add an authentication declaration to the webhook trigger: `none`, (TriggerWebhookNode `authentication`: signature | secret | none)
       shared secret, body signature.
-- [ ] 4.2 Reject before queueing. A rejected call must create NO run row.
-- [ ] 4.3 Fail closed: an unknown method or a missing secret rejects. `none` is
+- [x] 4.2 Reject before queueing. A rejected call must create NO run row. (FlowWebhookController::refusal() before queueRun; tests assert queueRun never called)
+- [x] 4.3 Fail closed: an unknown method or a missing secret rejects. `none` is (TriggerWebhookNode::authenticationOf; unknown refused at save and at call)
       reachable only by explicit choice, never as a default.
-- [ ] 4.4 Negative-control the guard — assert a call WITHOUT credentials is
+- [x] 4.4 Negative-control the guard — assert a call WITHOUT credentials is (FlowWebhookControllerTest: missing, wrong, empty-stored secret, unknown method, empty declaration)
       refused, not only that a call with them succeeds. A guard only tested on
       the happy path is untested.
 - [ ] 4.5 Verify the fail-closed default from a fresh install, not from a
