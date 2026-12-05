@@ -177,6 +177,11 @@ class SourceRecordChangeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
+	 * @listener-placement inline cheap-bounded — only the master uuids are resolved
+	 *   here (D3) and the recompute is deferred to SourceRecordRecomputeJob; the one
+	 *   findAll() reads the schema list for the reverse-FK index, which is cached in
+	 *   the distributed cache and rebuilt only after a schema change.
+	 *
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
 	 */
 	public function handle(Event $event): void {
