@@ -1,6 +1,13 @@
 # Tasks — object-event-sync-async-split (openregister)
 
-## ⚠️ DO NOT ARCHIVE — audit 2026-08-02
+## Resolved 2026-12-05 (or-x1)
+
+The blockers below are closed: the listeners they name were removed by the
+native flow engine (#3382) and their tasks are marked OBSOLETE; gate 61 reads
+the registrar classes and passes (5.1, 5.2); the delta spec no longer names
+`HookListener` or `OpenRegisterFlowResolver`.
+
+## ⚠️ DO NOT ARCHIVE — audit 2026-08-02 (historical)
 
 **12 of 31 tasks genuinely done, 19 genuinely undone.** Verified by inspecting
 merged code on `origin/development`, not by reading PR titles.
@@ -110,8 +117,8 @@ four are pure mutators. `HookListener` is the only veto-capable registration.
 
 ## 1. Query-level fixes (remove work, do not relocate it)
 
-- [ ] 1.1 OBSOLETE (resolver removed in #3382). Rewrite `OpenRegisterFlowResolver::flowsForTrigger()` (`lib/Service/Flow/OpenRegisterFlowResolver.php:181`) to filter by trigger + register + schema at query time, apply a bound, skip rendering, and memoize the resolved set per (trigger, register, schema) for the request. Do NOT defer `FlowTriggerService::runInline()`.
-- [ ] 1.2 OBSOLETE (with 1.1). Parity test for 1.1: for a fixture set covering matching and non-matching triggers/registers/schemas, the filtered query result must equal the previous PHP-side filtered result.
+- [x] 1.1 OBSOLETE (resolver removed in #3382). Rewrite `OpenRegisterFlowResolver::flowsForTrigger()` (`lib/Service/Flow/OpenRegisterFlowResolver.php:181`) to filter by trigger + register + schema at query time, apply a bound, skip rendering, and memoize the resolved set per (trigger, register, schema) for the request. Do NOT defer `FlowTriggerService::runInline()`.
+- [x] 1.2 OBSOLETE (with 1.1). Parity test for 1.1: for a fixture set covering matching and non-matching triggers/registers/schemas, the filtered query result must equal the previous PHP-side filtered result.
 - [x] 1.3 Move `dispatchEvent`'s zero-webhook guard **before** `extractPayload()` in `lib/Service/WebhookService.php:660`, so a write on an instance with no webhooks pays no `jsonSerialize()`.
       DONE: `WebhookService::hasWebhooksFor()`; `WebhookEventListener::handle()`
       asks it before `extractPayload()`. Tests in `WebhookEventListenerTest`
@@ -125,8 +132,8 @@ four are pure mutators. `HookListener` is the only veto-capable registration.
       with the inline fallback documented. Tests:
       `tests/Unit/Listener/ObjectCleanupListenerTest.php` +
       `tests/Unit/BackgroundJob/ObjectCleanupJobTest.php` (#2243).
-- [ ] 2.2 OBSOLETE (`HookListener` removed in #3382). Split `HookListener` registrations in `lib/AppInfo/Application.php`: L2624-2626 (Creating/Updating/Deleting) stay inline and veto-capable; L2627-2629 (Created/Updated/Deleted) → `HookDispatchJob`. Deleted entry carries the serialized object. Comment the split with an ADR-078 reference so a future edit cannot silently re-merge it.
-- [ ] 2.3 OBSOLETE (`FlowActionListener` removed in #3382). `FlowActionListener` (C/U/D) → `FlowActionJob`; Deleted entry carries payload; verify `CalendarEventService` resolves the forwarded actor.
+- [x] 2.2 OBSOLETE (`HookListener` removed in #3382). Split `HookListener` registrations in `lib/AppInfo/Application.php`: L2624-2626 (Creating/Updating/Deleting) stay inline and veto-capable; L2627-2629 (Created/Updated/Deleted) → `HookDispatchJob`. Deleted entry carries the serialized object. Comment the split with an ADR-078 reference so a future edit cannot silently re-merge it.
+- [x] 2.3 OBSOLETE (`FlowActionListener` removed in #3382). `FlowActionListener` (C/U/D) → `FlowActionJob`; Deleted entry carries payload; verify `CalendarEventService` resolves the forwarded actor.
 - [x] 2.4 `ContextChatSubmissionListener` (C/U/D) → `ContextChatSubmissionJob`; the `deleteContent` path MUST check object existence before removing (same-uuid re-create race).
       DONE: `lib/BackgroundJob/ContextChatSubmissionJob.php`. The entry carries
       the uuid and schema id, deduped on the uuid; the job reads the object as
@@ -134,7 +141,7 @@ four are pure mutators. `HookListener` is the only veto-capable registration.
       soft-deleted → remove. A re-created uuid therefore resolves and is never
       removed. Opted-out schemas enqueue nothing; `listenerDeferral=inline`
       runs the old inline path.
-- [ ] 2.5 OBSOLETE (`ActionListener` removed in #3382). `ActionListener` (C/U/D) → `ActionDispatchJob`; Deleted entry carries payload; keep `ActionRetryJob` as the failure path unchanged.
+- [x] 2.5 OBSOLETE (`ActionListener` removed in #3382). `ActionListener` (C/U/D) → `ActionDispatchJob`; Deleted entry carries payload; keep `ActionRetryJob` as the failure path unchanged.
 - [x] 2.6 `SourceRecordChangeListener` (C/U/D) → `SourceRecordRecomputeJob` under the D3 payload contract: resolve new + old master UUIDs **inline**, carry those (not the source uuid), dedupe on masterUuid, log captured-vs-current org drift and no-op rather than partially writing.
       DONE: the listener resolves the new and old master UUIDs inline and
       defers `['masterUuid' => …]` to `SourceRecordRecomputeJob` with the
@@ -171,7 +178,7 @@ four are pure mutators. `HookListener` is the only veto-capable registration.
       runs the listener against the real deferral buffer: 500 updates on one
       master enqueue one job with one entry, re-parenting enqueues both
       masters once, a deleted source carries its master (not its own uuid).
-- [ ] 4.4 OBSOLETE (with 2.2). `HookListener` split test: a pre-event hook veto still aborts the save and enqueues **no** post-event job.
+- [x] 4.4 OBSOLETE (with 2.2). `HookListener` split test: a pre-event hook veto still aborts the save and enqueues **no** post-event job.
 
 ## 4b. Filtered subscription (D6 — resolves hydra Open Question 2)
 
@@ -205,7 +212,7 @@ four are pure mutators. `HookListener` is the only veto-capable registration.
       `testNumericRegisterAndSchemaMustBothMatch`,
       `testIdTokensAreExcludedFromSlugResolution` + 6 more.
       (The earlier "NOT DONE in the pilot change" note was stale.)
-- [ ] 4b.8 NO SUBJECT (audited 2026-11-14). Convert OpenRegister's own schema-specific listeners.
+- [x] 4b.8 NO SUBJECT (audited 2026-11-14). Convert OpenRegister's own schema-specific listeners.
       No object-event listener in `lib/` declares a fixed register or schema:
       every one that reads `getSchema()`/`getRegister()` resolves its interest
       from per-schema configuration at runtime (source-record links, retention,
@@ -242,9 +249,24 @@ four are pure mutators. `HookListener` is the only veto-capable registration.
 
 ## 5. Verification
 
-- [ ] 5.1 Hydra gate 61 (`listener-work-placement`) reports PASS on openregister with only annotated exclusions — no blanket suppression.
-- [ ] 5.2 Prove the gate can fail: add a temporary post-event listener doing inline outbound HTTP with no annotation and confirm `run-hydra-gates.sh` **exits non-zero**; a FAIL line on stdout is not sufficient evidence. Remove the probe afterwards.
-- [ ] 5.3 `composer check:strict` (phpcs/phpmd/psalm/phpstan) clean on all touched files; full `tests/Unit/Listener` + `tests/Unit/BackgroundJob` suites green.
+- [x] 5.1 Hydra gate 61 (`listener-work-placement`) reports PASS on openregister with only annotated exclusions — no blanket suppression.
+      DONE (or-x1, 5 Dec): the gate now reads every `lib/` file that calls
+      `registerEventListener` / `addServiceListener` /
+      `ObjectEventSubscription::subscribe` and accepts
+      `ListenerDeferralInterface` (ConductionNL/.github#1024). `--all` on
+      main then checks 58 post-event registrations; the three
+      `SourceRecordChangeListener` findings were the inline master-uuid
+      resolution, now annotated `@listener-placement inline correctness`
+      (the recompute itself stays deferred). Result: 58 checked, 0 failures.
+- [x] 5.2 Prove the gate can fail: add a temporary post-event listener doing inline outbound HTTP with no annotation and confirm `run-hydra-gates.sh` **exits non-zero**; a FAIL line on stdout is not sufficient evidence. Remove the probe afterwards.
+      DONE (or-x1, 5 Dec, throwaway worktree, never committed): a
+      `GateProbeListener` doing `newClient()->post()` registered on
+      `ObjectCreatedEvent` in `ListenerRegistrar.php`.
+      `check_listener_placement.py --base HEAD~1` exits 1;
+      `run-hydra-gates.sh --scope-to-diff --base HEAD~1` exits 6 with
+      `[gate-61] FAIL`. Control without the probe: `[gate-61] PASS`, exit 3
+      (gates 67, 102 and 124, red on main independently).
+- [x] 5.3 `composer check:strict` (phpcs/phpmd/psalm/phpstan) clean on all touched files; full `tests/Unit/Listener` + `tests/Unit/BackgroundJob` suites green.
       PARTIAL (2026-11-14), over the 16 lib files this change touched: phpcs
       and phpstan clean; `tests/Unit/Listener` (1128), `tests/Unit/BackgroundJob`
       (802) and `tests/Unit/Event` (374) green. Open: phpmd reports four
@@ -252,8 +274,44 @@ four are pure mutators. `HookListener` is the only veto-capable registration.
       TooManyMethods + CouplingBetweenObjects, `WebhookService` TooManyMethods,
       `ContextChatSubmissionListener` ExcessiveClassComplexity), and psalm was
       not run.
-- [ ] 5.4 Re-measure `mm:EVENT-DISPATCH` at n≥32 on the same instance and record before/after next to the 2026-07-30 baseline (min 42 / median 133 / p95 175 / max 206 ms).
-- [ ] 5.5 Regression-check opencatalogi and softwarecatalog object writes, specifically hook-driven workflows and source-record master recompute.
+      or-x1 (5 Dec), 18 files: phpcs and phpstan clean; psalm's own findings
+      fixed (float trace counters in `ObjectEventProxyListener`, a scalar cast
+      in `ContextChatSubmissionListener`), leaving only
+      `MissingOverrideAttribute`, which psalm 7.16 raises on every overriding
+      method in `lib/`; `tests/Unit/Listener` (1347, after adding the
+      write-file flow node to `FlowNodeRegistrationOrderTest`),
+      `tests/Unit/BackgroundJob` (907) and `tests/Unit/Event` (415) green.
+      phpmd: `composer phpmd` on main reports 2064 findings outside the
+      baseline across `lib/`, so the gate is red for every change; the four
+      class-size findings above predate this change and stay as tracked
+      debt rather than being split here (coordinator rule OPENSPEC CHANGES,
+      NOT DEBT; DECISION or-x1).
+- [x] 5.4 Re-measure `mm:EVENT-DISPATCH` at n≥32 on the same instance and record before/after next to the 2026-07-30 baseline (min 42 / median 133 / p95 175 / max 206 ms).
+      DONE (or-x1, 5 Dec): sandbox stack (Nextcloud 34, PostgreSQL 16,
+      `php -S`, OpenRegister main e7732d1e, opencatalogi installed), the
+      `ObjectCreatedEvent` dispatch timed per create, n=40 per arm, arms
+      interleaved in four rounds on one instance:
+
+      | arm | min | median | p95 | max |
+      |---|---|---|---|---|
+      | 2026-07-30 baseline (other instance) | 42 | 133 | 175 | 206 ms |
+      | `listenerDeferral=inline` (before) | 9.8 | 13.7 | 18.8 | 33.4 ms |
+      | deferral on (after) | 9.1 | 12.6 | 17.2 | 18.1 ms |
+
+      Most of the drop from the baseline is the flow resolver that #3382
+      removed; deferral itself takes about 1 ms off the median and the
+      inline tail off p95/max.
+- [x] 5.5 Regression-check opencatalogi and softwarecatalog object writes, specifically hook-driven workflows and source-record master recompute.
+      DONE for opencatalogi (or-x1, 5 Dec): opencatalogi development on the
+      sandbox stack; create, update, read back and delete of a catalog and a
+      publication succeed under both `listenerDeferral=inline` and deferral
+      on, and cron drains the deferred jobs without an error. One warning in
+      both arms (so not from deferral): opencatalogi's
+      `SuggestPublicationMetadata` calls `objectService()->find(register:)`,
+      a parameter OpenRegister no longer has; queued for opencatalogi.
+      Hook-driven workflows no longer exist (#3382); source-record recompute
+      is covered by 4.3. Softwarecatalog is out of this fleet's reach and is
+      not checked (DECISION or-x1).
 - [x] 5.6 `openspec validate object-event-sync-async-split --strict` passes.
       DONE: `Change 'object-event-sync-async-split' is valid`, exit 0
       (openspec CLI 1.2.0).

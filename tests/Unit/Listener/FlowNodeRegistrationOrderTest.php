@@ -154,8 +154,9 @@ class FlowNodeRegistrationOrderTest extends TestCase {
 				$ns . 'TriggerCalendarNodeInterface',
 				$ns . 'TriggerWebhookNodeInterface',
 				$ns . 'HarvestSourceNodeInterface',
-				// The code step registers last; it hides itself while its runner is absent.
+				// The code step hides itself while its runner is absent; the write-file step follows it.
 				$ns . 'CodeNodeInterface',
+				$ns . 'WriteFileNodeInterface',
 			],
 			$registered
 		);
