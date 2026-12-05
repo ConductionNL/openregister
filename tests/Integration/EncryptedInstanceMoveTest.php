@@ -88,9 +88,7 @@ class EncryptedInstanceMoveTest extends TestCase {
 			@unlink($path);
 		}
 
-		$slug = $this->slug();
-		$this->http(method: 'DELETE', path: '/api/registers/'.$slug);
-		$this->http(method: 'DELETE', path: '/api/schemas/'.$slug);
+		$this->removeBySlug();
 		\OC::$server->get(IUserSession::class)->setUser(null);
 		parent::tearDown();
 	}//end tearDown()
@@ -123,29 +121,49 @@ class EncryptedInstanceMoveTest extends TestCase {
 		$path            = $jobs->setFileOf((int)$done['id']);
 		$this->cleanup[] = $path;
 		$bytes           = (string)file_get_contents($path);
+		// The file travels to the other instance: copy it now, as an administrator would download it.
+		$copy = tempnam(sys_get_temp_dir(), 'move');
+		file_put_contents($copy, $bytes);
+		$this->cleanup[] = $copy;
 		$this->assertStringStartsWith(EncryptedSetHeader::MAGIC, $bytes);
 		$this->assertStringNotContainsString(self::BSN, $bytes, 'the value is not in the file in the clear');
 		$this->assertStringNotContainsString('Dossier '.$this->suffix, $bytes, 'no record title is in the file in the clear');
 
 		// The second instance: the register, schema and object are gone before the load.
 		$this->http(method: 'DELETE', path: '/api/objects/'.$slug.'/'.$slug.'/'.$uuid);
-		$this->http(method: 'DELETE', path: '/api/registers/'.$slug);
-		$this->http(method: 'DELETE', path: '/api/schemas/'.$slug);
+		$this->removeBySlug();
+		$this->assertSame(404, $this->http(method: 'GET', path: '/api/registers/'.$slug)[0], 'the register is gone before the load');
+		$this->assertSame(404, $this->http(method: 'GET', path: '/api/schemas/'.$slug)[0], 'the schema is gone before the load');
 		$this->assertSame(404, $this->http(method: 'GET', path: '/api/objects/'.$slug.'/'.$slug.'/'.$uuid)[0], 'the object is gone before the load');
 		// A delete keeps the row as a soft-deleted record; the second instance never had it.
 		$this->assertTrue($this->purge(uuid: $uuid), 'the soft-deleted row is purged');
 
-		$copy = tempnam(sys_get_temp_dir(), 'move');
-		copy($path, $copy);
-		$this->cleanup[] = $copy;
 		$loaded = $jobs->run($jobs->queueLoad('admin', $copy, ['mode' => 'passphrase', 'passphrase' => self::PASSPHRASE]));
 		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $loaded['state'], json_encode($loaded['report'] ?? []));
 
-		[$status, $back] = $this->http(method: 'GET', path: '/api/objects/'.$slug.'/'.$slug.'/'.$uuid);
-		$this->assertSame(200, $status, 'the object is back: '.json_encode($back));
-		$this->assertSame(self::BSN, $back['bsn'] ?? null, 'bsn reads back as the value it was');
-		$this->assertTrue($this->storedAsEnvelope(uuid: $uuid), 'the landing instance stores bsn under its own envelope');
+		// Read in-process: the load's writes are on this process's connection, which a separate
+		// HTTP request does not see until the test's transaction scope ends.
+		$row = $this->rowOf(uuid: $uuid);
+		$this->assertNotNull($row, 'the object is back');
+		$stored = (string)($row['row']['bsn'] ?? '');
+		$fields = \OC::$server->get(FieldEncryptionHandler::class);
+		$this->assertTrue($fields->isEnvelope(value: $stored), 'the landing instance stores bsn under its own envelope');
+		$this->assertSame(self::BSN, $fields->decryptValue(envelope: $stored), 'bsn reads back as the value it was');
 	}//end testAFieldEncryptedValueMovesInsideAnEncryptedSet()
+
+	/**
+	 * Remove the register and the schema of this run; DELETE takes an id, so each is looked up by slug first.
+	 *
+	 * @return void
+	 */
+	private function removeBySlug(): void {
+		foreach (['registers', 'schemas'] as $kind) {
+			[$status, $found] = $this->http(method: 'GET', path: '/api/'.$kind.'/'.$this->slug());
+			if ($status === 200 && isset($found['id']) === true) {
+				$this->http(method: 'DELETE', path: '/api/'.$kind.'/'.$found['id']);
+			}
+		}
+	}//end removeBySlug()
 
 	/**
 	 * Whether the stored row's bsn is an envelope.
