@@ -11,3 +11,7 @@ PHASE 2 BOARD COMPARISON
 PHASE 3 TESTING
 - 2026-12-05T09:08:12Z TESTING: npm run lint on development had 1 error (import order, from #3605): fixed + merged shillinq#3610; 75 warnings left as is. Live stack up: NC 34.0.6 + embedded PostgreSQL 16.13 + OR main 6f743c4f + shillinq development
 - 2026-12-05T09:17:37Z TESTING: check:strict on development: PHPUnit 13861/0 green; phpcs 8 errors -> 7 fixed (shillinq#3612), 1 left (Server::get in FilteredObjectListenerTrait, needs a signature change); phpmd 184 + psalm 594 inherited (psalm: stale OR stub, classes exist on OR main). Live bug fixed: CbC Checks endpoint 500 on NC34 (vsprintf on '1%' statement) shillinq#3613
+- 2026-12-05T09:26:41Z TESTING: tax-cbcr e2e live green (tax director files 2026 report with CBC-2027-0001, report page, Assess scope, GIR safe-harbour file valid against real GIR XSD), spec fixes + 6.2 ticked: shillinq#3615 merged. Read figures needs a booked ledger (seed data). Other changes' live tasks blocked externally (see COORDINATOR-QUEUE NOTEs)
+PHASE 4 ARCHIVE
+- 2026-12-05T09:26:41Z ARCHIVE: no change has all tasks ticked (each keeps an externally blocked task, see NOTEs); nothing to archive
+DONE
