@@ -514,6 +514,7 @@ final class FlowWiringTest extends TestCase {
 				FlowConsentSweepInterface::class           => FlowConsentParking::class,
 				LinkedFlowOperationsInterface::class       => FlowLinkServiceInterface::class,
 				LifecycleTransitionInterface::class        => TransitionEngine::class,
+				\OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface::class => TransitionEngine::class,
 				ExpressionDefaultsInterface::class         => ExpressionDefaults::class,
 				ObjectWatchMarkersInterface::class         => WatcherService::class,
 				ObjectUnreadMarkerInterface::class         => ReadStateService::class,

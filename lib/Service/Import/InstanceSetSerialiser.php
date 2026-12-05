@@ -72,6 +72,20 @@ class InstanceSetSerialiser {
 	private const DEFINITION_SECTIONS = ['schemas'];
 
 	/**
+	 * Field-encrypted values opened, for a set written encrypted.
+	 *
+	 * @var string
+	 */
+	private const FIELDS_OPENED = 'opened';
+
+	/**
+	 * Field-encrypted values left out and listed, for a plain set.
+	 *
+	 * @var string
+	 */
+	private const FIELDS_OMITTED = 'omitted';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface $registerMapper Lists the registers to serialise.
@@ -102,8 +116,6 @@ class InstanceSetSerialiser {
 	 * save re-encrypts; for a plain set they are left out and listed under
 	 * `omittedFields` by register, schema and property.
 	 *
-	 * @param bool $encrypted Whether the set will be written encrypted.
-	 *
 	 * @return array{
 	 *     format: string,
 	 *     version: int,
@@ -118,7 +130,29 @@ class InstanceSetSerialiser {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
-	public function serialise(bool $encrypted=false): array {
+	public function serialise(): array {
+		return $this->build(fieldValues: self::FIELDS_OMITTED);
+	}//end serialise()
+
+	/**
+	 * The portable set for an encrypted stream: field-encrypted values opened (design D-5).
+	 *
+	 * @return array<string, mixed> The set, shaped as serialise() answers it.
+	 *
+	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 */
+	public function serialiseEncrypted(): array {
+		return $this->build(fieldValues: self::FIELDS_OPENED);
+	}//end serialiseEncrypted()
+
+	/**
+	 * Build the set, with field-encrypted values opened or left out.
+	 *
+	 * @param string $fieldValues FIELDS_OPENED or FIELDS_OMITTED.
+	 *
+	 * @return array<string, mixed> The set.
+	 */
+	private function build(string $fieldValues): array {
 		$registers   = [];
 		$omitted     = [];
 		$outcome     = [];
@@ -134,7 +168,7 @@ class InstanceSetSerialiser {
 				continue;
 			}
 
-			[$export, $fieldRows] = $this->withFieldValues(export: $export, register: $name, encrypted: $encrypted);
+			[$export, $fieldRows] = $this->withFieldValues(export: $export, register: $name, fieldValues: $fieldValues);
 			$omitted = array_merge($omitted, $fieldRows);
 			[$registers[$name], $inner] = $this->withoutSecrets(export: $export, path: 'registers.'.$name);
 			$excluded  = array_merge($excluded, $inner);
@@ -167,20 +201,20 @@ class InstanceSetSerialiser {
 			],
 			'omittedFields' => self::distinct(rows: $omitted),
 		];
-	}//end serialise()
+	}//end build()
 
 	/**
 	 * Open or leave out the field-encrypted values of one register's objects.
 	 *
-	 * @param array<string, mixed> $export    The register's export.
-	 * @param string               $register  The register's name in the set.
-	 * @param bool                 $encrypted Whether the set will be written encrypted.
+	 * @param array<string, mixed> $export      The register's export.
+	 * @param string               $register    The register's name in the set.
+	 * @param string               $fieldValues FIELDS_OPENED (an encrypted set) or FIELDS_OMITTED.
 	 *
 	 * @return array{0: array<string, mixed>, 1: list<array{register: string, schema: string, property: string}>}
 	 *
 	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
 	 */
-	private function withFieldValues(array $export, string $register, bool $encrypted): array {
+	private function withFieldValues(array $export, string $register, string $fieldValues): array {
 		$objects = ($export['components']['objects'] ?? null);
 		if ($this->fields === null || is_array($objects) === false) {
 			return [$export, []];
@@ -197,7 +231,7 @@ class InstanceSetSerialiser {
 					continue;
 				}
 
-				if ($encrypted === true) {
+				if ($fieldValues === self::FIELDS_OPENED) {
 					$object[$property] = $this->fields->decryptValue(envelope: $value);
 					continue;
 				}

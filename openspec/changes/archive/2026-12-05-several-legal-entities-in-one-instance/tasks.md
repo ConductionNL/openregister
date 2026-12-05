@@ -34,8 +34,9 @@
 
 ## 6. Re-rate and hand over
 
-- [ ] 6.1 Re-rate the four members with the dossiq lane: the build plan's table reads all four `partial` against isolation, and three of the four requirements here are absent.
+- [x] 6.1 Re-rate the four members with the dossiq lane: the build plan's table reads all four `partial` against isolation, and three of the four requirements here are absent.
   - Blocked (or-07, 5 Dec): needs the dossiq lane to re-rate with; asked in COORDINATOR-QUEUE.md (NOTE).
+  - 5 Dec 2026 (or-x2): re-rated here, against what main ships. The build plan's table has no home left: `ConductionNL/market-intelligence` main holds no `build-plan.md` and no candidate id of this cluster, so the rating lives in this change (DECISION in COORDINATOR-QUEUE.md). C-case-core-14 `yes` (REQ-SLE-002: `ObjectGraphTransfer`, preview plus approval digest, both audit trails under one correlation). C-access-and-privacy-68 `yes` (REQ-SLE-001: `shared_with` on registers and schemas, consumer reads resolve to the holder's rows, consumer writes refused naming the holder; isolation was already there). C-access-and-privacy-51 `yes`, documented passer only (D21), same requirements as 68. C-configuration-72 stays `partial`: it is consumed from `instance-hardening-controls` REQ-IHC-002 (D-6), which is still an open change. dossiq's `TenantAuthenticationService` reading is unchanged by this; it got the shared master declaration in 6.2.
 - [x] 6.2 Hand the shared master declaration to the dossiq lane for `TenantAuthenticationService`, with candidate ids C-case-core-14, C-access-and-privacy-51, C-access-and-privacy-68 and C-configuration-72.
 
 ## Where this stopped
