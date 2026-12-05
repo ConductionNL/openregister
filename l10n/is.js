@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Hleð skrárgögn...",
     "Loading registers..." : "Hleð skrár...",
     "Loading retention settings..." : "Hleð varðveislustillingar...",
-    "Loading schemas..." : "Hleð skemu...",
+    "Loading schemas…" : "Hleð skemu...",
     "Loading search configuration..." : "Hleð leitarstillingu...",
     "Loading search trails..." : "Hleð leitarferlatal...",
     "Loading sources..." : "Hleð uppsprettur...",

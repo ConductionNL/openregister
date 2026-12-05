@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Duke ngarkuar të dhënat e regjistrit...",
     "Loading registers..." : "Duke ngarkuar regjistrat...",
     "Loading retention settings..." : "Duke ngarkuar cilësimet e ruajtjes...",
-    "Loading schemas..." : "Duke ngarkuar skemat...",
+    "Loading schemas…" : "Duke ngarkuar skemat...",
     "Loading search configuration..." : "Duke ngarkuar konfigurimin e kërkimit...",
     "Loading search trails..." : "Duke ngarkuar gjurmët e kërkimit...",
     "Loading sources..." : "Duke ngarkuar burimet...",

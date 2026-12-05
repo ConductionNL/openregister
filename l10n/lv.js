@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Notiek reģistra datu ielāde...",
     "Loading registers..." : "Notiek reģistru ielāde...",
     "Loading retention settings..." : "Notiek glabāšanas iestatījumu ielāde...",
-    "Loading schemas..." : "Notiek shēmu ielāde...",
+    "Loading schemas…" : "Notiek shēmu ielāde...",
     "Loading search configuration..." : "Notiek meklēšanas konfigurācijas ielāde...",
     "Loading search trails..." : "Notiek meklēšanas pierakstu ielāde...",
     "Loading sources..." : "Notiek avotu ielāde...",

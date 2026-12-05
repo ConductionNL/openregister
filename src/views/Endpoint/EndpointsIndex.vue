@@ -28,7 +28,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 								navigationStore.setModal('editEndpoint')
 							}
 						">
-						Add endpoint
+						{{ t('openregister', 'Add endpoint') }}
 					</NcButton>
 				</template>
 			</NcEmptyContent>

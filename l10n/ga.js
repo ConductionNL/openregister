@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Sonraí cláir á lódáil...",
     "Loading registers..." : "Cláir á lódáil...",
     "Loading retention settings..." : "Socruithe coinneála á lódáil...",
-    "Loading schemas..." : "Scéimrí á lódáil...",
+    "Loading schemas…" : "Scéimrí á lódáil...",
     "Loading search configuration..." : "Cumraíocht chuardaigh á lódáil...",
     "Loading search trails..." : "Loirg chuardaigh á lódáil...",
     "Loading sources..." : "Foinsí á lódáil...",

@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Se încarcă datele registrului...",
     "Loading registers..." : "Se încarcă registrele...",
     "Loading retention settings..." : "Se încarcă setările de retenție...",
-    "Loading schemas..." : "Se încarcă schemele...",
+    "Loading schemas…" : "Se încarcă schemele...",
     "Loading search configuration..." : "Se încarcă configurarea căutării...",
     "Loading search trails..." : "Se încarcă pistele de căutare...",
     "Loading sources..." : "Se încarcă sursele...",

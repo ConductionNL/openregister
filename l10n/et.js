@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Registri andmete laadimine...",
     "Loading registers..." : "Registrite laadimine...",
     "Loading retention settings..." : "Säilitamise sätete laadimine...",
-    "Loading schemas..." : "Skeemide laadimine...",
+    "Loading schemas…" : "Skeemide laadimine...",
     "Loading search configuration..." : "Otsingu seadistuse laadimine...",
     "Loading search trails..." : "Otsingujälgede laadimine...",
     "Loading sources..." : "Allikate laadimine...",

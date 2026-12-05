@@ -13,8 +13,7 @@
 		@cancel="$emit('cancel')"
 		@confirm="$emit('confirm')">
 		<p>
-			Are you sure you want to remove user <strong>{{ userId }}</strong> from
-			this organisation?
+			{{ t('openregister', 'Remove {userId} from this organisation?', { userId }) }}
 		</p>
 		<template #confirmIcon>
 			<AccountMinus :size="20" />

@@ -1879,7 +1879,7 @@ OC.L10N.register(
     "Loading register data..." : "Loading register data...",
     "Loading registers..." : "Loading registers...",
     "Loading retention settings..." : "Loading retention settings...",
-    "Loading schemas..." : "Loading schemas...",
+    "Loading schemas…" : "Loading schemas…",
     "Loading search configuration..." : "Loading search configuration...",
     "Loading search trails..." : "Loading search trails...",
     "Loading sources..." : "Loading sources...",

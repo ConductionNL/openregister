@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Laster inn registerdata...",
     "Loading registers..." : "Laster inn registre...",
     "Loading retention settings..." : "Laster inn lagringsinnstillinger...",
-    "Loading schemas..." : "Laster inn skjemaer...",
+    "Loading schemas…" : "Laster inn skjemaer...",
     "Loading search configuration..." : "Laster inn søkekonfigurasjon...",
     "Loading search trails..." : "Laster inn søkespor...",
     "Loading sources..." : "Laster inn kilder...",

@@ -1773,7 +1773,7 @@ OC.L10N.register(
     "Loading register data..." : "Registerdaten werden geladen …",
     "Loading registers..." : "Register werden geladen …",
     "Loading retention settings..." : "Aufbewahrungseinstellungen werden geladen …",
-    "Loading schemas..." : "Schemas werden geladen …",
+    "Loading schemas…" : "Schemas werden geladen …",
     "Loading search configuration..." : "Suchkonfiguration wird geladen …",
     "Loading search trails..." : "Such-Trails werden geladen …",
     "Loading sources..." : "Quellen werden geladen …",

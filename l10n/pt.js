@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "A carregar dados do registo...",
     "Loading registers..." : "A carregar registos...",
     "Loading retention settings..." : "A carregar definições de retenção...",
-    "Loading schemas..." : "A carregar esquemas...",
+    "Loading schemas…" : "A carregar esquemas...",
     "Loading search configuration..." : "A carregar a configuração de pesquisa...",
     "Loading search trails..." : "A carregar registos de pesquisa...",
     "Loading sources..." : "A carregar fontes...",

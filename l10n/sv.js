@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Läser in registerdata...",
     "Loading registers..." : "Läser in register...",
     "Loading retention settings..." : "Läser in lagringsinställningar...",
-    "Loading schemas..." : "Läser in scheman...",
+    "Loading schemas…" : "Läser in scheman...",
     "Loading search configuration..." : "Läser in sökkonfiguration...",
     "Loading search trails..." : "Läser in sökloggar...",
     "Loading sources..." : "Läser in källor...",

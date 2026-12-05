@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Učitavanje podataka registra...",
     "Loading registers..." : "Učitavanje registara...",
     "Loading retention settings..." : "Učitavanje postavki čuvanja...",
-    "Loading schemas..." : "Učitavanje shema...",
+    "Loading schemas…" : "Učitavanje shema...",
     "Loading search configuration..." : "Učitavanje konfiguracije pretraživanja...",
     "Loading search trails..." : "Učitavanje tragova pretraživanja...",
     "Loading sources..." : "Učitavanje izvora...",

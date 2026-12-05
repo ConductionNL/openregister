@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Įkeliami registro duomenys...",
     "Loading registers..." : "Įkeliami registrai...",
     "Loading retention settings..." : "Įkeliami saugojimo nustatymai...",
-    "Loading schemas..." : "Įkeliamos schemos...",
+    "Loading schemas…" : "Įkeliamos schemos...",
     "Loading search configuration..." : "Įkeliama paieškos konfigūracija...",
     "Loading search trails..." : "Įkeliami paieškos žurnalai...",
     "Loading sources..." : "Įkeliami šaltiniai...",

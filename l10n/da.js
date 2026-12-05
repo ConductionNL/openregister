@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Indlæser registerdata ...",
     "Loading registers..." : "Indlæser registre ...",
     "Loading retention settings..." : "Indlæser opbevaringsindstillinger ...",
-    "Loading schemas..." : "Indlæser skemaer ...",
+    "Loading schemas…" : "Indlæser skemaer ...",
     "Loading search configuration..." : "Indlæser søgekonfiguration ...",
     "Loading search trails..." : "Indlæser søgespor ...",
     "Loading sources..." : "Indlæser kilder ...",

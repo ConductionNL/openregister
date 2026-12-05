@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Kayıt verileri yükleniyor...",
     "Loading registers..." : "Kayıtlar yükleniyor...",
     "Loading retention settings..." : "Saklama ayarları yükleniyor...",
-    "Loading schemas..." : "Şemalar yükleniyor...",
+    "Loading schemas…" : "Şemalar yükleniyor...",
     "Loading search configuration..." : "Arama yapılandırması yükleniyor...",
     "Loading search trails..." : "Arama izleri yükleniyor...",
     "Loading sources..." : "Kaynaklar yükleniyor...",

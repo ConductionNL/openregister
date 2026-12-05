@@ -4,13 +4,11 @@
 		name="Confirm Rebase Operation"
 		@closing="$emit('closing')">
 		<div class="rebase-dialog-content">
-			<h3>⚠️ Confirm Rebase Operation</h3>
+			<h3>⚠️ {{ t('openregister', 'Confirm rebase') }}</h3>
 			<p>
-				This operation will recalculate deletion times for all objects and
-				logs based on current retention settings. It will also assign default
-				owners and organizations to objects that don't have them assigned.
+				{{ t('openregister', 'This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.') }}
 			</p>
-			<p><strong>This operation may take some time to complete.</strong></p>
+			<p><strong>{{ t('openregister', 'This operation may take some time to complete.') }}</strong></p>
 
 			<SettingsDialogActions
 				:busy="rebasing"

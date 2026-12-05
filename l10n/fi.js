@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Ladataan rekisteritietoja...",
     "Loading registers..." : "Ladataan rekistereitä...",
     "Loading retention settings..." : "Ladataan säilytysasetuksia...",
-    "Loading schemas..." : "Ladataan skeemoja...",
+    "Loading schemas…" : "Ladataan skeemoja...",
     "Loading search configuration..." : "Ladataan hakumääritystä...",
     "Loading search trails..." : "Ladataan hakujälkiä...",
     "Loading sources..." : "Ladataan lähteitä...",

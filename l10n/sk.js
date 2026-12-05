@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Načítavajú sa údaje registra...",
     "Loading registers..." : "Načítavajú sa registre...",
     "Loading retention settings..." : "Načítavajú sa nastavenia uchovávania...",
-    "Loading schemas..." : "Načítavajú sa schémy...",
+    "Loading schemas…" : "Načítavajú sa schémy...",
     "Loading search configuration..." : "Načítava sa konfigurácia vyhľadávania...",
     "Loading search trails..." : "Načítavajú sa záznamy vyhľadávania...",
     "Loading sources..." : "Načítavajú sa zdroje...",

@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Загрузка данных реестра...",
     "Loading registers..." : "Загрузка реестров...",
     "Loading retention settings..." : "Загрузка настроек хранения...",
-    "Loading schemas..." : "Загрузка схем...",
+    "Loading schemas…" : "Загрузка схем...",
     "Loading search configuration..." : "Загрузка конфигурации поиска...",
     "Loading search trails..." : "Загрузка журналов поиска...",
     "Loading sources..." : "Загрузка источников...",

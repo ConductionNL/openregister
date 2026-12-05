@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Φόρτωση δεδομένων Μητρώου...",
     "Loading registers..." : "Φόρτωση Μητρώων...",
     "Loading retention settings..." : "Φόρτωση ρυθμίσεων διατήρησης...",
-    "Loading schemas..." : "Φόρτωση Σχημάτων...",
+    "Loading schemas…" : "Φόρτωση Σχημάτων...",
     "Loading search configuration..." : "Φόρτωση διαμόρφωσης αναζήτησης...",
     "Loading search trails..." : "Φόρτωση ιχνών αναζήτησης...",
     "Loading sources..." : "Φόρτωση Πηγών...",

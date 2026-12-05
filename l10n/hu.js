@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Nyilvántartás-adatok betöltése...",
     "Loading registers..." : "Nyilvántartások betöltése...",
     "Loading retention settings..." : "Megőrzési beállítások betöltése...",
-    "Loading schemas..." : "Sémák betöltése...",
+    "Loading schemas…" : "Sémák betöltése...",
     "Loading search configuration..." : "A keresési konfiguráció betöltése...",
     "Loading search trails..." : "Keresési naplók betöltése...",
     "Loading sources..." : "Források betöltése...",

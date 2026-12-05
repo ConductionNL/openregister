@@ -12,14 +12,13 @@
 		@cancel="$emit('close')"
 		@confirm="confirmClear">
 		<div class="dialog-content">
-			<h3>🗑️ Clear Cache</h3>
+			<h3>🗑️ {{ t('openregister', 'Clear cache') }}</h3>
 			<p class="warning-text">
-				Select the type of cache to clear. This action cannot be undone and
-				may temporarily impact performance.
+				{{ t('openregister', 'Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.') }}
 			</p>
 
 			<div class="cache-type-selection">
-				<h4>Cache Type:</h4>
+				<h4>{{ t('openregister', 'Cache type:') }}</h4>
 				<div
 					v-for="(group, index) in cacheTypeGroups"
 					:key="index"

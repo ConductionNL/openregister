@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Registergegevens laden...",
     "Loading registers..." : "Registere gi gelueden...",
     "Loading retention settings..." : "Bewaarinstellingen laden...",
-    "Loading schemas..." : "Schemaen gi gelueden...",
+    "Loading schemas…" : "Schemaen gi gelueden...",
     "Loading search configuration..." : "Zoekconfiguratie laden...",
     "Loading search trails..." : "Sich-Trails gi gelueden...",
     "Loading sources..." : "Quellen gi gelueden...",

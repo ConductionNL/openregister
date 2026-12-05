@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Nalaganje podatkov registra...",
     "Loading registers..." : "Nalaganje registera...",
     "Loading retention settings..." : "Nalaganje nastavitev hramba...",
-    "Loading schemas..." : "Nalaganje shema...",
+    "Loading schemas…" : "Nalaganje shema...",
     "Loading search configuration..." : "Nalaganje konfiguracije iskanja...",
     "Loading search trails..." : "Nalaganje tragta iskanja...",
     "Loading sources..." : "Nalaganje izvora...",

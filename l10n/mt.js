@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Qed tiġi mgħobbija d-data tar-reġistru...",
     "Loading registers..." : "Qed jiġu mgħobbija r-reġistri...",
     "Loading retention settings..." : "Qed jiġu mgħobbija s-settings taż-żamma...",
-    "Loading schemas..." : "Qed jiġu mgħobbija l-iskemi...",
+    "Loading schemas…" : "Qed jiġu mgħobbija l-iskemi...",
     "Loading search configuration..." : "Qed tiġi mgħobbija l-konfigurazzjoni tat-tiftix...",
     "Loading search trails..." : "Qed jiġu mgħobbija t-traċċi tat-tiftix...",
     "Loading sources..." : "Qed jiġu mgħobbija s-sorsi...",

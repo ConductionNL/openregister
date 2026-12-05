@@ -12,9 +12,7 @@
 		@confirm="deleteConfiguration">
 		<div class="formContainer">
 			<p>
-				Are you sure you want to delete the configuration "{{
-					configurationStore.configurationItem?.title
-				}}"?
+				{{ t('openregister', 'Are you sure you want to delete the configuration "{title}"?', { title: configurationStore.configurationItem?.title }) }}
 			</p>
 			<p>{{ t('openregister', 'This action cannot be undone.') }}</p>
 		</div>

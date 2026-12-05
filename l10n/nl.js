@@ -1929,7 +1929,7 @@ OC.L10N.register(
     "Loading register data..." : "Registergegevens laden...",
     "Loading registers..." : "Registers laden...",
     "Loading retention settings..." : "Bewaarinstellingen laden...",
-    "Loading schemas..." : "Schema's laden...",
+    "Loading schemas…" : "Schema's laden...",
     "Loading search configuration..." : "Zoekconfiguratie laden...",
     "Loading search trails..." : "Zoeksporen laden...",
     "Loading sources..." : "Loading brons...",

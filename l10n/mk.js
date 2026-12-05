@@ -1757,7 +1757,7 @@ OC.L10N.register(
     "Loading register data..." : "Вчитување на податоци од регистарот...",
     "Loading registers..." : "Вчитување на регистри...",
     "Loading retention settings..." : "Вчитување на поставките за задржување...",
-    "Loading schemas..." : "Вчитување на шеми...",
+    "Loading schemas…" : "Вчитување на шеми...",
     "Loading search configuration..." : "Вчитување на конфигурација за пребарување...",
     "Loading search trails..." : "Вчитување на патеки за пребарување...",
     "Loading sources..." : "Вчитување на извори...",

@@ -9,7 +9,7 @@
 			type="radio"
 			buttonVariantGrouped="horizontal"
 			@update:modelValue="$emit('update:modelValue', $event)">
-			Cards
+			{{ t('openregister', 'Cards') }}
 		</NcCheckboxRadioSwitch>
 		<NcCheckboxRadioSwitch
 			:modelValue="modelValue"
@@ -20,7 +20,7 @@
 			type="radio"
 			buttonVariantGrouped="horizontal"
 			@update:modelValue="$emit('update:modelValue', $event)">
-			Table
+			{{ t('openregister', 'Table') }}
 		</NcCheckboxRadioSwitch>
 	</div>
 </template>
