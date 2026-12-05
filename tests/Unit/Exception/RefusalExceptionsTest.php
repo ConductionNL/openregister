@@ -1,8 +1,9 @@
 <?php
 
 /**
- * Four refusals that carry their own sentence and response shape: a broken
- * reference, a reference cycle, a refused API version and a refused acting human
+ * Refusals that carry their own sentence and response shape: a broken
+ * reference, a reference cycle, a refused API version, a refused acting human,
+ * a lock, a rule ceiling and a translation-target conflict
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -23,14 +24,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Exception;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ActingHumanRefusedException;
+use OCA\OpenRegister\Exception\CustomValidationException;
+use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\BrokenReference;
 use OCA\OpenRegister\Exception\CircularReferenceException;
 use OCA\OpenRegister\Exception\ReferenceCycle;
 use OCA\OpenRegister\Exception\ReferenceValidationException;
+use OCA\OpenRegister\Exception\TranslationTargetConflictException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Middleware\Exception\ApiVersionRefusedException;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionInterface;
+use OCA\OpenRegister\Service\Rules\RuleCeilingException;
+use OCA\OpenRegister\Service\Rules\RuleCeilingService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -196,4 +203,104 @@ final class RefusalExceptionsTest extends TestCase {
 		$this->assertSame('ines', $notDelegated->getActingUser());
 		$this->assertSame(['error' => 'acting-human-not-delegated', 'actingUser' => 'ines'], $notDelegated->toResponseBody());
 	}//end testActingHumanRefusalsNameTheUserOnlyWhenOneWasNamed()
+	/**
+	 * A lock held by a person is refused in the canonical sentence naming
+	 * that person and the action, with the holder fields set; the HTTP status
+	 * is the constant 423.
+	 *
+	 * @return void
+	 */
+	public function testALockHeldByAPersonNamesThePerson(): void {
+		$object = new ObjectEntity();
+		$object->setLocked(['user' => 'anneli', 'expiration' => '+1 hour']);
+
+		$exception = LockedException::forObject($object, 'delete');
+
+		$this->assertSame('Cannot delete object: Object is locked by anneli. Please unlock the object before attempting to delete it.', $exception->getMessage());
+		$this->assertSame('anneli', $exception->getLockedBy());
+		$this->assertNull($exception->getLockedByRun());
+		$this->assertSame('anneli', $exception->getHolder());
+		$this->assertSame(423, LockedException::HTTP_STATUS);
+		$this->assertSame(423, $exception->getCode());
+	}//end testALockHeldByAPersonNamesThePerson()
+
+	/**
+	 * A lock held by a flow run names the run and who it runs as; the default
+	 * action is update.
+	 *
+	 * @return void
+	 */
+	public function testALockHeldByARunNamesTheRun(): void {
+		$object = new ObjectEntity();
+		$object->setLocked(['kind' => ObjectEntity::LOCK_KIND_RUN, 'runUuid' => 'run-9', 'user' => 'ines', 'expiration' => '+1 hour']);
+
+		$exception = LockedException::forObject($object);
+
+		$this->assertSame('Cannot update object: Object is locked by flow run run-9, running as ines. Please unlock the object before attempting to update it.', $exception->getMessage());
+		$this->assertSame('run-9', $exception->getLockedByRun());
+		$this->assertSame('flow run run-9, running as ines', $exception->getHolder());
+	}//end testALockHeldByARunNamesTheRun()
+
+	/**
+	 * A plain locked exception keeps its legacy defaults and names no holder.
+	 *
+	 * @return void
+	 */
+	public function testAPlainLockedExceptionNamesNoHolder(): void {
+		$exception = new LockedException();
+
+		$this->assertSame('Object is locked and cannot be modified', $exception->getMessage());
+		$this->assertSame(423, $exception->getCode());
+		$this->assertNull($exception->getLockedBy());
+		$this->assertNull($exception->getLockedByRun());
+		$this->assertNull($exception->getHolder());
+	}//end testAPlainLockedExceptionNamesNoHolder()
+
+	/**
+	 * A rule over its ceiling keeps the rule, ceiling and count and answers
+	 * the shape every rules endpoint returns.
+	 *
+	 * @return void
+	 */
+	public function testARuleOverItsCeilingAnswersTheEndpointShape(): void {
+		$exception = new RuleCeilingException('Rule would touch 120 objects; it allows 100.', 'rule-7', 100, 120);
+
+		$this->assertSame('rule-7', $exception->getRuleId());
+		$this->assertSame(100, $exception->getCeiling());
+		$this->assertSame(120, $exception->getCount());
+		$this->assertSame(
+			[
+				'ok'    => false,
+				'error' => [
+					'code'       => RuleCeilingService::CODE_CEILING_EXCEEDED,
+					'message'    => 'Rule would touch 120 objects; it allows 100.',
+					'ruleId'     => 'rule-7',
+					'maxObjects' => 100,
+					'count'      => 120,
+				],
+			],
+			$exception->toArray()
+		);
+	}//end testARuleOverItsCeilingAnswersTheEndpointShape()
+
+	/**
+	 * A translation-target conflict is a custom validation error naming the
+	 * property and language, in the sentence, the errors and the body.
+	 *
+	 * @return void
+	 */
+	public function testATranslationTargetConflictNamesPropertyAndLanguage(): void {
+		$exception = new TranslationTargetConflictException('titel', 'en');
+		$sentence  = 'Cannot mix language-keyed body for "titel" with X-Translation-Target-Language: en';
+
+		$this->assertInstanceOf(CustomValidationException::class, $exception);
+		$this->assertSame($sentence, $exception->getMessage());
+		$this->assertSame('titel', $exception->getProperty());
+		$this->assertSame('en', $exception->getTargetLanguage());
+		$this->assertSame(['code' => 'TRANSLATION_TARGET_CONFLICT', 'property' => 'titel', 'targetLanguage' => 'en'], $exception->getErrors());
+		$this->assertSame(
+			['error' => ['code' => 'TRANSLATION_TARGET_CONFLICT', 'property' => 'titel', 'targetLanguage' => 'en', 'message' => $sentence]],
+			$exception->toErrorBody()
+		);
+	}//end testATranslationTargetConflictNamesPropertyAndLanguage()
 }//end class
