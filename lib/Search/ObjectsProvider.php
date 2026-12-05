@@ -506,7 +506,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-same-contract-holds-with-and-without-a-search-backend
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function fileEntries(ListQuery $page, array $target): array {
 		$term = trim((string)($page->search ?? ''));

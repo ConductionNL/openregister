@@ -18,6 +18,9 @@ runs Integriq's copy on them and writes
 `MappingServiceIntegriqParityTest` runs OpenRegister's engine live on the same
 cases and fails on any difference that no decision below explains (task 1.4).
 With no decisions recorded it fails on 69 differences; with them it passes.
+Once Integriq evaluated through OpenRegister (integriq#4365) there was nothing
+left to compare, so that test and its recording were replaced by
+`MappingServiceRetainedBehaviourTest` over the same cases (task 7.2).
 
 ## What is the same
 
