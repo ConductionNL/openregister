@@ -32,3 +32,4 @@ DONE
 - 2026-12-05T15:25:28Z START OVERFLOW integriq/connectors-job-board-multiposting (check:strict + PHPUnit + Newman job-board feed, then archive) branch app-lane/humaniq/connectors-job-board-multiposting
 - 2026-12-05T15:27:22Z PR integriq#4338 OVERFLOW archive connectors-job-board-multiposting (Newman 13/13 live, check:strict green); merge refused, MERGE PLEASE queued.
 - 2026-12-05T15:27:22Z OVERFLOW run end: integriq#4337 and #4338 wait on MERGE PLEASE (this session's merges are refused by the permission check). Scanned dossiq (all open changes leased, deferred, drain- or externally-blocked), openregister or-12..or-07 tails (leased or blocked), pipelinq (drains, kvk-demo host, open QUESTION). Remaining integriq changes wait on external systems or the integriq lanes' TESTING. No leases held.
+- 2026-12-05T15:50:02Z OVERFLOW run start
