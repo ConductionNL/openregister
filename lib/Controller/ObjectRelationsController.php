@@ -861,7 +861,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The tree.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -902,7 +902,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return array<string, mixed> The tree.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function treeOf(ObjectEntity $object, string $direction): array {
 		return $this->trees->tree(
