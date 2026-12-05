@@ -23,7 +23,20 @@
       existing report writers. Pinned in `ReportTemplateGeneratorTest`, `ReportTemplateControllerTest` and
       `ImportReportTemplatesRegisterTest`. Not in this slice: a Nextcloud Files target path, logo branding and
       the summary section types of custom calculated metrics (median, share within a term).
-- [ ] Implement: The system MUST support scheduled report generation
+- [x] Implement: The system MUST support scheduled report generation
+      DONE: scheduled reports (`ScheduledReportService`, `ScheduledReportJob`, `/api/scheduled-reports`) already wrote
+      exports into the owner's Files on a daily, weekly or monthly schedule, notified the owner, mailed recipients
+      (`deliveryMode` email|both, directly through Nextcloud's mailer rather than n8n) and recorded every run with a
+      retention its sweep enforces (`ExportRunRecorder`, 7 days by default or the export profile's). This slice adds
+      the template report: `kind: report-template` with `options: {templateId, period, format}` renders a report
+      template (`ScheduledTemplateReport`) as the owner over the period that just ended (`previous-day`,
+      `previous-week` Monday to Sunday, `previous-month`, `previous-quarter`, `previous-year`; previous month by
+      default), in pdf (default), xlsx, ods, csv or html, and hands the file to the same Files/e-mail legs and run
+      record as `<name>_<date>.<format>`. It needs no register or schema; a section the owner may not read fails the
+      run. Pinned in `ScheduledTemplateReportTest` and `ScheduledReportTemplateRunTest`; live on Nextcloud 34 +
+      PostgreSQL 16 (5 Dec): a weekly report created through the API and run through cron wrote
+      `wekelijks-sjablonen-rapport_2026-12-05.ods` covering 2026-11-23/2026-11-29 into `Reports/Sjablonen/`; pdf
+      needs an office server, which the sandbox lacks, and says so in the run's error.
 - [x] Implement: The system MUST support export in CSV, Excel, PDF, and ODS formats
       ODS DONE: `format=ods` on `GET /api/objects/{register}/{schema}/export` writes the Excel export's
       spreadsheet with PhpSpreadsheet's Ods writer (`application/vnd.oasis.opendocument.spreadsheet`), pinned in
@@ -55,7 +68,15 @@
       over `period1.from/to` and `period2.from/to` and returns both with their labels (`Q1 2026`) and
       `change: {absolute, percentage}`. Pinned in `AggregationControllerReportTest` and `AggregateReportPeriodsTest`.
 - [ ] Implement: The system MUST support custom calculated metrics
-- [ ] Implement: Reports and exports MUST enforce RBAC permissions
+- [x] Implement: Reports and exports MUST enforce RBAC permissions
+      DONE (verified 5 Dec, no new code): a cross-register report leaves out every register/schema pair the caller
+      may not read, without an error or a name (`CrossRegisterReportTest`); an aggregation over a property the caller
+      may not read is refused with a 403 rather than computed or zeroed (`AggregationRunner::assertFieldsAreReadable()`,
+      `AggregationRunnerAdhocPropertyReadTest`); a template report refuses the whole report when a section is not
+      readable (`ReportTemplateGeneratorTest`); exports drop a property the caller may not read together with its
+      companion column, and add the `@self` metadata columns for administrators only
+      (`ExportServiceTest::testExportToExcelSkipsRbacRestrictedProperties`, `testExportToCsvWithRbacRestrictions`,
+      `testExportToExcelAddsMetadataColumnsForAdmin`, `testExportToExcelNoMetadataForNonAdmin`).
 - [ ] Implement: The system MUST support report caching for performance
       PARTLY DONE: the report, chart and ad-hoc aggregation responses now carry `X-Cache: HIT|MISS` beside the
       existing `X-OR-Cache`; results were already cached per caller and organisation by `AggregationCache` and evicted

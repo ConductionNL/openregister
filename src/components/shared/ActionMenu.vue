@@ -110,7 +110,7 @@ export default {
 		 * Whether the stand-in trigger shows instead of the menu.
 		 *
 		 * @return {boolean} True until the plain menu is first needed.
-		 * @spec openspec/changes/row-action-menus-on-demand/tasks.md#task-1.1
+		 * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.1
 		 */
 		standingIn() {
 			return !this.eager && !this.primary && !this.inline && !this.menuMounted
@@ -127,7 +127,7 @@ export default {
 		 * @param {Event} [event] The pointerenter, focus or click event.
 		 * @param {string} [mode] 'focus' or 'open'; nothing for a pointer.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/row-action-menus-on-demand/tasks.md#task-1.2
+		 * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.2
 		 */
 		async mountMenu(event, mode) {
 			if (this.menuMounted) {

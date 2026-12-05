@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\Schema;
  * The rule name, its declared filter, its dedupe fields and the synthetic
  * schema it dispatches under, for one sweep of TaskScheduledNotificationJob.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
  */
 final readonly class TaskSweep {
 	/**

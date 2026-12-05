@@ -300,7 +300,7 @@ class AnnotationNotifier implements INotifier {
 	 * @return void
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
 	private function addDeclaredActions(NotificationPrepareRun $run, array $actions): void {
 		foreach ($actions as $action) {

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * reaches must then pass read on the triggering object, and nothing of a
  * referring object is rendered, so its content never reaches a recipient.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
  */
 class ReferrerRecipients {
 
@@ -95,7 +95,7 @@ class ReferrerRecipients {
 	 *
 	 * @return array{uids: array<int, string>, unresolved: array<int, array{kind: string, id: string, reason: string}>}
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
 	 */
 	public function resolve(array $entry, RecipientSource $source, Closure $nested): array {
 		$object = $source->object;

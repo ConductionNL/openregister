@@ -14,7 +14,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * derived-overdue filter over every open task, and is bound to this contract
  * in its own registrar.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
  */
 interface OverdueTaskSourceInterface {
 
@@ -43,7 +43,7 @@ interface OverdueTaskSourceInterface {
 	 *
 	 * @return array<int, \OCA\OpenRegister\Kernel\Contracts\TaskInterface> The page.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
 	public function overdueOpenTasks(DateTime $now, ListQuery $page): array;
 }//end interface

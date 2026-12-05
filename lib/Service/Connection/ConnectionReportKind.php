@@ -52,7 +52,7 @@ class ConnectionReportKind {
 	 *
 	 * @var array<int, string>
 	 */
-	public const KINDS = [self::EXPORT, self::CONNECTION_HEALTH];
+	public const KINDS = [self::EXPORT, self::CONNECTION_HEALTH, ScheduledReport::KIND_REPORT_TEMPLATE];
 
 	/**
 	 * The lookback when none is given, in hours.

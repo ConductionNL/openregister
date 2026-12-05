@@ -3468,7 +3468,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "src/views/search/SearchIndex.vue:593 CnIndexPage with sortKey/sortOrder, @sort -> handleSort :337; column chooser src/sidebars/search/SearchSideBar.vue:1043 setSearchVisibleColumns; page src/manifest.json:141 id tables",
     "spec": "openspec/specs/zoeken-filteren",
-    "requirement": "openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md :: The records table sorts by a column and shows the columns the user picks (REQ-RAT-002)",
+    "requirement": "openspec/specs/zoeken-filteren/spec.md :: The records table sorts by a column and shows the columns the user picks (REQ-RAT-002)",
     "plan": "case-insensitive-ordering"
    },
    "reachedOn": "/tables",
@@ -4340,7 +4340,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Controller/ObjectsController.php:1402 index, :3250 create, :3587 update, :4200 destroy; routes appinfo/routes.php:1164-1180 (/api/objects/{register}/{schema}[/{id}]), per-schema table generated from type",
     "spec": "openspec/specs/objects-crud",
-    "requirement": "openspec/changes/records-api-and-table-stated/specs/objects-crud/spec.md :: Every schema is served as a REST collection (REQ-RAT-001)"
+    "requirement": "openspec/specs/objects-crud/spec.md :: Every schema is served as a REST collection (REQ-RAT-001)"
    },
    "reachedOn": "/objects (ObjectsIndex) + API /api/objects/{register}/{schema}",
    "provider": "openregister",
@@ -9331,7 +9331,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "src/views/search/SearchIndex.vue:398 opens src/modals/object/CopyObject.vue to start a record from a copy of an existing one; schema property defaults fill a new record lib/Service/Object/SaveObject.php:1544; src/views/templates/TemplatesIndex.vue:63 'Templates are coming soon' is about document templates and calls no route",
     "change": "records-saved-templates",
-    "requirement": "openspec/changes/records-saved-templates/specs/record-templates :: A new record can start from a template"
+    "requirement": "openspec/changes/archive/2026-12-05-records-saved-templates/specs/record-templates :: A new record can start from a template"
    },
    "reachedOn": "search page, copy action on a record",
    "provider": "openregister",

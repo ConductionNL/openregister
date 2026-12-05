@@ -208,7 +208,7 @@ export default {
 		 * @param {string} search The page's query string.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
 		 */
 		openDeepLink(search) {
 			const link = readDeepLink(search)

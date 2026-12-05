@@ -15,8 +15,8 @@
 
 ## 2. nextcloud-vue (separate PR)
 
-- [ ] 2.1 `CnFilesBrowser` data source, with the WebDAV source kept as the default for the component on its own.
-- [ ] 2.2 `CnFilesTab` uses the OpenRegister source for an object by default (`source: 'openregister'`), keeps `'webdav'`, and the root crumb reads the object's title.
+- [x] 2.1 `CnFilesBrowser` data source, with the WebDAV source kept as the default for the component on its own.
+- [x] 2.2 `CnFilesTab` uses the OpenRegister source for an object by default (`source: 'openregister'`), keeps `'webdav'`, and the root crumb reads the object's title. (2.1 and 2.2 verified 5 Dec 2026 in nextcloud-vue development: `CnFilesBrowser` `source` prop with `openRegisterSource.js`, WebDAV when no source is given; `CnFilesTab` `source` prop defaulting to `'openregister'`, validator `openregister|webdav`; tests `CnFilesBrowserOpenRegisterSource.spec.js`, `CnFilesTabRootCrumb.spec.js`.)
 
 ## 3. Live check
 

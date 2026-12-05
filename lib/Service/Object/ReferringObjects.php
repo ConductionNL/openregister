@@ -25,7 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\ReferringObjectsInterface;
 /**
  * Reads the referring objects through the magic tables' relations index.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
+ * @spec openspec/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
  */
 class ReferringObjects implements ReferringObjectsInterface {
 
@@ -49,7 +49,7 @@ class ReferringObjects implements ReferringObjectsInterface {
 	 *
 	 * @return list<\OCA\OpenRegister\Db\ObjectEntity>
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
 	 */
 	public function referringTo(array $uuids, int $schemaId, int $registerId, string $fieldName): array {
 		return $this->relations->findByRelationBatchInSchema(

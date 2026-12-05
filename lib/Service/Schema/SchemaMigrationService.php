@@ -209,7 +209,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 				'options' => $request->options,
 				'total' => $this->countPopulation(schemaId: $request->schemaId, registerId: $request->registerId),
 				'startedBy' => $startedBy,
-				'report' => self::EMPTY_REPORT,
+				'report' => self::EMPTY_REPORT + $this->declareRenameTargets(schemaId: $request->schemaId, plan: $request->plan),
 			]
 		);
 
@@ -229,6 +229,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 		$schema = $this->schemaMapper->find($run->getSchemaId());
 		$objects = $this->nextBatch(run: $run, batchSize: $batchSize);
 		if ($objects === []) {
+			$this->retireRenamedProperties(run: $run);
 			return false;
 		}
 
@@ -267,6 +268,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 			return $this->rollBackSlugRename(run: $run);
 		}
 
+		$this->restoreRenamedProperties(run: $run);
 		$batch = new SchemaRunBatch(run: $run, schema: $this->schemaMapper->find($run->getSchemaId()), emptyReport: []);
 		$entries = $this->runEntryMapper->findByRun(runId: $runId, filter: new OutcomeFilter(outcome: SchemaRunEntry::OUTCOME_MIGRATED));
 		$tally = new SchemaRollbackTally();
@@ -302,6 +304,76 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 
 		return $run;
 	}//end rollBackSlugRename()
+
+	/**
+	 * Declare the target of each field rename on the schema before any value moves.
+	 *
+	 * Without it a value renamed to a name the schema does not declare has no column
+	 * and is dropped on save, while the run reports it migrated.
+	 *
+	 * @param int                              $schemaId The schema id.
+	 * @param array<int, array<string, mixed>> $plan     The transform chain.
+	 *
+	 * @return array<string, mixed> The report entry recording what was declared; empty when nothing was.
+	 *
+	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
+	 */
+	private function declareRenameTargets(int $schemaId, array $plan): array {
+		$schema   = $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		$declared = PropertyRenameDeclarations::declare(properties: $schema->getProperties(), plan: $plan);
+		if (PropertyRenameDeclarations::changed(record: $declared['record']) === false) {
+			return [];
+		}
+
+		$schema->setProperties($declared['properties']);
+		$this->schemaMapper->update($schema);
+
+		return [PropertyRenameDeclarations::REPORT_KEY => $declared['record']];
+	}//end declareRenameTargets()
+
+	/**
+	 * Drop the renamed-away properties of a run that completed without a failure.
+	 *
+	 * @param SchemaRun $run The finished run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
+	 */
+	private function retireRenamedProperties(SchemaRun $run): void {
+		$report = ($run->getReport() ?? []);
+		$record = ($report[PropertyRenameDeclarations::REPORT_KEY] ?? null);
+		if ($run->getState() !== SchemaRun::STATE_COMPLETED
+			|| PropertyRenameDeclarations::changed(record: $record) === false
+			|| (int)($report['failed'] ?? 0) > 0
+		) {
+			return;
+		}
+
+		$schema = $this->schemaMapper->find(id: $run->getSchemaId(), _rbac: false, _multitenancy: false);
+		$schema->setProperties(PropertyRenameDeclarations::retire(properties: $schema->getProperties(), record: $record));
+		$this->schemaMapper->update($schema);
+	}//end retireRenamedProperties()
+
+	/**
+	 * Put back the definitions a run's field renames changed, before its values are restored.
+	 *
+	 * @param SchemaRun $run The run being rolled back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
+	 */
+	private function restoreRenamedProperties(SchemaRun $run): void {
+		$record = (($run->getReport() ?? [])[PropertyRenameDeclarations::REPORT_KEY] ?? null);
+		if (PropertyRenameDeclarations::changed(record: $record) === false) {
+			return;
+		}
+
+		$schema = $this->schemaMapper->find(id: $run->getSchemaId(), _rbac: false, _multitenancy: false);
+		$schema->setProperties(PropertyRenameDeclarations::restore(properties: $schema->getProperties(), record: $record));
+		$this->schemaMapper->update($schema);
+	}//end restoreRenamedProperties()
 
 	/**
 	 * Add the rollback counts to the run's report and persist it as rolled back.
