@@ -13,3 +13,4 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T13:30:14Z MERGED archive dossiq#8274 (84b12b25): method-decomposition archived, spec synced to openspec/specs/method-decomposition, @spec refs rewritten; follow-up change zgw-service-split-by-concern open
 - method-decomposition: all four phases done in this run; zgw-service-split-by-concern continues on its own branch
+- 2026-12-05T13:37:40Z TESTING found red: case schema rejected by OR main (undeclared handle verb from #8266); fix PR dossiq#8278 verified live, merge refused, MERGE PLEASE queued
