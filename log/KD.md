@@ -488,3 +488,5 @@ FOR workspace-demo: #4 DONE LAUNCHPAD_REF=8970c69654afe9d920400fb69fd3a4161f0b58
 - 2026-12-04T10:20Z run 116: KD complete: kvk-Dashboard 0/0 (20261204-0748, 20261204-0917), zuiddrecht guard green (20261204-0846, LpToday 28/9 at 20261204-0956), #6 DONE 445776bc, #4 DONE above. Lease released.
 DONE
 - 2026-12-04T10:13Z MEASURED kvk 20261204-0937 reports/kvk/20261204-0937 (run 47303546604, launchpad 8970c69, others apps.env pins): kvk-LpStart 0/0, kvk-LpTeamLead 0/0 (published by KD2).
+- 2026-12-05T05:10Z run: KD already complete (DONE at 2026-12-04T10:20Z; KD2's 10:13Z MEASURED line was appended after it). No NOTE/FOR KD since; nothing open.
+DONE
