@@ -29,3 +29,5 @@ DONE
 - 2026-12-05T13:50:17Z OVERFLOW run end: openregister#11899 (scoped token on a default-open schema) and #11905 (archive record-tasks-tab) brought up to main and re-verified; merges refused by this session's permission check, MERGE PLEASE queued; both leases released. Next run: or-mcp-registration-event alias removal (migrate portaliq + petstore onto RegisterMcpToolProvidersEvent first) or the end of or-11.
 - 2026-12-05T14:37:27Z OVERFLOW run start
 - 2026-12-05T14:38:48Z START OVERFLOW openregister/an-object-lists-its-grants-with-their-origin (5.1 consumer evidence + archive) branch app-lane/filinq/an-object-lists-its-grants-with-their-origin
+- 2026-12-05T14:39:55Z PR openregister#12123 OVERFLOW openregister/an-object-lists-its-grants-with-their-origin: 5.1 ticked (dossiq consumer archived 4 Dec), ARCHIVED, @spec repointed; merge refused, MERGE PLEASE queued
+- 2026-12-05T14:39:55Z OVERFLOW run end: dossiq has no unclaimed buildable change (dossiq-3 DONE, rest blocked or leased); or-12/or-11 ends blocked or leased. 3 PRs wait on the coordinator: openregister#11899, #11905, #12123. This session's permission check refuses every merge.
