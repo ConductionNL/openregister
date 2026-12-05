@@ -1,0 +1,43 @@
+== GET site
+HTTP/1.1 200 OK
+Set-Cookie: ococbtxw1dd0=2ec678fc0b8db67b8f9f11fea0f0c635; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: oc_sessionPassphrase=thdh58LVCj7IowwJS2b4FcVQGJDTx9JDksgwYszNjsvANYVVX2Yr5jAYkQ9kfo2bxi47JL4IMaC4VNvtgjMz7UwrP%2F2VC5N5JaVCEdoYVLkiOlfdQ%2FqPtzyju4p6BBLG; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: nc_sameSiteCookielax=true; path=/; httponly;expires=Fri, 31-Dec-2100 23:59:59 GMT; SameSite=lax
+Set-Cookie: nc_sameSiteCookiestrict=true; path=/; httponly;expires=Fri, 31-Dec-2100 23:59:59 GMT; SameSite=strict
+== GET /login
+HTTP/1.1 200 OK
+token length 89
+== cookies
+== POST /login as fenna.roelofs@degoudenkorst.example
+HTTP/1.1 303 See Other
+Location: http://localhost:8750/apps/portaliq/portal/api/session/nextcloud?portal=mijn-kvk&returnTo=%2Fmijn
+== GET http://localhost:8750/apps/portaliq/portal/api/session/nextcloud?portal=mijn-kvk&returnTo=%2Fmijn
+HTTP/1.1 302 Found
+Location: http://localhost:8750/mijn#token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmZW5uYS5yb2Vsb2ZzQGRlZ291ZGVua29yc3QuZXhhbXBsZSIsImF1ZGllbmNlIjoiYnVzaW5lc3MiLCJvcmdhbmlzYXRpb24iOiJkZWZhdWx0LW9yZ2FuaXNhdGlvbiIsInRydXN0IjoibG93Iiwicm9sZXMiOlsiYnVzaW5lc3M6cmVhZCJdLCJqdGkiOiJyMXBtYng3MjgxcXAycWtxYWc0bG9ycXhpZjN5Mzg1NSIsImlhdCI6MTc5NjUxMTk1MywiZXhwIjoxNzk2NTEyODUzLCJpc3MiOiJwb3J0YWxpcSIsImF1dGhUaW1lIjoxNzk2NTExOTUzLCJwcm92aWRlciI6Im5leHRjbG91ZCIsInBvcnRhbCI6Im1pam4ta3ZrIn0.AFapawj30MA6C6EpOZTk8DIG7MTADwV66CGEyLV-6w4
+== POST /login as sanne.verhoeven
+HTTP/1.1 303 See Other
+Location: http://localhost:8750/apps/portaliq/portal/api/session/nextcloud?portal=mijn-kvk&returnTo=%2Fmijn
+== GET http://localhost:8750/apps/portaliq/portal/api/session/nextcloud?portal=mijn-kvk&returnTo=%2Fmijn
+HTTP/1.1 302 Found
+Location: http://localhost:8750/mijn#token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmZW5uYS5yb2Vsb2ZzQGRlZ291ZGVua29yc3QuZXhhbXBsZSIsImF1ZGllbmNlIjoiYnVzaW5lc3MiLCJvcmdhbmlzYXRpb24iOiJkZWZhdWx0LW9yZ2FuaXNhdGlvbiIsInRydXN0IjoibG93Iiwicm9sZXMiOlsiYnVzaW5lc3M6cmVhZCJdLCJqdGkiOiJtODE0eXNxcGpxMXZmeTEweGRreXg0MmR1OTExMnE5YiIsImlhdCI6MTc5NjUxMTk1NCwiZXhwIjoxNzk2NTEyODU0LCJpc3MiOiJwb3J0YWxpcSIsImF1dGhUaW1lIjoxNzk2NTExOTU0LCJwcm92aWRlciI6Im5leHRjbG91ZCIsInBvcnRhbCI6Im1pam4ta3ZrIn0.p823hwnBiEvjF57Z2OmgbiSf3xCbDL5IUP4kMeBV_90
+== occ user:info
+  - user_id: fenna.roelofs@degoudenkorst.example
+  - display_name: Fenna Roelofs
+  - email: fenna.roelofs@degoudenkorst.example
+  - cloud_id: fenna.roelofs@degoudenkorst.example@http://localhost
+  - enabled: true
+  - groups:
+  - quota: none
+  - storage:
+    - free: 93532327936
+    - used: 4374
+    - total: 93532332310
+    - relative: 0
+    - quota: -3
+  - first_seen: 2026-12-05T23:05:52+00:00
+  - last_seen: 2026-12-05T23:05:52+00:00
+  - user_directory: /usr/src/nextcloud/data/fenna.roelofs@degoudenkorst.example
+  - backend: Database
+== log tail
+{"reqId":"v3gSFavVEcGnJ2K8PcjU","level":2,"time":"2026-12-05T23:05:30+00:00","remoteAddr":"172.18.0.1","user":"--","app":"openregister","method":"GET","url":"/login","scriptName":"/index.php","message":"[IntegrationRegistry] provider \"external-register\" declares storage=external but no OpenConnector source \u2014 skipping","userAgent":"curl/8.18.0","version":"34.0.6.2","data":{"app":"openregister"}}
+{"reqId":"hmXrD6gAzRrAcIguvAbc","level":2,"time":"2026-12-05T23:05:31+00:00","remoteAddr":"172.18.0.1","user":"sanne.verhoeven","app":"openregister","method":"GET","url":"/index.php/apps/openregister/api/objects/dossiq/case?_limit=1","scriptName":"/index.php","message":"[PermissionHandler] Schema has role references but register has no role definitions","userAgent":"curl/8.18.0","version":"34.0.6.2","data":{"app":"openregister","file":"/usr/src/nextcloud/custom_apps/openregister/lib/Service/Rbac/RoleBlockExpander.php","line":"325","schemaId":"50"}}
