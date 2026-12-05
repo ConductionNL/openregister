@@ -36,7 +36,7 @@ use Throwable;
  * back from the records list as a count, so their ids are read per record
  * from the links endpoint.
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 class NocoDbConnection {
 
@@ -68,7 +68,7 @@ class NocoDbConnection {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function __construct(
 		private readonly IClientService $clients,
@@ -86,7 +86,7 @@ class NocoDbConnection {
 	 *
 	 * @throws InvalidArgumentException When the input is incomplete, NocoDB refuses or the base cannot be read.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function export(string $address, string $baseId, string $token): string {
 		$document = $this->base(address: self::address(address: $address), baseId: self::baseId(baseId: $baseId), token: self::token(token: $token));
@@ -108,7 +108,7 @@ class NocoDbConnection {
 	 *
 	 * @return array<string, mixed> The base in the export's shape.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private function base(string $address, string $baseId, string $token): array {
 		$base   = $this->get(address: $address, path: '/api/v2/meta/bases/'.$baseId, token: $token, baseId: $baseId);
@@ -154,7 +154,7 @@ class NocoDbConnection {
 	 *
 	 * @return array<int, array<string, mixed>> The records.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private function records(string $address, string $tableId, array $meta, string $token, string $baseId, int $budget): array {
 		$records = [];
@@ -213,7 +213,7 @@ class NocoDbConnection {
 	 *
 	 * @return array<int, array{Id: mixed}> The linked records by id.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private function linked(string $address, string $tableId, string $columnId, array $record, string $title, string $token, string $baseId): array {
 		$value = ($record[$title] ?? null);
@@ -256,7 +256,7 @@ class NocoDbConnection {
 	 *
 	 * @return array<string, string> Column id => title.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private static function linkColumns(array $meta): array {
 		$links = [];
@@ -288,7 +288,7 @@ class NocoDbConnection {
 	 *
 	 * @throws InvalidArgumentException When NocoDB refuses or answers something else than JSON.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private function get(string $address, string $path, string $token, string $baseId): array {
 		try {
@@ -333,7 +333,7 @@ class NocoDbConnection {
 	 *
 	 * @return string The address.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private static function address(string $address): string {
 		$address = rtrim(trim($address), '/');
@@ -354,7 +354,7 @@ class NocoDbConnection {
 	 *
 	 * @return string The base id.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private static function baseId(string $baseId): string {
 		$baseId = trim($baseId);
@@ -372,7 +372,7 @@ class NocoDbConnection {
 	 *
 	 * @return string The token.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private static function token(string $token): string {
 		$token = trim($token);

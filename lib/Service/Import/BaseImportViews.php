@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * are not carried over: the products describe them in their own terms, and a
  * view that shows all records is safer than one that silently drops some.
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 class BaseImportViews {
 
@@ -64,7 +64,7 @@ class BaseImportViews {
 	 *
 	 * @return array{saved: int, failed: int, ids: array<int, int>} How many views were saved, how many were not, and the ids saved.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function save(BaseSet $set, int $registerId, array $schemaIds, string $owner): array {
 		$result = ['saved' => 0, 'failed' => 0, 'ids' => []];
