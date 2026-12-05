@@ -1,0 +1,7 @@
+# live-thematiq-2, 5 Dec 2026 10:20-11:05Z. Sandbox reference stack: NC 34.0.6 on MariaDB, nginx + php8.3-fpm (opcache, APCu, Redis locking), OpenRegister main b28c1a31, Imagick with SVG coder; thematiq development 1718d8b (#2941). Full suite, workers 1, retries 1, --global-timeout=0.
+# Result: 647 passed, 3 failed, 19 skipped, 9 did not run (43.3 min). Newman on the same stack: 85 requests, 181/181 assertions.
+- header-buttons-follow-shape.spec.ts:100 (square: the bell ...): SANDBOX. This lane had the notifications app disabled for the speed rounds; green in isolation once it was re-enabled.
+- same-shell-every-page.spec.ts:81 (Files has the boards' navigation): row 42 vs 34. SPEC STALE since f5fb7d45 (4 Dec, zuiddrecht rows at board DqSidebar's 42px/15px medium). Fixed by live-thematiq-1's thematiq#2943 (spec + label font-size !important).
+- shell-canon.spec.ts:16: 'navigationItemHeight: 42, canon 34', same cause. Fixed by live-thematiq-1's thematiq#2944 (check-shell-canon.mjs).
+- #2943 + #2944 applied together on this MariaDB stack: same-shell-every-page + shell-canon 0 failed (5 passed, rest skipped by design).
+# No app red on MariaDB once #2943/#2944 land.
