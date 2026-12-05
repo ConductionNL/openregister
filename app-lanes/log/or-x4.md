@@ -2,3 +2,5 @@
 - 2026-12-05T13:03:19Z run 1 start; START OVERFLOW openregister/upload-malware-scan (3.2 Newman, 3.3 e2e live with a sandbox clamd stand-in) branch app-lane/or-x4/upload-malware-scan
 PHASE 1 BUILD
 - 2026-12-05T13:32:24Z START OVERFLOW nextcloud-vue/upload-malware-scan branch app-lane/or-x4/upload-malware-scan-nextcloud-vue (files plugin posts to /api/v1/.../filesMultipart, which OR does not alias: every upload through OR's upload dialog 404s; refusals show the slug, not the sentence)
+- 2026-12-05T13:42:21Z MERGED nextcloud-vue#2870 (files plugin posts files-multipart under /api/v1; 422 slug gives way to the server sentence; CnFilesTab shows it)
+- 2026-12-05T13:42:21Z MERGED upload-malware-scan openregister#12021: 3.2 Newman 18/18 live, 3.3 e2e 1/1 live (NC34+PG16, files_antivirus 6.5.1 + archive-aware clamd stand-in). Fixed: MalwareScanGate named only the zip when the engine flags archives (ClamAV); UploadFiles dialog showed a refused upload as success. Open: 3.1 (CI log), V.1-V.5 (procedure). OR lock needs nextcloud-vue >= #2870 (next -dev) for the 3.3 spec.
