@@ -553,11 +553,11 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				</div>
 			</div>
 
-			<!-- Who may see and change this field (modelling-field-access-editor 2.1):
+			<!-- Field rights per role (modelling-field-access-editor 2.1, board OrProperty):
 			the property's authorization block, enforced by PropertyRbacHandler. -->
 			<div class="fieldAccessSection">
 				<h5 class="fieldAccessTitle">
-					{{ t('openregister', 'Who may see and change this field') }}
+					{{ t('openregister', 'Field rights per role') }}
 				</h5>
 				<CnPropertyAccessEditor
 					:modelValue="properties.authorization || null"
