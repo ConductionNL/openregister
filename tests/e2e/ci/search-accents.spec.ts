@@ -50,8 +50,13 @@ async function found(term: string, extra = ''): Promise<string[]> {
 	return (body.results ?? []).map((row: Record<string, unknown>) => String(row.title ?? ''))
 }
 
-/** Close the support dialog when it opens over the page. */
+/** Close the support dialog and the first-time setup wizard when either opens over the page. */
 async function clearDialogs(page: Page): Promise<void> {
+	const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
+	if (await wizard.isVisible({ timeout: 3_000 }).catch(() => false)) {
+		await wizard.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await wizard.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
+	}
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
 		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})

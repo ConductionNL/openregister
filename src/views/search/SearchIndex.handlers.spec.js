@@ -170,15 +170,15 @@ describe('SearchIndex list handlers', () => {
 		methodCall('handlePageSizeChanged', {}, 50)
 		expect(mockObjectStore.updateSearchParams.mock.calls).toEqual([
 			[{ _order: { title: 'desc' } }],
-			[{ page: 3 }],
-			[{ page: 1, limit: 50 }],
+			[{ _page: 3 }],
+			[{ _page: 1, _limit: 50 }],
 		])
 		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(4)
 	})
 
 	it('applies a personal lens to the search from the first page', () => {
 		methodCall('handleLensChange', { personalLenses: ['watching', 'recent', 'unread'] }, 1)
-		expect(mockObjectStore.updateSearchParams).toHaveBeenCalledWith({ page: 1, _watching: true, _recent: null, _unread: null })
+		expect(mockObjectStore.updateSearchParams).toHaveBeenCalledWith({ _page: 1, _watching: true, _recent: null, _unread: null })
 		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(1)
 	})
 

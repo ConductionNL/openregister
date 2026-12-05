@@ -31,7 +31,7 @@ const LENS_KEYS = { watching: '_watching', recent: '_recent', unread: '_unread' 
  * @spec openspec/changes/record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
  */
 export function lensSearchParams(index, lenses = TABLE_LENSES) {
-	const params = { page: 1 }
+	const params = { _page: 1 }
 	for (const key of Object.values(LENS_KEYS)) {
 		params[key] = null
 	}

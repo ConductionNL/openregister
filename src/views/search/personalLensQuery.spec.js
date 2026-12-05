@@ -8,7 +8,7 @@
  */
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 
-const CLEARED = { page: 1, _watching: null, _recent: null, _unread: null }
+const CLEARED = { _page: 1, _watching: null, _recent: null, _unread: null }
 
 describe('lensSearchParams', () => {
 	it('offers Following, Recent and Unread in that order', () => {
