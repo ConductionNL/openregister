@@ -345,3 +345,6 @@ RUNNING 2026-12-05T13:37:35Z
 2026-12-05T13:39:33Z thematiq#2974 MERGED as c901adb32de578e1d0f3872bd61f5c3ba8dc3c1d (by FD3): frankendesk set only, DqCase header secondary button sets --lasuite--contextuals--content--semantic--brand--secondary to the link blue (La Suite's '.button-vue--secondary *' !important violet 83,79,194 reached the label). Full vitest 2879 OK, stylelint/eslint clean.
 NOTE PIN frankendesk THEMATIQ_REF=c901adb32de578e1d0f3872bd61f5c3ba8dc3c1d
 RUNNING 2026-12-05T13:39:33Z
+2026-12-05T13:41:53Z thematiq#2975 MERGED as 3c58b3db03bec5f112c68af020a134cc9719588b (by FD3): frankendesk set only, DqCase stage strip as board .f-step (6px square bars done #18753c / current #000091 / open #ddd, gap 0 + 12px right pad, name 14/500 ink, open muted, meta 12 muted). Full vitest 2880 OK, stylelint/eslint clean.
+NOTE PIN frankendesk THEMATIQ_REF=3c58b3db03bec5f112c68af020a134cc9719588b
+RUNNING 2026-12-05T13:41:53Z
