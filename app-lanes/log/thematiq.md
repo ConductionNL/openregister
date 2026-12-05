@@ -35,3 +35,4 @@ DONE
 - 2026-12-05T19:13:10Z START OVERFLOW openregister/l10n-rm (973 rm values identical to pt.js; or-x2 NOTE) branch app-lane/thematiq/or-l10n-rm
 - 2026-12-05T19:19:11Z PR openregister#12391 OVERFLOW l10n-rm (973 Portuguese values now Romansh), MERGE PLEASE queued
 - 2026-12-05T19:20:36Z OVERFLOW run end: 5 OR l10n PRs opened, all MERGE PLEASE (this session cannot merge into OR main): #12364 uk 333 Russian + nl 173 half-English; #12369 sl 429 Croatian; #12380 be 2008 Russian/mixed; #12383 lb 773 Dutch; #12391 rm 973 Portuguese. All leases released. Next locale defect noted in COORDINATOR-QUEUE: sr (3502 Latin/Croatian values in a Cyrillic bundle).
+- 2026-12-05T19:40:45Z OVERFLOW run start
