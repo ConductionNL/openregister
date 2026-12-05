@@ -304,13 +304,35 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 		foreach ($objects as $object) {
 			$objectReferences[] = [
 				'uuid' => $object->getUuid(),
-				'schema' => $object->getSchema(),
-				'register' => $object->getRegister(),
+				'schema' => self::idOf(value: $object->getSchema()),
+				'register' => self::idOf(value: $object->getRegister()),
 			];
 		}
 
 		return $objectReferences;
 	}//end referencesOf()
+
+	/**
+	 * A register or schema id as the integer the transfer schema stores.
+	 *
+	 * An object carries its register and schema as strings; stored as such the
+	 * transfer list failed validation and was never persisted.
+	 *
+	 * @param mixed $value The id as the object carries it.
+	 *
+	 * @return int|null The id, or null when there is none.
+	 */
+	private static function idOf(mixed $value): ?int {
+		if (is_int($value) === true) {
+			return $value;
+		}
+
+		if (is_string($value) === true && ctype_digit($value) === true) {
+			return (int)$value;
+		}
+
+		return null;
+	}//end idOf()
 
 	/**
 	 * The configured package format (zip default | bagit).
@@ -424,11 +446,40 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 		$notification->setUser('admin');
 		$notification->setDateTime(new DateTime());
 		$notification->setObject('transfer_list', $transferList['uuid']);
-		$notification->setSubject(
-			'edepot_transfer_list_created',
-			['uuid' => $transferList['uuid'], 'objectCount' => $transferList['objectCount']]
-		);
+		$parameters = ['uuid' => $transferList['uuid'], 'objectCount' => self::objectCountOf(transferList: $transferList)];
+		$subject    = 'edepot_transfer_list_created';
+		// A list that ran out of attempts is an escalation, not a new list to review.
+		if (($transferList['status'] ?? '') === self::STATUS_FAILED) {
+			$subject = 'edepot_transfer_failed';
+			$parameters['attempts'] = count((array)($transferList['attempts'] ?? []));
+		}
+
+		$notification->setSubject($subject, $parameters);
 
 		return $notification;
 	}//end archivistNotification()
+
+	/**
+	 * How many objects a list carries.
+	 *
+	 * The stored list has no `objectCount` (the schema does not declare it), so a
+	 * list read back from the store counts its references.
+	 *
+	 * @param array<string,mixed> $transferList The transfer list.
+	 *
+	 * @return int The count.
+	 */
+	private static function objectCountOf(array $transferList): int {
+		if (isset($transferList['objectCount']) === true) {
+			return (int)$transferList['objectCount'];
+		}
+
+		$references = ($transferList['objectReferences'] ?? []);
+
+		if (is_array($references) === false) {
+			return 0;
+		}
+
+		return count($references);
+	}//end objectCountOf()
 }//end class

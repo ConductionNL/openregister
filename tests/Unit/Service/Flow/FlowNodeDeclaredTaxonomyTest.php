@@ -133,6 +133,7 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			'LockObjectNode' => ['serviceTask', 'objects'],
 			'UnlockObjectNode' => ['serviceTask', 'objects'],
 			'TagObjectNode' => ['serviceTask', 'objects'],
+			'WriteFileNode' => ['serviceTask', 'objects'],
 			'LoopNode' => ['serviceTask', 'objects'],
 
 			// Integrations. Reading a source is a serviceTask.

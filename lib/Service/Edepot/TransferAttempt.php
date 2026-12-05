@@ -99,8 +99,8 @@ final class TransferAttempt {
 			'transport' => $this->transportName(),
 			'outcome' => $outcome,
 		];
-		// The schema types `error` as a string: a null one failed validation and
-		// a successful attempt was never saved, so a clean attempt carries none.
+		// The schema stores the error as a string; a successful attempt has none, and a null
+		// there failed validation, so the completed attempt was never written.
 		if ($error !== null) {
 			$record['error'] = $error;
 		}
