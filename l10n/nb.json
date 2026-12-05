@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Eksporten av revisjonssporet med %1$s oppføringer er lagret i %2$s%3$s.",
         "Open Files": "Åpne Filer",
         "Its ancestor %1$s has appraisal %2$s": "Den overordnede %1$s har vurderingen %2$s",
-        "Its ancestor %s could not be read": "Den overordnede %s kunne ikke leses"
+        "Its ancestor %s could not be read": "Den overordnede %s kunne ikke leses",
+        "OpenRegister operations": "OpenRegister-drift",
+        "Only administrators see the OpenRegister operations figures.": "Bare administratorer ser driftstallene for OpenRegister.",
+        "Server errors in the last %s minutes": "Serverfeil de siste %s minuttene",
+        "no requests": "ingen forespørsler",
+        "Average response time in the last %s minutes": "Gjennomsnittlig svartid de siste %s minuttene",
+        "No OpenRegister figures are available yet.": "Det finnes ingen tall fra OpenRegister ennå.",
+        "OpenRegister error rate is over its alert threshold": "Feilraten i OpenRegister er over varslingsgrensen",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% av forespørslene de siste %2$s minuttene feilet med en serverfeil; grensen er %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Svartiden i OpenRegister er over varslingsgrensen",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Svartiden ved 95. persentil var %2$s ms de siste %1$s minuttene; grensen er %3$s ms.",
+        "This file changed after it was published and is not served": "Denne filen er endret etter publisering og leveres ikke",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Skjemaet \"%1$s\" er endret på en måte som kan ødelegge bruken din av det (versjon %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "En bakoverinkompatibel endring av skjemaet \"%1$s\" er tatt i bruk som versjon %2$s. Sjekk endringsloggen før neste kall.",
+        "Note from the administrator: %s": "Merknad fra administratoren: %s",
+        "Open changelog": "Åpne endringslogg",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Dine lagrede visninger og objektene du følger. Selve objektene blir værende hos organisasjonen din.",
+        "Scheduled report \"%s\"": "Planlagt rapport \"%s\"",
+        "all schemas": "alle skjemaer",
+        "Source: %1$s / %2$s.": "Kilde: %1$s / %2$s.",
+        "Schedule: %s.": "Tidsplan: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Eksporten (%1$s) overskrider grensen på %2$s MB for e-postvedlegg og ble ikke lagt ved. Den er i stedet lagret i Nextcloud-filene dine under %3$s%4$s.",
+        "LICENSE_PLATE": "SKILTNUMMER",
+        "New note on \"%1$s\"": "Nytt notat om \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nytt notat om \"%1$s\" i registeret \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Den planlagte rapporten din \"%s\" ble kjørt og leverte %n rad.",
+            "Den planlagte rapporten din \"%s\" ble kjørt og leverte %n rader."
+        ],
+        "_%n record_::_%n records_": [
+            "%n post",
+            "%n poster"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategori",
+            "%n kategorier"
+        ],
+        "Awaiting approval": "Venter på godkjenning",
+        "Awaiting second approval": "Venter på andre godkjenning",
+        "Destroyed": "Kassert",
+        "Transferring": "Overfører",
+        "Transferred": "Overført",
+        "Partly failed": "Delvis mislyktes",
+        "Stored": "Lagret",
+        "Destruction list": "Kassasjonsliste",
+        "Destruction list of %s": "Kassasjonsliste for %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
