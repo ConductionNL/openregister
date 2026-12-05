@@ -246,3 +246,4 @@ MEASURING frankendesk run 47493445284 (boards DqCases,LpToday,LpTeamLead,DqCase;
 2026-12-05T07:29:34Z thematiq#2921 MERGED as 77dc86e7c3c78161aaa49f4b4739a270e650e1bd (by FD3): frankendesk set only, LpToday/LpTeamLead greeting title 700, line-height 1.25, no tracking (board .f-h). Full vitest 2840 OK, stylelint/eslint clean.
 NOTE PIN frankendesk THEMATIQ_REF=77dc86e7c3c78161aaa49f4b4739a270e650e1bd
 RUNNING 2026-12-05T07:29:34Z
+2026-12-05T07:33:01Z nc-vue Release run 47493923856 for #2823 FAILED at lint (#2822's CnPropertyAccessEditor export out of order, perfectionist/sort-named-exports), so no dev publish. nextcloud-vue#2826 MERGED as 5233a2c4cd4d030b606156fe11a22d7dce024cf6 (by FD3): the export in sorted order; npm run lint 0 errors. Waiting for its Release run to publish dev.12 (#2823+#2826) before the dossiq bump. RUNNING 2026-12-05T07:33:01Z
