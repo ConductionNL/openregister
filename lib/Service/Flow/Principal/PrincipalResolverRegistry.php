@@ -129,6 +129,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function types(): array {
 		$this->load();
 		$types = array_keys($this->resolvers);
@@ -152,6 +153,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function resolve(PrincipalReference $reference): array {
 		$this->load();
 

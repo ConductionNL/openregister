@@ -238,7 +238,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @var array<int, string>
 	 */
-	private array $listingWithheldParams = [];
+	private array $withheldListParams = [];
 
 	/**
 	 * Whether show() is already reading an object at the address it moved to.
@@ -1740,7 +1740,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
 		$query = $objectService->buildSearchQuery(
-			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->listingWithheldParams)),
+			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams)),
 			register: $listing['resolved']['register'],
 			schema: $listing['resolved']['schema']
 		);
@@ -2620,11 +2620,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		// keys are not filters on the listing: a filter on a property the
 		// schema does not declare matches nothing, so `geometry` reaching the
 		// listing emptied every geo-search before the post-filter ran.
-		$this->listingWithheldParams = self::GEO_SEARCH_BODY_KEYS;
+		$this->withheldListParams = self::GEO_SEARCH_BODY_KEYS;
 		try {
 			$listing = $this->index(register: $register, schema: $schema, objectService: $objectService);
 		} finally {
-			$this->listingWithheldParams = [];
+			$this->withheldListParams = [];
 		}
 
 		return $this->geoFilteredListing(listing: $listing, filters: $filters);

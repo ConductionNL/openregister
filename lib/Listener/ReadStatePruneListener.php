@@ -70,6 +70,8 @@ final class ReadStatePruneListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */
 	private function onObjectDeleted(ObjectEntity $object, string $uuid): void {
 		$this->readState->cleanupForObject(objectUuid: $uuid);
@@ -88,6 +90,8 @@ final class ReadStatePruneListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */
 	private function onDeletionFailure(\Throwable $error): void {
 		$this->logger->debug(

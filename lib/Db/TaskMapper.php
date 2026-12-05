@@ -127,6 +127,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Task {
 		if ($entity instanceof Task === false) {
 			throw new InvalidArgumentException('TaskMapper persists Task entities only.');
@@ -148,6 +149,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function update(Entity $entity): Task {
 		if ($entity instanceof Task === false) {
 			throw new InvalidArgumentException('TaskMapper persists Task entities only.');
@@ -1193,7 +1195,7 @@ class TaskMapper extends QBMapper {
 			return [];
 		}
 
-		$unique = array_values(array_unique(array_map(static fn (string $w): string => mb_strtolower($w), $words)));
+		$unique = array_values(array_unique(array_map(static fn (string $word): string => mb_strtolower($word), $words)));
 
 		return array_slice($unique, 0, self::MAX_TERM_WORDS);
 	}//end termWords()

@@ -36,6 +36,15 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Slice 6 (or-x5, 5 Dec run 8): ElseExpression outside the baseline 6 -> 1. AttachTargetSearch::identity(),
       BagitPayload::addContent() and AdvisoryLockStore::updateIfUnchanged() extracted; OutboundBreaker and AdvisoryLockStore::acquire
       split into exclusive ifs (AdvisoryLockStore now has no PHPMD finding). Left: DeletedController::restoreFound.
+      Slice 7 (or-x5, 5 Dec run 8): UnusedPrivateMethod outside the baseline 24 -> 0. All 24 were false positives (hooks the
+      HandlesObjectDeletion trait calls, operator/dialect maps dispatched by name, usort callables, calls on another instance of
+      the same class); each carries @SuppressWarnings(PHPMD.UnusedPrivateMethod) with the reason.
+      Slice 8 (or-x5, 5 Dec run 8): CountInLoopExpression outside the baseline 13 -> 0. PdfPayloadStripper::namePairs hoists the
+      count; the other 12 are paging/growing-result loops whose count changes on every pass, documented with a reasoned
+      @SuppressWarnings(PHPMD.CountInLoopExpression).
+      Slice 9 (or-x5, 5 Dec run 8): LongVariable outside the baseline 33 -> 28. Three locals and two private properties renamed
+      (LeafRegistration, CoreListenerRegistrar, ConnectionHealthReportBuilder, ObjectsController, ConfigPublishTarget). The other
+      28 are constructor-promoted or public properties and parameters passed by name; renaming them breaks callers.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

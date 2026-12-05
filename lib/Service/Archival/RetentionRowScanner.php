@@ -426,6 +426,8 @@ class RetentionRowScanner {
 	 * @return bool True when the cap was reached.
 	 *
 	 * @throws Exception When the source cannot be read.
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function pageThrough(SourceScan $scan): bool {
 		$offset = 0;

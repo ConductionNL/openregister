@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leaf-mount-render-escape-hatch/specs/leaf-mount-render/spec.md
+ * @spec openspec/specs/leaf-mount-render/spec.md
  */
 
 declare(strict_types=1);

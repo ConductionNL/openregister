@@ -222,6 +222,8 @@ class MailThreadAssembler {
 	 * @param array<string, mixed> $right The other.
 	 *
 	 * @return int
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Passed to usort as a callable.
 	 */
 	private function byDate(array $left, array $right): int {
 		$a = (string)($left['sentAt'] ?? '');

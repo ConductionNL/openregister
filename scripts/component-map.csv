@@ -1736,7 +1736,7 @@ Notifications/Service/Timeline/TimelinePermissionException.php,6,Notifications,N
 Notifications/Service/Timeline/TimelineValidationException.php,14,Notifications,Notifications,Notifications/Service/Timeline/TimelineValidationException.php,0,,Notifications
 Notifications/Service/Timeline/TimelineWriteService.php,168,Notifications,Notifications,Notifications/Service/Timeline/TimelineWriteService.php,1,,Notifications
 Notifications/Service/TimelineVisibilityService.php,133,Notifications,Notifications,Notifications/Service/TimelineVisibilityService.php,0,219,Notifications
-Notifications/Service/TimelineVisibilityServiceInterface.php,13,Notifications,Notifications,Notifications/Service/TimelineVisibilityServiceInterface.php,0,,Notifications
+Notifications/Service/TimelineVisibilityServiceInterface.php,13,Notifications,Notifications,Notifications/Service/TimelineVisibilityServiceInterface.php,0,,Kernel
 Notifications/Service/WebPush/HexIconService.php,152,Notifications,Notifications,Notifications/Service/WebPush/HexIconService.php,0,,Notifications
 Notifications/Service/WebPush/WebPushService.php,97,Notifications,Notifications,Notifications/Service/WebPush/WebPushService.php,0,,Notifications
 Notifications/Service/Webhook/CloudEventFormatter.php,120,Notifications,Notifications,Notifications/Service/Webhook/CloudEventFormatter.php,0,235,Integrations
@@ -2445,7 +2445,7 @@ Service/File/MalwareScanGate.php,226,Service,Service,Service/File/MalwareScanGat
 Service/File/MalwareScanState.php,121,Service,Service,Service/File/MalwareScanState.php,0,,Files
 Service/File/MalwareScanRefusal.php,47,Service,Service,Service/File/MalwareScanRefusal.php,0,,Files
 Service/File/PostedFileContent.php,78,Service,Service,Service/File/PostedFileContent.php,0,,Files
-Service/File/ManagedFileOwnerLookup.php,33,Service,Service,Service/File/ManagedFileOwnerLookup.php,0,434,Core
+Service/File/ManagedFileOwnerLookup.php,33,Service,Service,Service/File/ManagedFileOwnerLookup.php,0,434,Kernel
 Service/File/ObjectFileFinder.php,135,Service,Service,Service/File/ObjectFileFinder.php,0,,Files
 Service/File/ObjectFileLookup.php,17,Service,Service,Service/File/ObjectFileLookup.php,0,,Files
 Service/File/ObjectFilesArchive.php,,Service,,,,,Files
@@ -3868,7 +3868,7 @@ BulkAction/BulkActionOutcomeInterface.php,,BulkAction,,,,,Processes
 BulkAction/BulkActionRegistrar.php,,BulkAction,,,,,Processes
 BulkAction/BulkActionWiring.php,,BulkAction,,,,,Processes
 BulkAction/BulkObjectAccess.php,,BulkAction,,,,,Processes
-BulkAction/BulkStep.php,,BulkAction,,,,,Processes
+BulkAction/BulkStep.php,,BulkAction,,,,,Kernel
 BulkAction/RestorePriorValuesActionInterface.php,,BulkAction,,,,,Processes
 BulkAction/RunActionActionInterface.php,,BulkAction,,,,,Processes
 BulkAction/SetPropertiesActionInterface.php,,BulkAction,,,,,Processes
@@ -4331,7 +4331,7 @@ Service/RegisterSchemaMappers.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolverInterface.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolvers.php,,Service,,,,,Core
 Service/RegisterServiceHelpers.php,,Service,,,,,Core
-Service/RegisterServiceInterface.php,,Service,,,,,Core
+Service/RegisterServiceInterface.php,,Service,,,,,Kernel
 Service/RegisterServiceStorage.php,,Service,,,,,Core
 Service/RegisterSlugProbe.php,,Service,,,,,Core
 Service/RetentionClock.php,,Service,,,,,Compliance
@@ -4566,6 +4566,8 @@ Service/Lifecycle/StateFieldRulesInterface.php,9,Service,,,0,,Core
 Service/Import/BaseColumn.php,27,Service,Configuration,Configuration/Service/Import/BaseColumn.php,0,,Configuration
 Service/Import/BaseTable.php,14,Service,Configuration,Configuration/Service/Import/BaseTable.php,0,,Configuration
 Service/Import/BaseSet.php,33,Service,Configuration,Configuration/Service/Import/BaseSet.php,0,,Configuration
+Service/Import/BaseHistoryTables.php,60,Service,Configuration,Configuration/Service/Import/BaseHistoryTables.php,0,,Configuration
+Service/Import/BaseImportHistory.php,50,Service,Configuration,Configuration/Service/Import/BaseImportHistory.php,0,,Configuration
 Service/Import/BaseSetReaderInterface.php,8,Service,Configuration,Configuration/Service/Import/BaseSetReaderInterface.php,0,,Configuration
 Service/Import/BaserowBaseReader.php,160,Service,Configuration,Configuration/Service/Import/BaserowBaseReader.php,0,,Configuration
 Service/Import/BaserowCells.php,41,Service,Configuration,Configuration/Service/Import/BaserowCells.php,0,,Configuration
@@ -5275,6 +5277,7 @@ Service/Schema/RenameReferenceWarnings.php,,Service,,,,,Core
 Service/Flow/FlowNamingDocuments.php,,Service,,,,,Processes
 Search/Service/ViewNamingDocuments.php,,Search,,,,,Search
 Service/Import/BaseImportPlanner.php,,Service,,,,,Configuration
+Service/Import/NocoDbConnection.php,,Service,,,,,Configuration
 Service/Authorization/PermissionMatrixExport.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixExporter.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixProvenance.php,,Service,,,,,Core
@@ -5400,7 +5403,7 @@ Kernel/Contracts/AlwaysMatchOverrideInterface.php,,Kernel,,,,,Kernel
 Listener/MailMessageLinksListener.php,,Listener,,,,,Integrations
 Service/EmailLinkReconciler.php,,Service,,,,,Integrations
 Controller/RedactionPolicyLayersController.php,,Controller,,,,,Configuration
-Db/AfterCommitQueue.php,,Db,,,,,Core
+Db/AfterCommitQueue.php,,Db,,,,,Kernel
 Db/ObjectIndexBackfill.php,,Db,,,,,Core
 Db/ObjectIndexMapper.php,,Db,,,,,Core
 Exception/FlowEditRefused.php,,Exception,,,,,Processes
@@ -5441,3 +5444,8 @@ Search/Service/ViewDefinition.php,,Search,,,,,Kernel
 Search/Service/ViewEdit.php,,Search,,,,,Kernel
 Service/Schemas/ExtendingFormDeclarationInterface.php,,Service,,,,,Kernel
 Service/Object/DeletionOptions.php,,Service,,,,,Kernel
+Service/Rbac/AppDeclaredVerbs.php,,Service,,,,,Kernel
+Db/MagicMapper/MagicTableRowReaderInterface.php,,Db,,,,,Kernel
+Db/MagicMapper/MagicObjectFinderInterface.php,,Db,,,,,Kernel
+Db/MagicMapper/MagicListRequest.php,,Db,,,,,Kernel
+Service/Decision/ReviewPolicyFileOwners.php,,Service,,,,,Kernel

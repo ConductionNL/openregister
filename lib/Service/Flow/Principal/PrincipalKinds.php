@@ -55,6 +55,7 @@ final class PrincipalKinds implements PrincipalKindsInterface {
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
+	#[\Override]
 	public function kindsAnsweringTo(string $name): array {
 		$kinds = [];
 		foreach ($this->principals->types() as $type) {
