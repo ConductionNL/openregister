@@ -9,7 +9,8 @@
 
 - [x] 2.1 dossiq: `kvkCompany` gains `parentCompany` (uuid of a `kvkCompany`) and `x-openregister-party` `{kind: organisation, nameProperty: tradeName, parentProperty: parentCompany}`.
   - On dossiq development (helper-dossiq-1, 5 Dec): `kvkCompany` (register.d/25-brp-kvk.json 1.8.0 and the mock register) carries `parentOrganisation` (uuid, `$ref` kvkCompany) and `x-openregister-party` `{kind: organisation, nameProperty: tradeName, parentProperty: parentOrganisation, maxDepth: 10}`. The property is named parentOrganisation, read through parentProperty.
-- [ ] 2.2 portaliq: `PortalPartyTreeResolver` reads this tree from the configured party schema; "Reikt tot" lists it.
+- [x] 2.2 portaliq: `PortalPartyTreeResolver` reads this tree from the configured party schema; "Reikt tot" lists it.
+  - On portaliq development 770b6c2b: `PartyTreeSource::below()` calls `ObjectTreeService::tree()` on the configured party schema (default dossiq/kvkCompany/kvkNumber) and `MandatesHeld` shows "Reikt tot" from `reachesTo`. Live 5 Dec 2026 (lane portaliq, overflow; NC 34.0.6 on PG 16.16, OR main, dossiq development): a holding with two subsidiaries and one below the first; `GET .../tree` returns four nodes, levels 0, 1, 1, 2, each named; `PortalPartyTreeResolver::entitiesFor('90000001', true)` gives the four KvK numbers (one without reaching down), and `withReach()` on a tree mandate lists the four companies by name.
 
 ## 3. Live
 

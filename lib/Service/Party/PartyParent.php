@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PartyParentInterface;
 /**
  * Answers the tree walk's party parent question from the party definition.
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class PartyParent implements PartyParentInterface {
 
@@ -41,7 +41,7 @@ final class PartyParent implements PartyParentInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PartyDefinition::fromSchema() is the party model's one reader of the annotation.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function parentOf(Schema $schema): ?array {
 		$party = PartyDefinition::fromSchema(schema: $schema);
