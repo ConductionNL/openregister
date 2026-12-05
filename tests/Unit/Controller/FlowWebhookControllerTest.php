@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FlowWebhookController;
+use OCA\OpenRegister\Controller\Support\IncomingRequestParts;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
@@ -66,11 +67,27 @@ class FlowWebhookControllerTest extends TestCase {
 	 */
 	private bool $enabled = true;
 
+	/**
+	 * Extra config on the trigger node (its authentication declaration).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $config = [];
+
+	/**
+	 * The trigger's stored secret.
+	 *
+	 * @var string
+	 */
+	private string $secret = self::SECRET;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->headers = [];
 		$this->cache = [];
 		$this->enabled = true;
+		$this->config = [];
+		$this->secret = self::SECRET;
 		$this->runs = $this->createMock(FlowRunServiceInterface::class);
 	}//end setUp()
 
@@ -88,7 +105,7 @@ class FlowWebhookControllerTest extends TestCase {
 		$raw->method('read')->willReturnCallback(static fn (int $max): string => substr($body, 0, $max));
 		$secrets = $this->createMock(FlowWebhookSecrets::class);
 		$secrets->method('find')->willReturnCallback(
-			static fn (string $token): ?array => ($token === self::TOKEN ? ['flow' => 'flow-1', 'node' => 'hook', 'secret' => self::SECRET] : null)
+			fn (string $token): ?array => ($token === self::TOKEN ? ['flow' => 'flow-1', 'node' => 'hook', 'secret' => $this->secret] : null)
 		);
 		$flows = $this->createMock(FlowMapperInterface::class);
 		$flows->method('findByUuid')->willReturnCallback(
@@ -97,7 +114,7 @@ class FlowWebhookControllerTest extends TestCase {
 				$flow->setUuid($uuid);
 				$flow->setEnabled($this->enabled);
 				$flow->setOwner('admin');
-				$flow->setNodes([['id' => 'hook', 'type' => 'openregister.trigger-webhook', 'config' => ['runAs' => 'betalingen', 'token' => self::TOKEN]]]);
+				$flow->setNodes([['id' => 'hook', 'type' => 'openregister.trigger-webhook', 'config' => (['runAs' => 'betalingen', 'token' => self::TOKEN] + $this->config)]]);
 				return $flow;
 			}
 		);
@@ -112,7 +129,14 @@ class FlowWebhookControllerTest extends TestCase {
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
 
-		return new FlowWebhookController('openregister', $request, $raw, $secrets, $flows, $this->runs, $caches, new NullLogger());
+		$parts = $this->createMock(IncomingRequestParts::class);
+		$parts->method('httpMethod')->willReturn('POST');
+		$parts->method('query')->willReturn(['expand' => 'owner']);
+		$parts->method('headers')->willReturnCallback(
+			fn (): array => (array_change_key_case($this->headers, CASE_LOWER) + ['content-type' => 'application/json'])
+		);
+
+		return new FlowWebhookController('openregister', $request, $raw, $secrets, $flows, $this->runs, $caches, new NullLogger(), $parts);
 	}//end controller()
 
 	/**
@@ -213,4 +237,87 @@ class FlowWebhookControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
 	}//end testARefusedRunAnswersNotFound()
+	public function testTheCallIsBoundUnderRequestWithPathQueryHeadersAndDecodedBody(): void {
+		$this->sign();
+		$this->headers['X-Delivery-Id'] = 'd-1';
+		$seen = null;
+		$this->runs->expects($this->once())->method('queueRun')->willReturnCallback(
+			static function (string $flow, FlowRunQueueOptions $o) use (&$seen): FlowRun {
+				$seen = $o->context;
+				return self::queued(uuid: 'R1');
+			}
+		);
+
+		$this->controller()->receive(token: self::TOKEN, path: 'orders/A-1042/');
+
+		$this->assertSame(
+			[
+				'method' => 'POST',
+				'path' => 'orders/A-1042',
+				'segments' => ['orders', 'A-1042'],
+				'query' => ['expand' => 'owner'],
+				'headers' => ['content-type' => 'application/json', 'x-delivery-id' => 'd-1'],
+				'body' => ['order' => 'A-1042', 'status' => 'paid'],
+			],
+			$seen['request']
+		);
+		$this->assertArrayNotHasKey('x-openregister-signature', $seen['request']['headers'], 'The signature is a credential and stays out of the stored run.');
+	}//end testTheCallIsBoundUnderRequestWithPathQueryHeadersAndDecodedBody()
+
+	public function testASharedSecretTriggerRefusesACallWithoutItWith401AndQueuesNothing(): void {
+		$this->config = ['authentication' => 'secret'];
+		$this->sign();
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+	}//end testASharedSecretTriggerRefusesACallWithoutItWith401AndQueuesNothing()
+
+	public function testASharedSecretTriggerRefusesAWrongSecret(): void {
+		$this->config = ['authentication' => 'secret'];
+		$this->headers['X-OpenRegister-Secret'] = 'guessed';
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testASharedSecretTriggerRefusesAWrongSecret()
+
+	public function testASharedSecretTriggerAcceptsTheSecret(): void {
+		$this->config = ['authentication' => 'secret'];
+		$this->headers['X-OpenRegister-Secret'] = self::SECRET;
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testASharedSecretTriggerAcceptsTheSecret()
+
+	public function testASharedSecretTriggerWithoutAStoredSecretRejectsRatherThanOpens(): void {
+		$this->config = ['authentication' => 'secret'];
+		$this->secret = '';
+		$this->headers['X-OpenRegister-Secret'] = '';
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testASharedSecretTriggerWithoutAStoredSecretRejectsRatherThanOpens()
+
+	public function testAnUnknownMethodRejectsEvenASignedCall(): void {
+		$this->config = ['authentication' => 'basic'];
+		$this->sign();
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testAnUnknownMethodRejectsEvenASignedCall()
+
+	public function testNoneDeclaredAcceptsAnUnsignedCall(): void {
+		$this->config = ['authentication' => 'none'];
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testNoneDeclaredAcceptsAnUnsignedCall()
+
+	public function testAnEmptyDeclarationIsTheSignatureNotNone(): void {
+		$this->config = ['authentication' => ''];
+		$this->runs->expects($this->never())->method('queueRun');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testAnEmptyDeclarationIsTheSignatureNotNone()
 }//end class

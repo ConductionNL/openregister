@@ -44,7 +44,7 @@ class TriggerWebhookNodeTest extends TestCase {
 
 	public function testItIsTheWebhookTriggerType(): void {
 		$this->assertSame('openregister.trigger-webhook', $this->node()->getId());
-		$this->assertSame(['runAs', 'token', 'rotateSecret'], $this->node()->configKeys());
+		$this->assertSame(['runAs', 'token', 'rotateSecret', 'authentication'], $this->node()->configKeys());
 	}//end testItIsTheWebhookTriggerType()
 
 	public function testAnExistingActingIdentityIsAccepted(): void {
@@ -69,6 +69,27 @@ class TriggerWebhookNodeTest extends TestCase {
 	public function testTheFormNeverAsksForTheSecret(): void {
 		$keys = array_column($this->node()->configForm(), 'key');
 
-		$this->assertSame(['runAs', 'rotateSecret'], $keys);
+		$this->assertSame(['runAs', 'authentication', 'rotateSecret'], $keys);
 	}//end testTheFormNeverAsksForTheSecret()
+
+	public function testEachDeclaredMethodIsAccepted(): void {
+		foreach (['signature', 'secret', 'none', ''] as $method) {
+			$this->node()->validateConfig(['runAs' => 'betalingen', 'authentication' => $method]);
+		}
+
+		$this->addToAssertionCount(1);
+	}//end testEachDeclaredMethodIsAccepted()
+
+	public function testAnUnknownMethodIsRefusedAtSave(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"authentication" is "basic"');
+
+		$this->node()->validateConfig(['runAs' => 'betalingen', 'authentication' => 'basic']);
+	}//end testAnUnknownMethodIsRefusedAtSave()
+
+	public function testNoDeclarationMeansTheSignatureNeverNone(): void {
+		$this->assertSame('signature', TriggerWebhookNode::authenticationOf(config: []));
+		$this->assertSame('signature', TriggerWebhookNode::authenticationOf(config: ['authentication' => '']));
+		$this->assertSame('none', TriggerWebhookNode::authenticationOf(config: ['authentication' => 'none']));
+	}//end testNoDeclarationMeansTheSignatureNeverNone()
 }//end class
