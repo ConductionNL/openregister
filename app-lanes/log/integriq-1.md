@@ -25,3 +25,5 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T15:49:43Z archive: connectors-job-board-multiposting archived, integriq#4340 merged; every other in-scope change keeps a blocked task (NOTE in COORDINATOR-QUEUE)
 DONE
+- 2026-12-05T15:51:09Z OVERFLOW run start
+- 2026-12-05T15:51:09Z OVERFLOW run end: nothing startable. dossiq: every open change unleased is a deferred tail (live measurement, lane FD pins, dossiq 1.0) or another lane's (dossiq-2 duplication). openregister or-12/or-11 tail: leased by other overflow runs or blocked externally. Next firing continues overflow at integriq/pipelinq/launchpad/portaliq.
