@@ -334,6 +334,11 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			return ['results' => [], 'total' => 0, 'meta' => $this->emptyMeta()];
 		}
 
+		$seeded = $this->seededPerson(bsn: $bsn);
+		if ($seeded !== null) {
+			return ['results' => [$seeded], 'total' => 1, 'meta' => $this->shapeMeta(meta: ['status' => 200, 'durationMs' => 0])];
+		}
+
 		try {
 			$envelope = $this->router->callWithMeta(
 				provider: $this,
@@ -500,6 +505,32 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			)
 		);
 	}//end familyCall()
+
+	/**
+	 * The seeded person of one BSN when the source is the mock source, else null.
+	 *
+	 * Design D4, as for the family lookup: a canned mockResponse answers one
+	 * fixed body whatever BSN is asked, so on the mock source a person seeded
+	 * in the mock register answers for their own BSN. A BSN the register does
+	 * not hold falls through to the canned body, as before.
+	 *
+	 * @param string $bsn The BSN asked.
+	 *
+	 * @return array<string,mixed>|null The person in the HaalCentraal shape.
+	 *
+	 * @spec openspec/specs/integration-person-lookup/spec.md
+	 */
+	private function seededPerson(string $bsn): ?array {
+		if ($this->mockRegister === null || $this->runsOnMock() === false) {
+			return null;
+		}
+
+		try {
+			return ($this->mockRegister->persons(bsns: [$bsn])[0] ?? null);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end seededPerson()
 
 	/**
 	 * Whether the BRP source is the mock source (`configuration.mock: true`).
