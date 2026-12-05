@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/object-files-follow-object-access/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
  */
 
 declare(strict_types=1);

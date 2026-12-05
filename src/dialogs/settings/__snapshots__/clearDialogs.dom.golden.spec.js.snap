@@ -19,7 +19,7 @@ exports[`clear dialog audit renders with clearing false 1`] = `
       <h3>⚠️ Confirm Clear All Audit Trails</h3>
       <p>This operation will permanently delete all audit trail logs from the database. This action cannot be undone.</p>
       <p><strong>Current audit trails: 12</strong></p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -54,7 +54,7 @@ exports[`clear dialog audit renders with clearing true 1`] = `
       <h3>⚠️ Confirm Clear All Audit Trails</h3>
       <p>This operation will permanently delete all audit trail logs from the database. This action cannot be undone.</p>
       <p><strong>Current audit trails: 12</strong></p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -90,7 +90,7 @@ exports[`clear dialog blob renders with clearing false 1`] = `
       <p>This operation will permanently delete all objects stored in blob storage mode from the database. Magic Mapper objects will NOT be affected.</p>
       <p><strong>Current blob storage objects: 12</strong></p>
       <p class="warning-text">⚠️ This action cannot be undone!</p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -126,7 +126,7 @@ exports[`clear dialog blob renders with clearing true 1`] = `
       <p>This operation will permanently delete all objects stored in blob storage mode from the database. Magic Mapper objects will NOT be affected.</p>
       <p><strong>Current blob storage objects: 12</strong></p>
       <p class="warning-text">⚠️ This action cannot be undone!</p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -161,7 +161,7 @@ exports[`clear dialog search renders with clearing false 1`] = `
       <h3>⚠️ Confirm Clear All Search Trails</h3>
       <p>This operation will permanently delete all search trail logs from the database. This action cannot be undone.</p>
       <p><strong>Current search trails: 12</strong></p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -196,7 +196,7 @@ exports[`clear dialog search renders with clearing true 1`] = `
       <h3>⚠️ Confirm Clear All Search Trails</h3>
       <p>This operation will permanently delete all search trail logs from the database. This action cannot be undone.</p>
       <p><strong>Current search trails: 12</strong></p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>

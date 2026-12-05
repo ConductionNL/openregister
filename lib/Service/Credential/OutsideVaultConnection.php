@@ -29,7 +29,7 @@ use InvalidArgumentException;
  * credential's own secret, held in the broker's custody leaf; this object
  * carries it only for the duration of one read.
  *
- * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
  */
 final class OutsideVaultConnection {
 
@@ -54,7 +54,7 @@ final class OutsideVaultConnection {
 	 *
 	 * @throws InvalidArgumentException When the address is not https or http, the method is unknown, or AppRole lacks a role id.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public function __construct(
 		public readonly string $baseUrl,
@@ -86,7 +86,7 @@ final class OutsideVaultConnection {
 	 *
 	 * @return string The address.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public function address(): string {
 		return rtrim($this->baseUrl, '/');
@@ -97,7 +97,7 @@ final class OutsideVaultConnection {
 	 *
 	 * @return array<string, mixed> The safe view.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public function __debugInfo(): array {
 		return ['baseUrl' => $this->baseUrl, 'authMethod' => $this->authMethod, 'roleId' => $this->roleId, 'mount' => $this->mount];

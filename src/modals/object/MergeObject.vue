@@ -536,7 +536,7 @@ import { t } from './l10n.js'
 							}}</strong>
 							<div class="object-meta">
 								<span class="object-id"
-									>ID:
+									>{{ t('openregister', 'ID:') }}
 									{{
 										selectedTargetObject?.['@self']?.id
 										|| selectedTargetObject?.id
@@ -557,7 +557,7 @@ import { t } from './l10n.js'
 							}}</strong>
 							<div class="object-meta">
 								<span class="object-id"
-									>ID:
+									>{{ t('openregister', 'ID:') }}
 									{{
 										sourceObject?.['@self']?.id
 										|| sourceObject?.id
@@ -571,7 +571,7 @@ import { t } from './l10n.js'
 									|| t('openregister', 'Untitled')
 								}}</span>
 								<span class="object-status deleted"
-									>Status: Deleted</span
+									>{{ t('openregister', 'Status') }}: {{ t('openregister', 'Deleted') }}</span
 								>
 							</div>
 						</div>

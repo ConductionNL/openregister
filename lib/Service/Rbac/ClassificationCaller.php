@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * The caller of one classification check.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
  */
 final class ClassificationCaller {
 

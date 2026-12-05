@@ -37,7 +37,7 @@ use Throwable;
  * before the record (a document upload) asks this first, through
  * `validateObject()`, so a refused label leaves nothing behind.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
  */
 class ClassificationFloorCheck implements ObjectSaveCheck {
 
@@ -71,7 +71,7 @@ class ClassificationFloorCheck implements ObjectSaveCheck {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $existing is part of the ObjectSaveCheck contract.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
 	 */
 	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array {
 		$guard = new ClassificationFloorGuard(
