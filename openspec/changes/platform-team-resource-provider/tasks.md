@@ -8,4 +8,5 @@
 - [x] 2.2 Unit tests: the paging cursor, the access filter, the belongs-to answer.
 - [x] 2.3 `openspec validate platform-team-resource-provider --strict`.
       > 2026-11-25: `Change 'platform-team-resource-provider' is valid` (strict), on main 50949d88a4b.
-- [ ] 3.1 Hand over to the dossiq lane: declare the schemas and the owning-team property, register no provider.
+- [x] 3.1 Hand over to the dossiq lane: declare the schemas and the owning-team property, register no provider.
+  - handed over 5 Dec 2026 (or-03) as a HANDOVER line in COORDINATOR-QUEUE.md.
