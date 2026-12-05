@@ -570,7 +570,8 @@ class MagicStatisticsHandler {
 	/**
 	 * The object count over every register-schema pair the filter keeps.
 	 *
-	 * The registers and the schemas of every pair are read in one query each.
+	 * The registers and the schemas of the pairs whose table holds rows are read
+	 * in one query each; an empty table's pair is answered 0 without them.
 	 *
 	 * @param StatisticsPairFilter $filter Which pairs count.
 	 *
@@ -578,6 +579,7 @@ class MagicStatisticsHandler {
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
 	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 * @spec openspec/changes/dashboard-totals-read-only-counted-schemas/tasks.md#task-1
 	 */
 	private function pairStatistics(StatisticsPairFilter $filter): array {
 		$total = 0;
@@ -595,11 +597,14 @@ class MagicStatisticsHandler {
 			return ['total' => $remembered, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
 		}
 
-		// A table without rows counts 0 for every reader: no filtered count is built or run for it.
-		$this->preloadRegisters(pairs: $pairs);
-		$this->preloadSchemas(pairs: $pairs);
-		$empty = $this->emptyTables->ofPairs(pairs: $matching);
-		$prefetched = $this->prefetchCounts(pairs: $this->emptyTables->idsWithRows(ids: $matching, empty: $empty), prefix: '');
+		// A table without rows counts 0 for every reader: no filtered count is built or run for it,
+		// and its register and schema are not read (on a fleet install most tables hold no row).
+		$empty    = $this->emptyTables->ofPairs(pairs: $matching);
+		$withRows = $this->emptyTables->idsWithRows(ids: $matching, empty: $empty);
+		$counted  = array_map(static fn (array $ids): array => ['registerId' => $ids[0], 'schemaId' => $ids[1]], $withRows);
+		$this->preloadRegisters(pairs: $counted);
+		$this->preloadSchemas(pairs: $counted);
+		$prefetched = $this->prefetchCounts(pairs: $withRows, prefix: '');
 		foreach ($matching as $ids) {
 			$key = $ids[0].':'.$ids[1];
 			if (isset($empty[$key]) === true) {

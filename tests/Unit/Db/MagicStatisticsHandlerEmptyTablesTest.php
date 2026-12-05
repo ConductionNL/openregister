@@ -148,6 +148,25 @@ class MagicStatisticsHandlerEmptyTablesTest extends TestCase {
 		$this->assertCount(1, $this->probes);
 	}
 
+	/**
+	 * @spec openspec/changes/dashboard-totals-read-only-counted-schemas/tasks.md#task-1
+	 */
+	public function testTheTotalsWalkReadsOnlyTheSchemasOfTablesWithRows(): void {
+		$this->handler()->getStatistics(new StatisticsScope());
+
+		$this->assertSame([11], array_values(array_unique($this->schemaReads)), 'schema 10 has only empty tables, so it is never read');
+	}
+
+	/**
+	 * @spec openspec/changes/dashboard-totals-read-only-counted-schemas/tasks.md#task-1
+	 */
+	public function testAFailedProbeStillReadsEverySchemaItCounts(): void {
+		$this->rows = null;
+		$this->handler()->getStatistics(new StatisticsScope());
+
+		$this->assertSame([10, 11], array_values(array_unique($this->schemaReads)));
+	}
+
 	public function testAChartStillNamesAnEmptyTableWithZero(): void {
 		$chart = $this->handler()->getSchemaChartData();
 
