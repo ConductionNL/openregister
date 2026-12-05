@@ -29,3 +29,4 @@ DONE
 - 2026-12-05T14:50:07Z OVERFLOW run start
 - 2026-12-05T14:52:24Z START OVERFLOW integriq/zgw-catalogi-served, integriq/sources-sftp-adapter-watched-folder, integriq/connectors-graph-document-search-chat-threads (only the full-tree verification and done tasks left; one local check run on integriq development, then archive) branch app-lane/humaniq/integriq-verify-three
 - 2026-12-05T15:24:53Z PR integriq#4337 OVERFLOW archive zgw-catalogi-served, sources-sftp-adapter-watched-folder, connectors-graph-document-search-chat-threads (full-tree check:strict green, Newman 61/61, Playwright 2/2 live on NC34+PG16; 5 tests added); merge refused by the permission check, MERGE PLEASE queued.
+- 2026-12-05T15:25:28Z START OVERFLOW integriq/connectors-job-board-multiposting (check:strict + PHPUnit + Newman job-board feed, then archive) branch app-lane/humaniq/connectors-job-board-multiposting
