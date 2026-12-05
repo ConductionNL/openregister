@@ -613,6 +613,8 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * @param array<int, array<string, mixed>> $rules Match rules.
 	 *
 	 * @return list<array<string, mixed>> The text rules.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectTextSimilarity::isTextRule is a pure declaration reader.
 	 */
 	private function textRules(array $rules): array {
 		return array_values(array_filter($rules, static fn (array $rule): bool => ObjectTextSimilarity::isTextRule(rule: $rule)));

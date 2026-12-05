@@ -158,6 +158,7 @@ class TextSignature extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));
 
