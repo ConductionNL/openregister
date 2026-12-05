@@ -123,6 +123,7 @@ import {
 	SchemaBreakingChangeError,
 } from '@conduction/nextcloud-vue'
 import { NcButton, NcDialog } from '@nextcloud/vue'
+import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 
 /**
  * The schema an `allOf` entry names, by id, uuid or slug.
@@ -135,35 +136,6 @@ function findParentSchema(ref) {
 	return schemaStore.schemaList.find(
 		(s) => s.id === schemaId || s.uuid === schemaId || s.slug === schemaId,
 	)
-}
-
-/**
- * The ids of the Nextcloud groups, read through the OCS API.
- *
- * @return {Promise<Array<string>|null>} The ids, or null when the answer has none
- */
-async function fetchGroupIds() {
-	const response = await fetch('/ocs/v1.php/cloud/groups?format=json', {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
-	if (!response.ok) {
-		return null
-	}
-	const data = await response.json()
-	return data.ocs?.data?.groups || null
-}
-
-/**
- * The group picker's options: each group id as its own display name.
- *
- * @param {Array<string>} ids The group ids
- * @return {Array<object>} The options
- */
-function groupOptions(ids) {
-	return ids.map((groupId) => ({
-		id: groupId,
-		displayname: groupId,
-	}))
 }
 
 /**
