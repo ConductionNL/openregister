@@ -301,6 +301,21 @@ final class CoreListenerRegistrar {
 	}//end facetCache()
 
 	/**
+	 * Keep the unified search index current on every object write (unified-search-index-table 1.2).
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function searchIndex(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectCreatedEvent::class, SearchIndexListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, SearchIndexListener::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, SearchIndexListener::class);
+	}//end searchIndex()
+
+	/**
 	 * A transition becomes an interval a history filter can join.
 	 *
 	 * The listener never fails the move: the projection is derived and
