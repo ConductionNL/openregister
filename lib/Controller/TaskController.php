@@ -235,7 +235,7 @@ class TaskController extends Controller {
 	 *   the SPA consumes it from the URL; dropping the parameter would
 	 *   unbind the route.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -274,7 +274,7 @@ class TaskController extends Controller {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -490,7 +490,7 @@ class TaskController extends Controller {
 	 *
 	 * @return TaskInboxOrder The order.
 	 *
-	 * @spec openspec/changes/task-inbox-open-first/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
 	 */
 	private function inboxOrder(ListQuery $query): TaskInboxOrder {
 		return new TaskInboxOrder(

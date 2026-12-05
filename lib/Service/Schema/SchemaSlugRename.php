@@ -23,7 +23,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 /**
  * Plans, runs and rolls back a schema slug rename.
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
  */
 final class SchemaSlugRename {
 
@@ -85,7 +85,7 @@ final class SchemaSlugRename {
 	 *
 	 * @param SchemaPopulationRuns $runs The run ledger, the schema lookup and the object population.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public function __construct(SchemaPopulationRuns $runs) {
 		$this->runMapper     = $runs->runMapper;
@@ -100,7 +100,7 @@ final class SchemaSlugRename {
 	 *
 	 * @return bool True when any step is a `renameSchema`.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public static function isSlugRename(array $plan): bool {
 		foreach ($plan as $step) {
@@ -122,7 +122,7 @@ final class SchemaSlugRename {
 	 *
 	 * @return array<int, string> The problems.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public static function problems(array $plan): array {
 		if (count($plan) !== 1) {
@@ -152,7 +152,7 @@ final class SchemaSlugRename {
 	 *
 	 * @throws InvalidArgumentException When the plan cannot run against this schema.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public function preview(MigrationRequest $request): array {
 		[$schema, $from, $to] = $this->checkedRename(request: $request);
@@ -186,7 +186,7 @@ final class SchemaSlugRename {
 	 * @throws InvalidArgumentException When the plan cannot run against this schema.
 	 * @throws SchemaRunConcurrencyException When another run on the schema is active.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public function run(MigrationRequest $request, ?string $startedBy = null): SchemaRun {
 		[$schema, $from, $to] = $this->checkedRename(request: $request);
@@ -237,7 +237,7 @@ final class SchemaSlugRename {
 	 *
 	 * @throws InvalidArgumentException When the run is not a slug rename.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public function rollback(SchemaRun $run): array {
 		$recorded = (($run->getReport() ?? [])[self::REPORT_KEY] ?? null);
@@ -280,7 +280,7 @@ final class SchemaSlugRename {
 	 * @return array{0: array<int|string, mixed>, 1: array<int, array{path: array<int, string>, was: string, now: string}>}
 	 *         The properties, and each reference rewritten with its value before and after.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public static function rewriteReferences(array $properties, string $from, string $to): array {
 		$changes = [];
@@ -340,7 +340,7 @@ final class SchemaSlugRename {
 	 *
 	 * @return array<int, string> The former slugs after.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	public static function formerSlugsAfter(array $former, string $from, string $to): array {
 		$after = [];

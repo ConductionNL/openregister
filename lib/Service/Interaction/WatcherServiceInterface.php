@@ -118,7 +118,7 @@ interface WatcherServiceInterface extends ObjectWatchersInterface {
 	 *
 	 * @throws NotAuthorizedException When the object carries no uuid to hang the row on.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function subscribeMentioned(AddressedObject $target, string $userId): Watcher;
 

@@ -268,7 +268,7 @@ final class NotificationContentValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
 	private function validateTaskVerbTarget(mixed $target, string $where): array {
 		$verb = '';

@@ -38,7 +38,7 @@ interface DestructionReviewReminderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The pending entries, each naming its list.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function pendingEntries(array $listData, PendingReviewQuery $query): array;
 
@@ -49,7 +49,7 @@ interface DestructionReviewReminderInterface {
 	 *
 	 * @return array<string, int> Reviewer user id mapped to their pending count.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function countByReviewer(array $entries): array;
 }//end interface

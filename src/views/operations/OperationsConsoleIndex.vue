@@ -263,6 +263,8 @@
 
 				<SeedReportSection />
 
+				<IndexHealthSection />
+
 				<DependenciesSection />
 
 				<section class="consoleSection">
@@ -330,6 +332,7 @@ import { n, t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import DependenciesSection from './DependenciesSection.vue'
+import IndexHealthSection from './IndexHealthSection.vue'
 import QueryConsoleSection from './QueryConsoleSection.vue'
 import SeedReportSection from './SeedReportSection.vue'
 import { pageShellComponents } from '../pageShell.js'
@@ -363,6 +366,7 @@ export default {
 		CnDataTable,
 		CogOutline,
 		DependenciesSection,
+		IndexHealthSection,
 		QueryConsoleSection,
 		SeedReportSection,
 		...pageShellComponents,

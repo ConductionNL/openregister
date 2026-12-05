@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
+use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCP\IDBConnection;
 use Throwable;
 
@@ -34,6 +35,9 @@ use Throwable;
  * open runs in a savepoint of its own, so a nested failure the cascade swallows
  * undoes only that nested object, and a failure that reaches the outermost
  * save undoes the parent, every nested object and every orphan cleanup.
+ *
+ * Work handed to AfterCommitQueue while the transaction is open (the deferred
+ * object-event job) runs after the outermost commit and is dropped on rollback.
  *
  * Table creation and column syncs are DDL, which commits an open transaction
  * on MySQL and MariaDB. The caller heals the tables a nested save writes to
@@ -94,16 +98,21 @@ final class NestedSaveTransaction {
 		}
 
 		$this->db->beginTransaction();
+		AfterCommitQueue::open();
 		$this->depth++;
 		try {
 			$result = $save();
 			$this->db->commit();
-			return $result;
 		} catch (Throwable $e) {
 			$this->db->rollBack();
+			AfterCommitQueue::rollBack();
 			throw $e;
 		} finally {
 			$this->depth--;
 		}
+
+		// Outside the try: work queued for after the commit runs only now, and its failure must not roll back a committed write.
+		AfterCommitQueue::commit();
+		return $result;
 	}//end run()
 }//end class

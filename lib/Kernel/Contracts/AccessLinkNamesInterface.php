@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Core owns the links; Notifications asks it for the name of the link a note
  * was left through (the `note.author` placeholder).
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 interface AccessLinkNamesInterface {
 
@@ -38,7 +38,7 @@ interface AccessLinkNamesInterface {
 	 *
 	 * @throws \Throwable When reading the link fails.
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	public function linkName(string $principal): ?string;
 }//end interface

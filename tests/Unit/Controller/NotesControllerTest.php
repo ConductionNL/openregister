@@ -366,7 +366,7 @@ class NotesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function testAPlainNoteKeepsItsOwnShape(): void {
 		$object = $this->createRealObjectEntity();
@@ -397,7 +397,7 @@ class NotesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function testANoteWrittenTheOldWayIsProjectedIntoARecord(): void {
 		$object = $this->createRealObjectEntity();
@@ -419,7 +419,7 @@ class NotesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function testDeletingANoteForgetsWhatItPointedAt(): void {
 		$object = $this->createRealObjectEntity();
@@ -669,5 +669,14 @@ class NotesControllerTest extends TestCase {
 		$this->noteService->expects($this->never())->method('createNote');
 
 		$this->assertSame(400, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
+	}
+
+	public function testAReplyToANoteTheCallerCannotReachIsRefused(): void {
+		$this->objectService->method('getObject')->willReturn($this->createRealObjectEntity());
+		$this->request->method('getParams')->willReturn(['message' => 'antwoord', 'parentId' => 7]);
+		$this->noteService->method('requireNoteOf')->willThrowException(new \Exception('Note not found', 404));
+		$this->noteService->expects($this->never())->method('createNote');
+
+		$this->assertSame(422, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
 	}
 }

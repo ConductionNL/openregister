@@ -557,7 +557,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @throws OfficeServerRequiredException When no office server converts to PDF.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
@@ -875,7 +875,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @throws OfficeServerRequiredException When no office server converts to PDF.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	private function renderPdfDocument(array $sections, ?string $uid): string {
 		if ($this->officeConverter === null) {

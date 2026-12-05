@@ -173,12 +173,14 @@
 
 ## 4. Tests
 
-- [ ] 4.1 `tests/e2e/ci/scoped-token.spec.ts`: issue a scoped token, list and write with it.
+- [x] 4.1 `tests/e2e/ci/scoped-token.spec.ts`: issue a scoped token, list and write with it.
+      - 2026-12-05 (or-12): 8 passed on a live Nextcloud 34 + PostgreSQL 16 with a real app password. The first run found two holes, both fixed in the same PR: an administrator's list carries `_rbac: false`, so `MagicSearchHandler` never reached `applyRbacFilters()` and a token scoped to one schema still listed every other schema (now `applyAdministratorClassification()` / `administratorClassificationSql()` apply the ceiling too); and `ObjectsController` read the issuing administrator as an administrator, so the token could create in a schema outside its grant (now a request with a bound grant is a scoped caller). Tests: `TokenCeilingTest` (+2), `ObjectsControllerTokenGrantScopeTest` (3), each failing on main and passing on the branch.
 - [x] 4.2a 25 unit tests: every refusal, the intersection, the schema outside
       scope, the expired token, the forged marker, the unreadable marker, the
       marker as a control key, and the two bypasses. Three mutation checks.
 - [ ] 4.2b List filtering end to end, `actorVia`, and Newman with a real
       scoped token: all need an instance.
+      - 2026-12-05 (or-12): list filtering end to end and `actorVia` through `whoami` are proven by `scoped-token.spec.ts` (4.1). Left: the Newman sequence, which is W.1.
 
 ## Discovery cluster 40
 
@@ -212,7 +214,8 @@
       - Done for webhooks: `OutboundAllowlist` reads the app setting `outboundAllowlist` (a JSON array of hosts, or one per line or comma; `*.example.nl` admits subdomains only). `WebhooksController::create()` and `update()` (when `url` is sent) refuse a destination outside it with 422 naming the field, the host and the allowlist, before anything is saved. Unset or empty: every destination is admitted, as today. Set but unreadable: refused. Tests: `tests/Unit/Service/Outbound/OutboundAllowlistTest.php` (8), `tests/Unit/Controller/WebhooksControllerAllowlistTest.php` (5). Left: flow HTTP steps (automations) are not checked yet, and the setting has no admin page field yet (it is set with `occ config:app:set openregister outboundAllowlist`).
 - [x] C40.6 Tests: the missing end date refusal, the expired token, the leaver who does not break the integration, the interactive sign-in refusal, the allowlist refusal at save. The leaver and the interactive sign-in tests belong to the service account, which moved with C40.3 to `scoped-api-tokens-machine-callers` (task W.4 there); they are written there, not here.
       - Done, the three that belong here: the missing end date refusal (`TokenGrantTest::testATokenWithNoEndDateIsNotIssued`, `TokenGrantValidatorMutationTest::testAGrantWithoutAnEndDateIsRefused`), the expired token at use (`PermissionHandlerTokenCeilingTest::testAnExpiredTokenIsRefusedEvenItsOwnVerb`, `TokenGrantTest::testAGrantWithNoEndDateReadsAsExpired`) and the allowlist refusal at save (`WebhooksControllerAllowlistTest`, 5).
-- [ ] C40.7 Hand over to the dossiq and integriq lanes with candidate ids C-access-and-privacy-35, -42, -43, -44 and -70, noting that C-access-and-privacy-35 is already answered by `account-self-service`.
+- [x] C40.7 Hand over to the dossiq and integriq lanes with candidate ids C-access-and-privacy-35, -42, -43, -44 and -70, noting that C-access-and-privacy-35 is already answered by `account-self-service`.
+      - 2026-12-05 (or-12): handed over through COORDINATOR-QUEUE.md (NOTE or-12 scoped-api-tokens C40.7).
 - [x] C40.8 Reported, unfixed, in the PR body: `openspec validate --strict`
       confirms it, at `specs/auth-system/spec.md` line 888. It is on a line
       this change does not touch, so it belongs to the debt sweep.

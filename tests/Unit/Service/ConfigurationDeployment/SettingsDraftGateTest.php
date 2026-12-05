@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 
 declare(strict_types=1);

@@ -153,7 +153,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 
 		// The feed's generator and the object search path are never asked.
 		$this->feed->expects($this->never())->method('eventsFor');
-		$this->objects->expects($this->never())->method('searchObjects');
+		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 
 		$calendars = $this->provider->getCalendars('principals/users/alice');
 

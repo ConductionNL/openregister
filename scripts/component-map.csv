@@ -113,6 +113,7 @@ BackgroundJob/FormUploadPurgeJob.php,36,BackgroundJob,Work,Work/BackgroundJob/Fo
 BackgroundJob/GroupReconcilerJob.php,28,BackgroundJob,Access,Access/BackgroundJob/GroupReconcilerJob.php,0,,Core
 BackgroundJob/HandoffQueueDrainJob.php,34,BackgroundJob,Integrations,Integrations/BackgroundJob/HandoffQueueDrainJob.php,0,,Integrations
 BackgroundJob/ImportPreviewRunner.php,53,BackgroundJob,Configuration,Configuration/BackgroundJob/ImportPreviewRunner.php,0,,Configuration
+BackgroundJob/InstanceSetRunner.php,97,BackgroundJob,Configuration,Configuration/BackgroundJob/InstanceSetRunner.php,0,,Configuration
 BackgroundJob/LogCleanUpTask.php,175,BackgroundJob,Service,Service/BackgroundJob/LogCleanUpTask.php,0,,Compliance
 BackgroundJob/NameCacheWarmupJob.php,61,BackgroundJob,Configuration,Configuration/BackgroundJob/NameCacheWarmupJob.php,0,,Configuration
 BackgroundJob/OAuth2TokenRefreshJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/OAuth2TokenRefreshJob.php,0,,Integrations
@@ -303,8 +304,10 @@ Controller/GitHubIssuesController.php,229,Controller,Configuration,Configuration
 Controller/HandoffController.php,80,Controller,Integrations,Integrations/Controller/HandoffController.php,0,,Integrations
 Controller/HardeningController.php,125,Controller,Compliance,Compliance/Controller/HardeningController.php,0,,Compliance
 Controller/HardeningStatementController.php,86,Controller,Compliance,Compliance/Controller/HardeningStatementController.php,0,,Compliance
+Controller/HardeningBarController.php,,Controller,,,,,Compliance
 Controller/IconController.php,32,Controller,Configuration,Configuration/Controller/IconController.php,0,,Configuration
 Controller/ImportPreviewController.php,305,Controller,Configuration,Configuration/Controller/ImportPreviewController.php,0,,Configuration
+Controller/InstanceSetController.php,158,Controller,Configuration,Configuration/Controller/InstanceSetController.php,0,,Configuration
 Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrations/Controller/IntegrationRegistryController.php,0,,Integrations
 Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Controller/IntegrationsController.php,0,,Integrations
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
@@ -1316,6 +1319,7 @@ Kernel/Contracts/UploadMalwareCheckInterface.php,84,Kernel,Kernel,Kernel/Contrac
 Kernel/Contracts/UploadRefusalInterface.php,53,Kernel,Kernel,Kernel/Contracts/UploadRefusalInterface.php,0,,Kernel
 Kernel/Contracts/UploadScanUnavailable.php,74,Kernel,Kernel,Kernel/Contracts/UploadScanUnavailable.php,0,,Kernel
 Kernel/Contracts/ObjectRoleOccupantsInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/PartyRelationshipRecordsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SchemaWriteRightsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/RegisterSchemaPairsInterface.php,38,Kernel,Kernel,Kernel/Contracts/RegisterSchemaPairsInterface.php,0,,Kernel
 Kernel/Contracts/AppSettingsInterface.php,42,Kernel,Kernel,Kernel/Contracts/AppSettingsInterface.php,0,,Kernel
@@ -2169,6 +2173,9 @@ Service/ConfigurationDeployment/ConfigurationExplainer.php,127,Service,Configura
 Service/ConfigurationDeployment/ConfigurationKeyRegistry.php,103,Service,Configuration,Configuration/Service/ConfigurationDeployment/ConfigurationKeyRegistry.php,0,,Configuration
 Service/ConfigurationDeployment/ConfigurationLayer.php,28,Service,Configuration,Configuration/Service/ConfigurationDeployment/ConfigurationLayer.php,0,,Configuration
 Service/ConfigurationDeployment/ConfigurationSeedService.php,,Service,,,,,Configuration
+Service/ConfigurationDeployment/SeedActionProviderInterface.php,,Service,,,,,Configuration
+Service/ConfigurationDeployment/SeedActionProviderRegistry.php,,Service,,,,,Configuration
+Service/ConfigurationDeployment/RegisterSeedActionProvidersEvent.php,,Service,,,,,Configuration
 Service/ConfigurationDeployment/ConfigurationSnapshot.php,39,Service,Configuration,Configuration/Service/ConfigurationDeployment/ConfigurationSnapshot.php,0,,Configuration
 Service/ConfigurationDeployment/ConfigurationValueStore.php,155,Service,Configuration,Configuration/Service/ConfigurationDeployment/ConfigurationValueStore.php,0,,Configuration
 Service/ConfigurationDeployment/DeploymentPreviewService.php,138,Service,Configuration,Configuration/Service/ConfigurationDeployment/DeploymentPreviewService.php,0,,Configuration
@@ -3908,6 +3915,7 @@ Db/ConfigurationSyncResult.php,,Db,,,,,Configuration
 Db/ConsumerMapperInterface.php,,Db,,,,,Integrations
 Db/ContactLinkMapperInterface.php,,Db,,,,,Integrations
 Service/ContactLinkRoleOccupants.php,,Service,,,,,Integrations
+Service/SearchedPartyRelationshipRecords.php,,Service,,,,,Integrations
 Db/ContentReportMapperInterface.php,,Db,,,,,Compliance
 Db/CospendLinkMapperInterface.php,,Db,,,,,Integrations
 Db/DbRegistrar.php,,Db,,,,,Core
@@ -4683,6 +4691,8 @@ Controller/Support/EncodedJsonResponse.php,,Controller,,,,,Core
 Controller/Support/RevalidatedJson.php,,Controller,,,,,Core
 Listener/SlotOccupantAuditListener.php,97,Listener,Access,Access/Listener/SlotOccupantAuditListener.php,0,,Core
 Service/Rbac/PartyRoleSlotResolver.php,87,Service,Access,Access/Service/Rbac/PartyRoleSlotResolver.php,0,,Core
+Service/Rbac/PartyRelationshipGrantResolver.php,,Service,,,,,Core
+Service/Rbac/PartyRelationship.php,,Service,,,,,Core
 Controller/Support/DestroyedTombstones.php,66,Controller,Service,Service/Controller/Support/DestroyedTombstones.php,0,,Core
 Kernel/Contracts/Value/DestructionQuery.php,25,Kernel,,,,,Kernel
 Db/SchemaMapper/NamedConditionCheck.php,,Db,,,,,Processes
@@ -4891,6 +4901,7 @@ Service/Audit/AdministrativeRetention.php,,Service,,,,,Compliance
 Migration/Version1Date20261114230015.php,,Migration,,,,,Platform
 Controller/BreakGlassController.php,58,Controller,Access,Access/Controller/BreakGlassController.php,0,,Core
 Service/Rbac/BreakGlassDeclaration.php,132,Service,Access,Access/Service/Rbac/BreakGlassDeclaration.php,0,,Core
+Service/Rbac/RelationshipGrantDeclaration.php,,Service,,,,,Core
 Service/Rbac/BreakGlassPolicy.php,45,Service,Access,Access/Service/Rbac/BreakGlassPolicy.php,0,,Core
 Service/Rbac/BreakGlassService.php,190,Service,Access,Access/Service/Rbac/BreakGlassService.php,0,,Core
 Service/Rbac/BreakGlassTake.php,67,Service,Access,Access/Service/Rbac/BreakGlassTake.php,0,,Core
@@ -5365,6 +5376,7 @@ Kernel/Contracts/Core/TranslationCompletenessBatchInterface.php,,Kernel,,,,,Core
 Service/RedactionPolicy/DetectionPolicy.php,,Service,,,,,Configuration
 Service/RedactionPolicy/AlwaysMatchOverride.php,,Service,,,,,Configuration
 Kernel/Contracts/DetectionPolicyInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/FeatureTogglesInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AlwaysMatchOverrideInterface.php,,Kernel,,,,,Kernel
 Listener/MailMessageLinksListener.php,,Listener,,,,,Integrations
 Service/EmailLinkReconciler.php,,Service,,,,,Integrations

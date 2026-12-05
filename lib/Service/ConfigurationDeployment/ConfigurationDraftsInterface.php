@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\ConfigurationDraftSet;
 /**
  * The draft sets of pending configuration values: open, draft into, approve, discard.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 interface ConfigurationDraftsInterface {
 	/**
@@ -36,7 +36,7 @@ interface ConfigurationDraftsInterface {
 	 *
 	 * @return boolean True when four eyes are required.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function requiresFourEyes(): bool;
 
@@ -50,7 +50,7 @@ interface ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the name is empty.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function openSet(string $name, ?string $description = null): ConfigurationDraftSet;
 
@@ -63,7 +63,7 @@ interface ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When no such set exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function loadSet(string $uuid): ConfigurationDraftSet;
 
@@ -77,7 +77,7 @@ interface ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set is closed or the address is not draftable.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function draftValue(ConfigurationDraftTarget $target, mixed $value): ConfigurationDraft;
 
@@ -90,7 +90,7 @@ interface ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set is closed or the address is not draftable.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function draftRemoval(ConfigurationDraftTarget $target): ConfigurationDraft;
 
@@ -101,7 +101,7 @@ interface ConfigurationDraftsInterface {
 	 *
 	 * @return ConfigurationDraft[] The pending values.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function draftsIn(string $setUuid): array;
 
@@ -114,7 +114,7 @@ interface ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set is closed, empty, or self-approved under four eyes.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function approveSet(string $setUuid): ConfigurationDraftSet;
 
@@ -127,7 +127,7 @@ interface ConfigurationDraftsInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set has already been deployed.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function discardSet(string $setUuid): ConfigurationDraftSet;
 
@@ -139,7 +139,7 @@ interface ConfigurationDraftsInterface {
 	 *
 	 * @return ConfigurationDraftSet[] The sets.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function listSets(?string $state = null, int $limit = 100): array;
 }//end interface

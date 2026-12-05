@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A reminder's schedule, driven by an explicit clock.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class ReminderPlanTest extends TestCase {
 

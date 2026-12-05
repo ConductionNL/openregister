@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
  * properties as query parameters instead of the id, with the 400 for a missing
  * key value and the 409 for a key that matches more than one object.
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 final class OasByKeyPaths {
 
@@ -61,7 +61,7 @@ final class OasByKeyPaths {
 	 *
 	 * @return array<string, mixed>|null The path item.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public static function pathItem(object $schema, array $itemPath): ?array {
 		$configuration = null;

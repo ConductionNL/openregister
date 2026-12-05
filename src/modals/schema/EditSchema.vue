@@ -22,6 +22,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			:userGroups="userGroups"
 			:loadingGroups="loadingGroups"
 			:availableTags="availableTags"
+			:catalogueVocabulary="catalogueVocabulary"
 			:objectCount="schemaStore.schemaItem?.stats?.objects?.total || 0"
 			showExtendSchema
 			showAnalyzeProperties
@@ -124,6 +125,7 @@ import {
 } from '@conduction/nextcloud-vue'
 import { NcButton, NcDialog } from '@nextcloud/vue'
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
+import { catalogueVocabulary } from '../../services/schemaCatalogue.js'
 
 /**
  * The schema an `allOf` entry names, by id, uuid or slug.
@@ -188,6 +190,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The closed vocabularies of the dialog's Catalogue tab (classification and update frequency).
+		 *
+		 * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.1
+		 * @return {object}
+		 */
+		catalogueVocabulary() {
+			return catalogueVocabulary()
+		},
+
 		/**
 		 * @spec exclude computed display helper listing other schemas for extension
 		 */

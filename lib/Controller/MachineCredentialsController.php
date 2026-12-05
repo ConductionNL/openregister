@@ -94,6 +94,8 @@ class MachineCredentialsController extends Controller {
 	 *                      403 for a non-administrator.
 	 *
 	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+	 *
+	 * @auth admin-only Nextcloud's default admin check on the route, and isAdministrator() again in the body.
 	 */
 	public function index(): JSONResponse {
 		if ($this->isAdministrator() === false) {
@@ -129,6 +131,8 @@ class MachineCredentialsController extends Controller {
 	 * @return JSONResponse 201 `{account, tokenId, token, grant}`; 403 or 422 when refused.
 	 *
 	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+	 *
+	 * @auth admin-only Nextcloud's default admin check on the route, and isAdministrator() again in the body.
 	 */
 	public function create(): JSONResponse {
 		if ($this->isAdministrator() === false) {
@@ -192,6 +196,8 @@ class MachineCredentialsController extends Controller {
 	 * @return JSONResponse `{id, revoked: true}`; 403 or 404 when refused.
 	 *
 	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+	 *
+	 * @auth admin-only Nextcloud's default admin check on the route, and isAdministrator() again in the body.
 	 */
 	public function destroy(string $id): JSONResponse {
 		if ($this->isAdministrator() === false) {

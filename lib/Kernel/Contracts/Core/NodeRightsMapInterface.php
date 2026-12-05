@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * The action-rights API (Core) publishes and changes the map; Processes runs the
  * flows that the map guards, keeps it, and binds its answer in its own wiring.
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 interface NodeRightsMapInterface {
 
@@ -41,7 +41,7 @@ interface NodeRightsMapInterface {
 	 *
 	 * @return array<string, string|null>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function adminMap(): array;
 
@@ -54,7 +54,7 @@ interface NodeRightsMapInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function setAdminMap(array $map): void;
 }//end interface

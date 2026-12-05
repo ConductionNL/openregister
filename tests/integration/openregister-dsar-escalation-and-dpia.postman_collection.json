@@ -1,0 +1,236 @@
+{
+	"info": {
+		"_postman_id": "or-dsar-escalation-and-dpia-2026-12-05",
+		"name": "OpenRegister DSAR Escalation And DPIA",
+		"description": "Case payloads after the temporal sweep and the DPIA detection job ran (change dsar-escalation-and-dpia, task 4.2).\n\nNot hermetic: run tests/e2e/workflows/dsar-escalation-and-dpia.seed.sh first; it seeds the cases, runs both jobs and prints the three fixture paths (register/schema/uuid) to pass as reminder, breach and dpia.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{admin_user}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{admin_password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "reminder",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "breach",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "dpia",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "reminder case: the sweep re-materialised the reminder tier",
+			"request": {
+				"description": "A case five days before its deadline whose stored tier was on-track before the sweep.",
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/{{reminder}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{reminder}}"
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200', () => pm.response.to.have.status(200));",
+							"const b = pm.response.json();",
+							"pm.test('escalationTier is reminder', () => pm.expect(b.escalationTier).to.eql('reminder'));",
+							"pm.test('no breachedAt before the deadline', () => pm.expect(b.breachedAt ?? null).to.eql(null));",
+							"pm.test('daysRemaining is positive', () => pm.expect(b.daysRemaining).to.be.above(0));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "breach case: breached tier and breachedAt stamped",
+			"request": {
+				"description": "A case one day past its deadline whose stored tier was escalation, without breachedAt, before the sweep.",
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/{{breach}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{breach}}"
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200', () => pm.response.to.have.status(200));",
+							"const b = pm.response.json();",
+							"pm.test('escalationTier is breached', () => pm.expect(b.escalationTier).to.eql('breached'));",
+							"pm.test('breachedAt is a timestamp', () => pm.expect(Date.parse(b.breachedAt)).to.be.a('number').and.not.be.NaN);",
+							"pm.test('isOverdue', () => pm.expect(b.isOverdue).to.eql(true));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "DPIA case: flagged by detection",
+			"request": {
+				"description": "One of eleven portability requests inside the 30-day window; the default pack's threshold is 10.",
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/{{dpia}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{dpia}}"
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200', () => pm.response.to.have.status(200));",
+							"const b = pm.response.json();",
+							"pm.test('dpiaRequired is true', () => pm.expect(b.dpiaRequired).to.eql(true));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "CONTROL: the breach case is not DPIA-flagged",
+			"request": {
+				"description": "A single erasure request is below the threshold, so detection leaves it alone.",
+				"method": "GET",
+				"header": [
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "{{base_url}}/index.php/apps/openregister/api/objects/{{breach}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"index.php",
+						"apps",
+						"openregister",
+						"api",
+						"objects",
+						"{{breach}}"
+					]
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('200', () => pm.response.to.have.status(200));",
+							"pm.test('dpiaRequired stays false outside a triggering group', () => pm.expect(pm.response.json().dpiaRequired).to.eql(false));"
+						]
+					}
+				}
+			]
+		}
+	]
+}

@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Turns collected reveals into hash-chained audit rows, once per request.
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 class RevealFlusher implements RevealFlusherInterface {
 
@@ -90,7 +90,7 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function flush(): int {
 		$collector = $this->recording->reveals;
@@ -191,7 +191,7 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @return PlacedAuditEntry The entry, unsealed; the trail seals it.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function rowFor(array $entry): PlacedAuditEntry {
 		$user = (string)($entry['user'] ?? '');

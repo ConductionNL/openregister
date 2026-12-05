@@ -144,7 +144,7 @@ interface SchemaMapperInterface {
 	 *
 	 * @return Schema|null The renamed schema within the id set, or null.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	public function findByFormerSlugInIds(string $slug, array $schemaIds): ?Schema;
 

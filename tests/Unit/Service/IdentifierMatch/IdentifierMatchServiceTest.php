@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
+use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -180,6 +181,65 @@ class IdentifierMatchServiceTest extends TestCase {
 		$this->assertSame(expected: $expected, actual: $matches);
 		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string) json_encode($matches));
 	}//end testAMatchingRowAnswersOnlyWhereItLives()
+
+	/**
+	 * A match carries the owning app's page when that app claimed the register and schema, resolved from the uuid only.
+	 *
+	 * @return void
+	 */
+	public function testAMatchCarriesTheOwningAppsPage(): void {
+		$this->providers->method('list')->willReturn([self::provider()]);
+		$this->schemas->method('find')->willReturn(self::schema());
+		$this->objects->method('findAll')->willReturn([self::row()]);
+
+		$deepLinks = $this->createMock(originalClassName: DeepLinkResolverInterface::class);
+		$deepLinks->expects($this->once())->method('resolveUrl')
+			->with(3, 7, ['uuid' => self::UUID, 'id' => self::UUID, 'register' => '3', 'schema' => '7'])
+			->willReturn('/apps/dossiq/contacts/' . self::UUID);
+
+		$matches = $this->serviceWith(deepLinks: $deepLinks)->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]);
+
+		$this->assertSame(expected: '/apps/dossiq/contacts/' . self::UUID, actual: $matches[0]['url']);
+		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string) json_encode($matches));
+	}//end testAMatchCarriesTheOwningAppsPage()
+
+	/**
+	 * Without a claimed page, or with a template that asks for a field of the row, a match carries no url.
+	 *
+	 * @return void
+	 */
+	public function testAMatchWithoutAPageCarriesNoUrl(): void {
+		$this->providers->method('list')->willReturn([self::provider()]);
+		$this->schemas->method('find')->willReturn(self::schema());
+		$this->objects->method('findAll')->willReturn([self::row()]);
+
+		$deepLinks = $this->createMock(originalClassName: DeepLinkResolverInterface::class);
+		$deepLinks->method('resolveUrl')->willReturnOnConsecutiveCalls(null, '/apps/dossiq/people/{citizenServiceNumber}');
+
+		$service = $this->serviceWith(deepLinks: $deepLinks);
+		$this->assertArrayNotHasKey(key: 'url', array: $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER])[0]);
+		$this->assertArrayNotHasKey(key: 'url', array: $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER])[0]);
+	}//end testAMatchWithoutAPageCarriesNoUrl()
+
+	/**
+	 * The service with a deep link resolver.
+	 *
+	 * @param DeepLinkResolverInterface $deepLinks The resolver.
+	 *
+	 * @return IdentifierMatchService
+	 */
+	private function serviceWith(DeepLinkResolverInterface $deepLinks): IdentifierMatchService {
+		$catalog = $this->createMock(originalClassName: SchemaCatalogInterface::class);
+		$catalog->method('schemas')->willReturn($this->schemas);
+
+		return new IdentifierMatchService(
+			providers: $this->providers,
+			catalog: $catalog,
+			objectService: $this->objects,
+			logger: new NullLogger(),
+			deepLinks: $deepLinks
+		);
+	}//end serviceWith()
 
 	/**
 	 * An unknown kind, a blank value and an overlong value read nothing.

@@ -29,6 +29,7 @@
   > 2026-11-25: a PDF with a text layer has its text replaced and then its page images burned in the same `_anonymized` output (`ImageRedactionService::burnEmbeddedImages()`, DOCX and ODT as before); a failed burn deletes that output. A scanned PDF without a text layer that has decided regions is burned directly instead of refused for its missing text layer; without decided regions it is still refused. The `image-burner` pipeline step applies to PDF. Tests: `DocumentProcessingHandlerPdfImageTest` (5), `FileServiceImageRouteTest` (2, named and positional call), `FileTextControllerImageTest` (3).
 - [x] 4.2 Report the image steps in the pipeline report when `anonymisation-discloses-itself` has landed (REQ-ADI-006); until then, record them on the run. Verify: `PipelineStepReportTest` gains the image steps if that change is merged first.
 - [ ] 4.3 End to end: `tests/e2e/ci/image-redaction.spec.ts` uploads a JPEG fixture with provided OCR words, decides the PERSON region and downloads an `_anonymized` file whose region is filled.
+  > Blocked 5 Dec (or-06): OCR word boxes enter only through `TextExtractionService::extractFromProvidedText()`, a service call (opencatalogi); no HTTP route takes them, so an e2e cannot provide the words, and the sandbox has no OCR engine. Needs a route for provided text with words, or a stack with OCR.
 
 ## V. Verification and done
 

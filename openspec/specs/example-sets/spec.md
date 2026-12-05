@@ -833,6 +833,8 @@ written, and SHALL refuse the set when the key names no flow of the fragment.
 A cast person's `function` SHALL be written as the profile headline of the account the set created for them, and an
 optional `roles` as its profile role. An optional `absence` (`fromDay` and `untilDay` counted from the install day)
 SHALL be written as the account's out of office, and an optional `status` as its user status with its message. The
+status SHALL be stamped at the start of the day after tomorrow in the set's time zone, so Nextcloud does not take a
+declared `online` for stale presence before the next install or daily refresh stamps it again. The
 install SHALL write these at every run on accounts the set created only, and SHALL name a part it could not write
 without refusing the set.
 
@@ -847,6 +849,12 @@ without refusing the set.
 - **GIVEN** a cast person whose account the administrator adopted
 - **WHEN** the set is installed
 - **THEN** their profile, absence and status are not written
+
+#### Scenario: A colleague at work all day
+
+- **GIVEN** a cast person with `status` `{"status": "online", "message": "Aanwezig"}`, installed at 07:00 on 2 December
+- **WHEN** a colleague reads their status at 16:00 that day, without the person having signed in
+- **THEN** the status is `online` with the message "Aanwezig", not `offline`
 
 ### Requirement: A refresh rewrites every object the set declares
 
@@ -1527,3 +1535,84 @@ listener that fails SHALL NOT fail the install.
 #### Scenario: A refused install is not announced
 - **WHEN** an install is refused before it writes anything
 - **THEN** no `ExampleSetInstalledEvent` SHALL be dispatched
+
+### Requirement: The KvK cast places Groenwerk Van Dijk B.V. in Amersfoort
+
+The `groenwerkbv` organisation of the `kvk` cast MUST have Veenbloemweg 5, 3812ZX Amersfoort as its address and as the
+address of its main establishment, and Amersfoort as its statutory seat. The vof it continues MUST keep its own address.
+
+#### Scenario: the mock KVK branch of the bv
+
+- GIVEN the `kvk` example set is installed
+- WHEN the KVK register is searched for vestigingsnummer 990000733101
+- THEN its bezoekadres is Veenbloemweg 5, 3812ZX Amersfoort
+
+#### Scenario: the vof keeps its address
+
+- GIVEN the `kvk` example set is installed
+- WHEN dossiq's company record for KVK number 90587214 is read
+- THEN its address is Polderweg 5, 8021PD Zwolle
+
+### Requirement: The KVK set carries the BAG addresses of its registration story
+
+The `kvk` set SHALL require the `bag` register as a mock register. It SHALL hold a
+BAG nummeraanduiding, verblijfsobject and pand for Broodmarkt 12, 3811KX
+Amersfoort; Zuidersingel 41, 3812KR Amersfoort; Kerkpad 7, 3814BC Amersfoort and
+Korenmolenstraat 8, 3812PL Amersfoort. It SHALL hold at least two other
+businesses with a branch whose bezoekadres is Broodmarkt 12, 3811KX.
+
+#### Scenario: The bakery's address exists in the BAG
+- **GIVEN** the `kvk` set is installed
+- **WHEN** the BAG is searched for postcode 3811KX and huisnummer 12
+- **THEN** exactly one nummeraanduiding SHALL be found, on Broodmarkt in Amersfoort
+
+#### Scenario: Other businesses are registered at the bakery's address
+- **GIVEN** the `kvk` set is installed
+- **WHEN** the KVK branches are searched for an address with postcode 3811KX and huisnummer 12
+- **THEN** at least two branches SHALL be found, none of them Bakkerij De Gouden Korst
+
+### Requirement: The KvK team lead is in the reporting audience
+
+The `ruud` person of the `kvk` cast MUST be a member of the group `controllers`, which the `kvk` cast declares, so that
+fleet-wide reports such as dossiq's lead time metrics answer him.
+
+#### Scenario: the team lead reads lead time per case type
+
+- GIVEN the `kvk` example set is installed
+- WHEN ruud.hofstede requests dossiq's `/api/doorlooptijd/metrics?period=1m`
+- THEN the answer is 200, not 403
+
+#### Scenario: an existing controllers group survives removal of the set
+
+- GIVEN an instance that already has a group `controllers`
+- WHEN the `kvk` example set is installed and then removed
+- THEN the group `controllers` still exists
+
+### Requirement: The kvk cast carries the team lines of board Team vandaag
+
+The `kvk` example set SHALL give each staff member of team registratie the short line board kvk/LpTeamLead prints under
+their name as `department`, and a display name without a title.
+
+#### Scenario: Team vandaag lines
+- **GIVEN** the gathered `kvk` set
+- **THEN** Sanne Verhoeven reads "frontoffice · balie 2", Yusuf Demir "backoffice", Iris Brouwer "UBO-register",
+  Petra Kwakman "handhaving", Lotte de Graaf "deponeringen", Noor El Idrissi "afscherming en privacy" and
+  Thomas Akkerman "juridische zaken"
+- **AND** no staff display name starts with "mr."
+
+### Requirement: A set's objects belong to the organisation named after the set
+
+When the instance has an OpenRegister organisation whose slug is the set's id, an install MUST write every object
+it creates for that organisation, so the object carries it. When the instance has no such organisation, the install
+MUST write the object as before. Objects the install keeps or changes MUST keep their organisation.
+
+#### Scenario: Sanne's case belongs to Gemeente Zuiddrecht
+- GIVEN the set `zuiddrecht`, whose cast declares the organisation with slug `zuiddrecht`
+- WHEN an administrator installs the set with occ
+- THEN the case "Verlichting fietspad Lindelaan" carries the organisation `zuiddrecht`
+- AND the Zuiddrecht portal lists it under Sanne's Mijn zaken
+
+#### Scenario: No organisation named after the set
+- GIVEN an instance without an organisation whose slug is the set's id
+- WHEN the set is installed
+- THEN each object is written as before

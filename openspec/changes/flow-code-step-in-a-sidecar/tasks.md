@@ -18,7 +18,8 @@
 
 ## 3. Proof and docs
 
-- [ ] 3.1 Add `tests/e2e/ci/flow-code-step.spec.ts` on a stack with the runner: a flow with a code step that upper-cases a field, run it, and read the trace. (live pass, decision 139)
+- [x] 3.1 Add `tests/e2e/ci/flow-code-step.spec.ts` on a stack with the runner: a flow with a code step that upper-cases a field, run it, and read the trace. (live pass, decision 139)
+  > Done 5 Dec (or-06, run 3) on Nextcloud 34 with PostgreSQL 16: AppAPI's manual-install daemon on 127.0.0.1 with the runner started from `exapps/flow-code-runner` (`node lib/server.js`, no Docker daemon here). The run found that the step could never be available: `CodeRunnerClient` asked Nextcloud's `IAppManager` whether `flow-code-runner` is enabled, and an ExApp is never in that list (it lives in AppAPI's `oc_ex_apps`). It now asks AppAPI (`PublicFunctions::getExApp()['enabled']`); `CodeRunnerClientTest` 13 pass, 8 fail on the old client. `flow-code-step.spec.ts`: a manual flow upper-cases `naam`, the run item comes out upper-cased, and `GET /api/flow-runs/{uuid}` has the code step's trace entry with source, SHA-256, mode, runner counts and the logged line. `1 passed`. It skips, naming why, on a stack without the runner.
 - [x] 3.2 Document the node, the runner install and the limits in `docs/`. (`docs/features/flows.md`, `openregister.code`.)
 
 Acceptance:

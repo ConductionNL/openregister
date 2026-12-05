@@ -47,12 +47,16 @@
 ## 7. Cross-app note (frontend — NOT in this backend change)
 
 - [ ] 7.1 Frontend must pass the scope signal: `scope="document"` for single-document uploads, `scope="dossier"` + a stable `dossierKey` (folder id) for folder uploads. (Backend ready: params accepted + parent-folder fallback.)
+  - blocked (or-12, 5 Dec): the upload screen that anonymises a single document or a folder is DocuDesk's, not OpenRegister's; the backend accepts both signals. Open for the DocuDesk lane.
 - [ ] 7.2 Frontend must add a HARD WARNING that a dossier (folder) result is published as ONE publication/dossier — files MUST NOT be split into separate publications (keeps the dossier the disclosure unit; required for the per-dossier carry-over to be legally defensible).
+  - blocked (or-12, 5 Dec): the upload screen that anonymises a single document or a folder is DocuDesk's, not OpenRegister's; the backend accepts both signals. Open for the DocuDesk lane.
 - [ ] 7.3 Cross-app (DocuDesk grondslagen-summary): the summary renders/keys off the placeholder TYPE — it MUST display the SAME localized label and parse localized labels present in the redacted document, so the report legend matches the document. Track as a cross-app follow-up (the summary is rendered in DocuDesk's tree).
+  - blocked (or-12, 5 Dec): rendered in DocuDesk's tree; open for the DocuDesk lane.
 
 ## 8. Cherry-pick to project branch (follow-up, not part of the development PR)
 
 - [ ] 8.1 Note: no migration to port (deterministic recompute, no table). The `findEntityIdsByValueForFiles` read method + recompute helper are additive and cherry-pick cleanly; the `DocumentProcessingHandler` placeholder-build edit + param threading are a SEMANTIC port (handler diverges between `development` and `test/anonimiseren-bij-de-bron-or`) — re-apply at the project branch's equivalent placeholder-build site, same caveat as the PDF-replacer backport.
+  - blocked (or-12, 5 Dec): a port to the project branch `test/anonimiseren-bij-de-bron-or`, outside the main-branch lane work; for the coordinator.
 
 ## 9. Woo programme amendment: mask forms and grounds (rows 4.18, 4.28)
 
@@ -60,7 +64,8 @@
 - [x] 9.2 Compute the mask in `DocumentProcessingHandler` where the placeholder is built, with the half-visible fallback (REQ-PIS-010). Verify: `tests/Unit/Service/File/MaskFormTest.php::testLastFourOfAnIban`, `testEmailLocalPartIsMasked`, `testGeneraliseADateToItsYear`, `testAMaskThatWouldRevealTooMuchFallsBack`.
 - [x] 9.3 Append grounds from `EntityRelation::$bases` to the placeholder and the mask (REQ-PIS-011), reading `bases` from `findEntitiesForAnonymization()` rows. Verify: `tests/Unit/Service/File/PlaceholderGroundTest.php::testAGroundIsPrintedInThePlaceholder` using a real `EntityRelation`, `testNoBasesKeepsThePlaceholder`, `testTheResidualCheckParsesTheExtendedForm`, `testCollapseKeepsTheGround`.
 - [x] 9.4 Prove every output mode prints it: PDF, DOCX, ODT, text. Verify: `PlaceholderGroundTest::testEveryOutputModePrintsTheGround` over four fixtures through `FileService::anonymizeDocument()`, the call opencatalogi's `DocumentRedactor` makes.
-- [ ] 9.5 Mask form choice on `src/views/settings/sections/FileConfiguration.vue`. Verify: `tests/e2e/ci/placeholder-mask-and-ground.spec.ts` sets IBAN to last 4, sets a ground on a relation through `PATCH /api/entity-relations/{id}`, anonymises a PDF fixture and reads both in the output text.
+- [x] 9.5 Mask form choice on `src/views/settings/sections/FileConfiguration.vue`. Verify: `tests/e2e/ci/placeholder-mask-and-ground.spec.ts` sets IBAN to last 4, sets a ground on a relation through `PATCH /api/entity-relations/{id}`, anonymises a PDF fixture and reads both in the output text.
+  - built (or-12, 5 Dec): `src/views/settings/sections/MaskFormSettings.vue` (one row per type: IBAN, BSN, phone, email, date, address, each with only the forms that type can take) under the review gate switch; `maskForms.js` converts the stored map; a save sends `maskForms` only once it was changed on screen, so a save elsewhere on the page keeps the stored ones. Jest `MaskFormSettings.spec.js` (10). The e2e uses a text fixture: the PDF, DOCX and ODT modes print the same mask and ground (`PlaceholderGroundTest::testEveryOutputModePrintsTheGround`). e2e green (or-12, 5 Dec, Nextcloud 34 + PostgreSQL 16 sandbox): 2 passed; the copy reads `**************4300 [5.1.2e]`.
 
 ## V. Verification and done
 

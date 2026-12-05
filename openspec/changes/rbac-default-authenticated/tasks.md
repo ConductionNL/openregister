@@ -28,8 +28,9 @@
   - Every schema the audit marked intended-public carries an explicit `read` rule for group `public`, merged BEFORE the default flips
   - Each app asserts its public set per schema by NAME — a count passes while the wrong schemas are marked, and the wrong ones here are somebody's payslips
   - No schema gains an anonymous WRITE rule as a side effect; read-only is asserted
-- [ ] Implement
-- [ ] Test
+  - Done by decision, nothing to mark (29 Nov 2026, coordinator option (a), recorded in `docs/rbac-unmarked-schema-audit.md` "Decision on Task 1"): the intended-public set among the 319 unmarked schemas is EMPTY. The one genuinely anonymous surface, decidiq's ORI endpoints, is already opened by its register's `read: ["authenticated", "public"]`, and no schema was given an anonymous rule, so none gained a write. An app that later marks a schema public does it in its own PR with its own per-name test.
+- [x] Implement
+- [x] Test
 
 ### Task 3: Flip the default to authenticated
 - **spec_ref**: `openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-an-unmarked-schema-must-require-an-authenticated-caller`
@@ -41,6 +42,7 @@
   - The three explicit shapes — `public`, `authenticated`, named group — are asserted byte-identical to before
 - [ ] Implement
 - [ ] Test
+  - BLOCKED (or-09 lane, 5 Dec 2026): dossiq's ZGW surfaces and integriq's self-authenticating endpoints read OpenRegister with no Nextcloud user; under the flip they get nothing. ADR-091's migration path (or an app-authority read on those paths) has to land in dossiq and integriq first, as the audit's "What still gates Task 3" says. Flipping now would be an outage on the app the fleet is finishing.
 
 ### Task 4: Make a default refusal observable, once per schema
 - **spec_ref**: `openspec/changes/rbac-default-authenticated/specs/rbac-default-authenticated/spec.md#requirement-a-refusal-on-the-default-must-be-observable`
@@ -51,3 +53,4 @@
   - The message names the remedy (declare authorization, or add the `public` group) so the operator does not have to find this spec to act on it
 - [ ] Implement
 - [ ] Test
+  - BLOCKED with Task 3: under today's public default the absent default never refuses, so there is no default refusal to observe yet. The object plane already logs an anonymous refusal once per schema, verb and cause (`PermissionHandler::recordAnonymousRefusal()`, consolidate-permission-handling Task 4), with `cause: no-rule` naming an undeclared verb; Task 4 adds the "came from the absent default" marker in the same line when Task 3 lands.

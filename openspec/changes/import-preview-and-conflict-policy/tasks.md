@@ -41,8 +41,8 @@
 
 ## 7. Hand over
 
-- [ ] 7.1 Hand the preview and the policy to integriq's `migration-source-adapters` (integriq#2001) as the target its source adapters write into, with candidate ids C-configuration-16, C-configuration-88, C-configuration-95, C-integrations-22 and C-integrations-50.
-- [ ] 7.2 Tell the filinq lane that the copy before destruction is what a vernietiging record points at.
+- [x] 7.1 Hand the preview and the policy to integriq's `migration-source-adapters` (integriq#2001) as the target its source adapters write into, with candidate ids C-configuration-16, C-configuration-88, C-configuration-95, C-integrations-22 and C-integrations-50. (Handed over 5 Dec 2026 through the coordinator queue: the import preview endpoints, the policies, the per-row outcome and the bulk job, with the five candidate ids.)
+- [x] 7.2 Tell the filinq lane that the copy before destruction is what a vernietiging record points at. (Told 5 Dec 2026 through the coordinator queue: a vernietiging record points at the `copy` the recorded destruction names, with `copyKeyFingerprint` when encrypted.)
 
 ## 8. A whole base in one step (REQ-IPC-006, row x-import-product)
 

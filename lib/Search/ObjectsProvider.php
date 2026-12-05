@@ -475,7 +475,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, SearchResultEntry> The same entries.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
 	 */
 	private function kinded(array $entries, string $kind): array {
 		foreach ($entries as $entry) {
@@ -500,8 +500,8 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, SearchResultEntry> The file entries.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-same-contract-holds-with-and-without-a-search-backend
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-same-contract-holds-with-and-without-a-search-backend
 	 */
 	private function fileEntries(ListQuery $page, array $target): array {
 		$term = trim((string)($page->search ?? ''));
@@ -555,7 +555,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return string The link.
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	private function fileLink(array $hit, string $ownerUrl): string {
 		return ($this->output->resultFormatter->fileUrl(owner: $hit['object'], fileId: $hit['fileId']) ?? $ownerUrl);
@@ -693,7 +693,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return array{chunks: array<int, int[]|null>, schema: mixed, schemaIds: list<int>, register: mixed, filesOnly: bool}
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
 	 */
 	private function target(array $chunks, mixed $schema, array $schemaIds, ISearchQuery $query, SearchScopes $scopes): array {
 		$register = trim((string)($query->getFilter('register')?->get() ?? ''));
@@ -1156,7 +1156,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *     apps: array<int, string>, schema: \OCA\OpenRegister\Db\Schema
 	 * }> The schemas.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	private function describeSearchableSchemas(): array {
 		return $this->scopeCatalog->describe();

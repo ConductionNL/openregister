@@ -43,7 +43,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * {@see EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE}. A span already
  * claimed by a BSN is not also a plate.
  *
- * @spec openspec/changes/detection-dutch-licence-plates/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
  */
 class NlPatternSet implements JurisdictionPatternSet {
 	/**
@@ -106,7 +106,7 @@ class NlPatternSet implements JurisdictionPatternSet {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
 	 */
 	public function getCode(): string {
 		return 'nl';
@@ -119,7 +119,7 @@ class NlPatternSet implements JurisdictionPatternSet {
 	 *
 	 * @return array<int, array{type: string, value: string, category: string, position_start: int, position_end: int, confidence: float}>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-detection-dutch-licence-plates/tasks.md#task-2.2
 	 */
 	public function detect(string $text): array {
 		$bsns = $this->detectBsns(text: $text);

@@ -301,7 +301,7 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 			$this->service->create(data: ['name' => 'X', 'kind' => 'gossip', 'scheduleType' => 'daily'], ownerUid: 'admin1');
 			$this->fail('An unknown kind was accepted.');
 		} catch (InvalidArgumentException $e) {
-			$this->assertSame('kind must be one of: export, connection-health', $e->getMessage());
+			$this->assertSame('kind must be one of: export, connection-health, report-template', $e->getMessage());
 		}
 
 		$this->expectException(InvalidArgumentException::class);

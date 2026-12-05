@@ -194,7 +194,7 @@ class FlowNodeRegistryBehaviourTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testAPaletteEntryCarriesTheRightTheNodeRequires(): void {
 		$mail = $this->node(id: 'openregister.send-email', interfaces: [IFlowNodeRequiresRight::class]);

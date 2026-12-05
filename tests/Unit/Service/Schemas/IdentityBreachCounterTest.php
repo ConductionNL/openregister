@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-composite-identity/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
  */
 
 declare(strict_types=1);

@@ -77,7 +77,7 @@ interface WebhookLogMapperInterface extends WebhookLogStatisticsInterface {
 	 *
 	 * @return int The number of logs.
 	 *
-	 * @spec openspec/changes/log-lists-count-in-the-database/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
 	 */
 	public function countAll(): int;
 
@@ -88,7 +88,7 @@ interface WebhookLogMapperInterface extends WebhookLogStatisticsInterface {
 	 *
 	 * @return int The number of logs.
 	 *
-	 * @spec openspec/changes/log-lists-count-in-the-database/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
 	 */
 	public function countByWebhook(int $webhookId): int;
 
@@ -143,4 +143,14 @@ interface WebhookLogMapperInterface extends WebhookLogStatisticsInterface {
 	 *
 	 */
 	public function insert(Entity $entity): Entity;
+
+	/**
+	 * Update a webhook log
+	 *
+	 * @param Entity $entity WebhookLog entity to update
+	 *
+	 * @return WebhookLog The updated log
+	 *
+	 */
+	public function update(Entity $entity): Entity;
 }//end interface

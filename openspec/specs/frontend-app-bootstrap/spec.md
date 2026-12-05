@@ -13,21 +13,32 @@ TBD - created by archiving change retrofit-2026-05-25-fe-misc. Update Purpose af
 
 ### Requirement: REQ-001 — Application data MUST be hot-loaded once at startup
 
-When the app mounts, the bootstrap layer MUST pre-load the essential stores (registers,
-schemas, organisations, applications, views, agents, sources, conversations) in parallel
-so that modals and views open without per-open API round-trips. The load MUST be
-idempotent (skip stores that already hold data) on the normal path and MUST be forceable
-on demand (e.g. when switching organisations). A failure in any single store MUST NOT
-abort the others or crash the app, and the layer MUST expose whether the essential data
-is loaded.
+When the app mounts, the bootstrap layer MUST pre-load the stores the app shell
+and most pages read (registers, schemas, organisations) in parallel, and set the
+active organisation. A list that only one view or modal shows (applications,
+views, sources) MUST be loaded by that view or modal when it is shown, not by
+the boot. The active organisation MUST be taken from the organisation list
+answer when the boot just read the list (it carries `active`, from the same
+session lookup), and fetched from `/api/organisations/active` otherwise. The
+load MUST be idempotent (skip stores that already hold data) on the normal path
+and MUST be forceable on demand (e.g. when switching organisations). A failure
+in any single store MUST NOT abort the others or crash the app, and the layer
+MUST expose whether the essential data is loaded.
 
-#### Scenario: First mount hot-loads all essential stores
+#### Scenario: First mount hot-loads the shell's stores
 
 - **GIVEN** a freshly mounted `App` with empty stores
 - **WHEN** `mounted()` calls `initializeAppData()`
-- **THEN** registers, schemas, organisations, applications, views, agents, sources, and
-  conversations SHALL all be requested in parallel
-- **AND** the active organisation SHALL be fetched from the session
+- **THEN** registers, schemas and organisations SHALL be requested in parallel
+- **AND** applications, views and sources SHALL NOT be requested
+- **AND** the active organisation SHALL be set from the organisation list answer,
+  without a request to `/api/organisations/active`
+
+#### Scenario: The list does not answer the active organisation
+
+- **GIVEN** organisations already loaded, or a list answer without `active`
+- **WHEN** `initializeAppData()` runs with no active organisation set
+- **THEN** the active organisation SHALL be fetched from `/api/organisations/active`
 
 #### Scenario: Already-loaded stores are not re-fetched on the normal path
 
@@ -172,3 +183,53 @@ sidebar a route shows MUST NOT change.
 - **GIVEN** the schemas list route
 - **WHEN** the page renders
 - **THEN** no route sidebar SHALL be shown
+
+### Requirement: The boot list reads are revalidated, not resent
+
+The schema list (`GET /api/schemas`) and the register list
+(`GET /api/registers`) MUST answer with an ETag computed over the final
+payload as the caller receives it, and with `Cache-Control: private,
+no-cache`, so a browser may keep the answer but MUST revalidate it. A request
+whose `If-None-Match` matches the current tag MUST be answered with HTTP 304
+and no body. The answer MUST still be computed on every request, so any change
+in the data, the caller or the request parameters gives a different tag and a
+full answer. An answer that cannot be encoded MUST go out without a tag and
+with the default `no-store` header.
+
+#### Scenario: An unchanged list is answered with a 304
+
+- **GIVEN** a caller who read `GET /api/schemas` and kept its ETag
+- **WHEN** the caller asks again with `If-None-Match` set to that tag and no
+  schema changed
+- **THEN** the response SHALL be HTTP 304 without a body
+
+#### Scenario: A changed list is answered in full
+
+- **GIVEN** a caller who kept the ETag of `GET /api/registers?_extend[]=@self.stats`
+- **WHEN** a register or one of its counts changed before the next request
+- **THEN** the response SHALL be HTTP 200 with the new list and a new ETag
+
+#### Scenario: Shared caches do not keep the answer
+
+- **WHEN** either list is answered
+- **THEN** its `Cache-Control` SHALL be `private, no-cache`
+
+### Requirement: REQ-004 — A view or modal loads its reads when it is shown
+
+A component that is part of the main bundle or is always mounted (a sidebar, a
+modal host's child) MUST NOT send a read at import or on mount when it is not
+shown. It MUST send the read when it is created as a shown view or when its
+modal opens.
+
+#### Scenario: The upload modal is closed
+
+- **GIVEN** an OpenRegister page with the upload modal closed
+- **WHEN** the page loads
+- **THEN** no request to `/api/tags` SHALL be sent
+- **AND** opening the upload modal SHALL load the tags
+
+#### Scenario: A page without the registers sidebar
+
+- **GIVEN** an OpenRegister page other than Registers
+- **WHEN** the page loads
+- **THEN** no request to `/api/dashboard` SHALL be sent

@@ -42,7 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\TimerUnits;
  * A repeat without a maximum is refused: a reminder that cannot end is a
  * mailing list nobody can leave.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class NotificationReminderValidator {
 
@@ -73,7 +73,7 @@ final class NotificationReminderValidator {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function validate(NotificationRuleContext $rule): array {
 		if (array_key_exists('reminder', $rule->spec) === false) {

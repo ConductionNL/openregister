@@ -31,10 +31,11 @@
 
 ## 4. Follow-up (not in this change)
 
-- [ ] 4.1 nc-vue: a follow-up change in nc-vue gives `CnFlowRunsWidget` a
+- [x] 4.1 nc-vue: a follow-up change in nc-vue gives `CnFlowRunsWidget` a
       `subject` option (rendering the case-scoped list on detail pages)
       and a per-row deep link to the run, consuming these two reads.
       Nothing of it is specified here.
+      > Checked (or-12, 5 Dec) on nextcloud-vue `development`: `CnFlowRunsWidget` takes a subject (a token resolved on detail pages, with its own "nothing ever ran" line and the terminal run history) and links each row to its run (`runHref()`, `?run=<uuid>`); `tests/components/CnFlowRunsWidgetSubject.spec.js` and `CnFlowRunsWidget.spec.js` 44 passed.
 
 ## 5. Tests
 
@@ -51,6 +52,7 @@
       `specs/flow-runs-subject-scope/spec.md`: the case detail widget
       lists only the case's own runs, and a finished flow appears in the
       case detail's run history.
+      > blocked (or-12, 5 Dec): the case detail widget is CnFlowRunsWidget with a subject on a consuming app's detail page (dossiq); OpenRegister has no case detail page that mounts it, so the live pass belongs to that app. The two reads are covered by the controller and mapper tests (5.1, 5.2).
 
 ## Acceptance criteria
 

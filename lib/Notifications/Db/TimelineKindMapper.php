@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IDBConnection;
  *
  * @psalm-suppress PossiblyUnusedMethod
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineKindMapper extends QBMapper {
 	use NotificationQueryTrait;
@@ -64,7 +64,7 @@ class TimelineKindMapper extends QBMapper {
 	 *
 	 * @return TimelineKind|null The declaration, or null when none is declared.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findBySlug(string $slug): ?TimelineKind {
 		$found = $this->findFirstOrNull(qb: $this->selectWhereEquals(columns: ['slug' => $slug]));
@@ -86,7 +86,7 @@ class TimelineKindMapper extends QBMapper {
 	 *
 	 * @return array<int, TimelineKind> The declarations.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findAll(?string $register = null, ?string $schema = null): array {
 		$qb = $this->db->getQueryBuilder();

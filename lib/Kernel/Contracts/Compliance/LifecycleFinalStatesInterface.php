@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Compliance;
  * the lifecycle (Processes) knows what `final` means and binds its answer in
  * its own bindings.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 interface LifecycleFinalStatesInterface {
 
@@ -38,7 +38,7 @@ interface LifecycleFinalStatesInterface {
 	 *
 	 * @return bool True when the state is final; an unresolvable reference is not.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function isFinalState(array $final, string $state): bool;
 }//end interface
