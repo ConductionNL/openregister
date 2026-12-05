@@ -10,14 +10,16 @@
 
 /**
  * The product tiles of the board, in its order. `reads` says whether a base
- * from that product can be read today; the file tile goes to the one-file import.
+ * from that product can be read today, `connects` that it can also be read over
+ * its connection with a base id and a personal token; the file tile goes to the
+ * one-file import.
  *
  * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
  */
 export const BASE_PRODUCTS = [
 	{ id: 'airtable', label: 'Airtable', reads: true },
 	{ id: 'baserow', label: 'Baserow', reads: true },
-	{ id: 'nocodb', label: 'NocoDB', reads: true },
+	{ id: 'nocodb', label: 'NocoDB', reads: true, connects: true },
 	{ id: 'nextcloud-tables', label: 'Nextcloud Tables', reads: false },
 	{ id: 'microsoft-lists', label: 'Microsoft Lists', reads: false },
 ]

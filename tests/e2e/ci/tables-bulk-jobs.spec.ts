@@ -6,7 +6,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * TABLES PAGE BULK JOBS: change one field on many records as one previewed job.
  *
- * openspec/changes/tables-bulk-jobs-and-file-search task 2.3. A reader opens the
+ * openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search task 2.3. A reader opens the
  * Tables page, picks a register and schema, ticks every row, chooses Change a
  * field, sets `prioriteit` to `hoog` and reads the preview: the rows that already
  * carry `hoog` are skipped and nothing is written yet. Applying it writes the
@@ -22,7 +22,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * Hermetic: it creates its own schema, register and records through the API
  * and removes them. Runs as the administrator from the shared storage state.
  *
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'

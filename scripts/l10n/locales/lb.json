@@ -182,6 +182,7 @@
 		"Select a Nextcloud group to add": "EIFELER-DEL (second round): auswielen -> auswiele before fir",
 		"This has two possible causes and they are not equally serious: the entry was altered after it was written, or it was sealed before the seal lock existed and chained onto the wrong predecessor. Read the entry before deciding. Repair is a deliberate operator action — it rewrites stored hashes, which is exactly the event this chain exists to make visible — so it is only available as a command:": "EIFELER-DEL (second round): Schreiwen -> Schreiwe before geännert",
 		"Starting...": "CONSISTENCY: the bare noun Start... against nine sibling progressives that all use 'Gëtt <participle>...' (Gëtt gespäichert, Gëtt getest, Gëtt gelueden, Gëtt analyséiert, Gëtt erstallt, Gëtt geläscht, Gëtt verschafft, Gëtt verëffentlecht, Gëtt nei probéiert). Sole outlier of ten",
-		"Loading organisations...": "CONSISTENCY: used U+2026 … where the other 38 values in this bundle use three dots, mirroring the English source"
+		"Loading organisations...": "CONSISTENCY: used U+2026 … where the other 38 values in this bundle use three dots, mirroring the English source",
+		"Loading cache statistics…": "Was Dutch ('Cache-statistieken laden...'); now Luxembourgish."
 	}
 }

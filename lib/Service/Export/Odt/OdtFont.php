@@ -189,11 +189,12 @@ final class OdtFont {
 		}
 
 		$tag = substr($bytes, 0, 4);
-		if ($tag === "\x00\x01\x00\x00" || $tag === 'true') {
-			$format = 'truetype';
-		} else if ($tag === 'OTTO') {
-			$format = 'opentype';
-		} else {
+		$format = match (true) {
+			$tag === "\x00\x01\x00\x00", $tag === 'true' => 'truetype',
+			$tag === 'OTTO' => 'opentype',
+			default => null,
+		};
+		if ($format === null) {
 			return null;
 		}
 
