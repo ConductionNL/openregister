@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
  * disabled or expired, every use audited) is the sharing service's own; this
  * class adds none and removes none.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 class ObjectAccessLinks implements ObjectAccessLinksInterface {
 
@@ -59,7 +59,7 @@ class ObjectAccessLinks implements ObjectAccessLinksInterface {
 	 *
 	 * @return array{uuid: string, anchor: string} The link's uuid and anchor.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function mintObjectLink(string $minter, string $objectUuid, string $expiresAt, string $label): array {
 		$minted = $this->links->mint(
@@ -81,7 +81,7 @@ class ObjectAccessLinks implements ObjectAccessLinksInterface {
 	 *
 	 * @return AccessLinkInterface|null The link, or null.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function liveObjectLink(string $anchor): ?AccessLinkInterface {
 		$link = $this->links->resolve(anchor: $anchor);
@@ -106,7 +106,7 @@ class ObjectAccessLinks implements ObjectAccessLinksInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function recordObjectUse(
 		AccessLinkInterface $link,
