@@ -13,3 +13,4 @@
 - [x] Live-verified on 8080: worker execute queues a schedule run; findAll fix
       makes flows match.
 - [ ] HermiqFlowResolver same findAll fix — its own repo.
+      > Blocked (or-04, 5 Dec): lives in hermiq, outside this lane; queued for the hermiq lane in COORDINATOR-QUEUE.md.

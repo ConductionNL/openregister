@@ -43,6 +43,7 @@
   - `GET /api/surveys/{register}/{survey}/results` (SurveyResultsController over SurveyResults and SurveyRules::disclosure)
 - [ ] 5.4 Apply the survey's reader roles to answer sets.
   - Open: the results and export routes already enforce `readerRoles`. Doing the same for the plain object API means an object-level authorization block on every answer set, and object-level blocks are not honoured by the list paths today (see the slot notes in `grants-that-follow-a-slot-a-relation-or-a-reason`). Stamping one would make a read and a list disagree, so this needs a decision on how a schema delegates reads to a parent record.
+  - Left open (or-04, 5 Dec): the conservative answer, closing answer sets on the object API to the reader roles, needs that delegation and cannot be stamped per object without a read and a list disagreeing; queued for the coordinator.
 - [x] 5.5 PHPUnit on the refusal, the withholding and the role check, probing with a reader who must be refused.
   - SurveyResultsTest, SurveyResultsControllerTest; the anonymity-change refusal in SurveyWriteListenerTest
 
@@ -61,3 +62,4 @@
 - [ ] 7.2 Give the dossiq lane the one declaration it needs: which case types fire a survey on closure. Row 6.16 records the rest as a deliberate no.
 - [ ] 7.3 Give the portaliq lane the rendering half, under decision D5, and check it against cluster 51.
 - [ ] 7.4 Add this change to the openregister umbrella index and tick it there when it archives.
+  - Handed over (or-04, 5 Dec): 7.1 to 7.3 are posted to the pipelinq, dossiq and portaliq lanes through COORDINATOR-QUEUE.md, pointing at `lib/Settings/survey_register.json` for the object shape; they stay open until those lanes answer. 7.4: there is no umbrella index in `openspec/` on main to add it to.

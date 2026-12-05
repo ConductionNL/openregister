@@ -5,6 +5,7 @@
 - [x] 1.1 Write the regression test FIRST and watch it fail: two schemas sharing one slug in two registers, resolved with a register in context, must return that register's schema. A test written after the fix that passes immediately proves only that nothing crashed. (Done in `tests/Unit/Db/SchemaMapperScopedSlugTest.php`. The fix had already landed on `main` through other changes, so it cannot fail there; instead it was shown to fail against a scoped lookup that reads the global cache, naming the wrong id: "got 22".)
 - [x] 1.2 Exercise both resolution orders within a SINGLE request (global-first-then-scoped, and scoped-first-then-global) so a `findCache` key that omits the register is caught. One order alone passes against a broken key.
 - [ ] 1.3 Record the instance's actual collisions: `SELECT LOWER(slug), COUNT(*) FROM oc_openregister_schemas GROUP BY 1 HAVING COUNT(*) > 1`. This is the blast radius; paste it into design.md.
+      > Blocked (or-04, 5 Dec): the collisions live on an instance with the fleet installed (hermiq, openbuild, scholiq); the lane stack runs OpenRegister alone, where the query returns no rows, which says nothing about the blast radius.
 
 Acceptance criteria
 - The new test fails on unmodified `main`, citing the wrong schema id in its failure message.
@@ -44,7 +45,8 @@ Acceptance criteria
 
 - [ ] 5.1 `composer check:strict` clean (PHPCS, PHPMD, Psalm, PHPStan); fix any pre-existing issues touched.
 - [x] 5.2 Note in the PR that hermiq's `agent-core` widget sizing workaround can be revisited once this ships — it exists solely because of this bug. (In the PR body.)
-- [ ] 5.3 Tell the hermiq chain this is merged AND released. `session-schema-declaration` lives in another repository, so Hydra's supervisor cannot gate it on this issue; the ordering is a human gate.
+- [ ] 5.3 Tell the hermiq chain this is merged AND released.
+      > (or-04, 5 Dec) Merged on main; posted to the hermiq lane in COORDINATOR-QUEUE.md as a NOTE to act on once the next OpenRegister release ships. Stays open until it is released. `session-schema-declaration` lives in another repository, so Hydra's supervisor cannot gate it on this issue; the ordering is a human gate.
 
 Acceptance criteria
 - Strict quality gates pass.
