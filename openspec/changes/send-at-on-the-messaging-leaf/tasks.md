@@ -30,7 +30,8 @@
 
 ## 3. Tests
 
-- [ ] 3.1 `tests/e2e/ci/scheduled-message.spec.ts`: schedule from an object, list it, cancel it.
+- [x] 3.1 `tests/e2e/ci/scheduled-message.spec.ts`: schedule from an object, list it, cancel it.
+  - 5 Dec 2026 (or-05): API-level (no list screen ships; the routes are the surface) and hermetic. Schedules an e-mail a week ahead bound to a case (202, pending, a Message-ID), the case lists it pending with no attempt and its audit trail holds `message.scheduled`; cancelling answers cancelled, a second cancel 409, the list reads cancelled and the audit trail holds `message.cancelled`. 3 passed against NC 34 + PostgreSQL 16.
 - [x] 3.2 Unit tests for the e-mail channel; Newman for the routes. Unit tests for the e-mail channel are in (2026-11-14): `MessageDispatchEmailTest` (14), `MessageIdMinterTest` (8), the Message-ID cases in `MessageDispatchProviderTest`, and the audit in `ScheduledMessageAuditTest` and `ScheduledMessageSweepTest`. Newman is left (a running instance). **The
       claim, the retries and the guards are tested**:
       `tests/Unit/Service/Notification/ScheduledMessagePolicyTest.php` (16).
