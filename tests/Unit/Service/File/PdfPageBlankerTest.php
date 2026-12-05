@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  * The fixture's content streams are uncompressed, so a value that survives
  * anywhere in the rebuilt file is found in its bytes.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(PdfPageBlanker::class)]
 #[CoversClass(PdfImageBurner::class)]
