@@ -8663,3 +8663,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-05T19:58:34Z integrator-20261205T181859-19faa932 GREEN tree 3e8c9dafad on dev 33fc975cae prs 4 front=skip: Tests: 71314, Assertions: 259820, Failures: 1, Warnings: 3, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 38.
 2026-12-05T19:58:39Z integrator-20261205T181859-19faa932 DEV-MOVED before #11915 after 0 merges; rebuild
 2026-12-05T19:59:43Z session-20261205T192337-c0b4e48a cloud-or-reviewer-6 run end: 12302 APPROVE, 12350 BLOCK (CnConfigurationStore not in locked nc-vue), 12366 APPROVE; 12198 12142 12062 11942 11910 11894 11622 APPROVE at head already; 11174 draft [skip ci]
+2026-12-05T20:00:32Z session-20261205T200032-ba5bb563 helper-pipelinq-1 run end: lease held by helper-pipelinq-1-20261205T185807-c66304ab until 22:58:12Z; nothing taken, nothing built [skip ci]
