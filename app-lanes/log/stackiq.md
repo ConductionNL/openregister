@@ -22,3 +22,4 @@ DONE
 - 2026-12-05T14:16:14Z PR OVERFLOW openregister#12076 GET /api/shared-with-me/objects (6.3 backend; 6.3-6.5 ticked); merge refused by the session permission check, MERGE PLEASE queued. Left open in the change: 5.8, 7.2/7.3 (second instance), 8.3/8.5, 9.3, 10.5 widget e2e (after #12076 lands). Lease overflow-openregister-object-level-sharing-and-private-scope kept until #12076 lands; xrepo nc-vue lease released.
 - 2026-12-05T14:16:52Z OVERFLOW run end (dossiq: every open change gated or leased; openregister or-12/or-11/or-10 tails all blocked or leased; took or-09's object-level-sharing widget half)
 - 2026-12-05T14:52:30Z OVERFLOW run start
+- 2026-12-05T14:56:26Z START OVERFLOW openregister/migration-pack-editor-ui 5.2 (live on a rig with stackiq) branch app-lane/stackiq/migration-pack-editor-ui
