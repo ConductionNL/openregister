@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "A sua exportação do registo de auditoria com %1$s entradas foi guardada em %2$s%3$s.",
         "Open Files": "Abrir Ficheiros",
         "Its ancestor %1$s has appraisal %2$s": "O seu antecessor %1$s tem a avaliação %2$s",
-        "Its ancestor %s could not be read": "Não foi possível ler o seu antecessor %s"
+        "Its ancestor %s could not be read": "Não foi possível ler o seu antecessor %s",
+        "OpenRegister operations": "Operação do OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Apenas os administradores veem os números de operação do OpenRegister.",
+        "Server errors in the last %s minutes": "Erros do servidor nos últimos %s minutos",
+        "no requests": "sem pedidos",
+        "Average response time in the last %s minutes": "Tempo médio de resposta nos últimos %s minutos",
+        "No OpenRegister figures are available yet.": "Ainda não há números do OpenRegister disponíveis.",
+        "OpenRegister error rate is over its alert threshold": "A taxa de erros do OpenRegister está acima do limiar de alerta",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% dos pedidos nos últimos %2$s minutos falharam com um erro do servidor; o limiar é %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "O tempo de resposta do OpenRegister está acima do limiar de alerta",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "O tempo de resposta no percentil 95 foi de %2$s ms nos últimos %1$s minutos; o limiar é %3$s ms.",
+        "This file changed after it was published and is not served": "Este ficheiro foi alterado depois de publicado e não é disponibilizado",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "O esquema \"%1$s\" foi alterado de uma forma que pode quebrar a sua utilização (versão %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Foi aplicada uma alteração incompatível ao esquema \"%1$s\" como versão %2$s. Consulte o registo de alterações antes da sua próxima chamada.",
+        "Note from the administrator: %s": "Nota do administrador: %s",
+        "Open changelog": "Abrir registo de alterações",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "As suas vistas guardadas e os objetos que segue. Os objetos em si ficam na sua organização.",
+        "Scheduled report \"%s\"": "Relatório agendado \"%s\"",
+        "all schemas": "todos os esquemas",
+        "Source: %1$s / %2$s.": "Origem: %1$s / %2$s.",
+        "Schedule: %s.": "Agendamento: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "A exportação (%1$s) excede o limite de %2$s MB para anexos de e-mail e não foi anexada. Em vez disso, foi guardada nos seus Ficheiros do Nextcloud em %3$s%4$s.",
+        "LICENSE_PLATE": "MATRÍCULA",
+        "New note on \"%1$s\"": "Nova nota em \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nova nota em \"%1$s\" no registo \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "O seu relatório agendado \"%s\" foi executado e entregou %n linha.",
+            "O seu relatório agendado \"%s\" foi executado e entregou %n linhas."
+        ],
+        "_%n record_::_%n records_": [
+            "%n registo",
+            "%n registos"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n categoria",
+            "%n categorias"
+        ],
+        "Awaiting approval": "A aguardar aprovação",
+        "Awaiting second approval": "A aguardar segunda aprovação",
+        "Destroyed": "Destruído",
+        "Transferring": "A transferir",
+        "Transferred": "Transferido",
+        "Partly failed": "Falhou parcialmente",
+        "Stored": "Armazenado",
+        "Destruction list": "Lista de destruição",
+        "Destruction list of %s": "Lista de destruição de %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
