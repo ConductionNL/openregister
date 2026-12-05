@@ -318,3 +318,4 @@ MEASURING frankendesk run 47501687933 (dispatched by FD 08:57Z on workspace-demo
 2026-12-05T08:58:33Z design-system#1375 MERGED (98b48b4): AppMenu board now draws the Dossiq pin as board Header does; NEEDS-COORDINATOR for #1375 cleared. Left: workspace-demo#125 merge. Lease released.
 - 2026-12-05T08:58Z coordinator: design-system#1375 MERGED 98b48b44e0681cbcfe6094089fa1e46f1eb9cc0b, workspace-demo#125 MERGED e152ca6b401f5f9f76be7a5aeedeae4e5dcd2e4f (carries THEMATIQ_REF=9f3ce59) [skip ci]; NEEDS-COORDINATOR cleared.
 2026-12-05T08:58:42Z workspace-demo#125 MERGED (e152ca6): frankendesk seed with board AppMenu's 12 apps, Docs pinned, Mail/App Store out, THEMATIQ_REF=9f3ce59 (NOTE PIN carried); NEEDS-COORDINATOR cleared, nothing open for FD. Next FD run publishes run 47501687933, then measures again at workspace-demo main (AppMenu board now at design-system 98b48b4). Lease released.
+RUNNING 2026-12-05T09:27:01Z
