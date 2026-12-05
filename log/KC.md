@@ -8,3 +8,4 @@
 - RUNNING 2026-12-05T12:45:49Z
 - 2026-12-05T12:47:39Z MEASURED kvk 20261205-1210 reports/kvk/20261205-1210 (run 47515579507, thematiq aa2a972): 0 high on 7 boards; CreateMenu 1 high = header: menu radius 8 to 0 (my container radius change reached the create menu); SignIn 0/1 as before. Fixed on #2950 1b744cd (create menu back to 8px, vitest/stylelint/eslint green). MEASURING kvk run 47521521439 (thematiq_ref=1b744cd, 8 boards). Next run: read it; if CreateMenu 0 high, merge #2950. Lease released.
 - RUNNING 2026-12-05T12:53:32Z
+- 2026-12-05T12:53:45Z run 47521521439 in_progress (Build, 6 min in); needs that run completed to check CreateMenu before merging #2950 (head 1b744cd). Lease released.
