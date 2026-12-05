@@ -27,7 +27,22 @@
 
 ## 2. Surfaces
 
-- [ ] 2.1 `tab` and `widget` surfaces with kind chips and a date range. (not run: a nextcloud-vue change, asked in for-ruben/openregister-sibling-asks.md)
+- [x] 2.1 `tab` and `widget` surfaces with kind chips and a date range.
+      - 5 Dec 2026 (or-08, overflow): the library half landed as nextcloud-vue
+        `the-activity-tab-reads-the-merged-feed` (CnActivityTab reads
+        `/activity-feed`, chips with counts, reads toggle remembered per user,
+        from/until, export; `widgetExpanded` is the same tab). The missing
+        half was the route it calls: `ActivityFeedController` +
+        `ActivityFeedReader` serve `GET .../activity-feed` and
+        `POST .../activity-feed/export` on the wire names the library sends.
+        The object is read with the caller's rights (404 otherwise), and a
+        caller without `update` gets the public view, filtered inside the
+        merge so counts and cursor match. Live on NC34 + PG16: kinds, actor,
+        reads, cursor paging and the CSV export answered as asked. Two engine
+        bugs found and fixed on the way: hidden reads and the cursor spent the
+        audit source's bound before they were applied (thirty newer reads hid
+        every write; page two was empty), and a one-source feed never handed
+        back a cursor.
       **This is a nextcloud-vue change, not an openregister one**, and that
       is why it is not cheap here: the leaf surfaces come from the library
       (`registerLeafIntegrations`, `CnActivityTab`), and openregister's
@@ -56,8 +71,11 @@
       per-source bound and its ceiling, a source that could not be read being
       NAMED rather than merged as nothing, and a summary that names changed
       fields and never their values.
-- [ ] 3.2 `tests/e2e/ci/activity-leaf.spec.ts`: waits on 2.1, because there (not run: e2e waits on 2.1 and needs a browser) (live pass, decision 139)
-      is no surface to open yet.
+- [x] 3.2 `tests/e2e/ci/activity-leaf.spec.ts`: the object's Activity leaf
+      (Integrations tab) reads the merged feed, two writes shown and reads
+      hidden, a chip per kind with 0 kept, the reads toggle and the Notes chip.
+      - 5 Dec 2026 (or-08): 3 passed live on NC34 + PG16 (OpenRegister main
+        + this change, @conduction/nextcloud-vue 2.312.0-dev.17).
 
 ## Who enforces access to this feed
 

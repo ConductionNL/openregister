@@ -255,6 +255,31 @@ person's decision.
 - **THEN** the item payload MUST distinguish it from a rejecting completion
 - @e2e exclude covered by UserTaskNode unit tests over a terminated task
 
+### Requirement: A withdrawn task fails the step when the step opts in
+
+A task that reaches a terminal state without being completed (terminated,
+disabled) was withdrawn: nobody answered. By default the node SHALL continue
+with the outcome bag saying so (`decided: false`), so the flow routes on it.
+
+A step configured with `failOnWithdraw: true` SHALL instead fail with an
+error naming the task and its state. A case flow uses it so a case never
+moves past a question nobody answered. `failOnWithdraw` SHALL NOT change what
+a completed task does, and SHALL be off by default.
+
+#### Scenario: A cancelled task fails an opted-in step
+
+- **GIVEN** a run suspended on a user-task node with `failOnWithdraw: true`
+- **WHEN** its task is cancelled and the run re-enters the step
+- **THEN** the step MUST fail with an error naming the task as withdrawn
+- @e2e exclude covered by UserTaskNodeTest
+
+#### Scenario: A cancelled task continues a step that did not opt in
+
+- **GIVEN** a run suspended on a user-task node without `failOnWithdraw`
+- **WHEN** its task is cancelled and the run re-enters the step
+- **THEN** the run MUST continue with `decided: false` in the outcome bag
+- @e2e exclude covered by UserTaskNodeTest
+
 ### Requirement: Several user-task nodes in one flow keep independent state
 
 A flow containing more than one `openregister.user-task` node SHALL keep

@@ -4,7 +4,7 @@
  *
  * SCOPED API TOKENS, end to end, over the HTTP API.
  *
- * Task 4.1 of openspec/changes/scoped-api-tokens: issue a scoped token, then
+ * Task 4.1 of openspec/changes/archive/2026-12-05-scoped-api-tokens: issue a scoped token, then
  * list and write with it. Also the instance half of 4.2b: the list is filtered
  * by the grant and `whoami` names the token the call came through.
  *
