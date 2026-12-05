@@ -2,12 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Mount a long card list in batches: the first batch at once, every next batch when the
- * browser is idle. A register of a fleet install lists ~200 schemas, and mounting every
- * card (actions menu, statistics, icons) in one go was one 500-700 ms task during the
- * page load; in batches each task stays short and every card still renders.
+ * Render a long list in batches: the first batch at once, every next batch when the
+ * browser is idle. A register of a fleet install lists ~200 schemas and the dashboard's
+ * Objects by Schema table ~400 rows; rendering every card or row in one go was one
+ * 300-700 ms task during the page load. In batches each task stays short and every
+ * item still renders.
  *
  * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+ * @spec openspec/changes/or-dashboard-schema-rows-in-batches/tasks.md#task-1.1
  */
 
 /** How many cards mount at once. */

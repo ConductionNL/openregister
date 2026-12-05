@@ -260,8 +260,8 @@ import WhenNearViewport from '../../components/shared/WhenNearViewport.vue'
 import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog.vue'
 import DetailChartGrid from './DetailChartGrid.vue'
 import RegisterModelDiagram from './RegisterModelDiagram.vue'
+import { FIRST_BATCH, renderInBatches } from '../../services/renderInBatches.js'
 import { findActiveRegister, isNumericId } from './activeRegister.js'
-import { FIRST_BATCH, renderInBatches } from './cardBatches.js'
 import {
 	auditTrailChartOptions,
 	distributionChartOptions,

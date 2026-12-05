@@ -4,7 +4,7 @@
  *
  * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
  */
-import { BATCH, FIRST_BATCH, renderInBatches, whenIdle } from './cardBatches.js'
+import { BATCH, FIRST_BATCH, renderInBatches, whenIdle } from './renderInBatches.js'
 
 /**
  * A schedule that keeps its callbacks until the test runs them.
