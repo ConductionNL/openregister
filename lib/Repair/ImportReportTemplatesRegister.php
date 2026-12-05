@@ -45,7 +45,7 @@ class ImportReportTemplatesRegister extends AbstractRegisterImportStep {
 	 *
 	 * @var string
 	 */
-	protected const REGISTER_VERSION = '1.0.0';
+	protected const REGISTER_VERSION = '1.1.0';
 
 	/**
 	 * Name of the register in the step's output lines.
