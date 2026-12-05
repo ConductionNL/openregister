@@ -1114,6 +1114,27 @@ class FormSubmitServiceTest extends TestCase {
 	}//end testAPayloadIdNeverPicksTheUuidOfASubmit()
 
 	/**
+	 * A uuid the caller stamps for a named write is the uuid that write is stored under; other writes get their own.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 */
+	public function testAStampedUuidIsTheUuidOfItsWriteOnly(): void {
+		$destination = ['register' => 'dossiq', 'schema' => 'case', 'mapping' => null];
+		$this->service->submit(
+			submission: new FormSubmission(
+				writes: [array_merge($destination, ['as' => 'first']), array_merge($destination, ['as' => 'second'])],
+				payload: ['title' => 'a', 'caseType' => 'b'],
+				submitter: new FormSubmitter(subject: null),
+				uuids: ['second' => '0d6f1a2b-3c4d-8e5f-9a6b-7c8d9e0f1a2b']
+			)
+		);
+
+		$this->assertCount(2, $this->saves);
+		$this->assertNull($this->saves[0]['uuid']);
+		$this->assertSame('0d6f1a2b-3c4d-8e5f-9a6b-7c8d9e0f1a2b', $this->saves[1]['uuid']);
+	}//end testAStampedUuidIsTheUuidOfItsWriteOnly()
+
+	/**
 	 * Two requests on one draft: the one that finds it already sent is refused and announces nothing.
 	 *
 	 * The first request's save leaves draft between the second one's "is it
