@@ -27,3 +27,4 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T15:51:09Z OVERFLOW run start
 - 2026-12-05T15:51:09Z OVERFLOW run end: nothing startable. dossiq: every open change unleased is a deferred tail (live measurement, lane FD pins, dossiq 1.0) or another lane's (dossiq-2 duplication). openregister or-12/or-11 tail: leased by other overflow runs or blocked externally. Next firing continues overflow at integriq/pipelinq/launchpad/portaliq.
+- 2026-12-05T16:33:33Z OVERFLOW run start (integriq-1-20261205T163321-2bd4a3ed)
