@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-006-answers-export-as-rows
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-006-answers-export-as-rows
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Survey;
 /**
  * One row per answer set, keyed by column; the columns are their own labels.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-006-answers-export-as-rows
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-006-answers-export-as-rows
  */
 final class SurveyAnswerTable {
 
