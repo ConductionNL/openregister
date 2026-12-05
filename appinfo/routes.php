@@ -1590,6 +1590,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // A whole base export: read it and propose the register it becomes; writes nothing (REQ-IPC-006).
         ['name' => 'importPreview#proposeBase', 'url' => '/api/import-previews/base', 'verb' => 'POST'],
         ['name' => 'importPreview#confirmBase', 'url' => '/api/import-previews/base/confirm', 'verb' => 'POST'],
+        ['name' => 'importPreview#rollbackBase', 'url' => '/api/import-previews/base/{id}/rollback', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
         ['name' => 'instanceSet#serialise', 'url' => '/api/instance-sets', 'verb' => 'POST'],
         ['name' => 'instanceSet#load', 'url' => '/api/instance-sets/load', 'verb' => 'POST'],
         ['name' => 'instanceSet#download', 'url' => '/api/instance-sets/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],
@@ -2172,6 +2173,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 
 		// File Text Management - Extract and manage text from files.
 		['name' => 'fileText#getFileText', 'url' => '/api/files/{fileId}/text', 'verb' => 'GET', 'requirements' => ['fileId' => '\\d+']],
+		['name' => 'fileText#provideFileText', 'url' => '/api/files/{fileId}/text', 'verb' => 'PUT', 'requirements' => ['fileId' => '\\d+']],
 		['name' => 'fileText#bulkExtract', 'url' => '/api/files/extract/bulk', 'verb' => 'POST'],
 		['name' => 'fileText#getStats', 'url' => '/api/files/extraction/stats', 'verb' => 'GET'],
 		['name' => 'fileText#deleteFileText', 'url' => '/api/files/{fileId}/text', 'verb' => 'DELETE', 'requirements' => ['fileId' => '\\d+']],

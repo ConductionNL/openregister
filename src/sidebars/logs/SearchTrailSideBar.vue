@@ -245,7 +245,7 @@ import {
 								formatActivityPeriod(activity.period)
 							}}</span>
 							<span class="activityCount"
-								>{{ activity.searches }} searches</span
+								>{{ searchesLabel(activity.searches) }}</span
 							>
 						</div>
 					</div>

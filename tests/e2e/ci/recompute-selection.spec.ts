@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * RECOMPUTE A SELECTION, end to end (openspec/changes/recompute-and-reindex-on-demand
+ * RECOMPUTE A SELECTION, end to end (openspec/changes/archive/2026-12-05-recompute-and-reindex-on-demand
  * task 1.3, REQ-RRD-001).
  *
  * A fixture schema materialises `total = price * 2`; four records are saved,

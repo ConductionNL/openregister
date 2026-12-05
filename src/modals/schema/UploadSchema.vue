@@ -10,7 +10,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 		size="normal"
 		noClose>
 		<NcNoteCard v-if="success" type="success">
-			<p>Schema successfully uploaded</p>
+			<p>{{ t('openregister', 'Schema successfully uploaded') }}</p>
 		</NcNoteCard>
 		<NcNoteCard v-if="error" type="error">
 			<p>{{ error }}</p>
@@ -51,7 +51,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 					<NcLoadingIcon v-if="loading" :size="20" />
 					<Upload :size="20" />
 				</template>
-				Upload
+				{{ t('openregister', 'Upload') }}
 			</NcButton>
 		</template>
 	</NcDialog>

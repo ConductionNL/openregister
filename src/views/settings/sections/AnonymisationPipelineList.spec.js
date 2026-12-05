@@ -1,7 +1,7 @@
 /**
  * The anonymisation pipeline list reads the admin report and names each step's state.
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

@@ -534,7 +534,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return array<string, mixed> The locked note.
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function lockNote(int $noteId, bool $mayManage): array {
 		$comment = $this->lockService->apply(noteId: $noteId, mayManage: $mayManage);
@@ -550,7 +550,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return bool True when an audit entry was written
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function auditLock(ObjectEntityInterface $object, array $note): bool {
 		return $this->versions->auditLock(object: StoredEntity::object(object: $object), note: $note);
@@ -696,7 +696,7 @@ class NoteService implements NoteServiceInterface {
 	 * @throws NoteLockedException If the note is locked.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-9
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function deleteNote(int $noteId): void {
 		// A locked note is the record of what was said; it is not removed.
@@ -861,7 +861,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	private function displayNameOf(?string $userId): ?string {
 		if ($userId === null || $userId === '') {

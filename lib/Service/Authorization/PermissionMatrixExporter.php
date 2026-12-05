@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
  * for the subject is not granted. The rows are generated, never collected, so
  * a large instance is read twice (once to seal, once to send) rather than held.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 final class PermissionMatrixExporter {
 
@@ -91,7 +91,7 @@ final class PermissionMatrixExporter {
 	 * @param PermissionCatalogueInterface $catalogue The grantable verbs, one row each.
 	 * @param ObjectPermissionsResolver    $resolver  Reads the holders and the denies out of a block.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function __construct(
 		private readonly PermissionCatalogueInterface $catalogue,
@@ -107,7 +107,7 @@ final class PermissionMatrixExporter {
 	 *
 	 * @return PermissionMatrixExport The sealed export.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function export(PermissionMatrixRequest $request, PermissionMatrixProvenance $provenance): PermissionMatrixExport {
 		$context = hash_init('sha256');
@@ -131,7 +131,7 @@ final class PermissionMatrixExporter {
 	 *
 	 * @return Generator<int, array<string, string>> The rows, keyed by column.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function rows(PermissionMatrixRequest $request): Generator {
 		$verbs = $this->catalogue->verbs();
@@ -163,7 +163,7 @@ final class PermissionMatrixExporter {
 	 *
 	 * @return string The line.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public static function csvLine(array $row): string {
 		$cells = [];

@@ -128,11 +128,10 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 			source: $this->source,
 			validator: new TokenGrantValidator($catalogue),
 			catalogue: $catalogue,
-			schemas: $schemas,
-			ceiling: new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groups, permissions: $permissions)
+			schemas: $schemas
 		);
 
-		return new PersonalTokenGrantsController($request, $session, $services);
+		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling(new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groups, permissions: $permissions), $schemas));
 	}//end controller()
 
 	private static function validGrant(string $expiresAt = '+30 days'): array {
@@ -155,7 +154,7 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testATokenGrantBeyondTheIssuersRightsIsRefused(): void {
 		$grant    = ['verbs' => ['read', 'delete']] + self::validGrant();

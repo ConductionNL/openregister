@@ -281,7 +281,7 @@ class BackfillCalendarLinksJobGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
 	 */
 	public function testAnUnsetFlagRunsTheBackfill(): void {
 		$calls = $this->runBackfill(null, ['alice' => [['objectUuid' => 'o1', 'uid' => 'e1']]]);
@@ -296,7 +296,7 @@ class BackfillCalendarLinksJobGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
 	 */
 	public function testOnlyNoIsTheKillSwitch(): void {
 		foreach (['', 'true', 'NO '] as $flag) {
@@ -310,7 +310,7 @@ class BackfillCalendarLinksJobGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
 	 */
 	public function testARerunInsertsNothing(): void {
 		$events = [['objectUuid' => 'o1', 'uid' => 'e1'], ['objectUuid' => 'o2', 'uid' => 'e2']];
@@ -325,7 +325,7 @@ class BackfillCalendarLinksJobGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
 	 */
 	public function testTheJobIsRegisteredInInfoXml(): void {
 		// Parse the bytes: with Nextcloud booted the entity loader refuses file paths and simplexml_load_file() answers false.

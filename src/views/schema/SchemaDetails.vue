@@ -38,7 +38,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Pencil :size="20" />
 							</template>
-							Edit
+							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -61,7 +61,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<PlusCircleOutline />
 							</template>
-							Add Property
+							{{ t('openregister', 'Add Property') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -69,7 +69,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Upload :size="20" />
 							</template>
-							Upload
+							{{ t('openregister', 'Upload') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -79,7 +79,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Download :size="20" />
 							</template>
-							Download
+							{{ t('openregister', 'Download') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -87,7 +87,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<TrashCanOutline :size="20" />
 							</template>
-							Delete
+							{{ t('openregister', 'Delete') }}
 						</NcActionButton>
 					</NcActions>
 				</div>
@@ -384,7 +384,7 @@ export default {
 		/**
 		 * Whether the signed-in user is an administrator: the edit history is theirs only.
 		 *
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
 		 * @return {boolean}
 		 */
 		isAdmin() {

@@ -33,7 +33,7 @@ interface DeclaredGroupsReconcileInterface {
 	 *
 	 * @return array<string, mixed> What was declared, created and, when wired, which rights were restored.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	public function reconcile(): array;
 }//end interface

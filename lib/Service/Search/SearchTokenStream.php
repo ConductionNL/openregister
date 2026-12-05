@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Exception\SearchTermSyntaxException;
  * The cursor is deliberately not part of it; it advances while the parser runs
  * and stays a by-reference integer beside this object.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SearchTokenStream {
 
@@ -57,7 +57,7 @@ final class SearchTokenStream {
 	 *
 	 * @return array{type: string, value: string, position: int, leading: bool, trailing: bool}|null The token.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function tokenAt(int $cursor): ?array {
 		return ($this->tokens[$cursor] ?? null);
@@ -70,7 +70,7 @@ final class SearchTokenStream {
 	 *
 	 * @return string|null The token type.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function typeAt(int $cursor): ?string {
 		return ($this->tokens[$cursor]['type'] ?? null);
@@ -84,7 +84,7 @@ final class SearchTokenStream {
 	 *
 	 * @return SearchTermSyntaxException The refusal, for the caller to throw.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function refuse(string $reason, int $position): SearchTermSyntaxException {
 		return new SearchTermSyntaxException(reason: $reason, position: $position, term: $this->term);

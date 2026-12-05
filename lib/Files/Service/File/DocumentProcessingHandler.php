@@ -235,7 +235,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return array<string, mixed>|null The public form, or null when the last run verified no copy
 	 *                                   (a standalone image, or no run yet).
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public function getLastVerification(): ?array {
 		return $this->lastVerification;
@@ -504,7 +504,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	private function verifyWrittenCopy(File $output, array $replacements): void {
 		try {
@@ -585,7 +585,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return list<array{entity_id: int, entity_type: string, entity_value: string}> The findings.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	private function burnedRows(int $fileId, array $regions): array {
 		$burned = [];
@@ -739,7 +739,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	private function markStepRan(string $step): void {
 		if (in_array($step, $this->stepsRan, true) === false) {
@@ -1085,7 +1085,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return array<string, array{form: string, n?: int}>
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private function maskFormsFor(DocumentAnonymisationOptions $options): array {
 		return array_merge(
@@ -1101,7 +1101,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private function setRunRecords(AnonymisationLog $entity): void {
 		if ($this->runProfile !== null) {
@@ -1346,7 +1346,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return list<string> The part names.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-3.2
 	 */
 	private static function containerTextParts(ZipArchive $zip): array {
 		$parts = [];
@@ -1801,7 +1801,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	private function reportUnmaskablePdfFields(?MetadataMask $mask): void {
 		if ($mask === null || $mask->unmaskable() === []) {

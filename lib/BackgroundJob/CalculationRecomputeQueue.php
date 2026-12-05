@@ -53,6 +53,7 @@ class CalculationRecomputeQueue implements CalculationRecomputeQueueInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function queue(array $argument): bool {
 		if ($this->jobList->has(CalculationRecomputeJob::class, $argument) === true) {
 			return false;
