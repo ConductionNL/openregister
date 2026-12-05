@@ -35,3 +35,15 @@ PHASE 2 BOARD COMPARISON
 PHASE 2 BOARD COMPARISON: no screens to compare; the lane's only BUILD output (integriq#4321, connector-set sharing listener) is backend-only
 PHASE 3 TESTING
 2026-12-05T15:38:07Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T153025-31200cf3 (active, took over 15:30Z; expires 21:30Z)
+- 2026-12-05T15:57:47Z START testing branch app-lane/integriq-2/testing (check:strict 0, lint 0, Newman 5 collections green, Playwright 4/4, docs build green)
+- 2026-12-05T16:09:10Z MERGED shillinq#3628 (a16bb34): invoice Peppol participant lookup by CustomerMaster uuid; live: shillinq sales-einvoice-exchange spec 1/1, integriq peppol_transmission a61718bb written
+- 2026-12-05T16:10:23Z MERGED integriq#4341 (1394ae6) testing: check:strict 0, lint 0, coverage guard 93.68%, Newman 5 collections green, Playwright 4/4, docs build green (lockfile resync); all tasks ticked: graph, sftp, zgw, peppol
+PHASE 3 TESTING done; still open (external): gateway Power BI, dso 1.1/1.2 STAM sample, payment Mollie key + shillinq confirmation, plus the BUILD-phase blockers
+PHASE 4 ARCHIVE
+- 2026-12-05T16:11:53Z MERGED integriq#4342 (729aaa4) archive: connectors-graph-document-search-chat-threads, peppol-readable-payloads-and-scoped-consumer, sources-sftp-adapter-watched-folder, zgw-catalogi-served
+PHASE 4 ARCHIVE done; 16 changes stay open on external or decided blockers (each has its one-line reason in tasks.md and the BUILD lines above)
+DONE
+- 2026-12-05T16:12:06Z OVERFLOW run start
+- 2026-12-05T16:13:57Z START OVERFLOW dossiq/document-clearance-declared-on-the-schema branch app-lane/integriq-2/document-clearance-declared-on-the-schema (3.3 via OpenRegister validateObject classification-floor, then 3.4)
+- 2026-12-05T16:21:17Z OVERFLOW dossiq/document-clearance-declared-on-the-schema: 3.3 done, PR dossiq#8337 open (merge refused in session, queued MERGE PLEASE); 3.4 (delete the guard) left for a later run, branch from dossiq#8337
+- 2026-12-05T16:21:32Z run 3 end: leases overflow-dossiq-document-clearance-declared-on-the-schema and app-integriq-2 released; next run: OVERFLOW (dossiq 3.4 once #8337 is merged, or the next unheld change)

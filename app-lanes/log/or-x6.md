@@ -32,3 +32,6 @@
 DONE
 - 2026-12-05T15:32:04Z OVERFLOW run start
 - 2026-12-05T15:32:48Z OVERFLOW run end: merged openregister #12163 (register-card-header-actions-on-demand 2.2 + archive) and #12179 (flow-invitation-path built, proven live, archived). dossiq: no unleased change with buildable work (dossiq-3's tail waits on releases, live measurements or lane FD; document-clearance 6.1 waits on dossiq#8290, thematiq's MERGE PLEASE). integriq lanes still in their own TESTING; pipelinq/launchpad/portaliq overflow lanes swept the same tiers within the hour. No lease held.
+- 2026-12-05T16:08:27Z OVERFLOW run start
+- 2026-12-05T16:09:47Z START OVERFLOW openregister/platform-caldav-backend 2.1 (Calendar app e2e) branch app-lane/or-x6/platform-caldav-backend (lease overflow-openregister-platform-caldav-backend)
+- 2026-12-05T16:11:22Z platform-caldav-backend 2.1: building/installing the Calendar app (nextcloud-releases/calendar v6.7.1 source) refused by the sandbox permission check, as or-12 hit; lease released, task stays open. START OVERFLOW openregister/flow-engine-docs (Sharing section now that flow-invitation-path shipped run shares; live spot-check) branch app-lane/or-x6/flow-engine-docs (lease overflow-openregister-flow-engine-docs)
