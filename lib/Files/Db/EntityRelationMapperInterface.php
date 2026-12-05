@@ -338,7 +338,7 @@ interface EntityRelationMapperInterface {
 	 *
 	 * @throws DecisionConflictException When guarded and the stored link changed in the meantime.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every unguarded caller unchanged; the guard is one
 	 * extra statement, not a second behaviour.

@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use OCA\OpenRegister\Support\OrderParameter;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive() is the process-wide system flag.
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 class ExplicitReveal implements ExplicitRevealInterface {
 	use MagicColumnNameTrait;
@@ -84,7 +84,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function grantFor(string $objectId, string $reveal): void {
 		$objectId = trim($objectId);
@@ -108,7 +108,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function isGranted(array $objectIds, string $property): bool {
 		foreach ($objectIds as $objectId) {
@@ -127,7 +127,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return mixed What the code returns.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function trustedDuring(callable $operation): mixed {
 		$this->trusted++;
@@ -143,7 +143,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function isTrusted(): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
@@ -160,7 +160,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function isExplicit(mixed $definition): bool {
 		if (is_array($definition) === false) {
@@ -177,7 +177,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function isExplicitRules(mixed $rules): bool {
 		return is_array($rules) === true && ($rules[self::KEY] ?? null) === self::EXPLICIT;
@@ -190,7 +190,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return array<int, string> The property names.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function explicitProperties(?Schema $schema): array {
 		if ($schema === null) {
@@ -216,7 +216,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return string The mask, '' for an empty value.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function mask(mixed $value): string {
 		if (is_scalar($value) === false) {
@@ -244,7 +244,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return array<string, mixed> The object, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function maskAll(?Schema $schema, array $object): array {
 		foreach (self::explicitProperties(schema: $schema) as $name) {
@@ -277,7 +277,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return array<string, mixed> The change set, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function maskChanges(?Schema $schema, array $changed): array {
 		foreach (self::explicitProperties(schema: $schema) as $name) {
@@ -305,7 +305,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @throws ExplicitRevealQueryException When the query names such a property.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function refuseOracleQuery(array $query, ?Schema $schema): void {
 		$names = self::explicitProperties(schema: $schema);
@@ -356,7 +356,7 @@ class ExplicitReveal implements ExplicitRevealInterface {
 	 *
 	 * @return array<string, mixed> The payload.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function restoreMasked(MaskedWrite $write): array {
 		$incoming = $write->incoming;

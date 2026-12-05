@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
  */
 
 declare(strict_types=1);
@@ -224,7 +224,7 @@ class HiddenDecisionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
 	 */
 	public function testTheOwningAppMayShowAHiddenDecision(): void {
 		$this->listener = static function (DecisionVisibilityRequestedEvent $event): void {
@@ -251,7 +251,7 @@ class HiddenDecisionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
 	 */
 	public function testAFailingListenerKeepsItHidden(): void {
 		$this->listener = static function (DecisionVisibilityRequestedEvent $event): void {
@@ -270,7 +270,7 @@ class HiddenDecisionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
+	 * @spec openspec/specs/decisions/spec.md#requirement-the-app-that-owns-the-subject-may-show-a-hidden-decision-req-dec-003
 	 */
 	public function testTheQuestionIsAskedOnlyWhenHidden(): void {
 		$this->listener = static function (DecisionVisibilityRequestedEvent $event): void {

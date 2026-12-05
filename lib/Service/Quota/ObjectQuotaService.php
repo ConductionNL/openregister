@@ -41,7 +41,7 @@ use OCA\OpenRegister\Db\Schema;
  * own rows create past the cap, because the rows they cannot see would not
  * be counted.
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+ * @spec openspec/specs/tenant-quotas/spec.md
  */
 class ObjectQuotaService implements ObjectQuotaServiceInterface {
 
@@ -58,7 +58,7 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	 * @param MagicMapperInterface    $objects   The object store, for the unrestricted count.
 	 * @param RegisterMapperInterface $registers Resolves the register the count runs in.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function __construct(
 		private readonly MagicMapperInterface $objects,
@@ -73,7 +73,7 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	 *
 	 * @return int|null The cap, a positive integer, or null for no quota.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function limitFor(Schema $schema): ?int {
 		$configuration = ($schema->getConfiguration() ?? []);
@@ -104,7 +104,7 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	 *
 	 * @throws \Throwable When the count cannot be made (it never answers 0 for a failure).
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function count(int $registerId, Schema $schema, string $organisationUuid): int {
 		$register = $this->registers->find($registerId, _multitenancy: false, _rbac: false);
@@ -146,7 +146,7 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	 * @return array{count: int, limit: int|null, atLimit: bool} The count, the cap (null for none),
 	 *                                                           and whether the next create is refused.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function status(RegisterSchema $table, string $organisationUuid): array {
 		$count = $this->countIn(table: $table, organisationUuid: $organisationUuid);

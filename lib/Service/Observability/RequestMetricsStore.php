@@ -70,6 +70,21 @@ class RequestMetricsStore {
 	public const METRIC_CACHE = 'cache_lookup';
 
 	/**
+	 * The database query rows: count and summed duration per operation (entity type).
+	 */
+	public const METRIC_DB_QUERY = 'db_query';
+
+	/**
+	 * The database query bucket rows: non-cumulative count per operation (entity type) and bucket (status).
+	 */
+	public const METRIC_DB_BUCKET = 'db_query_bucket';
+
+	/**
+	 * The slow database query rows: count per operation (entity type).
+	 */
+	public const METRIC_DB_SLOW = 'db_slow_query';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db   The database connection.
@@ -213,6 +228,62 @@ class RequestMetricsStore {
 
 		return $totals;
 	}//end cacheTotals()
+
+	/**
+	 * The database query totals: per operation, its count and summed duration.
+	 *
+	 * @return array<string, array{count: int, sumMs: int}>
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	public function dbQueryTotals(): array {
+		$totals = [];
+		foreach ($this->grouped(metricType: self::METRIC_DB_QUERY) as $row) {
+			$operation            = (string) ($row['entity_type'] ?? '');
+			$totals[$operation] ??= ['count' => 0, 'sumMs' => 0];
+			$totals[$operation]['count'] += (int) ($row['total'] ?? 0);
+			$totals[$operation]['sumMs'] += (int) ($row['sum_ms'] ?? 0);
+		}
+
+		return $totals;
+	}//end dbQueryTotals()
+
+	/**
+	 * The database query bucket totals: non-cumulative count per operation and bucket.
+	 *
+	 * @return array<int, array{operation: string, bucket: string, count: int}>
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	public function dbBucketTotals(): array {
+		$totals = [];
+		foreach ($this->grouped(metricType: self::METRIC_DB_BUCKET) as $row) {
+			$totals[] = [
+				'operation' => (string) ($row['entity_type'] ?? ''),
+				'bucket' => (string) ($row['status'] ?? ''),
+				'count' => (int) ($row['total'] ?? 0),
+			];
+		}
+
+		return $totals;
+	}//end dbBucketTotals()
+
+	/**
+	 * The slow database query totals: count per operation.
+	 *
+	 * @return array<string, int>
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	public function dbSlowTotals(): array {
+		$totals = [];
+		foreach ($this->grouped(metricType: self::METRIC_DB_SLOW) as $row) {
+			$operation          = (string) ($row['entity_type'] ?? '');
+			$totals[$operation] = ($totals[$operation] ?? 0) + (int) ($row['total'] ?? 0);
+		}
+
+		return $totals;
+	}//end dbSlowTotals()
 
 	/**
 	 * The rows of one metric type summed per label set (normally one row each).
