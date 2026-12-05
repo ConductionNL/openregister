@@ -32,3 +32,4 @@
 DONE
 - 2026-12-05T15:32:04Z OVERFLOW run start
 - 2026-12-05T15:32:48Z OVERFLOW run end: merged openregister #12163 (register-card-header-actions-on-demand 2.2 + archive) and #12179 (flow-invitation-path built, proven live, archived). dossiq: no unleased change with buildable work (dossiq-3's tail waits on releases, live measurements or lane FD; document-clearance 6.1 waits on dossiq#8290, thematiq's MERGE PLEASE). integriq lanes still in their own TESTING; pipelinq/launchpad/portaliq overflow lanes swept the same tiers within the hour. No lease held.
+- 2026-12-05T16:08:27Z OVERFLOW run start
