@@ -5152,11 +5152,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param string         $uuid        The object pointed at.
 	 * @param string         $relatedUuid The object that points at it.
 	 *
-	 * @return int Rows updated: 0 when the object is missing, deleted or already holds the UUID.
+	 * A register and schema without a table hold no object to append to, so
+	 * nothing is sent: on PostgreSQL a failed statement aborts the transaction
+	 * the save runs in, and the caller's catch would hide that the save itself
+	 * is then rolled back.
+	 *
+	 * @return int Rows updated: 0 when the object is missing, deleted, already holds the UUID or has no table.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function appendRelation(RegisterSchema $table, string $uuid, string $relatedUuid): int {
+		if ($this->existsTableForRegisterSchema(register: $table->register, schema: $table->schema) === false) {
+			return 0;
+		}
+
 		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 		$updated   = $this->appendToRelationsColumn(tableName: $tableName, uuid: $uuid, relatedUuid: $relatedUuid);
 		if ($updated > 0 && $this->suppressLifecycleEvents() === false) {
