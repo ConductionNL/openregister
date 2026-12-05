@@ -620,7 +620,7 @@ class FlowMessagingService {
 	 * @return void
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-flow-step-asks-integriq-before-it-mails-an-external-address-req-ero-001
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	private function mailAddress(FlowSend $send, FlowSendItem $item): void {
 		$unsubscribe = $this->optOut->decisionFor(decisions: $send->decisions, address: $item->recipient)['unsubscribe'];

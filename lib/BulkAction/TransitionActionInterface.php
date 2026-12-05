@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\BulkAction;
 /**
  * The built-in bulk action that moves objects through one lifecycle action; its id is what callers queue it by.
  *
- * @spec openspec/changes/records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+ * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
  */
 interface TransitionActionInterface extends BulkActionInterface {
 

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/design.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/design.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\Migration\IOutput;
  * Nullable `classification` (a column, so a list can filter on it) and
  * `catalogue` (json) on `openregister_schemas` (D-1).
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/design.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/design.md
  */
 class Version1Date20261113140100 extends TargetedMigrationStep {
 
@@ -48,7 +48,7 @@ class Version1Date20261113140100 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The schema, changed or not.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/design.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/design.md
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*

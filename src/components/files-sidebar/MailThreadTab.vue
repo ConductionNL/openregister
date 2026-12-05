@@ -93,7 +93,7 @@ export function depthsOf(thread) {
  * belongs to: every message in date order, the shown one marked, each other
  * readable one opening on click.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 export default {
 	name: 'MailThreadTab',
@@ -119,7 +119,7 @@ export default {
 		 * The thread as the list renders it.
 		 *
 		 * @return {Array<object>} One entry per message or gap
-		 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+		 * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
 		 */
 		entries() {
 			const depths = depthsOf(this.thread)
@@ -143,7 +143,7 @@ export default {
 		 * Load the thread of the shown file.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+		 * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
 		 */
 		async fetchThread() {
 			this.thread = []

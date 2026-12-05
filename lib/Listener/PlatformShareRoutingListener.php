@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 final class PlatformShareRoutingListener implements IEventListener {
 
@@ -117,8 +117,8 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md#requirement-an-object-share-is-a-nextcloud-share-req-psh-001
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md#requirement-permission-bits-map-explicitly-and-an-unmapped-bit-is-refused-req-psh-002
+	 * @spec openspec/specs/platform-share-provider/spec.md#requirement-an-object-share-is-a-nextcloud-share-req-psh-001
+	 * @spec openspec/specs/platform-share-provider/spec.md#requirement-permission-bits-map-explicitly-and-an-unmapped-bit-is-refused-req-psh-002
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof BeforeShareCreatedEvent) === false || $this->fromPlatformSurface() === false) {
@@ -135,7 +135,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 				message: '[PlatformShareRoutingListener] Could not tell whether a shared folder belongs to an object',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
-			$event->setError(self::NOT_OFFERED);
+			$this->refuse(event: $event, reason: self::NOT_OFFERED);
 			return;
 		}
 
@@ -145,9 +145,24 @@ final class PlatformShareRoutingListener implements IEventListener {
 
 		$refusal = $this->refusal(object: $object, permissions: (int)$share->getPermissions());
 		if ($refusal !== null) {
-			$event->setError($refusal);
+			$this->refuse(event: $event, reason: $refusal);
 		}
 	}//end handle()
+
+	/**
+	 * Refuse the share. Core only throws the error when propagation is stopped
+	 * as well (`Share20\Manager::createShare()`); an error alone is ignored and
+	 * the share is created ungated (measured live, 5 Dec 2026).
+	 *
+	 * @param BeforeShareCreatedEvent $event  The share about to be created.
+	 * @param string                  $reason Why it is refused.
+	 *
+	 * @return void
+	 */
+	private function refuse(BeforeShareCreatedEvent $event, string $reason): void {
+		$event->setError($reason);
+		$event->stopPropagation();
+	}//end refuse()
 
 	/**
 	 * Why the gate refuses this share, or null when it admits it.
@@ -159,7 +174,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 *
 	 * @return string|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
 	public function refusal(ObjectEntity $object, int $permissions): ?string {
 		$schema = $this->schemaOf(object: $object);

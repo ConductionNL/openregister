@@ -48,11 +48,11 @@
       parameter; both reads return the summarised row (uuid, flow name,
       step, status, started at, subject block) and never marking, items
       or step log.
-- [ ] 5.3 Playwright coverage for the two `@e2e`-marked scenarios in (live pass, decision 139)
+- [x] 5.3 Playwright coverage for the two `@e2e`-marked scenarios in (live pass, decision 139)
       `specs/flow-runs-subject-scope/spec.md`: the case detail widget
       lists only the case's own runs, and a finished flow appears in the
       case detail's run history.
-      > blocked (or-12, 5 Dec): the case detail widget is CnFlowRunsWidget with a subject on a consuming app's detail page (dossiq); OpenRegister has no case detail page that mounts it, so the live pass belongs to that app. The two reads are covered by the controller and mapper tests (5.1, 5.2).
+      > done (or-09, 5 Dec): dossiq `tests/e2e/case-detail-flow-runs.spec.ts` (dossiq#8281) on dossiq's case page, 5 passed live on Nextcloud 34 + PostgreSQL 16 with OpenRegister main and dossiq development. A fresh dossiq install first needed the app-declared verb fix in this PR: the `case` schema (its `handle` rule) was refused at import.
 
 ## Acceptance criteria
 

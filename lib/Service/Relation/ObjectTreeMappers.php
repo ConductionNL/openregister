@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 /**
  * The object, register and schema mappers of the tree walk.
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectTreeMappers {
 	/**
@@ -39,7 +39,7 @@ final class ObjectTreeMappers {
 	 * @param RegisterMapperInterface $registerMapper Resolves the root's register.
 	 * @param SchemaMapperInterface   $schemaMapper   Resolves the root's schema.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly MagicMapperInterface $objectMapper,

@@ -103,6 +103,24 @@ class DateTimeNormalizerTest extends TestCase {
 	}//end testGarbledStringReturnsNullAndLogs()
 
 	/**
+	 * An unparseable value is a property value and may be personal data: only its length is logged.
+	 */
+	public function testAnUnparseableValueIsNotLogged(): void {
+		$this->logger->expects($this->once())
+			->method('debug')
+			->with(
+				$this->anything(),
+				$this->callback(
+					static function (array $context): bool {
+						return $context['valueLength'] === 20
+							&& str_contains((string) json_encode($context), '123456782') === false;
+					}
+				)
+			);
+		$this->assertNull($this->normalizer->normalize('geen datum 123456782'));
+	}//end testAnUnparseableValueIsNotLogged()
+
+	/**
 	 * @dataProvider nonStringNonDateTimeProvider
 	 */
 	public function testNonStringNonDateTimeReturnsNullAndLogs(mixed $value): void {

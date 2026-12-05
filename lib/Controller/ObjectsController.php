@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
+use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
@@ -38,6 +39,8 @@ use OCA\OpenRegister\Controller\Support\ConflictTrail;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\EmptyValueStripper;
 use OCA\OpenRegister\Controller\Support\SyncWatermark;
+use OCA\OpenRegister\Controller\Support\ListingSyncParams;
+use OCA\OpenRegister\Controller\Support\StreamedTextResponse;
 use OCA\OpenRegister\Controller\Support\ObjectCountScope;
 use OCA\OpenRegister\Controller\Support\ObjectDeleteRoute;
 use OCA\OpenRegister\Controller\Support\ObjectGovernanceServices;
@@ -428,8 +431,31 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return false;
 		}
 
+		// A request made with a scoped token is a scoped caller, its administrator included:
+		// skipping the rules would also skip the token's ceiling.
+		if ($this->tokenGrantBound() === true) {
+			return false;
+		}
+
 		return AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user);
 	}//end isCurrentUserAdmin()
+
+	/**
+	 * Whether the request carries a token grant.
+	 *
+	 * @return bool True when a scoped token or Consumer grant is bound to this request.
+	 *
+	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1b
+	 */
+	private function tokenGrantBound(): bool {
+		try {
+			$source = $this->container->get(TokenGrantSource::class);
+		} catch (\Throwable) {
+			return false;
+		}
+
+		return $source instanceof TokenGrantSource && $source->current() !== null;
+	}//end tokenGrantBound()
 
 	/**
 	 * Whether the current request asks for JSON-LD output via content negotiation.
@@ -1291,7 +1317,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @PublicPage
 	 *
-	 * @psalm-return JSONResponse<200|404, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|404, array<string, mixed>, array<never, never>>|StreamedTextResponse
 	 *
 	 * @SuppressWarnings(PHPMD.NPathComplexity)       Complex request parameter handling for flexible API
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Existing suppression, kept.
@@ -1300,10 +1326,15 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/objects-crud/spec.md#REQ-RAT-001
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
-	public function index(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+	public function index(
+		string $register,
+		string $schema,
+		ObjectOperationsInterface $objectService
+	): JSONResponse|StreamedTextResponse {
 		// Read paths were unmeasured: WritePhaseProbe::flush() is only reached
 		// from the write path, so search and single-read reported no
 		// per-request counts at all. Stamp + flush here so the same in-PHP
@@ -1341,12 +1372,20 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $refusal;
 		}
 
-		$listing = $this->buildListingScope(urlPath: $urlPath, resolved: $resolved);
+		// Sync and BI options (rapportage-bi-export): _cursor, If-Modified-Since, _format=jsonl.
+		try {
+			$listing = $this->buildListingScope(urlPath: $urlPath, resolved: $resolved);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
+		}
 
-		if ($this->isServedFromMagicTable(resolved: $resolved) === true) {
-			$response = $watermark->stamp(response: $this->indexFromMagicTable(listing: $listing, objectService: $objectService));
-		} else {
-			$response = $watermark->stamp(response: $this->indexFromObjectService(listing: $listing, objectService: $objectService));
+		if (ListingSyncParams::wantsJsonLines(params: $params) === true) {
+			return $this->jsonLinesListing(listing: $listing, objectService: $objectService);
+		}
+
+		$response = $watermark->stamp(response: $this->listingPage(listing: $listing, objectService: $objectService));
+		if (ListingSyncParams::pagesByCursor(params: $params) === true) {
+			$response = $this->withNextCursor(response: $response);
 		}
 
 		// A schema named by a slug it has since given up still answers, and says where to go.
@@ -1423,6 +1462,109 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	}//end crossTableTargets()
 
 	/**
+	 * One page of a single-schema listing, from the magic table or the object service.
+	 *
+	 * @param array                     $listing       The listing scope.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @psalm-param array<string, mixed> $listing
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private function listingPage(array $listing, ObjectOperationsInterface $objectService): JSONResponse {
+		if ($this->isServedFromMagicTable(resolved: $listing['resolved']) === true) {
+			return $this->indexFromMagicTable(listing: $listing, objectService: $objectService);
+		}
+
+		return $this->indexFromObjectService(listing: $listing, objectService: $objectService);
+	}//end listingPage()
+
+	/**
+	 * Add `_nextCursor` to a cursor-paged listing: the last row's UUID when the page is full, else null.
+	 *
+	 * @param JSONResponse $response The listing.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private function withNextCursor(JSONResponse $response): JSONResponse {
+		$data = $response->getData();
+		if (is_array($data) === false || is_array(($data['results'] ?? null)) === false) {
+			return $response;
+		}
+
+		$limit = (int)($data['limit'] ?? ($this->request->getParam('_limit') ?? 20));
+		$data['_nextCursor'] = ListingSyncParams::nextCursor(results: $data['results'], limit: $limit);
+		$response->setData($data);
+
+		return $response;
+	}//end withNextCursor()
+
+	/**
+	 * The listing as JSON Lines, read and written one cursor page at a time.
+	 *
+	 * `_limit` caps the number of lines (no cap without it); each page reads
+	 * at most 500 rows, so the whole set is never held in memory. A page that
+	 * does not answer 200 ends the stream with one `{"error": ...}` line.
+	 *
+	 * @param array                     $listing       The listing scope.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @psalm-param array<string, mixed> $listing
+	 *
+	 * @return StreamedTextResponse
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private function jsonLinesListing(array $listing, ObjectOperationsInterface $objectService): StreamedTextResponse {
+		$cap = (int)($listing['params']['_limit'] ?? 0);
+		$base = array_diff_key($listing['params'], ['_order' => true, '_limit' => true, '_page' => true, '_offset' => true]);
+		unset($base['@self']['uuid']['gt']);
+		if (($base['@self']['uuid'] ?? null) === []) {
+			unset($base['@self']['uuid']);
+		}
+
+		$start = (string)($this->request->getParam(ListingSyncParams::CURSOR) ?? '');
+		$pages = function () use ($listing, $objectService, $cap, $base, $start): \Generator {
+			$written = 0;
+			$cursor = $start;
+			do {
+				$size = 500;
+				if ($cap > 0) {
+					$size = min(500, ($cap - $written));
+				}
+
+				$page = $listing;
+				$page['params'] = $base;
+				$page['params']['_order'] = ['@self.uuid' => 'ASC'];
+				$page['params']['_limit'] = $size;
+				if ($cursor !== '') {
+					$page['params']['@self']['uuid']['gt'] = $cursor;
+				}
+
+				$response = $this->listingPage(listing: $page, objectService: $objectService);
+				$data = $response->getData();
+				if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
+					yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
+					return;
+				}
+
+				foreach ($data['results'] as $row) {
+					yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
+				}
+
+				$written += count($data['results']);
+				$cursor = (string)ListingSyncParams::nextCursor(results: $data['results'], limit: $size);
+			} while ($cursor !== '' && ($cap === 0 || $written < $cap));
+		};
+
+		return new StreamedTextResponse(chunks: $pages(), headers: ['Content-Type' => ListingSyncParams::JSONL_MEDIA_TYPE]);
+	}//end jsonLinesListing()
+
+	/**
 	 * Collect what both listing paths need to know about the request.
 	 *
 	 * SEC-CTRL-1: RBAC and multitenancy posture MUST be derived from the
@@ -1441,7 +1583,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function buildListingScope(array $urlPath, array $resolved): array {
-		$params = $this->request->getParams();
+		$params = ListingSyncParams::rewrite(
+			params: $this->request->getParams(),
+			ifModifiedSince: $this->request->getHeader('If-Modified-Since')
+		);
 		$isAdmin = $this->isCurrentUserAdmin();
 
 		return [
@@ -1580,7 +1725,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
 		$query = $objectService->buildSearchQuery(
-			requestParams: array_diff_key($this->request->getParams(), array_flip($this->listingWithheldParams)),
+			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->listingWithheldParams)),
 			register: $listing['resolved']['register'],
 			schema: $listing['resolved']['schema']
 		);
@@ -3554,14 +3699,15 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	/**
 	 * The object, when a grant that holds for this one record lets the caller read it.
 	 *
-	 * The list filter (SQL) knows the schema's rules but not emergency access
-	 * taken with a reason on one record, which lives in the permission handler
-	 * only. So for a schema that declares break glass, a scoped read that found
-	 * nothing reads the row again inside the caller's organisations, without the
-	 * rules, and returns it only when the handler grants `read`. The handler asks
-	 * the ordinary rules first, so this never widens what they decide; it adds
-	 * only what a holding take adds, and the take audits its own use. A schema
-	 * without the declaration costs no second query.
+	 * The list filter (SQL) knows the schema's rules but not the grants that hold
+	 * for one record and live in the permission handler only: emergency access
+	 * taken with a reason, and a current party relationship. So when the schema
+	 * declares break glass, or some relationship schema declares relationship
+	 * grants, a scoped read that found nothing reads the row again inside the
+	 * caller's organisations, without the rules, and returns it only when the
+	 * handler grants `read`. The handler asks the ordinary rules first, so this
+	 * never widens what they decide; it adds only what a holding take or a
+	 * current relationship adds. Without either declaration there is no second query.
 	 *
 	 * @param ObjectShow        $show The object asked for.
 	 * @param ObjectReadOptions $read The caller's render options.
@@ -3569,11 +3715,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return ObjectEntity|null The object, or null when no grant lets the caller read it.
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	private function grantedOnThisRecord(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
 		$schema = ($show->resolved['schemaEntity'] ?? null);
 		if (($schema instanceof Schema) === false
-			|| \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::fromSchema(schema: $schema) === null
+			|| (\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::fromSchema(schema: $schema) === null
+			&& $this->relationshipGrantsDeclared() === false)
 		) {
 			return null;
 		}
@@ -3603,6 +3751,22 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return null;
 	}//end grantedOnThisRecord()
+
+	/**
+	 * Whether some schema declares relationship grants; false when the resolver is unavailable.
+	 *
+	 * @return bool True when a relationship can grant a read at all.
+	 */
+	private function relationshipGrantsDeclared(): bool {
+		try {
+			$resolver = $this->container->get(\OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver::class);
+		} catch (\Throwable $e) {
+			return false;
+		}
+
+		return ($resolver instanceof \OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver) === true
+			&& $resolver->declaresAny() === true;
+	}//end relationshipGrantsDeclared()
 
 	/**
 	 * The object at its new address, when the address asked for is one it moved away from.

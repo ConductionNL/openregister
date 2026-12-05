@@ -1155,7 +1155,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return array<string, mixed> The body, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function maskRenderedReveals(EntityRead $read, array $objectData): array {
 		if ($this->masksReveals(schema: $read->schema) === false) {
@@ -1196,7 +1196,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function maskEntityReveals(ObjectEntity $entity, ?Schema $schema): void {
 		$object = $entity->getObject();
@@ -1214,7 +1214,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return array<string, mixed> The row, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function maskRowReveals(array $row, ?Schema $schema): array {
 		if ($this->masksReveals(schema: $schema) === false) {

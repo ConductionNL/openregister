@@ -723,7 +723,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *                                     task's mandate; nothing is changed.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function delegate(TaskActorRef $ref, TaskDelegation $delegation): Task {
 		$act = new TaskAct(verb: 'delegate', actor: $ref->actor, reason: $delegation->mandate, state: Task::STATE_ACTIVE);
@@ -1447,7 +1447,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @throws TaskConflictException When the task is already terminal.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such task exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	public function openFor(TaskAct $act, string $uuid): Task {
 		return $this->openTaskFor(act: $act, uuid: $uuid);
@@ -1464,7 +1464,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such task exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function record(TaskAuditEntry $entry): Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $entry->uuid);
@@ -1567,7 +1567,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return Task The persisted task.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	private function assignedAndSubstituted(Task $task, string $assignee, TaskAct $act): Task {
 		$substitution = $this->substituted(task: $this->assignedTo(task: $task, assignee: $assignee));
@@ -1582,7 +1582,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return TaskAct|null The substitution to audit, or null.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	private function substituted(Task $task): ?TaskAct {
 		if ($this->substitution === null || trim((string)$task->getAssignee()) === '') {
@@ -1616,7 +1616,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return Task|null The task when a substitution was decided (or refused), null when nothing happened.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function substituteForAbsence(string $uuid): ?Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
@@ -1652,7 +1652,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return Task|null The returned task, or null when it stays.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	public function returnFromStandIn(string $uuid, string $absenceId): ?Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);

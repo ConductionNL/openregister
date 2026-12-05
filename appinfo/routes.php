@@ -1344,6 +1344,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'objects#create', 'url' => '/api/objects/{register}/{schema}', 'verb' => 'POST'],
         // BEFORE objects#postPatch (POST /{register}/{schema}/{id}), which would read `validate` as an id.
         ['name' => 'objects#validateSample', 'url' => '/api/objects/{register}/{schema}/validate', 'verb' => 'POST'],
+        // Re-derive the calculated fields of a selection (recompute-and-reindex-on-demand).
+        ['name' => 'recompute#recompute', 'url' => '/api/objects/{register}/{schema}/recompute', 'verb' => 'POST'],
         // Decision 179 (ADR-117): a form submits into its destination object.
         ['name' => 'forms#validate', 'url' => '/api/forms/validate', 'verb' => 'POST'],
         ['name' => 'forms#submit', 'url' => '/api/forms/{formId}/submit', 'verb' => 'POST'],
@@ -1368,6 +1370,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // rapportage-bi-export: one aggregation across registers (total and
         // per register, or a count series per register); RBAC per pair.
         ['name' => 'crossRegisterReport#aggregate', 'url' => '/api/reports/aggregate', 'verb' => 'GET'],
+        // rapportage-bi-export: OData v4 for BI tools (service document, $metadata, one entity set per pair).
+        ['name' => 'oData#service', 'url' => '/api/odata', 'verb' => 'GET'],
+        ['name' => 'oData#metadata', 'url' => '/api/odata/$metadata', 'verb' => 'GET'],
+        ['name' => 'oData#entitySet', 'url' => '/api/odata/{register}/{schema}', 'verb' => 'GET'],
         // BEFORE objects#show, because `{id}` matches `[^/]+` and a route with
         // a longer path must be declared first or the generic one swallows it.
         // Address an object by its schema's declared identity. BEFORE objects#show for the same reason.
@@ -1573,6 +1579,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'importPreview#create', 'url' => '/api/import-previews', 'verb' => 'POST'],
         // A whole base export: read it and propose the register it becomes; writes nothing (REQ-IPC-006).
         ['name' => 'importPreview#proposeBase', 'url' => '/api/import-previews/base', 'verb' => 'POST'],
+        ['name' => 'importPreview#confirmBase', 'url' => '/api/import-previews/base/confirm', 'verb' => 'POST'],
         ['name' => 'instanceSet#serialise', 'url' => '/api/instance-sets', 'verb' => 'POST'],
         ['name' => 'instanceSet#load', 'url' => '/api/instance-sets/load', 'verb' => 'POST'],
         ['name' => 'instanceSet#download', 'url' => '/api/instance-sets/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],

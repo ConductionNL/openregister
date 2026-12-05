@@ -210,7 +210,7 @@ class ObjectShareReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
 	public function testAShareMadeThroughThePlatformSurfaceIsListedOnce(): void {
 		$platformShare = $this->share('ocinternal:12', 'carla');

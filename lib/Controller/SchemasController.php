@@ -494,7 +494,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed>|JSONResponse The parameters, or a 400 naming the field.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-schemas-can-be-listed-by-classification
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-schemas-can-be-listed-by-classification
 	 */
 	private function withClassificationFilter(array $params): array|JSONResponse {
 		$filters = ($params['filters'] ?? []);
@@ -529,7 +529,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed> The schema.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
 	 */
 	private function forCaller(array $schema): array {
 		if ($this->isAnonymousRequest() === false) {
@@ -1513,7 +1513,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 400 naming the field, or null when the body is fine.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
 	 */
 	private static function validateCatalogue(array $data): ?JSONResponse {
 		$violation = SchemaCatalogue::violation(data: $data);
@@ -3007,7 +3007,11 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		$grants = array_map(
 			static fn (string $action): GrantedRight => new GrantedRight(schema: $existing, action: $action),
-			(new AddedGrants())->between(old: $existing->getAuthorization(), new: $document['authorization'])
+			(new AddedGrants())->between(
+				old: $existing->getAuthorization(),
+				new: $document['authorization'],
+				definitions: $this->roleDefinitionsFor(schema: $existing)
+			)
 		);
 		if ($grants === [] || $this->isCurrentUserAdmin() === true) {
 			return null;
@@ -3028,6 +3032,35 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		return null;
 	}//end grantCeilingRefusal()
+
+	/**
+	 * The role definitions a schema's role matrix resolves against: its register's `configuration.roles`.
+	 *
+	 * Read without RBAC or tenancy, so a register the editor cannot see still
+	 * decides what a role assignment grants.
+	 *
+	 * @param Schema $schema The schema as stored.
+	 *
+	 * @return array<int, mixed> The definitions, or an empty list.
+	 */
+	private function roleDefinitionsFor(Schema $schema): array {
+		try {
+			$registerId = $this->registerMapper->getFirstRegisterWithSchema($schema->getId());
+			if ($registerId === null) {
+				return [];
+			}
+
+			$configuration = $this->registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false)->getConfiguration();
+		} catch (\Throwable $e) {
+			return [];
+		}
+
+		if (is_array($configuration) === false || is_array($configuration['roles'] ?? null) === false) {
+			return [];
+		}
+
+		return array_values($configuration['roles']);
+	}//end roleDefinitionsFor()
 
 	/**
 	 * Refuse a schema write by a non-administrator that sets or changes `orphanCleanup`.

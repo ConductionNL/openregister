@@ -856,7 +856,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return string|null One of the REFUSAL_* reasons or an InheritedAppraisal reason, or null when the object may be destroyed.
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function destructionRefusalIn(ObjectEntity $object, DisposalSweep $sweep): ?string {
 		// The retention rules first, then the rules about this object, then the
@@ -875,7 +875,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return string|null An InheritedAppraisal reason naming the ancestor or the unresolved reference.
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function heldBackByAncestor(ObjectEntity $object): ?string {
 		return $this->inherited?->holdBack(object: $object);

@@ -731,15 +731,40 @@ class DocumentStoreMove {
 			}
 
 			$outcome->files++;
-			$count = count($this->versions->versionsOf(file: $child));
+			$versions = $this->versions->versionsOf(file: $child);
+			$count = count($versions);
 			$outcome->versions += $count;
 			if ($count > 0 && $keepsVersions === false && $options->withoutVersions === false) {
 				$outcome->refuse(reason: sprintf('%s: has %d earlier versions and the target keeps none.', $child->getPath(), $count));
 			}
 
+			if ($keepsVersions === true) {
+				$this->surveyVersions(file: $child, versions: $versions, outcome: $outcome);
+			}
+
 			$this->surveyShares(node: $child, outcome: $outcome);
 		}
 	}//end survey()
+
+	/**
+	 * Name each earlier version a move would carry but cannot read, so the dry run shows it.
+	 *
+	 * @param File                $file     The file.
+	 * @param list<object>        $versions Its earlier versions.
+	 * @param DocumentMoveOutcome $outcome  Counts and refusals.
+	 *
+	 * @return void
+	 */
+	private function surveyVersions(File $file, array $versions, DocumentMoveOutcome $outcome): void {
+		foreach ($versions as $version) {
+			try {
+				$stream = $this->versions->read(version: $version);
+				fclose($stream);
+			} catch (\Throwable $e) {
+				$outcome->refuse(reason: sprintf('%s: %s', $file->getPath(), $e->getMessage()));
+			}
+		}
+	}//end surveyVersions()
 
 	/**
 	 * Count a node's shares in a dry run and name a password-protected link.

@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
+use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
@@ -140,11 +141,13 @@ class ManualEntityService {
 	 * @param ManualEntityCatalogue $catalogue The entity catalogue, relation and chunk mappers and the chunk text matcher
 	 * @param ManualEntityRecording $recording The audit trail mapper, the root folder and the database connection
 	 * @param LoggerInterface       $logger    Structured log sink for write-access failures and forensic context on rollback paths.
+	 * @param EntityOrganisationResolver|null $entityOrganisation The organisation a new entity belongs to.
 	 */
 	public function __construct(
 		ManualEntityCatalogue $catalogue,
 		ManualEntityRecording $recording,
 		LoggerInterface $logger,
+		private readonly ?EntityOrganisationResolver $entityOrganisation = null,
 	) {
 		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
 		$this->entityRelationMapper = $catalogue->entityRelationMapper;
@@ -215,8 +218,11 @@ class ManualEntityService {
 			);
 		}
 
-		// The entity belongs to the organisation the file's chunks were stamped with.
+		// The entity belongs to the organisation of the file's chunks, else the adding user's.
 		$organisation = $chunks[0]->getOrganisation();
+		if ($this->entityOrganisation !== null) {
+			$organisation = $this->entityOrganisation->forSource(sourceOrganisation: $organisation);
+		}
 
 		// Derive the effective overlap from the file's own chunks so the
 		// matcher's needle-length bound and cross-boundary invariant track

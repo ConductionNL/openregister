@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -148,6 +148,11 @@ final class PlatformShareRoutingListenerTest extends TestCase {
 		$event = new BeforeShareCreatedEvent($share);
 		$this->listener()->handle($event);
 
+		// Core throws the error only when propagation is stopped as well (Share20\Manager::createShare()).
+		if ($event->getError() !== null && $event->isPropagationStopped() === false) {
+			return 'ignored by core: ' . $event->getError();
+		}
+
 		return $event->getError();
 	}
 
@@ -228,6 +233,7 @@ final class PlatformShareRoutingListenerTest extends TestCase {
 		$this->listener()->handle($event);
 
 		$this->assertSame('This record is not offered for sharing here', $event->getError());
+		$this->assertTrue($event->isPropagationStopped(), 'core ignores an error without stopped propagation');
 	}
 
 	public function testAFileIsNotAnObjectFolder(): void {
