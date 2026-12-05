@@ -2860,7 +2860,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return array<int, AuditTrail> The matching destruction entries, oldest first.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function findDestructions(DestructionQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
@@ -2886,7 +2886,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return int The number of matching destruction entries.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function countDestructions(DestructionQuery $query): int {
 		$qb = $this->db->getQueryBuilder();
@@ -2907,7 +2907,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return DateTimeImmutable|null The oldest destruction entry's `created`.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function oldestDestruction(): ?DateTimeImmutable {
 		$qb = $this->db->getQueryBuilder();
@@ -2941,7 +2941,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function whereDestruction(IQueryBuilder $qb, DestructionQuery $query): void {
 		$since = DateTime::createFromImmutable($query->since)->setTimezone(new DateTimeZone('UTC'));

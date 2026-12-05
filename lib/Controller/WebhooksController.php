@@ -1514,7 +1514,7 @@ class WebhooksController extends Controller {
 	 *
 	 * @return array{results: array, total: int} The page.
 	 *
-	 * @spec openspec/changes/log-lists-count-in-the-database/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.2
 	 */
 	private function logPage(WebhookLogQuery $query): array {
 		$logs  = [];

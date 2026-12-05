@@ -211,7 +211,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return boolean True when the reader may read it.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function mayReadNote(array $note): bool {
 		$groups = ($note['audienceGroups'] ?? []);

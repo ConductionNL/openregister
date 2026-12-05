@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt;
 /**
  * The scheduled-message sweep.
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 class ScheduledMessagePolicyTest extends TestCase {
 

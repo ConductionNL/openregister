@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Notifications;
  * once; Integrations sends it through the message's messaging source and binds
  * its answer in its own wiring.
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
  */
 interface ScheduledMessageDeliveryInterface {
 
@@ -37,7 +37,7 @@ interface ScheduledMessageDeliveryInterface {
 	 *
 	 * @return array<string, mixed> `{ status: 'sent', response }` on success, or `{ unavailable: true, cause }`.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
 	public function deliver(array $message): array;
 }//end interface
