@@ -201,6 +201,24 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 			<div v-show="activeTab === 'dashboard'" class="dashboardContent">
 				<span>{{ schemaStore.schemaItem.description }}</span>
 
+				<!-- Catalogue description (OrSchema board: the Catalogue card) -->
+				<section class="catalogueCard" data-testid="schema-catalogue-card">
+					<div class="catalogueCardHead">
+						<h3>{{ t('openregister', 'Catalogue') }}</h3>
+						<NcButton variant="tertiary" data-testid="schema-catalogue-edit" @click="openEditor(false)">
+							{{ t('openregister', 'Edit') }}
+						</NcButton>
+					</div>
+					<dl class="catalogueCardList">
+						<template v-for="row in catalogueRows" :key="row.key">
+							<dt>{{ row.label }}</dt>
+							<dd :data-testid="`schema-catalogue-${row.key}`">
+								{{ row.value || '-' }}
+							</dd>
+						</template>
+					</dl>
+				</section>
+
 				<!-- Schema Statistics -->
 				<div v-if="schemaStats" class="statsContainer">
 					<h3>{{ t('openregister', 'Schema Statistics') }}</h3>
@@ -281,6 +299,7 @@ import {
 	NcActionButton,
 	NcActions,
 	NcAppContent,
+	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
 } from '@nextcloud/vue'
@@ -309,6 +328,7 @@ import SchemaIndexesTab from './SchemaIndexesTab.vue'
 import SchemaMigrationsTab from './SchemaMigrationsTab.vue'
 import SchemaRightsTab from './SchemaRightsTab.vue'
 import SchemaRulesTab from './SchemaRulesTab.vue'
+import { catalogueRows } from '../../services/schemaCatalogue.js'
 import {
 	auditTrailChartOptions,
 	distributionChartOptions,
@@ -321,6 +341,7 @@ export default {
 		NcActions,
 		NcActionButton,
 		NcAppContent,
+		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
 		DetailChartGrid,
@@ -360,6 +381,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The schema's catalogue description as label and value rows (OrSchema board).
+		 *
+		 * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
+		 * @return {Array<{key: string, label: string, value: string}>}
+		 */
+		catalogueRows() {
+			return catalogueRows(schemaStore.schemaItem)
+		},
+
 		/**
 		 * Whether the signed-in user is an administrator: the edit history is theirs only.
 		 *
@@ -547,6 +578,34 @@ export default {
 }
 
 @include media-screen-and-max-width-1024px;
+
+.catalogueCard {
+	margin: 16px 0;
+	padding: 12px 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+}
+
+.catalogueCardHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.catalogueCardList {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 16px;
+	margin: 0;
+}
+
+.catalogueCardList dt {
+	color: var(--color-text-maxcontrast);
+}
+
+.catalogueCardList dd {
+	margin: 0;
+}
 
 .statsContainer {
 	margin-bottom: 30px;
