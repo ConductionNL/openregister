@@ -72,16 +72,16 @@ the catalogue, unit-tested including the failure path, and failing (never
 silently completing) when it cannot do its work.
 
 - [x] 6.1 `openregister.extend-input` (lib/Service/Flow/Nodes/ExtendInputNode.php, tests/Unit/Service/Flow/Nodes/ExtendInputNodeTest.php)
-- [ ] 6.2 `openregister.locking`
+- [x] 6.2 `openregister.locking` (as `openregister.lock-object` + `openregister.unlock-object`, lib/Service/Flow/Nodes/LockObjectNode.php / UnlockObjectNode.php, registered through LockFlowNodes; tests/Unit/Service/Flow/Nodes/LockNodesAccessGoldenTest.php, tests/e2e/ci/flow-lock-nodes.spec.ts)
 - [x] 6.3 `openregister.audit-trail` (lib/Service/Flow/Nodes/AuditTrailNode.php, tests/Unit/Service/Flow/Nodes/AuditTrailNodeTest.php)
-- [ ] 6.4 `openregister.write-file`
-- [ ] 6.5 `openregister.javascript` — sandboxing decided and written down BEFORE
+- [x] 6.4 `openregister.write-file` (lib/Service/Flow/Nodes/WriteFileNode.php, tests/Unit/Service/Flow/Nodes/WriteFileNodeTest.php; live 5 Dec on NC 34 + PG 16: listed in /api/flow/node-catalog, a manual run wrote receipt-A-1042.txt on the object, an unknown object failed the run naming it)
+- [x] 6.5 `openregister.javascript` — sandboxing decided and written down BEFORE (as `openregister.code`, lib/Service/Flow/Nodes/CodeNode.php; the sandbox is decided in openspec/changes/flow-code-step-in-a-sidecar/design.md: the code runs in a sidecar, never in the PHP process)
       implementation; this one executes caller-supplied code.
 - [ ] 6.6 `openconnector.synchronization`
 - [ ] 6.7 `openconnector.extend-external-input`
 - [ ] 6.8 `openconnector.download`
 - [ ] 6.9 `openconnector.fileparts-create` and `openconnector.filepart-upload`
-- [ ] 6.10 Assert the engine still references no app id and no specific node type.
+- [x] 6.10 Assert the engine still references no app id and no specific node type. (tests/Unit/Service/Flow/FlowEngineHasNoAppKnowledgeTest.php)
 - [ ] 6.11 Re-run the vocabulary comparison from the proposal and confirm only
       `custom` remains without a node.
 
