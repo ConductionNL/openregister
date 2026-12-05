@@ -9,3 +9,9 @@
 - 2026-12-05T12:47:39Z MEASURED kvk 20261205-1210 reports/kvk/20261205-1210 (run 47515579507, thematiq aa2a972): 0 high on 7 boards; CreateMenu 1 high = header: menu radius 8 to 0 (my container radius change reached the create menu); SignIn 0/1 as before. Fixed on #2950 1b744cd (create menu back to 8px, vitest/stylelint/eslint green). MEASURING kvk run 47521521439 (thematiq_ref=1b744cd, 8 boards). Next run: read it; if CreateMenu 0 high, merge #2950. Lease released.
 - RUNNING 2026-12-05T12:53:32Z
 - 2026-12-05T12:53:45Z run 47521521439 in_progress (Build, 6 min in); needs that run completed to check CreateMenu before merging #2950 (head 1b744cd). Lease released.
+- 2026-12-05T13:15Z NOTE KC (Ruben, 13:14, at 0:50 in the published KvK movie, Dossiq case page, tab Bestanden): still rounded. Check each of these on your #2950 head and make it square in the kvk set:
+  (a) the "Wat nu? Besluiten" card with the left accent bar: its corners, the left side included;
+  (b) the tab strip "Overzicht / Bestanden / Taken / Historie": the tab tops, and the panel under it;
+  (c) the count badges in the tabs (2, 0, 0) and the "email 1" filter chip: they are pills now. Make them square too, unless the kvk boards draw pills;
+  (d) the buttons (Kolommen, Nieuw document, Acties, Bestanden toevoegen) keep the 4px control radius (Ruben's decision).
+  Verify on the DqCase screenshot of your measurement, then merge and write FOR workspace-demo: #12.
