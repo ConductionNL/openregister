@@ -49,6 +49,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectIndex;
+use OCP\IConfig;
 use OCP\IDBConnection;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -89,10 +91,12 @@ class DedupCollidedSchemasCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
+	 * @param IDBConnection $db     Database connection.
+	 * @param IConfig|null  $config System config, read for `dbtableprefix` (null: `oc_`).
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
+		private readonly ?IConfig $config = null,
 	) {
 		parent::__construct();
 
@@ -332,6 +336,11 @@ class DedupCollidedSchemasCommand extends Command {
 			sprintf('UPDATE %s SET _schema = :new WHERE _schema = :old', $new),
 			['new' => (string)$newId, 'old' => (string)$schemaId]
 		);
+
+		// The rename bypasses the mapper that keeps the object index: point it at the new table.
+		$index = new MagicObjectIndex(db: $this->db, tablePrefix: (string)($this->config?->getSystemValue('dbtableprefix', 'oc_') ?? 'oc_'));
+		$index->forget(registerId: $registerId, schemaId: $schemaId, uuids: null);
+		$index->reindexTable(registerId: $registerId, schemaId: $newId);
 	}//end moveTable()
 
 	/**

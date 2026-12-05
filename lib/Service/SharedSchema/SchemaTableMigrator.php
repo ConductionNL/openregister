@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\SharedSchema;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectIndex;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCP\IConfig;
@@ -341,6 +342,7 @@ class SchemaTableMigrator {
 		$copy       = new TableCopy(sourceTable: ($prefix . $sourceBare), targetTable: ($prefix . $targetBare), columns: $mapping['mapped']);
 		$rows       = $this->copyAndRestamp(copy: $copy, restamp: $restamp);
 		$result     = ['rows' => $rows, 'unmapped' => $mapping['unmapped'], 'backup' => $this->setAside(source: $copy->sourceTable)];
+		$this->reindexMovedRows(restamp: $restamp);
 
 		$this->logger->warning(
 			message: self::moveSummary(copy: $copy, result: $result),
@@ -349,6 +351,21 @@ class SchemaTableMigrator {
 
 		return $result;
 	}//end moveRows()
+
+	/**
+	 * Point the object index at the rows' new table: the INSERT-SELECT bypasses the mapper that keeps it.
+	 *
+	 * @param RowRestamp $restamp The register id and the old and new schema ids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function reindexMovedRows(RowRestamp $restamp): void {
+		$index = new MagicObjectIndex(db: $this->db, tablePrefix: $this->prefix());
+		$index->forget(registerId: $restamp->registerId, schemaId: $restamp->oldId, uuids: null);
+		$index->reindexTable(registerId: $restamp->registerId, schemaId: $restamp->newId);
+	}//end reindexMovedRows()
 
 	/**
 	 * Make sure the replacement schema's table exists and return its bare name.

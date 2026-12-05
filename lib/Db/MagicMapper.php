@@ -122,6 +122,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicLockClaim;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
 use OCA\OpenRegister\Db\MagicMapper\MagicSlugBackfill;
 use OCA\OpenRegister\Db\MagicMapper\MagicSlugTable;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectIndex;
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationsTable;
 use OCA\OpenRegister\Db\MagicMapper\SlugBackfillCursor;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder;
@@ -576,6 +577,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private ?MagicBulkHandler $bulkHandler = null;
 
 	/**
+	 * The uuid locator table, built on first use.
+	 *
+	 * @var MagicObjectIndex|null
+	 */
+	private ?MagicObjectIndex $objectIndex = null;
+
+	/**
 	 * Organization handler for multi-tenancy support
 	 *
 	 * @var MagicOrganizationHandler|null
@@ -963,7 +971,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$this->bulkHandler = new MagicBulkHandler(
 			sql: $this->tableSql(),
 			eventDispatcher: $this->eventDispatcher,
-			dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class)
+			dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class),
+			objectIndex: $this->objectIndex()
 		);
 
 		$this->initializeFacetHandler();
@@ -3403,15 +3412,66 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		try {
 			if ($this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName) === null) {
-				return $this->insertClaimedRow(write: $write);
+				$uuid = $this->insertClaimedRow(write: $write);
+				$this->indexWrittenRow(write: $write);
+				return $uuid;
 			}
 
-			return $this->updateFoundRow(write: $write);
+			$uuid = $this->updateFoundRow(write: $write);
+			$this->indexWrittenRow(write: $write);
+			return $uuid;
 		} catch (Exception $e) {
 			$this->logFailedSave(error: $e, where: ['uuid' => $write->uuid, 'tableName' => $write->tableName]);
 			throw $e;
 		}
 	}//end saveObjectToRegisterSchemaTable()
+
+	/**
+	 * Record the row a single-object write just stored in the object index.
+	 *
+	 * Runs in the write's own transaction, so a failure rolls the row back with it.
+	 * A no-op until the index table exists.
+	 *
+	 * @param MagicRowWrite $write The write; its row is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function indexWrittenRow(MagicRowWrite $write): void {
+		$this->objectIndex()->record(
+			registerId: (int)$write->register->getId(),
+			schemaId: (int)$write->schema->getId(),
+			rows: [$write->row]
+		);
+	}//end indexWrittenRow()
+
+	/**
+	 * The object index, built on first use.
+	 *
+	 * @return MagicObjectIndex
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function objectIndex(): MagicObjectIndex {
+		// The prefix is read only once the platform is known to have an index to ask about.
+		$this->objectIndex ??= new MagicObjectIndex(db: $this->db, tablePrefix: fn (): string => $this->getTablePrefix());
+
+		return $this->objectIndex;
+	}//end objectIndex()
+
+	/**
+	 * Whether the object index holds every stored object, so a uuid it lacks is in no table.
+	 *
+	 * Set by the BackfillObjectIndex repair step once it indexed every existing row.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function objectIndexComplete(): bool {
+		return $this->appConfig->getValueBool('openregister', MagicObjectIndex::BACKFILL_FLAG, false);
+	}//end objectIndexComplete()
 
 	/**
 	 * The uuid a row is written under: the one in the prepared row, in `@self`
@@ -6233,7 +6293,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$scan->predicate = '_uuid IN (' . implode(',', array_fill(0, count($uuids), '?')) . ')';
 		$scan->parameters = $uuids;
 
-		$uuidsByTable = $this->locateCrossTableMatches(scan: $scan);
+		$uuidsByTable = $this->locateUuidMatches(scan: $scan, uuids: $uuids);
 		if ($uuidsByTable === null) {
 			return [];
 		}
@@ -6280,7 +6340,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$scan->predicate = '_uuid IN (' . implode(',', array_fill(0, count($uuids), '?')) . ')';
 		$scan->parameters = $uuids;
 
-		$uuidsByTable = $this->locateCrossTableMatches(scan: $scan);
+		$uuidsByTable = $this->locateUuidMatches(scan: $scan, uuids: $uuids);
 		if ($uuidsByTable === null) {
 			return [];
 		}
@@ -6870,6 +6930,82 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			$scan->tables[$fullTableName] = ['registerId' => $registerId, 'schemaId' => $schemaId];
 		}
 	}//end listCrossTableScanTables()
+
+	/**
+	 * Find which tables hold these uuids: one object index probe, the UNION ALL scan as fallback.
+	 *
+	 * The scan runs when the index cannot answer: its table does not exist yet, or
+	 * it lacks a uuid while the backfill has not completed (a lacking uuid may then
+	 * simply not be indexed yet). The scope of the scan applies to both.
+	 *
+	 * @param MagicCrossTableScan $scan  The scan, with its scope and soft-delete rule.
+	 * @param array<int, string>  $uuids The uuids looked for.
+	 *
+	 * @return array<string, array<int, string>>|null The matching uuids by full table name, or null when nothing can be read.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function locateUuidMatches(MagicCrossTableScan $scan, array $uuids): ?array {
+		$located = $this->locateThroughObjectIndex(scan: $scan, uuids: $uuids);
+		if ($located !== null) {
+			return $located;
+		}
+
+		return $this->locateCrossTableMatches(scan: $scan);
+	}//end locateUuidMatches()
+
+	/**
+	 * Find which tables hold these uuids from the object index alone.
+	 *
+	 * Only tables that exist are named: an index row left behind by a dropped
+	 * table is skipped, never queried. The soft-delete rule is not applied here
+	 * but by the table read that follows, so a stale `deleted_at` cannot hide or
+	 * reveal a row.
+	 *
+	 * @param MagicCrossTableScan $scan  The scan; its tables are filled with the located ones.
+	 * @param array<int, string>  $uuids The uuids looked for.
+	 *
+	 * @return array<string, array<int, string>>|null The uuids by full table name, or null when the scan must answer instead.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function locateThroughObjectIndex(MagicCrossTableScan $scan, array $uuids): ?array {
+		try {
+			$hits = $this->objectIndex()->locate(uuids: $uuids, registerIdScope: $scan->registerIdScope, schemaIdScope: $scan->schemaIdScope);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: "[MagicMapper] {$scan->label}: object index lookup failed, scanning instead",
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		if ($hits === null) {
+			return null;
+		}
+
+		$prefix       = $this->getTablePrefix();
+		$scan->tables = [];
+		$uuidsByTable = [];
+		$found        = [];
+		foreach ($hits as $hit) {
+			$bareTable = self::TABLE_PREFIX . $hit['registerId'] . '_' . $hit['schemaId'];
+			if ($this->checkTableExistsInDatabase(tableName: $bareTable) === false) {
+				continue;
+			}
+
+			$scan->tables[$prefix . $bareTable] = ['registerId' => $hit['registerId'], 'schemaId' => $hit['schemaId']];
+			$uuidsByTable[$prefix . $bareTable][] = $hit['uuid'];
+			$found[strtolower($hit['uuid'])] = true;
+		}
+
+		$wanted = array_unique(array_map(static fn ($uuid): string => strtolower((string)$uuid), $uuids));
+		if (count(array_diff($wanted, array_keys($found))) > 0 && $this->objectIndexComplete() === false) {
+			return null;
+		}
+
+		return $uuidsByTable;
+	}//end locateThroughObjectIndex()
 
 	/**
 	 * Find which uuids match the scan's predicate, per table, with one
@@ -7791,6 +7927,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$qb->delete($target->tableName)
 			->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($uuid)));
 		$qb->executeStatement();
+		$this->objectIndex()->forget(registerId: (int)$target->register->getId(), schemaId: (int)$target->schema->getId(), uuids: [$uuid]);
 
 		$this->logger->debug(
 			message: '[MagicMapper] Hard deleted object from register+schema table',
@@ -7967,6 +8104,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 				$this->executeBatchSoftDeleteUpdate(
 					tableName: self::TABLE_PREFIX . $group['registerId'] . '_' . $group['schemaId'],
 					items: $group['items']
+				);
+				$this->objectIndex()->markDeleted(
+					registerId: $group['registerId'],
+					schemaId: $group['schemaId'],
+					uuids: array_map(static fn (array $item): string => (string)$item['entity']->getUuid(), $group['items'])
 				);
 				$completed = array_merge($completed, $group['items']);
 			} catch (Exception $e) {
@@ -8171,6 +8313,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		}
 
 		$deletedCount = $qb->executeStatement();
+		$this->indexTableDeletion(scope: $scope, hardDelete: $hardDelete, uuids: null);
 
 		$this->logger->debug(
 			message: $message,
@@ -8179,6 +8322,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return $deletedCount;
 	}//end deleteAllIn()
+
+	/**
+	 * Carry a bulk delete over to the object index: remove the rows of a hard delete, stamp a soft one.
+	 *
+	 * @param array                   $scope      The register id and the schema id.
+	 * @param bool                    $hardDelete Whether the rows were removed.
+	 * @param array<int, string>|null $uuids      The uuids deleted, or null for the whole table.
+	 *
+	 * @psalm-param array{0: int|null, 1: int|null} $scope
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function indexTableDeletion(array $scope, bool $hardDelete, ?array $uuids): void {
+		if ($hardDelete === true) {
+			$this->objectIndex()->forget(registerId: (int)$scope[0], schemaId: (int)$scope[1], uuids: $uuids);
+			return;
+		}
+
+		$this->objectIndex()->markDeleted(registerId: (int)$scope[0], schemaId: (int)$scope[1], uuids: $uuids);
+	}//end indexTableDeletion()
 
 	/**
 	 * Restrict a query to the rows of one register and schema.
@@ -8314,7 +8479,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$qb->delete($tableName)
 			->where($qb->expr()->in(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)));
 
-		return $qb->executeStatement();
+		$deleted = $qb->executeStatement();
+		$this->indexTableDeletion(scope: [$table->register->getId(), $table->schema->getId()], hardDelete: true, uuids: $uuids);
+
+		return $deleted;
 	}//end hardDeleteByUuidsIn()
 
 	/**
@@ -8351,7 +8519,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			->where($qb->expr()->in($uuidCol, $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)))
 			->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
 
-		return $qb->executeStatement();
+		$deleted = $qb->executeStatement();
+		$this->indexTableDeletion(scope: [$table->register->getId(), $table->schema->getId()], hardDelete: false, uuids: $uuids);
+
+		return $deleted;
 	}//end softDeleteByUuidsIn()
 
 	/**
@@ -10650,6 +10821,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		}
 
 		$qb->executeStatement();
+		$this->objectIndex()->record(
+			registerId: (int)$register->getId(),
+			schemaId: (int)$schema->getId(),
+			rows: [
+				[
+					self::METADATA_PREFIX . 'uuid' => $entity->getUuid(),
+					self::METADATA_PREFIX . 'slug' => $restoredSlug,
+					self::METADATA_PREFIX . 'uri' => $entity->getUri(),
+				],
+			]
+		);
 
 		$entity->setDeleted(null);
 		$entity->setUpdated($restoredAt);

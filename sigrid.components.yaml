@@ -414,7 +414,7 @@ components:
       - ".*/lib/Reference/ObjectTeamResourceProvider[.]php"
       - ".*/lib/Reference/TeamResourceDeclaration[.]php"
       - ".*/lib/Reference/TeamResourcePage[.]php"
-      - ".*/lib/Repair/(AddUniqueUuidIndex|AdminUserIds|AdoptOrganisationlessRows|IntakeSourceRegisterSlugsInterface|MarkImplicitCrossOrganisationReadRules|MigratedFlowOrigins|NarrowMagicJsonColumns|OpenSpecialRightsToEveryone|RepairSharedPrincipalLists|SchemaListing)[.]php"
+      - ".*/lib/Repair/(AddUniqueUuidIndex|AdminUserIds|AdoptOrganisationlessRows|BackfillObjectIndex|IntakeSourceRegisterSlugsInterface|MarkImplicitCrossOrganisationReadRules|MigratedFlowOrigins|NarrowMagicJsonColumns|OpenSpecialRightsToEveryone|RepairSharedPrincipalLists|SchemaListing)[.]php"
       - ".*/lib/Repair/Support/RepairPlatform[.]php"
       - ".*/lib/Search/Service/Search/PlaceholderResolver[.]php"
       - ".*/lib/Search/Service/Search/PlaceholderResolverInterface[.]php"

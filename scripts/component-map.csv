@@ -5385,3 +5385,6 @@ Kernel/Contracts/FeatureTogglesInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AlwaysMatchOverrideInterface.php,,Kernel,,,,,Kernel
 Listener/MailMessageLinksListener.php,,Listener,,,,,Integrations
 Service/EmailLinkReconciler.php,,Service,,,,,Integrations
+Db/MagicMapper/MagicObjectIndex.php,,Db,,,,,Core
+Repair/BackfillObjectIndex.php,,Repair,,,,,Core
+Migration/Version1Date20261205120000.php,,Migration,,,,,Core

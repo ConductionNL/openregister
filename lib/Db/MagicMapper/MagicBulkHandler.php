@@ -129,11 +129,13 @@ class MagicBulkHandler {
 	 * @param MagicTableSql               $sql                The connection, the table prefix and the logger
 	 * @param IEventDispatcher            $eventDispatcher    Event dispatcher for business logic hooks
 	 * @param DateTimeNormalizerInterface $dateTimeNormalizer Normaliser for user-supplied datetime input
+	 * @param MagicObjectIndex|null       $objectIndex        The uuid locator each chunk's rows are recorded in (null: none)
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
 		private readonly IEventDispatcher $eventDispatcher,
 		private readonly DateTimeNormalizerInterface $dateTimeNormalizer,
+		private readonly ?MagicObjectIndex $objectIndex = null,
 	) {
 		// The packet size is read on the first bulk write (packetSizeBuffer()), not here:
 		// every OpenRegister request builds this handler and almost none writes in bulk.
@@ -532,7 +534,14 @@ class MagicBulkHandler {
 		foreach ($chunks as $chunkIndex => $chunk) {
 			$this->sql->db->beginTransaction();
 			try {
-				$chunkResults = $this->executeUpsertChunk(run: $command->chunkRun(chunkNumber: ($chunkIndex + 1)), chunk: $chunk);
+				$run = $command->chunkRun(chunkNumber: ($chunkIndex + 1));
+				$chunkResults = $this->executeUpsertChunk(run: $run, chunk: $chunk);
+				// Same transaction as the chunk: one multi-row upsert of the rows just written.
+				$this->objectIndex?->record(
+					registerId: (int)$command->table->register->getId(),
+					schemaId: (int)$command->table->schema->getId(),
+					rows: $run->rows
+				);
 
 				$this->sql->db->commit();
 			} catch (\Throwable $e) {
