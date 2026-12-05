@@ -7,3 +7,5 @@
 - 2026-12-05T12:21:42Z START shipped-flow-update-is-published (2.4 live) on app-lane/or-x2/archive-batch-1
 - 2026-12-05T12:21:42Z ARCHIVED openregister#11926: shipped-flow-update-is-published (2.4 live green: v2 published by nobody, v1 deprecated), retention-linked-destruction-conflict, object-write-templates-nested-fields, a-translatable-string-column-is-text
 - 2026-12-05T12:23:07Z ARCHIVED openregister#11927: kvk-team-today-roster, show-refuses-an-object-of-another-schema, example-set-objects-in-the-set-organisation (all ticked, code on main)
+- 2026-12-05T12:24:48Z START clients-vault-event-flow-triggers (1.3 live) + calculation-pick-operator (archive) on app-lane/or-x2/archive-batch-3
+- 2026-12-05T12:24:48Z ARCHIVED openregister#11928: clients-vault-event-flow-triggers (Vault group live, 133 triggers), calculation-pick-operator
