@@ -96,5 +96,10 @@ reachable through the validator's own tests (`TokenGrantValidatorRefusalTest`).
 - [ ] 6.1 dossiq: write the case `authorization` block in the installer,
       delete `Service/Sharing/CaseAccessPolicy` and `Service/CaseAccessGuard`,
       and drop the call sites to an ordinary read.
+      BLOCKED on dossiq's own change `case-access-declared-not-guarded`
+      (dossiq#8221, leased by a dossiq lane): the authorization block is
+      already in the installer, the deletion (125 lib files) is that change.
 - [ ] 6.2 Name zaakafhandelapp, decidiq and keepiq as adopters in the
       connection registry follow-up, one PR each.
+      BLOCKED: zaakafhandelapp is off limits for lanes; decidiq and keepiq
+      adopt in their own follow-up PR (handed over 5 Dec 08:37Z).
