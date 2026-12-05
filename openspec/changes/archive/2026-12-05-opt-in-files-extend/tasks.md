@@ -68,22 +68,30 @@
 
 > **DEFERRED to a separate cross-repo issue against opencatalogi.** This change cannot land opencatalogi commits in the openregister repo. The following bullets are documentation-only updates that opencatalogi must publish to reflect the new inherited contract. Recommend opening `ConductionNL/opencatalogi#TBD` to track them.
 
-- [ ] 7.1 Update opencatalogi public API docs for `GET /publications/{catalogSlug}/{id}`: document the BREAKING change. Default `@self.files` is now a list of file IDs; full metadata requires `?_extend[]=@self.files` or `?_extend[]=_files`.
-- [ ] 7.2 Update opencatalogi public API docs for `GET /publications/{catalogSlug}`: document the new `@self.files` field in list responses (lightweight IDs by default; opt-in for full metadata; perf warning).
-- [ ] 7.3 Add the same perf warning verbatim to opencatalogi list-endpoint documentation: list-with-extend on files is heavily discouraged and causes degraded performance.
-- [ ] 7.4 Confirm `PublicationsController::attachments()` documentation explicitly notes it is the recommended path for full attachment metadata when many publications need files at once (existing endpoint, unchanged).
+- [x] 7.1 Update opencatalogi public API docs for `GET /publications/{catalogSlug}/{id}`: document the BREAKING change. Default `@self.files` is now a list of file IDs; full metadata requires `?_extend[]=@self.files` or `?_extend[]=_files`.
+  - 2026-12-05 (keepiq overflow): opencatalogi `docs/features/public-api-files-extend.md` documents it for `GET /api/{catalogSlug}/{id}` (the public route; `/publications/...` is the catalog slug `publications`). Brought in line with the live answer (a full file's `id` is a string) in opencatalogi#3532.
+- [x] 7.2 Update opencatalogi public API docs for `GET /publications/{catalogSlug}`: document the new `@self.files` field in list responses (lightweight IDs by default; opt-in for full metadata; perf warning).
+  - 2026-12-05 (keepiq overflow): same document, section 'List endpoints'.
+- [x] 7.3 Add the same perf warning verbatim to opencatalogi list-endpoint documentation: list-with-extend on files is heavily discouraged and causes degraded performance.
+  - 2026-12-05 (keepiq overflow): the warning stands verbatim in that section.
+- [x] 7.4 Confirm `PublicationsController::attachments()` documentation explicitly notes it is the recommended path for full attachment metadata when many publications need files at once (existing endpoint, unchanged).
+  - 2026-12-05 (keepiq overflow): the docs section 'When to use the dedicated attachments endpoint' said so; the `attachments()` docblock now says it too (opencatalogi#3532).
 
 ## 8. Verification
 
 - [x] 8.1 Run `composer check:strict` end-to-end and confirm clean.
   - Each tool run individually on touched files: lint clean, PHPCS clean, PHPStan clean, Psalm clean (one pre-existing unrelated error in ObjectService.php:2737), PHPMD informational only. End-to-end `check:strict` cannot run here because `test:all` requires a Nextcloud test environment — the user runs it via `composer test:docker` against a live stack post-merge.
-- [ ] 8.2 Manual smoke: `curl` opencatalogi show endpoint with and without `_extend[]=@self.files` against a publication with attachments. Confirm shapes match the spec.
+- [x] 8.2 Manual smoke: `curl` opencatalogi show endpoint with and without `_extend[]=@self.files` against a publication with attachments. Confirm shapes match the spec.
+  - 2026-12-05 (keepiq overflow), live on Nextcloud 34 + PostgreSQL 16, OpenRegister main + this fix, opencatalogi development + opencatalogi#3532, anonymous, catalog `publications`, one publication with two files and one without. Show default `[111, 110]`; show `_extend[]=@self.files` two full file objects (id, title, path, accessUrl, downloadUrl, type, size, hash, published).
   - **Checklist for the user.** Suggested commands below.
-- [ ] 8.3 Manual smoke: `curl` opencatalogi list endpoint with and without `_extend[]=@self.files`. Confirm shapes match the spec.
+- [x] 8.3 Manual smoke: `curl` opencatalogi list endpoint with and without `_extend[]=@self.files`. Confirm shapes match the spec.
+  - 2026-12-05 (keepiq overflow): list default `[111, 110]` and `[]`; with extend two full file objects and `[]`. The first run answered no `@self.files` at all for the publication without files, in OpenRegister (response stripper) and in opencatalogi (pruner): both now keep `[]` (this PR, opencatalogi#3532).
   - **Checklist for the user.** Suggested commands below.
-- [ ] 8.4 Manual smoke: confirm `_extend[]=_files` is byte-identical to `_extend[]=@self.files` on the same request.
+- [x] 8.4 Manual smoke: confirm `_extend[]=_files` is byte-identical to `_extend[]=@self.files` on the same request.
+  - 2026-12-05 (keepiq overflow): on OpenRegister's own endpoint the two were already equal. Through opencatalogi the first run answered IDs for `_files` (its public extend allowlist kept only `@self.` entries); with opencatalogi#3532 the show answers are byte-identical and the list answers differ only in the `@self.metrics` timings.
   - **Checklist for the user.** Suggested commands below.
-- [ ] 8.5 Run `/opsx:verify` against this change to confirm artifacts and code agree.
+- [x] 8.5 Run `/opsx:verify` against this change to confirm artifacts and code agree.
+  - 2026-12-05 (keepiq overflow): `openspec validate opt-in-files-extend --strict` valid (Current State moved from the spec into design.md). Requirement by requirement: present on every rendered object, now also after the response strippers (`EmptyValueStripper`, opencatalogi `EmptyValuePruner`, `EmptyValueStripperTest` 5/5 with 2 red on main); IDs by default and full metadata on extend (`RenderObject::hydrateEntityFiles()` via `shouldExtendFiles()`, live above); `_files` in `normalizeMap` and `shouldExtendFiles()`; batched `FileMapper::getFileIdsForObjects()`; docs and BREAKING note in `docs/api/objects.md` and CHANGELOG. The opencatalogi scenario said it needed no code; the live smoke showed two pass-through gaps, so it now names them.
   - **For the user.** Run `/opsx:verify opt-in-files-extend` after merging.
 
 ### Manual smoke commands (for 8.2–8.4)
