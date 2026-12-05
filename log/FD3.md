@@ -359,3 +359,4 @@ RUNNING 2026-12-05T14:17:21Z
 2026-12-05T14:22:15Z thematiq#2980 MERGED as eded8b323ca4cc3b9bbf9cbd3c219ad94d30c482 (by FD3): frankendesk set only, a table's bordered next action (LpTeamLead "Voorrang geven") points La Suite's brand tertiary content token at var(--cn-next-action-color, link blue); the violet 94,92,208 came from La Suite's !important tertiary rule. Full vitest 2883 OK, stylelint/eslint clean. (Launchpad cssVars cannot carry it: CnWidgetWrapper passes only --cn-* names; abandoned launchpad branch fix/frankendesk-priority-action-blue, delete refused by the proxy, no PR.)
 NOTE PIN frankendesk THEMATIQ_REF=eded8b323ca4cc3b9bbf9cbd3c219ad94d30c482
 RUNNING 2026-12-05T14:22:15Z
+MEASURING frankendesk run 47530258190 (boards frankendesk-DqCases,-LpToday,-LpTeamLead,-DqCase; thematiq eded8b3 = #2980, launchpad c54077b dev head, dossiq 00d5cea). RUNNING 2026-12-05T14:23:41Z
