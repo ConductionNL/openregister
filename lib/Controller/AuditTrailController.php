@@ -488,6 +488,18 @@ class AuditTrailController extends Controller {
 			$filters[$key] = ($params[$key] ?? null);
 		}
 
+		// The list reads `action=settings.*` as a prefix; the page query reads it as actionPrefix.
+		if (is_string($filters['action']) === true && str_ends_with($filters['action'], '.*') === true) {
+			$filters['actionPrefix'] ??= substr($filters['action'], 0, -1);
+			$filters['action'] = null;
+		}
+
+		// A known category the request names narrows the page and its export to it.
+		$category = ($params['category'] ?? null);
+		if (is_string($category) === true && AuditCategory::isCategory(value: $category) === true) {
+			$filters['category'] = $category;
+		}
+
 		return array_filter($filters, static fn ($value): bool => $value !== null && $value !== '');
 	}//end pageFilters()
 
