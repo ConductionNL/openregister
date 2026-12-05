@@ -1,2 +1,3 @@
 # or-x8: OpenRegister overflow lane (second account)
 - 2026-12-05T22:23:47Z run start (or-x8, session-20261205T222347-a8d1ab6d); scope or-x8.txt: OR changes outside or-01..12 START lines. Every open OR change checked: blocked (operator data, drains, second instance, other repos, ADR-119, Ruben's calls) or leased (unit-test-coverage, legacy-quality-cleanup, published-file-digest). a-file-text-read 3.1 waits on .github#1022/#1026/#1028 (main, not in this lane's merge authorisation). Going to OVERFLOW order.
+- 2026-12-05T22:35:05Z START OVERFLOW dossiq/advice-onto-task: re-verify and merge or-10's queued #8417 #8423 #8428 (lease lapsed 22:28Z), then 4.3 card; branch app-lane/or-x8/advice-onto-task-verify (lease overflow-dossiq-advice-onto-task)
