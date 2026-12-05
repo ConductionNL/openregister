@@ -16,3 +16,4 @@ DONE
 - 2026-12-05T09:47:55Z OVERFLOW run start
 - 2026-12-05T09:59:55Z START OVERFLOW dossiq/competitor-parity-2026-09 (15.4 served create form) branch app-lane/buildiq/competitor-parity-2026-09-buildiq (buildiq half), dossiq half to follow on app-lane/buildiq/competitor-parity-2026-09
 - 2026-12-05T13:52:47Z RESUME OVERFLOW dossiq/competitor-parity-2026-09: buildiq half merged (buildiq#2088). Left: 15.4 drafts. nextcloud-vue draftFrom (CnFormDialog offers a served draft) on app-lane/buildiq/competitor-parity-2026-09-nextcloud-vue, then dossiq on app-lane/buildiq/competitor-parity-2026-09
+- 2026-12-05T14:02:39Z MERGED nextcloud-vue#2873 (9c7169c1) draftFrom. dossiq half pushed on app-lane/buildiq/competitor-parity-2026-09, waits on nc-vue -dev publish
