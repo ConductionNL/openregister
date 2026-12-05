@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\BackgroundJob\CalendarRecomputeJobInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuardInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -60,12 +61,14 @@ class WorkingCalendarChangedListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param IJobList        $jobs   The job queue.
-	 * @param LoggerInterface $logger The logger.
+	 * @param IJobList                           $jobs   The job queue.
+	 * @param LoggerInterface                    $logger The logger.
+	 * @param WorkingCalendarWriteGuardInterface $guard  Recognises a working calendar by its schema's slug.
 	 */
 	public function __construct(
 		private readonly IJobList $jobs,
 		private readonly LoggerInterface $logger,
+		private readonly WorkingCalendarWriteGuardInterface $guard,
 	) {
 	}//end __construct()
 
@@ -189,7 +192,8 @@ class WorkingCalendarChangedListener implements IEventListener {
 	 * @return bool True when it is.
 	 */
 	private function isWorkingCalendar(ObjectEntity $object): bool {
-		return (str_contains((string)$object->getSchema(), self::SCHEMA) === true);
+		// A stored object names its schema by id, so the slug is looked up, as the write guard does.
+		return $this->guard->isWorkingCalendar(object: $object);
 	}//end isWorkingCalendar()
 
 	/**
