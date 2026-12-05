@@ -201,22 +201,22 @@ class PermissionHandlerTokenCeilingTest extends TestCase {
 				tokenId: 'leverancier'
 			), target: new TokenGrantTarget(schemaSlug: 'zaak', registerSlug: 'zaken')));
 
-		$this->assertTrue(TokenGrantNarrower::declaresNoRules(authorization: $block));
+		$this->assertTrue(condition: TokenGrantNarrower::declaresNoRules(authorization: $block));
 		$this->assertTrue(
-			$this->handler()->hasGroupPermission(
+			condition: $this->handler()->hasGroupPermission(
 				request: (new GroupRuleRequest(authorization: $block, action: 'read'))
 					->forGroup(groupId: 'leveranciers', userGroup: 'leveranciers')
 					->forUser(userId: 'leverancier', objectOwner: null)
 			),
-			'the verb the token holds is open on a schema that declares no rules'
+			message: 'the verb the token holds is open on a schema that declares no rules'
 		);
 		$this->assertFalse(
-			$this->handler()->hasGroupPermission(
+			condition: $this->handler()->hasGroupPermission(
 				request: (new GroupRuleRequest(authorization: $block, action: 'update'))
 					->forGroup(groupId: 'leveranciers', userGroup: 'leveranciers')
 					->forUser(userId: 'leverancier', objectOwner: 'leverancier')
 			),
-			'and the ceiling still refuses the verbs it does not hold'
+			message: 'and the ceiling still refuses the verbs it does not hold'
 		);
 	}//end testAReadOnlyTokenReadsADefaultOpenSchema()
 
@@ -233,9 +233,9 @@ class PermissionHandlerTokenCeilingTest extends TestCase {
 				tokenId: 'leverancier'
 			), target: new TokenGrantTarget(schemaSlug: 'zaak', registerSlug: 'zaken')));
 
-		$this->assertFalse(TokenGrantNarrower::declaresNoRules(authorization: $block));
+		$this->assertFalse(condition: TokenGrantNarrower::declaresNoRules(authorization: $block));
 		$this->assertFalse(
-			$this->handler()->hasGroupPermission(
+			condition: $this->handler()->hasGroupPermission(
 				request: (new GroupRuleRequest(authorization: $block, action: 'read'))
 					->forGroup(groupId: 'leveranciers', userGroup: 'leveranciers')
 					->forUser(userId: 'leverancier', objectOwner: null)
