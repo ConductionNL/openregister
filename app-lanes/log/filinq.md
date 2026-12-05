@@ -44,3 +44,4 @@ DONE
 - 2026-12-05T19:40:13Z START OVERFLOW openregister/flow-typed-principals 7.4 (PHPMD structural: UserTaskNode, UserTaskPerformers, TaskMapper, TaskInboxCriteria) branch app-lane/filinq/flow-typed-principals
 - 2026-12-05T20:27:59Z PR openregister#12448 OVERFLOW openregister/flow-typed-principals 7.4: PHPMD structural findings cleared (UserTaskConfigForm, UserTaskAgentRequest split out of UserTaskNode/UserTaskPerformers; reasoned suppressions on TaskMapper/TaskInboxCriteria), 2 new unit tests, Flow 3268 + Db 6921 unit OK; merge refused, MERGE PLEASE queued. 7.4 stays open for the l10n gates (red at HEAD) and a full-suite pass. Lease released.
 - 2026-12-05T20:27:59Z OVERFLOW run end: 1 PR for the coordinator (openregister#12448). No leases held.
+- 2026-12-05T20:37:24Z OVERFLOW run start
