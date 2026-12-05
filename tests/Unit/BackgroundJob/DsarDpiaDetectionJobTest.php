@@ -204,6 +204,47 @@ class DsarDpiaDetectionJobTest extends TestCase {
 	}//end testTheFlagIsWrittenOnTheFoundRowByItsUuid()
 
 	/**
+	 * Rows found as entities (what findAll returns on a live instance) are
+	 * grouped and flagged, not skipped.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreGroupedAndFlagged(): void {
+		$this->wirePack(dpiaDetection: ['threshold' => 2, 'windowDays' => 30, 'groupBy' => ['type']]);
+		$entities = [];
+		foreach (['a', 'b'] as $uuid) {
+			$entity = $this->createMock(ObjectEntity::class);
+			$entity->method('jsonSerialize')->willReturn($this->renderedCase(uuid: $uuid, flagged: false));
+			$entities[] = $entity;
+		}
+
+		$this->objectService->method('findAll')->willReturn($entities);
+
+		$written = [];
+		$this->objectService->method('find')->willReturnCallback(
+			function ($id) {
+				$entity = new ObjectEntity();
+				$entity->setUuid((string)$id);
+				$entity->setObject(['type' => 'access', 'dpiaRequired' => false]);
+				return $entity;
+			}
+		);
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$written) {
+				$written[] = $options->uuid;
+				$saved = new ObjectEntity();
+				$saved->setUuid((string)$options->uuid);
+				return $saved;
+			}
+		);
+		$this->auditTrailMapper->method('recordObjectEvent')->willReturn($this->createMock(\OCA\OpenRegister\Db\AuditTrail::class));
+
+		$this->runJob();
+
+		$this->assertEqualsCanonicalizing(['a', 'b'], $written);
+	}//end testEntityRowsAreGroupedAndFlagged()
+
+	/**
 	 * Re-run over a fully-flagged group: no write, no audit (idempotent),
 	 * and the manual flag is never cleared (ratchet).
 	 *

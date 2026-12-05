@@ -33,6 +33,28 @@ import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const API_BASE = '/index.php/apps/openregister/api'
+const NOTIFICATIONS = '/ocs/v2.php/apps/notifications/api/v2/notifications'
+
+/**
+ * The notification subjects one user has, read with that user's basic auth
+ * (`user:password`, from the seed script's OR_DSAR_*_AUTH exports).
+ *
+ * @param request The Playwright request context.
+ * @param auth    `user:password`.
+ * @return The subjects, newest first.
+ */
+async function subjectsOf(request: import('@playwright/test').APIRequestContext, auth: string): Promise<string[]> {
+	const response = await request.get(NOTIFICATIONS, {
+		headers: {
+			Authorization: `Basic ${Buffer.from(auth).toString('base64')}`,
+			'OCS-APIRequest': 'true',
+			Accept: 'application/json',
+		},
+	})
+	expect(response.status()).toBe(200)
+	const body = await response.json()
+	return body.ocs.data.map((n: { subject: string }) => n.subject)
+}
 
 test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 	test.use({ storageState: STORAGE_STATE })
@@ -76,6 +98,12 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 		)
 		const body = await after.json()
 		expect(['reminder', 'escalation', 'breached']).toContain(body.escalationTier)
+
+		const handler = process.env.OR_DSAR_HANDLER_AUTH
+		if (handler) {
+			const subjects = await subjectsOf(request, handler)
+			expect(subjects.filter((s) => s.includes(body.subjectId) && /Herinnering|Reminder/.test(s))).toHaveLength(1)
+		}
 	})
 
 	/**
@@ -100,6 +128,14 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 		const body = await after.json()
 		expect(body.escalationTier).toBe('breached')
 		expect(body.breachedAt).toBeTruthy()
+
+		for (const auth of [process.env.OR_DSAR_HANDLER_AUTH, process.env.OR_DSAR_OFFICER_AUTH]) {
+			if (!auth) {
+				continue
+			}
+			const subjects = await subjectsOf(request, auth)
+			expect(subjects.filter((s) => s.includes(body.subjectId) && /Overschreden|Breached/.test(s))).toHaveLength(1)
+		}
 	})
 
 	/**
@@ -124,5 +160,12 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 		)
 		const body = await after.json()
 		expect(body.dpiaRequired).toBe(true)
+
+		// The seed runs detection twice: one notification per case, not two.
+		const officer = process.env.OR_DSAR_OFFICER_AUTH
+		if (officer) {
+			const subjects = await subjectsOf(request, officer)
+			expect(subjects.filter((s) => s.endsWith(` ${body.subjectId}`) && /DPIA/.test(s))).toHaveLength(1)
+		}
 	})
 })
