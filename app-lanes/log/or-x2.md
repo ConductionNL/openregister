@@ -78,3 +78,4 @@
 - 2026-12-05T18:11:10Z MERGED openregister#12305 (a06fe728): platform-provided-capabilities 3.1 pass 13, DeleteSchemaObjects off the ratchet (18 -> 17 files), 6 new keys
 - 2026-12-05T18:13:44Z MERGED openregister#12310 (7c0e31f5): platform-provided-capabilities 3.1 pass 14, LLMConfigModal off the ratchet (17 -> 16 files), hand-built plurals gone, 5 new keys
 - 2026-12-05T18:16:47Z MERGED openregister#12312 (a51ce0bb): platform-provided-capabilities 3.1 pass 15, RbacTable off the ratchet (16 -> 15 files), 5 new keys + Group filled in 34 locales
+- 2026-12-05T18:21:40Z MERGED openregister#12313 (13a9e4a2): platform-provided-capabilities 3.1 pass 16, ImportConfiguration off the ratchet (15 -> 14 files), 15 new keys
