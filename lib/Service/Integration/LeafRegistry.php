@@ -130,7 +130,7 @@ class LeafRegistry implements LeafRegistryInterface {
 	 *
 	 * @return bool Whether it may register.
 	 *
-	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
 	 */
 	private function renderSurfaceCanRender(LeafDescriptor $descriptor): bool {
 		$providingApp = self::renderSurfaceApp(descriptor: $descriptor);

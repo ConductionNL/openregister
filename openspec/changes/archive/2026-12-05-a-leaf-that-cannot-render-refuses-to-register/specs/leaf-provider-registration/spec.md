@@ -2,26 +2,28 @@
 
 ## ADDED Requirements
 
-### Requirement: A leaf that cannot render refuses to register (REQ-LPR-020)
+### Requirement: A render leaf whose app ships no bundle is reported (REQ-LPR-020)
 
-A contributed leaf declaring the render-surface kind SHALL be refused when the
-app that provides it ships no leaf bundle, and the refusal SHALL name the leaf,
-the providing app and the file the app must build. A leaf that declares no render
-surface, a leaf provided by OpenRegister itself, and a leaf whose providing app is
-disabled or unresolvable SHALL NOT be refused for this reason.
+A contributed leaf declaring the render-surface kind whose providing app ships no
+leaf bundle (`js/<app>-leaves.js`) SHALL be reported, naming the leaf, the
+providing app and the file the app must build. It SHALL still register, unless it
+declares the shared `leaves` entry (REQ-LPR-021): whether a bundle reaches the page
+is a fact about the page, and an app may load its own script on every page. A leaf
+that declares no render surface, a leaf provided by OpenRegister itself, and a leaf
+whose providing app is disabled or unresolvable SHALL NOT be reported for this reason.
 
-#### Scenario: a render surface with no bundle is refused
+#### Scenario: a render surface with no bundle is reported
 
 - **GIVEN** an enabled app that ships no `js/<app>-leaves.js`
-- **WHEN** it contributes a render-surface leaf
-- **THEN** the leaf is not registered
-- **AND** the refusal names the file the app must build
+- **WHEN** it contributes a render-surface leaf that declares no load strategy
+- **THEN** the leaf registers
+- **AND** the report names the leaf, the app and the file the app must build
 
 #### Scenario: a data provider needs no bundle
 
 - **GIVEN** the same app
 - **WHEN** it contributes a data-provider leaf
-- **THEN** the leaf registers
+- **THEN** the leaf registers and nothing is reported
 
 #### Scenario: a built-in leaf rides the platform's own bundle
 
@@ -29,14 +31,14 @@ disabled or unresolvable SHALL NOT be refused for this reason.
 - **WHEN** it is contributed
 - **THEN** it registers
 
-#### Scenario: a disabled app is reported, not refused
+#### Scenario: a disabled app is reported unusable
 
 - **GIVEN** a render-surface leaf whose providing app is disabled
 - **WHEN** it is contributed
 - **THEN** it registers and is reported unusable
 - @e2e exclude {registration behaviour, covered by unit tests}
 
-### Requirement: A leaf descriptor takes the flat named arguments the apps are written against (REQ-LPR-021)
+### Requirement: A leaf descriptor takes the flat named arguments the apps are written against (REQ-LPR-022)
 
 `LeafDescriptor` SHALL accept, beside its identity, availability and rendering value objects, the flat named arguments `id`, `label`, `icon`, `kinds`, `requiredApp`, `group`, `surfaces`, `referenceType`, `requiresPermission`, `renderMode` and `loadStrategy`, and build the same descriptor from them. A value object, when given, SHALL win over the flat fields of its face. A descriptor with neither an identity nor an id, a label and an icon SHALL be refused with an `InvalidArgumentException`.
 

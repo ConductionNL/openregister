@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ResourceWriteAnswers;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ConfigurationsControllerServices;
 use OCA\OpenRegister\Db\Configuration;
@@ -187,7 +188,11 @@ class ConfigurationsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Admin privileges required'], statusCode: 403);
 		}
 
-		$data = self::newConfigurationData(params: $this->request->getParams());
+		$data    = self::newConfigurationData(params: $this->request->getParams());
+		$missing = ResourceWriteAnswers::missingField(data: $data, fields: ['title']);
+		if ($missing !== null) {
+			return $missing;
+		}
 
 		try {
 			return new JSONResponse(
@@ -195,7 +200,7 @@ class ConfigurationsController extends Controller {
 				statusCode: 201
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to create configuration: ' . $e->getMessage()], statusCode: 400);
+			return ResourceWriteAnswers::failed(error: $e, noun: 'Configuration', verb: 'create');
 		}
 	}//end create()
 
@@ -322,7 +327,7 @@ class ConfigurationsController extends Controller {
 				data: $this->configurationMapper->updateFromArray(id: $id, data: $data)
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to update configuration: ' . $e->getMessage()], statusCode: 400);
+			return ResourceWriteAnswers::failed(error: $e, noun: 'Configuration', verb: 'update');
 		}
 	}//end update()
 
@@ -400,7 +405,7 @@ class ConfigurationsController extends Controller {
 			$this->configurationMapper->delete($configuration);
 			return new JSONResponse(data: null, statusCode: 204);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to delete configuration: ' . $e->getMessage()], statusCode: 400);
+			return ResourceWriteAnswers::failed(error: $e, noun: 'Configuration', verb: 'delete');
 		}
 	}//end destroy()
 

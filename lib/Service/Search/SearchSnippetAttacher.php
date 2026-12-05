@@ -40,10 +40,12 @@ use Throwable;
  * schema's definitions keep a write-only or encrypted property out, and a row
  * whose schema cannot be read gets no snippet (fail closed).
  *
- * 🔑 NO CONTENT SNIPPET YET. A content snippet needs the anonymised copy's
- * verification verdict (`redaction-release-safeguards`); until a file carries
- * one, a content hit gets no snippet (task 2.4), so only property hits are
- * quoted here.
+ * 🔑 A CONTENT HIT QUOTES A CLEAN, PUBLISHED COPY ONLY. A row the content
+ * search found through a file (`@self.matchedFileId`) and that has no
+ * property passage asks {@see ContentSnippetFinder}, which quotes only an
+ * anonymised copy whose stored verdict is `clean`, that is published and
+ * that the caller may read. Without a finder (or for any other content hit)
+ * the row gets no snippet.
  *
  * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
@@ -66,14 +68,16 @@ final class SearchSnippetAttacher {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface $schemas  Where a row's schema definitions are read.
-	 * @param SnippetBuilder        $snippets Builds the passage under the safety rules.
+	 * @param SchemaMapperInterface     $schemas  Where a row's schema definitions are read.
+	 * @param SnippetBuilder            $snippets Builds the passage under the safety rules.
+	 * @param ContentSnippetFinder|null $content  Quotes a content hit from a clean published copy; null quotes none.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly SnippetBuilder $snippets = new SnippetBuilder(),
+		private readonly ?ContentSnippetFinder $content = null,
 	) {
 	}//end __construct()
 
@@ -141,6 +145,10 @@ final class SearchSnippetAttacher {
 		$values = $row;
 		unset($values['@self']);
 		$snippet = $this->snippets->forProperty(search: $search, object: $values, properties: $properties);
+		if ($snippet === null && $this->content !== null) {
+			$snippet = $this->content->find(search: $search, row: $row);
+		}
+
 		if ($snippet !== null) {
 			$row['@self']['snippet'] = $snippet;
 		}
