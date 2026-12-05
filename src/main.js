@@ -19,6 +19,8 @@ import menuLayout from './menu-layout.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
 import { registerLibraryTranslations } from './services/libraryTranslations.js'
+import { dashboardStore, searchTrailStore } from './store/store.js'
+import { isDashboardPath, startDashboardReads } from './views/dashboard/dashboardEarlyReads.js'
 
 // The library's stylesheet is not imported here: the build copies it to
 // css/nextcloud-vue.css and templates/index.php links it, so the browser keeps
@@ -358,6 +360,12 @@ const app = createApp({
 app.mixin({ methods: { t, n } })
 app.use(pinia)
 app.use(router)
+
+// A page that opens on the Dashboard starts its widget reads now, while the
+// app renders, instead of when the view mounts after it (dashboardEarlyReads).
+if (isDashboardPath(window.location.pathname.slice(routerBase().replace(/\/$/, '').length))) {
+	startDashboardReads({ dashboardStore, searchTrailStore })
+}
 
 // ⚠️ Mount on the app's OWN host element (templates/index.php renders
 // `<div id="openregister">`), NOT on `#content`.

@@ -12,6 +12,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import DashboardIndex from './DashboardIndex.vue'
 import { dashboardStore, registerStore, schemaStore, searchTrailStore } from '../../store/store.js'
+import { startDashboardReads } from './dashboardEarlyReads.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
@@ -135,6 +136,34 @@ describe('DashboardIndex — mounted with its own setup', () => {
 		expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
 		expect(dashboardStore.setDateRange).toHaveBeenCalledTimes(1)
 		expect(searchTrailStore.fetchStatistics).toHaveBeenCalledTimes(1)
+	})
+
+	it('takes over the reads main.js started for the opening page instead of sending them again', async () => {
+		stores()
+		startDashboardReads({ dashboardStore, searchTrailStore })
+
+		await mountPage()
+
+		expect(dashboardStore.preloadRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllPanels).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.setDateRange).toHaveBeenCalledTimes(1)
+		expect(searchTrailStore.fetchStatistics).toHaveBeenCalledTimes(1)
+		expect(searchTrailStore.fetchPopularTerms).toHaveBeenCalledTimes(1)
+		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(1)
+		expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
+	})
+
+	it('shows the empty search-trail widgets when a started read failed', async () => {
+		stores({ searchTrail: { fetchStatistics: jest.fn().mockRejectedValue(new Error('down')) } })
+		startDashboardReads({ dashboardStore, searchTrailStore })
+		const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+
+		const wrapper = await mountPage()
+
+		expect(error).toHaveBeenCalledWith('Error loading search trail data:', expect.any(Error))
+		expect(wrapper.text()).toContain('No search terms data available')
+		error.mockRestore()
 	})
 
 	it('fills the KPI cards from the stores and says when the widgets are empty', async () => {

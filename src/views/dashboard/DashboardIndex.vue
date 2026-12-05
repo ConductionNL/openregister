@@ -177,6 +177,7 @@ import {
 	liveCollectionLifecycle,
 	liveCollectionMethods,
 } from '../../composables/liveCollectionSubscription.js'
+import { takeDashboardReads } from './dashboardEarlyReads.js'
 import {
 	chartRows,
 	dashboardWidgets,
@@ -464,14 +465,23 @@ export default {
 	async mounted() {
 		this.syncLiveSubscription()
 		this.loadPersistedRange()
-		// The page and its sidebar show the System Totals, the Orphaned Items
-		// and the charts: a totals-only read, not every register's entry with
-		// its full schemas (megabytes on an install with hundreds of schemas).
-		dashboardStore.preloadRegisters()
-		dashboardStore.fetchAllPanels()
-		dashboardStore.fetchAllChartData()
+		// When the page opened on the Dashboard, main.js already started the
+		// widget reads while the app was being created: take them over.
+		const started = takeDashboardReads(this.kpiRange)
+		if (started === null) {
+			// The page and its sidebar show the System Totals, the Orphaned Items
+			// and the charts: a totals-only read, not every register's entry with
+			// its full schemas (megabytes on an install with hundreds of schemas).
+			dashboardStore.preloadRegisters()
+			dashboardStore.fetchAllPanels()
+			dashboardStore.fetchAllChartData()
+		}
 		registerStore.refreshRegisterList()
 		schemaStore.refreshSchemaList()
+		if (started !== null) {
+			this.keepSearchTrailOutcomes(await started.searchTrail)
+			return
+		}
 		// Fetch the range-driven audit-trail chart for the active range so the
 		// Events KPI can sum it (no-op for "all time", which uses log totals).
 		dashboardStore.setDateRange(this.kpiRange.from, this.kpiRange.till)
@@ -604,6 +614,17 @@ export default {
 				}),
 				searchTrailStore.fetchPopularTerms(),
 			])
+			this.keepSearchTrailOutcomes(outcomes)
+		},
+
+		/**
+		 * Show the empty search-trail widgets when one of the two reads failed.
+		 *
+		 * @param {Array<{status: string, reason?: Error}>} outcomes The settled reads.
+		 * @return {void}
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 */
+		keepSearchTrailOutcomes(outcomes) {
 			const failed = outcomes.find((outcome) => outcome.status === 'rejected')
 			if (failed) {
 				console.error('Error loading search trail data:', failed.reason)
