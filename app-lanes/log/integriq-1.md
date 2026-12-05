@@ -10,3 +10,5 @@ PHASE 1 BUILD
 PHASE 2 BOARD COMPARISON
 - 2026-12-05T07:44:17Z board pass: Authenticatie section vs IqManageConnections fixed (#4323: trust column, Dutch, full width, phpmd). Other in-scope boards untouched by this run's changes.
 PHASE 3 TESTING
+2026-12-05T08:33:22Z duplicate firing ended at once: lease app-integriq-1 held by integriq-1-20261205T071847-557a470a (expires 15:18Z, last log write 07:44Z, last PR 07:46Z); PHASE 3 TESTING stays with that run
+PHASE 3 TESTING
