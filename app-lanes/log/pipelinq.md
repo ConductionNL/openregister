@@ -6,3 +6,7 @@
 - 2026-12-05T11:54:48Z PHASE 2 BOARD COMPARISON
 - 2026-12-05T12:09:45Z BOARD COMPARISON done: lead page header at 1440x900 unchanged against zuidwaard/PqLead (Laten ondertekenen sits under Meer); no board draws the signing dialog. Live fix merged pipelinq#4639 (befa115b).
 - 2026-12-05T12:09:45Z PHASE 3 TESTING
+- 2026-12-05T12:16:43Z TESTING: composer check:strict on development: psalm 10 + phpstan 1 reds, none from this lane; psalm fixed in pipelinq#4641 (45a7ae74); phpstan CompanyRegistryHttp::$logger left (logging the URL would leak the KvK key). npm run lint 0 errors. portal-sign live: request, mail, sign (portal receiver), decline, 409, 422 all hold; 27.1 left open on the substantial-assurance portal sign-in and filinq's linkless signer mail (NOTE).
+- 2026-12-05T12:16:43Z PHASE 4 ARCHIVE: no change of pipelinq has all tasks ticked (each open task is blocked and named in its tasks.md or the NOTE lines); client-messages-in-the-customer-portal is helper-pipelinq-1's. Nothing to archive.
+- 2026-12-05T12:16:43Z DONE
+- 2026-12-05T12:17:03Z run end: overflow left for the next hourly run (live stack not kept between runs). Merged this run: pipelinq#4637 #4639 #4641. Leases released.
