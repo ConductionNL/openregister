@@ -48,6 +48,8 @@ use OCP\IRequest;
  * object it was opened for; anyone else is answered 404.
  *
  * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Four routes, each with its access check, session lookup and refusals.
  */
 class ChunkedUploadController extends Controller {
 

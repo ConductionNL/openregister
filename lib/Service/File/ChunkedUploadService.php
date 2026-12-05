@@ -59,6 +59,8 @@ use Throwable;
  * the path `FilesController::create()` uses, so it gets the same upload checks.
  *
  * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Session, parts storage, assembly, hashing and the shared upload checks belong to one flow.
  */
 class ChunkedUploadService {
 
@@ -449,6 +451,8 @@ class ChunkedUploadService {
 	 * Now, from the clock.
 	 *
 	 * @return DateTime
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The clock seam itself.
 	 */
 	private function now(): DateTime {
 		return DateTime::createFromImmutable($this->clock->now());
