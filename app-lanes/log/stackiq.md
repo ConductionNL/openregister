@@ -23,3 +23,4 @@ DONE
 - 2026-12-05T14:16:52Z OVERFLOW run end (dossiq: every open change gated or leased; openregister or-12/or-11/or-10 tails all blocked or leased; took or-09's object-level-sharing widget half)
 - 2026-12-05T14:52:30Z OVERFLOW run start
 - 2026-12-05T14:56:26Z START OVERFLOW openregister/migration-pack-editor-ui 5.2 (live on a rig with stackiq) branch app-lane/stackiq/migration-pack-editor-ui
+- 2026-12-05T15:03:10Z FOUND live: stackiq's SeedCmdbImportPacks fails on OR main (create() lost its builtin flag for seedBuiltin(), update() its read time for revise(PackRevision)): no stackiq pack is stored, the CMDB import cannot use edited packs. Fix on branch app-lane/stackiq/migration-pack-editor-ui-stackiq.
