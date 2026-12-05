@@ -186,8 +186,8 @@ test.describe('Tables page bulk jobs', () => {
 	})
 
 	test('Export sends the filtered set as one job and fills one CSV in Files', async ({ page }) => {
-		// More records than one page of ten, so "Select all N matching" is offered.
-		for (let i = 0; i < 9; i++) {
+		// More records than one page, so "Select all N matching" is offered.
+		for (let i = 0; i < 30; i++) {
 			const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Extra ${i}`, prioriteit: 'laag' } })
 			expect(created.status(), await created.text()).toBe(201)
 			const body = await created.json()
@@ -205,22 +205,22 @@ test.describe('Tables page bulk jobs', () => {
 		await clearDialogs(page)
 		await pick(page, 0, REGISTER_TITLE)
 		await pick(page, 1, SCHEMA_TITLE)
-		const pageSize = page.locator('.cn-pagination__page-size-select')
-		await pageSize.click()
-		await page.getByRole('option', { name: '10', exact: true }).click()
-		await expect(page.locator('table tbody tr')).toHaveCount(10)
+		await expect(page.getByText(`of ${total}`).first()).toBeVisible({ timeout: 30_000 })
+		expect(await page.locator('table tbody tr').count()).toBeLessThan(total)
 
 		await page.locator('table thead input[type="checkbox"]').first().check({ force: true })
 		const strip = page.locator('[data-testid="cn-selection-strip"]')
 		await strip.locator('[data-testid="cn-select-all-matching"]').click()
 		await expect(strip.locator('[data-testid="cn-select-page-only"]')).toBeVisible()
 
-		await page.getByRole('button', { name: 'Export', exact: true }).first().click()
-		const dialog = page.locator('[data-testid-modal="cn-mass-export-dialog"]').first()
+		// Export sits in the Actions menu beside Import.
+		await page.getByRole('button', { name: 'Actions' }).first().click()
+		await page.getByRole('menuitem', { name: 'Export' }).click()
+		const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-testid-modal="cn-mass-export-dialog"]') })
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
-		await page.locator('.cn-mass-export, [data-testid-modal="cn-mass-export-dialog"]').getByRole('button', { name: 'Export' }).last().click()
+		await dialog.getByRole('button', { name: 'Export', exact: true }).click()
 		await expect(page.locator('[data-testid-modal="cn-mass-export-dialog"][data-testid-phase="result"]')).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText(/fills Exports\/.+\.csv in your Files/)).toBeVisible()
+		await expect(page.getByText(/fills Exports\/.+\.csv in your Files/).first()).toBeVisible()
 
 		expect(jobPosts).toHaveLength(1)
 		const job = jobPosts[0]

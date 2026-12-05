@@ -49,9 +49,15 @@ describe('bulkEditConfig', () => {
 })
 
 describe('bulkListQuery', () => {
-	it('is the search with empty values dropped', () => {
+	it('is the search with empty values dropped, without register and schema', () => {
 		expect(bulkListQuery({ register: 5, schema: 12, _search: 'appel', _order: { title: 'asc' }, _watching: null, _page: 3 }))
-			.toEqual({ register: 5, schema: 12, _search: 'appel', _order: { title: 'asc' }, _page: 3 })
+			.toEqual({ _search: 'appel', _order: { title: 'asc' }, _page: 3 })
+	})
+
+	it('flattens the filters into one key per field, as the search store sends them', () => {
+		expect(bulkListQuery({ register: 5, schema: 12, filters: { prioriteit: ['hoog'], status: [], kleur: 'rood' } }))
+			.toEqual({ prioriteit: ['hoog'], kleur: 'rood' })
+		expect(bulkListQuery({ register: 5, schema: 12, filters: [] })).toEqual({})
 	})
 
 	it('is null until a register and a schema are chosen', () => {
