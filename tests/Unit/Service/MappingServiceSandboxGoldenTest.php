@@ -87,8 +87,7 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 	}
 
 	private function twig(MappingService $service): Environment {
-		$prop = new ReflectionProperty(MappingService::class, 'twig');
-		return $prop->getValue($service);
+		return (new \ReflectionMethod(MappingService::class, 'twig'))->invoke($service);
 	}
 
 	private function policyList(SecurityPolicy $policy, string $name): array {
@@ -154,6 +153,15 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 
 		$this->assertSame('from-app', $this->render($service, '{{ contributed() }}'));
 		$this->assertContains('contributed', $this->policyList($policy, 'allowedFunctions'));
+	}
+
+	public function testConstructionDispatchesNothing(): void {
+		// A contributor that resolves services depending on MappingService (integriq) recursed
+		// forever when the event fired from the constructor; it fires on first render instead.
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->expects($this->never())->method('dispatchTyped');
+		$events->expects($this->never())->method('dispatch');
+		$this->service($events);
 	}
 
 	public function testThrowingContributorIsLoggedAndIgnored(): void {
