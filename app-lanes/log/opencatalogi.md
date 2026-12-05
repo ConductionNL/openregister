@@ -8,3 +8,4 @@ PHASE 2 BOARD COMPARISON
 2026-12-05T07:36:51Z board comparison: no screen touched this run (schema annotation, docs, CI seed); nothing to compare
 PHASE 3 TESTING
 2026-12-05T08:44:08Z run 2 start (takes over from run 1, silent since 07:42); continuing PHASE 3 TESTING
+2026-12-05T09:00:36Z run 2 stack up: NC 34.0.6 + PostgreSQL 16.14 (embedded, :55432), OpenRegister main, opencatalogi development ef50fb1, ci-seed.sh green; npm lint/format/check:l10n/l10n-js/manifest/schema-l10n green on ef50fb1
