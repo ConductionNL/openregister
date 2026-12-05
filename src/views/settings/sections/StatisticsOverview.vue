@@ -1,8 +1,8 @@
 <template>
 	<div>
 		<SettingsSection
-			name="System Statistics"
-			description="Overview of your Open Register data and potential issues"
+			:name="t('openregister', 'System statistics')"
+			:description="t('openregister', 'Overview of your Open Register data and potential issues')"
 			:loading="loadingStats"
 			:loadingMessage="t('openregister', 'Loading statistics...')">
 			<template #actions>
@@ -14,7 +14,7 @@
 						<NcLoadingIcon v-if="loadingStats" :size="20" />
 						<Refresh v-else :size="20" />
 					</template>
-					Refresh
+					{{ t('openregister', 'Refresh') }}
 				</NcButton>
 			</template>
 
@@ -71,7 +71,7 @@
 															:size="16" />
 														<Delete v-else :size="16" />
 													</template>
-													Clear All
+													{{ t('openregister', 'Clear all') }}
 												</NcButton>
 												<span v-else>-</span>
 											</template>
@@ -89,12 +89,9 @@
 				<!-- Rebase Action -->
 				<div v-if="hasWarnings" class="rebase-section">
 					<div class="rebase-warning">
-						<h4>🔧 Data Maintenance Required</h4>
+						<h4>🔧 {{ t('openregister', 'Data maintenance required') }}</h4>
 						<p class="rebase-description">
-							Your system has objects or logs that require attention.
-							You can fix these issues by running a rebase operation
-							which will recalculate deletion times and assign default
-							owners/organizations to unassigned objects.
+							{{ t('openregister', 'Your system has objects or logs that need attention. A rebase recalculates deletion times and gives objects without an owner or organisation the default one.') }}
 						</p>
 						<div class="rebase-actions">
 							<NcButton
@@ -107,8 +104,8 @@
 								</template>
 								{{
 									rebasing
-										? 'Rebasing...'
-										: 'Rebase All Objects and Logs'
+										? t('openregister', 'Rebasing…')
+										: t('openregister', 'Rebase all objects and logs')
 								}}
 							</NcButton>
 						</div>
@@ -118,12 +115,9 @@
 				<!-- Mass Validate Action -->
 				<div class="mass-validate-section">
 					<div class="mass-validate-info">
-						<h4>🔄 Mass Validate Objects</h4>
+						<h4>🔄 {{ t('openregister', 'Mass validate objects') }}</h4>
 						<p class="mass-validate-description">
-							Re-save all objects in the system to trigger business
-							logic validation and processing. This ensures all objects
-							are properly processed according to current rules and
-							schemas.
+							{{ t('openregister', 'Save every object again to rerun validation and processing, so every object follows the current rules and schemas.') }}
 						</p>
 						<div class="mass-validate-actions">
 							<NcButton
@@ -140,8 +134,8 @@
 								</template>
 								{{
 									massValidating
-										? 'Validating...'
-										: 'Mass Validate Objects'
+										? t('openregister', 'Validating…')
+										: t('openregister', 'Mass validate objects')
 								}}
 							</NcButton>
 						</div>
