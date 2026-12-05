@@ -57,7 +57,10 @@
 
 ## 7. Handover
 
-- [ ] 7.1 Give the pipelinq lane the object shape `customer-satisfaction-closed-loop` runs its campaign on, and agree what pipelinq owns of the reminder schedule.
-- [ ] 7.2 Give the dossiq lane the one declaration it needs: which case types fire a survey on closure. Row 6.16 records the rest as a deliberate no.
-- [ ] 7.3 Give the portaliq lane the rendering half, under decision D5, and check it against cluster 51.
+- [x] 7.1 Give the pipelinq lane the object shape `customer-satisfaction-closed-loop` runs its campaign on, and agree what pipelinq owns of the reminder schedule.
+  - handed over (or-04, 5 Dec, NOTE in COORDINATOR-QUEUE.md for the pipelinq lane): the campaign runs on register `surveys` (`lib/Settings/survey_register.json`): `survey` (definition, anonymous or attributed, fixed at creation), `surveyQuestion` (ordered), `surveyInvitation` (survey + subject + respondent, signed single-use token, fatigue-blocked recorded as blocked) and `surveyAnswerSet`. Decided (conservative): OpenRegister owns the invitation, its token, the fatigue rule and the rules-engine send action; pipelinq owns who a campaign targets and the reminder cadence, sending a reminder by calling the same action on its own schedule, never by writing invitations directly.
+- [x] 7.2 Give the dossiq lane the one declaration it needs: which case types fire a survey on closure. Row 6.16 records the rest as a deliberate no.
+  - handed over (or-04, 5 Dec, NOTE for the dossiq lanes): the one declaration dossiq needs is, per case type, the closure event that fires the survey's rules-engine send action (survey id and delay); everything else stays in OpenRegister (row 6.16).
+- [x] 7.3 Give the portaliq lane the rendering half, under decision D5, and check it against cluster 51.
+  - handed over (or-04, 5 Dec, NOTE for the portaliq lane): under D5 a respondent answers without an account through the invitation's signed token (access-by-link-not-by-account); portaliq renders the survey's questions for that token and posts one `surveyAnswerSet`. Checking it against cluster 51 is part of that portaliq work.
 - [ ] 7.4 Add this change to the openregister umbrella index and tick it there when it archives.
