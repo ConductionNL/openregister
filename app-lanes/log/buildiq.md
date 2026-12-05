@@ -13,3 +13,5 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T09:41:12Z MERGED archive buildiq#2087 (89a33e8f): logic-script-step, operate-organisation-scoped-apps archived; specs automation-script-step (+4), organisation-scoped-apps (+5). schedules-editor-flow-migration stays open, BLOCKED (OR flow-sync-decomposition, hydra adr-092).
 DONE
+- 2026-12-05T09:47:55Z OVERFLOW run start
+- 2026-12-05T09:59:55Z START OVERFLOW dossiq/competitor-parity-2026-09 (15.4 served create form) branch app-lane/buildiq/competitor-parity-2026-09-buildiq (buildiq half), dossiq half to follow on app-lane/buildiq/competitor-parity-2026-09

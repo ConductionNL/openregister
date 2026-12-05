@@ -10,3 +10,10 @@ PHASE 1 BUILD
 PHASE 2 BOARD COMPARISON
 - 2026-12-05T09:40:51Z MERGED learniq#3118 notices T6 live (warmtepompacademie Berichten rendered on NC 34 + OR main + portaliq dev); board comparison: data matches board, layout difference is portaliq's
 PHASE 3 TESTING
+- 2026-12-05T09:50:08Z MERGED learniq#3119 (phpmd: registerReadableCopies back under 100 lines after #3116)
+- 2026-12-05T09:50:08Z TESTING: npm run lint 0 errors (13 pre-existing warnings); composer check:strict red on pre-existing debt only (psalm 1305, phpstan 1 in ExampleSetOrganisation, phpcs/phpmd in other files, he.json float drift in HigherEducationExampleSetTest); no e2e spec added or touched
+PHASE 4 ARCHIVE
+- 2026-12-05T09:50:08Z MERGED learniq#3120 archived notices-name-their-sender-and-link-their-action. Left open with blockers in tasks.md and COORDINATOR-QUEUE: credentials-certificate-pdf (stable release), own-conformance-record-passes-wcag-aa (human WCAG pass), wilgenboom-story-data T3 (portaliq next-lesson status)
+DONE
+- 2026-12-05T09:59:49Z OVERFLOW run start
+- 2026-12-05T09:59:49Z START OVERFLOW openregister/platform-search-provider 2.1 (dossiq claims landed: dossiq#8224 #8227) branch app-lane/learniq/platform-search-provider
