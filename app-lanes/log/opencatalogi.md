@@ -18,3 +18,5 @@ PHASE 3 TESTING
 2026-12-05T12:46:56Z TESTING done for this run: check:strict static green (lint, phpcs 0 errors, phpmd, psalm, phpstan), PHPUnit 7830 OK, npm lint 0 errors, check:l10n clean. publications-for-signed-in-readers 4.1/4.2 built in portaliq#3614 (merged), 5.3 parity built.
 PHASE 4 ARCHIVE
 2026-12-05T12:46:56Z ARCHIVE opencatalogi#3530 merged: opencatalogi-delegate-broadcast-to-or-webhooks, woo-decision-shows-what-was-withheld, publications-for-signed-in-readers. 12 changes stay open, each with a block outside reach (list in next line).
+2026-12-05T12:47:37Z open with outside blocks: attachments-are-files, council, dcat-sparql, hermiq-ai-tooling, maintainability, officer-flow-accessibility, publications, publications-reference-the-shared-organisation, publish-from-stackiq, woo-metadata-suggestions, woo-request-intake, woo-request-screens (see COORDINATOR-QUEUE NOTE)
+DONE
