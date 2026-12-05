@@ -46,3 +46,4 @@ DONE
 - 2026-12-05T20:27:59Z OVERFLOW run end: 1 PR for the coordinator (openregister#12448). No leases held.
 - 2026-12-05T20:37:24Z OVERFLOW run start
 - 2026-12-05T20:39:54Z openregister#12448 MERGED by the coordinator (flow-typed-principals 7.4 PHPMD structural cleared); 7.4 still open for the l10n gates and a full-suite pass.
+- 2026-12-05T20:42:08Z START OVERFLOW nextcloud-vue/archive-refused-m-to-r (fully ticked changes m..r still open after #2970: sync delta specs, move to archive) branch app-lane/filinq/archive-refused-m-to-r (lease overflow-nextcloud-vue-archive-refused-m-to-r)
