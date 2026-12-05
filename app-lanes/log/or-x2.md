@@ -55,3 +55,4 @@
 - 2026-12-05T15:59:34Z run 5 start (overflow)
 - 2026-12-05T15:59:34Z START OVERFLOW openregister/audit-log-page 3.1 (nc-vue CnAuditLogPage) branch app-lane/or-x2/audit-log-page-nextcloud-vue, then 4.2 e2e on app-lane/or-x2/audit-log-page
 - 2026-12-05T16:05:17Z MERGED nextcloud-vue#2882 (CnLogsPage source mode: sourceFilters, cursorPagination, exportUrl/exportFormats, text control; jest 69 green) for audit-log-page 3.1; next 4.2 e2e on NC34+PG16
+- 2026-12-05T16:24:08Z MERGED openregister#12214 audit-log-page 4.2 (tests/e2e/ci/audit-log-page.spec.ts 2 passed twice on NC34+PG16) + 3.1 ticked via nextcloud-vue#2882; archive next
