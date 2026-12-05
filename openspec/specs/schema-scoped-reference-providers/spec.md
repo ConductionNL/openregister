@@ -144,11 +144,6 @@ The existing `openregister_objects` search provider and `openregister-ref-object
 - **WHEN** its objects are searched or referenced
 - **THEN** they continue to appear only through the generic `openregister_objects` / `openregister-ref-objects` providers, exactly as before this change
 
-## Cross-References
-- `mail-smart-picker` — the generic `ObjectReferenceProvider` this change's abstract base classes reuse and delegate to.
-- `zoeken-filteren` / `unified-search-provider` — the generic `ObjectsProvider` this change's abstract base classes reuse and delegate to.
-- `deep-link-registry` — URL/icon resolution consulted by the shared formatting services both the generic and schema-scoped providers use.
-
 ### Requirement: Any object URL resolves to a reference card, per reader (REQ-PRP-001)
 
 The system SHALL resolve any object URL the deep link registry can parse
@@ -185,3 +180,8 @@ none SHALL render the object's title and its schema name.
 - **GIVEN** a schema declaring no card
 - **WHEN** one of its objects is referenced
 - **THEN** the card shows the object's title and its schema name
+
+## Cross-References
+- `mail-smart-picker` — the generic `ObjectReferenceProvider` this change's abstract base classes reuse and delegate to.
+- `zoeken-filteren` / `unified-search-provider` — the generic `ObjectsProvider` this change's abstract base classes reuse and delegate to.
+- `deep-link-registry` — URL/icon resolution consulted by the shared formatting services both the generic and schema-scoped providers use.
