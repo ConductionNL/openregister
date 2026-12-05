@@ -179,7 +179,7 @@ export default {
 		 * flow-task-entity; an unknown value renders as itself rather than
 		 * disappearing.
 		 *
-		 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {string} The state label.
 		 */
 		stateLabel() {
@@ -214,7 +214,7 @@ export default {
 		 * never disagree about what overdue means. Wording, never colour
 		 * alone: the signal survives monochrome and a screen reader.
 		 *
-		 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 		 * @return {string} The due label.
 		 */
 		dueLabel() {
@@ -229,7 +229,7 @@ export default {
 		 * The assignee as an identity, or the pool wording. Never parsed out
 		 * of prose: the row carries the uid.
 		 *
-		 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
 		 * @return {string} The assignee label.
 		 */
 		assigneeLabel() {
@@ -274,7 +274,7 @@ export default {
 		 * Whether claim is offered: a pooled, non-terminal row. The same
 		 * heuristic CnTasksWidget uses; the server still authorizes.
 		 *
-		 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {boolean} True when claim is offered.
 		 */
 		canClaim() {
@@ -287,7 +287,7 @@ export default {
 		 * Whether complete is offered: the viewer's own open row. A watcher
 		 * fails this check and sees the task with no buttons.
 		 *
-		 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {boolean} True when complete is offered.
 		 */
 		canComplete() {

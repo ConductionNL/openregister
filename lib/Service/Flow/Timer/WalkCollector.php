@@ -27,7 +27,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use DateTimeInterface;
 /**
  * Collects one row per day the walk examined.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class WalkCollector {
 
@@ -96,7 +96,7 @@ class WalkCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function examine(DateTimeInterface $day, string $kind): void {
 		$this->examined++;
@@ -133,7 +133,7 @@ class WalkCollector {
 	 *
 	 * @return array<int, array{date: string, kind: string, counted: bool}> The walk.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function walk(): array {
 		return $this->rows;
@@ -144,7 +144,7 @@ class WalkCollector {
 	 *
 	 * @return array<int, array{date: string, kind: string, counted: bool}> The skipped days.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function skipped(): array {
 		return array_values(
@@ -157,7 +157,7 @@ class WalkCollector {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function examinedCount(): int {
 		return $this->examined;
@@ -168,7 +168,7 @@ class WalkCollector {
 	 *
 	 * @return bool True when rows were dropped.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function isTruncated(): bool {
 		return ($this->examined > count($this->rows));

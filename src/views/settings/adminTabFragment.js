@@ -75,7 +75,7 @@ export const LINKED_SECTIONS = Object.freeze({
  *
  * @param {string} href The page address.
  * @return {string} The section anchor.
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
  */
 export function linkedSectionAnchor(href) {
 	let section

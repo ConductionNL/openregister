@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * Sabre plugin: refuse in-band, or store the engine's rendering.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 class TaskVtodoWriteBackPlugin extends ServerPlugin {
 
@@ -97,7 +97,7 @@ class TaskVtodoWriteBackPlugin extends ServerPlugin {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	public function initialize(Server $server): void {
 		$this->server = $server;
@@ -111,7 +111,7 @@ class TaskVtodoWriteBackPlugin extends ServerPlugin {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	public function getPluginName(): string {
 		return 'openregister-task-write-back';
@@ -134,7 +134,7 @@ class TaskVtodoWriteBackPlugin extends ServerPlugin {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The node is Sabre's hook signature.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	public function beforeWriteContent(string $path, INode $node, &$data, &$modified): void {
 		$replacement = $this->replacementFor(path: $path, data: $data);
@@ -154,7 +154,7 @@ class TaskVtodoWriteBackPlugin extends ServerPlugin {
 	 *
 	 * @throws Forbidden When the gate refuses.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	private function replacementFor(string $path, mixed $data): ?string {
 		$body = $this->projectedBody(path: $path, data: $data);
@@ -180,7 +180,7 @@ class TaskVtodoWriteBackPlugin extends ServerPlugin {
 	 *
 	 * @throws Forbidden When the body forges a task identity.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	public function beforeCreateFile(string $path, &$data): void {
 		if ($this->projectedBody(path: $path, data: $data) === null) {
@@ -226,7 +226,7 @@ class TaskVtodoWriteBackPlugin extends ServerPlugin {
 	 *
 	 * @throws Forbidden When the object is a projected VTODO.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	public function beforeUnbind(string $path): void {
 		$body = $this->storedBodyAt(path: $path);
@@ -271,7 +271,7 @@ class TaskVtodoWriteBackPlugin extends ServerPlugin {
 	 *
 	 * @throws Forbidden On every refusal, including an unknown task and an unexpected failure (fail closed).
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	private function guard(callable $call): ?string {
 		try {
@@ -294,7 +294,7 @@ class TaskVtodoWriteBackPlugin extends ServerPlugin {
 	 *
 	 * @return string|null The uid, or null when there is none (which the gate denies).
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
 	private function actor(): ?string {
 		$principal = $this->currentPrincipal();
