@@ -44,7 +44,7 @@ interface ReviewOutcomeServiceInterface {
 	 *
 	 * @throws RuntimeException When the record cannot be read, moved or handed over.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function apply(string $entryUuid, ReviewerAnswer $given): ?string;
 }//end interface

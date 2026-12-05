@@ -28,7 +28,7 @@ use OCP\IUserSession;
 /**
  * Who a mention names, who wrote it, and the watcher list that pulls them in.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final readonly class MentionPrincipals {
 	/**

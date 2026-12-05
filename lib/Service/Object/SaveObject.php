@@ -373,6 +373,11 @@ class SaveObject implements SaveObjectInterface {
 	private const NESTED_HEAL_DEPTH = 8;
 
 	/**
+	 * The app setting that turns the one-transaction-per-write off: `0` writes each statement in its own commit, as before.
+	 */
+	public const WRITE_TRANSACTION_SETTING = 'object_write_transaction';
+
+	/**
 	 * Collaborator, taken from the services bundle.
 	 *
 	 * @var MagicMapperInterface
@@ -2252,10 +2257,12 @@ class SaveObject implements SaveObjectInterface {
 	}//end saveObject()
 
 	/**
-	 * Save an object; a save that writes nested objects runs as one transaction.
+	 * Save an object; a persisting save runs as one transaction.
 	 *
-	 * A refused or failing nested object then undoes the parent, the nested
-	 * objects saved before it and any orphan cleanup of the same save.
+	 * A failing later step (the audit row, a relation, a nested object) then
+	 * undoes the row and everything the same save wrote before it, and the
+	 * save commits once instead of once per statement. Work queued for after
+	 * the commit (the deferred object-event job) runs only once it committed.
 	 *
 	 * @param ObjectSaveCall $call The resolved save call.
 	 *
@@ -2268,9 +2275,9 @@ class SaveObject implements SaveObjectInterface {
 	private function saveInNestedTransaction(ObjectSaveCall $call): ObjectEntity {
 		try {
 			return $this->nestedSave->run(
-				opens: $this->writesNestedObjects(call: $call) || $this->isSystemWrite(call: $call),
+				opens: $this->opensWriteTransaction(call: $call),
 				heal: function () use ($call): void {
-					$this->healNestedSaveTables(call: $call);
+					$this->healWriteTables(call: $call);
 				},
 				save: fn (): ObjectEntity => $this->saveResolvedObject(call: $call)
 			);
@@ -2283,6 +2290,55 @@ class SaveObject implements SaveObjectInterface {
 			throw $e;
 		}
 	}//end saveInNestedTransaction()
+
+	/**
+	 * Whether this save opens the write transaction when none is open yet.
+	 *
+	 * Every persisting save to a table of this app does; a save to an external
+	 * object source does not, since those rows are not written on this connection.
+	 * `object_write_transaction=0` keeps the earlier rule: only a save that writes
+	 * nested objects, or runs inside a system operation, opens one.
+	 *
+	 * @param ObjectSaveCall $call The resolved save call.
+	 *
+	 * @return bool True when the save runs in its own transaction.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function opensWriteTransaction(ObjectSaveCall $call): bool {
+		if ($this->writesNestedObjects(call: $call) === true || $this->isSystemWrite(call: $call) === true) {
+			return true;
+		}
+
+		if ($call->flags->persist === false || $call->schema === null || $call->schema->getObjectSource() !== null) {
+			return false;
+		}
+
+		return $this->appConfig?->getValueString('openregister', self::WRITE_TRANSACTION_SETTING, '1') !== '0';
+	}//end opensWriteTransaction()
+
+	/**
+	 * Create or sync the tables a save writes to, before its transaction opens.
+	 *
+	 * DDL commits an open transaction on MySQL and MariaDB. A save with nested
+	 * objects heals every table its cascade reaches; any other save only its own.
+	 *
+	 * @param ObjectSaveCall $call The resolved save call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function healWriteTables(ObjectSaveCall $call): void {
+		if ($this->writesNestedObjects(call: $call) === true) {
+			$this->healNestedSaveTables(call: $call);
+			return;
+		}
+
+		if ($call->register !== null && $call->schema !== null && $call->flags->persist === true) {
+			$this->objectEntityMapper->ensureTableForRegisterSchema(register: $call->register, schema: $call->schema);
+		}
+	}//end healWriteTables()
 
 	/**
 	 * Whether a save persists inside a system operation, whose audit row is written in the same transaction.
@@ -3392,7 +3448,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @throws ObjectStateWriteException When the object is preserved and its schema offers the regime.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	private function refusePreservedContentWrite(ObjectEntity $existingObject, ?Schema $schema): void {
 		if ($schema === null || $schema->isPreservationEnabled() === false) {

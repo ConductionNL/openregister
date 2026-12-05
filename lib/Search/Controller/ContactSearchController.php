@@ -90,33 +90,4 @@ class ContactSearchController extends Controller {
 
 		return new JSONResponse(['results' => $rows, 'total' => count($rows)]);
 	}//end search()
-
-	/**
-	 * The cases panel of one contact: every object it is linked to, grouped by schema.
-	 *
-	 * Links come only from the caller's own address books; an object the caller
-	 * may not read is counted in `unreadable`, never named.
-	 *
-	 * @param string $contactUid The contact's vCard UID.
-	 *
-	 * @return JSONResponse `{groups, unreadable, total, truncated}`.
-	 *
-	 * @no-admin-idor-exempt The contact UID is scoped to the caller's own address books by
-	 *   ContactService::getObjectsForContact(), and every linked object is read with the caller's rights.
-	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
-	 */
-	#[NoAdminRequired]
-	#[NoCSRFRequired]
-	public function cases(string $contactUid): JSONResponse {
-		if ($this->services->userSession->getUser() === null) {
-			return new JSONResponse(['error' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->services->cases === null) {
-			return new JSONResponse(['error' => 'The cases panel is not available'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return new JSONResponse($this->services->cases->forContact(contactUid: $contactUid));
-	}//end cases()
 }//end class

@@ -100,6 +100,30 @@ class PublicFormPageControllerTest extends TestCase {
 	}//end testAnOpenFormIsHandedToThePage()
 
 	/**
+	 * A form answers noindex unless it declares it may be indexed; one that declares nothing answers as before.
+	 *
+	 * @return void
+	 */
+	public function testTheRobotsAnswerFollowsTheDeclaration(): void {
+		$form = ['id' => 'form-1', 'title' => 'Inloggen', 'description' => '', 'fields' => [], 'steps' => []];
+
+		[, $hidden] = $this->open(form: $form + ['indexable' => false]);
+		[, $open] = $this->open(form: $form + ['indexable' => true]);
+		[, $undeclared] = $this->open(form: $form);
+		if ($hidden === null || $open === null || $undeclared === null) {
+			$this->markTestSkipped(message: 'PublicTemplateResponse needs a running Nextcloud.');
+		}
+
+		$this->assertSame(
+			expected: PublicFormPageController::NOINDEX,
+			actual: ($hidden->getHeaders()[PublicFormPageController::ROBOTS_HEADER] ?? null)
+		);
+		$this->assertSame(expected: PublicFormPageController::INDEX, actual: ($open->getHeaders()[PublicFormPageController::ROBOTS_HEADER] ?? null));
+		// Nextcloud's own answer, unchanged.
+		$this->assertSame(expected: 'noindex, nofollow', actual: ($undeclared->getHeaders()[PublicFormPageController::ROBOTS_HEADER] ?? null));
+	}//end testTheRobotsAnswerFollowsTheDeclaration()
+
+	/**
 	 * A form that is not open hands nothing to the page.
 	 *
 	 * @return void

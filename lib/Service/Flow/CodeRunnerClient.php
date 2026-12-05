@@ -183,7 +183,6 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 */
 	private function request(string $route, string $method, array $params, array $options=[]): ?IResponse {
 		if ($this->appManager->isEnabledForUser(self::APP_API) === false
-			|| $this->appManager->isEnabledForUser(self::APP_ID) === false
 			|| class_exists(self::PUBLIC_FUNCTIONS) === false
 		) {
 			return null;
@@ -191,6 +190,12 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 
 		try {
 			$publicFunctions = $this->container->get(self::PUBLIC_FUNCTIONS);
+			// An ExApp lives in AppAPI's own table, not in Nextcloud's app list,
+			// so IAppManager never reports it enabled; ask AppAPI instead.
+			if ((bool)($publicFunctions->getExApp(self::APP_ID)['enabled'] ?? false) === false) {
+				return null;
+			}
+
 			$response = $publicFunctions->exAppRequest(self::APP_ID, $route, null, $method, $params, $options);
 		} catch (Throwable $e) {
 			$this->logger->error('[CodeRunnerClient] request to ' . self::APP_ID . $route . ' failed: ' . $e->getMessage());

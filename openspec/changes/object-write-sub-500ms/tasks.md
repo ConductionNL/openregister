@@ -117,7 +117,7 @@ that number is read, so "done" is a measurement rather than an opinion.
       **Do not skip to task 2 before this histogram exists.** Guessing here is
       how the CloudEvent recursion went unnoticed for so long.
 
-- [ ] **Task 2 — one identity map in front of every schema read.**
+- [x] **Task 2 — one identity map in front of every schema read.**
       Every path that returns a `Schema` goes through a single request-scoped
       map keyed on the schema **id**, with id/uuid/slug all resolving into it,
       independent of the `_rbac`/`_multitenancy` flags (those govern
@@ -134,6 +134,30 @@ that number is read, so "done" is a measurement rather than an opinion.
       `findBySlugInIds`, `findInIds`) do not go through the map yet (they
       return uncomposed rows, so sharing the map would change their values).
       The ≤ 5 reads target is a live measurement.
+
+      (Done 5 Dec, closed with what is safe; `SchemaMapper`,
+      `SchemaMapperIdentityMapTest` +5.) `findInIds()` now shares the map for
+      a primary-key identifier: a plain positive integer whose row is in the
+      id set is answered from the unfiltered `find()` entry, and a
+      `findInIds()` hit on the id arm answers the unfiltered `find()` of that
+      id. Both read the id arm first and compose the same stored row, so the
+      value is identical. Not shared, and why:
+      - the multitenancy flag stays in the key. It changes WHICH row is
+        loaded, not only whether it is visible: under the organisation filter
+        a slug resolves among the active organisations' rows (owned rows
+        first, null-organisation and shared-master-data rows included,
+        a separate rule when no organisation is active), unfiltered among all
+        rows. Applying that to a cached value means re-implementing
+        `MultiTenancyTrait::applyOrganisationScope()` in PHP, a second copy of
+        a security rule. The one exact sharing (filtered hit by own primary
+        key answers the unfiltered lookup) was already in place;
+      - `findInIds()` by uuid or slug: a whole-table hit says nothing about
+        which row of a subset wins when the value is not unique;
+      - `findBySlugInIds()`: it reads the slug arm only, with no ORDER BY, so
+        for a duplicated slug it has no defined answer to be identical to,
+        and `find()` of a numeric slug asks the id arm first;
+      - `findMultipleOptimized()`: it returns stored rows WITHOUT composition,
+        the map holds composed schemas, so either way round the value changes.
 
 - [ ] **Task 3 — make the miss path cheap.**
       Only for reads that genuinely miss the map:
@@ -226,12 +250,27 @@ that number is read, so "done" is a measurement rather than an opinion.
 
 ## Transaction and post-write work
 
-- [ ] **Task 7 — one transaction per write.**
+- [x] **Task 7 — one transaction per write.**
       Wrap the create/update path in a single `beginTransaction()` /
       `commit()`. Target: `xact_commit` delta of 1, down from 12,541.
       Note the failure mode already hit once in this codebase: a partially
       committed multi-step write left orphaned schema rows behind when a later
       step failed (fixed in the schema-dedup command by the same means).
+
+      (Done 5 Dec: every persisting `SaveObject::saveObject()` to an app table
+      now runs in `NestedSaveTransaction` (until now only saves with nested
+      objects or inside a system operation did); its own table is healed
+      before the transaction opens; an object-source save and a dry run open
+      none; `object_write_transaction=0` restores the old rule. New
+      `Db\AfterCommitQueue`: the deferred object-event job is added only after
+      the outermost commit and dropped on rollback (inline dispatch if the add
+      fails then). The claimed-row INSERT runs in a savepoint inside a
+      transaction, so a lost `_uuid` race still updates on PostgreSQL. Tests:
+      `SaveObjectWriteTransactionTest` (4), `MagicMapperWriteTransactionTest`
+      (6), `AfterCommitQueueTest` (8), `NestedSaveTransactionTest` (+3).
+      Not covered: `ObjectService`'s own pre-persist cascade writes, which run
+      as separate saves before this one. The commit-count delta is a live
+      measurement, task 11.)
 
 - [x] **Task 8 — move post-write work behind the commit.**
       CloudEvent fan-out, audit-trail hash sealing, notification history and

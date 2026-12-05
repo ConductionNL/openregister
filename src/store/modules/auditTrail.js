@@ -129,7 +129,7 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		 * @param {string} category - The category
 		 *
 		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
-		 * @spec openspec/changes/settings-change-audit/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
 		 */
 		setAuditTrailCategory(category) {
 			this.auditTrailCategory = ['administrative', 'settings'].includes(category) ? category : 'domain'

@@ -39,7 +39,7 @@ use OCP\IConfig;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) JurisdictionPatternSets::codes() and ::unknown() read the registry constant.
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 class EntityPatternSetSetting {
 
@@ -57,7 +57,7 @@ class EntityPatternSetSetting {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function __construct(
 		private readonly ?IConfig $config=null,
@@ -69,7 +69,7 @@ class EntityPatternSetSetting {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function defaultCodes(): array {
 		$region = strtolower(trim((string) ($this->config?->getSystemValueString('default_phone_region', '') ?? '')));
@@ -87,7 +87,7 @@ class EntityPatternSetSetting {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function read(array $stored): array {
 		if (array_key_exists(self::SETTINGS_KEY, $stored) === false || is_array($stored[self::SETTINGS_KEY]) === false) {
@@ -106,7 +106,7 @@ class EntityPatternSetSetting {
 	 *
 	 * @throws UnknownPatternSetException When the value is not a list, or names a code no set has.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function submitted(mixed $codes): array {
 		if (is_array($codes) === false) {

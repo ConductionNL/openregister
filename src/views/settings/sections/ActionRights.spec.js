@@ -5,7 +5,7 @@ import axios from '@nextcloud/axios'
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'

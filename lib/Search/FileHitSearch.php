@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
  */
 
 declare(strict_types=1);
@@ -98,7 +98,7 @@ final class FileHitSearch {
 	 *
 	 * @return list<array{fileId: int, fileName: string, excerpt: string, object: ObjectEntity}> The hits.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
 	 */
 	public function search(string $term, array $schemaIds, int $limit): array {
 		$term = trim($term);
@@ -187,7 +187,7 @@ final class FileHitSearch {
 	 *
 	 * @return string The excerpt, with an ellipsis where the chunk was cut.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
 	 */
 	public static function excerpt(string $text, string $term): string {
 		$text     = trim((string) preg_replace('/\s+/u', ' ', $text));

@@ -96,6 +96,7 @@ use OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
+use OCA\OpenRegister\Service\Hardening\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -1026,7 +1027,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array The schema.
 	 *
-	 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md
+	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
 	private function inRequestedLanguage(array $schemaArr): array {
 		$language = PropertyTitles::requestedLanguage(
@@ -1938,8 +1939,33 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		return ($this->orphanCleanupRefusal(schema: $existing, document: $data)
 			?? $this->validateSchemaBody(data: $data)
 			?? $this->crossOrganisationRefusal(old: $existing->getAuthorization(), document: $data)
-			?? $this->grantCeilingRefusal(existing: $existing, document: $data));
+			?? $this->grantCeilingRefusal(existing: $existing, document: $data)
+			?? $this->lastAdministratorRefusal(existing: $existing, document: $data));
 	}//end updateBodyRefusal()
+
+	/**
+	 * Refuse an edit that removes the last group the schema's `manage` rule names.
+	 *
+	 * @param Schema               $existing The stored schema.
+	 * @param array<string, mixed> $document The update body.
+	 *
+	 * @return JSONResponse|null A 409 naming the schema, or null when the edit may go on.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 */
+	private function lastAdministratorRefusal(Schema $existing, array $document): ?JSONResponse {
+		$refusal = LastAdministratorGuard::refusal(
+			kind: 'schema',
+			name: (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
+			stored: $existing->getAuthorization(),
+			document: $document
+		);
+		if ($refusal === null) {
+			return null;
+		}
+
+		return new JSONResponse(data: $refusal, statusCode: 409);
+	}//end lastAdministratorRefusal()
 
 	/**
 	 * Classify the definition change, refuse an unbounded external grant, and write the update.
@@ -2238,7 +2264,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array{identity: string, breaches: int, capped: bool, message: string}|null The warning, or null
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
 	 */
 	private function identityBreachWarning(Schema $schema, ?array $oldConfiguration): ?array {
 		try {

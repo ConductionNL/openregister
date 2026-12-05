@@ -7,7 +7,8 @@
 
 ## 2. Consumers (other repositories)
 
-- [ ] 2.1 dossiq: `kvkCompany` gains `parentCompany` (uuid of a `kvkCompany`) and `x-openregister-party` `{kind: organisation, nameProperty: tradeName, parentProperty: parentCompany}`.
+- [x] 2.1 dossiq: `kvkCompany` gains `parentCompany` (uuid of a `kvkCompany`) and `x-openregister-party` `{kind: organisation, nameProperty: tradeName, parentProperty: parentCompany}`.
+  - On dossiq development (helper-dossiq-1, 5 Dec): `kvkCompany` (register.d/25-brp-kvk.json 1.8.0 and the mock register) carries `parentOrganisation` (uuid, `$ref` kvkCompany) and `x-openregister-party` `{kind: organisation, nameProperty: tradeName, parentProperty: parentOrganisation, maxDepth: 10}`. The property is named parentOrganisation, read through parentProperty.
 - [ ] 2.2 portaliq: `PortalPartyTreeResolver` reads this tree from the configured party schema; "Reikt tot" lists it.
 
 ## 3. Live

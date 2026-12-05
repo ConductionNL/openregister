@@ -52,6 +52,7 @@
       `specs/flow-runs-subject-scope/spec.md`: the case detail widget
       lists only the case's own runs, and a finished flow appears in the
       case detail's run history.
+      > blocked (or-12, 5 Dec): the case detail widget is CnFlowRunsWidget with a subject on a consuming app's detail page (dossiq); OpenRegister has no case detail page that mounts it, so the live pass belongs to that app. The two reads are covered by the controller and mapper tests (5.1, 5.2).
 
 ## Acceptance criteria
 

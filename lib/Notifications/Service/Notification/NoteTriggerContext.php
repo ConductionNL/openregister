@@ -93,7 +93,7 @@ class NoteTriggerContext {
 	 *
 	 * @return array<int, string> The recipients in one of the note's groups.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function withinAudience(array $uids, array $context): array {
 		$audience = $this->audienceOf(noteId: (string)($context['noteId'] ?? ''));

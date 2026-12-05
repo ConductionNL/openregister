@@ -263,6 +263,10 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 * @return array<string, ObjectEntity> The objects, keyed by uuid.
 	 */
 	private function load(array $uuids, ReindexSelection $selection): array {
+		if ($selection->kind === ReindexSelection::KIND_IDS) {
+			return $this->loadByUuid(uuids: $uuids);
+		}
+
 		return $this->entitiesByUuid(
 			found: $this->objects->searchObjects(
 				query: $selection->scope(),
@@ -271,6 +275,34 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 		);
 
 	}//end load()
+
+	/**
+	 * Load named objects one by one, wherever they are stored.
+	 *
+	 * An id selection names no register or schema, and a search without them
+	 * does not reach the per-schema tables, so every id came back missing. A
+	 * find by uuid resolves the object's own table; it runs as the
+	 * administrator, so what they may not read stays missing.
+	 *
+	 * @param array<int, string> $uuids The uuids of the batch.
+	 *
+	 * @return array<string, ObjectEntity> The objects, keyed by uuid.
+	 */
+	private function loadByUuid(array $uuids): array {
+		$objects = [];
+		foreach ($uuids as $uuid) {
+			try {
+				$object = $this->objects->findSilent(id: $uuid);
+			} catch (Throwable) {
+				continue;
+			}
+
+			$objects[$uuid] = $object;
+		}
+
+		return $objects;
+
+	}//end loadByUuid()
 
 	/**
 	 * The objects of a search answer keyed by uuid, skipping anything that is no object.

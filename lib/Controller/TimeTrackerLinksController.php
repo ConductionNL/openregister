@@ -186,7 +186,7 @@ class TimeTrackerLinksController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function captureTime(string $register, string $schema, string $id): JSONResponse {
 		$action = fn (ObjectEntity $object): JSONResponse => $this->timeCapture->answer(

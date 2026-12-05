@@ -140,7 +140,7 @@ class ArchivalSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	private function destructionReviewPending(INotification $notification, IL10N $l): INotification {
 		$notification->setParsedSubject($l->t('Records are waiting on your archiving decision'));

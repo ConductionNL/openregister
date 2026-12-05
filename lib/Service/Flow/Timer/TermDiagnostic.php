@@ -180,7 +180,7 @@ class TermDiagnostic implements TermDiagnosticInterface {
 	 *
 	 * @return array<string, array<int, string>> Weekday name to its windows.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private static function windowsOf(WorkingCalendar $calendar): array {
 		$all = $calendar->getServiceHours()->all();

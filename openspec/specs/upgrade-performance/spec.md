@@ -212,3 +212,41 @@ A failed probe SHALL keep an arm for every table.
 - **WHEN** the caller searches
 - **THEN** the answer SHALL be an empty page with total 0
 - @e2e exclude {covered by MagicMapperUnionRowProbeTest}
+
+### Requirement: A request that writes nothing in bulk does not read the packet size
+
+OpenRegister SHALL read the database's `max_allowed_packet` only when a bulk
+write first needs it to size its chunks, at most once per handler, and SHALL
+run no statement for it while building its mappers.
+
+#### Scenario: a list read asks nothing about packets
+
+- GIVEN OpenRegister on MariaDB
+- WHEN a client reads a list of objects
+- THEN no `SHOW VARIABLES LIKE 'max_allowed_packet'` statement runs in that request
+
+#### Scenario: a bulk write sizes its chunks from the database once
+
+- GIVEN a request that writes two batches in bulk
+- WHEN the chunks are sized
+- THEN the packet size is read once and both batches use it
+
+### Requirement: A render resolves each schema reference once
+
+The object render SHALL look up each schema reference at most once while its
+caches live, whether the reference resolves to a schema or not. A reference
+that names no schema SHALL be remembered as unresolved, so that the rows and
+extended properties after the first do not query for it again. Clearing the
+render caches SHALL forget unresolved references as well as resolved ones.
+
+#### Scenario: a list whose extended property names no schema
+
+- GIVEN a schema whose extended property carries `$ref: "#/components/schemas/casetype"`, which resolves to no schema
+- WHEN a page of 20 objects is read with that property extended
+- THEN the reference is looked up once for the page, not once per object
+
+#### Scenario: clearing the caches asks again
+
+- GIVEN a reference remembered as unresolved
+- WHEN the render caches are cleared and the reference is asked for again
+- THEN it is looked up again

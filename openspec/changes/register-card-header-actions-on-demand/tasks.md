@@ -10,3 +10,4 @@
 
 - [x] 2.1 Jest: `RegisterSchemaCard.render.spec.js` (header stand-in before interaction on register and schema cards, menu after pointer or focus, focus moves from a stand-in to its real trigger, the stand-in opens the header menu).
 - [ ] 2.2 Live on the sandbox reference stack: Registers and Schemas total and first content before and after, in the PR body.
+      > 5 Dec 2026 (or-03, TESTING): not run, needs the sandbox reference stack (nginx, php-fpm, MariaDB, Redis), not built this run.

@@ -748,7 +748,7 @@ class NotesController extends Controller {
 	 *
 	 * @return array{groups: array<int, string>, refusal: JSONResponse|null}
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function audienceOf(array $data): array {
 		$requested = ($data['audienceGroups'] ?? null);

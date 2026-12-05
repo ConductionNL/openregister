@@ -600,7 +600,7 @@ class FlowEngine {
 	 *
 	 * @return array The run result.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function walkStreams(FlowStreamPass $pass): array {
 		$streams = $pass->streams;
@@ -632,7 +632,7 @@ class FlowEngine {
 	 *
 	 * @return array|null The terminal run result, or null when the walk goes on.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function advanceStream(FlowStreamPass $pass, string $streamId): ?array {
 		if ($pass->streams->firings() >= self::MAX_TRANSITIONS) {
@@ -654,7 +654,7 @@ class FlowEngine {
 	 *
 	 * @return array The terminal run result.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function streamCeilingReached(FlowStreamPass $pass): array {
 		$error = $this->ceilingReached(pass: $pass);
@@ -675,7 +675,7 @@ class FlowEngine {
 	 *
 	 * @return FlowStreamHop|null The claimed hop, or null when there is nothing to fire.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function claimStreamHop(FlowStreamPass $pass, string $streamId): ?FlowStreamHop {
 		// This stream's candidates, narrowed by edge conditions exactly as
@@ -702,7 +702,7 @@ class FlowEngine {
 	 *
 	 * @return array|null The terminal run result, or null when the walk goes on.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function runStreamHop(FlowStreamHop $hop): ?array {
 		$pass = $hop->pass;
@@ -730,7 +730,7 @@ class FlowEngine {
 	 *
 	 * @return array|null The terminal run result, or null when the walk goes on.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function dispatchOnStream(FlowStreamHop $hop): ?array {
 		$pass = $hop->pass;
@@ -816,7 +816,7 @@ class FlowEngine {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	private function fireOnStream(FlowStreamHop $hop, array $entry): void {
 		$pass = $hop->pass;

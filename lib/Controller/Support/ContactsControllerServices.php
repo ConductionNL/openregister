@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Integration\ContactCasesReader;
+
 /**
  * The service bundles of the contacts API.
  *
@@ -33,12 +35,14 @@ final class ContactsControllerServices {
 	 *
 	 * @param ContactsDomain   $domain   The domain bundle.
 	 * @param ContactsPlatform $platform The platform bundle.
+	 * @param ContactCasesReader|null $cases The cases panel of one contact.
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function __construct(
 		public readonly ContactsDomain $domain,
 		public readonly ContactsPlatform $platform,
+		public readonly ?ContactCasesReader $cases = null,
 	) {
 	}//end __construct()
 }//end class

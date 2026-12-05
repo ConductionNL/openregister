@@ -17,7 +17,7 @@ declare(strict_types=1);
  * @package  OCA\OpenRegister\Tests\Unit\Migration
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/searchable-property-index/tasks.md#1.1
+ * @spec openspec/changes/archive/2026-12-05-searchable-property-index/tasks.md#1.1
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * segment is not the schema's current slug and is one of its former slugs.
  * A numeric id, a uuid and the current slug never carry the signal.
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
  */
 final class FormerSlugSignal {
 	/**
@@ -46,7 +46,7 @@ final class FormerSlugSignal {
 	 *
 	 * @return array<string, string> Deprecation and Link, or nothing.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	public static function headers(string $register, string $schema, mixed $resolved): array {
 		if ($resolved instanceof SchemaInterface === false) {
@@ -72,7 +72,7 @@ final class FormerSlugSignal {
 	 *
 	 * @return JSONResponse The same response.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	public static function apply(JSONResponse $response, array $headers): JSONResponse {
 		foreach ($headers as $name => $value) {

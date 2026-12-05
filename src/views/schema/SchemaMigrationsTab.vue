@@ -116,7 +116,7 @@
 				</thead>
 				<tbody>
 					<tr v-for="item in runs" :key="item.id">
-						<td>{{ stepOf(item).op || item.type }}</td>
+						<td>{{ typeLabel(item) }}</td>
 						<td>{{ stepOf(item).from || '' }}</td>
 						<td>{{ stepOf(item).to || '' }}</td>
 						<td>{{ stateLabel(item.state) }}</td>
@@ -158,7 +158,7 @@ import {
  * finished run can be rolled back once. A renamed record type keeps answering on
  * its old address.
  *
- * @spec openspec/changes/modelling-rename-without-loss/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#3.1
  */
 export default {
 	name: 'SchemaMigrationsTab',
@@ -372,6 +372,21 @@ export default {
 		},
 
 		/**
+		 * What a run renamed, in words: a field or the schema; the run type otherwise.
+		 *
+		 * @param {object} item The run.
+		 * @return {string}
+		 */
+		typeLabel(item) {
+			const labels = {
+				rename: t('openregister', 'Field'),
+				renameSchema: t('openregister', 'Schema'),
+			}
+			const op = this.stepOf(item).op
+			return labels[op] || op || item.type || ''
+		},
+
+		/**
 		 * The words for a run's state.
 		 *
 		 * @param {string} state The state.
@@ -402,6 +417,10 @@ export default {
 </script>
 
 <style scoped>
+.schemaMigrationsTab {
+	padding: 20px;
+}
+
 .lead {
 	color: var(--color-text-maxcontrast);
 	margin-bottom: 16px;

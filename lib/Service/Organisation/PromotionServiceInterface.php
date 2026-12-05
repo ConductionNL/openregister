@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ interface PromotionServiceInterface {
 	 * @throws \OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException When an organisation is unknown,
 	 *     the OTAP order is not followed or there is nothing to promote.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public function promote(string $sourceUuid, string $targetUuid): array;
 }//end interface

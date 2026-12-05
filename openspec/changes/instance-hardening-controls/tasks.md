@@ -49,23 +49,58 @@
 
 ## 4. Content safety
 
-- [ ] 4.1 A notification to an unverified address carries a pointer and no case content (D-4).
+- [x] 4.1 A notification to an unverified address carries a pointer and no case content (D-4).
+      A party's e-mail address may carry `verified: false`. `PartyRecipients` then marks the
+      recipient `addressVerified: false` (an address that says nothing reads as before), and
+      `PartyNotificationService::contentFor()` mails only a fixed pointer (Dutch and English
+      sentence, sign in to read it) with the unsubscribe link: no subject, body or name of the
+      case. Tests: `PartyNotificationServiceTest::testAnUnverifiedAddressLearnsOnlyThatThereIsSomethingToRead`,
+      `testAVerifiedAddressGetsTheMessage`.
 - [ ] 4.2 Remote references in an inbound message are held until the reader allows them, per message, recorded.
-- [ ] 4.3 A published surface declares whether it may be indexed, and the robots answer follows.
+      Blocked (5 Dec, or-11): no fleet surface renders an inbound message's HTML. OpenRegister files a mail as an `.eml` whose body is read as text (`EmlBody`) and the Files sidebar mail tab shows headers only; dossiq renders no message body. The one reader that renders it is Nextcloud Mail, which already holds remote content per message; recording the choice is Mail's, outside the fleet.
+- [x] 4.3 A published surface declares whether it may be indexed, and the robots answer follows.
+      A form, the published surface OpenRegister serves itself, declares `indexable` (forms register
+      1.2.0). Nextcloud owns `/robots.txt` and answers `X-Robots-Tag: noindex, nofollow` on every page,
+      so the robots answer is per response: `PublicFormPageController::show()` answers `all` only for
+      `indexable: true`, and noindex otherwise (undeclared reads as before). Tests:
+      `PublicFormPageControllerTest::testTheRobotsAnswerFollowsTheDeclaration`,
+      `PublicFormDefinitionTest::testOnlyADeclaredIndexingAnswerIsPassedOn`.
 
 ## 5. Privilege guards
 
-- [ ] 5.1 Removing the last administrator of a register, schema or organisation is refused.
+- [x] 5.1 Removing the last administrator of a register, schema or organisation is refused.
+      `LastAdministratorGuard`: an edit that takes a register's or schema's `manage` rule from
+      naming a group to naming none answers 409 naming the definition (`RegistersController::update`,
+      `SchemasController::updateBodyRefusal`). An organisation's administrator is its owner, which no
+      update path clears. Tests: `LastAdministratorGuardTest`, `RegistersControllerWritesGoldenTest`
+      (the two cases that emptied a manage rule now record the refusal).
 - [ ] 5.2 A grant over the administered share is held for a second administrator, both attempt and outcome recorded (D-5).
+      Open (5 Dec, or-11): the spec does not say what a grant's share of a register is measured in (objects, schemas, or members of the granted group). A group rule on a schema reaches every object of it, so every unconditional grant would be 100 per cent. Queued as a DECISION in COORDINATOR-QUEUE.md; built once the measure is named.
 - [x] 5.3 An expression resolves only allowlisted environment variables; anything else is absent and logged (D-7).
-- [ ] 5.4 A reversible bar with a reason, keeping what the principal already wrote (D-6).
-- [ ] 5.5 A credential value resolvable from an external secret manager through the broker, with custody unchanged.
+- [x] 5.4 A reversible bar with a reason, keeping what the principal already wrote (D-6).
+      `PrincipalBars` (app config `hardening_principal_bars`, one bar per account with reason, by and
+      time; `principal.barred` / `principal.lifted` on the audit trail), `PrincipalBarMiddleware`
+      refusing every non-read request by a barred account with 403 and the reason, and
+      `GET|PUT|DELETE /api/hardening/bars[/{userId}]` (administrator-only, writes need elevation).
+      Nothing is deleted or re-attributed. Tests: `PrincipalBarsTest`, `PrincipalBarMiddlewareTest`,
+      `HardeningBarControllerTest`.
+- [x] 5.5 A credential value resolvable from an external secret manager through the broker, with custody unchanged.
+      Built by change `credential-outside-vault-reference`: `OutsideVaultReader` (HashiCorp Vault /
+      OpenBao KV v2, token or AppRole) read through `OutsideCustody` inside `CredentialBrokerService`,
+      after the broker's guards; the value is kept for the request only and never stored, so custody
+      stays with the outside vault. Tests: `OutsideVaultReaderTest`, `OutsideCustodyTest`,
+      `CredentialBrokerOutsideVaultTest`.
 
 ## 6. Tests
 
 - [x] 6.1 `tests/e2e/ci/instance-hardening.spec.ts`: the statement on first use, a new version asking again, and an administration write refused from a session that confirmed no password. The last-administrator refusal waits for section 5.
 - [~] 6.2 Unit tests: the elevated session expiry (`ElevationServiceTest`) and the statement (`StatementServiceTest`) are written. The second-factor scope, the blank address, the unverified recipient, the held grant, the absent environment variable and the bar belong to sections 3 to 5, which are not built.
-- [ ] 6.3 A regression test that an instance declaring none of this behaves as before.
+- [x] 6.3 A regression test that an instance declaring none of this behaves as before.
+      `InstanceDeclaringNothingTest`: on an empty app configuration no surface is bound to
+      addresses, nobody is barred and a write goes on, a schema and register without the
+      declaration are read without a second factor, and a definition without a manage rule may
+      empty its authorization. The form robots answer and the unverified-address pointer have
+      their own undeclared cases (`PublicFormPageControllerTest`, `testAVerifiedAddressGetsTheMessage`).
 - [ ] 6.4 `openspec validate instance-hardening-controls --strict`.
 
 ## 7. Hand over
