@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 * @return array{verdict: string, mayBePublished: bool, outputMode: string, routesChecked: list<string>,
 	 *     findings: list<array{route: string, count: int}>}
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public static function publicForm(array $verification): array {
 		$findings = [];
@@ -103,7 +103,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 *
 	 * @return bool True when the verdict was kept.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public function record(int $fileId, array $verification): bool {
 		$encoded = json_encode(self::publicForm(verification: $verification));
@@ -159,7 +159,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 *
 	 * @throws Throwable When the file's metadata cannot be read.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
 	 */
 	public function read(int $fileId): ?array {
 		$metadata = $this->metadataManager->getMetadata($fileId, true);
@@ -189,7 +189,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 *
 	 * @throws RedactionNotPublishableException When the copy is leaking, unverifiable, or its verdict cannot be read.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
 	 */
 	public function assertMayBePublished(File $file): void {
 		if (str_contains((string)$file->getName(), '_anonymized') === false) {

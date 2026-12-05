@@ -10724,7 +10724,7 @@
     "change": "redaction-release-safeguards",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee :: The written copy cannot be read back (REQ-RRS-001, carried from filinq REQ-RWB-01)",
+     "openspec/specs/redaction-output-guarantee :: The written copy cannot be read back (REQ-RRS-001, carried from filinq REQ-RWB-01)",
      "openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure :: Every detection backend reports what it is built from (REQ-ADI-001)"
     ],
     "plan": [

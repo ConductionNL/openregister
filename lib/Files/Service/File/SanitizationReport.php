@@ -185,7 +185,7 @@ final class SanitizationReport implements JsonSerializable {
 	 *
 	 * @return array<string, list<array{field: string, reason: string}>>
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	private function unmaskableBlock(): array {
 		if ($this->unmaskableFields === null) {
