@@ -2,3 +2,11 @@
 - 2026-12-05T08:44:39Z run 1 start: scope = every open change (7): competitor-parity-2026-09 hours-to-humaniq leges-at-intake mcp-action-tool-surface platform-help-agent receivables-payment-links tax-cbcr-and-pillar2-returns; all shillinq leases expired
 PHASE 1 BUILD
 - 2026-12-05T08:55:41Z START tax-cbcr-and-pillar2-returns branch app-lane/shillinq/tax-cbcr-and-pillar2-returns
+- 2026-12-05T09:01:58Z MERGED tax-cbcr-and-pillar2-returns shillinq#3608 (7ae99e26): 4.1-4.3 ticked on real-XSD runs (public mirrors, not bundled); new open 4.4 (computed GLoBETax). Still open: 2.1 (Ruben, OECD terms), 4.4, 6.2 (live)
+- 2026-12-05T09:03:13Z START hours-to-humaniq branch app-lane/shillinq/hours-to-humaniq
+- 2026-12-05T09:03:39Z MERGED hours-to-humaniq shillinq#3609 (820556af): 5.3 delta specs. Open: 2.2/2.3/4.4/4.5 need runs on reachable installs (live in TESTING), 4.4 also the WBSO-tag decision
+- 2026-12-05T09:03:39Z BUILD notes: tax-cbcr 4.4 (computed GLoBETax) blocked: needs a per-entity GloBE computation data model (FANIL, adjustments, deferred tax per entity) the records lack, a design change; leges-at-intake 2.2 blocked (ADR-085 payment step kind in portaliq); competitor-parity 1.2 waits on leges-at-intake; mcp/platform-help-agent chat halves need hermiq + an LLM; receivables 4.1 needs Mollie's network
+PHASE 2 BOARD COMPARISON
+- 2026-12-05T09:04:01Z BOARD COMPARISON: touched screens = minimum tax return detail (one new field, Accounting standard); no board on design-system main covers that page (zuiddrecht ShTaxes is the taxes overview, unchanged); hours-to-humaniq was docs-only. Nothing to fix.
+PHASE 3 TESTING
+- 2026-12-05T09:08:12Z TESTING: npm run lint on development had 1 error (import order, from #3605): fixed + merged shillinq#3610; 75 warnings left as is. Live stack up: NC 34.0.6 + embedded PostgreSQL 16.13 + OR main 6f743c4f + shillinq development

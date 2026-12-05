@@ -1,3 +1,6 @@
 PHASE 1 BUILD
 2026-12-05T08:36:25Z scope: all 8 open keepiq changes (no app-lanes/keepiq.txt); 26 open tasks, mostly manual phone/store/registry work
 - 2026-12-05T08:46:10Z START fix-secret-type-scope-insert branch app-lane/keepiq/fix-secret-type-scope-insert (live red: POST /secret-types with scope user -> 500 NOT NULL on PostgreSQL, blocks export-choice e2e)
+- 2026-12-05T09:01:50Z MERGED fix-secret-type-scope-insert keepiq#2036 (85369589): new user-scoped secret type no longer 500s on PostgreSQL; unit test mutation-checked, live 201
+- 2026-12-05T09:01:50Z BUILD: no other code task startable. BLOCKED: clients-mobile-apps 2.3 emulator half (PR #2022 open, sandbox has no /dev/kvm, no Android emulator), every other clients-mobile-apps task (phones, Apple/macOS, stores, product owner); extension-passkey-enrolment 0.2 (store listings unpublished), 4.2 (human manual test); clients-extension-firefox-and-safari-builds 1.2 (macOS runner); apps-terraform-provider-publish 1.1/1.2/2.1 (org admin repo + keys, registries); portability-cxp 1.1 (re-checked fidoalliance.org/specs/cx today: CXP still cxp-v1.0-wd-20241003, no vectors) and 3.2 after it; mobile-login-totp-passkeys 5.1 after clients-mobile-apps.
+PHASE 2 BOARD COMPARISON

@@ -2,3 +2,13 @@
 - 2026-12-05T08:51:47Z run 1 start. Scope: every open change of humaniq development @ a705ed8: education-staff-deployment-and-count (3.1-3.3 open), filings-pension-upa-message (2.1, 2.3, 2.4, 3.1 open), example-set-zuidwaard (all tasks ticked).
 - 2026-12-05T08:51:47Z BUILD: nothing buildable. education-staff-deployment-and-count 3.1-3.3 wait on the IPTO file specification from DUO/OCW (not public); filings-pension-upa-message 2.1/2.3/2.4/3.1 wait on SIVI's UPA XSD and APG's ABP delivery format (third-party, licensed). Blocking lines already under each task; BLOCKED notes queued.
 PHASE 1 BUILD
+- 2026-12-05T09:00:25Z stack up: NC34 + PG16.16 (embedded, :55432), OpenRegister main f6ad5171, humaniq development a705ed8, php -S :8080.
+- 2026-12-05T09:01:44Z BOARD COMPARISON: design-system main 98b48b4 has no board for the screens these changes touched (TaakbeleidScholen, Taakbeleid, DeploymentPlans, DeploymentPlanDetail, PensionSchemes, PensionSchemeDetail); HuTaxReturns only shows the pension-filings tab of an earlier change. Rendered all live at 1440: load with seed data (2 plans, 4 units, 2 schemes), no console errors. Nothing to fix.
+PHASE 2 BOARD COMPARISON
+- 2026-12-05T09:10:22Z START example-set-zuidwaard (archive) branch app-lane/humaniq/example-set-zuidwaard
+- 2026-12-05T09:10:22Z TESTING: composer check:strict on development a705ed8: lint, phpcs, phpmd, psalm (no errors), phpstan (no errors), phpunit 4937 tests pass (1 skipped), ALL CHECKS PASSED. npm run lint exit 0. e2e filings-pension-upa-message.spec.ts live on NC34+PG16: 2 passed, 2 fixme (delivery scenarios, wait on 2.3). No live task tickable: every open task waits on an external specification. Nothing to fix.
+PHASE 3 TESTING
+- 2026-12-05T09:10:51Z MERGED example-set-zuidwaard archive humaniq#1430 (e6df9de6)
+- 2026-12-05T09:10:51Z ARCHIVE: example-set-zuidwaard archived (#1430). Not archived, tasks open on external specifications: education-staff-deployment-and-count (3.1-3.3, IPTO spec from DUO/OCW), filings-pension-upa-message (2.1, 2.3, 2.4, 3.1, SIVI UPA XSD and APG ABP format). No leases held.
+PHASE 4 ARCHIVE
+DONE
