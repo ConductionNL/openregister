@@ -91,11 +91,14 @@ class TimelineWriteService {
 	public function write(ObjectEntity $object, array $data): TimelineEntry {
 		$message = $this->resolveMessage(object: $object, data: $data);
 
-		// An entry for named groups is the record alone. A note would list it to every internal
-		// reader of the notes, a mention would notify outside the groups, and a reference would show
-		// its text from the object it names, so none of the three is written for it.
+		// An entry for named groups is the record alone, with no note: a note would list it to every
+		// internal reader of the notes. Its mentions reach the members among those named only, and it
+		// records no reference (recordReferences), which would show its text from the object it names.
 		if (($data['audienceGroups'] ?? []) !== [] && ($data['audienceGroups'] ?? null) !== null) {
-			return $this->entries->record(object: $object, data: array_merge($data, ['message' => $message, 'commentId' => null]));
+			$entry = $this->entries->record(object: $object, data: array_merge($data, ['message' => $message, 'commentId' => null]));
+			$this->derive(written: new WrittenEntry(object: $object, entry: $entry, message: $message), data: $data);
+
+			return $entry;
 		}
 
 		// As the session user, or as the system when a listener, a cron job or an import writes it.
@@ -203,12 +206,6 @@ class TimelineWriteService {
 			return null;
 		}
 
-		// A note for named groups derives nothing, as an entry for named groups:
-		// a reference or a mention would carry it to readers outside its groups.
-		if ($entry->audienceGroupList() !== []) {
-			return $entry;
-		}
-
 		$written = new WrittenEntry(object: $object, entry: $entry, message: $note->message());
 		$this->derive(written: $written, data: $note->labels());
 
@@ -294,6 +291,11 @@ class TimelineWriteService {
 	 * @return void
 	 */
 	private function recordReferences(WrittenEntry $written): void {
+		// A reference shows the entry's text from the object it names, outside the groups an entry is for.
+		if ($written->entry->audienceGroupList() !== []) {
+			return;
+		}
+
 		try {
 			$this->derived->references->record(source: $written->referenceSource());
 		} catch (Throwable $e) {
