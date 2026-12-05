@@ -43,3 +43,5 @@ DONE
 - 2026-12-05T19:19:44Z MERGED openregister#12372 (by the coordinator): rbac-cross-organisation-is-explicit 5.1 stackiq marked.
 - 2026-12-05T19:36:05Z MERGED dossiq#8402 (by the coordinator): noticeTemplate schema digest, SchemaVersionFloorTest green on development.
 - 2026-12-05T19:52:55Z OVERFLOW run start
+- 2026-12-05T19:54:54Z START OVERFLOW nextcloud-vue/manifest-delta-merge-and-flex-columns (sections 1-2: widget id in the v2 schema, reserved delta keys refused, mergeManifestDelta/diffManifest/resolveSlotColumns) branch app-lane/stackiq/manifest-delta-merge-and-flex-columns
+- 2026-12-05T19:58:32Z MERGED OVERFLOW nextcloud-vue/manifest-delta-merge-and-flex-columns nextcloud-vue#2928 (be432d75): tasks 1.1-6.3 ticked with evidence (built earlier on development); 4.5 gap closed: config.slotColumns declared in the v2 schema (2.232.0, hash recorded); manifest.d.ts gains top-level connectors (manifest-types-schema-sync was red on development). schemas+types 707/707, related suites 1117, check:docs green, stackiq manifest valid. Left: section 7 (hydra ADR-036 amend, openbuild delta storage, fleet codemod: other repos), so not archivable.
