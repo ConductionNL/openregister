@@ -20,14 +20,12 @@ a total.
 - **GIVEN** an entry on a case with `audienceGroups: ["vertrouwenspersonen"]`
 - **WHEN** a member of `vertrouwenspersonen` with read on the case opens its timeline
 - **THEN** the entry is listed
-- @e2e exclude {proposal only; the e2e lands with the code}
 
 #### Scenario: a handler does not see it, nor count it
 
 - **GIVEN** the same entry and a handler with read on the case who is not in `vertrouwenspersonen`
 - **WHEN** the handler opens the timeline, the notes list, the feed export or the tab badge
 - **THEN** the entry is in none of them and no count includes it
-- @e2e exclude {proposal only; the e2e lands with the code}
 
 #### Scenario: an entry for named groups cannot be public
 

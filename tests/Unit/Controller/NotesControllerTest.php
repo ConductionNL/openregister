@@ -670,4 +670,13 @@ class NotesControllerTest extends TestCase {
 
 		$this->assertSame(400, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
 	}
+
+	public function testAReplyToANoteTheCallerCannotReachIsRefused(): void {
+		$this->objectService->method('getObject')->willReturn($this->createRealObjectEntity());
+		$this->request->method('getParams')->willReturn(['message' => 'antwoord', 'parentId' => 7]);
+		$this->noteService->method('requireNoteOf')->willThrowException(new \Exception('Note not found', 404));
+		$this->noteService->expects($this->never())->method('createNote');
+
+		$this->assertSame(422, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
+	}
 }
