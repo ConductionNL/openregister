@@ -153,13 +153,13 @@ class ParallelGatewayImportTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePathsOfASplitAreDrawnSideBySide(): void {
-		$nodes = self::nodesById(self::imported(self::process()));
+		$nodes = self::nodesById(result: self::imported(xml: self::process()));
 
-		$this->assertSame($nodes['budget']['position']['x'], $nodes['permit']['position']['x']);
-		$this->assertNotSame($nodes['budget']['position']['y'], $nodes['permit']['position']['y']);
-		$this->assertGreaterThan($nodes['split']['position']['x'], $nodes['budget']['position']['x']);
-		$this->assertGreaterThan($nodes['budget']['position']['x'], $nodes['join']['position']['x']);
-		$this->assertGreaterThan($nodes['join']['position']['x'], $nodes['end']['position']['x']);
+		$this->assertSame(expected: $nodes['budget']['position']['x'], actual: $nodes['permit']['position']['x']);
+		$this->assertNotSame(expected: $nodes['budget']['position']['y'], actual: $nodes['permit']['position']['y']);
+		$this->assertGreaterThan(expected: $nodes['split']['position']['x'], actual: $nodes['budget']['position']['x']);
+		$this->assertGreaterThan(expected: $nodes['budget']['position']['x'], actual: $nodes['join']['position']['x']);
+		$this->assertGreaterThan(expected: $nodes['join']['position']['x'], actual: $nodes['end']['position']['x']);
 	}//end testThePathsOfASplitAreDrawnSideBySide()
 
 	/**
