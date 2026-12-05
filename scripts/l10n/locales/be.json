@@ -80,7 +80,12 @@
 		"View Parameters": "BUTTON-CONVENTION — see 'View API Docs'.",
 		"Loading organisations...": "TYPO — the only value in the bundle whose ellipsis does not mirror its key: '…' under a key ending '...', against 39 that match.",
 		"This change breaks the existing data model:": "CONSISTENCY — 'даных' against 'дадзеных' in the twenty other keys carrying the word.",
-		"Write an audit-trail entry for every step": "REPETITION — 'Запісваць запіс' is write-a-write; 'Ствараць запіс' says it once."
+		"Write an audit-trail entry for every step": "REPETITION — 'Запісваць запіс' is write-a-write; 'Ствараць запіс' says it once.",
+		"Retrieve all objects for this schema": "Was Russian, not Belarusian (ValidateSchema dialog pass, 5 Dec 2026).",
+		"Objects to be validated": "Was Russian, not Belarusian (ValidateSchema dialog pass, 5 Dec 2026).",
+		"No objects found": "Was Russian, not Belarusian (ValidateSchema dialog pass, 5 Dec 2026).",
+		"Invalid": "Was Russian, not Belarusian (ValidateSchema dialog pass, 5 Dec 2026).",
+		"Validation failed": "Was Russian, not Belarusian (ValidateSchema dialog pass, 5 Dec 2026)."
 	},
 	"spellAllowNote": "Reviewed against the be-official hunspell dictionary, which predates this app's IT vocabulary. Everything listed is either a domain coinage the bundle uses consistently, an ordinary Belarusian word the dictionary lacks, or an abbreviation. What the report DID catch is recorded in corrections and in the commit message: a wrong 2pl imperative (спашлецеся for спашліцеся), a term split against the file's own word (пераазначэнне for перавызначэнне), and two coinages replaced with the bundle's established vocabulary.",
 	"spellAllow": [
