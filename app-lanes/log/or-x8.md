@@ -9,3 +9,4 @@
 - 2026-12-05T23:28:24Z START OVERFLOW nextcloud-vue/archive-batch (dashboard-resize-keeps-row-order, widget-content-kept-between-renders: every task ticked; link-cards-settings-action, link-cards-status-and-panel: no tasks.md, check built then archive) branch app-lane/or-x8/archive-batch-nextcloud-vue
 - 2026-12-05T23:29:18Z MERGED dossiq#8434 (by coordinator): advice-onto-task 4.3 endpoint newest first + withdrawn pill.
 - 2026-12-05T23:29:34Z #8434's squash carried the whole stack: or-10's #8417/#8423/#8428 and my #8433 were closed by the coordinator as included (development 05a9e026 has AdviceTaskRow, the consultation pins, the 1.1 tick and the 4.3 notes). advice-onto-task open: 4.3 card onto endpointSource (live check), consultations page, department inbox, personal queue; 4.5, 4.7, 5.x.
+- 2026-12-05T23:30:21Z PR nextcloud-vue#3043 (archive batch of 4 finished changes); MERGE PLEASE queued (nextcloud-vue goes through the coordinator's merge queue).
