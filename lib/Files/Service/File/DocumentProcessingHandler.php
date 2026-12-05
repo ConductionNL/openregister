@@ -1508,14 +1508,14 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	/**
 	 * Copy a file node's bytes into a local file.
 	 *
-	 * @param Node   $node   The source file node.
+	 * @param File   $node   The source file node.
 	 * @param string $target The local file to fill.
 	 *
 	 * @return void
 	 *
 	 * @throws Exception When the source cannot be read or the target written.
 	 */
-	private function copyNodeTo(Node $node, string $target): void {
+	private function copyNodeTo(File $node, string $target): void {
 		$stream = $node->fopen('r');
 		$tempStream = fopen($target, 'w');
 		if ($stream === false || $tempStream === false) {

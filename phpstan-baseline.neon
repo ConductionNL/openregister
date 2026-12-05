@@ -16,21 +16,6 @@ parameters:
 			path: lib/BackgroundJob/BackfillCalendarLinksJob.php
 
 		-
-			message: "#^Call to an undefined method OCP\\\\Files\\\\Node\\:\\:get\\(\\)\\.$#"
-			count: 1
-			path: lib/Search/BackgroundJob/ReportRenderJob.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\Files\\\\Node\\:\\:newFile\\(\\)\\.$#"
-			count: 1
-			path: lib/Search/BackgroundJob/ReportRenderJob.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\Files\\\\Node\\:\\:nodeExists\\(\\)\\.$#"
-			count: 1
-			path: lib/Search/BackgroundJob/ReportRenderJob.php
-
-		-
 			message: "#^Strict comparison using \\=\\=\\= between mixed and null will always evaluate to false\\.$#"
 			count: 1
 			path: lib/Controller/ConfigurationsController.php
@@ -367,11 +352,6 @@ parameters:
 			path: lib/Service/Configuration/UploadHandler.php
 
 		-
-			message: "#^Call to an undefined method OCP\\\\Files\\\\Node\\:\\:fopen\\(\\)\\.$#"
-			count: 1
-			path: lib/Files/Service/File/DocumentProcessingHandler.php
-
-		-
 			message: "#^Parameter \\#1 \\$register of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setRegister\\(\\) expects int\\|null, string\\|null given\\.$#"
 			count: 1
 			path: lib/Files/Service/File/FileAuditHandler.php
@@ -500,21 +480,6 @@ parameters:
 			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$userManager is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/ObjectService.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\Files\\\\Node\\:\\:get\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/ScheduledReportService.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\Files\\\\Node\\:\\:newFile\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/ScheduledReportService.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\Files\\\\Node\\:\\:nodeExists\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/ScheduledReportService.php
 
 		-
 			message: "#^Dead catch \\- Exception is never thrown in the try block\\.$#"

@@ -51,6 +51,8 @@ use OCA\OpenRegister\Service\Export\ExportRunContent;
 use OCA\OpenRegister\Service\Export\ExportRunFile;
 use OCA\OpenRegister\Service\Export\ExportRunOrigin;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\Files\File;
+use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IConfig;
@@ -1460,12 +1462,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @param ScheduledReportRun $run The run, with its export and filename.
 	 *
-	 * @return \OCP\Files\Node|null The file it wrote, so the export run can name it. Without a file id
-	 *                              the sweep has nothing to delete and the retention is a label on a row.
+	 * @return File The file it wrote, so the export run can name it. Without a file id
+	 *              the sweep has nothing to delete and the retention is a label on a row.
 	 *
 	 * @throws RuntimeException When the delivery folder is rejected or the user folder is unavailable.
 	 */
-	private function deliverToFiles(ScheduledReportRun $run): ?\OCP\Files\Node {
+	private function deliverToFiles(ScheduledReportRun $run): File {
 		$filename = $run->filename;
 		try {
 			$userFolder = $this->rootFolder->getUserFolder(userId: $run->owner->getUID());
@@ -1487,8 +1489,16 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		$folder = $userFolder->get(path: $folderPath);
+		if ($folder instanceof Folder === false) {
+			throw new RuntimeException('Delivery folder ' . $folderPath . ' is a file, not a folder.');
+		}
+
 		if ($folder->nodeExists(path: $filename) === true) {
 			$existing = $folder->get(path: $filename);
+			if ($existing instanceof File === false) {
+				throw new RuntimeException('Report file ' . $filename . ' is a folder, not a file.');
+			}
+
 			$existing->putContent(data: $run->bytes());
 
 			// The node is RETURNED rather than discarded so the run can name
