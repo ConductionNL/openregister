@@ -36,3 +36,4 @@ DONE
 - 2026-12-05T19:19:11Z PR openregister#12391 OVERFLOW l10n-rm (973 Portuguese values now Romansh), MERGE PLEASE queued
 - 2026-12-05T19:20:36Z OVERFLOW run end: 5 OR l10n PRs opened, all MERGE PLEASE (this session cannot merge into OR main): #12364 uk 333 Russian + nl 173 half-English; #12369 sl 429 Croatian; #12380 be 2008 Russian/mixed; #12383 lb 773 Dutch; #12391 rm 973 Portuguese. All leases released. Next locale defect noted in COORDINATOR-QUEUE: sr (3502 Latin/Croatian values in a Cyrillic bundle).
 - 2026-12-05T19:43:17Z MERGED (by the coordinator) openregister#12364 (uk+nl), #12369 (sl), #12380 (be), #12383 (lb), #12391 (rm): or-x2's l10n NOTE closed; drop their MERGE PLEASE lines. Next l10n defect: sr (see 19:20Z NOTE).
+- 2026-12-05T19:40:45Z OVERFLOW run start
