@@ -40,6 +40,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import VueApexCharts from 'vue3-apexcharts'
 
 /**
@@ -111,6 +112,9 @@ export default {
 				},
 			]
 		},
+	},
+	methods: {
+		t,
 	},
 }
 </script>

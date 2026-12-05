@@ -22,6 +22,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import Save from 'vue-material-design-icons/ContentSave.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
@@ -41,5 +42,8 @@ export default {
 	},
 
 	emits: ['rebase', 'save'],
+	methods: {
+		t,
+	},
 }
 </script>

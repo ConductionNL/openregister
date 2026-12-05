@@ -7,19 +7,19 @@ exports[`view modals DOM golden configuration, filled, tab 0 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Configuration </slot-default>
+      <slot-default> t:Edit Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-download size="20"></x-download>
       </slot-icon>
-      <slot-default> Export Configuration </slot-default>
+      <slot-default> t:Export Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Configuration </slot-default>
+      <slot-default> t:Delete Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
@@ -68,19 +68,19 @@ exports[`view modals DOM golden configuration, filled, tab 1 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Configuration </slot-default>
+      <slot-default> t:Edit Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-download size="20"></x-download>
       </slot-icon>
-      <slot-default> Export Configuration </slot-default>
+      <slot-default> t:Export Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Configuration </slot-default>
+      <slot-default> t:Delete Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
@@ -129,19 +129,19 @@ exports[`view modals DOM golden configuration, sparse, tab 0 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Configuration </slot-default>
+      <slot-default> t:Edit Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-download size="20"></x-download>
       </slot-icon>
-      <slot-default> Export Configuration </slot-default>
+      <slot-default> t:Export Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Configuration </slot-default>
+      <slot-default> t:Delete Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
@@ -186,19 +186,19 @@ exports[`view modals DOM golden configuration, sparse, tab 1 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Configuration </slot-default>
+      <slot-default> t:Edit Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-download size="20"></x-download>
       </slot-icon>
-      <slot-default> Export Configuration </slot-default>
+      <slot-default> t:Export Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Configuration </slot-default>
+      <slot-default> t:Delete Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>

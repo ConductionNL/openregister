@@ -22,6 +22,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import AccountMinus from 'vue-material-design-icons/AccountMinus.vue'
 import ConfirmDialogFrame from '../shared/ConfirmDialogFrame.vue'
 
@@ -36,6 +37,9 @@ export default {
 	},
 
 	emits: ['cancel', 'confirm'],
+	methods: {
+		t,
+	},
 }
 </script>
 

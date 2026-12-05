@@ -27,6 +27,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { CnDialog } from '@conduction/nextcloud-vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import SettingsDialogActions from './SettingsDialogActions.vue'
@@ -50,6 +51,9 @@ export default {
 	},
 
 	emits: ['closing', 'confirm'],
+	methods: {
+		t,
+	},
 }
 </script>
 

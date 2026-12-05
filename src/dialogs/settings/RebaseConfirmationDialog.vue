@@ -24,6 +24,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { NcDialog } from '@nextcloud/vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
 import SettingsDialogActions from './SettingsDialogActions.vue'
@@ -37,6 +38,9 @@ export default {
 	},
 
 	emits: ['closing', 'confirm'],
+	methods: {
+		t,
+	},
 }
 </script>
 

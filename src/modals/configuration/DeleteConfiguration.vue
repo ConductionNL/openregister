@@ -23,6 +23,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import ConfirmDialogFrame from '../shared/ConfirmDialogFrame.vue'
 import { configurationStore, navigationStore } from '../../store/store.js'
@@ -46,6 +47,7 @@ export default {
 	},
 
 	methods: {
+		t,
 		/**
 		 * @spec openspec/specs/entity-management-modals/spec.md
 		 */

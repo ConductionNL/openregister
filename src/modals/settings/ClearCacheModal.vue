@@ -43,6 +43,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import ConfirmDialogFrame from '../shared/ConfirmDialogFrame.vue'
@@ -123,6 +124,7 @@ export default {
 	},
 
 	methods: {
+		t,
 		/**
 		 * @spec openspec/specs/platform-administration-modals/spec.md
 		 */

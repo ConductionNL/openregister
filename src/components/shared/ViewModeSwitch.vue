@@ -26,6 +26,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 
 /**
@@ -57,5 +58,8 @@ export default {
 	},
 
 	emits: ['update:modelValue'],
+	methods: {
+		t,
+	},
 }
 </script>
