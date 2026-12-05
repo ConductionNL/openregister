@@ -175,10 +175,11 @@ class AgentsControllerAccessGoldenTest extends TestCase {
 	public function testCreateKeepsExplicitFlags(): void {
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->request->method('getParams')->willReturn(
-			['isPrivate' => false, 'searchFiles' => false, 'search_objects' => false]
+			['name' => 'A', 'isPrivate' => false, 'searchFiles' => false, 'search_objects' => false]
 		);
 		$this->agentMapper->expects($this->once())->method('createFromArray')
 			->with([
+				'name' => 'A',
 				'isPrivate' => false,
 				'searchFiles' => false,
 				'search_objects' => false,
@@ -192,7 +193,7 @@ class AgentsControllerAccessGoldenTest extends TestCase {
 
 	public function testCreateFailure(): void {
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
-		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getParams')->willReturn(['name' => 'A']);
 		$this->agentMapper->method('createFromArray')->willThrowException(new Exception('bad'));
 
 		$response = $this->controller('alice')->create();
