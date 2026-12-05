@@ -44,6 +44,7 @@
 
 - [x] 5.1 Document the sync recipe (changed-since read, deleted list, tombstones, watermark) in the API docs under `docs/`.
       > 2026-11-14: `docs/api/incremental-sync.md`.
-- [ ] 5.2 Set `built.state` of row `int-incremental-sync` in `openspec/parity/capabilities.json` once shipped; tell planninq so its row can follow.
+- [x] 5.2 Set `built.state` of row `int-incremental-sync` in `openspec/parity/capabilities.json` once shipped; tell planninq so its row can follow.
+      > 2026-12-05: the row is `api-incremental-sync` (planninq's is `int-incremental-sync`), set to `built` with live evidence on main; planninq told through COORDINATOR-QUEUE.md (HANDBACK app-planninq).
 - [x] 5.3 `@spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md` on every touched method.
       > 2026-11-14: on every method this change added or changed.

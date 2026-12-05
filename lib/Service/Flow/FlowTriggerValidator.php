@@ -122,6 +122,9 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 		// and PHPStan says so.
 		$nodes = ($flow->getNodes() ?? []);
 
+		// A webhook that answers its caller needs the run to finish inside the call.
+		FlowWebhookResponse::refuseOnAsync(flow: $flow);
+
 		$registry = $this->registry();
 		if ($registry === null) {
 			return;

@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
  *
  * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
-class ObjectTermRuleSource implements TermRuleSourceInterface {
+class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternSourceInterface {
 
 	/**
 	 * Slug of the redaction-policy register.
@@ -52,6 +52,13 @@ class ObjectTermRuleSource implements TermRuleSourceInterface {
 	 * @var string
 	 */
 	public const SCHEMA = 'termRule';
+
+	/**
+	 * Slug of the detectionPattern schema.
+	 *
+	 * @var string
+	 */
+	public const PATTERN_SCHEMA = 'detectionPattern';
 
 	/**
 	 * The objects read per page.
@@ -76,12 +83,34 @@ class ObjectTermRuleSource implements TermRuleSourceInterface {
 	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function termRuleObjects(): array {
+		return $this->objectsOf(schema: self::SCHEMA);
+	}//end termRuleObjects()
+
+	/**
+	 * Every detectionPattern object of the register, read the same way as the term rules.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 */
+	public function detectionPatternObjects(): array {
+		return $this->objectsOf(schema: self::PATTERN_SCHEMA);
+	}//end detectionPatternObjects()
+
+	/**
+	 * Every object of one schema of the register, page by page.
+	 *
+	 * @param string $schema The schema slug.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function objectsOf(string $schema): array {
 		$objects = [];
 		$offset  = 0;
 		do {
 			$page = $this->objectService->findAll(
 				[
-					'filters' => ['register' => self::REGISTER, 'schema' => self::SCHEMA],
+					'filters' => ['register' => self::REGISTER, 'schema' => $schema],
 					'limit'   => self::PAGE,
 					'offset'  => $offset,
 				]
@@ -98,7 +127,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface {
 		} while ($fullPage === true);
 
 		return $objects;
-	}//end termRuleObjects()
+	}//end objectsOf()
 
 	/**
 	 * An object as the array the index reads, or null for anything else.

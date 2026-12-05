@@ -553,6 +553,21 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				</div>
 			</div>
 
+			<!-- Field rights per role (modelling-field-access-editor 2.1, board OrProperty):
+			the property's authorization block, enforced by PropertyRbacHandler. -->
+			<div class="fieldAccessSection">
+				<h5 class="fieldAccessTitle">
+					{{ t('openregister', 'Field rights per role') }}
+				</h5>
+				<CnPropertyAccessEditor
+					:modelValue="properties.authorization || null"
+					:groups="accessGroups"
+					:required="properties.required === true"
+					:schemaAuthorization="schemaStore.schemaItem?.authorization || null"
+					:disabled="loading"
+					@update:modelValue="setPropertyAuthorization" />
+			</div>
+
 			<!-- Computed value (computed-values-by-json-ast). The JSON AST is the
 			     engine an administrator authors: it diffs cleanly in a schema
 			     history and cannot reach a function nobody reviewed. Twig
@@ -951,6 +966,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 </template>
 
 <script>
+import { CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -972,6 +988,7 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import SchemaRelationFields from './SchemaRelationFields.vue'
 import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLists.js'
+import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
 	codedStoreOptions,
@@ -1141,6 +1158,7 @@ function requestState() {
 		schemaLoading: false,
 		selectedRegister: null,
 		selectedSchema: null,
+		accessGroups: [],
 	}
 }
 
@@ -1158,6 +1176,7 @@ export default {
 		NcDateTimePicker,
 		NcTextArea,
 		SchemaRelationFields,
+		CnPropertyAccessEditor,
 	},
 
 	data() {
@@ -1574,9 +1593,42 @@ export default {
 		this.loadRegistersAndSchemas()
 		this.loadOperatorCatalogue()
 		this.loadTextSearchIndexAvailability()
+		this.loadAccessGroups()
 	},
 
 	methods: {
+		/**
+		 * Load the Nextcloud groups the field access editor offers. Without
+		 * them the editor still shows Everyone and Signed-in users.
+		 *
+		 * @spec openspec/changes/modelling-field-access-editor/tasks.md#task-2.1
+		 * @return {Promise<void>}
+		 */
+		async loadAccessGroups() {
+			try {
+				const ids = await fetchGroupIds()
+				this.accessGroups = ids ? groupOptions(ids) : []
+			} catch {
+				this.accessGroups = []
+			}
+		},
+
+		/**
+		 * Keep the editor's authorization block on the property, or drop the
+		 * key when the editor names nothing.
+		 *
+		 * @spec openspec/changes/modelling-field-access-editor/tasks.md#task-2.1
+		 * @param {object|null} block The property's new authorization block
+		 * @return {void}
+		 */
+		setPropertyAuthorization(block) {
+			if (block) {
+				this.properties.authorization = block
+				return
+			}
+			delete this.properties.authorization
+		},
+
 		/**
 		 * Ask the schema's index list whether this instance can build a
 		 * text-search index. A schema that is not saved yet has no list, and a
@@ -2569,6 +2621,16 @@ export default {
 }
 
 .objectConfigurationContainer,
+.fieldAccessSection {
+	margin-block: calc(var(--default-grid-baseline) * 4);
+	text-align: start;
+}
+
+.fieldAccessTitle {
+	margin-block-end: calc(var(--default-grid-baseline) * 2);
+	font-weight: bold;
+}
+
 .indexSwitchHint {
 	margin-block: 0 calc(var(--default-grid-baseline) * 2);
 	margin-inline-start: calc(var(--default-grid-baseline) * 9);

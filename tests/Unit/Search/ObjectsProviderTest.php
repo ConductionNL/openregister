@@ -473,7 +473,7 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertFalse($serialised['rounded']);
 	}
 
-	public function testUnclaimedResultUrlFallsBackToObjectsShow(): void {
+	public function testUnclaimedResultUrlFallsBackToTheObjectPage(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery([]);
 
@@ -488,7 +488,7 @@ class ObjectsProviderTest extends TestCase {
 		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
 		$this->urlGenerator->expects($this->once())
 			->method('linkToRoute')
-			->with('openregister.objects.show', $this->anything())
+			->with('openregister.ui.objectDetail', $this->anything())
 			->willReturn('/objects/u3');
 
 		$result = $this->provider->search($user, $query);

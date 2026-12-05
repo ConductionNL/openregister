@@ -2,9 +2,9 @@
 
 ## Decision (this change — no code)
 
-- [ ] Human review of the decision: coexist with a documented boundary; reject
+- [x] Human review of the decision: coexist with a documented boundary; reject
       convergence; do not build a bridge now.
-      > Waits on a person: queued as QUESTION (or-03) in COORDINATOR-QUEUE.md on 5 Dec 2026.
+      > 5 Dec 2026 08:09Z, coordinator DECISION (Ruben away, delegated) in COORDINATOR-QUEUE.md: accepted as decided, coexist with a documented boundary, no IReferenceProvider bridge now. ADR-066 decision #6 already reads "RESOLVED: coexist" on hydra main.
 - [x] Confirm the capability comparison table in `design.md` matches the merged
       leaf contracts (`LeafDescriptor`, `IntegrationProvider` `app-local`,
       `RegisterLeafProvidersEvent`) and the current `IReferenceProvider` surface.
@@ -16,7 +16,7 @@
 Not tasks of this change, so plain bullets: the ADR amendment is a hydra governance change (queued for a human), the bridge waits on a driver.
 
 - Amend ADR-066 decision #6 from *deferred* to *decided: coexist* with the
-      status note drafted in `design.md` (hydra change; human governance review).
+      status note drafted in `design.md`: done, hydra main carries it (checked 5 Dec 2026, or-03).
 - [x] Add the boundary rule to the leaf-authoring docs
       (`openregister/docs/Integrations/leaf-system.md`) so authors see it at the
       point of choice.
