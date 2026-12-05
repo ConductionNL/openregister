@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md
+ * @spec openspec/specs/app-declared-webhook-events/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use ReflectionMethod;
  * All state is per-request, like {@see ObjectEventSubscription}: apps declare
  * again from `boot()` on every request.
  *
- * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md
+ * @spec openspec/specs/app-declared-webhook-events/spec.md
  */
 final class AppWebhookEvents {
 
@@ -115,7 +115,7 @@ final class AppWebhookEvents {
 	 *
 	 * @return bool True when the event is declared, false when the declaration was refused.
 	 *
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-an-app-declares-its-own-event-for-webhook-delivery
 	 */
 	public static function declare(
 		IEventDispatcher $dispatcher,
@@ -185,7 +185,7 @@ final class AppWebhookEvents {
 	 * @return array<string, mixed>|null The payload, or null when the event's class is not declared
 	 *                                   or its payload method returns no array.
 	 *
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
 	 */
 	public static function payloadOf(Event $event): ?array {
 		self::scopeToRequest();
@@ -209,7 +209,7 @@ final class AppWebhookEvents {
 	 *
 	 * @return list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>
 	 *
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
 	 */
 	public static function catalogue(): array {
 		self::scopeToRequest();
