@@ -2,8 +2,10 @@
 
 ## 1. Runner
 
-- [ ] 1.1 Runner ExApp `flow-code-runner`: Node 22, `isolated-vm`, `POST /run` and `GET /health`, limits from the request, no file system mounts. Verify: the runner's own test suite runs a per-item and an all-items script, a timeout, a memory overrun and a refused `fetch` to an undeclared host.
+- [x] 1.1 Runner ExApp `flow-code-runner`: Node 22, `isolated-vm`, `POST /run` and `GET /health`, limits from the request, no file system mounts. Verify: the runner's own test suite runs a per-item and an all-items script, a timeout, a memory overrun and a refused `fetch` to an undeclared host.
+  > Done 5 Dec: `exapps/flow-code-runner/` (Node 22, `isolated-vm` 5.0.4, one isolate per call, `node:http` with AppAPI's `AUTHORIZATION-APP-API` signature on every route but `/heartbeat`; `Dockerfile` runs as `node` with no volumes; `appinfo/info.xml` for AppAPI; `make flow-code-runner`). Limits come from the request and are refused above the runner's own ceiling (`RUNNER_MAX_TIMEOUT_MS`, `RUNNER_MAX_MEMORY_MB`); `fetch` exists only with egress hosts, never to a private or loopback address, no redirects followed. `npm test`: 21 pass (per item, all items, timeout, an unsettled await, memory overrun, a refused fetch to an undeclared host and to a private address, the signed HTTP surface). Found on the way: AppAPI cuts an ExApp request at 3 s by default, so `CodeRunnerClient::run()` now passes the step's own time limit plus 5 s (`CodeRunnerClientTest::testARunWaitsForTheCodesTimeLimitNotAppApisDefault`).
 - [ ] 1.2 Pinned image built in CI with a published digest. Verify: the workflow run shows the digest and the install docs name it.
+  > Blocked 5 Dec: lanes may not trigger or add GitHub workflows (NO CI AT ALL, 2 Dec). The image builds with `make flow-code-runner`; a release workflow that pushes it and publishes the digest is the coordinator's.
 
 ## 2. Node
 
