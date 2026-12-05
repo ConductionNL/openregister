@@ -22,3 +22,5 @@ DONE
 - 2026-12-05T15:04:39Z OVERFLOW integriq/data-infra-connector-manifest-entries: PR integriq#4335 (build, lock on nc-vue 2.312.0-dev.20) and #4336 (archive, on top of #4335); both merges refused by the session permission check, MERGE PLEASE queued. Leases overflow-integriq-data-infra-connector-manifest-entries kept until they land; xrepo-nextcloud-vue released (#2875 merged).
 - 2026-12-05T15:04:39Z OVERFLOW run end
 - 2026-12-05T15:11:11Z MERGED OVERFLOW opencatalogi#3532 (ce81b887, by the coordinator from MERGE PLEASE); lease xrepo-opencatalogi-opt-in-files-extend released. openregister#12042 still waits on MERGE PLEASE.
+- 2026-12-05T15:36:52Z OVERFLOW run start
+- 2026-12-05T15:36:52Z START OVERFLOW learniq/apphost-guard (live-launchpad-1 BUG 15:27Z: learniq 500s every page when OpenRegister is disabled, Application.php:151 AppHost\Bootstrap not found) branch app-lane/keepiq/learniq-apphost-guard (lease overflow-learniq-apphost-guard). Checked first: dossiq, or-12..or-01 tails, integriq, pipelinq, portaliq: nothing unleased startable. Merges of openregister#12042, integriq#4335 refused again (permission check), stay MERGE PLEASE.
