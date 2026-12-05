@@ -294,3 +294,6 @@ RUNNING 2026-12-05T09:24:04Z
 NOTE PIN frankendesk LAUNCHPAD_REF=e6a02c16f705fc12eaf7dbd2dfe763775cb502aa
 NOTE FD: LpTeamLead "Termijnen in gevaar" lists 1 case live (SLA-wijziging, vandaag); the board wants 4 open cases with a deadline within 7 days (Toegangsaudit 2 dagen te laat, Onboarding organisatie intake vandaag, Gedeelde werkplek wacht 12 dagen). Team vandaag live "0 van 8 aanwezig", board 6 van 8.
 RUNNING 2026-12-05T09:30:52Z
+2026-12-05T09:33:57Z dossiq#8229 MERGED as 2a291fa119d21fe1ecc2b599fb6561b8f81ae1d7 (by FD3): frankendesk example set CaseDetail overlay = KvK's header options (breadcrumb above, plain facts identifier / "stap {current} van {total}" / "handler {assignee|user}", editInMenu) + headerActionsBelow true + headerLine "{description}". vitest frankendeskCaseList 15/15, eslint 0, test:l10n OK; no PHP changed. Needs the example set reloaded in the demo.
+NOTE PIN frankendesk DOSSIQ_REF=2a291fa119d21fe1ecc2b599fb6561b8f81ae1d7
+RUNNING 2026-12-05T09:33:57Z
