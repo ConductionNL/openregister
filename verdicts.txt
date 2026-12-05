@@ -6557,3 +6557,4 @@
 11900 bafbf606519cd5b914674de8cfbb45ae380ed5cf NOTE or-fix-0: merges clean with main c1853f68d4; main's 55 commits since b53cec9ef8 touch none of its files, lib/Search or src/store/modules; not red, nothing pushed (NO CHURN)
 11930 c2f934569cbd32194c47465bfa1b4dd6acd39247 NOTE or-fix-0: merges clean with main c1853f68d4; main since b53cec9ef8 changes only unrelated one-line edits in Controller/Support (none ShellBootReads uses); not red, nothing pushed (NO CHURN)
 12350 c48a0d754fedcb1a2b7ab6fbb4cb7544ff22320b NOTE or-fix-0: merges clean with main c1853f68d4; BLOCK stands upstream-only: nextcloud-vue @dev still 2.312.0-dev.22 (no CnConfigurationStore)
+12486 7faa28668f7880464f71cdf83da2e9900151ea6a APPROVE cloud-or-reviewer-6: l10n only, one en.js identity entry for the manifest's Install registers description that all 36 locales already carry; merged with main: test:l10n OK, test:l10n:parity OK, browser-en OK, selfcheck fi parity 0 absent/0 extra
