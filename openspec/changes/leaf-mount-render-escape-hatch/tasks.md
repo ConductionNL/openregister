@@ -75,8 +75,9 @@
 
 ## decidesk — leaf migration
 
-- [ ] Expose `mount`/`unmount` from decidesk's init bundle; flip JS + server
+- [x] Expose `mount`/`unmount` from decidesk's init bundle; flip JS + server
       descriptor to `renderMode: 'mount'`; live-verify on the host object page.
+      > 5 Dec (hermiq lane): decidesk is decidiq now. On decidiq development a575167 both leaves, `decidesk-decisions` (Besluitvorming) and `decidiq-approval-chain` (Parafering), register `renderMode: 'mount'` with `mount`/`unmount` in JS and `RENDER_MODE_MOUNT` on the server; OR's capabilities list both as mount. Live on the same stack with nextcloud-vue#2890 built in: each renders its own panel ("No decision-making linked to this object yet", "No sign-off route on this object yet"), switching straight from one mount leaf to another unmounts the first and mounts the second, a non-mount tab unmounts, and another object re-mounts with its id; no leaf errors.
 
 ## openconnector — leaf migration
 
