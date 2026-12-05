@@ -41,6 +41,9 @@
 - [x] Vault-owner helper: organisation secret written under system identity, personal
       under owner; delete removes the right vault entry. (verified: tests/Unit/Service/Credential/CredentialScopeIsNotAnAccessScopeTest.php, tests/Unit/Service/Credential/CredentialBrokerMintTest.php)
 
-## Follow-ups (out of scope here)
-- [ ] Finer organisation roles for credential management (beyond owner + NC admin).
-- [ ] openconnector `authentication.credentialRef` documentation for org-scoped refs.
+## Follow-ups (out of scope here, not tasks of this change)
+
+Listed for a later change; this change is done without them (DECISION or-01, 5 Dec 2026, queued in COORDINATOR-QUEUE.md).
+
+- Finer organisation roles for credential management (beyond owner + NC admin).
+- openconnector `authentication.credentialRef` documentation for org-scoped refs.
