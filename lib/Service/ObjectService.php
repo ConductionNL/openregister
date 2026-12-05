@@ -3785,7 +3785,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $object;
         }
 
-        return ExplicitReveal::restoreMasked(write: new MaskedWrite(schema: $this->currentSchema, incoming: $object, stored: ($existing->getObject() ?? [])));
+        $write = new MaskedWrite(
+            schema: $this->currentSchema,
+            incoming: $object,
+            stored: ($existing->getObject() ?? [])
+        );
+
+        return ExplicitReveal::restoreMasked(write: $write);
     }//end restoreMaskedReveals()
 
     /**
