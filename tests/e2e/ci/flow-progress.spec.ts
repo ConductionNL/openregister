@@ -4,7 +4,7 @@
  *
  * HOW A WORKFLOW'S WORK IS GOING — end to end.
  *
- * openspec/changes/tasks-progress-report task 4.2. A two-step flow (two
+ * openspec/changes/archive/2026-12-05-tasks-progress-report task 4.2. A two-step flow (two
  * people's tasks, the first already past its due date) runs three times; two
  * runs get past the first step and one stays there, overdue. The progress
  * API and the progress page both say: one open and overdue at the first
