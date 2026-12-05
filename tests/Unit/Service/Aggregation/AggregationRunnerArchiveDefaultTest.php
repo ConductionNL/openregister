@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);

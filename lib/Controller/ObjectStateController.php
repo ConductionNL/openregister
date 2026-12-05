@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use OCP\IUserSession;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The four state routes share one handler and translate its refusals.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class ObjectStateController extends Controller {
 
@@ -102,7 +102,7 @@ class ObjectStateController extends Controller {
 	 *
 	 * @return JSONResponse The stored archive marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function archive(string $register, string $schema, string $id): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
@@ -123,7 +123,7 @@ class ObjectStateController extends Controller {
 	 *
 	 * @return JSONResponse The cleared archive marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function unarchive(string $register, string $schema, string $id): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
@@ -144,7 +144,7 @@ class ObjectStateController extends Controller {
 	 *
 	 * @return JSONResponse The stored freeze marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function freeze(string $register, string $schema, string $id): JSONResponse {
 		return $this->asSignedInUser(verb: $this->freezing(ref: new ObjectRef(register: $register, schema: $schema, id: $id)));
@@ -187,7 +187,7 @@ class ObjectStateController extends Controller {
 	 *
 	 * @return JSONResponse The cleared freeze marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function unfreeze(string $register, string $schema, string $id): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
