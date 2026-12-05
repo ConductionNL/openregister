@@ -15,3 +15,4 @@ DONE
 - 2026-12-05T12:39:03Z OVERFLOW run end: the rest of or-12/or-11's tails is blocked (outside the fleet, an unbuilt UI, another release) or held by the active or-11 lane; dossiq leftovers wait on releases or frankendesk lane FD
 - 2026-12-05T16:46:30Z OVERFLOW run start
 - 2026-12-05T16:48:32Z START OVERFLOW openregister/register-document-store V.1-V.5 (verify + archive) branch app-lane/launchpad/register-document-store
+- 2026-12-05T17:16:52Z MERGED OVERFLOW openregister/register-document-store openregister#12253 (ce7e023d; V.1-V.5 verified on main: 10 change test files OK, full unit 70539/33E/18F all outside the change, hydra delta gates pass; REQ-RDS-001..005 into specs/file-actions, 43 @spec tags repointed, ARCHIVED)
