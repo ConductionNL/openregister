@@ -1,7 +1,10 @@
 # Tasks — unified search index table
 
 ## 0. Decide
-- [ ] 0.1 Measure the magic-table path (with `searchable-property-index`'s trigram indexes) on an install with many searchable schemas; build the table only if it is too slow.
+- [x] 0.1 Measure the magic-table path (with `searchable-property-index`'s trigram indexes) on an install with many searchable schemas; build the table only if it is too slow.
+  - measured (or-03, 5 Dec, Nextcloud 34.0.6 + PostgreSQL 16.14, php -S): one register, 300 searchable schemas, 200 objects each (60,000 objects), plus the 44 schemas a fresh install brings. Median of 5 per term, OCS floor (`/ocs/v2.php/cloud/capabilities`) 298 ms: `kl` 2898 ms, `klacht` 2988 ms, `vergunning` 3053 ms, `Z-200-1` 3109 ms, `zzzqqq` (no match) 3027 ms. Before the trigram rebuild the same terms took 2734-3013 ms: the trigram indexes change nothing.
+  - where the time goes (PostgreSQL statement log, one search): about 313 `information_schema.columns` reads, one per searchable table (`MagicTableColumnReader`, no cross-request cache), about 1.0 s; seven UNION chunks of at most 50 tables (`SCHEMA_CHUNK_SIZE`), about 1.2 s; the rest about 0.3 s. The cost grows with the number of searchable tables, not with the rows that match, so no per-column index can fix it.
+  - decision: too slow (about 2.7 s over the floor against the 100 ms API budget). Build the index table (group 1).
 
 ## 1. Index-backed unified search (moved from unified-search-magic-table-storage group 3)
 - [ ] 1.1 The index table row shape (object_uuid, register_id, schema_id, title, excerpt, search_text tsvector, organisation, owner, published), with its migration.
