@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+ * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named constructors are the outcome
  *   vocabulary every bulk action answers in.
  *
- * @spec openspec/changes/records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+ * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
  */
 class TransitionAction implements TransitionActionInterface {
 
@@ -70,7 +70,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
 	public function getId(): string {
 		return self::ID;
@@ -81,7 +81,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
 	public function getLabel(): string {
 		return 'Change status';
@@ -92,7 +92,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
 	public function getDescription(): string {
 		return 'Moves every selected object through one lifecycle action, each as if it was moved on its own. Cannot be undone.';
@@ -103,7 +103,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return bool False.
 	 *
-	 * @spec openspec/changes/records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
 	public function requiresJustification(): bool {
 		return false;
@@ -114,7 +114,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return array<int, string> The homogeneity guard.
 	 *
-	 * @spec openspec/changes/records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
 	public function getGuards(): array {
 		return [self::GUARD_HOMOGENEITY];
@@ -129,7 +129,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @throws InvalidArgumentException When they are unusable.
 	 *
-	 * @spec openspec/changes/records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
 	public function validateParameters(array $parameters): void {
 		if (is_string($parameters['action'] ?? null) === false || trim((string)$parameters['action']) === '') {
@@ -149,7 +149,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return BulkActionResult The outcome.
 	 *
-	 * @spec openspec/changes/records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
 	public function apply(BulkStep $step): BulkActionResult {
 		$action = trim((string)($step->parameters['action'] ?? ''));
