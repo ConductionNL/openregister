@@ -74,10 +74,16 @@ $db->executeStatement("UPDATE " . $t . " SET escalation_tier = ?, breached_at = 
 ' "$NC" "$CASES" "$R" "$B"
 
 job() { occ background-job:list --limit=500 | awk -F'|' -v c="$1" '$3 ~ c {gsub(/ /, "", $2); print $2; exit}'; }
+# Cron delivers each job's deferred notifications before the next job runs, as
+# separate cron windows do. Two updates of one object deferred into the same
+# window both read the object's current data as new, so each would notify.
+deliver() { for _ in 1 2 3; do php "$NC/cron.php"; done; }
 occ background-job:execute --force-execute "$(job 'TemporalCalculationSweepJob')" >/dev/null
+deliver
 occ background-job:execute --force-execute "$(job 'DsarDpiaDetectionJob')" >/dev/null
+deliver
 occ background-job:execute --force-execute "$(job 'DsarDpiaDetectionJob')" >/dev/null
-for _ in 1 2 3; do php "$NC/cron.php"; done
+deliver
 
 echo "export OR_DSAR_REMINDER_FIXTURE=$CASES/$R"
 echo "export OR_DSAR_BREACH_FIXTURE=$CASES/$B"

@@ -375,7 +375,7 @@ class DsarDpiaDetectionJob extends TimedJob {
 
 		$cases = [];
 		foreach ($rows as $row) {
-			// findAll() returns entities on a live instance; render them to the case shape.
+			// The rows of findAll() are entities on a live instance; render them to the case shape.
 			if ($row instanceof JsonSerializable) {
 				$row = $row->jsonSerialize();
 			}
