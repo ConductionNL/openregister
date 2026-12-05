@@ -1,3 +1,5 @@
+import type { APIRequestContext } from '@playwright/test'
+
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -16,7 +18,6 @@
  * @e2e openspec/changes/sensitive-field-reveal-audit/specs
  */
 import { expect, test } from '@playwright/test'
-import type { APIRequestContext } from '@playwright/test'
 import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
