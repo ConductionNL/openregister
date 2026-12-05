@@ -56,3 +56,4 @@ DONE
 - 2026-12-05T16:44:16Z OVERFLOW run end: merged dossiq#8348 #8350, openregister#12234. Leases released. Rest of dossiq is blocked/leased (see BUILD notes); OR tails picked over by the OR and overflow lanes.
 - 2026-12-05T17:28:36Z OVERFLOW run start (session-20261205T172826-c863f415). Own scope DONE. dossiq: unleased changes are umbrellas/blocked; OR or-12..or-08 tails leased or blocked (a-file-text-read 3.1 waits on .github#1022/#1026).
 - 2026-12-05T17:28:36Z START OVERFLOW portaliq/a-resident-opts-in-to-news (every task ticked: verify + ARCHIVE) branch app-lane/dossiq-3/a-resident-opts-in-to-news (lease overflow-portaliq-a-resident-opts-in-to-news)
+- 2026-12-05T17:39:16Z OVERFLOW portaliq/a-resident-opts-in-to-news: PR portaliq#3661 (archive, REQ-NAP-014 synced, tests + check:specs green); merge refused by the permission check, MERGE PLEASE queued. BOARD: no screen touched.
