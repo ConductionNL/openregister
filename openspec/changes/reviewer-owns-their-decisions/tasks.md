@@ -29,6 +29,7 @@
 
 Follow `openspec/woo-build-rules.md`.
 
+- Evidence so far (or-12, 5 Dec): V.2 for 2.2, `entityDetail.decision.spec.js` 2 failed with `EntityDetail.vue` from before #11735 and 2 passed after; V.4 for the slice of #11735, Hydra gates with `--base` its parent: 120 gate lines, delta gates 16 and 47 pass, 29, 48 and 61 not applicable, the 28 failures are whole-tree gates on files this change does not touch. V.3 not met: the full unit suite was stopped after 2,242 of 70,019 tests (no failure), and `check:strict` on main is red for inherited reasons (see flow-typed-principals 7.4). OpenRegister's integration branch is main, so V.1 and V.5's `development` read as main.
 - [ ] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same command as every `git add`.
 - [ ] V.2 Every test named above fails on `origin/development` and passes on the branch. Verify: run each new test file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body. A test that passes on today's code proves nothing and does not count.
 - [ ] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.

@@ -58,6 +58,7 @@
 - [x] 7.2 Playwright: a step naming a group that does not exist fails the step and leaves no suspended run — the measured defect, inverted into a test.
 - [x] 7.3 Playwright: an unknown type is refused when the flow is saved.
 - [ ] 7.4 `composer check:strict`, both l10n gates, and the full unit suite. Read the exit code, not the summary line.
+  - Run on main (or-12, 5 Dec, sandbox), not green, every red inherited and none in this change's files: `check:strict` exit 1 (lint passed; check:migration-version gives no verdict without `origin/development`; check:modularity reports newly exposed files; phpcs errors in other files such as `PortalTaskController.php` and `RelatedRowQueryApplier.php`; psalm runs out of its 2 GB limit; phpstan 33 errors, 8 of them in `TenancyIdentityTrait.php`). `test:l10n` red (14 keys used in `src/` and missing from `en.js`, the known state); `test:l10n:parity` red on locales that miss keys main added. The full unit suite (70,019 tests) passed its first 2,242 without a failure and was stopped: at that speed it takes hours in this sandbox. Left open until the gates are green.
 
 ## 8. Afterwards, not here
 

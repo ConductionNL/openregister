@@ -4,7 +4,7 @@
  *
  * PLATFORM SEARCH PROVIDER: one search identity per claiming app.
  *
- * Task 2.1 of openspec/changes/platform-search-provider: two apps, one search
+ * Task 2.1 of openspec/changes/archive/2026-12-05-platform-search-provider: two apps, one search
  * narrowed to the first.
  *
  * Needs the two test-only apps in `tests/e2e/ci/search-claim-first-stand-in/`

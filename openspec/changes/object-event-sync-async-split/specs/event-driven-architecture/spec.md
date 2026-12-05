@@ -5,7 +5,7 @@
 A post-event listener MUST NOT perform outbound I/O, a database write, or an
 unbounded query inside the request that produced the event — this covers every
 listener registered on `ObjectCreatedEvent`, `ObjectUpdatedEvent` or
-`ObjectDeletedEvent`. It MUST route the work through `ListenerDeferralService` into an
+`ObjectDeletedEvent`. It MUST route the work through `ListenerDeferralService` (or `ListenerDeferralInterface`) into an
 `ActorForwardedJob` subclass, keeping only a cheap interest gate and a buffered
 entry append on the request path.
 
@@ -56,11 +56,6 @@ either a lost mutation or a write that cannot be stopped.
 because it consumes a sequence number; any change that could cause it to run
 twice for one create is prohibited.
 
-`HookListener` MUST retain its `Creating` / `Updating` / `Deleting`
-registrations inline, because `HookExecutor::applyFailureMode` can veto the save
-at that point. Only its `Created` / `Updated` / `Deleted` registrations may be
-deferred, and the split MUST be made at the registration site.
-
 #### Scenario: Pre-event mutation reaches persistence
 
 - **GIVEN** `LifecycleInitialStateListener` is registered on `ObjectCreatingEvent`
@@ -73,14 +68,6 @@ deferred, and the split MUST be made at the registration site.
 - **GIVEN** a schema whose create path runs `CalculationOnSaveListener`
 - **WHEN** one object is created
 - **THEN** exactly one sequence number SHALL be consumed
-
-#### Scenario: HookListener veto still works after the split
-
-- **GIVEN** `HookListener` is registered inline on `ObjectCreatingEvent` and
-  deferred on `ObjectCreatedEvent`
-- **WHEN** a hook's failure mode rejects the save
-- **THEN** the object SHALL NOT be persisted
-- **AND** no deferred post-event job SHALL be enqueued for it
 
 ### Requirement: A post-event listener that stays synchronous MUST declare a named exception category
 
@@ -166,43 +153,28 @@ trigger, register and schema, MUST apply a bound, and MUST NOT render results it
 only intends to filter. Loading every candidate object and filtering in PHP is
 prohibited.
 
-`OpenRegisterFlowResolver::flowsForTrigger()`
-(`lib/Service/Flow/OpenRegisterFlowResolver.php:181`) currently performs an
-unfiltered, unlimited, fully rendered `ObjectService::findAll()` of every flow
-object on every object write and filters afterwards in PHP — measured at 144 ms
-cold and 8–9 ms warm to return a single flow, and the largest single contributor
-to event dispatch cost. It MUST be replaced with a filtered, bounded,
-unrendered query, memoized per (trigger, register, schema) for the request.
+Flow triggers MUST resolve through the indexed trigger store, keyed by trigger,
+register and schema, and MUST NOT list or render flow objects to find out
+whether any flow is wired to the event.
 
-The filtered result MUST be equivalent to the previous PHP-side filter for the
-same inputs.
-
-`WebhookService::dispatchEvent()` MUST evaluate its zero-webhook guard **before**
-`extractPayload()` serializes the entity, so a write on an instance with no
-webhooks configured pays no serialization cost
-(`lib/Service/WebhookService.php:660`).
+The webhook listener MUST ask whether any webhook listens for the event
+(`WebhookService::hasWebhooksFor()`) **before** `extractPayload()` serializes
+the entity, so a write on an instance with no webhooks configured pays no
+serialization cost.
 
 #### Scenario: Flow resolution does not load every flow
 
 - **GIVEN** an instance with many flow objects and one flow matching the write's
   trigger, register and schema
 - **WHEN** an object is created
-- **THEN** the resolver SHALL issue a query constrained by trigger, register and
-  schema with a bound
-- **AND** it SHALL NOT call `findAll()` without a filter or without a limit
-
-#### Scenario: Filtered resolution matches the previous PHP filter
-
-- **GIVEN** a fixture set of flows covering matching and non-matching triggers,
-  registers and schemas
-- **WHEN** the filtered query and the previous PHP-side filter are both applied
-- **THEN** the two resulting flow sets SHALL be equal
+- **THEN** the matching flow SHALL be found through the trigger store
+- **AND** no unfiltered or unlimited `findAll()` of flow objects SHALL run
 
 #### Scenario: No webhooks configured means no serialization
 
 - **GIVEN** an instance with zero webhooks configured
 - **WHEN** an object is created
-- **THEN** `dispatchEvent()` SHALL return before `extractPayload()` runs
+- **THEN** the webhook listener SHALL return before `extractPayload()` runs
 - **AND** the entity SHALL NOT be `jsonSerialize()`d
 
 ### Requirement: OpenRegister MUST provide registration-time filtered event subscription

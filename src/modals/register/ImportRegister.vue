@@ -12,8 +12,7 @@ import {
 <template>
 	<NcDialog
 		v-if="navigationStore.modal === 'importRegister'"
-		name="import"
-		:title="t('openregister', 'Import Data into Register')"
+		:name="t('openregister', 'Import Data into Register')"
 		size="large"
 		@update:open="handleDialogClose">
 		<NcNoteCard

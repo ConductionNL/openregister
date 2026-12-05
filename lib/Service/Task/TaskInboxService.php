@@ -287,7 +287,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array{assigneeAbsent?: bool, absentUntil?: string|null} The fields, none without a substitution service.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	private function absenceFields(TaskInterface $task): array {
 		if ($this->substitution === null) {
