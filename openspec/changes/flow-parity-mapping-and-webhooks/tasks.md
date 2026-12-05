@@ -57,10 +57,10 @@ list is long.
 
 ## 5. Webhook responses
 
-- [ ] 5.1 Let a flow declare its response: status, headers, body.
-- [ ] 5.2 Refuse at SAVE time when a response-declaring flow is asynchronous,
+- [x] 5.1 Let a flow declare its response: status, headers, body. (webhook trigger `response`; lib/Service/Flow/FlowWebhookResponse.php; FlowWebhookController::answer())
+- [x] 5.2 Refuse at SAVE time when a response-declaring flow is asynchronous, (FlowWebhookResponse::refuseOnAsync() from FlowTriggerValidator::validate(); FlowWebhookResponseTest)
       naming the conflict.
-- [ ] 5.3 Return an error status when the flow fails, never a success with an
+- [x] 5.3 Return an error status when the flow fails, never a success with an (500 with runId and status; FlowWebhookControllerTest failed/throws cases)
       empty body.
 - [ ] 5.4 End-to-end test with a real HTTP call, asserting on the STATUS CODE as
       well as the body.
