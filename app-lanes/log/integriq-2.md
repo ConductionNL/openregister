@@ -43,3 +43,4 @@ PHASE 4 ARCHIVE
 - 2026-12-05T16:11:53Z MERGED integriq#4342 (729aaa4) archive: connectors-graph-document-search-chat-threads, peppol-readable-payloads-and-scoped-consumer, sources-sftp-adapter-watched-folder, zgw-catalogi-served
 PHASE 4 ARCHIVE done; 16 changes stay open on external or decided blockers (each has its one-line reason in tasks.md and the BUILD lines above)
 DONE
+- 2026-12-05T16:12:06Z OVERFLOW run start
