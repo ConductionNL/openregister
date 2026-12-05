@@ -205,24 +205,6 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	private string $appName = AppIdentity::APP_ID;
 
 	/**
-	 * Unique identifier for the OpenRegister application.
-	 *
-	 * Used to check its installation and status.
-	 *
-	 * @var string $openRegisterAppId The ID of the OpenRegister app.
-	 */
-	private const OPENREGISTER_APP_ID = 'openregister';
-
-	/**
-	 * Minimum required version of the OpenRegister application.
-	 *
-	 * Required for compatibility and functionality.
-	 *
-	 * @var string $minOpenRegisterVersion Minimum required version of OpenRegister.
-	 */
-	private const MIN_OPENREGISTER_VERSION = '0.1.7';
-
-	/**
 	 * Tables counted in the database statistics, by result column.
 	 *
 	 * @var array<string, string>

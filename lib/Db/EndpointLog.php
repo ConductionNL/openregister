@@ -132,7 +132,6 @@ class EndpointLog extends Entity implements JsonSerializable {
 	 * The expires date is set to one week from creation, and size defaults to 4KB.
 	 *
 	 * @psalm-api
-	 * @phpstan-api
 	 */
 	public function __construct() {
 		foreach (EndpointLogFieldTypes::TYPES as $fieldName => $type) {
