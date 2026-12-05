@@ -2496,8 +2496,37 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private static function isVisited(ObjectEntity $entity, ?array $visitedIds): bool {
-		return $entity->getUuid() !== null && in_array($entity->getUuid(), $visitedIds ?? [], true) === true;
+		$key = self::visitKey(object: $entity);
+		return $key !== null && in_array($key, $visitedIds ?? [], true) === true;
 	}//end isVisited()
+
+	/**
+	 * The key an object is known by on a render path: its uuid, or, when its
+	 * identifier is not a uuid, the identifier qualified by its schema.
+	 *
+	 * A record served by an object-source provider (a virtual register over a
+	 * database table) is identified by the table's key, so a permit and its
+	 * applicant can both be `1`. Keyed on the bare identifier, the applicant
+	 * read as the permit visited again and was rendered as a cycle.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return string|null The key, or null when the object has no identifier.
+	 *
+	 * @spec openspec/changes/dbal-virtual-registers/tasks.md#task-7.2
+	 */
+	public static function visitKey(ObjectEntity $object): ?string {
+		$uuid = $object->getUuid();
+		if ($uuid === null || $uuid === '') {
+			return null;
+		}
+
+		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $uuid) === 1) {
+			return $uuid;
+		}
+
+		return 'schema:'.(string) $object->getSchema().':'.$uuid;
+	}//end visitKey()
 
 	/**
 	 * The visited ids with this entity's uuid added, when it has one.
@@ -2510,8 +2539,9 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private static function withVisitedId(ObjectEntity $entity, ?array $visitedIds): ?array {
-		if ($entity->getUuid() !== null) {
-			$visitedIds[] = $entity->getUuid();
+		$key = self::visitKey(object: $entity);
+		if ($key !== null) {
+			$visitedIds[] = $key;
 		}
 
 		return $visitedIds;
@@ -4325,7 +4355,7 @@ class RenderObject implements RenderObjectInterface {
 			return $identifier;
 		}
 
-		if (in_array($object->getUuid(), $run->visitedIds, true) === true) {
+		if (in_array(self::visitKey(object: $object), $run->visitedIds, true) === true) {
 			return ['@circular' => true, 'id' => $object->getUuid()];
 		}
 
@@ -4423,13 +4453,13 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-list-renders-each-extended-object-once
 	 */
 	private function pageExtendedRenderKey(ExtendDotRun $run, ObjectEntity $object, array $subExtend): ?string {
-		$uuid = $object->getUuid();
-		if ($this->pageExtendedRenders === null || $subExtend !== [] || $uuid === null || $uuid === '') {
+		$key = self::visitKey(object: $object);
+		if ($this->pageExtendedRenders === null || $subExtend !== [] || $key === null) {
 			return null;
 		}
 
-		$closesCycle = in_array($uuid, $run->visitedIds, true);
-		return $uuid.'|'.($run->depth + 1).'|'.(int) $closesCycle;
+		$closesCycle = in_array($key, $run->visitedIds, true);
+		return $key.'|'.($run->depth + 1).'|'.(int) $closesCycle;
 	}//end pageExtendedRenderKey()
 
 	/**
@@ -4463,7 +4493,7 @@ class RenderObject implements RenderObjectInterface {
 
 		// A single reference is rendered even when it closes a cycle; the cycle marker then replaces it.
 		$rendered = $this->renderExtendedObject(run: $run, object: $object);
-		if (in_array($object->getUuid(), $run->visitedIds, true) === true) {
+		if (in_array(self::visitKey(object: $object), $run->visitedIds, true) === true) {
 			$rendered = ['@circular' => true, 'id' => $object->getUuid()];
 		}
 
