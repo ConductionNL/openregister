@@ -43,6 +43,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
+use OCP\Lock\LockedException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -200,4 +201,36 @@ final class ExportSelectionActionTest extends TestCase {
 		);
 		unlink($path);
 	}//end testCommittedRowsOfOneJobAppendToOneFileUnderItsOpening()
+
+	public function testARowWaitsWhileSomeoneReadsTheFile(): void {
+		$this->rights->method('refusalForUid')->willReturn(null);
+		$this->writer->method('csvLineFor')->willReturn("\"zaak-1\"\n");
+
+		$path = (string)tempnam(sys_get_temp_dir(), 'selection');
+		$calls = 0;
+		$file = $this->createMock(File::class);
+		$file->method('fopen')->willReturnCallback(static function () use (&$calls, $path) {
+			$calls++;
+			if ($calls === 1) {
+				throw new LockedException('Exports/tables-zaken-20261205.csv');
+			}
+
+			return fopen($path, 'a');
+		});
+
+		$folder = $this->createMock(Folder::class);
+		$folder->method('nodeExists')->willReturn(true);
+		$folder->method('get')->willReturn($file);
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('nodeExists')->willReturn(true);
+		$userFolder->method('get')->with('Exports')->willReturn($folder);
+		$this->rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$result = $this->action()->apply(step: $this->step(true));
+
+		self::assertSame(BulkJobMember::OUTCOME_APPLIED, $result->getOutcome());
+		self::assertSame(2, $calls);
+		self::assertSame("\"zaak-1\"\n", file_get_contents($path));
+		unlink($path);
+	}//end testARowWaitsWhileSomeoneReadsTheFile()
 }//end class

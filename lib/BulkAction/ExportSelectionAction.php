@@ -44,6 +44,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
+use OCP\Lock\LockedException;
 use RuntimeException;
 use Throwable;
 
@@ -74,6 +75,20 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 * @var string
 	 */
 	private const FILE_NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/';
+
+	/**
+	 * How often a row tries again while someone reads the file (it is then locked).
+	 *
+	 * @var integer
+	 */
+	private const LOCK_ATTEMPTS = 20;
+
+	/**
+	 * The pause between two of those attempts, in microseconds.
+	 *
+	 * @var integer
+	 */
+	private const LOCK_PAUSE_US = 250000;
 
 	/**
 	 * Wire the collaborators.
@@ -206,7 +221,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 		}
 
 		try {
-			$this->append(profile: $profile, actor: $step->actor, filename: $filename, line: $line);
+			$this->appendWhenUnlocked(profile: $profile, actor: $step->actor, filename: $filename, line: $line);
 		} catch (Throwable $e) {
 			return BulkActionResult::failed('The row could not be written: ' . $e->getMessage());
 		}
@@ -274,6 +289,35 @@ class ExportSelectionAction implements StepBulkActionInterface {
 
 		return $profile;
 	}//end profileFor()
+
+	/**
+	 * Append the line, waiting while the file is locked: a user (or a client)
+	 * reading the file while the job fills it holds a lock, and the row should
+	 * not fail for that.
+	 *
+	 * @param ExportProfile $profile  The profile.
+	 * @param IUser         $actor    The user the job runs as.
+	 * @param string        $filename The job's file.
+	 * @param string        $line     The CSV line, newline terminated.
+	 *
+	 * @return void
+	 *
+	 * @throws LockedException When the file stays locked through every attempt.
+	 */
+	private function appendWhenUnlocked(ExportProfile $profile, IUser $actor, string $filename, string $line): void {
+		for ($attempt = 1; $attempt <= self::LOCK_ATTEMPTS; $attempt++) {
+			try {
+				$this->append(profile: $profile, actor: $actor, filename: $filename, line: $line);
+				return;
+			} catch (LockedException $e) {
+				if ($attempt === self::LOCK_ATTEMPTS) {
+					throw $e;
+				}
+
+				usleep(self::LOCK_PAUSE_US);
+			}
+		}
+	}//end appendWhenUnlocked()
 
 	/**
 	 * Append one line to the job's file, creating it with its opening lines first.
