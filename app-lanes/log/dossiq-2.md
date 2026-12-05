@@ -53,4 +53,3 @@ DONE
 - 2026-12-05T18:16:48Z OVERFLOW run start (session_01D6npePVya3c6BL13fRCysM). Own scope DONE. Continue OVERFLOW dossiq/one-term-capability (lease renewed, same lane): 5.2-5.4 notice templates
 - 2026-12-05T18:27:55Z START OVERFLOW dossiq/one-term-capability 5.2-5.4 branch app-lane/dossiq-2/one-term-capability-templates
 - 2026-12-05T18:30:50Z MERGED dossiq#8382 OVERFLOW one-term-capability 5.2 5.3 (noticeTemplate schema + 31 rows in register.d/67-term-notices.json, NoticeTemplates reads shipped rows with register rows on top, unscoped, nl fallback; TermLetters renders from rows, golden byte-identical). Open: 5.4 live check (OR seed rule keeps unchanged shipped content, so an edit survives), 4.4 drain (demo hosts), 6.1, 6.2. Lease overflow-dossiq-one-term-capability kept for the next run.
-- 2026-12-05T18:30:50Z OVERFLOW run end: merged dossiq#8382.
