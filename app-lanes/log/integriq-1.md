@@ -37,4 +37,5 @@ DONE
 - 2026-12-05T19:28:55Z OVERFLOW run start (integriq-1-20261205T192825-5d471f02)
 - 2026-12-05T19:30:23Z START OVERFLOW integriq/merge-please re-verify integriq#4366 #4368 #4370 (queued MERGE PLEASE, refused in their sessions); no own branch
 - 2026-12-05T19:39:43Z MERGED integriq#4370 #4366 #4368 (re-verified queued MERGE PLEASE PRs; Settings 671 green, vitest/phpunit on touched files green)
+- 2026-12-05T19:43:22Z MERGED openregister#12364 #12369 #12380 #12383 #12391 (thematiq's queued l10n PRs, re-verified locally with parity + selfcheck)
 2026-12-05T19:40:46Z duplicate firing ended at once: lease app-integriq-1 held by integriq-1-20261205T192825-5d471f02 (taken 19:28Z, expires 20:28Z; active, START merge-please re-verify integriq#4366 #4368 #4370 at 19:30Z)
