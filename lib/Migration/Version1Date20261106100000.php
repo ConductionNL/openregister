@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCP\Migration\IOutput;
 /**
  * Adds the nullable, indexed `rfc_message_id` column once. Existing rows keep null.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 class Version1Date20261106100000 extends TargetedMigrationStep {
 
@@ -44,7 +44,7 @@ class Version1Date20261106100000 extends TargetedMigrationStep {
 	 * @return ISchemaWrapper|null The schema.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
