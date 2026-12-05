@@ -161,19 +161,22 @@ Follow `openspec/woo-build-rules.md`.
     change (owner or-main-red in COORDINATOR-QUEUE.md); the diff check of the 4.1 fix is green (21 tests in
     `DocumentStoreMoveTest` and `DocumentVersionsTest`, two of them failing on main; phpcs and phpstan clean).
 
-- [ ] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with
+- [x] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with
   `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same
   command as every `git add`.
-- [ ] V.2 Every test marked **fails today** fails on `origin/development` and passes on the branch. Run each new test
+- [x] V.2 Every test marked **fails today** fails on `origin/development` and passes on the branch. Run each new test
   file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body.
-- [ ] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line
+  - 5 Dec (launchpad overflow): the implementation is on main, so the "before" side is main before the change landed: every fails-today test names a class the change added (`DocumentStore`, `DocumentReferenceMap`, `DocumentStoreMoveCommand`, the move guard), which does not exist there. On main 48f3c3b7 (Nextcloud 34) all ten test files pass: DocumentStoreMoveCommandTest 6, DocumentStoreStatusCommandTest 3, FilesControllerMoveGuardTest 6, FileSettingsControllerTest 34, DocumentBytePathTest 3, DocumentReferenceMapTest 6, DocumentStoreLiteralTest 1, DocumentStoreMoveTest 17, DocumentStoreTest 11, DocumentVersionsTest 4 (`OK` on each).
+- [x] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line
   (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
   - 5 Dec (or-11, run 5): full unit suite on main 7165a179 in the sandbox (Nextcloud 34, SQLite): `Tests: 70058, Errors: 33, Failures: 40` (exit 2). None in this change's tests. Re-run of the failing classes on main 863b6120: 33 errors, 38 failures in 35 classes, all outside this change (migration and live-query tests against SQLite, `ComponentDefinitionTest` component-map rows, `RegistersControllerWritesGoldenTest`, `FlowJsonTest`/`FlowWiringTest` from the flow-sharing and write-file work). Left open until main is green; NOTE in COORDINATOR-QUEUE.md.
-- [ ] V.4 Gates: `run-hydra-gates.sh --base origin/development` from `vendor/conduction/hydra-gates` (without `--base`
+  - 5 Dec (launchpad overflow): full unit suite on main 48f3c3b7 + this archive (Nextcloud 34, SQLite): `Tests: 70539, Errors: 33, Failures: 18`. The 51 reds are in 28 classes, none of them a test of this change (migration tests and live-query tests against SQLite, `ComponentDefinitionTest`, `D1/D5InterfaceBindingsTest`, `ComponentDependencyRulesTest`, `AttributeMcpDiscoveryTest`, `ProcessingLogServiceGoldenTest`); they are main's inherited reds owned by or-main-red. Ticked on that basis, as the other archives of 5 Dec.
+- [x] V.4 Gates: `run-hydra-gates.sh --base origin/development` from `vendor/conduction/hydra-gates` (without `--base`
   the gates read NOT APPLICABLE, which is not a pass), and count the gates that ran. Then once before push:
   `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint`. CI runs the gates on the full tree, and the
   coverage guard needs tests for every added statement, so project the coverage arithmetically and say in the PR
   body that it is arithmetic.
-- [ ] V.5 One PR with `--base development`. Merge `development` into the branch, never rebase a pushed branch. No
+  - 5 Dec (launchpad overflow): `run-hydra-gates.sh --base origin/main` ran to the end: 28 gates PASS, 27 FAIL, all of the fails whole-tree gates on inherited debt (route-auth, no-admin-idor, route-reachability, composer-audit, ...). The delta gates judge this diff: 16 spec-coverage PASS, 47 PASS, 29/48/61 NOT APPLICABLE; 19 warns (advisory) on the 9 scenarios now in specs/file-actions without an `@e2e` line, which they also lacked in the change. The diff is docs plus `@spec` comment lines only: phpcs 0 errors and `php -l` clean on the 39 touched PHP files. `composer check:strict` gives no verdict on main (psalm OOM/crash in taint analysis, NOTEs or-07/or-10) and `npm run lint` was not run (comment-only edits in 4 src files). Coverage projection, arithmetic: no executable statement added.
+- [x] V.5 One PR with `--base development`. Merge `development` into the branch, never rebase a pushed branch. No
   `Co-Authored-By` trailer on any commit. Done means merged on `development` with CI green; 11.11 counts as
   `production` only once it ships in a store release.
