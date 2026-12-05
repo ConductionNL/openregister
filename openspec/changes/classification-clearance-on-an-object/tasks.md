@@ -64,9 +64,15 @@
       a ceiling beating an explicit grant. Doubles use `onlyMethods`.
       > Scale, validator, limits, resolver, find gate, floor guard, list term
       > and the handler's list predicate each have a test class.
-- [ ] 5.2 `tests/e2e/api-direct/classification-clearance.spec.ts`, probing the
+- [x] 5.2 `tests/e2e/api-direct/classification-clearance.spec.ts`, probing the
       ceiling with the anonymous principal and the read with a user cleared
       one level short.
+      > 2026-12-05 (or-12): 3 passed on a Nextcloud 34 + PostgreSQL 16 sandbox
+      > (api-direct is outside the chromium project by gate-19, so it ran under
+      > a one-off config). Four levels, a `public` ceiling at `intern`, a group
+      > cleared `intern`: the anonymous principal reads `openbaar` only and its
+      > list totals 1; the cleared user reads `intern`, is refused
+      > `vertrouwelijk` and `geheim`, and its list totals 2; the administrator 4.
 - [x] 5.3 A paging test asserting the page size and total are correct when
       rows are excluded, which is the bug the app-side filter cannot fix.
       > `MagicRbacClassificationTest::testAPageIsFullAndTheTotalCountsOnlyAdmittedRows`
