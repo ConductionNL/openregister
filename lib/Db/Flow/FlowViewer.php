@@ -77,6 +77,26 @@ final readonly class FlowViewer {
 	}//end sees()
 
 	/**
+	 * Whether the caller may change this flow: its owner, or anyone who may adopt an unowned one.
+	 *
+	 * No share grants edit (design D4, D8).
+	 *
+	 * @param Flow $flow The flow.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function mayEdit(Flow $flow): bool {
+		$owner = trim((string)$flow->getOwner());
+		if ($owner === '') {
+			return $this->seesUnowned;
+		}
+
+		return $this->uid !== '' && $owner === $this->uid;
+	}//end mayEdit()
+
+	/**
 	 * Whether the caller may run this flow: owner, or a `run` share.
 	 *
 	 * @param Flow $flow The flow.

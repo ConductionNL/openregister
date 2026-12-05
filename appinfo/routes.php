@@ -999,6 +999,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // so `progress` is never read as a flow id.
         ['name' => 'flowProgress#index', 'url' => '/api/flows/progress',      'verb' => 'GET'],
         ['name' => 'flowProgress#show',  'url' => '/api/flows/{id}/progress', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        // Flow sharing (shared-credentials-and-flows, group 6). `shared-with-me`
+        // is a LITERAL and sits above `/api/flows/{id}` so it is not read as an id.
+        ['name' => 'flowShare#sharedWithMe', 'url' => '/api/flows/shared-with-me', 'verb' => 'GET'],
+        ['name' => 'flowShare#shares',       'url' => '/api/flows/{id}/shares',    'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'flowShare#updateShares', 'url' => '/api/flows/{id}/shares',    'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'flow#index',   'url' => '/api/flows',          'verb' => 'GET'],
         ['name' => 'flow#create',  'url' => '/api/flows',          'verb' => 'POST'],
         ['name' => 'flow#show',    'url' => '/api/flows/{id}',     'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],

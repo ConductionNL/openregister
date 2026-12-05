@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Exception\FlowEditRefused;
 use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
 use OCA\OpenRegister\Controller\Support\FlowControllerServices;
 use OCA\OpenRegister\Db\Flow;
@@ -1152,6 +1153,8 @@ class FlowController extends Controller {
 			$flow = $this->saveOrRefuse(data: $data, uuid: $id);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'No such flow'], Http::STATUS_NOT_FOUND);
+		} catch (FlowEditRefused $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 
 		if ($flow instanceof JSONResponse) {
@@ -1183,6 +1186,8 @@ class FlowController extends Controller {
 			$this->flows->delete(uuid: $id);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'No such flow'], Http::STATUS_NOT_FOUND);
+		} catch (FlowEditRefused $e) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (FlowLifecycleRefusedInterface $e) {
 			return $this->lifecycleRefusal(refusal: $e);
 		}
@@ -1366,8 +1371,31 @@ class FlowController extends Controller {
 	 * @return JSONResponse The action's response or the refusal
 	 */
 	private function withUpdatableFlow(string $id, callable $then): JSONResponse {
-		return ($this->denyUnless(action: 'flow.update') ?? $this->withFoundFlow(id: $id, then: $then));
+		return ($this->denyUnless(action: 'flow.update') ?? $this->withFoundFlow(id: $id, then: $this->ownersOnly(then: $then)));
 	}//end withUpdatableFlow()
+
+	/**
+	 * Wrap an action so it runs only for the flow's owner (or an administrator).
+	 *
+	 * A share grants read or run, never edit (shared-credentials-and-flows D4, D8).
+	 *
+	 * @param callable $then The action, given the flow
+	 *
+	 * @return callable The guarded action
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	private function ownersOnly(callable $then): callable {
+		return function (Flow $flow) use ($then): JSONResponse {
+			try {
+				$this->flows->assertEditable(flow: $flow);
+			} catch (FlowEditRefused $e) {
+				return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+			}
+
+			return $then($flow);
+		};
+	}//end ownersOnly()
 
 	/**
 	 * Run an action on a flow that exists, or answer 404. Only called after the right was checked.

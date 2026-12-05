@@ -47,6 +47,14 @@ use OCP\AppFramework\Db\Entity;
 /**
  * Class Flow
  *
+ * @method array|null getSharedWith()
+ * @method void setSharedWith(?array $sharedWith)
+ * @method string|null getSharedUsers()
+ * @method void setSharedUsers(?string $sharedUsers)
+ * @method string|null getSharedGroups()
+ * @method void setSharedGroups(?string $sharedGroups)
+ * @method string|null getCredentialIdentity()
+ * @method void setCredentialIdentity(?string $credentialIdentity)
  * @method string|null getUuid()
  * @method void setUuid(?string $uuid)
  * @method string|null getName()
