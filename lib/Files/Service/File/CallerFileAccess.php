@@ -41,11 +41,13 @@ final class CallerFileAccess {
 	 * @param FileReadScope|null $fileReadScope The object read rule for files, when wired.
 	 * @param IUserSession       $userSession   The caller's session.
 	 * @param IRootFolder        $rootFolder    The root folder.
+	 * @param FileChangeScope|null $fileChangeScope The object rule for adding a file beside an object's file.
 	 */
 	public function __construct(
 		private readonly ?FileReadScope $fileReadScope,
 		private readonly IUserSession $userSession,
 		private readonly IRootFolder $rootFolder,
+		private readonly ?FileChangeScope $fileChangeScope = null,
 	) {
 	}//end __construct()
 
@@ -73,4 +75,31 @@ final class CallerFileAccess {
 		$userFolder = $this->rootFolder->getUserFolder($user->getUID());
 		return empty($userFolder->getById($fileId)) === false;
 	}//end mayOpen()
+
+	/**
+	 * Whether the caller may write a new file next to the given file.
+	 *
+	 * An object's file is answered by the object's addFiles rule; any other
+	 * file by whether its folder in the caller's tree accepts new files.
+	 *
+	 * @param int $fileId Nextcloud file ID.
+	 *
+	 * @return bool True when the caller may add a file to the file's folder.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function mayAddBeside(int $fileId): bool {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return false;
+		}
+
+		$verdict = $this->fileChangeScope?->mayAddBeside(fileId: $fileId);
+		if ($verdict !== null) {
+			return $verdict;
+		}
+
+		$node = $this->rootFolder->getUserFolder($user->getUID())->getFirstNodeById($fileId);
+		return $node !== null && $node->getParent()->isCreatable() === true;
+	}//end mayAddBeside()
 }//end class

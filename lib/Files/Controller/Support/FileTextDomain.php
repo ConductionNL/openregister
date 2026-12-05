@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Files\Service\File\FileChangeScope;
 use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
@@ -40,6 +41,7 @@ final class FileTextDomain {
 	 * @param FileServiceInterface           $fileService         File service for file operations
 	 * @param ManualEntityService   $manualEntityService Orchestrator for the manual-entity write path
 	 * @param ?FileReadScope        $fileReadScope       The object read rule for an object's file.
+	 * @param ?FileChangeScope      $fileChangeScope     The object rule for adding a file beside an object's file.
 	 *
 	 * @spec openspec/specs/api-test-coverage/spec.md
 	 */
@@ -48,6 +50,7 @@ final class FileTextDomain {
 		public readonly FileServiceInterface $fileService,
 		public readonly ManualEntityService $manualEntityService,
 		public readonly ?FileReadScope $fileReadScope = null,
+		public readonly ?FileChangeScope $fileChangeScope = null,
 	) {
 	}//end __construct()
 }//end class
