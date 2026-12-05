@@ -58,18 +58,25 @@ final class SearchPaging {
 	}//end window()
 
 	/**
-	 * A numeric query value as an integer, so the answer echoes `offset` as a number.
+	 * An asked offset as an integer, so the answer echoes `offset` as a number.
+	 *
+	 * A value that is not a number (`_offset=abc`) counts as no offset, as `_limit` and
+	 * `_page` do; it used to reach the page arithmetic and answer 500.
 	 *
 	 * @param mixed $value The asked value.
 	 *
-	 * @return mixed The integer, or the value as it came when it is not numeric.
+	 * @return int|null The offset, or null when none was asked or it is not a number.
 	 */
-	private function numeric(mixed $value): mixed {
+	private function numeric(mixed $value): ?int {
+		if (is_int($value) === true) {
+			return $value;
+		}
+
 		if (is_string($value) === true && is_numeric($value) === true) {
 			return (int) $value;
 		}
 
-		return $value;
+		return null;
 	}//end numeric()
 
 	/**

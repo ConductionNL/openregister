@@ -21,7 +21,7 @@ final class SearchPagingWindowTest extends TestCase {
 	public function testAnOffsetFromTheQueryStringIsANumber(): void {
 		$window = (new SearchPaging())->window(['_limit' => '10', '_offset' => '10']);
 
-		$this->assertSame(['limit' => 10, 'offset' => 10, 'page' => 2], $window);
+		$this->assertSame(expected: ['limit' => 10, 'offset' => 10, 'page' => 2], actual: $window);
 	}//end testAnOffsetFromTheQueryStringIsANumber()
 
 	/**
@@ -32,17 +32,17 @@ final class SearchPagingWindowTest extends TestCase {
 	public function testAPageGivesTheOffset(): void {
 		$window = (new SearchPaging())->window(['_limit' => '10', '_page' => '3']);
 
-		$this->assertSame(['limit' => 10, 'offset' => 20, 'page' => 3], $window);
+		$this->assertSame(expected: ['limit' => 10, 'offset' => 20, 'page' => 3], actual: $window);
 	}//end testAPageGivesTheOffset()
 
 	/**
-	 * A value that is not a number is left as it came.
+	 * An offset that is not a number counts as no offset instead of failing the page arithmetic.
 	 *
 	 * @return void
 	 */
-	public function testANonNumericOffsetIsLeftAsItCame(): void {
+	public function testANonNumericOffsetCountsAsNoOffset(): void {
 		$window = (new SearchPaging())->window(['_limit' => '10', '_offset' => 'abc']);
 
-		$this->assertSame('abc', $window['offset']);
-	}//end testANonNumericOffsetIsLeftAsItCame()
+		$this->assertSame(expected: ['limit' => 10, 'offset' => 0, 'page' => 1], actual: $window);
+	}//end testANonNumericOffsetCountsAsNoOffset()
 }//end class

@@ -931,6 +931,34 @@
 					}
 				},
 				{
+					"name": "GET a listing with a garbage offset -> below 500",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-numeric offset does not 5xx', () => pm.expect(pm.response.code).to.be.below(500));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?_offset=abc"
+					}
+				},
+				{
 					"name": "POST invalid JSON -> below 500",
 					"event": [
 						{
