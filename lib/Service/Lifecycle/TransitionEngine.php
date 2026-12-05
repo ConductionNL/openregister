@@ -56,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
+use OCA\OpenRegister\Kernel\Contracts\LifecycleActionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 
 /**
@@ -80,7 +81,7 @@ use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
  * contract, and live beside `publishedInputs()` for the reason above: one
  * place decides what a client is told a transition asks for.
  */
-class TransitionEngine implements LifecycleTransitionInterface {
+class TransitionEngine implements LifecycleTransitionInterface, LifecycleActionsInterface {
 	/**
 	 * App-config key opting an instance into the documented slug contract.
 	 *

@@ -6,7 +6,7 @@
  *
  * OpenRegister's derived and attribute tool providers record every invocation
  * (read, write or refused) as one immutable, hash-chained audit-trail entry. An
- * app that ships a hand-written provider (`IMcpToolProvider::<appId>`) has no
+ * app that ships a hand-written provider (announced on RegisterMcpToolProvidersEvent) has no
  * way to write that entry without reaching into OpenRegister's mapper, so its
  * invocations were audited elsewhere or not at all. This contract closes that
  * gap without exposing the mapper.

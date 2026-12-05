@@ -426,7 +426,8 @@ class ImportPreviewController extends Controller {
 				filePath: (string)$uploadedFile['tmp_name'],
 				overrides: $overrides,
 				policy: $this->request->getParam('policy'),
-				trial: filter_var($this->request->getParam('trial', false), FILTER_VALIDATE_BOOLEAN)
+				trial: filter_var($this->request->getParam('trial', false), FILTER_VALIDATE_BOOLEAN),
+				views: filter_var($this->request->getParam('views', false), FILTER_VALIDATE_BOOLEAN)
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);

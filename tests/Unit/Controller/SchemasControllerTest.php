@@ -530,7 +530,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A manager who holds read and update cannot give another group delete; nothing is stored.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testASchemaBlockBeyondTheEditorsRightsIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -553,7 +553,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Adding a group to a role in the schema's role matrix grants the actions the register defines for that role.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testASchemaRoleAssignmentBeyondTheEditorsRightsIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -577,7 +577,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A manager who is not an administrator cannot hand on manage.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAManagerCannotGrantManage(): void {
 		$this->currentUserIsAdmin = false;
@@ -595,7 +595,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A grant within the manager's rights is stored as before.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAGrantWithinTheEditorsRightsIsStored(): void {
 		$this->currentUserIsAdmin = false;
@@ -611,7 +611,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A manager may save a block that already names a right they lack, as long as the save adds nothing.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnUnchangedGrantTheEditorLacksIsKept(): void {
 		$this->currentUserIsAdmin = false;
@@ -628,7 +628,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An administrator may grant an action they are not listed for.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnAdministratorMayGrantBeyondTheRules(): void {
 		$this->heldActions = [];
@@ -675,7 +675,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload over an existing schema cannot give a right the uploader does not hold.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnUploadBeyondTheUploadersRightsIsRefused(): void {
 		$this->currentUserIsAdmin = false;

@@ -823,3 +823,173 @@ Creating, updating, or deleting an `organisation` credential SHALL require the c
 
 - **WHEN** a client calls `GET /api/credentials` with no scope, or `POST` with no `scope` field
 - **THEN** the personal credential path is used with identical behaviour to before this change
+
+### Requirement: Provider resolution consults the shipped catalogue first, then an admitted declaration
+
+`CredentialBrokerService` SHALL resolve a credential's provider by looking up the
+shipped, runtime-immutable catalogue first and, only when that yields nothing, an
+app declaration that is currently admitted. Any other outcome MUST deny. A
+pending, rejected, revoked, invalid, or digest-drifted declaration MUST NOT
+resolve, and the shipped catalogue MUST remain unwritable at runtime.
+
+#### Scenario: A reviewed provider resolves from the catalogue
+
+- **WHEN** a credential names `mollie`
+- **THEN** the shipped catalogue entry is used and no declaration is consulted
+
+#### Scenario: An admitted declaration resolves
+
+- **WHEN** a credential names `alpha:codeberg` and that declaration is admitted
+- **THEN** the declared entry is used
+
+#### Scenario: An unknown or non-admitted provider denies
+
+- **WHEN** a credential names a provider that is neither in the catalogue nor an
+  admitted declaration
+- **THEN** the broker denies with HTTP 403 and a secret-free reason
+
+### Requirement: A declared provider is guarded by the same four guards as a reviewed provider
+
+A resolved declaration SHALL yield the same provider entry shape as a catalogue
+entry, so the owner/organisation guard, the allowed-app guard, the allow-rule
+guard, and the host-lock guard MUST run unchanged and in the same order for a
+declared provider. No guard may be skipped, reordered, or weakened for a declared
+provider.
+
+#### Scenario: The host-lock applies to a declared baseUrl
+
+- **WHEN** a caller supplies a path that would resolve to a host other than the
+  declared `baseUrl` host
+- **THEN** the host-lock guard denies with HTTP 403
+
+#### Scenario: The allow-rule guard applies to declared rules
+
+- **WHEN** a caller requests a method and path not matched by any declared
+  allow-rule
+- **THEN** the allow-rule guard denies with HTTP 403
+
+#### Scenario: Denials remain secret-free
+
+- **WHEN** any guard denies a declared-provider call
+- **THEN** the logged reason carries only the credential UUID and a static reason
+  and never any part of the secret
+
+### Requirement: Minting against a declared provider validates admission and forces app scope
+
+`CredentialController::create()` SHALL accept a namespaced declared provider
+identifier only when that declaration is currently admitted, and MUST set the new
+credential's `allowedApps` to exactly the declaring app. Minting against a
+pending, rejected, revoked, or unknown declaration MUST be refused.
+
+#### Scenario: Minting against a pending declaration is refused
+
+- **WHEN** a user creates a credential for a declared provider awaiting approval
+- **THEN** the request is refused and no vault secret is written
+
+#### Scenario: Minting forces the declaring app as the only allowed app
+
+- **WHEN** a user creates a credential for the admitted provider `alpha:codeberg`
+  and supplies `allowedApps: ["alpha", "beta"]`
+- **THEN** the stored credential has `allowedApps` equal to `["alpha"]`
+
+#### Scenario: Reviewed providers keep their existing mint behaviour
+
+- **WHEN** a user creates a credential for `github`
+- **THEN** provider validation and `allowedApps` handling are exactly as before
+  this change
+
+### Requirement: GitHub shop allow-rules
+
+The provider catalogue's `github` entry SHALL add exactly six allow-rules: `GET /search/repositories`, `GET /user`, `POST /user/repos`, `POST /orgs/*/repos`, `PATCH /repos/*/git/refs/*` and `PUT /repos/*/topics`. None of the six SHALL permit issues, pull requests, workflows, webhooks or deletes. Other entries SHALL stay unchanged and change only through a reviewed release.
+
+#### Scenario: Repository search allowed with query parameters
+
+- **WHEN** a brokered call for a `github` credential requests
+  `GET /search/repositories?q=topic:nextcloud-app&per_page=25`
+- **THEN** the query string is stripped for rule matching and the
+  `GET /search/repositories` allow-rule matches, so the call proceeds host-locked to
+  `api.github.com`
+
+#### Scenario: Token identity lookup allowed and distinct from user-repos
+
+- **WHEN** a brokered call requests `GET /user`
+- **THEN** the `GET /user` allow-rule matches exactly and the call proceeds
+- **AND** the already-shipped `GET /user/repos` rule is unaffected (a call to
+  `GET /user/repos` still matches its own rule, and `GET /user` does not match
+  `/user/repos`)
+
+#### Scenario: Repository creation under the user and an organisation
+
+- **WHEN** a brokered call requests `POST /user/repos`, or `POST /orgs/conduction/repos`
+- **THEN** the corresponding new allow-rule (`POST /user/repos` /
+  `POST /orgs/*/repos`) matches and the call proceeds host-locked to `api.github.com`
+- **AND** a `GET` on `/user/repos` still matches only its own read rule, never the
+  create rule (method + path are matched together)
+
+#### Scenario: Existing repo reads and writes remain covered
+
+- **WHEN** a brokered call requests `GET /repos/owner/repo/contents/path`,
+  `GET /repos/owner/repo/git/trees/main`, `PUT /repos/owner/repo/contents/file`, or
+  `POST /repos/owner/repo/git/blobs`
+- **THEN** each is permitted by the pre-existing `github` rules (the `GET /repos/*`
+  glob spans path separators), so no additional GET contents/git rule is added
+
+#### Scenario: Branch ref update allowed, repo-settings PATCH denied
+
+- **WHEN** a brokered call requests `PATCH /repos/owner/repo/git/refs/heads/main`
+  (fast-forwarding a branch to a new commit during publish)
+- **THEN** the `PATCH /repos/*/git/refs/*` allow-rule matches and the call proceeds
+  host-locked to `api.github.com`
+- **AND** a `PATCH /repos/owner/repo` call (repository settings) matches no rule and
+  the broker denies it with the static 403
+
+#### Scenario: Discovery-topic write allowed
+
+- **WHEN** a brokered call requests `PUT /repos/owner/repo/topics` (setting the
+  `openbuild-app` discovery topic on a freshly published repository)
+- **THEN** the `PUT /repos/*/topics` allow-rule matches and the call proceeds
+  host-locked to `api.github.com`
+
+#### Scenario: Out-of-scope GitHub calls stay denied
+
+- **WHEN** a brokered call requests an issues, pull-request, workflow, webhook, or
+  delete path (e.g. `POST /repos/owner/repo/issues`, `DELETE /repos/owner/repo`), or
+  any other path not in the `github` rule set
+- **THEN** no `github` allow-rule matches and the broker denies the call with the
+  static 403, failing closed
+
+### Requirement: A credential can reference a secret held in an outside vault
+
+A brokered credential MAY declare `custody: "outside"` with a `vaultRef` naming
+an `outside-vault` connection credential, a secret path and a key. The broker
+SHALL read that secret from the vault each time an authorized call needs it,
+SHALL keep it only for the duration of the request, and SHALL NOT write it to
+the custody leaf, the database, a log or a response.
+
+#### Scenario: an administrator keeps a source password in HashiCorp Vault
+
+- **GIVEN** an administrator who created an `outside-vault` connection to the organisation's Vault, and a source credential with `vaultRef: { path: "integriq/zaaksysteem", key: "password" }`
+- **WHEN** integriq calls the source through the credential broker's proxy
+- **THEN** the call carries the password read from the vault at that moment
+- **AND** the credential page shows the path and the last read time, and no stored secret exists for that credential
+
+#### Scenario: the vault refuses the read
+
+- **GIVEN** the same credential after the vault revoked the AppRole
+- **WHEN** integriq calls the source
+- **THEN** the broker answers with an upstream error naming the vault connection, not the source
+- **AND** the credential's `lastError` holds a fixed sentence without the vault's response body
+- @e2e exclude {specified only; covered by OutsideVaultReader unit test in task 2.1}
+
+### Requirement: Authorization is decided before an outside secret is read
+
+The broker SHALL apply the owner and membership guard and the allowed-app
+guard to an outside credential exactly as to a held one, and SHALL NOT contact
+the outside vault for a caller the guards refuse.
+
+#### Scenario: an app that is not allowed gets nothing
+
+- **GIVEN** an outside credential whose `allowedApps` lists only integriq
+- **WHEN** another app asks the broker to resolve it through `resolveInjectable()`
+- **THEN** the broker refuses the app and makes no request to the vault
+- @e2e exclude {specified only; covered by CredentialBrokerServiceTest in task 2.2}

@@ -1819,7 +1819,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @return Node The anonymized file node.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function anonymizeDocument(
 		Node $node,
@@ -1866,7 +1866,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private static function profileMaskForms(?array $profile): ?array {
 		if ($profile === null || ($profile['method'] ?? '') !== 'mask' || is_array($profile['maskForms'] ?? null) === false) {
@@ -1912,7 +1912,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * @return array<string, mixed>|null Verdict, mayBePublished, outputMode, routesChecked and
 	 *                                   findings (route and count), or null when no copy was verified.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public function getLastVerification(): ?array {
 		return $this->documentProcessingHandler->getLastVerification();

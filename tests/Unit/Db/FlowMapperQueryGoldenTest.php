@@ -264,7 +264,7 @@ class FlowMapperQueryGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
+	 * @spec openspec/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
 	 */
 	public function testANodeTypeReadCastsTheNodeListToTextBeforeTheMatch(): void {
 		$this->mapper()->findWithNodeType(nodeType: 'openregister.trigger_calendar');

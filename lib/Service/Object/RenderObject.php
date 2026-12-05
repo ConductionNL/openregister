@@ -2515,7 +2515,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return string|null The key, or null when the object has no identifier.
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/tasks.md#task-7.2
+	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
 	 */
 	public static function visitKey(ObjectEntity $object): ?string {
 		$uuid = $object->getUuid();
@@ -3574,7 +3574,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
 	 */
 	private function attachReadOnlyProperties(RenderRun $run, array $stored): void {
 		if ($run->schema === null || $run->context->rbac === false) {

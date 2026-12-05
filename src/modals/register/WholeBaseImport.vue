@@ -91,6 +91,9 @@
 							<span v-for="field in row.links" :key="field" class="wholeBaseRemark">
 								{{ t('openregister', 'link field {field} becomes a relation', { field }) }}
 							</span>
+							<span v-if="row.attachments.count > 0" class="wholeBaseRemark" :data-test="'base-attachments-' + row.table">
+								{{ t('openregister', 'attachments become files ({size})', { size: readableSize(row.attachments.bytes) }) }}
+							</span>
 						</td>
 					</tr>
 				</tbody>
@@ -105,6 +108,14 @@
 				</ul>
 			</NcNoteCard>
 
+			<NcCheckboxRadioSwitch
+v-if="viewCount > 0"
+				:modelValue="takeViews"
+				type="checkbox"
+				data-test="base-take-views"
+				@update:modelValue="takeViews = $event">
+				{{ t('openregister', 'Take over the views from {product} as saved views ({count})', { product: productLabel, count: viewCount }) }}
+			</NcCheckboxRadioSwitch>
 			<NcCheckboxRadioSwitch
 				:modelValue="updateExisting"
 				type="checkbox"
@@ -174,6 +185,15 @@
 							<span class="wholeBaseBadge" :class="'wholeBaseBadge--' + row.status">{{ statusLabel(row.status) }}</span>
 							<template v-if="row.status === 'done'">
 								{{ n('openregister', '%n record', '%n records', row.records) }}
+								<template v-if="row.files > 0">
+									· {{ n('openregister', '%n file', '%n files', row.files) }}
+								</template>
+								<template v-if="row.filesTooLarge > 0">
+									· {{ n('openregister', '%n attachment too large (skipped)', '%n attachments too large (skipped)', row.filesTooLarge) }}
+								</template>
+								<template v-if="row.filesNotWritten > 0">
+									· {{ n('openregister', '%n attachment not written', '%n attachments not written', row.filesNotWritten) }}
+								</template>
 								<template v-if="row.failed > 0">
 									· {{ t('openregister', 'Not imported: {count}', { count: row.failed }) }}
 								</template>
@@ -182,6 +202,10 @@
 					</tr>
 				</tbody>
 			</table>
+
+			<p v-if="finished && job.report && job.report.views" class="wholeBaseSummary" data-test="base-views-saved">
+				{{ t('openregister', 'Saved views: {count}', { count: job.report.views.saved }) }}
+			</p>
 
 			<NcNoteCard v-if="finished && jobLinks.length > 0" type="warning">
 				<p>{{ t('openregister', 'Links to rows that are not in the export') }}</p>
@@ -261,6 +285,8 @@ import {
 	jobTables,
 	planRows,
 	policyFor,
+	readableSize,
+	viewCount,
 } from './wholeBase.js'
 
 /**
@@ -290,6 +316,7 @@ export default {
 			plan: null,
 			readAt: null,
 			updateExisting: true,
+			takeViews: true,
 			scope: 'all',
 			job: null,
 			startedAt: null,
@@ -452,6 +479,15 @@ export default {
 		finished() {
 			return isFinished(this.job)
 		},
+
+		/**
+		 * How many record views the read base holds.
+		 *
+		 * @return {number}
+		 */
+		viewCount() {
+			return viewCount(this.plan)
+		},
 	},
 
 	beforeUnmount() {
@@ -461,6 +497,7 @@ export default {
 	methods: {
 		t,
 		n,
+		readableSize,
 
 		/**
 		 * Choose the source product; a read base of another product is dropped.
@@ -517,6 +554,7 @@ export default {
 			await this.call(async () => {
 				const form = this.baseForm()
 				form.append('policy', policyFor(this.updateExisting))
+				form.append('views', this.takeViews && this.viewCount > 0 ? 'true' : 'false')
 				form.append('trial', this.scope === 'trial' ? 'true' : 'false')
 				const response = await axios.post(generateUrl('/apps/openregister/api/import-previews/base/confirm'), form)
 				this.job = response.data

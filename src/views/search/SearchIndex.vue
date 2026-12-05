@@ -45,6 +45,7 @@ import {
 	schemaStore,
 	viewsStore,
 } from '../../store/store.js'
+import { bulkEditConfig, bulkListQuery } from './bulkEdit.js'
 import { inheritedProperties } from './inheritedProperties.js'
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 import { headerSortOf, orderParams } from './searchSort.js'
@@ -55,7 +56,7 @@ import { headerSortOf, orderParams } from './searchSort.js'
  *
  * @param {object} vm The page
  * @return {object|null}
- * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
  */
 function shownPresentation(vm) {
 	return vm.sessionPresentation || vm.activeView?.presentation || null
@@ -185,7 +186,7 @@ export default {
 		 * The column header state, read back from the search's `_order`.
 		 *
 		 * @return {{sortKey: string|null, sortOrder: string}} The header state.
-		 * @spec openspec/changes/case-insensitive-ordering/specs/case-insensitive-ordering/spec.md
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 		 */
 		headerSort() {
 			return headerSortOf(objectStore.searchParams)
@@ -313,6 +314,27 @@ export default {
 		},
 
 		/**
+		 * "Change a field" on the selection strip: the listed schema's settable
+		 * properties, once a register and a schema are chosen (tables-bulk-jobs 2.1).
+		 *
+		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @return {{fields: Array<string>}|null}
+		 */
+		bulkEdit() {
+			return bulkEditConfig(this.normalizedSchema, this.hasSelectedRegisters && this.hasSelectedSchemas)
+		},
+
+		/**
+		 * The page's own search, for a bulk job over every matching row.
+		 *
+		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @return {object|null}
+		 */
+		bulkQuery() {
+			return bulkListQuery(objectStore.searchParams)
+		},
+
+		/**
 		 * The currently active saved view, if any.
 		 *
 		 * @spec exclude UI plumbing — proxies the active view from the views store
@@ -341,7 +363,7 @@ export default {
 		 * The presentation the page shows: a reader's switch for this page,
 		 * else the open view's own.
 		 *
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
 		 * @return {object|null}
 		 */
 		effectivePresentation() {
@@ -735,7 +757,7 @@ export default {
 		 * the new presentation is fetched again.
 		 *
 		 * @param {object|null} presentation The session presentation, or null
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
 		 * @return {void}
 		 */
 		handleSessionPresentation(presentation) {
@@ -956,7 +978,7 @@ export default {
 		 * bulk transition: the first row's register and schema.
 		 *
 		 * @param {Array} ids The selected row ids.
-		 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+		 * @spec openspec/specs/computed-fields/spec.md
 		 * @return {void}
 		 */
 		handleMassRecompute(ids) {
@@ -1191,6 +1213,9 @@ export default {
 			showFollowColumn
 			showUnreadRows
 			searchInFiles
+			:bulkEdit="bulkEdit"
+			:bulkTransitions="hasSelectedRegisters && hasSelectedSchemas"
+			:listQuery="bulkQuery"
 			@add="handleAddObject"
 			@contentSearch="handleContentSearch"
 			@quickFilterChange="handleLensChange"

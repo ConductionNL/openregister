@@ -508,7 +508,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 *
 	 * @return bool True when a run covers the set (queued now or pending); false when nothing can queue it.
 	 *
-	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function queueRecompute(RegisterSchema $table, ReferencePointer $pointer): bool {
 		if ($this->recomputeQueue === null) {

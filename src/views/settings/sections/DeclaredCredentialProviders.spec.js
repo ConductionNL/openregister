@@ -3,7 +3,7 @@
  * host and rules, offers only the decisions its state allows, and reads the list
  * again after a decision.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

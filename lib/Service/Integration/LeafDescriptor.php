@@ -224,7 +224,7 @@ final class LeafDescriptor {
 	 *
 	 * @throws \InvalidArgumentException When neither an identity nor an id, label and icon are given.
 	 *
-	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md#requirement-a-leaf-descriptor-takes-the-flat-named-arguments-the-apps-are-written-against-req-lpr-021
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-leaf-descriptor-takes-the-flat-named-arguments-the-apps-are-written-against-req-lpr-022
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) The flat form is the published call shape of the apps' leaf listeners.
 	 */
