@@ -27,6 +27,7 @@
 ## 3. Interface language
 
 - [ ] 3.1 Add a translation lint (`eslint-plugin-vue` `vue/no-bare-strings-in-template`, scoped to `src/**/*.vue`) and fix what it reports (REQ-PPC-008).
+      > 2026-12-05 (or-03, partly): the rule is on in `eslint.config.mjs` for `src/**/*.vue`, so a new component cannot ship a bare string. It reported 705 bare strings in 77 components (mostly admin settings views and modals: `ApiTokenConfiguration` 60, `FileConfiguration` 60, `MassValidateModal` 52, `ImportRegister` 48, `CacheManagement` 44). Those 77 are a ratchet list in the same file with the rule off; a file leaves the list once its strings are wrapped and translated in all 37 locales (the parity gate allows no less). Open: wrapping and translating the 705.
 
 ## 4. Matrix
 
