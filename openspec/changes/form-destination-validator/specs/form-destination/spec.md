@@ -74,7 +74,7 @@ A form for a `public` or `authenticated` audience into a schema whose authorizat
 - **WHEN** an author posts it to `POST /api/forms/validate`
 - **THEN** the answer is `accepted: false` with the `required-unmapped` finding
 
-### Requirement: A submit MUST create the destination in one request
+### Requirement: A submit MUST create the destination in one request and return its reference
 
 `FormSubmitService::submit(destination, mapping, payload, subject, idempotencyKey, scope)` and `submitAll(writes, payload, subject, idempotencyKey, scope)` SHALL map the payload through the mapping, so only mapped fields and fixed values reach the object. They SHALL validate it with the destination's full validator whatever its hard-validation flag (server-filled properties excused from `required`), then create the object under the subject's RBAC; an anonymous submit is saved unowned.
 
