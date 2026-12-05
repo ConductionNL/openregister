@@ -40,3 +40,4 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T14:35:23Z OVERFLOW run start (session-20261205T143452-f5cbee23). Own scope DONE.
 - 2026-12-05T14:35:23Z START OVERFLOW dossiq/dossiq-duplication-to-abstractions 3.1 (write the advice-cluster change: advice onto Task) branch app-lane/dossiq-3/advice-onto-task (lease overflow-dossiq-dossiq-duplication-to-abstractions)
+- 2026-12-05T14:47:03Z OVERFLOW dossiq/dossiq-duplication-to-abstractions 3.1: wrote change advice-onto-task (map of 7 schemas, decisions, delta spec, validates strict) and its task 1.2 fix (overdue-advice marker read the never-written adviceRequest slug) -> dossiq#8311, merge refused by permission check, MERGE PLEASE queued. BOARD: no screen touched. Open in advice-onto-task: 1.1 pin, 4.x move, 5.x remove.
