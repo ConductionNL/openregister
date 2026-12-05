@@ -91,6 +91,7 @@ class PublishedDigestVerifyJob extends TimedJob {
 	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 *
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 */
 	protected function run($argument): void {
 		$counts = ['checked' => 0, 'changed' => 0];
