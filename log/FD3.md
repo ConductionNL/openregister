@@ -209,3 +209,4 @@ NOTE PIN frankendesk THEMATIQ_REF=3a24c12b613290de9e0b9632eab691dc51dfd95f
 MEASURING frankendesk run 47478263140 (boards DqCases,LpToday,LpTeamLead,DqCase; thematiq 3a24c12 = #2913, launchpad 20d7dc5, dossiq cd9afc5)
 NEEDS-COORDINATOR: nextcloud-vue#2819 still open (merge PUT refused again by this box's permission layer at 04:1x); squash into development with subject "feat(index): header buttons as text buttons and the column chooser beside the title (#2819)" (NO [skip ci]).
 2026-12-05T04:22:15Z Lease released. Next run: read run 47478263140 (DqCases page head now as #2911? card/title/search?), then once #2819 is on npm dev: dossiq my-caseload headerButtons [columns tertiary, export tertiary, add primary] + npm i @conduction/nextcloud-vue@dev; DqCases row action column off, header sort/filter icons, Status/Sortering selects, status dot + text; LpToday; LpTeamLead; DqCase.
+RUNNING 2026-12-05T05:17:18Z
