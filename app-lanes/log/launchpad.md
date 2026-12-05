@@ -25,3 +25,4 @@ DONE
 - 2026-12-05T18:08:28Z NOTE same sandbox kvk stack (launchpad development d4bb507f): kvk-LpTeamLead 3 high / 0 medium, all the sandbox (search width, Agenda and Mail top-bar links); no launchpad defect on the kvk start pages.
 - 2026-12-05T18:08:28Z OVERFLOW run end: merged pipelinq#4660 (kvk-sanne-kcc-questions archived). Surveyed and left: every unleased dossiq, openregister, integriq, pipelinq and portaliq change has its open tasks blocked per tasks.md (people, releases, drains on demo hosts, external systems, ratification); the leased ones are held by active lanes. No leases held.
 - 2026-12-05T18:46:16Z OVERFLOW run start
+- 2026-12-05T18:50:47Z START OVERFLOW openregister/platform-provided-capabilities 3.1 (bare-string pass) branch app-lane/launchpad/platform-provided-capabilities-bare-strings (lease overflow-openregister-platform-provided-capabilities)
