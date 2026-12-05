@@ -232,7 +232,7 @@ class FlowBpmnImporter {
 
 		return [
 			'name' => $this->nameOf(process: $process),
-			'nodes' => $this->layout->laidOut(nodes: $graph['nodes'], positions: $positions),
+			'nodes' => $this->layout->laidOut(nodes: $graph['nodes'], positions: $positions, edges: $graph['edges']),
 			'edges' => $graph['edges'],
 		];
 	}//end flowOf()
