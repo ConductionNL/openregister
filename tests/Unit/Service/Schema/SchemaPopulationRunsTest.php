@@ -28,7 +28,9 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
 use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\Schema\SchemaPopulationRuns;
+use OCA\OpenRegister\Service\Schema\SchemaRevalidationService;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -113,4 +115,28 @@ class SchemaPopulationRunsTest extends TestCase {
 
 		$this->assertSame($objects, $runs->objects());
 	}//end testObjectsAnswersAGivenObjectService()
+	/**
+	 * The revalidation service counts its population through the bundle's
+	 * lazily resolved object service, not a copy taken at construction.
+	 *
+	 * @return void
+	 */
+	public function testRevalidationCountsThroughTheLazyObjectService(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->once())->method('count')->willReturn(7);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->once())
+			->method('get')
+			->with(ObjectOperationsInterface::class)
+			->willReturn($objects);
+
+		$service = new SchemaRevalidationService(
+			runs: $this->runsOver($container),
+			validateObject: $this->createMock(ObjectValidatorInterface::class),
+		);
+
+		$count = (new \ReflectionMethod($service, 'countPopulation'))->invoke($service, 3, 5);
+
+		$this->assertSame(7, $count);
+	}//end testRevalidationCountsThroughTheLazyObjectService()
 }//end class

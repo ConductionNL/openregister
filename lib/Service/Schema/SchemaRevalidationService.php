@@ -89,6 +89,13 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
+	 * The run ledger and the object population, resolved on first use.
+	 *
+	 * @var SchemaPopulationRuns
+	 */
+	private readonly SchemaPopulationRuns $runs;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaPopulationRuns     $runs           The run ledger, the schema lookup and the object population.
@@ -101,6 +108,7 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 		$this->runMapper      = $runs->runMapper;
 		$this->runEntryMapper = $runs->runEntryMapper;
 		$this->schemaMapper   = $runs->schemaMapper;
+		$this->runs           = $runs;
 	}//end __construct()
 
 	/**
