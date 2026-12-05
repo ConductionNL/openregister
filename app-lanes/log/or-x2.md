@@ -44,3 +44,4 @@
 - 2026-12-05T14:56:41Z START+ARCHIVED openregister#12140: authorization-service-public-hardened (3.1 already in integriq: IntegriqConsumerSource + OpenRegisterCredentialBridge)
 - 2026-12-05T14:58:57Z run 4 start (overflow): leased calendar-leaf-inbound, github-provider-shop-rules, or-flow-run-node, anonymisation-image-seam, example-set-install-agrees-with-the-store, several-legal-entities-in-one-instance
 - 2026-12-05T15:02:56Z START OVERFLOW openregister/several-legal-entities-in-one-instance 6.1 + calendar-leaf-inbound, github-provider-shop-rules, or-flow-run-node (strict) branch app-lane/or-x2/archive-batch-run4
+- 2026-12-05T15:08:26Z ARCHIVED openregister#12159: example-set-install-agrees-with-the-store (4: zuiddrecht installed + --refresh on NC34+PG16, exit 0, nothing lost), several-legal-entities-in-one-instance (6.1 re-rate written in the change; build plan gone from market-intelligence)
