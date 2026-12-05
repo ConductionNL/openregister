@@ -5,3 +5,6 @@ PHASE 1 BUILD
 - 2026-12-05T09:00:25Z stack up: NC34 + PG16.16 (embedded, :55432), OpenRegister main f6ad5171, humaniq development a705ed8, php -S :8080.
 - 2026-12-05T09:01:44Z BOARD COMPARISON: design-system main 98b48b4 has no board for the screens these changes touched (TaakbeleidScholen, Taakbeleid, DeploymentPlans, DeploymentPlanDetail, PensionSchemes, PensionSchemeDetail); HuTaxReturns only shows the pension-filings tab of an earlier change. Rendered all live at 1440: load with seed data (2 plans, 4 units, 2 schemes), no console errors. Nothing to fix.
 PHASE 2 BOARD COMPARISON
+- 2026-12-05T09:10:22Z START example-set-zuidwaard (archive) branch app-lane/humaniq/example-set-zuidwaard
+- 2026-12-05T09:10:22Z TESTING: composer check:strict on development a705ed8: lint, phpcs, phpmd, psalm (no errors), phpstan (no errors), phpunit 4937 tests pass (1 skipped), ALL CHECKS PASSED. npm run lint exit 0. e2e filings-pension-upa-message.spec.ts live on NC34+PG16: 2 passed, 2 fixme (delivery scenarios, wait on 2.3). No live task tickable: every open task waits on an external specification. Nothing to fix.
+PHASE 3 TESTING
