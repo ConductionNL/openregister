@@ -1,3 +1,5 @@
+import type {APIRequestContext} from '@playwright/test';
+
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -17,7 +19,7 @@
  *
  * @spec openspec/changes/near-duplicate-documents-by-text/tasks.md#3.2
  */
-import { expect, request as pwRequest, test, type APIRequestContext } from '@playwright/test'
+import { expect, request as pwRequest, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
 import { resolveBaseUrl } from '../base-url.ts'
