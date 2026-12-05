@@ -164,8 +164,16 @@ Follow `openspec/woo-build-rules.md`.
 - [ ] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with
   `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same
   command as every `git add`.
-- [ ] V.2 Every test marked **fails today** fails on `origin/development` and passes on the branch. Run each new test
+- [x] V.2 Every test marked **fails today** fails on `origin/development` and passes on the branch. Run each new test
   file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body.
+  - Seen (hermiq overflow, 5 Dec, Nextcloud 34): OpenRegister's integration branch is main, so "before" is
+    `ea4117fc`, the parent of the first build commit `bc4c8ebd`, with today's test files and test bootstrap copied
+    in; "after" is main `f5eb388a`. Before: `DocumentStoreTest` Tests: 11, Errors: 10, Failures: 1;
+    `DocumentStoreLiteralTest` Tests: 1, Failures: 1; `FileSettingsControllerTest` Tests: 34, Errors: 3;
+    `DocumentStoreStatusCommandTest` Tests: 3, Errors: 3; `DocumentReferenceMapTest` Tests: 6, Errors: 5;
+    `DocumentStoreMoveTest` Tests: 17, Errors: 17; `FilesControllerMoveGuardTest` Tests: 6, Errors: 5, Failures: 1;
+    `DocumentStoreMoveCommandTest` Tests: 6, Errors: 6. After: all nine files OK, 87 tests, 304 assertions
+    (`DocumentBytePathTest`, a guard and not marked fails today, passes on both).
 - [ ] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line
   (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
 - [ ] V.4 Gates: `run-hydra-gates.sh --base origin/development` from `vendor/conduction/hydra-gates` (without `--base`
