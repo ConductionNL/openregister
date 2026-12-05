@@ -192,6 +192,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # Needs an embedding endpoint (tests/integration/stubs/ollama-embed-stub.py stands in) and a
     # malware scanner for its uploads; not in DOMAIN_ORDER, run with COLLECTIONS=vector-search.
     [vector-search]="$REPO_ROOT/tests/integration/openregister-vector-search.postman_collection.json"
+    # Response-time thresholds (api-test-coverage); numbers only count on a production-like
+    # stack (nginx, php-fpm, opcache, Redis), so not in DOMAIN_ORDER: COLLECTIONS=performance-baseline.
+    [performance-baseline]="$REPO_ROOT/tests/integration/openregister-performance-baseline.postman_collection.json"
     [federation]="$REPO_ROOT/tests/federation/federation-tests.postman_collection.json"
     [schema-migration]="$REPO_ROOT/tests/integration/openregister-schema-migration.postman_collection.json"
     [schema-import]="$REPO_ROOT/tests/integration/openregister-schema-import.postman_collection.json"
