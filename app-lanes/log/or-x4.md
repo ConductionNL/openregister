@@ -44,3 +44,5 @@ DONE
 - 2026-12-05T17:30:20Z PHASE 2 BOARD COMPARISON (run 3): nothing to compare, declarations and a node only (no layout)
 - 2026-12-05T17:30:20Z PHASE 3 TESTING (run 3): dossiq unit 40 green on touched classes, phpcs 0 errors; live per merge lines; check:strict not rerun
 - 2026-12-05T17:30:20Z PHASE 4 ARCHIVE (run 3): not archivable (5.3 partial, 6.1). Lease xrepo-dossiq-object-actions-declared-and-run released
+- 2026-12-05T17:32:58Z MERGED dossiq#8366 + openregister#12265 (5.3 slice: record-incompleteness via app node dossiq.case-incompleteness; live record 200, clear 200, bad input 422, colleague 404). 5.3 still open: Woo publish/withdraw, approvals/alwaysAvailableActs, finish/abort/archive transitions, task effects
+- 2026-12-05T17:32:58Z OVERFLOW run end (run 3): merged dossiq #8360 #8364 #8366, openregister #12262 #12265. Lease xrepo-dossiq-object-actions-declared-and-run released
