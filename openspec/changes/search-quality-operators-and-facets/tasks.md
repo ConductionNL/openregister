@@ -86,6 +86,8 @@ follow-up, not a blocker on the endpoint.
 - [ ] 5.1 Field names resolve through the property's label in the active language (D-5). **BLOCKED.**
 - [ ] 5.2 An ambiguous label is refused, naming both properties. **BLOCKED on 5.1.**
 
+> 5 Dec (or-08): half of the premise below has moved. Per-language property names exist now (`modelling-field-names-per-language`: a property's `titles`, read with `_lang` or `Accept-Language`). The other half has not: the search term grammar (`lib/Service/Search/SearchTermParser.php`) has no field-qualified term at all, so `behandelaar:me` is parsed as words. 5.1 is a grammar extension (a `field:value` term, its match type per D-3, `me`) plus the label lookup, built and tested as its own piece of work.
+
 D-5 rests on a premise this codebase does not meet: "property labels are
 already translated". They are not. A property's label is
 `Schema::getProperties()[$name]['title']`, a plain string, identical for every
