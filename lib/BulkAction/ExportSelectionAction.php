@@ -305,12 +305,14 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 * @throws LockedException When the file stays locked through every attempt.
 	 */
 	private function appendWhenUnlocked(ExportProfile $profile, IUser $actor, string $filename, string $line): void {
-		for ($attempt = 1; $attempt <= self::LOCK_ATTEMPTS; $attempt++) {
+		$failed = 0;
+		while (true) {
 			try {
 				$this->append(profile: $profile, actor: $actor, filename: $filename, line: $line);
 				return;
 			} catch (LockedException $e) {
-				if ($attempt === self::LOCK_ATTEMPTS) {
+				$failed++;
+				if ($failed >= self::LOCK_ATTEMPTS) {
 					throw $e;
 				}
 
@@ -330,6 +332,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 * @return void
 	 *
 	 * @throws RuntimeException When the export folder or the file is not what it should be.
+	 * @throws LockedException  When someone else holds the file (a reader, a sync client).
 	 */
 	private function append(ExportProfile $profile, IUser $actor, string $filename, string $line): void {
 		$userFolder = $this->rootFolder->getUserFolder(userId: $actor->getUID());
