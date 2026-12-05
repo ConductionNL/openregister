@@ -1101,3 +1101,8 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 ## scripts/l10n/locales/<loc>.json conflicts beside l10n/<loc>.js (or-fix-0, 5 Dec, #12380)
 - Symptom: a locale-fix PR conflicts in locales/<loc>.json 'corrections' (both sides appended records) as well as l10n/<loc>.js.
 - Fix: .js per the #12364 entry. For the .json: three-way per key from stages :1:/:2:/:3: (recurse into dicts, main wins a key both set), json.dumps(indent='\t', ensure_ascii=False)+newline after asserting main's stage round-trips; then parity and selfcheck <loc> must equal plain main except the corrections count.
+
+## l10n/<loc>.js conflict after main added keys (or-fix-3)
+- Symptom: merging main conflicts in l10n/<loc>.js (a locale PR rewrote values; main added new keys next to them).
+- Cause: per-key lines in a generated file; never hand-resolve (apply.js is the only writer).
+- Fix: load base/PR/main with scripts/l10n/lib.js loadJsTranslations, take the PR's value for every key the PR changed, main's otherwise (report keys changed on both), write with serializeJs; then node scripts/l10n/selfcheck.js <loc> and tests/l10n/check-l10n-parity.js must match main's own output. Check first whether the PR's lane already merged main or the PR landed.
