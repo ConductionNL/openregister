@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
@@ -60,14 +60,14 @@ class ObjectsSharedWithMeController extends Controller {
 	 * @param IRequest                     $request The request.
 	 * @param IUserSession                 $session The signed-in caller.
 	 * @param ObjectGrantResolverInterface $grants  The object grants the caller holds.
-	 * @param MagicMapper                  $objects Object reads across the register tables.
+	 * @param MagicMapperInterface         $objects Object reads across the register tables.
 	 * @param LoggerInterface              $logger  Logs a failed read without its data.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $session,
 		private readonly ObjectGrantResolverInterface $grants,
-		private readonly MagicMapper $objects,
+		private readonly MagicMapperInterface $objects,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);

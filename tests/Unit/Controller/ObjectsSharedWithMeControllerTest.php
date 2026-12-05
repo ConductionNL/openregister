@@ -17,7 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\ObjectsSharedWithMeController;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -100,7 +100,7 @@ final class ObjectsSharedWithMeControllerTest extends TestCase {
 			$byUuid[$object->getUuid()] = $object;
 		}
 
-		$objects = $this->createMock(MagicMapper::class);
+		$objects = $this->createMock(MagicMapperInterface::class);
 		$objects->method('findMultipleAcrossAllMagicTables')->willReturn($located);
 		$objects->method('findAcrossAllSources')->willReturnCallback(
 			function (
