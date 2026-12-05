@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-the-report-respects-organisations-and-shows-no-content
+ * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-the-report-respects-organisations-and-shows-no-content
  */
 
 declare(strict_types=1);

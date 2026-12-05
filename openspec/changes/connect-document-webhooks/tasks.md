@@ -13,4 +13,5 @@
 
 ## 3. End to end
 
-- [ ] 3.1 With filinq declaring its events, a webhook for `OCA\Filinq\Event\Webhook\DocumentSignedEvent` receives one signed delivery when a signing request completes (filinq task 1.3). Live test; not done in unit tests.
+- [x] 3.1 With filinq declaring its events, a webhook for `OCA\Filinq\Event\Webhook\DocumentSignedEvent` receives one signed delivery when a signing request completes (filinq task 1.3). Live test; not done in unit tests.
+  > Verified live 5 Dec (or-06, run 4): NC 34.0.6 on PostgreSQL 16, OpenRegister main e72c38d4, filinq development ee74e0a. A webhook on the Filinq class (with `configuration.allowPrivateTargets`, the receiver ran on the same host) got exactly one POST after a `signingRequest` went send, start, complete; `X-Webhook-Signature` equals HMAC-SHA256 of the body with the hook's secret; the payload carries `document.signed`, the file, the record, the actor, `signingRequestId`, `signedFileRef` and `signatureLevel`. Without the opt-in the loopback target is refused by `OutboundUrlGuard`, as designed.

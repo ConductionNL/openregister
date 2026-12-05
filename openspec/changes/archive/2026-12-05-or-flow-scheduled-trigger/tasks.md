@@ -12,4 +12,7 @@
       shows in history; non-schedule flow not fired. All 9 flow e2e pass.
 - [x] Live-verified on 8080: worker execute queues a schedule run; findAll fix
       makes flows match.
-- [ ] HermiqFlowResolver same findAll fix — its own repo.
+- [x] HermiqFlowResolver same findAll fix — its own repo.
+      > 5 Dec 2026 (or-x5): done in hermiq#45 and hermiq#71 (July 2026); the resolver was
+      > later retired when hermiq moved onto OpenRegister's flow engine. Its remaining
+      > ObjectService reads scope through setRegister/setSchema and `filters`.
