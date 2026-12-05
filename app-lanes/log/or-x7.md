@@ -13,3 +13,4 @@
 - 2026-12-05T22:43:24Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12505 (e1b902ad): FIX SearchTermNode all()/any() read a lone child at key 0 only (TypeError for another key; unreachable via SearchTermParser); SearchTermNodeDirectTest LIKE patterns/escaping/builders (13 tests, 5/5 mutations), 819 search tests green.
 - 2026-12-05T22:44:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12506 (357070f2): Mcp\ToolDocblock lines/cleanLine/summary/params (13 tests, 5/5 mutations).
 - 2026-12-05T22:46:03Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12507 (c9cd817a): ExplicitReveal maskChanges/isExplicitRules on history diffs (4 tests, 4/4 mutations) + tasks.md progress for #12503..#12507.
+- 2026-12-05T22:47:08Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12508 (d7208ebb): SchemaSlugRename isSlugRename/problems/rewriteReferences/formerSlugsAfter (13 tests, 5/5 mutations).
