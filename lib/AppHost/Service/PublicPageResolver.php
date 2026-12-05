@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md
+ * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Throwable;
 /**
  * Decides whether a leaf app declared a path public, and serves the shell.
  *
- * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+ * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
  */
 class PublicPageResolver {
 
@@ -113,7 +113,7 @@ class PublicPageResolver {
 	 *
 	 * @return bool True when a public page's route matches the path.
 	 *
-	 * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public function isDeclared(string $appId, string $path): bool {
 		if (isset($this->declared[$appId]) === false) {
@@ -143,7 +143,7 @@ class PublicPageResolver {
 	 *
 	 * @return Response|null The response, or null when the caller serves its own shell.
 	 *
-	 * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-undeclared-path-keeps-the-login-req-pub-002
+	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-undeclared-path-keeps-the-login-req-pub-002
 	 */
 	public function respond(string $appId, string $path): ?Response {
 		if ($this->isDeclared(appId: $appId, path: $path) === true) {
@@ -169,7 +169,7 @@ class PublicPageResolver {
 	 *
 	 * @return TemplateResponse The shell.
 	 *
-	 * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public function publicShell(string $appId): TemplateResponse {
 		$response = new PublicTemplateResponse($appId, 'index');
@@ -190,7 +190,7 @@ class PublicPageResolver {
 	 *
 	 * @return array<int, string> The declared routes.
 	 *
-	 * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public static function declaredRoutes(array $manifest): array {
 		$pages = ($manifest['pages'] ?? []);
@@ -248,7 +248,7 @@ class PublicPageResolver {
 	 *
 	 * @return bool True on a match.
 	 *
-	 * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public static function routeMatches(string $route, string $path): bool {
 		$routeParts = explode('/', trim($route, '/'));
