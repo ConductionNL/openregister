@@ -165,7 +165,7 @@ class FlowTimerFiredEvent extends Event {
 	 *
 	 * @return string|null The consequence line, or null when the rung carries none.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
 	 */
 	public function getConsequence(): ?string {
 		return $this->notice->consequence;

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md
+ * @spec openspec/specs/federation/spec.md
  */
 
 declare(strict_types=1);

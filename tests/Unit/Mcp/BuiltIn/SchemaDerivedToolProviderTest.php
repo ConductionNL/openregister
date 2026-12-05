@@ -279,7 +279,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-reach-annotation/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
 	 */
 	public function testDeclaredReachIsCarriedOnTheDescriptor(): void {
 		$schema = $this->mockSchema(

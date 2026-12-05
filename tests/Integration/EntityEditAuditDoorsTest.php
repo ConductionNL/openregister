@@ -155,7 +155,7 @@ class EntityEditAuditDoorsTest extends TestCase {
 	}//end testEveryDoorWritesASealedRowOnAVerifyingChain()
 
 	/**
-	 * The edit auditor's schema.updated rows of one schema, oldest first.
+	 * Every schema.updated row of one schema, oldest first.
 	 *
 	 * @param string $uuid The schema's uuid.
 	 *
@@ -172,14 +172,13 @@ class EntityEditAuditDoorsTest extends TestCase {
 		$rows = $result->fetchAll();
 		$result->closeCursor();
 
-		// The edit auditor's rows carry the per-path diff (`fields`); RecordTypeAuditListener
-		// writes a second row in its own shape for the same event (task 1.4).
-		return array_values(
-			array_filter(
-				$rows,
-				static fn (array $row): bool => array_key_exists('fields', (array)json_decode((string)$row['changed'], true))
-			)
-		);
+		// One row per edit (task 1.4): no shape filter, so a second writer for the same
+		// event would show up as an extra row and fail the per-door counts.
+		foreach ($rows as $row) {
+			$this->assertArrayHasKey('fields', (array)json_decode((string)$row['changed'], true), 'row '.$row['id'].' is the edit auditor\'s');
+		}
+
+		return $rows;
 	}//end updatedRows()
 
 	/**

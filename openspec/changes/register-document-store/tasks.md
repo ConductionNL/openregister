@@ -139,13 +139,27 @@ OpenRegister classes use `environmentAwareDouble` against the real signatures (`
 
 ## 4. Live
 
-- [ ] 4.1 Live check after merge on the dev instance: mount a `local` External storage for the `openregister`
+- [x] 4.1 Live check after merge on the dev instance: mount a `local` External storage for the `openregister`
   account, run the move with `--dry-run`, then for real on one test register, and open a moved file in the UI and
   through its public link. Record the status output and the report in the PR.
+  - 2026-12-05 (or-x6), Nextcloud 34.0.6 on PostgreSQL 16.15, OpenRegister main, files_antivirus over a local
+    clamd stand-in: a register with one object, one file with an earlier version, a tag and a public link, moved to
+    a `local` mount. The first move refused the register on every file: the versions app lists the current bytes
+    as a version (revision = mtime) and the move tried to read it as an earlier one, which has no stored copy.
+    Fixed with it (`DocumentVersions::versionsOf()` leaves the current revision out), plus an unreadable version is
+    now named with its time in the dry run and the move report. After the fix: dry run "2 folders, 1 files, 1
+    earlier versions, 1 shares", move "switched; 2 folders, 1 files, 1 earlier versions, 1 shares, 1 objects",
+    exit 0. The public link kept its token and serves the copy; the API lists the copy on the new store with its
+    tag; the object's Files tab shows it (that tab crashed on any tagged file, `NcCounterBubble` without `count`,
+    fixed here). The mount is only seen after `occ files:scan openregister` (added to the documentation).
 
 ## V. Verification and done
 
 Follow `openspec/woo-build-rules.md`.
+
+  - 2026-12-05 (or-x6): V.1 to V.5 stay open. V.3/V.4 wait on main's suite and `check:strict` reds outside this
+    change (owner or-main-red in COORDINATOR-QUEUE.md); the diff check of the 4.1 fix is green (21 tests in
+    `DocumentStoreMoveTest` and `DocumentVersionsTest`, two of them failing on main; phpcs and phpstan clean).
 
 - [ ] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with
   `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same

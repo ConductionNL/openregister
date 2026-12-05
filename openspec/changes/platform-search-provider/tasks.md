@@ -5,8 +5,8 @@
 - [x] 1.3 Searching within one identity returns only that app's claimed pairs.
 - [x] 1.4 An unclaimed pair keeps the OpenRegister identity, with a regression test.
 - [x] 1.5 A schema declares title, subline and ordering date; an undeclared schema keeps today's derivation (D-3).
-- [ ] 2.1 `tests/e2e/ci/platform-search-provider.spec.ts`: two apps, one search narrowed to the first.
-      > blocked (or-12, 5 Dec): needs two apps that claim register/schema pairs in the deep link registry; the sandbox has OpenRegister alone, so there is no second identity to narrow to. Runs once the dossiq claim of 3.1 lands.
+- [x] 2.1 `tests/e2e/ci/platform-search-provider.spec.ts`: two apps, one search narrowed to the first.
+      > 2026-12-05 (or-12): 4 passed twice on a live Nextcloud 34 + PostgreSQL 16, with two test-only apps (`tests/e2e/ci/search-claim-first-stand-in/`, `search-claim-second-stand-in/`) that each claim one pair through their manifest. Through OCS unified search: no provider finds both, `provider=search_claim_first_stand_in` only the first, the second only the second, an unowned id nothing; the capability lists `openregister` and both apps.
 - [x] 2.2 Unit tests: identity resolution, the unclaimed fall-back, the declared result fields.
 - [x] 2.3 `openspec validate platform-search-provider --strict`.
       > 2026-11-25: `Change 'platform-search-provider' is valid` (strict), on main 50949d88a4b.

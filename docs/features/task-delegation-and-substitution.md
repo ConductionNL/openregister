@@ -39,4 +39,6 @@ When the absence ends, tasks nobody touched go back to the person who was away.
 }
 ```
 
-The task page does not show the audit yet; read it through the API.
+The task page shows the same audit under its details:
+
+![A task for Joke de Vries, who is away, handed to her stand-in Pieter Bakker: the audit trail lists the creation and a substitute entry with the absence period](task-delegation-audit.png)

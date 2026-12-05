@@ -187,9 +187,9 @@ class ManualEntityService {
 
 		// Run the matcher BEFORE opening the transaction: a regex compile
 		// failure aborts the operation without any DB writes to roll back.
-		$matches = $this->matchFileChunks(request: $request);
+		[$matches, $organisation] = $this->matchFileChunks(request: $request);
 
-		return $this->persistMatches(request: $request, matches: $matches);
+		return $this->persistMatches(request: $request, matches: $matches, organisation: $organisation);
 
 	}//end addManualEntity()
 
@@ -198,7 +198,8 @@ class ManualEntityService {
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
 	 *
-	 * @return array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> The matches.
+	 * @return array{0: array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}>, 1: string|null}
+	 *     The matches, and the organisation of the file's chunks.
 	 *
 	 * @throws ManualEntityException When the file has no chunks or the needle cannot be compiled.
 	 */
@@ -214,6 +215,9 @@ class ManualEntityService {
 			);
 		}
 
+		// The entity belongs to the organisation the file's chunks were stamped with.
+		$organisation = $chunks[0]->getOrganisation();
+
 		// Derive the effective overlap from the file's own chunks so the
 		// matcher's needle-length bound and cross-boundary invariant track
 		// whatever `chunk_overlap` the extractor actually used (the value is
@@ -225,11 +229,12 @@ class ManualEntityService {
 		}
 
 		try {
-			return $this->matcher->search(search: new ChunkSearch(
+			$matches = $this->matcher->search(search: new ChunkSearch(
 				chunks: $chunks,
 				request: $request,
 				chunkOverlap: $chunkOverlap
 			));
+			return [$matches, $organisation];
 		} catch (ChunkMatcherException $e) {
 			// Both `value_too_long` and `regex_compile_failure` map to
 			// `regex_compile_failure`; the controller does not distinguish them.
@@ -247,17 +252,19 @@ class ManualEntityService {
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
 	 * @param array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> $matches The matcher output.
+	 * @param string|null         $organisation The organisation of the file's chunks.
 	 *
 	 * @return ManualEntityResult The persisted entity, relation rows and match counts.
 	 *
 	 * @throws ManualEntityException When any write fails; the transaction is rolled back.
 	 */
-	private function persistMatches(ManualEntityRequest $request, array $matches): ManualEntityResult {
+	private function persistMatches(ManualEntityRequest $request, array $matches, ?string $organisation=null): ManualEntityResult {
 		$this->db->beginTransaction();
 		try {
 			[$entity, $entityWasNew] = $this->lookupOrCreateEntity(
 				value: $request->value,
-				type: $request->type
+				type: $request->type,
+				organisation: $organisation
 			);
 
 			[$insertedRelations, $matchesSkipped] = $this->createRelationsForMatches(
@@ -486,13 +493,14 @@ class ManualEntityService {
 	 * future work can add a `?string $category` parameter back if a
 	 * concrete use case emerges.
 	 *
-	 * @param string $value Entity value.
-	 * @param string $type Entity type tag.
+	 * @param string      $value        Entity value.
+	 * @param string      $type         Entity type tag.
+	 * @param string|null $organisation The organisation the entity is looked up in and stamped with.
 	 *
 	 * @return array{0: GdprEntity, 1: bool} Tuple of (entity, wasNewlyInserted).
 	 */
-	private function lookupOrCreateEntity(string $value, string $type): array {
-		$existing = $this->gdprEntityMapper->findOneByValueAndType(value: $value, type: $type);
+	private function lookupOrCreateEntity(string $value, string $type, ?string $organisation=null): array {
+		$existing = $this->gdprEntityMapper->findOneInOrganisation(value: $value, type: $type, organisation: $organisation);
 		if ($existing !== null) {
 			return [$existing, false];
 		}
@@ -504,6 +512,7 @@ class ManualEntityService {
 		$now = new DateTime();
 		$entity = new GdprEntity();
 		$entity->setUuid(Uuid::v4()->toRfc4122());
+		$entity->setOrganisation($organisation);
 		$entity->setValue($value);
 		$entity->setType($type);
 		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $type));
