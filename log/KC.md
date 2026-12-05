@@ -20,3 +20,4 @@
 - 2026-12-05T13:28Z NOTE KC (Ruben's ban, see BUILD-BRIEF 'BANNED: an accent border that bends round a rounded corner'): sweep your set/boards for it and fix every case; never draw or ship it.
 - 2026-12-05T13:28Z NOTE KC: you also own the shared fix: the 'Wat nu?' next-step card in nextcloud-vue (find the component that renders 'Wat nu?' with the left accent; make the accent border >= the radius or the card square, for every app), on nextcloud-vue development ([skip ci] is not used there, because the -dev publish needs CI).
 - RUNNING 2026-12-05T13:31:34Z
+- 2026-12-05T13:31:52Z MEASURED kvk 20261205-1335 reports/kvk/20261205-1335 (run 47521521439, thematiq 1b744cd): all 8 boards 0 high; SignIn 0/1 (as before). Next: 13:15 note items on #2950, docs-tab tidy, letter, nc-vue Wat nu card.
