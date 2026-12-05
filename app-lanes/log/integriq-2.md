@@ -36,3 +36,4 @@ PHASE 2 BOARD COMPARISON: no screens to compare; the lane's only BUILD output (i
 PHASE 3 TESTING
 2026-12-05T15:38:07Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T153025-31200cf3 (active, took over 15:30Z; expires 21:30Z)
 - 2026-12-05T15:57:47Z START testing branch app-lane/integriq-2/testing (check:strict 0, lint 0, Newman 5 collections green, Playwright 4/4, docs build green)
+- 2026-12-05T16:09:10Z MERGED shillinq#3628 (a16bb34): invoice Peppol participant lookup by CustomerMaster uuid; live: shillinq sales-einvoice-exchange spec 1/1, integriq peppol_transmission a61718bb written
