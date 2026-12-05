@@ -23,3 +23,4 @@ DONE
 - 2026-12-05T15:50:17Z OVERFLOW run start
 - 2026-12-05T15:50:17Z OVERFLOW nothing startable: dossiq#8290 still open (merge refused again from this lane, already queued); every unstarted dossiq change waits on a measurement, a release or an outside party (cases-are-archival 4.1, retire-cmmn 3.2, migrate-committees 4, inspection-checklists 5, ui-facing-names 7b, frankendesk-* lane FD pins); OpenRegister or-12/or-11 tails are leased or blocked (classification-clearance 6.1 started by dossiq-2 15:17Z); integriq-1/-2 took their leases over at 15:28/15:30Z and own their scopes; thematiq itself is being board-fixed live (#2983-#2992 open). No lease taken.
 - 2026-12-05T15:50:17Z OVERFLOW run end: no lease held, no branch to push.
+- 2026-12-05T18:42:53Z OVERFLOW run start
