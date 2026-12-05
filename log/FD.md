@@ -342,3 +342,4 @@ NEEDS-COORDINATOR: merge workspace-demo#131 (squash, "feat(frankendesk): Keycloa
 - 2026-12-05T11:49Z coordinator: thematiq#2959 MERGED 173d1dbc99a95316e234a8f2751d13a3403b92ad, workspace-demo#131 MERGED a478451dabeb5a544611b1b6762afd0fee7f6e2f (frankendesk THEMATIQ_REF=173d1dbc on main) [skip ci]; NEEDS-COORDINATOR cleared.
 2026-12-05T11:49:36Z workspace-demo#131 MERGED (a478451): frankendesk seed with shield-line/person-line and THEMATIQ_REF=173d1db (thematiq#2948 + #2959); NEEDS-COORDINATOR cleared, nothing open for FD. Run 47515361815 cancelled (superseded).
 MEASURING frankendesk run 47516417746 (dispatched by FD 11:49Z at workspace-demo main a478451 pins, boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Expect AppMenu 4 -> 1, Header 3 -> 2 (bell count) , Sidebar 2 (counts). Event needed: that run completes; next FD run publishes it. Lease released.
+RUNNING 2026-12-05T12:27:12Z
