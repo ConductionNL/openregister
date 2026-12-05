@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Din export av granskningsloggen med %1$s poster sparades i %2$s%3$s.",
         "Open Files": "Öppna Filer",
         "Its ancestor %1$s has appraisal %2$s": "Dess överordnade %1$s har värderingen %2$s",
-        "Its ancestor %s could not be read": "Dess överordnade %s kunde inte läsas"
+        "Its ancestor %s could not be read": "Dess överordnade %s kunde inte läsas",
+        "OpenRegister operations": "OpenRegister-drift",
+        "Only administrators see the OpenRegister operations figures.": "Endast administratörer ser OpenRegisters driftsiffror.",
+        "Server errors in the last %s minutes": "Serverfel de senaste %s minuterna",
+        "no requests": "inga förfrågningar",
+        "Average response time in the last %s minutes": "Genomsnittlig svarstid de senaste %s minuterna",
+        "No OpenRegister figures are available yet.": "Det finns inga siffror från OpenRegister än.",
+        "OpenRegister error rate is over its alert threshold": "OpenRegisters felfrekvens ligger över larmgränsen",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% av förfrågningarna de senaste %2$s minuterna misslyckades med ett serverfel; gränsen är %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "OpenRegisters svarstid ligger över larmgränsen",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Svarstiden vid 95:e percentilen var %2$s ms de senaste %1$s minuterna; gränsen är %3$s ms.",
+        "This file changed after it was published and is not served": "Filen har ändrats efter publiceringen och levereras inte",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Schemat \"%1$s\" har ändrats på ett sätt som kan bryta din användning av det (version %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "En bakåtinkompatibel ändring av schemat \"%1$s\" har införts som version %2$s. Kontrollera ändringsloggen före ditt nästa anrop.",
+        "Note from the administrator: %s": "Kommentar från administratören: %s",
+        "Open changelog": "Öppna ändringslogg",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Dina sparade vyer och de objekt du bevakar. Själva objekten stannar hos din organisation.",
+        "Scheduled report \"%s\"": "Schemalagd rapport \"%s\"",
+        "all schemas": "alla scheman",
+        "Source: %1$s / %2$s.": "Källa: %1$s / %2$s.",
+        "Schedule: %s.": "Schema: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Exporten (%1$s) överskrider gränsen på %2$s MB för bilagor i e-post och bifogades inte. Den har i stället sparats i dina Nextcloud-filer under %3$s%4$s.",
+        "LICENSE_PLATE": "REGISTRERINGSNUMMER",
+        "New note on \"%1$s\"": "Ny anteckning om \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Ny anteckning om \"%1$s\" i registret \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Din schemalagda rapport \"%s\" kördes och levererade %n rad.",
+            "Din schemalagda rapport \"%s\" kördes och levererade %n rader."
+        ],
+        "_%n record_::_%n records_": [
+            "%n post",
+            "%n poster"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategori",
+            "%n kategorier"
+        ],
+        "Awaiting approval": "Väntar på godkännande",
+        "Awaiting second approval": "Väntar på andra godkännande",
+        "Destroyed": "Gallrad",
+        "Transferring": "Överföring pågår",
+        "Transferred": "Överförd",
+        "Partly failed": "Delvis misslyckad",
+        "Stored": "Lagrad",
+        "Destruction list": "Gallringslista",
+        "Destruction list of %s": "Gallringslista för %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
