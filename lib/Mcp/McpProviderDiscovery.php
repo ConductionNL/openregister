@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp;
 
-use OCA\OpenRegister\AppHost\LeafMcpProviders;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppContainerFinderInterface;
@@ -86,11 +85,6 @@ class McpProviderDiscovery {
 		// core's workflow engine collects operations.
 		$this->collectAnnouncedMcpProviders(run: $run);
 
-		// Leaves that adopted AppHost name their provider in
-		// Bootstrap::register(); an app that also announces itself
-		// is not collected twice.
-		$this->collectLeafMcpProviders(run: $run);
-
 		// Schema-derived providers (ADR-063 chain 2/3) MUST be
 		// appended LAST — McpToolsService is first-wins on tool
 		// name, so ordering after every hand-written per-app
@@ -148,7 +142,7 @@ class McpProviderDiscovery {
 	 * Derive one SchemaDerivedToolProvider per owning app that has at least
 	 * one schema with a validated `x-openregister-mcp.enabled:true` block,
 	 * and append it to $providers AFTER every hand-written provider already
-	 * collected (built-ins, announced and AppHost leaf providers).
+	 * collected (built-ins and announced providers).
 	 *
 	 * Fail-soft: enumeration or resolution failures are logged and leave
 	 * $providers untouched — a broken derivation must never break MCP tool
@@ -261,7 +255,7 @@ class McpProviderDiscovery {
 	 * `#[McpTool]`-attributed method on its own scannable service classes
 	 * (ADR-063 chain 3/3), and append it to $providers.
 	 *
-	 * MUST run LAST (after collectLeafMcpProviders() and
+	 * MUST run LAST (after collectAnnouncedMcpProviders() and
 	 * collectSchemaDerivedMcpProviders()) so its collision check sees every
 	 * hand-written AND derived id already claimed for that app:
 	 * - An attributed id colliding with a hand-written id is self-suppressed
@@ -525,8 +519,8 @@ class McpProviderDiscovery {
 	 * probing and nothing to cache — the whole apparatus the alias scan needed
 	 * exists because it looked for something apps never declared.
 	 *
-	 * A provider whose appId is already present is skipped, so an AppHost leaf
-	 * that also announces itself is collected once.
+	 * A provider whose appId is already present is skipped, so an app that
+	 * announces itself twice is collected once.
 	 *
 	 * @param McpDiscoveryRun $run The discovery: container, logger and the providers collected so far.
 	 *
@@ -551,38 +545,6 @@ class McpProviderDiscovery {
 		}//end try
 
 	}//end collectAnnouncedMcpProviders()
-
-	/**
-	 * Collect the providers AppHost leaves named in Bootstrap::register().
-	 *
-	 * Each class is resolved from that leaf's own container, where its
-	 * dependencies are bound. A leaf whose provider cannot be built costs its
-	 * own tools only.
-	 *
-	 * @param McpDiscoveryRun $run The discovery: container, logger and the providers collected so far.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/or-mcp-registration-event/specs/mcp-discovery/spec.md
-	 */
-	private function collectLeafMcpProviders(McpDiscoveryRun $run): void {
-		$providers = [];
-		foreach (LeafMcpProviders::all() as $appId => $providerClass) {
-			try {
-				$provider = $this->getRegisteredAppContainer(appId: $appId, container: $run->container)?->get($providerClass);
-				if ($provider instanceof IMcpToolProvider) {
-					$providers[] = $provider;
-				}
-			} catch (\Throwable $e) {
-				$run->logger->warning(
-					message: '[MCP] Leaf provider could not be built',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'app' => $appId, 'error' => $e->getMessage()]
-				);
-			}
-		}
-
-		$this->addUnseenProviders(run: $run, providers: $providers);
-	}//end collectLeafMcpProviders()
 
 	/**
 	 * Append each announced provider whose app id is not collected yet, first one wins.

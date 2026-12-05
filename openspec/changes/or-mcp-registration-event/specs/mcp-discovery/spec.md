@@ -14,11 +14,11 @@ The event SHALL be dispatched once, when the tool catalogue is built.
 - **WHEN** the MCP tool service is built
 - **THEN** that provider's tools are in the catalogue
 
-### Requirement: AppHost leaves are collected after announced providers (REQ-MCP-D-002)
+### Requirement: AppHost leaves announce their provider too (REQ-MCP-D-002)
 
-The announced path SHALL be collected FIRST. A provider class a leaf app names
-through AppHost's `Bootstrap::register()` (`mcpProvider`) SHALL be collected
-after it, resolved from that leaf's own container.
+A provider class a leaf app names through AppHost's `Bootstrap::register()`
+(`mcpProvider`) SHALL be announced on the same event, by a listener that
+Bootstrap registers in that leaf's own container.
 
 A provider whose `appId` is already present SHALL be skipped, so an app is never
 collected twice.
@@ -28,7 +28,7 @@ OpenRegister SHALL NOT scan installed apps for a container alias
 
 #### Scenario: An app is collected once
 
-- **GIVEN** an AppHost leaf that names a provider and also announces it
+- **GIVEN** an AppHost leaf that names a provider in Bootstrap and also announces it with its own listener
 - **WHEN** discovery runs
 - **THEN** exactly one provider for that app is in the catalogue
 
