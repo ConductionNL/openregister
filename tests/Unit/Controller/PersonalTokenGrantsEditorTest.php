@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -139,11 +139,10 @@ class PersonalTokenGrantsEditorTest extends TestCase {
 			$this->tokens,
 			$this->gate,
 			$this->schemas,
-			$this->preview,
-			$this->ceilingAllowingEverything()
+			$this->preview
 		);
 
-		return new PersonalTokenGrantsController($request, $session, $services);
+		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling($this->ceilingAllowingEverything(), $this->schemas));
 	}//end controller()
 
 	/**

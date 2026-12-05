@@ -22,9 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
+use DateTimeImmutable;
+use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
@@ -73,6 +76,20 @@ class BaseImportRun {
 	private const FILE_PREFIX = 'openregister-base-import-';
 
 	/**
+	 * How many rows per table a trial import writes.
+	 *
+	 * @var int
+	 */
+	public const TRIAL_ROWS = 100;
+
+	/**
+	 * How many skipped attachments per table the report names; the count covers all of them.
+	 *
+	 * @var int
+	 */
+	private const FILE_SKIPS_REPORTED = 50;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RunRecordsInterface             $records        The bulk job records.
@@ -82,6 +99,8 @@ class BaseImportRun {
 	 * @param ConfigurationMapperInterface    $configurations Tracks what the import wrote.
 	 * @param ImportPreviewServiceInterface   $previews       Previews and commits each table.
 	 * @param ImportPreviewRowMapperInterface $rows           Reads which object each row became.
+	 * @param BaseImportViews|null            $views          Saves the base's record views, or null where a test built the run without it.
+	 * @param BaseImportFiles|null            $files          Writes the base's attachments as files, or null where a test built the run without it.
 	 */
 	public function __construct(
 		private readonly RunRecordsInterface $records,
@@ -91,6 +110,8 @@ class BaseImportRun {
 		private readonly ConfigurationMapperInterface $configurations,
 		private readonly ImportPreviewServiceInterface $previews,
 		private readonly ImportPreviewRowMapperInterface $rows,
+		private readonly ?BaseImportViews $views=null,
+		private readonly ?BaseImportFiles $files=null,
 	) {
 	}//end __construct()
 
@@ -102,15 +123,31 @@ class BaseImportRun {
 	 * @param string               $filePath  The uploaded export's temp path.
 	 * @param array<string, mixed> $overrides Changes to the proposal: `register` {title, slug}, `schemas` {table: {title, slug}}.
 	 * @param string|null          $policy    The conflict policy; upsert when null.
+	 * @param bool                 $trial     Whether only the first TRIAL_ROWS rows of each table are imported.
+	 * @param bool                 $views     Whether the base's record views become saved views.
 	 *
 	 * @return array<string, mixed> The running job.
 	 *
 	 * @throws InvalidArgumentException When the export cannot be read or staged.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
 	 */
-	public function queue(string $uid, string $format, string $filePath, array $overrides, ?string $policy): array {
+	public function queue(
+		string $uid,
+		string $format,
+		string $filePath,
+		array $overrides,
+		?string $policy,
+		bool $trial=false,
+		bool $views=false
+	): array {
 		$plan   = $this->planner->plan(format: $format, filePath: $filePath);
+		$tables = $plan['tables'];
+		if ($trial === true) {
+			$tables = array_map(static fn (int $rows): int => min($rows, self::TRIAL_ROWS), $tables);
+		}
+
 		$staged = rtrim(sys_get_temp_dir(), '/').'/'.self::FILE_PREFIX.bin2hex(random_bytes(8));
 		if (@copy($filePath, $staged) === false) {
 			throw new InvalidArgumentException('The base export could not be staged for the import.');
@@ -119,11 +156,17 @@ class BaseImportRun {
 		$job = $this->records->open(
 			[
 				'action'        => self::ACTION,
-				'parameters'    => ['format' => $plan['format'], 'overrides' => $overrides, 'policy' => ConflictPolicy::resolve(policy: $policy)],
+				'parameters'    => [
+					'format'    => $plan['format'],
+					'overrides' => $overrides,
+					'policy'    => ConflictPolicy::resolve(policy: $policy),
+					'trial'     => $trial,
+					'views'     => $views,
+				],
 				'selectionType' => RunRecordsInterface::SELECTION_FILE_ROWS,
-				'selection'     => ['path' => $staged, 'tables' => $plan['tables']],
+				'selection'     => ['path' => $staged, 'tables' => $tables],
 				'state'         => RunRecordsInterface::STATE_RUNNING,
-				'total'         => array_sum($plan['tables']),
+				'total'         => array_sum($tables),
 				'startedBy'     => $uid,
 			]
 		);
@@ -172,7 +215,8 @@ class BaseImportRun {
 			}
 
 			$report = $this->import(job: $job, path: $path, user: $user);
-			$state  = RunRecordsInterface::STATE_COMPLETED;
+			$report['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+			$state = RunRecordsInterface::STATE_COMPLETED;
 		} catch (Throwable $error) {
 			$report = ['error' => $error->getMessage()];
 			$state  = RunRecordsInterface::STATE_FAILED;
@@ -195,6 +239,10 @@ class BaseImportRun {
 	private function import(array $job, string $path, ?IUser $user): array {
 		$parameters = (array) ($job['parameters'] ?? []);
 		$set        = $this->planner->read(format: (string) $parameters['format'], filePath: $path);
+		if (($parameters['trial'] ?? false) === true) {
+			$set = $set->firstRows(limit: self::TRIAL_ROWS);
+		}
+
 		$proposal   = self::withOverrides(
 			proposal: $this->planner->proposer()->propose(set: $set),
 			overrides: (array) ($parameters['overrides'] ?? [])
@@ -213,7 +261,7 @@ class BaseImportRun {
 		);
 		$tables = [];
 		foreach ($order['order'] as $table) {
-			$tables[] = $this->importTable(pass: $pass, table: $table, withDeferred: false);
+			$tables[] = $this->importTable(pass: $pass, table: $table, withDeferred: false, path: $path);
 			$this->progress(jobId: (int) $job['id'], tables: $tables);
 		}
 
@@ -221,13 +269,23 @@ class BaseImportRun {
 			$tables[] = $this->importTable(pass: $pass, table: $table, withDeferred: true);
 		}
 
-		return [
+		$report = [
 			'register' => $registerId,
 			'schemas'  => $schemaIds,
 			'order'    => $order['order'],
 			'tables'   => $tables,
 			'links'    => $proposal['outcomes'],
 		];
+		if (($parameters['views'] ?? false) === true && $this->views !== null) {
+			$report['views'] = $this->views->save(
+				set: $set,
+				registerId: $registerId,
+				schemaIds: $schemaIds,
+				owner: (string) ($user?->getUID() ?? ($job['startedBy'] ?? ''))
+			);
+		}
+
+		return $report;
 	}//end import()
 
 	/**
@@ -346,10 +404,11 @@ class BaseImportRun {
 	 * @param BaseImportPass $pass         The run so far.
 	 * @param string         $table        The table.
 	 * @param bool           $withDeferred Whether links into tables written later are written too.
+	 * @param string         $path         The staged export, read for the attachments its archive holds.
 	 *
 	 * @return array<string, mixed> The table's outcome.
 	 */
-	private function importTable(BaseImportPass $pass, string $table, bool $withDeferred): array {
+	private function importTable(BaseImportPass $pass, string $table, bool $withDeferred, string $path=''): array {
 		$file = (string) tempnam(sys_get_temp_dir(), 'base-table');
 		file_put_contents($file, json_encode($pass->rowsOf(table: $table, withDeferred: $withDeferred), JSON_THROW_ON_ERROR));
 
@@ -375,11 +434,19 @@ class BaseImportRun {
 			@unlink($file);
 		}
 
+		$created = [];
+		$createdByRow = [];
 		foreach ($this->rows->findByPreview((int) $preview->getId(), new ListQuery(limit: ListQuery::UNBOUNDED)) as $row) {
 			$payload = (array) $row->getPayload();
 			$uuid    = ($row->getTargetUuid() ?? ($payload['@self']['id'] ?? null));
 			if (isset($payload[self::SOURCE_ID]) === true && is_string($uuid) === true) {
 				$pass->remember(table: $table, rowId: (string) $payload[self::SOURCE_ID], uuid: $uuid);
+			}
+
+			// What this import created is what a rollback removes; updated objects are left alone.
+			if ($withDeferred === false && $row->getDecision() === ImportPreviewRow::DECISION_CREATE && is_string($uuid) === true) {
+				$created[] = $uuid;
+				$createdByRow[(string) ($payload[self::SOURCE_ID] ?? '')] = $uuid;
 			}
 		}
 
@@ -388,7 +455,7 @@ class BaseImportRun {
 			$passName = 'links';
 		}
 
-		return [
+		$outcome = [
 			'table'    => $table,
 			'pass'     => $passName,
 			'preview'  => $preview->getUuid(),
@@ -399,8 +466,43 @@ class BaseImportRun {
 			'refused'  => $preview->getToRefuse(),
 			'applied'  => $preview->getApplied(),
 			'failed'   => $preview->getFailed(),
+			'createdUuids' => $created,
 		];
+
+		if ($withDeferred === true) {
+			return $outcome;
+		}
+
+		return $this->withFiles(outcome: $outcome, source: $pass->set->table(name: $table), uuids: $createdByRow, path: $path);
 	}//end importTable()
+
+	/**
+	 * Write a table's attachments onto the objects its rows became, and add what happened to its outcome.
+	 *
+	 * The bulk write stores no file, so a created row's attachments are written here.
+	 *
+	 * @param array<string, mixed>  $outcome The table's outcome.
+	 * @param BaseTable|null        $source  The source table.
+	 * @param array<string, string> $uuids   The uuid of each created object by source row id.
+	 * @param string                $path    The staged export.
+	 *
+	 * @return array<string, mixed> The outcome, with the files when the table has attachments.
+	 */
+	private function withFiles(array $outcome, ?BaseTable $source, array $uuids, string $path): array {
+		if ($this->files === null || $source === null || BaseImportFiles::declared(table: $source)['count'] === 0) {
+			return $outcome;
+		}
+
+		$files   = $this->files->attach(table: $source, uuids: $uuids, exportPath: $path);
+		$tooBig  = array_filter($files['skipped'], static fn (array $skip): bool => $skip['reason'] === BaseImportFiles::TOO_LARGE);
+		$outcome['files']         = $files['files'];
+		$outcome['fileBytes']     = $files['bytes'];
+		$outcome['filesSkipped']  = count($files['skipped']);
+		$outcome['filesTooLarge'] = count($tooBig);
+		$outcome['fileSkips']     = array_slice($files['skipped'], 0, self::FILE_SKIPS_REPORTED);
+
+		return $outcome;
+	}//end withFiles()
 
 	/**
 	 * Report progress after a table.

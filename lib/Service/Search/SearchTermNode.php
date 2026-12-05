@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -115,7 +115,7 @@ final class SearchTermNode {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function term(string $value): self {
 		return self::literal(literal: new SearchTermLiteral(value: $value));
@@ -128,7 +128,7 @@ final class SearchTermNode {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function literal(SearchTermLiteral $literal): self {
 		return new self(type: self::TYPE_TERM, children: [], literal: $literal);
@@ -145,7 +145,7 @@ final class SearchTermNode {
 	 *
 	 * @return self The `and` node, or the single child when there is only one.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function all(array $children): self {
 		if (count($children) === 1) {
@@ -166,7 +166,7 @@ final class SearchTermNode {
 	 *
 	 * @return self The `or` node, or the single child when there is only one.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function any(array $children): self {
 		if (count($children) === 1) {
@@ -183,7 +183,7 @@ final class SearchTermNode {
 	 *
 	 * @return self The `not` node.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function not(self $child): self {
 		return new self(type: self::TYPE_NOT, children: [$child], literal: new SearchTermLiteral());
@@ -199,7 +199,7 @@ final class SearchTermNode {
 	 *
 	 * @return string The lowercased, escaped literal.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function likeEscape(string $value): string {
 		return str_replace(
@@ -220,7 +220,7 @@ final class SearchTermNode {
 	 *
 	 * @return string The LIKE pattern, lowercased.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function likePattern(): string {
 		$escaped = self::likeEscape(value: $this->value);

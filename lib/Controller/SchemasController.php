@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterface;
 use OCA\OpenRegister\Controller\Support\EncodedJsonResponse;
+use OCA\OpenRegister\Controller\Support\HeldGrantAnswer;
 use OCA\OpenRegister\Controller\Support\RevalidatedJson;
 use OCA\OpenRegister\Controller\Support\SchemaRemoval;
 use OCA\OpenRegister\Controller\Support\SchemasControllerServices;
@@ -106,6 +107,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\DB\Exception as DBException;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -949,7 +951,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
 	 */
 	public function changes(int $id): JSONResponse {
 		$page = (new EntityChangesPage(auditTrails: $this->auditTrailMapper))->read(
@@ -1940,7 +1942,13 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			?? $this->validateSchemaBody(data: $data)
 			?? $this->crossOrganisationRefusal(old: $existing->getAuthorization(), document: $data)
 			?? $this->grantCeilingRefusal(existing: $existing, document: $data)
-			?? $this->lastAdministratorRefusal(existing: $existing, document: $data));
+			?? $this->lastAdministratorRefusal(existing: $existing, document: $data)
+			?? HeldGrantAnswer::for(
+				container: $this->container,
+				target: $existing,
+				document: $data,
+				requestedBy: ($this->container->get(IUserSession::class)?->getUser()?->getUID() ?? '')
+			));
 	}//end updateBodyRefusal()
 
 	/**
@@ -2998,7 +3006,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 403 naming every excess right, or null when the write may go on.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function grantCeilingRefusal(Schema $existing, array $document): ?JSONResponse {
 		if (array_key_exists('authorization', $document) === false) {

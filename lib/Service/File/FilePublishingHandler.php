@@ -208,7 +208,7 @@ class FilePublishingHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	private function scheduleOriginalCustody(File $fileNode, ObjectEntity $object): void {
 		if (OriginalCustodyService::isCopy(name: (string)$fileNode->getName()) === false) {
@@ -259,7 +259,7 @@ class FilePublishingHandler {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\RedactionNotPublishableException When the copy is leaking or unverifiable.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
 	 */
 	private function assertRedactionVerdictPermits(File $fileNode): void {
 		if (str_contains((string)$fileNode->getName(), '_anonymized') === false) {

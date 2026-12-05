@@ -2268,6 +2268,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/UniqueConstraintEvaluatorInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Search/ContentSnippetFinder[.]php$'
+        - type: directory
           value: 'lib/Service/Search/ContentSnippetSource[.]php$'
         - type: directory
           value: 'lib/Service/Search/DictionaryExpansion[.]php$'

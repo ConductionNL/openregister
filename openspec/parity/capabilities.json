@@ -4442,7 +4442,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "GraphiQL explorer lib/Search/Controller/GraphQLController.php:155 route appinfo/routes.php:1991 lets you run queries; REST docs open in external read-only Redoc (src/components/cards/RegisterSchemaCard.vue:910). No REST try-it, no generated code samples",
     "change": "api-explorer-in-the-app",
-    "requirement": "openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md :: REQ-APIX-001 The API can be tried from inside the app"
+    "requirement": "openspec/specs/graphql-api/spec.md :: REQ-APIX-001 The API can be tried from inside the app"
    },
    "reachedOn": "/api/graphql/explorer (not linked from any src page); /registers -> external Redoc",
    "provider": "openregister",
@@ -4771,8 +4771,8 @@
     "evidence": "Nextcloud app passwords give an outside system its own credential with the user's full rights. OR's scoped path is dead: AuthorizationService.php:257 authorizeJwt / :506 authorizeApiKey have no caller in lib/, so TokenGrantSource::bindFromConsumer (only called at :376) never runs; Consumers CRUD route appinfo/routes.php:13",
     "change": "scoped-api-tokens",
     "requirement": [
-     "openspec/changes/scoped-api-tokens/specs/auth-system/spec.md :: A token or Consumer may carry a grant narrower than its user",
-     "openspec/changes/scoped-api-tokens/specs/auth-system/spec.md :: A token carries a required end date and is warned before it lapses (REQ-SAT-003)"
+     "openspec/specs/auth-system/spec.md :: A token or Consumer may carry a grant narrower than its user",
+     "openspec/specs/auth-system/spec.md :: A token carries a required end date and is warned before it lapses (REQ-SAT-003)"
     ],
     "plan": "scoped-api-tokens-machine-callers"
    },
@@ -9494,7 +9494,7 @@
    "reachedOn": "audit trail page (/api/audit-trails) for leaf app settings, feature toggles and Open Register's own RBAC, multitenancy, organisation, object, retention and archival settings",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "Open Register's own access control, multitenancy and retention settings write an audit row since #4060 (2026-09-27); schema or register edits, the LLM, file and search settings, and role changes (Nextcloud logs those to a file) still leave no row, so the rating stays partial. built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something. OpenSpec pass 2026-09-27: specified in openspec/changes/history-schema-and-settings-edits-audited. The built half stays as the evidence describes; the change covers the missing half. The LLM, file and search settings part is task 1.3 of the open change settings-change-audit, whose handlers still bypass OwnSettingsChangeRecorder.",
+   "note": "Open Register's own access control, multitenancy and retention settings write an audit row since #4060 (2026-09-27); schema or register edits, the LLM, file and search settings, and role changes (Nextcloud logs those to a file) still leave no row, so the rating stays partial. built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something. OpenSpec pass 2026-09-27: specified in openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited. The built half stays as the evidence describes; the change covers the missing half. The LLM, file and search settings part is task 1.3 of the open change settings-change-audit, whose handlers still bypass OwnSettingsChangeRecorder.",
    "objects-api": "partial",
    "directus": "yes",
    "strapi": "partial",
@@ -10650,10 +10650,10 @@
     "change": "survey-object",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-001 A survey is its own object with its own questions",
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-002 An invitation is answerable without an account",
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-003 The answers are an object linked to the subject",
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-006 Answers export as rows"
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-001 A survey is its own object with its own questions",
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-002 An invitation is answerable without an account",
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-003 The answers are an object linked to the subject",
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-006 Answers export as rows"
     ]
    },
    "reachedOn": "Not reached yet: a record page section and an account-free answer page once built",
@@ -10724,7 +10724,7 @@
     "change": "redaction-release-safeguards",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee :: The written copy cannot be read back (REQ-RRS-001, carried from filinq REQ-RWB-01)",
+     "openspec/specs/redaction-output-guarantee :: The written copy cannot be read back (REQ-RRS-001, carried from filinq REQ-RWB-01)",
      "openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure :: Every detection backend reports what it is built from (REQ-ADI-001)"
     ],
     "plan": [

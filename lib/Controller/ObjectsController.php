@@ -445,7 +445,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return bool True when a scoped token or Consumer grant is bound to this request.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1b
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1b
 	 */
 	private function tokenGrantBound(): bool {
 		try {
@@ -1172,7 +1172,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse|null A 400 naming the fault, or null when the term reads.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function refuseMalformedSearchTerm(array $params): ?JSONResponse {
 		$term = $this->parsedSearchTerm(params: $params);
@@ -1383,11 +1383,20 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		}
 
-		if (ListingSyncParams::wantsJsonLines(params: $params) === true) {
-			return $this->jsonLinesListing(listing: $listing, objectService: $objectService);
+		// A field term (`behandelaar:me`) is resolved against this schema's
+		// property names while the query is built; an ambiguous or misplaced
+		// one is refused the way a malformed term is.
+		try {
+			if (ListingSyncParams::wantsJsonLines(params: $params) === true) {
+				return $this->jsonLinesListing(listing: $listing, objectService: $objectService);
+			}
+
+			$page = $this->listingPage(listing: $listing, objectService: $objectService);
+		} catch (SearchTermSyntaxException $exception) {
+			return $this->searchSyntaxRefusal(exception: $exception);
 		}
 
-		$response = $watermark->stamp(response: $this->listingPage(listing: $listing, objectService: $objectService));
+		$response = $watermark->stamp(response: $page);
 		if (ListingSyncParams::pagesByCursor(params: $params) === true) {
 			$response = $this->withNextCursor(response: $response);
 		}

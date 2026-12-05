@@ -26,8 +26,9 @@
 
 ## 3. Cross-app
 
-- [ ] 3.1 Contract for opencatalogi and portaliq: `published.sha256`, `published.sealedBy.uuid|hash`, the verify response keys. Verify: `tests/Contract/PublishedDigestContractTest.php`; `opencatalogi/published-file-carries-its-facts` carries its consumer test. Both require OpenRegister.
+- [x] 3.1 Contract for opencatalogi and portaliq: `published.sha256`, `published.sealedBy.uuid|hash`, the verify response keys. Verify: `tests/Contract/PublishedDigestContractTest.php`; `opencatalogi/published-file-carries-its-facts` carries its consumer test. Both require OpenRegister.
   > Partial (24 Nov): `tests/Unit/Contract/PublishedDigestContractTest.php` pins the verify response keys and types and the `published` block's keys, through the real reader and the controller. Open: opencatalogi's consumer test. The listing key `publishedDigest` and the `Repr-Digest` format are pinned since 25 Nov (`testTheListingKeyIsPublishedDigest`, `testTheReprDigestFormat`).
+  > Done 5 Dec (portaliq lane, overflow): opencatalogi's consumer test is opencatalogi#3535 (merged on development). Each `dcat:Distribution` now carries `spdx:checksum` (`spdx:checksumAlgorithm_sha256`) read from the attachment's `publishedDigest.sha256`, and `tests/Unit/Service/DcatDistributionChecksumTest.php` reads the formatFiles shape this repo's contract test pins: before the change `Tests: 4, Failures: 2`, after `OK (4 tests, 14 assertions)`; opencatalogi's full unit suite 7834 tests, no failures or errors (Nextcloud 34 tree). A file without a digest or with a malformed one carries no checksum. portaliq reads no digest today; it shows publications through opencatalogi, so the checksum reaches it there.
 
 ## V. Verification and done
 
