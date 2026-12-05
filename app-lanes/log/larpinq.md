@@ -10,3 +10,4 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T09:25:03Z ARCHIVED admin-configuration-store larpinq#1235 (6ea5a4b1) [skip ci]; no open openspec change left in larpinq.
 DONE
+- 2026-12-05T09:55:21Z OVERFLOW run start
