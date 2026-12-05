@@ -66,3 +66,4 @@ DONE
 - 2026-12-05T19:44:38Z MERGED openregister#12431 (b00cc846): RegistersControllerWritesGoldenTest re-recorded, only the container id Service\Hardening\GrantHold -> Kernel\Contracts\GrantHoldInterface (#12367) in 20 cases; 39/39 green, 755 tests of #12367's classes green (PHP 8.3, main b8ce44c1)
 - 2026-12-05T19:46:19Z duplicate firing ended at once: lease app-integriq-2 held by session-20261205T193022-d2101cd2 (run 8, active since 19:30Z; expires 20:40Z)
 - 2026-12-05T20:07:09Z START OVERFLOW nextcloud-vue/grouped-cards-item-actions last task (learniq work groups, optional lessons, roster onto CnGroupedCardsWidget; keepiq NOTE 19:59Z) branch app-lane/integriq-2/grouped-cards-item-actions (lease overflow-nextcloud-vue-grouped-cards-item-actions)
+- 2026-12-05T20:38:05Z duplicate firing ended at once: lease app-integriq-2 held by session-20261205T193022-d2101cd2 (active, OVERFLOW nextcloud-vue/grouped-cards-item-actions started 20:07Z; expires 20:57Z)
