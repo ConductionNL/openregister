@@ -143,3 +143,18 @@ doriath-held credential in its configuration. The Source resolves it:
 The author configures a credential on the Source and calls it. That OpenRegister
 brokers the host-locked case is under the waterline, where it belongs — and it
 keeps the property that matters: the token is never handed to the flow.
+
+## Addendum (5 Dec 2026): when `synchronization-run` may be deprecated
+
+The decomposition shipped in integriq as the page-level flow of `flow-native-synchronization`, and
+TenderNed reproduces its classic run through it (tasks 9.2 to 9.5: 100 of 100 contracts with equal
+origin hashes, a rerun skips). `openconnector.synchronization-run` may be deprecated only when both hold:
+
+1. A generated flow has produced row-for-row parity on at least one real synchronization over at least
+   one full scheduled cycle, run on its schedule rather than by hand.
+2. `occ integriq:synchronization-to-flow` refuses no synchronization that is still in use, or each
+   remaining refusal has an owner who agreed to leave the classic run for it.
+
+Until then the classic run stays registered, enabled and undeprecated, and a synchronization's weekly
+job keeps running against it; a generated flow is saved disabled.
+
