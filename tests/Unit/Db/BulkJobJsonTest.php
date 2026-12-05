@@ -44,6 +44,7 @@ class BulkJobJsonTest extends TestCase {
 	public function testKeyOrderNestsTheCountsAndPlacesReversible(): void {
 		$this->assertSame(
 			[
+				'id',
 				'uuid',
 				'action',
 				'parameters',
