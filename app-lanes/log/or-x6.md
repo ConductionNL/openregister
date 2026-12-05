@@ -39,3 +39,4 @@ DONE
 - 2026-12-05T16:37:07Z OVERFLOW run end: merged openregister#12227 (flow-engine-docs live pass + retry privilege fix + archive). platform-caldav-backend 2.1 still blocked (Calendar app build refused by the sandbox permission check). Checked and left: dossiq all leased/blocked (as dossiq-2/-3 found); or-12..or-01 unleased tails are blocked on other apps, external systems, decisions or human ADRs (contacts-leaf-cases-panel 3.2 waits on a dossiq page, leaf-mount-render-escape-hatch needs a human hydra ADR + hermiq). No lease held.
 - 2026-12-05T17:08:41Z OVERFLOW run start
 - 2026-12-05T17:09:58Z START OVERFLOW openregister/tables-bulk-jobs-and-file-search 2.2 (selection export as a bulk job) branch app-lane/or-x6/tables-bulk-jobs-and-file-search (lease overflow-openregister-tables-bulk-jobs-and-file-search)
+- 2026-12-05T18:08:52Z OVERFLOW run start (resumes tables-bulk-jobs-and-file-search from 1c3eb5ad; same lane's lease renewed)

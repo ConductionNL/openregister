@@ -71,3 +71,10 @@
 - 2026-12-05T17:22:03Z RUN SUMMARY or-x2 run 6: merged pipelinq #4658 (contracts/{id}/transition removed; renew condition + successor drafted once from the lifecycle; cancel condition) #4659 (renewal engine never stored anything from cron, OR refused writes as Anonymous; fixed), openregister #12252 (object-actions 5.4 ticked) #12255. Live NC34.0.6 + apt PG16 + OR main ac617765. object-actions-declared-and-run left: 5.3 dossiq, 6.1 e2e (blocked). Searched OVERFLOW order for free work: openregister, dossiq, integriq, pipelinq, portaliq, launchpad all leased, started by another lane or blocked on release instances/demo setups. No lease held.
 - 2026-12-05T17:58:53Z run 7 start (overflow)
 - 2026-12-05T17:58:53Z START OVERFLOW openregister/platform-provided-capabilities 3.1 ninth pass branch app-lane/or-x2/platform-provided-capabilities-3-1
+- 2026-12-05T18:01:48Z MERGED openregister#12290 (73458506): platform-provided-capabilities 3.1 pass 9, EndpointDetails off the ratchet (22 -> 21 files), 3 new keys in all 37 bundles, jest Endpoint 10/10
+- 2026-12-05T18:04:29Z MERGED openregister#12294 (9e09de54): platform-provided-capabilities 3.1 pass 10, ViewObjectAuditTrail off the ratchet (21 -> 20 files), 4 new keys in all 37 bundles, fr/sv cognate Session
+- 2026-12-05T18:06:09Z MERGED openregister#12299 (a5e22868): platform-provided-capabilities 3.1 pass 11, ExploreSchema off the ratchet (20 -> 19 files), hand-built plural removed, 1 new key
+- 2026-12-05T18:08:28Z MERGED openregister#12303 (a273dfed): platform-provided-capabilities 3.1 pass 12, IntegrationsView off the ratchet (19 -> 18 files), 3 new keys
+- 2026-12-05T18:11:10Z MERGED openregister#12305 (a06fe728): platform-provided-capabilities 3.1 pass 13, DeleteSchemaObjects off the ratchet (18 -> 17 files), 6 new keys
+- 2026-12-05T18:13:44Z MERGED openregister#12310 (7c0e31f5): platform-provided-capabilities 3.1 pass 14, LLMConfigModal off the ratchet (17 -> 16 files), hand-built plurals gone, 5 new keys
+- 2026-12-05T18:16:47Z MERGED openregister#12312 (a51ce0bb): platform-provided-capabilities 3.1 pass 15, RbacTable off the ratchet (16 -> 15 files), 5 new keys + Group filled in 34 locales
