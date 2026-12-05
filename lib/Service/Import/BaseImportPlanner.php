@@ -57,6 +57,33 @@ class BaseImportPlanner {
 	}//end __construct()
 
 	/**
+	 * Read an export into a base set.
+	 *
+	 * @param string $format   The product format.
+	 * @param string $filePath Path to the export on disk.
+	 *
+	 * @return BaseSet The base.
+	 *
+	 * @throws InvalidArgumentException When the format or the file cannot be read.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	public function read(string $format, string $filePath): BaseSet {
+		return $this->reader->read(format: $format, filePath: $filePath);
+	}//end read()
+
+	/**
+	 * The proposer the plan uses.
+	 *
+	 * @return BaseSchemaProposer
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	public function proposer(): BaseSchemaProposer {
+		return $this->proposer;
+	}//end proposer()
+
+	/**
 	 * The formats a base can be uploaded in.
 	 *
 	 * @return array<int, string> The formats.
