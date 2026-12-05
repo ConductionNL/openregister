@@ -25,7 +25,8 @@
 - [~] 4.1 Unit tests for the predicate compilation, the access filter, the expansion cap and the empty-query fallback.
 - [x] 4.2 An e2e over a list filtered by a state a case has left.
   - 5 Dec 2026 (or-05): `tests/e2e/ci/search-over-history.spec.ts`, API-level and hermetic: three cases on a lifecycle ontvangen, bezwaar, afgesloten (one closed through bezwaar, one in bezwaar now, one never). `_was_ever[status]=bezwaar` lists the first two, combined with `status=afgesloten` only the first, `status=bezwaar` only the second, `_changed_between[status]` over today the two that moved, and `_was_ever[title]` is refused 400 naming `title`. 5 passed against NC 34 + PostgreSQL 16.
-- [ ] 4.3 Deduplication check (ADR-012) recorded in the PR body.
+- [x] 4.3 Deduplication check (ADR-012) recorded in the PR body.
+  - 5 Dec 2026 (or-05): recorded in the body of the PR that ticks this task: the change reuses the lifecycle event, the object list query and its access filter, the vocabulary register and the term grammar; it adds no second search path, register or transition log.
 
 ## Status, 2026-09-18
 
