@@ -24,3 +24,4 @@ DONE
 - 2026-12-05T14:42:40Z OVERFLOW run start
 - 2026-12-05T14:43:17Z START OVERFLOW dossiq/kvk-designed-confirmation-letter (all tasks ticked: verify + archive) branch app-lane/shillinq/kvk-designed-confirmation-letter
 - 2026-12-05T14:53:03Z MERGE PLEASE OVERFLOW dossiq/kvk-designed-confirmation-letter dossiq#8313 (archive, all 3 tasks ticked, unit test 3/3, docx nl-NL + names checked; BOARD: no screen, it is a docx). Merge refused, queued. Lease released.
+- 2026-12-05T14:54:29Z START OVERFLOW portaliq/an-inbox-shows-a-conversation-once (all tasks ticked: verify + archive) branch app-lane/shillinq/an-inbox-shows-a-conversation-once
