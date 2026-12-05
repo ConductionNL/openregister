@@ -38,8 +38,9 @@
   > third pass: built on a cached list. `SemanticProviderCatalogue` builds the rows (`uri, register, registerSlug, schema, schemaSlug, appId, available, reason`; `reason` is `app-disabled` or `app-not-installed`) from the schemas the user can see. It caches them per user in a distributed cache for an hour, and `SemanticProviderCacheListener` empties that cache on any schema, register, app-enable or app-disable event. `IntegrationsCapability` advertises the list as `semanticProviders` and falls back to `[]` when the list fails. Tests: `SemanticProviderCatalogueTest`, `SemanticProviderCacheListenerTest`, `IntegrationsCapabilityTest`.
 - [x] 4.2 Add `@NoAdminRequired` `SchemasController::resolveByImplements(uri)`
   returning the resolved `{register, schema}` or `null`. (verified: lib/Controller/SchemasController.php, appinfo/routes.php, tests/Unit/Controller/SchemasControllerTest.php)
-- [ ] 4.3 API test both surfaces (present provider, absent provider → null,
+- [x] 4.3 API test both surfaces (present provider, absent provider → null,
   RBAC-filtered).
+  > `tests/e2e/ci/semantic-references.spec.ts` (HTTP only): a provider in a fixture organisation is found by `resolve-by-implements` and listed once in `capabilities.openregister.integrations.semanticProviders`; an IRI nobody implements answers `{resolved: false}` and is not listed; for a user outside that organisation both surfaces answer as if it did not exist. 3 passed on NC 34 + PostgreSQL 16 (or-02, 5 Dec).
 
 ## 5. Form degradation (nextcloud-vue)
 
