@@ -6,3 +6,4 @@
 - 2026-12-05T12:09:02Z PR a-file-text-read-for-consuming-apps .github#1022 (3.1 contract shipped; merge refused, MERGE PLEASE queued)
 - 2026-12-05T12:10:13Z ARCHIVED openregister#11923: or-flow-scheduled-trigger, organisation-capability-halt
 - 2026-12-05T12:11:10Z START file-hits-open-in-their-app branch app-lane/or-x5/file-hits-open-in-their-app (3.1 live with filinq)
+- 2026-12-05T12:33:41Z MERGED file-hits-open-in-their-app filinq#2676 (filinq bound no deep link listener; live red fixed) + openregister#11933 (3.1 ticked live, ARCHIVED)
