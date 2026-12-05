@@ -5,3 +5,4 @@
 - 2026-12-05T11:46:55Z check:strict on #2950: lint/phpcs/cs/phpmd/psalm green; phpstan exit 127 (binary absent in box, inherited, CSS-only PR). Next run: read run 47515579507 (compdiff-kvk), check the 8 boards' exit, then merge #2950. Lease released.
 - RUNNING 2026-12-05T11:52:59Z
 - 2026-12-05T11:53:11Z run 47515579507 still in_progress (Build step, 14 min in). Nothing else to do for #2950 until it completes; next run reads it, then merges #2950. Lease released.
+- RUNNING 2026-12-05T12:45:49Z
