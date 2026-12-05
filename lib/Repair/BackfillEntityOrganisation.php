@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/entity-relation-grondslagen/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Stamps the source organisation on entities that have none.
  *
- * @spec openspec/specs/entity-relation-grondslagen/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 class BackfillEntityOrganisation implements IRepairStep {
 
@@ -70,6 +70,8 @@ class BackfillEntityOrganisation implements IRepairStep {
 	 * The step's name.
 	 *
 	 * @return string The name.
+	 *
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function getName(): string {
 		return 'Give detected entities the organisation of their source';
@@ -82,6 +84,8 @@ class BackfillEntityOrganisation implements IRepairStep {
 	 * @param IOutput $output Migration output.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function run(IOutput $output): void {
 		try {

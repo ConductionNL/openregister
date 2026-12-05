@@ -198,7 +198,8 @@ class ManualEntityService {
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input.
 	 *
-	 * @return array{0: array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}>, 1: string|null} The matches, and the organisation of the file's chunks.
+	 * @return array{0: array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}>, 1: string|null}
+	 *     The matches, and the organisation of the file's chunks.
 	 *
 	 * @throws ManualEntityException When the file has no chunks or the needle cannot be compiled.
 	 */
