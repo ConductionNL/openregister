@@ -154,7 +154,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 						}}</label>
 						<NcSelect
 							v-model="confidenceFilter"
-							inputLabel="Confidence Filter"
+							:inputLabel="t('openregister', 'Confidence Level')"
 							:options="confidenceFilterOptions" />
 					</div>
 
@@ -164,7 +164,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 						}}</label>
 						<NcSelect
 							v-model="typeFilter"
-							inputLabel="Type Filter"
+							:inputLabel="t('openregister', 'Property Type')"
 							:options="typeFilterOptions" />
 					</div>
 				</div>
