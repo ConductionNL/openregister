@@ -264,7 +264,7 @@ class FileTextController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the stored text, 400 on a bad body, 403 or 404 without access.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function provideFileText(int $fileId): JSONResponse {
 		$refusal = $this->refuseNonJsonBody(route: 'PUT /api/files/{fileId}/text');

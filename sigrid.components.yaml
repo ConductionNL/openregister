@@ -2658,6 +2658,7 @@ components:
       - ".*/lib/Files/Db/PublicationWindow[.]php"
       - ".*/lib/Files/Db/RegisterFolderRecorder[.]php"
       - ".*/lib/Files/Db/Chunk/[^/]*"
+      - ".*/lib/Files/Listener/[^/]*"
       - ".*/lib/Files/Repair/[^/]*"
       - ".*/lib/Files/Service/ChunkSizing[.]php"
       - ".*/lib/Files/Service/ChunkingPlan[.]php"

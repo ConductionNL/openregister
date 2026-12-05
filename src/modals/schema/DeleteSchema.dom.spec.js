@@ -11,7 +11,7 @@ import { mount } from '@vue/test-utils'
  */
 import DeleteSchema from './DeleteSchema.vue'
 
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, t: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({ translate: (app, s, vars = {}) => s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)), t: (app, s, vars = {}) => s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)) }))
 jest.mock('../shared/ConfirmDialogFrame.vue', () => {
 	const { h } = jest.requireActual('vue')
 	return {
@@ -67,31 +67,31 @@ describe('DeleteSchema as it renders', () => {
 	it('asks before deleting an empty schema, by its title', () => {
 		const wrapper = mountDialog()
 
-		expect(wrapper.text()).toContain('Wil je Person permanent verwijderen?')
-		expect(wrapper.find('.cancel').text()).toBe('Annuleren')
+		expect(wrapper.text()).toContain('Are you sure you want to permanently delete Person?')
+		expect(wrapper.find('.cancel').text()).toBe('Cancel')
 		expect(wrapper.find('.confirm').attributes('disabled')).toBeUndefined()
 	})
 
 	it('refuses a schema holding several objects and names their register', () => {
 		const wrapper = mountDialog({ objects: [{ id: 1 }, { id: 2 }], registerName: 'People' })
 
-		expect(wrapper.text()).toContain('Er zijn 2 objecten in dit schema in het register People')
-		expect(wrapper.text()).toContain('Je moet deze eerst verwijderen.')
-		expect(wrapper.text()).not.toContain('permanent verwijderen?')
+		expect(wrapper.text()).toContain('while register People still holds its objects')
+		expect(wrapper.text()).toContain('Objects: 2')
+		expect(wrapper.text()).not.toContain('permanently delete')
 		expect(wrapper.find('.confirm').attributes('disabled')).toBeDefined()
 	})
 
-	it('speaks of one object in the singular', () => {
+	it('counts a single object', () => {
 		const wrapper = mountDialog({ objects: [{ id: 1 }], registerName: 'People' })
 
-		expect(wrapper.text()).toContain('Er is 1 object in dit schema')
-		expect(wrapper.text()).toContain('Je moet dit eerst verwijderen.')
+		expect(wrapper.text()).toContain('Objects: 1')
+		expect(wrapper.text()).toContain('Delete those objects first.')
 	})
 
-	it('offers only Sluiten once deleted', () => {
+	it('offers only Close once deleted', () => {
 		const wrapper = mountDialog({ success: true })
 
-		expect(wrapper.find('.cancel').text()).toBe('Sluiten')
+		expect(wrapper.find('.cancel').text()).toBe('Close')
 		expect(wrapper.find('.confirm').exists()).toBe(false)
 	})
 

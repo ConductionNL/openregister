@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\IAppConfig;
 /**
  * The per-register move flag.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentStoreMoveGuard {
 
@@ -45,7 +45,7 @@ class DocumentStoreMoveGuard {
 	 *
 	 * @param IAppConfig $appConfig Holds the flags.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(private readonly IAppConfig $appConfig) {
 	}//end __construct()
@@ -57,7 +57,7 @@ class DocumentStoreMoveGuard {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function begin(int $registerId): void {
 		$this->appConfig->setValueString('openregister', self::KEY_PREFIX . $registerId, '1');
@@ -70,7 +70,7 @@ class DocumentStoreMoveGuard {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function end(int $registerId): void {
 		$this->appConfig->deleteKey('openregister', self::KEY_PREFIX . $registerId);
@@ -83,7 +83,7 @@ class DocumentStoreMoveGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function isMoving(int|string|null $registerId): bool {
 		$id = self::idOf(registerId: $registerId);
@@ -103,7 +103,7 @@ class DocumentStoreMoveGuard {
 	 *
 	 * @throws DocumentStoreMoving When the register is being moved.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function assertNotMoving(int|string|null $registerId): void {
 		if ($this->isMoving(registerId: $registerId) === true) {
