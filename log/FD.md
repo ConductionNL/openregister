@@ -287,3 +287,4 @@ RUNNING 2026-12-05T04:22:07Z
 NOTE PIN frankendesk THEMATIQ_REF=3458fe9aaa804f4f126130b9b44ed6dc3ee35feb
 MEASURING frankendesk run 47479176674 (dispatched by FD 04:32Z: thematiq_ref=3458fe9 = #2914, other refs = demos/frankendesk/apps.env pins, boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Left after this: Header Dossiq pin state (board conflict, Header vs AppMenu), bell count 3 vs 2 and Sidebar counts (live data), missing Docs pin/entry (no app), AppMenu tile icon 26 vs 44 (measure reads the 44px ground). Event needed: that run completes; next FD run publishes it. Lease released.
 RUNNING 2026-12-05T05:22:00Z
+- 2026-12-05T05:22Z MEASURED frankendesk 20261205-0451 reports/frankendesk/20261205-0451: frankendesk-AppMenu 20/0, frankendesk-Header 5/0, frankendesk-Sidebar 2/0 (workspace-demo Image run 47479176674: thematiq 3458fe9 = #2914; Header search field now matches, 6->5)
