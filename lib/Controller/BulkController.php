@@ -259,7 +259,7 @@ class BulkController extends Controller {
 	 *
 	 * @return RowSchemaRefsInRegister The pass.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function rowSchemaRefs(): RowSchemaRefsInRegister {
 		return new RowSchemaRefsInRegister(

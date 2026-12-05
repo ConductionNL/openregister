@@ -40,7 +40,7 @@ use InvalidArgumentException;
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
  */
 class PersonRegisterPurposeMissingException extends InvalidArgumentException {
 }//end class

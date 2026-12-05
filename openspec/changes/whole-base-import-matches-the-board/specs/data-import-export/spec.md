@@ -11,6 +11,14 @@ The whole-base import screen SHALL offer the source as product tiles, show what 
 - THEN one row per source table names the type it becomes, its row count and that the link field becomes a relation
 - AND no raw policy identifier is shown
 
+#### Scenario: an administrator reads a NocoDB base with its id and a personal token
+
+- GIVEN a NocoDB base with two tables, one linking to the other, and a personal API token that can read it
+- WHEN an administrator chooses the NocoDB tile, fills in the address, the base id and the token, and reads the base
+- THEN step 2 shows the same proposal an export of that base gives
+- AND the token is used for that call only: it is not stored, not written to a file and not logged
+- AND a token NocoDB refuses, or a base id it does not know, is answered with a 400 naming the base, not the token
+
 #### Scenario: an administrator rolls a base import back within seven days
 
 - GIVEN a whole-base import completed less than seven days ago and was not rolled back before

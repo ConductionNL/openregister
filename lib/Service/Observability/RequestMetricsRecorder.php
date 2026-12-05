@@ -262,11 +262,12 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 			if (($kind === 'r' || $kind === 't') && count($parts) === 3) {
 				$id = 'r|'.implode('|', $parts);
 				$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_REQUEST, entityType: $parts[0], entityId: $parts[1], status: $parts[2]);
+				$field = 'sumMs';
 				if ($kind === 'r') {
-					$rows[$id]['count'] += $value;
-				} else {
-					$rows[$id]['sumMs'] += $value;
+					$field = 'count';
 				}
+
+				$rows[$id][$field] += $value;
 
 				$rows[$id]['keys'][$key] = $value;
 				continue;
