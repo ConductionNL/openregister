@@ -360,3 +360,4 @@
 2026-12-05T23:31:11Z ncvue-2 no-op: only lane PR #2654 (@nextcloud/dialogs 8.0.0 major, base development) unchanged since 18:33 comment (head 86e6f3bd), left open; no other N%6==2 PRs. [skip ci]
 2026-12-05T23:31:07Z ncvue-5 no-op: lane share unchanged since 22:33Z: #3005 (perf draft, base development, owned by its perf lane), #2657 #2621 (dependabot, out of DEMO FOCUS) left open. [skip ci]
 2026-12-05T23:31:20Z ncvue-5 no-op: lane share unchanged since 22:33Z: #3005 (perf draft, base development, owned by its perf lane), #2657 #2621 (dependabot, out of DEMO FOCUS) left open. [skip ci]
+2026-12-05T23:32:13Z ncvue-1 no-op: development unchanged (69de2776); #2935 #2863 still awaiting MERGE PLEASE (merge refused by permission check earlier); #3043 (openspec archive, touched 23:30Z by its owner lane) left to it; left open: #2605 (mail tab, out of DEMO FOCUS), #2653 (password-confirmation minor, out of focus), #2659 (@babel/preset-env 8 major). [skip ci]
