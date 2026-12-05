@@ -67,3 +67,5 @@
 - 2026-12-05T20:20:24Z ARCHIVED OVERFLOW nextcloud-vue/template-cell-is-text: nextcloud-vue#2963 (534ebbec) 1.3 live on PqContactmomenten (simple profile, Wanneer 'vandaag, 20:17'); requirement synced into specs/data-table.
 - 2026-12-05T20:20:24Z OVERFLOW run end (final, started 19:36Z): merged nextcloud-vue #2901 #2902 #2931 #2943 #2947 #2954 #2959 #2963, pipelinq #4664; 6 nc-vue changes archived. Open: opencatalogi#3569 MERGE PLEASE. No leases held.
 - 2026-12-05T20:28:39Z ARCHIVED OVERFLOW nextcloud-vue/board-version-title-size: opencatalogi#3569 merged (by the coordinator); nextcloud-vue#2972 (0ad3a8c7) task 4 ticked (Pq/Bq boards 17px default, Oc 18px), requirement added to specs/board-settings-card-controls (merged development after #2970's bulk archive). No leases held.
+- 2026-12-05T20:37:52Z OVERFLOW run start
+- 2026-12-05T20:37:52Z START OVERFLOW nextcloud-vue/screens-index-stat-row + screens-table-rows-parity + screens-index-table-fit-parity (browser tasks on pipelinq PqContracten/PqTickets, dossiq DqTeamwachtrij/DqZaken) branch app-lane/pipelinq/screens-browser-checks (leases overflow-nextcloud-vue-<change>)
