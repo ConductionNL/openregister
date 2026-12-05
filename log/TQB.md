@@ -333,3 +333,5 @@ RUNNING 2026-12-03T12:13:32Z
 - 2026-12-03T22:10Z run 100: read zuiddrecht report 20261203-1256 (THEMATIQ_REF c98ea13, launchpad 91c0a13): guard GREEN, no board above baseline (AppMenu 21/0, DqHeader 7/0, DqSidebar 17/0, LpStart 14/5, LpToday 28/9 all below; LpDepartment, LpIntranet1440, LpManagement1440, NcLogin equal). With kvk 20261203-1134 (SignIn 0/1 eye button accepted, Header 0/0, AppMenu 0/0, Sidebar 0/0, CreateMenu 0/0) the pixel-perfect exit holds for every TQB board. The kvk-Dashboard check of launchpad #3191 (04007db) belongs to the Dashboard owner KD, who tracks it (log/KD.md 12:45). QUIET kvk-demo zuiddrecht frankendesk workspace-demo (nothing open from TQB). Lane TQB complete.
 DONE
 - 2026-12-04T09:21:35Z MEASURED kvk 20261204-0917 reports/kvk/20261204-0917 (run 47300997934, published by KH; dossiq 46fd90ec, launchpad 6aa2f934, workspace-demo 530f29e): kvk-AppMenu 0/0, kvk-Dashboard 0/0, kvk-LpTeamLead 0/0, kvk-LpStart 3/0.
+- 2026-12-05T03:07Z run 101: lane stays complete; the 20261204-0917 kvk measurement (AppMenu 0/0) confirms it. No open item is owned by TQB. Lease free.
+DONE
