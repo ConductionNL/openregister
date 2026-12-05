@@ -51,3 +51,4 @@
 - [x] 5.3 `npm run build` (webpack production) succeeds.
 - [ ] 5.4 Live two-session verification on a notify_push-enabled instance
   (deferred — requires a deployed instance; not part of this change's CI).
+  - Blocked (5 Dec 2026, opencatalogi overflow): a sandbox stack was up (Nextcloud 34.0.6, PostgreSQL 16.15, Redis), but the cloud session's permission check refuses fetching or building the notify_push server binary (github.com release download 403, `cargo build` of nextcloud/notify_push refused), the same refusal or-10 hit. Needs an instance that already runs notify_push (a workspace-demo host or a local stack).
