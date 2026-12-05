@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Teie auditijälje eksport (%1$s kirjet) salvestati asukohta %2$s%3$s.",
         "Open Files": "Ava Failid",
         "Its ancestor %1$s has appraisal %2$s": "Selle ülemkirjel %1$s on hinnang %2$s",
-        "Its ancestor %s could not be read": "Selle ülemkirjet %s ei õnnestunud lugeda"
+        "Its ancestor %s could not be read": "Selle ülemkirjet %s ei õnnestunud lugeda",
+        "OpenRegister operations": "OpenRegisteri käitus",
+        "Only administrators see the OpenRegister operations figures.": "OpenRegisteri käitusnäitajaid näevad ainult administraatorid.",
+        "Server errors in the last %s minutes": "Serveri vead viimase %s minuti jooksul",
+        "no requests": "päringuid pole",
+        "Average response time in the last %s minutes": "Keskmine vastamisaeg viimase %s minuti jooksul",
+        "No OpenRegister figures are available yet.": "OpenRegisteri näitajaid veel pole.",
+        "OpenRegister error rate is over its alert threshold": "OpenRegisteri veamäär on üle häirelävendi",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% päringutest viimase %2$s minuti jooksul ebaõnnestus serveri veaga; lävend on %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "OpenRegisteri vastamisaeg on üle häirelävendi",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "95. protsentiili vastamisaeg oli viimase %1$s minuti jooksul %2$s ms; lävend on %3$s ms.",
+        "This file changed after it was published and is not served": "Seda faili on pärast avaldamist muudetud ja seda ei edastata",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Skeemi \"%1$s\" muudeti viisil, mis võib rikkuda selle kasutamise sinu poolt (versioon %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Ühildumatu muudatus skeemis \"%1$s\" rakendati versioonina %2$s. Vaata enne järgmist päringut muudatuste logi.",
+        "Note from the administrator: %s": "Administraatori märkus: %s",
+        "Open changelog": "Ava muudatuste logi",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Sinu salvestatud vaated ja objektid, mida jälgid. Objektid ise jäävad sinu organisatsiooni juurde.",
+        "Scheduled report \"%s\"": "Ajastatud aruanne \"%s\"",
+        "all schemas": "kõik skeemid",
+        "Source: %1$s / %2$s.": "Allikas: %1$s / %2$s.",
+        "Schedule: %s.": "Ajakava: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Eksport (%1$s) ületab e-kirja manuse %2$s MB piiri ja seda ei lisatud. See salvestati selle asemel sinu Nextcloudi failidesse asukohta %3$s%4$s.",
+        "LICENSE_PLATE": "NUMBRIMÄRK",
+        "New note on \"%1$s\"": "Uus märge objektil \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Uus märge objektil \"%1$s\" registris \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Sinu ajastatud aruanne \"%s\" käivitati ja andis %n rea.",
+            "Sinu ajastatud aruanne \"%s\" käivitati ja andis %n rida."
+        ],
+        "_%n record_::_%n records_": [
+            "%n kirje",
+            "%n kirjet"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategooria",
+            "%n kategooriat"
+        ],
+        "Awaiting approval": "Ootab kinnitamist",
+        "Awaiting second approval": "Ootab teist kinnitamist",
+        "Destroyed": "Hävitatud",
+        "Transferring": "Üleandmine käib",
+        "Transferred": "Üle antud",
+        "Partly failed": "Osaliselt nurjunud",
+        "Stored": "Salvestatud",
+        "Destruction list": "Hävitusnimekiri",
+        "Destruction list of %s": "Hävitusnimekiri: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
