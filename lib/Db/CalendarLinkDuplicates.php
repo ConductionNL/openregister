@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Db;
  * lowest id breaks a tie (or decides alone when linked-at is missing), so the
  * choice is deterministic whatever order the rows arrive in.
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
  */
 final class CalendarLinkDuplicates {
 
@@ -54,7 +54,7 @@ final class CalendarLinkDuplicates {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
 	 */
 	public function add(array $row): void {
 		$id = (int) ($row['id'] ?? 0);
@@ -80,7 +80,7 @@ final class CalendarLinkDuplicates {
 	 *
 	 * @return array<int, int>
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
 	 */
 	public function surplusIds(): array {
 		$keep = [];
