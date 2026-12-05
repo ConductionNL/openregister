@@ -21,3 +21,4 @@ PHASE 4 ARCHIVE
 - 2026-12-05T13:51:52Z run end: zgw-service-split-by-concern open on dossiq#8273 (tasks 2 done, 1 partly; lease help-dossiq-zgw-service-split-by-concern held to 18:5xZ); next run: buildBaseUrl/getRequestBody slice with one shared ZgwRequestParts, then tasks 3-8; PHASE 3 TESTING continues
 - 2026-12-05T14:07:27Z MERGED zgw-service-split-by-concern part 1 dossiq#8273 (769af144): task 2 + resolvePathUuid via ZrcCaseParts; tasks 1 (rest), 3-8 continue on a new branch slice
 - 2026-12-05T14:07:59Z MERGED zgw-service-split-by-concern slice dossiq#8273 (tasks 2 done, 1 partly: resolvePathUuid); change stays open for tasks 1 rest, 3-8
+- 2026-12-05T14:22:55Z MERGED zgw-service-split-by-concern part 2 dossiq#8298 (cb21462d): tasks 3,4,5 ticked (ZgwErrorAnswers new, mapping entities into ZgwFieldMapping); task 7 measured, all five suppressions still reported; open: 1 (body/base url), 6, 7, 8
