@@ -1087,3 +1087,8 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 - Symptom: precheck.sh finish prints RED/parked with D1InterfaceBindings (RegisterMapper in KvkMockRegister), Hub AtMostTen (ObjectService 11 files), BuiltinIntegrationServicesTable wiring hash, ExampleSetTalkStore, ReservedColumnNames.
 - Cause: main 23b20142 itself fails these (since #11537; fix PR #11538). precheck.sh has no main baseline, so every PR is a false park.
 - Fix: run the listed tests on plain main; if identical, queue an unpark line in COORDINATOR-QUEUE.md and do not run precheck until #11538 lands.
+
+## openspec-only status PR conflicts after the change is archived on main (or-fix-5, 5 Dec 2026)
+Symptom: a docs(openspec) PR touching only openspec/changes/<x>/tasks.md conflicts with main on openspec/changes/archive/<date>-<x>/tasks.md (git follows the rename).
+Cause: another lane finished, verified and archived the same change the same day; main's note supersedes the PR's 'Blocked'/status note.
+Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs origin/main. If what remains is only stale notes, the PR is obsolete: comment so, do not push, leave it open. Seen on #11705 #12155 #12195 #12205.
