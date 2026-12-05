@@ -44,3 +44,4 @@ DONE
 - 2026-12-05T18:50:15Z MERGED xrepo nextcloud-vue#2889 (00d8b1e7, development): CnIndexPage export dialog says 'Export 36 rows matching the current filter' once all matching are selected (was 'Export 20 selected rows'); CnIndexPageExportQuery 11 green. Once the next -dev.N is out, OpenRegister's tables-bulk-jobs e2e can assert that sentence.
 - 2026-12-05T18:50:15Z OVERFLOW run end: openregister#12361 + nextcloud-vue#2889 merged. tables-bulk-jobs-and-file-search still open: 2.1 '1 job running' link to /operations (needs CnIndexPage to emit the running job), 2.3 outcome download, 3.2 @spec/validate, 3.3 rows. Leases released.
 - 2026-12-05T19:08:56Z OVERFLOW run start
+- 2026-12-05T19:10:06Z START OVERFLOW openregister/unit-test-coverage (Event classes without a test, DataProvider grouping) branch app-lane/or-x6/unit-test-coverage (lease overflow-openregister-unit-test-coverage)
