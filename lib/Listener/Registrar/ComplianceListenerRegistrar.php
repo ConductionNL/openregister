@@ -40,7 +40,6 @@ use OCA\OpenRegister\Listener\ArchivalNominationListener;
 use OCA\OpenRegister\Listener\ContentReportRemovalListener;
 use OCA\OpenRegister\Listener\EntityEditAuditListener;
 use OCA\OpenRegister\Listener\QualityScoreOnSaveListener;
-use OCA\OpenRegister\Listener\RecordTypeAuditListener;
 use OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener;
 use OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -76,10 +75,8 @@ final class ComplianceListenerRegistrar {
 	 */
 	public static function authorizationAudit(IRegistrationContext $context): void {
 		$context->registerEventListener(SchemaUpdatedEvent::class, SchemaAuthorizationAuditListener::class);
-		foreach (array_keys(RecordTypeAuditListener::ACTIONS) as $event) {
-			$context->registerEventListener($event, RecordTypeAuditListener::class);
-		}
-
+		// One row per edit (history-schema-and-settings-edits-audited 1.4): the entity edit
+		// auditor writes the schema and register rows, with cause, category and masking.
 		$entityEvents = [
 			SchemaCreatedEvent::class,
 			SchemaUpdatedEvent::class,

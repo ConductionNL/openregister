@@ -572,7 +572,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testFileUrlIsTheOwningAppsFileRoute(): void {
 		$asked = [];
@@ -597,7 +597,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testFileUrlIsNullWhenNoUsableRouteExists(): void {
 		$routes = ['7' => null, '8' => '/apps/x/{folder}/{fileId}', '9' => 'throw'];

@@ -1853,6 +1853,30 @@ class EntityRecognitionHandlerTest extends TestCase {
 		}
 	}
 
+	public function testADetectedEntityCarriesTheOrganisationOfItsChunk(): void {
+		$chunk = $this->createChunk(9, 'email@test.com', 0, 'file', 42);
+		$chunk->setOrganisation('org-zuiddrecht');
+
+		$this->setupQueryBuilderMock();
+		$this->entityMapper->method('findEntitiesPublic')->willReturn([]);
+		$inserted = [];
+		$this->entityMapper->method('insert')->willReturnCallback(
+			function (GdprEntity $entity) use (&$inserted): GdprEntity {
+				$entity->setId(count($inserted) + 1);
+				$inserted[] = $entity;
+				return $entity;
+			}
+		);
+		$this->entityRelationMapper->method('insert')->willReturnArgument(0);
+
+		$this->handler->extractFromChunk($chunk);
+
+		$this->assertNotEmpty($inserted);
+		foreach ($inserted as $entity) {
+			$this->assertSame('org-zuiddrecht', $entity->getOrganisation());
+		}
+	}
+
 	// =========================================================================
 	// detectWithRegex — IBAN category is sensitive_pii
 	// =========================================================================

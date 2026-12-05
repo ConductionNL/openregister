@@ -15,7 +15,8 @@
 ## 3. Match rule (REQ-NDT-003)
 
 - [x] 3.1 Accept `method: text` in the `x-openregister-dedup` validator and score it in `DuplicateDetectionService`. Verify: `tests/Unit/Service/Quality/DuplicateTextRuleTest.php::testTwoObjectsWithNearIdenticalFilesArePaired` through `DuplicateController::index()`, `testAnObjectWithoutFilesScoresZero`. Built: the validator and `DedupRuleResolver` accept a text rule without a field; `lib/Search/Service/Quality/ObjectTextSimilarity.php` reads the run's file signatures once and `DuplicateDetectionService` scores each pair's best file similarity into `PayloadComparator::score()` as a prescored rule reported as `text` in `matchedOn`. An unsaved candidate (`checkCandidate()`) has no files, so a text rule does not count there.
-- [ ] 3.2 Show `text` in the duplicates review. Verify: `tests/e2e/ci/near-duplicate-documents.spec.ts` seeds two objects with near-identical PDFs, opens the duplicates review and sees the pair marked as a text match.
+- [x] 3.2 Show `text` in the duplicates review. Verify: `tests/e2e/ci/near-duplicate-documents.spec.ts` seeds two objects with near-identical PDFs, opens the duplicates review and sees the pair marked as a text match.
+  - 2026-12-05 (or-11): `tests/e2e/ci/near-duplicate-documents.spec.ts` written and green, 2 passed, on Nextcloud 34 + PostgreSQL 16 with OpenRegister main: two objects with different titles each get a generated one-page PDF of the same decision letter (one line differs), extracted through `POST /api/files/{id}/extract`; a schema whose only rule is `method: text` pairs them in `GET /api/objects/duplicates/{register}/{schema}` with `matchedOn` holding `text`, and `/duplicates?register=<slug>&schema=<slug>` shows one row whose Matched on cell reads `text`. Uploads need files_antivirus with a scanner; the sandbox used a clamd stand-in.
 
 ## 4. Cross-app
 
