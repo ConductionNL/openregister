@@ -6,7 +6,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * DASHBOARD LIVE UPDATES: a scoped dashboard follows another session's writes.
  *
- * openspec/changes/dashboard-live-updates task 5.4. One browser session opens
+ * openspec/changes/archive/2026-12-05-dashboard-live-updates task 5.4. One browser session opens
  * the tables view for a register and schema (which scopes the stores), then
  * the dashboard through the app navigation, so the dashboard holds its
  * `or-collection-{register}-{schema}` subscription. A second session, an API

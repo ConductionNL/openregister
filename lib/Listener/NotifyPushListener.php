@@ -179,7 +179,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 *
 	 * @return string `delete` for a soft delete, `create` for a restore, else `update`.
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	private function updateAction(ObjectUpdatedEvent $event): string {
 		$wasDeleted = empty($event->getOldObject()?->getDeleted()) === false;
@@ -485,7 +485,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public static function flushBatch(object $queue, CollectionHint $hint=new CollectionHint()): void {
 		$hint->flush(queue: $queue, prefix: PushChannels::OR_COLLECTION, entries: array_values(self::$batchedCollections));

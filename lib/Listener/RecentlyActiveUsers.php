@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * The hint carries slugs and an action only; what a user may see is decided
  * when the client refetches through the RBAC-filtered API.
  *
- * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 class RecentlyActiveUsers {
 
@@ -58,7 +58,7 @@ class RecentlyActiveUsers {
 	 * @param ITimeFactory    $time   Clock.
 	 * @param LoggerInterface $logger Logger.
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
@@ -74,7 +74,7 @@ class RecentlyActiveUsers {
 	 *
 	 * @return array<string> User ids, at most MAX_USERS.
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function userIds(): array {
 		try {

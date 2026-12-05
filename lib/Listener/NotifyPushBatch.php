@@ -40,7 +40,7 @@ final class NotifyPushBatch implements NotifyPushBatchInterface {
 	 *
 	 * @param CollectionHint $hint Sends the flushed collection hints to the recently active users.
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function __construct(
 		private readonly CollectionHint $hint=new CollectionHint(),

@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Listener;
  * refetches through the RBAC-filtered API. Without an audience the open hint
  * sends nothing and the flush falls back to one user-less push.
  *
- * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 class CollectionHint {
 
@@ -42,7 +42,7 @@ class CollectionHint {
 	 *
 	 * @param RecentlyActiveUsers|null $audience Who the hints go to; null sends no open hint.
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function __construct(
 		private readonly ?RecentlyActiveUsers $audience=null,
@@ -87,7 +87,7 @@ class CollectionHint {
 	 *
 	 * @return bool True when at least one push was queued.
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function toOpenCollection(object $queue, bool $open, ?string $channel, array $payload): bool {
 		if ($open === false || $channel === null || $this->audience === null) {
@@ -107,7 +107,7 @@ class CollectionHint {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function flush(object $queue, string $prefix, array $entries): void {
 		$users = [];
