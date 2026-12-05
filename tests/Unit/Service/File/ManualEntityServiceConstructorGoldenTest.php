@@ -71,6 +71,12 @@ class ManualEntityServiceConstructorGoldenTest extends TestCase {
 				continue;
 			}
 
+			// A nested bundle can name a dependency the same way (rootFolder): share the one double.
+			if (isset($this->doubles[$parameter->getName()]) === true && $this->doubles[$parameter->getName()] instanceof $type) {
+				$arguments[] = $this->doubles[$parameter->getName()];
+				continue;
+			}
+
 			$double = $this->createMock($type);
 			$this->doubles[$parameter->getName()] = $double;
 			$arguments[] = $double;

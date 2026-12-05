@@ -6,5 +6,6 @@
     "entityRelationMapper": "entityRelationMapper",
     "gdprEntityMapper": "gdprEntityMapper",
     "logger": "logger",
-    "matcher": "matcher"
+    "matcher": "matcher",
+    "rootFolder": "rootFolder"
 }
