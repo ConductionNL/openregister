@@ -17,9 +17,10 @@
 - [x] 2.4 Admin settings UI section for flow log retention (admin only — not personal settings). (verified: src/views/settings/sections/FlowConfiguration.vue, src/views/settings/sections/FlowConfiguration.spec.js)
 
 ## Phase 3 — Remove the old engines
-- [ ] 3.1 Delete `FlowActionService`, `FlowActionListener`, `EventCatalogListener`'s dispatch into it, `WorkflowEngine/RunFlowOperation`.
+- [x] 3.1 Delete `FlowActionService`, `FlowActionListener`, `EventCatalogListener`'s dispatch into it, `WorkflowEngine/RunFlowOperation`.
   `FlowActionService`, `FlowActionListener` and `EventCatalogListener` are gone from `lib/`. `WorkflowEngine/RunFlowOperation` remains: it now resolves a native flow by name and queues its run (`RunFlowOperationFlows`), so deleting it removes the Nextcloud Flow operation administrators can select; that is a product decision, not a cleanup.
-- [ ] 3.2 Delete `CnEditFlowsModal` + its OpenBuild wiring; ensure `CnFlowCanvas`/`CnFlowCanvasModal` on `codeberg/feat/vue-3` are not merged to `beta`.
+  DECISION (or-10, 5 Dec 2026): `RunFlowOperation` stays. It no longer belongs to an old engine: it resolves a native flow and queues it on the one engine, and it is the only way a Nextcloud Flow rule can start an OpenRegister flow. Removing it would take that surface away without replacing it.
+- [x] 3.2 Delete `CnEditFlowsModal` + its OpenBuild wiring; ensure `CnFlowCanvas`/`CnFlowCanvasModal` on `codeberg/feat/vue-3` are not merged to `beta`. (verified 5 Dec 2026: none of `CnEditFlowsModal`, `CnFlowCanvas`, `CnFlowCanvasModal` exists on nextcloud-vue `development` or `beta`; `docs/components/cn-flow-edit-modal.md` records them as removed and superseded by `CnFlowEditModal`.)
 - [x] 3.3 Delete hermiq `Service/Graph/GraphExecutor`, `Controller/GraphController`, `Flow/HermiqFlowResolver` + listener, `AgentFlow`/`AgentFlowRun` schemas. Keep `HermiqAgentNode`, `HermiqWorkloadNode`, `HermiqFlowNodeListener`. (verified in hermiq development: no GraphExecutor, GraphController or HermiqFlowResolver under lib/; the AgentFlow/AgentFlowRun schemas left the descriptor in register v0.30.0 and `lib/Repair/PruneRetiredAgentFlowSchemas.php` removes the leftovers; the three kept classes remain in `lib/Flow/`)
 - [x] 3.4 Port GraphExecutor's advances into the engine as ENGINE-WIDE but OPTIONAL behaviour (admin default + nullable per-flow override, mirroring retention):
   - [x] 3.4a Per-hop audit trail for every node type. `flow_audit_enabled` default **off** (write volume; step rows already carry operational history). `FlowHopAudit`, fed the step row from `FlowStepHistory::record()` and `FlowRunCommit::commitFiring()`.
@@ -27,18 +28,20 @@
   - [x] 3.4c Oversight gate consulted before each hop. `flow_oversight_enabled` default **on** (a safety rail that defaults off protects only the flows someone configured). A veto STOPS the run with its reason; a check that throws refuses rather than failing open. (verified: lib/Service/Flow/FlowEngine.php, tests/Unit/Service/Flow/FlowEngineOversightTest.php)
   - [x] 3.4d hermiq's kill-switch and budget become registered checks, not engine branches. (hermiq: `lib/Flow/OrganisationKillSwitchCheck.php` and `lib/Flow/OrganisationBudgetCheck.php`, registered by `lib/Listener/FlowOversightRegistrationListener.php`; tests `tests/Unit/Flow/OrganisationBudgetCheckTest.php`, hermiq#1777)
   - [x] 3.4e State-delta trace onto the step row's `output`.
-- [ ] 3.5 Retire the `visual-flow-builder` change and `flow_register.json` + `ImportFlowRegister`.
+- [x] 3.5 Retire the `visual-flow-builder` change and `flow_register.json` + `ImportFlowRegister`.
+  The `visual-flow-builder` change is retired: moved to `openspec/changes/archive/2026-12-05-visual-flow-builder/` as superseded, without syncing its delta specs (they describe the removed `CnFlowCanvas` editor and the action-list dialect).
+  DECISION (or-10, 5 Dec 2026): `flow_register.json` and `ImportFlowRegister` stay. `MigrateRegisterFlowsToTable` copies flows that people authored in the `flows` register into the table and leaves the register rows in place on purpose, and six api-direct e2e suites still look the register up by slug. Deleting the descriptor would make that migration source vanish on a fresh install of an old export. The table is the one store the engine reads; the register is a migration source only.
 
 ## Phase 4 — `x-openregister-flows` redefinition
 - [x] 4.1 Import path: a schema's `x-openregister-flows` seeds engine flows into `oc_openregister_flows` on register import, scoped to declaring app + schema. (verified: lib/Listener/SchemaFlowImportListener.php, tests/Unit/Listener/SchemaFlowImportListenerTest.php)
-- [ ] 4.2 Amend ADR-031: add `x-openregister-flows` to the extension table; record the action-list dialect as removed.
+- [x] 4.2 Amend ADR-031: add `x-openregister-flows` to the extension table; record the action-list dialect as removed. (verified 5 Dec 2026 in hydra main `openspec/architecture/adr-031-schema-declarative-business-logic.md`: `x-openregister-flows` row in the extension table and the section "`x-openregister-flows` declares ENGINE flows (amended 2026-08-03)" recording the action-list dialect as removed.)
 
 ## Phase 5 — Shared UI (`@conduction/nextcloud-vue`, branch `beta`)
-- [ ] 5.1 `useFlowStore` (from hermiq `graphEditor.js`), talking to `/api/flows`.
-- [ ] 5.2 `CnFlowDetail` + `CnFlowSidebar` (from `GraphBuilder.vue`/`GraphSidebar.vue`) on `CnGraphCanvas`; config panes keyed by catalogue id.
-- [ ] 5.3 `CnFlowIndexPage` — index over `/api/flows` with an `app` prop.
-- [ ] 5.4 `CnFlowEditModal` — `NcDialog size="full"` wrapping the same `CnFlowDetail` internals.
-- [ ] 5.5 Run/trace panel reads step rows, so a past run is inspectable per node.
+- [x] 5.1 `useFlowStore` (from hermiq `graphEditor.js`), talking to `/api/flows`. (verified 5 Dec 2026 in nextcloud-vue development: `src/composables/useFlowStore.js`, exported from `src/index.js`.)
+- [x] 5.2 `CnFlowDetail` + `CnFlowSidebar` (from `GraphBuilder.vue`/`GraphSidebar.vue`) on `CnGraphCanvas`; config panes keyed by catalogue id. (verified 5 Dec 2026 in nextcloud-vue development: `src/components/CnFlowDetail/CnFlowDetail.vue` + `CnFlowSidebar.vue` on `CnGraphCanvas`; tests `CnFlowDetail*.spec.js`, `CnFlowSidebar*.spec.js`.)
+- [x] 5.3 `CnFlowIndexPage` — index over `/api/flows` with an `app` prop. (verified 5 Dec 2026 in nextcloud-vue development: `src/components/CnFlowDetail/CnFlowIndexPage.vue`.)
+- [x] 5.4 `CnFlowEditModal` — `NcDialog size="full"` wrapping the same `CnFlowDetail` internals. (verified 5 Dec 2026 in nextcloud-vue development: `src/dialogs/CnFlowEditModal.vue`.)
+- [x] 5.5 Run/trace panel reads step rows, so a past run is inspectable per node. (verified 5 Dec 2026 in nextcloud-vue development: `src/components/CnFlowDetail/CnRunDetailSidebar.vue` lists the run's step rows from `useFlowStore().steps`; `CnFlowStepLog.vue`.)
 
 ## Phase 6 — Consumers
 - [x] 6.1 OpenRegister: `/flows` + `/flows/:id` pages, menu entry, no app filter. (verified: `src/manifest.json` page `flows` is an index over the named source `flows` with no app filter and an `app` column, page `flowDetail` at `/flows/:id` is the shared `flow` page type, menu entry `Flows`)
