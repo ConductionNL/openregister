@@ -132,3 +132,11 @@ No data migration. Pure render-time contract change. Rollout:
 ## Seed Data
 
 Not applicable. This change does not introduce or modify any OpenRegister schemas. Per ADR-016, the Seed Data section is required only when schemas are introduced or modified. The render-time contract change touches the API response shape, not stored data.
+
+## Current state (before this change)
+
+- `RenderObject::renderEntity` (`lib/Service/Object/RenderObject.php:908`) unconditionally calls `$this->renderFiles($entity)` on every render, attaching full formatted file metadata (id, path, title, accessUrl, downloadUrl, type, extension, size, hash, published, modified, labels) to `@self.files`.
+- `renderFiles()` issues at least one `FileMapper::getFilesForObject` query and one `SystemTagMapper::getTagIdsForObjects` query per object — paid on every show response, regardless of whether the consumer needs files.
+- List endpoints (`PublicationsController::index`, `ObjectService::searchObjectsPaginated`, etc.) bypass `renderEntity` and emit no `@self.files` field at all.
+- `RenderObject::renderEntity` already supports a `_extend` parameter and a `normalizeMap` (line 1015) that maps shorthand `_x` extension keys to canonical `@self.x` paths. Currently only `_schema` ⇄ `@self.schema` and `_register` ⇄ `@self.register` are normalized.
+- `ObjectEntity::getObjectArray()` (`lib/Db/ObjectEntity.php:748`) emits the entity's `files` property under `@self.files` when serialized.

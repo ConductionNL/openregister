@@ -1,20 +1,3 @@
----
-status: draft
----
-# Files Render Extension
-
-## Purpose
-
-Define the contract for when and how `@self.files` appears on rendered objects across all OpenRegister consumers. The contract is symmetric across show and list endpoints, defaults to a cheap representation (file IDs only), and exposes full file metadata only when explicitly requested via the existing `_extend` mechanism. This eliminates today's asymmetry where show endpoints unconditionally pay the full file-lookup cost while list endpoints emit no `@self.files` field at all.
-
-## Current State
-
-- `RenderObject::renderEntity` (`lib/Service/Object/RenderObject.php:908`) unconditionally calls `$this->renderFiles($entity)` on every render, attaching full formatted file metadata (id, path, title, accessUrl, downloadUrl, type, extension, size, hash, published, modified, labels) to `@self.files`.
-- `renderFiles()` issues at least one `FileMapper::getFilesForObject` query and one `SystemTagMapper::getTagIdsForObjects` query per object — paid on every show response, regardless of whether the consumer needs files.
-- List endpoints (`PublicationsController::index`, `ObjectService::searchObjectsPaginated`, etc.) bypass `renderEntity` and emit no `@self.files` field at all.
-- `RenderObject::renderEntity` already supports a `_extend` parameter and a `normalizeMap` (line 1015) that maps shorthand `_x` extension keys to canonical `@self.x` paths. Currently only `_schema` ⇄ `@self.schema` and `_register` ⇄ `@self.register` are normalized.
-- `ObjectEntity::getObjectArray()` (`lib/Db/ObjectEntity.php:748`) emits the entity's `files` property under `@self.files` when serialized.
-
 ## ADDED Requirements
 
 ### Requirement: `@self.files` SHALL be present on every rendered object

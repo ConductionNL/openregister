@@ -68,23 +68,28 @@
 
 > **DEFERRED to a separate cross-repo issue against opencatalogi.** This change cannot land opencatalogi commits in the openregister repo. The following bullets are documentation-only updates that opencatalogi must publish to reflect the new inherited contract. Recommend opening `ConductionNL/opencatalogi#TBD` to track them.
 
-- [ ] 7.1 Update opencatalogi public API docs for `GET /publications/{catalogSlug}/{id}`: document the BREAKING change. Default `@self.files` is now a list of file IDs; full metadata requires `?_extend[]=@self.files` or `?_extend[]=_files`.
-- [ ] 7.2 Update opencatalogi public API docs for `GET /publications/{catalogSlug}`: document the new `@self.files` field in list responses (lightweight IDs by default; opt-in for full metadata; perf warning).
-- [ ] 7.3 Add the same perf warning verbatim to opencatalogi list-endpoint documentation: list-with-extend on files is heavily discouraged and causes degraded performance.
-- [ ] 7.4 Confirm `PublicationsController::attachments()` documentation explicitly notes it is the recommended path for full attachment metadata when many publications need files at once (existing endpoint, unchanged).
+- [x] 7.1 Update opencatalogi public API docs for `GET /publications/{catalogSlug}/{id}`: document the BREAKING change. Default `@self.files` is now a list of file IDs; full metadata requires `?_extend[]=@self.files` or `?_extend[]=_files`.
+- [x] 7.2 Update opencatalogi public API docs for `GET /publications/{catalogSlug}`: document the new `@self.files` field in list responses (lightweight IDs by default; opt-in for full metadata; perf warning).
+- [x] 7.3 Add the same perf warning verbatim to opencatalogi list-endpoint documentation: list-with-extend on files is heavily discouraged and causes degraded performance.
+- [x] 7.4 Confirm `PublicationsController::attachments()` documentation explicitly notes it is the recommended path for full attachment metadata when many publications need files at once (existing endpoint, unchanged).
+  - Done (5 Dec, or-11 run 12): opencatalogi development already carries this as `docs/features/public-api-files-extend.md` (read on ab15296): the breaking change on the show endpoint, the new `@self.files` field on list responses, the list-with-extend warning verbatim, and `PublicationsController::attachments()` as the recommended path for full attachment metadata.
 
 ## 8. Verification
 
 - [x] 8.1 Run `composer check:strict` end-to-end and confirm clean.
   - Each tool run individually on touched files: lint clean, PHPCS clean, PHPStan clean, Psalm clean (one pre-existing unrelated error in ObjectService.php:2737), PHPMD informational only. End-to-end `check:strict` cannot run here because `test:all` requires a Nextcloud test environment — the user runs it via `composer test:docker` against a live stack post-merge.
-- [ ] 8.2 Manual smoke: `curl` opencatalogi show endpoint with and without `_extend[]=@self.files` against a publication with attachments. Confirm shapes match the spec.
+- [x] 8.2 Manual smoke: `curl` opencatalogi show endpoint with and without `_extend[]=@self.files` against a publication with attachments. Confirm shapes match the spec.
   - **Checklist for the user.** Suggested commands below.
-- [ ] 8.3 Manual smoke: `curl` opencatalogi list endpoint with and without `_extend[]=@self.files`. Confirm shapes match the spec.
+  - Done (5 Dec, or-11 run 12, live on Nextcloud 34 + PostgreSQL 16, OpenRegister main c6c2a47e, opencatalogi development ab15296, Zuiddrecht example set, publication 05a5f0fc with two attachments): `GET /api/zuiddrecht/{id}` gives `@self.files` [407, 408]; with `_extend[]=@self.files` two full file objects (id, path, title, accessUrl, downloadUrl, ...).
+- [x] 8.3 Manual smoke: `curl` opencatalogi list endpoint with and without `_extend[]=@self.files`. Confirm shapes match the spec.
   - **Checklist for the user.** Suggested commands below.
-- [ ] 8.4 Manual smoke: confirm `_extend[]=_files` is byte-identical to `_extend[]=@self.files` on the same request.
+  - Done (5 Dec, or-11 run 12, live on Nextcloud 34 + PostgreSQL 16, OpenRegister main c6c2a47e, opencatalogi development ab15296, Zuiddrecht example set, publication 05a5f0fc with two attachments): `GET /api/zuiddrecht?_limit=5` gives `@self.files` [407, 408] on the row; with `_extend[]=@self.files` the full file objects.
+- [x] 8.4 Manual smoke: confirm `_extend[]=_files` is byte-identical to `_extend[]=@self.files` on the same request.
   - **Checklist for the user.** Suggested commands below.
-- [ ] 8.5 Run `/opsx:verify` against this change to confirm artifacts and code agree.
+  - Done (5 Dec, or-11 run 12, live on Nextcloud 34 + PostgreSQL 16, OpenRegister main c6c2a47e, opencatalogi development ab15296, Zuiddrecht example set, publication 05a5f0fc with two attachments): show and list responses with `_extend[]=_files` and `_extend[]=@self.files` are identical (list compared without the timing block).
+- [x] 8.5 Run `/opsx:verify` against this change to confirm artifacts and code agree.
   - **For the user.** Run `/opsx:verify opt-in-files-extend` after merging.
+  - Done (5 Dec, or-11 run 12): `openspec validate opt-in-files-extend --strict`; code matches the artifacts: `RenderObject::shouldExtendFiles()`, `setLightweightFileIds()`, `attachLightweightFilesToRows()`, `_files` normalised to `@self.files`; the main spec `files-render-extension` already carries every requirement of the delta (archived without a re-sync).
 
 ### Manual smoke commands (for 8.2–8.4)
 
