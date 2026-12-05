@@ -574,7 +574,7 @@ export default {
 		 *
 		 * @return {Array<object>} The working weekdays, in week order.
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		openWeekdays() {
 			return this.weekdayOptions.filter((weekday) =>
@@ -643,7 +643,7 @@ export default {
 		 *
 		 * @return {object} Weekday name to ISO number.
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		weekdayKeys() {
 			return {
@@ -663,7 +663,7 @@ export default {
 		 * @param {number} iso The ISO weekday.
 		 * @return {Array<object>} The rows, created on first ask.
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		windowsFor(iso) {
 			return this.form.serviceHours[iso] || []
@@ -675,7 +675,7 @@ export default {
 		 * @param {number} iso The ISO weekday.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		addWindow(iso) {
 			this.form.serviceHours = {
@@ -691,7 +691,7 @@ export default {
 		 * @param {number} index The row.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		removeWindow(iso, index) {
 			this.form.serviceHours = {
@@ -706,7 +706,7 @@ export default {
 		 * @param {object|undefined} stored The stored map, keyed by weekday name.
 		 * @return {object} The form's map, keyed by ISO weekday.
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		serviceHoursToForm(stored) {
 			const windows = {}
@@ -736,7 +736,7 @@ export default {
 		 *
 		 * @return {object|null} The map keyed by weekday name, or null when empty.
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		serviceHoursToDefinition() {
 			const declared = {}

@@ -139,7 +139,7 @@ interface WorkingCalendarInterface extends BusinessCalendarInterface {
 	 *
 	 * @return ServiceHours The declared windows.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function getServiceHours(): ServiceHours;
 }//end interface

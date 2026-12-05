@@ -105,7 +105,7 @@ interface FlowRunServiceInterface {
 	 *
 	 * @return FlowRun The run as it stands after the advance.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
 	 */
 	public function advanceBranch(FlowRunPass $pass, FlowStreamAdvance $advance): FlowRun;
 

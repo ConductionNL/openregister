@@ -81,7 +81,7 @@ class FlowItemPlacement {
 	 * @return array<string, array> Items keyed by place.
 	 *
 	 * @spec openspec/specs/flow-merge/spec.md
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function seed(ItemSeed $seed): array {
 		$placeItems = [];

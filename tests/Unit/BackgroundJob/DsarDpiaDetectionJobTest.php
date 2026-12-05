@@ -150,6 +150,50 @@ class DsarDpiaDetectionJobTest extends TestCase {
 	}//end testThresholdCrossingFlagsUnflaggedCasesWithAudit()
 
 	/**
+	 * findAll() returns ObjectEntity rows, as it does live: they are cases too.
+	 *
+	 * @return void
+	 */
+	public function testObjectEntityRowsAreDetectedAndFlagged(): void {
+		$this->wirePack(dpiaDetection: ['threshold' => 2, 'windowDays' => 30, 'groupBy' => ['type']]);
+		$entities = [];
+		foreach (['e1', 'e2'] as $uuid) {
+			$row = $this->renderedCase(uuid: $uuid, flagged: false);
+			unset($row['@self'], $row['id']);
+			$entity = new ObjectEntity();
+			$entity->setUuid($uuid);
+			$entity->setObject($row);
+			$entities[] = $entity;
+		}
+
+		$this->wireCases($entities);
+		$this->objectService->method('find')->willReturnCallback(
+			function ($id) {
+				$entity = new ObjectEntity();
+				$entity->setUuid((string)$id);
+				$entity->setObject(['type' => 'access', 'dpiaRequired' => false]);
+				return $entity;
+			}
+		);
+		$saved = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			static function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved) {
+				$saved[] = (string)$options->uuid;
+				$entity = new ObjectEntity();
+				$entity->setUuid((string)$options->uuid);
+				return $entity;
+			}
+		);
+		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
+			fn (ObjectEntity $object, string $action, array $context = []) => $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class)
+		));
+
+		$this->runJob();
+
+		$this->assertEqualsCanonicalizing(['e1', 'e2'], $saved);
+	}//end testObjectEntityRowsAreDetectedAndFlagged()
+
+	/**
 	 * A found row without a uuid is not written: there is nothing to name it by.
 	 *
 	 * @return void
@@ -202,47 +246,6 @@ class DsarDpiaDetectionJobTest extends TestCase {
 
 		$this->assertEqualsCanonicalizing(['stored-a', 'stored-b'], $written);
 	}//end testTheFlagIsWrittenOnTheFoundRowByItsUuid()
-
-	/**
-	 * Rows found as entities (what findAll returns on a live instance) are
-	 * grouped and flagged, not skipped.
-	 *
-	 * @return void
-	 */
-	public function testEntityRowsAreGroupedAndFlagged(): void {
-		$this->wirePack(dpiaDetection: ['threshold' => 2, 'windowDays' => 30, 'groupBy' => ['type']]);
-		$entities = [];
-		foreach (['a', 'b'] as $uuid) {
-			$entity = $this->createMock(ObjectEntity::class);
-			$entity->method('jsonSerialize')->willReturn($this->renderedCase(uuid: $uuid, flagged: false));
-			$entities[] = $entity;
-		}
-
-		$this->objectService->method('findAll')->willReturn($entities);
-
-		$written = [];
-		$this->objectService->method('find')->willReturnCallback(
-			function ($id) {
-				$entity = new ObjectEntity();
-				$entity->setUuid((string)$id);
-				$entity->setObject(['type' => 'access', 'dpiaRequired' => false]);
-				return $entity;
-			}
-		);
-		$this->objectService->method('saveObject')->willReturnCallback(
-			static function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$written) {
-				$written[] = $options->uuid;
-				$saved = new ObjectEntity();
-				$saved->setUuid((string)$options->uuid);
-				return $saved;
-			}
-		);
-		$this->auditTrailMapper->method('recordObjectEvent')->willReturn($this->createMock(\OCA\OpenRegister\Db\AuditTrail::class));
-
-		$this->runJob();
-
-		$this->assertEqualsCanonicalizing(['a', 'b'], $written);
-	}//end testEntityRowsAreGroupedAndFlagged()
 
 	/**
 	 * Re-run over a fully-flagged group: no write, no audit (idempotent),
@@ -349,7 +352,7 @@ class DsarDpiaDetectionJobTest extends TestCase {
 	/**
 	 * Wire the rendered case rows the job enumerates.
 	 *
-	 * @param array<int, array<string, mixed>> $cases The rendered rows.
+	 * @param array<int, array<string, mixed>|ObjectEntity> $cases The rendered rows, or entities.
 	 *
 	 * @return void
 	 */

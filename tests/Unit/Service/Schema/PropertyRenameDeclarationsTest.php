@@ -10,7 +10,7 @@
  *
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
+ * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
  */
 
 declare(strict_types=1);

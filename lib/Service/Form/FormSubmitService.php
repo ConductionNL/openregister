@@ -526,7 +526,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @param FormSubmission $submission The submit: its writes, payload, form id and draft.
 	 *
-	 * @return array<int, array<string, mixed>> The plans: as, named, register, schema, mapping, object, files, tokens.
+	 * @return array<int, array<string, mixed>> The plans: as, named, uuid, register, schema, mapping, object, files, tokens.
 	 *
 	 * @throws FormSubmitRefusedException 404 when a destination does not exist; 422 for a bad upload token.
 	 */
@@ -537,7 +537,8 @@ class FormSubmitService implements FormSubmitServiceInterface {
 				'as' => $this->writeNameOf(write: $write, index: $index),
 				'named' => trim((string)($write['as'] ?? '')) !== '' && count($submission->writes) > 1,
 			];
-			$plans[] = array_merge($name, $this->planOne(write: $write, submission: $submission));
+			$name['uuid'] = ($submission->uuids[$name['as']] ?? null);
+			$plans[]      = array_merge($name, $this->planOne(write: $write, submission: $submission));
 		}
 
 		if ($plans === []) {
@@ -767,7 +768,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 			object: $this->withStatus(object: $plan['object'], status: $context->status),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $plan['register'], schema: $plan['schema']),
-				uuid: $context->uuid,
+				uuid: ($plan['uuid'] ?? $context->uuid),
 				uploadedFiles: $this->filesOf(plan: $plan),
 				actor: new SaveActor(currentUser: $context->subject, owner: $context->explicitOwner(), unowned: $context->unowned())
 			),

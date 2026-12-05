@@ -27,7 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\BusinessTimeInterface;
  * Serves {@see BusinessTimeInterface} with the timers' own calculator and calendar resolution,
  * so areas outside the flow timers count business time exactly as the timers do.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class BusinessTime implements BusinessTimeInterface {
 

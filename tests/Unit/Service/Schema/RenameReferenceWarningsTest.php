@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Schema\RenameReferenceWarnings
  * @uses \OCA\OpenRegister\Db\Schema
  *
- * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
  */
 class RenameReferenceWarningsTest extends TestCase {
 

@@ -1542,7 +1542,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @throws Exception When the sync fails.
 	 *
-	 * @spec openspec/changes/a-read-repairs-a-missing-column/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
+	 * @spec openspec/changes/archive/2026-12-05-a-read-repairs-a-missing-column/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
 	 */
 	private function repairColumnDrift(RegisterSchema $table, string $tableName): void {
 		$this->logger->warning(
@@ -3456,14 +3456,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function insertClaimedRow(MagicRowWrite $write): string {
+		// Inside the save's transaction the insert runs in a savepoint: on PostgreSQL a
+		// failed statement aborts the whole transaction, and the lost race must still update.
+		$savepoint = ($this->db->inTransaction() === true);
+		if ($savepoint === true) {
+			$this->db->beginTransaction();
+		}
+
 		try {
 			$write->insertedId = $this->insertObjectInRegisterSchemaTable(data: $write->row, tableName: $write->tableName);
-		} catch (DbException $e) {
-			if ($e->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+		} catch (\Throwable $e) {
+			if ($savepoint === true) {
+				$this->db->rollBack();
+			}
+
+			if ($e instanceof DbException === false || $e->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
 				throw $e;
 			}
 
 			return $this->applyLostInsertRace(write: $write);
+		}
+
+		if ($savepoint === true) {
+			$this->db->commit();
 		}
 
 		$this->logger->debug(
@@ -10230,6 +10245,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * `X-OpenRegister-Effects: sync` (ObjectEventDeferral), and that request's
 	 * event is dispatched inline as without deferral.
 	 *
+	 * The job is added through AfterCommitQueue: inside the save's write
+	 * transaction it is queued only after the commit, and never for a write
+	 * that rolled back. If adding it fails then, the event is dispatched
+	 * inline at that moment instead.
+	 *
 	 * Returns false — meaning "dispatch it inline yourself" — whenever the
 	 * deferral cannot be set up, so a misconfiguration degrades to the current
 	 * behaviour rather than to silently losing every event.
@@ -10255,36 +10275,54 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		try {
 			$jobList = $this->container->get(\OCP\BackgroundJob\IJobList::class);
-			$jobList->add(
-				\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT,
-				[
-					'uuid' => $uuid,
-					'registerId' => (int)($table->register->getId() ?? 0),
-					'schemaId' => (int)($table->schema->getId() ?? 0),
-					'action' => 'created',
-					// The acting user travels WITH the job. A background job has
-					// no session, and OpenRegister reads are organisation-filtered
-					// against the session user, so a listener that asks "are there
-					// active subscriptions?" from an unauthenticated context is
-					// told "no" and silently does nothing. Verified 2026-07-29:
-					// without this the deferred dispatch ran clean, logged nothing,
-					// and produced ZERO CloudEvents where the inline path produced
-					// one — a perfectly green no-op.
-					'user' => ($this->userSession->getUser()?->getUID() ?? ''),
-				]
-			);
-
-			return true;
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Could not queue a deferred object event; dispatching inline instead: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
-			);
-
+			$this->logDeferralFailure(error: $e, uuid: $uuid);
 			return false;
-		}//end try
+		}
 
+		$argument = [
+			'uuid' => $uuid,
+			'registerId' => (int)($table->register->getId() ?? 0),
+			'schemaId' => (int)($table->schema->getId() ?? 0),
+			'action' => 'created',
+			// The acting user travels WITH the job. A background job has
+			// no session, and OpenRegister reads are organisation-filtered
+			// against the session user, so a listener that asks "are there
+			// active subscriptions?" from an unauthenticated context is
+			// told "no" and silently does nothing. Verified 2026-07-29:
+			// without this the deferred dispatch ran clean, logged nothing,
+			// and produced ZERO CloudEvents where the inline path produced
+			// one — a perfectly green no-op.
+			'user' => ($this->userSession->getUser()?->getUID() ?? ''),
+		];
+
+		// Queued only once the write transaction commits; a rolled-back write queues nothing.
+		AfterCommitQueue::defer(function () use ($jobList, $argument, $entity, $uuid): void {
+			try {
+				$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
+			} catch (\Throwable $e) {
+				$this->logDeferralFailure(error: $e, uuid: $uuid);
+				(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+			}
+		});
+
+		return true;
 	}//end dispatchCreatedDeferred()
+
+	/**
+	 * Log that a deferred object event could not be queued and is dispatched inline instead.
+	 *
+	 * @param \Throwable $error The failure.
+	 * @param string     $uuid  The object's uuid.
+	 *
+	 * @return void
+	 */
+	private function logDeferralFailure(\Throwable $error, string $uuid): void {
+		$this->logger->warning(
+			message: '[MagicMapper] Could not queue a deferred object event; dispatching inline instead: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
+		);
+	}//end logDeferralFailure()
 
 	/**
 	 * The current request, or null when this write runs outside one (a job, occ).

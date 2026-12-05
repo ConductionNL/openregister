@@ -2,7 +2,7 @@
  * The schema migrations tab: a field or record-type rename is previewed before it
  * runs, the run list shows what ran, and a finished run rolls back.
  *
- * @spec openspec/changes/modelling-rename-without-loss/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#3.1
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -182,8 +182,8 @@ describe('SchemaMigrationsTab', () => {
 
 		const rows = wrapper.findAll('tbody tr').map((row) => row.findAll('td').map((cell) => cell.text()))
 		expect(rows.map((row) => row.slice(0, 4))).toEqual([
-			['rename', 'straat', 'straatnaam', 'Completed'],
-			['renameSchema', 'melding', 'incident', 'Rolled back'],
+			['Field', 'straat', 'straatnaam', 'Completed'],
+			['Schema', 'melding', 'incident', 'Rolled back'],
 			['revalidation', '', '', 'Completed'],
 		])
 		expect(wrapper.findAll('[data-test="run-rollback"]')).toHaveLength(1)

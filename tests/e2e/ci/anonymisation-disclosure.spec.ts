@@ -18,6 +18,8 @@ import type { Page } from '@playwright/test'
  *
  * It restores the setting it found.
  */
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

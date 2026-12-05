@@ -1903,7 +1903,7 @@ export default {
 		 * Load the stored names per language into editable rows.
 		 *
 		 * @param {object|undefined} titles The stored `titles`, language code to name
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		hydrateTitleRows(titles) {
 			if (!titles || typeof titles !== 'object' || Array.isArray(titles)) {
@@ -1919,7 +1919,7 @@ export default {
 		/**
 		 * Add an empty row for a name in another language.
 		 *
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		addTitleRow() {
 			this.titleRows.push({ language: '', name: '' })
@@ -1929,7 +1929,7 @@ export default {
 		 * Remove one name-per-language row.
 		 *
 		 * @param {number} index The row
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		removeTitleRow(index) {
 			this.titleRows.splice(index, 1)
@@ -1940,7 +1940,7 @@ export default {
 		 * language or a name, and without the key at all when none is left, so
 		 * clearing every name removes `titles` from the property.
 		 *
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		applyTitleRows() {
 			const titles = {}

@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @return ConfigurationDraft[] The drafts.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findBySet(string $setUuid): array {
 		$qb = $this->db->getQueryBuilder();
@@ -81,7 +81,7 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @return ConfigurationDraft|null The draft, or null when the set holds none.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findAt(string $setUuid, ConfigurationAddress $address): ?ConfigurationDraft {
 		$qb = $this->db->getQueryBuilder();
@@ -140,7 +140,7 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @throws DoesNotExistException When no such draft exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findByUuid(string $uuid): ConfigurationDraft {
 		$qb = $this->db->getQueryBuilder();
@@ -159,7 +159,7 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @return ConfigurationDraft The persisted draft.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function createFromArray(array $data): ConfigurationDraft {
 		$draft = new ConfigurationDraft();
@@ -187,7 +187,7 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @return ConfigurationDraft The updated draft.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function save(ConfigurationDraft $draft): ConfigurationDraft {
 		$draft->setUpdated(new DateTime());

@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ class ConfigurationDeploymentMapper extends QBMapper implements ConfigurationDep
 	 *
 	 * @throws DoesNotExistException When no such deployment exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findByUuid(string $uuid): ConfigurationDeployment {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'uuid', value: $uuid)));
@@ -79,7 +79,7 @@ class ConfigurationDeploymentMapper extends QBMapper implements ConfigurationDep
 	 *
 	 * @return ConfigurationDeployment[] The deployments.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findHistory(int $limit = 100): array {
 		$qb = $this->db->getQueryBuilder();
@@ -99,7 +99,7 @@ class ConfigurationDeploymentMapper extends QBMapper implements ConfigurationDep
 	 *
 	 * @return ConfigurationDeployment The persisted deployment.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function createFromArray(array $data): ConfigurationDeployment {
 		$deployment = new ConfigurationDeployment();

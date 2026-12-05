@@ -9,7 +9,7 @@
 -->
 <template>
 	<div class="mask-forms" data-testid="mask-forms">
-		<p class="setting-description">
+		<p class="mask-forms__description">
 			{{ t('openregister', 'How a detected value appears in the anonymised copy. A form that would show too much of a value falls back to the placeholder.') }}
 		</p>
 		<div
@@ -179,6 +179,12 @@ export default {
 </script>
 
 <style scoped>
+.mask-forms__description {
+	color: var(--color-text-maxcontrast);
+	font-size: 12px;
+	margin-top: 4px;
+}
+
 .mask-forms__row {
 	display: flex;
 	align-items: flex-end;

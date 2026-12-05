@@ -394,7 +394,7 @@ class FormIdempotencyStore implements FormIdempotencyStoreInterface {
 	 *
 	 * @return string The lock path, at most 64 characters.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	private function lockPath(string $scope, string $key): string {
 		$prefix = 'openregister/idem/';

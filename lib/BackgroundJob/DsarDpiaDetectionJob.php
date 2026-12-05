@@ -45,8 +45,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use DateTimeImmutable;
-use JsonSerializable;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -375,9 +375,9 @@ class DsarDpiaDetectionJob extends TimedJob {
 
 		$cases = [];
 		foreach ($rows as $row) {
-			// The rows of findAll() are entities on a live instance; render them to the case shape.
-			if ($row instanceof JsonSerializable) {
-				$row = $row->jsonSerialize();
+			// FindAll() hands back ObjectEntity rows; the case is their data and uuid.
+			if ($row instanceof ObjectEntity) {
+				$row = [...($row->getObject() ?? []), '@self' => ['uuid' => (string)$row->getUuid()]];
 			}
 
 			if (is_array($row) === false) {

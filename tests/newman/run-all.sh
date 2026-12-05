@@ -131,6 +131,7 @@ DOMAIN_ORDER=(
     "large-file-handling"
     "organisation-audit"
     "reviewer-decisions"
+    "personal-lens-totals"
     "public-export"
     "nlgov-conformance"
     "reply-threading"
@@ -178,6 +179,10 @@ declare -A DOMAIN_COLLECTIONS=(
     # one decides, a second is refused 403 decision-owned, the decision
     # reads back (reviewer-owns-their-decisions 1.3).
     [reviewer-decisions]="$REPO_ROOT/tests/integration/openregister-reviewer-decisions.postman_collection.json"
+    # The personal lenses (Following, Recent, Unread) with a page size answer
+    # a total that counts every match, not the page
+    # (record-star-follow-and-unread-on-screen 3.2).
+    [personal-lens-totals]="$REPO_ROOT/tests/integration/openregister-personal-lens-totals.postman_collection.json"
     # Messages scheduled on an object: schedule, list, cancel by the author
     # or one who may update the object, 403/409/404 refusals
     # (send-at-on-the-messaging-leaf 3.2). Every sendAt is two days out, so
