@@ -64,6 +64,12 @@ use OCP\IDBConnection;
  * @SuppressWarnings(PHPMD.ExcessiveClassLength) The length is that same vocabulary,
  * each question with its own documented query; splitting the table's reads over
  * two mappers would leave callers guessing which one asks what.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Thirteen, one over the limit:
+ * the query builder's types, the Task entity and its inbox criteria, the
+ * paging contract, and the dispatcher plus TaskTerminalEvent that cancel a
+ * task's business timers in the same write. Each is used by the questions
+ * above; moving the terminal event out would let a task end without its
+ * timers being told.
  *
  * @template-extends QBMapper<Task>
  *
