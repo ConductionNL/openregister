@@ -141,6 +141,7 @@ DOMAIN_ORDER=(
     "run-migration"
     "lifecycle-side-moves"
     "import-run-readback"
+    "app-harvest"
 )
 
 declare -A DOMAIN_COLLECTIONS=(
@@ -305,6 +306,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # a written row naming its object, refused rows with their reasons, the failing rows as CSV, the created
     # object's audit entry naming the run, and a retry naming the original. Uploads the two CSVs beside it.
     [import-run-readback]="$REPO_ROOT/tests/integration/openregister-import-run-readback.postman_collection.json"
+    # app-harvest-fetchers-and-flow-node 8.2: source types, a scheduled source refused without runAs (422),
+    # the source's flow and sync now returning a run id, the conflicts list, a resolve and its refusals.
+    [app-harvest]="$REPO_ROOT/tests/newman/openregister-app-harvest.postman_collection.json"
 )
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
