@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 
@@ -41,7 +42,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/delegated-identity/spec.md
  */
-final class NamedUserScope {
+final class NamedUserScope implements NamedUserScopeInterface {
 
 	/**
 	 * Constructor.
@@ -58,7 +59,7 @@ final class NamedUserScope {
 	/**
 	 * Run a callable as a named user, with that user's RBAC and multitenancy.
 	 *
-	 * setVolatileActiveUser(), not setUser(): no PHP session is written, so a
+	 * Uses setVolatileActiveUser(), not setUser(): no PHP session is written, so a
 	 * dying request leaves no acting identity behind (see ObjectService::runAs).
 	 *
 	 * @param IUser    $user      The user to act as.

@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calendar;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -661,7 +663,7 @@ class CalendarCharacterisationTest extends TestCase {
 			);
 
 		$service = new ObjectCalendarFeedService(
-			new ObjectCalendarFeedSources($objects, $schemas, $this->createMock(ViewMapper::class), $users),
+			new ObjectCalendarFeedSources($this->objectsIn($objects), $schemas, $this->createMock(ViewMapper::class), $users),
 			new ObjectCalendarFeedRendering($zone, $builder, new IcalendarWriter()),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -709,4 +711,16 @@ class CalendarCharacterisationTest extends TestCase {
 		$this->assertStringContainsString('DTSTART:2028', $body);
 		$this->assertStringEndsWith("END:VTIMEZONE\r\nEND:VCALENDAR\r\n", $body);
 	}
+	/**
+	 * A container that answers the object service, as the DI container does on first use.
+	 *
+	 * @param ObjectOperationsInterface $objects The object service.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function objectsIn(ObjectOperationsInterface $objects): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
+		return $container;
+	}//end objectsIn()
 }

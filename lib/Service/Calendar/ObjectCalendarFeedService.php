@@ -133,7 +133,7 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 */
 	private function renderAs(IUser $user, CalendarFeedToken $token): ?string {
 		try {
-			return $this->sources->objects->runAs(
+			return $this->sources->objects()->runAs(
 				$user,
 				function () use ($token): ?string {
 					return $this->renderAsCurrentUser(token: $token);
@@ -194,7 +194,7 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 */
 	public function eventsFor(IUser $user, string $scopeType, string $scopeId): ?ObjectDateEvents {
 		try {
-			return $this->sources->objects->runAs(
+			return $this->sources->objects()->runAs(
 				$user,
 				function () use ($scopeType, $scopeId): ?ObjectDateEvents {
 					return $this->eventsAsCurrentUser(scopeType: $scopeType, scopeId: $scopeId);
@@ -384,7 +384,7 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 		// The paginated search: a schema without its register resolves no
 		// single magic table, while a one-item schema list is a multi-schema
 		// search that finds the owning register(s) itself.
-		$page = $this->sources->objects->searchObjectsPaginated(
+		$page = $this->sources->objects()->searchObjectsPaginated(
 			query: $query,
 			_rbac: true,
 			_multitenancy: true,

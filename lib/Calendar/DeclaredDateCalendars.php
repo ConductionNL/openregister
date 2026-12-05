@@ -25,15 +25,13 @@ namespace OCA\OpenRegister\Calendar;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
-use OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration;
 use OCA\OpenRegister\Service\Calendar\ObjectDateEvents;
-use OCA\OpenRegister\Service\NamedUserScope;
 use OCP\IUser;
 use OCP\IUserManager;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -76,34 +74,26 @@ class DeclaredDateCalendars {
 	public const SCHEMA_KEY_PREFIX = 'openregister-schema-';
 
 	/**
-	 * The one event generator, resolved on the first event search.
-	 *
-	 * @var ObjectDateEventsSourceInterface|null
-	 */
-	private ?ObjectDateEventsSourceInterface $feed = null;
-
-	/**
 	 * Constructor.
 	 *
-	 * The feed comes from the container on the first event search, not here:
 	 * Nextcloud builds every calendar provider on every calendar listing
-	 * (CalDAV sync, the Calendar app, dashboard calendar widgets), and the
-	 * feed's object service is the largest part of that work (~10 ms). A
-	 * listing only reads the calendar-enabled schemas and the principal's
-	 * saved views; searching a calendar's events resolves the feed as before.
+	 * (CalDAV sync, the Calendar app, dashboard calendar widgets), so nothing
+	 * here takes the object service (~10 ms of construction): views are listed
+	 * as the principal through the named-user scope, and the feed builds its
+	 * object service on its first event search.
 	 *
-	 * @param ContainerInterface  $container   Resolves the event generator shared with the feed.
-	 * @param NamedUserScope      $userScope   Lists views as the principal (the object access path's runAs scope).
-	 * @param ViewMapperInterface $views       The saved-view store.
-	 * @param IUserManager        $userManager The user a principal names.
-	 * @param VeventSearchShape   $shape       Reads a generated VEVENT as a search result.
-	 * @param LoggerInterface     $logger      Logs what could not be read.
+	 * @param ObjectDateEventsSourceInterface $feed        The one event generator, shared with the feed.
+	 * @param NamedUserScopeInterface         $userScope   Lists views as the principal (the object access path's runAs scope).
+	 * @param ViewMapperInterface             $views       The saved-view store.
+	 * @param IUserManager                    $userManager The user a principal names.
+	 * @param VeventSearchShape               $shape       Reads a generated VEVENT as a search result.
+	 * @param LoggerInterface                 $logger      Logs what could not be read.
 	 *
 	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly NamedUserScope $userScope,
+		private readonly ObjectDateEventsSourceInterface $feed,
+		private readonly NamedUserScopeInterface $userScope,
 		private readonly ViewMapperInterface $views,
 		private readonly IUserManager $userManager,
 		private readonly VeventSearchShape $shape,
@@ -123,15 +113,11 @@ class DeclaredDateCalendars {
 	 *
 	 * @return bool True when the schema declares at least one date kind.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectDateDeclaration::allFromConfig is the feed's own declaration reader.
-	 *
 	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function declaresDates(Schema $schema, array $config): bool {
 		try {
-			// The feed's declaresDates() is this same rule; reading it here
-			// keeps a calendar listing from building the feed.
-			return ObjectDateDeclaration::allFromConfig(calendarConfig: $config) !== [];
+			return $this->feed->declaresDates(calendarConfig: $config);
 		} catch (Throwable $unreadable) {
 			$this->logger->warning(
 				'[DeclaredDateCalendars] Schema ' . $schema->getId() . ' declares unreadable date kinds; keeping its virtual calendar: '
@@ -215,7 +201,7 @@ class DeclaredDateCalendars {
 			return [];
 		}
 
-		$events = $this->feed()->eventsFor(user: $user, scopeType: $scope->scopeType, scopeId: $scope->scopeId);
+		$events = $this->feed->eventsFor(user: $user, scopeType: $scope->scopeType, scopeId: $scope->scopeId);
 		if ($events === null) {
 			return [];
 		}
@@ -320,17 +306,6 @@ class DeclaredDateCalendars {
 			return null;
 		}
 	}//end bound()
-
-	/**
-	 * The one event generator, shared with the subscribable feed.
-	 *
-	 * @return ObjectDateEventsSourceInterface The feed.
-	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
-	 */
-	private function feed(): ObjectDateEventsSourceInterface {
-		return $this->feed ??= $this->container->get(ObjectDateEventsSourceInterface::class);
-	}//end feed()
 
 	/**
 	 * The views the principal may see, listed as the principal; none (logged) on a failure.

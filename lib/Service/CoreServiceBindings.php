@@ -402,6 +402,7 @@ final class CoreServiceBindings {
 		ObjectMergerInterface::class => MergeService::class,
 		ObjectNameCacheInterface::class => CacheHandler::class,
 		ObjectOperationsInterface::class => ObjectService::class,
+		\OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface::class => NamedUserScope::class,
 		// The one shared TokenGrantSource (registered in RbacWiring): the alias resolves to that instance.
 		CurrentTokenGrantInterface::class => TokenGrantSource::class,
 		PersonalTokenGrantBinderInterface::class => PersonalTokenGrantBinder::class,

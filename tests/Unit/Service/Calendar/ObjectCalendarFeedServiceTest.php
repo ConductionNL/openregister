@@ -31,6 +31,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calendar;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
+use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use DateTimeZone;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -126,7 +128,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 
 		$this->service = new ObjectCalendarFeedService(
 			new ObjectCalendarFeedSources(
-				$this->objects,
+				$this->objectsIn($this->objects),
 				$this->schemas,
 				$this->views,
 				$this->userManager
@@ -278,4 +280,16 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 
 		$this->assertNull($this->service->render(token: $this->token()));
 	}
+	/**
+	 * A container that answers the object service, as the DI container does on first use.
+	 *
+	 * @param ObjectOperationsInterface $objects The object service.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function objectsIn(ObjectOperationsInterface $objects): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
+		return $container;
+	}//end objectsIn()
 }

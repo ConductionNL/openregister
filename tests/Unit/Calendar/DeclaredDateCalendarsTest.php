@@ -172,7 +172,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$attendees = $this->createMock(AppointmentAttendeeService::class);
 		$attendees->method('responsesByAttendee')->willReturn([]);
 
-		$sources = new ObjectCalendarFeedSources($this->objects, $this->schemas, $this->views, $this->userManager);
+		$sources = new ObjectCalendarFeedSources($this->objectsIn($this->objects), $this->schemas, $this->views, $this->userManager);
 		$this->feed = new ObjectCalendarFeedService(
 			$sources,
 			new ObjectCalendarFeedRendering(
@@ -183,7 +183,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$this->calendars = new DeclaredDateCalendars($this->containerWith($this->feed), $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$this->calendars = new DeclaredDateCalendars($this->feed, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
 	}
 
 	private function deadlineSchema(): Schema {
@@ -315,16 +315,26 @@ class DeclaredDateCalendarsTest extends TestCase {
 		}
 	}
 
-	public function testListingCalendarsNeverBuildsTheFeed(): void {
+	public function testListingCalendarsNeverBuildsTheObjectService(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
+		$zone = $this->createMock(IDateTimeZone::class);
+		$feed = new ObjectCalendarFeedService(
+			new ObjectCalendarFeedSources($container, $this->schemas, $this->views, $this->userManager),
+			new ObjectCalendarFeedRendering(
+				$zone,
+				$this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class),
+				new IcalendarWriter()
+			),
+			$this->createMock(LoggerInterface::class)
+		);
 		$calendarView = new View();
 		$calendarView->setId(5);
 		$calendarView->setName('Termijnen');
 		$calendarView->setPresentation(['viewType' => 'calendar']);
 		$this->views->method('findAll')->willReturn([$calendarView]);
 
-		$calendars = new DeclaredDateCalendars($container, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
 		$schema    = $this->deadlineSchema();
 		$config    = (array)$schema->getCalendarProviderConfig();
 
@@ -340,7 +350,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$objects->expects($this->once())->method('searchObjectsPaginated')
 			->willThrowException(new RuntimeException('Access denied'));
 
-		$sources = new ObjectCalendarFeedSources($objects, $this->schemas, $this->views, $this->userManager);
+		$sources = new ObjectCalendarFeedSources($this->objectsIn($objects), $this->schemas, $this->views, $this->userManager);
 		$zone = $this->createMock(IDateTimeZone::class);
 		$zone->method('getTimeZone')->willReturn(new DateTimeZone('UTC'));
 		$feed = new ObjectCalendarFeedService(
@@ -352,7 +362,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			),
 			$this->createMock(LoggerInterface::class)
 		);
-		$calendars = new DeclaredDateCalendars($this->containerWith($feed), $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
 
 		$schema = $this->deadlineSchema();
 		$calendar = $calendars->schemaCalendar($schema, (array)$schema->getCalendarProviderConfig(), 'principals/users/alice');
@@ -473,7 +483,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			->willReturn(null);
 
 		$calendars = new DeclaredDateCalendars(
-			$this->containerWith($feed),
+			$feed,
 			$this->userScope(),
 			$this->views,
 			$this->userManager,
@@ -492,18 +502,6 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)));
 	}
-	/**
-	 * A container that answers the feed, as the DI container does on first use.
-	 *
-	 * @param ObjectDateEventsSourceInterface $feed The feed.
-	 *
-	 * @return ContainerInterface The container.
-	 */
-	private function containerWith(ObjectDateEventsSourceInterface $feed): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectDateEventsSourceInterface::class)->willReturn($feed);
-		return $container;
-	}//end containerWith()
 
 	/**
 	 * The named-user scope over a session double that records the acting user.
@@ -519,4 +517,16 @@ class DeclaredDateCalendarsTest extends TestCase {
 		);
 		return new NamedUserScope($session);
 	}//end userScope()
+	/**
+	 * A container that answers the object service, as the DI container does on first use.
+	 *
+	 * @param ObjectOperationsInterface $objects The object service.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function objectsIn(ObjectOperationsInterface $objects): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
+		return $container;
+	}//end objectsIn()
 }
