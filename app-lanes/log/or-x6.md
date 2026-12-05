@@ -21,3 +21,4 @@
 - 2026-12-05T14:30:30Z START records-tree-view branch app-lane/or-x6/records-tree-view (2.2 e2e tree-view.spec.ts with keyboard + axe; OVERFLOW openregister)
 - 2026-12-05T14:54:39Z records-tree-view: or-x2 landed the same e2e + fix (#12112) and archived it (#12113) while this lane held the lease; closed own duplicate #12135; MERGED openregister#12137 (docs: tree example declares the parent $ref, the save refuses it otherwise)
 - 2026-12-05T14:55:48Z START register-card-header-actions-on-demand branch app-lane/or-x6/register-card-header-actions-on-demand (2.2 perf on the sandbox reference stack; OVERFLOW openregister)
+- 2026-12-05T15:08:53Z MERGED openregister#12160 register-card-header-actions-on-demand 2.2 on the sandbox reference stack (Registers total 725.5->732 ms, first content 534->494; Schemas 684->658, 628->542; Dashboard floor 546/545.5; 4 interleaved rounds x5); ARCHIVED in the same PR. Reference stack stays up at :8081 for this run.
