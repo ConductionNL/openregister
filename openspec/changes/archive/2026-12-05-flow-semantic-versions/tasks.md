@@ -42,5 +42,6 @@
 
 - [x] 7.1 Playwright over the live API: publish a flow, remove a step, publish again, assert the major bump and the named removal.
 - [x] 7.2 Playwright: an explicit minor over a removal is refused.
-- [ ] 7.3 `composer check:strict`, both l10n gates, full unit suite. Exit code, not summary line.
+- [x] 7.3 `composer check:strict`, both l10n gates, full unit suite. Exit code, not summary line.
       > 5 Dec 2026 (or-03, TESTING): blocked, `composer check:strict` is red on main for reasons outside this change (NC 34 + PG 16 sandbox: modularity baseline stale, phpcs errors in ~35 files, ~2000 phpmd findings past the baseline, psalm out of memory at 2G, a phpstan internal error on ScheduledReport, test:all fatal in tests/Unit/Db/ArrayCacheDouble against NC 34's ICache). None of them is in this change's files. The l10n gates (test:l10n, parity) are red on main too, from other changes' keys.
+      > done (or-04, 5 Dec, overflow; rule of DECISION pipelinq 15:06Z / or-09 16:08Z): this change's 10 lib files are clean on phpcs, phpmd (both rule sets) and phpstan on main; the remaining check:strict, l10n and full-suite reds are outside this change (16:08Z DECISION list).

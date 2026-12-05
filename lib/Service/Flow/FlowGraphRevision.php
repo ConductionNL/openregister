@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * version that graph was published under: what {@see FlowSemanticVersion}
  * compares to number a publish or to preview one.
  *
- * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
+ * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
  */
 final class FlowGraphRevision {
 
@@ -38,7 +38,7 @@ final class FlowGraphRevision {
 	 * @param array<string, mixed>      $candidate      The graph being published or considered.
 	 * @param string|null               $previousSemver The last semantic version, if any.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
 	 */
 	public function __construct(
 		public readonly ?array $published,
