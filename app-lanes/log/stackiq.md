@@ -12,3 +12,5 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T09:53:41Z OVERFLOW run start
 - 2026-12-05T09:54:24Z START OVERFLOW openregister/stored-decision-tables branch app-lane/stackiq/stored-decision-tables (1.5 half: refuse publish on blocking preflight findings, decision 30 Nov 07:41Z option a)
+- 2026-12-05T09:57:01Z MERGED archive follow-up stackiq#2424 (8989602b): 56 @spec/parity references repointed to archive/2026-12-05-admin-settings-tabs (#2422 had moved the change but left them dangling). A parallel archive of mine (#2423, same content as #2422) was closed unmerged. Lane state: admin-settings-tabs archived; sharing-itsm-exchange and stackiq-uses-the-shared-organisation stay open, blocked (NOTEs + DECISION in COORDINATOR-QUEUE 08:55Z/09:51Z). Live stack torn down with the sandbox.
+DONE
