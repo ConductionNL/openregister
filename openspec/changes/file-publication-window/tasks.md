@@ -35,9 +35,10 @@
 
 ## 6. Follow-on, not in this change
 
-- [ ] 6.1 Retire opencatalogi's `document` schema: attachments become files on
+- [x] 6.1 Retire opencatalogi's `document` schema: attachments become files on
       the publication, classified with labels. Revert the schema widening in
       opencatalogi PR #1391 once nothing needs it.
+  - Checked 5 Dec 2026 (or-05) on opencatalogi development e38a84c: retired. `lib/Settings/publication_register.json` has no `document` schema, `SettingsService` records it as retired (attachments are files on the publication), and `occ opencatalogi:documents:attach-to-publications` moves an install's legacy documents onto their publications as files. DECISION (lane): the #1391 widening stays. It only adds schemas whose slug is `document`, so it is a no-op on an install without one and still serves an install whose legacy documents have not been moved yet; removing it is the attach command's follow-up, not this change's. Recorded in COORDINATOR-QUEUE.md.
   - Blocked: OpenCatalogi repository, its own lane (queued in COORDINATOR-QUEUE.md).
 - [x] 6.2 Decide whether an expired share needs a sweep, or whether Nextcloud's
       own expiration handling is sufficient on every deployment.
