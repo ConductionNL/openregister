@@ -28,3 +28,4 @@ PHASE 3 TESTING
 - 2026-12-05T13:27:19Z OVERFLOW run start (session_01D6npePHi8Xc9aqkfaTxW7w). Own scope DONE.
 - 2026-12-05T13:27:19Z START OVERFLOW dossiq/supervision-plan-page branch app-lane/dossiq-3/supervision-plan-page: only task 4 (compdiff of DqSupervisionPlan on the demo stack) open
 - 2026-12-05T13:29:24Z OVERFLOW dossiq/supervision-plan-page released untouched: the concurrent dossiq-3 run (TESTING phase) is on it (dossiq#8272 merged 13:28Z). Taking OpenRegister overflow instead.
+- 2026-12-05T13:30:12Z START OVERFLOW openregister/flow-typed-principals 8.1 (dossiq contributes the role resolver) branch app-lane/dossiq-3/flow-typed-principals-dossiq (lease xrepo-dossiq-flow-typed-principals)
