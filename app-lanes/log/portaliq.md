@@ -27,3 +27,4 @@ DONE
 - 2026-12-05T14:11:07Z OVERFLOW run end: merged portaliq#3620, openregister#12068 (survey-object 7.3). Next run: published-file-digest 3.1 (opencatalogi consumer test) or the end of or-10.
 - 2026-12-05T14:53:38Z OVERFLOW run start
 - 2026-12-05T14:53:39Z OVERFLOW run start
+- 2026-12-05T15:05:00Z START OVERFLOW openregister/published-file-digest 3.1 (opencatalogi consumer: DCAT distribution carries spdx:checksum from publishedDigest) branch app-lane/portaliq/published-file-digest-opencatalogi (lease overflow-openregister-published-file-digest)
