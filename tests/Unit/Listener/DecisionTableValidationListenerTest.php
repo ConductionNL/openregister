@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A stored decision table is refused at save when the engine cannot run it.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 class DecisionTableValidationListenerTest extends TestCase {
 
