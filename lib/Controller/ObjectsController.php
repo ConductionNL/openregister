@@ -171,6 +171,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\OpenRegister\Service\Object\VerbListing;
+use OCA\OpenRegister\Service\Object\CopyPayload;
+use RuntimeException;
 
 /**
  * Objects controller for OpenRegister
@@ -6209,7 +6211,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			$overrides = [];
 		}
 
-		$body = (new \OCA\OpenRegister\Service\Object\CopyPayload())->of(
+		$body = (new CopyPayload())->of(
 			source: $source->getObject(),
 			overrides: $overrides,
 			schema: $resolved['schemaEntity']
@@ -6302,7 +6304,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			_multitenancy: false
 		);
 		if ($uuid === '' || $copy === null) {
-			throw new \RuntimeException('The copy could not be read back.');
+			throw new RuntimeException('The copy could not be read back.');
 		}
 
 		return $copy;

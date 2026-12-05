@@ -398,7 +398,7 @@ class FileSettingsHandler implements
 		}
 
 		try {
-			new \DateInterval($value);
+			new DateInterval($value);
 			return true;
 		} catch (Exception) {
 			return false;

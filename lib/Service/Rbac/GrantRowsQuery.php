@@ -27,7 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 /**
  * Which register and schema an object's grant rows are read in, and which principal types to keep.
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 final class GrantRowsQuery {
 	/**

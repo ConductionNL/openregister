@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use DateTimeImmutable;
 
 /**
  * Validates and reads a credential with `custody: "outside"`.
@@ -359,7 +360,7 @@ final class OutsideCustody {
 		}
 
 		try {
-			$age = $now->getTimestamp() - (new \DateTimeImmutable($stamp))->getTimestamp();
+			$age = $now->getTimestamp() - (new DateTimeImmutable($stamp))->getTimestamp();
 		} catch (Throwable $e) {
 			return false;
 		}

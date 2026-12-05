@@ -24,3 +24,5 @@
 
 - [ ] 5.1 One marker PR per app with an intended crossing, stacked on this change.
   BLOCKED on each app's own decision which read rules are meant to cross (handed over 5 Dec 08:37Z); buildiq done (buildiq#2084), the repair step marks the stored rules meanwhile.
+
+> 5 Dec (or-04): the rbac-scopes delta archives now. The MODIFIED block keeps the eight scenarios the canonical spec still had, each rewritten to this change's rule (a rule crosses only with `"crossOrganisation": true`): the crossing examples carry the marker, the ones that stay inside are unchanged. `openspec archive` dry run on a copy: + 2, ~ 1, applied. 5.1 stays open (DECISION or-x1).

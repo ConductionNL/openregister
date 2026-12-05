@@ -25,6 +25,10 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       ObjectEventProxyListener, AggregationRunner, FederatedConfigService, ImportService, JsonLdContextService, JsonLdSerializer,
       RegisterResolverService, SchemaRevalidationService, GgmImporter). ElseExpression left in the baseline: MagicMapper,
       AnnotationNotificationDispatcher, RenderObject, AggregationController, FileService (multi-branch, next slice).
+      Slice 2 (or-x5, 5 Dec): MissingImport 45 -> 1 outside the baseline (33 files import the classes they instantiate;
+      AggregationRunner:2350 left, a multi-line expression). Note: PHPMD auto-loads phpmd.baseline.xml next to phpmd.xml, and with
+      it main still reports about 2,100 violations the baseline does not cover (StaticAccess 955, CouplingBetweenObjects 276,
+      BooleanArgumentFlag 173, ...), so `composer phpmd` is red on main independent of the baseline size.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

@@ -1062,7 +1062,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		}
 
 		$relation->setDecidedBy($actingUser?->getUID());
-		$relation->setDecidedAt(new \DateTime());
+		$relation->setDecidedAt(new DateTime());
 	}//end stampDecider()
 
 	/**
