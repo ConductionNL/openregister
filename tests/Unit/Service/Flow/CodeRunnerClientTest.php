@@ -32,7 +32,7 @@ use RuntimeException;
 class FakeCodeRunnerPublicFunctions {
 
 	/**
-	 * The calls, as [appId, route, method, params].
+	 * The calls, as [appId, route, method, params, options].
 	 *
 	 * @var array<int, array>
 	 */
@@ -53,12 +53,13 @@ class FakeCodeRunnerPublicFunctions {
 	 * @param string      $route  The route.
 	 * @param string|null $userId The user.
 	 * @param string      $method The method.
-	 * @param array       $params The parameters.
+	 * @param array       $params  The parameters.
+	 * @param array       $options The request options.
 	 *
 	 * @return mixed The configured answer.
 	 */
-	public function exAppRequest(string $appId, string $route, ?string $userId, string $method, array $params): mixed {
-		$this->calls[] = [$appId, $route, $method, $params];
+	public function exAppRequest(string $appId, string $route, ?string $userId, string $method, array $params, array $options=[]): mixed {
+		$this->calls[] = [$appId, $route, $method, $params, $options];
 		if ($this->answer instanceof \Throwable) {
 			throw $this->answer;
 		}
@@ -160,7 +161,7 @@ final class CodeRunnerClientTest extends TestCase {
 
 		self::assertTrue($client->isAvailable());
 		self::assertTrue($client->isAvailable());
-		self::assertSame([['flow-code-runner', '/health', 'GET', []]], $appApi->calls);
+		self::assertSame([['flow-code-runner', '/health', 'GET', [], []]], $appApi->calls);
 		self::assertSame('1', $this->cached['health']);
 	}
 
@@ -199,9 +200,22 @@ final class CodeRunnerClientTest extends TestCase {
 				'mode'   => 'perItem',
 				'items'  => [['json' => ['naam' => 'a']]],
 				'limits' => ['timeoutMs' => 1000, 'memoryMb' => 32, 'egress' => ['api.example.org']],
-			]]],
+			], ['timeout' => 6]]],
 			$appApi->calls
 		);
+	}
+
+	/**
+	 * AppAPI cuts a request at 3 s by default; a run waits for the code's own limit plus a margin.
+	 *
+	 * @return void
+	 */
+	public function testARunWaitsForTheCodesTimeLimitNotAppApisDefault(): void {
+		$appApi = new FakeCodeRunnerPublicFunctions($this->response(200, ['items' => []]));
+
+		$this->client($appApi)->run(new CodeRun(source: 'return items;', mode: 'allItems', items: [], timeoutMs: 20500, memoryMb: 64));
+
+		self::assertSame(['timeout' => 26], $appApi->calls[0][4]);
 	}
 
 	public function testTheCodesOwnFailureIsThrownWithTheRunnersLogLines(): void {
