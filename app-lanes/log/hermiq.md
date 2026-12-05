@@ -54,3 +54,5 @@ DONE
 - 2026-12-05T20:07:31Z MERGED OVERFLOW nextcloud-vue#2941 (27725363) form-conditions-from-schema 3 (CnFormPage dependent values) + 7 test half (root export test, public-safe OK, partials regenerated)
 - 2026-12-05T20:07:31Z ARCHIVED OVERFLOW nextcloud-vue/form-conditions-from-schema (all 14 tasks ticked; requirements merged into openspec/specs/dialog-system; 12 @spec repointed) in #2941. Lease released.
 - 2026-12-05T20:08:50Z START OVERFLOW nextcloud-vue/sandboxed-code-frame (task 2 protocol checks first; filed 19:50Z, unleased) branch app-lane/hermiq/sandboxed-code-frame
+- 2026-12-05T20:10:30Z MERGED OVERFLOW nextcloud-vue#2946 (6d27e4fb) sandboxed-code-frame 2: src/codeFrame/protocol.js message checks (source, origin->remove, shape, 64KB bytes, channel, type per kind) + channel and connect/inputs builders; jest 12 green, mutation red.
+- 2026-12-05T20:13:19Z MERGED OVERFLOW nextcloud-vue#2952 (0ca392f9) sandboxed-code-frame 1 (code half): schema 2.234.0 codeBlock on config.code and widget code, D1 refusals in validateManifestV2; jest 6 green, schemas 657 green. Open in 1: expression keys.
