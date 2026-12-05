@@ -283,3 +283,4 @@ RUNNING 2026-12-05T14:42Z
 - NEEDS-COORDINATOR merge thematiq#3005 into development ([skip ci] squash, title "fix(baarn): no rule under the Team files header, as board LpDepartment (#3005) [skip ci]"); the merge from this box was refused. Next-round pin, not movie-blocking.
 - MEASURING zuiddrecht-baarn run 47549793982 (boards LpDepartment,LpToday,LpStart; thematiq f61eccb9 = #3005 branch on top of ee8963d2/#3001, launchpad 274e1974, dossiq ccf90746).
 - 2026-12-05T17:51Z run 31 end (lease released). Next run: read run 47549793982 (Team files inset 19, gap 21.5, no header rule) and publish; once #3005 merged write its pin; then Team files dates (live en-US "10:12 AM"/"Nov 28" vs board en-GB "10:12"/"28 Sep": user locale in the seed?), option (b) Alle zaken listing in openregister, the birthday day chip, a Start dashboard for LpStart.
+- RUNNING 2026-12-05T18:42Z run 32
