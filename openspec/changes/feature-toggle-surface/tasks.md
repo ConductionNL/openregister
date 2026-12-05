@@ -21,9 +21,10 @@
       dropped on update. Registered SHARED in `Application.php`, because an
       autowired-per-injection instance turns a per-request memo into a
       per-injection one.
-- [ ] 1.3b Initial state: the merged map to the client. It needs a (not run: the IInitialState provider sits on each leaf app's page controller)
+- [x] 1.3b Initial state: the merged map to the client. It needs a (not run: the IInitialState provider sits on each leaf app's page controller)
       `IInitialState` provider on the app's page controller, which is the leaf
       app's, not the plane's; the reader half here is what it would serve.
+  - Built 5 Dec 2026 (or-05), through the manifest rather than initial state: `GET /api/manifest/{appId}` adds `runtime.features`, the app's toggles merged by `FeatureToggleService` (now behind the Kernel contract `FeatureTogglesInterface`, the same shared reader `isEnabled()` uses) from the `features` its bundled manifest declares. Every manifest app already loads that endpoint, so no leaf page controller has to provide anything and `visibleIf` reads `manifest.runtime` as it does for `user`. The settings plane's `index` now answers `features` and `featureDeclarations` (for the admin section) and `update` writes `features` first, refusing the whole request with 422 `feature-toggle-refused` on an undeclared key (`GenericSettingsController` and `GenericSettingsControllerBase`). Tests: `ManifestControllerTest` (2 new), `GenericSettingsControllerTest` (3 new), `GenericSettingsControllerBaseTest` (2 new).
 
 ## 2. Surfaces
 
