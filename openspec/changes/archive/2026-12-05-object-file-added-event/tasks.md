@@ -13,4 +13,5 @@
 ## V. Verification
 
 - [x] V.1 The touched unit tests pass: `ObjectFileEventsTest`, `FilesControllerFileAddedEventTest` and every `FilesController*Test`.
-- [ ] V.2 Full unit suite and gates in CI (the suite needs a Nextcloud tree, which the cloud sandbox lacks).
+- [x] V.2 Full unit suite and gates in CI (the suite needs a Nextcloud tree, which the cloud sandbox lacks).
+  - Measured 5 Dec 2026 (or-09, overflow) on main cf4c60ec, Nextcloud 34 tree on SQLite (the tree the cloud sandbox now has): full unit suite in 4 shards `Tests: 70,373`, 26 errors, 17 failures, none in a test or file of this change (the list is in COORDINATOR-QUEUE.md, or-09 DECISION 16:08Z); `ObjectFileEventsTest` + every `FilesController*Test` OK (965 tests, 1960 assertions); psalm and phpmd clean on `lib/Event/FileAddedEvent.php`; phpmd's two findings in `FilesController` (TooManyFields, MalwareScanRefusal static call) are not this change's lines. Hydra gates (`--base origin/main~10`): 52 PASS, 31 FAIL, 15 not applicable, inherited; the one naming this change's file is route-reachability, which cannot resolve `files#create`/`files#createMultipart` to the component-namespaced `lib/Files/Controller/FilesController.php`, as for 166 routes. No CI (Ruben 2 Dec): judged on this local run, per change, as in the pipelinq DECISION of 5 Dec 15:06Z.
