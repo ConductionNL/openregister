@@ -51,3 +51,4 @@ DONE
 - 2026-12-05T20:32:26Z CLOSED OVERFLOW nextcloud-vue archive batch 4 nextcloud-vue#2977: superseded by #2970 (another lane archived 1506 fully ticked changes in one PR while mine was open); nothing lost. Leases released.
 - 2026-12-05T20:42:44Z OVERFLOW run start
 - 2026-12-05T20:44:54Z START OVERFLOW nextcloud-vue/archive-refused-a-to-f (ticked changes a..f still open after #2970: fix the main/delta specs the CLI refused, then archive) branch app-lane/shillinq/archive-refused-a-to-f (lease overflow-nextcloud-vue-archive-refused-a-to-f)
+- 2026-12-05T20:47:22Z OVERFLOW run end: merged nextcloud-vue#2913 (archive user-settings-dialog-dq-board), #2918 + #2919 (object-actions 6 built, archived), #2921 (archive file-comments-in-the-files-browser), #2929 #2936 #2957 (archive batches 1-3, 45 fully ticked changes); #2977 closed as superseded by #2970. No lease held, nothing left unpushed.
