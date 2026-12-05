@@ -277,3 +277,4 @@ MEASURING frankendesk run 47335229450 (dispatched by FD 12:32Z: thematiq_ref=824
 NOTE PIN frankendesk THEMATIQ_REF=0c0214c25f3ce4a2b82331856a33832b02872eb4
 Run 47335229450 (at #2909 head 8249161, same tree) still measuring; next FD run publishes it. Lease released.
 RUNNING 2026-12-05T03:21:59Z
+- 2026-12-05T03:22Z MEASURED frankendesk 20261204-1252 reports/frankendesk/20261204-1252: frankendesk-AppMenu 21/0, frankendesk-Header 6/0, frankendesk-Sidebar 3/0 (workspace-demo Image run 47335229450: thematiq 8249161 = #2909 head, merged as 0c0214c; Sidebar counts now chip grey 500; left: Instellingen foldout full width, inset 0 vs 12, words 58 vs 44 in; count values 12 vs 5 and 15 vs 23 are live data)
