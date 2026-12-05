@@ -787,6 +787,11 @@ export default {
 	gap: 4px;
 }
 
+.wholeBaseField input:not([type='file']) {
+	width: 100%;
+	max-width: 480px;
+}
+
 .wholeBaseHint {
 	margin: 0;
 	color: var(--color-text-maxcontrast);
