@@ -18,5 +18,6 @@
 ## 3. Tests and docs
 
 - [ ] 3.1 `tests/e2e/ci/saved-view-presentation-picker.spec.ts`: save a board through the form, see columns; switch to calendar, see dated objects; a refused field stays in the modal; a reader's switch leaves the view unchanged.
-- [ ] 3.2 `docs/`: "Show a view as a board or a calendar", with the field rules of D-2.
+- [x] 3.2 `docs/`: "Show a view as a board or a calendar", with the field rules of D-2.
+      > 5 Dec (or-08): `docs/features/views.md`, section "Show a view as a board or a calendar" (the D-2 field table, the editor and reader switch, `_presentation`).
 - [ ] 3.3 `openspec validate saved-view-presentation-picker --strict`; `@spec` tags on every touched method; set rows `rec-kanban` and `rec-calendar` to built once 3.1 passes.
