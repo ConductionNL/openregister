@@ -2,7 +2,7 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ImportRegister from './ImportRegister.vue'
 import WholeBaseImport from './WholeBaseImport.vue'
-import { canRollBack, isFinished, jobProgress, jobTables, planRows, policyFor, tableOutcomes, viewCount } from './wholeBase.js'
+import { canRollBack, isFinished, jobProgress, jobTables, planRows, policyFor, readableSize, tableOutcomes, viewCount } from './wholeBase.js'
 
 // The "Whole base" option of the import screen (REQ-IPC-006, task 8.4), as its board draws it (REQ-WBB-001).
 
@@ -48,8 +48,8 @@ const PLAN = {
 describe('wholeBase helpers', () => {
 	it('names what each table becomes, its rows and its link fields', () => {
 		expect(planRows(PLAN)).toEqual([
-			{ table: 'Wijken', type: 'Wijken', isNew: true, rows: 12, links: [] },
-			{ table: 'Meldingen', type: 'Meldingen', isNew: true, rows: 4812, links: ['Wijk'] },
+			{ table: 'Wijken', type: 'Wijken', isNew: true, rows: 12, links: [], attachments: { count: 0, bytes: 0 } },
+			{ table: 'Meldingen', type: 'Meldingen', isNew: true, rows: 4812, links: ['Wijk'], attachments: { count: 0, bytes: 0 } },
 		])
 		expect(planRows(null)).toEqual([])
 	})
@@ -62,8 +62,8 @@ describe('wholeBase helpers', () => {
 	it('gives every table a status while the job runs and when it is done', () => {
 		const running = { state: 'running', processed: 12, total: 4824, report: { tables: [{ table: 'Wijken', pass: 'rows', created: 12 }] } }
 		expect(jobTables(PLAN, running)).toEqual([
-			{ table: 'Wijken', status: 'done', records: 12, failed: 0 },
-			{ table: 'Meldingen', status: 'running', records: 0, failed: 0 },
+			{ table: 'Wijken', status: 'done', records: 12, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0 },
+			{ table: 'Meldingen', status: 'running', records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0 },
 		])
 		expect(jobProgress(PLAN, running)).toEqual({ tablesDone: 1, tablesTotal: 2, rowsDone: 12, rowsTotal: 4824 })
 
@@ -83,7 +83,7 @@ describe('wholeBase helpers', () => {
 
 	it('reads each table outcome and whether the job stopped', () => {
 		expect(tableOutcomes({ report: { tables: [{ table: 'Taken', pass: 'rows', created: 3, applied: 3 }] } })).toEqual([
-			{ table: 'Taken', pass: 'rows', created: 3, updated: 0, skipped: 0, refused: 0, failed: 0 },
+			{ table: 'Taken', pass: 'rows', created: 3, updated: 0, skipped: 0, refused: 0, failed: 0, files: 0, filesSkipped: 0, filesTooLarge: 0 },
 		])
 		expect(tableOutcomes(null)).toEqual([])
 		expect(isFinished({ state: 'running' })).toBe(false)
@@ -308,5 +308,48 @@ describe('ImportRegister whole base option', () => {
 		expect(ImportRegister.computed.isWholeBase.call({ importMode: 'file' })).toBe(false)
 		expect(ImportRegister.computed.isWholeBase.call({ importMode: 'base' })).toBe(true)
 		expect(ImportRegister.components.WholeBaseImport).toBe(WholeBaseImport)
+	})
+})
+
+describe('attachments become files (tasks 2.1, 2.2)', () => {
+	const WITH_FILES = { ...PLAN, attachments: { Wijken: { count: 0, bytes: 0 }, Meldingen: { count: 38, bytes: 1288490189 } } }
+
+	it('names the attachments and their size per table, and what became of them', () => {
+		expect(planRows(WITH_FILES)[1].attachments).toEqual({ count: 38, bytes: 1288490189 })
+		expect(readableSize(1288490189)).toBe('1.2 GB')
+		expect(readableSize(2048)).toBe('2 KB')
+		expect(readableSize(0)).toBe('0 B')
+
+		const done = { state: 'completed', report: { tables: [{ table: 'Meldingen', pass: 'rows', created: 38, files: 36, filesSkipped: 3, filesTooLarge: 2 }] } }
+		expect(jobTables(WITH_FILES, done)[1]).toEqual({ table: 'Meldingen', status: 'done', records: 38, failed: 0, files: 36, filesTooLarge: 2, filesNotWritten: 1 })
+	})
+
+	it('shows the board\'s remark in step 2 and the files in the outcome', async () => {
+		axios.post.mockReset()
+		axios.post.mockResolvedValueOnce({ data: WITH_FILES }).mockResolvedValueOnce({
+			data: {
+				id: 8,
+				state: 'completed',
+				report: { tables: [{ table: 'Wijken', pass: 'rows', created: 12 }, { table: 'Meldingen', pass: 'rows', created: 38, files: 36, filesSkipped: 2, filesTooLarge: 2 }] },
+			},
+		})
+		const wrapper = mount(WholeBaseImport)
+		const file = new File(['{}'], 'base.json', { type: 'application/json' })
+		const input = wrapper.find('[data-test="base-file"]')
+		Object.defineProperty(input.element, 'files', { value: [file] })
+		await input.trigger('change')
+		await wrapper.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('[data-test="base-attachments-Meldingen"]').text()).toBe('attachments become files (1.2 GB)')
+		expect(wrapper.find('[data-test="base-attachments-Wijken"]').exists()).toBe(false)
+
+		await wrapper.find('[data-test="base-confirm"]').trigger('click')
+		await flushPromises()
+
+		const outcome = wrapper.find('[data-test="base-outcome-Meldingen"]').text()
+		expect(outcome).toContain('files')
+		expect(outcome).toContain('attachments too large (skipped)')
+		expect(outcome).not.toContain('not written')
 	})
 })

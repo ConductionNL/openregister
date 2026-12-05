@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/faceting-configuration/spec.md
+ * @spec openspec/specs/faceting-configuration/spec.md
  */
 
 declare(strict_types=1);
