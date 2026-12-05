@@ -87,18 +87,17 @@ silently completing) when it cannot do its work.
 - [x] 6.4 `openregister.write-file` (lib/Service/Flow/Nodes/WriteFileNode.php, tests/Unit/Service/Flow/Nodes/WriteFileNodeTest.php; live 5 Dec on NC 34 + PG 16: listed in /api/flow/node-catalog, a manual run wrote receipt-A-1042.txt on the object, an unknown object failed the run naming it)
 - [x] 6.5 `openregister.javascript` — sandboxing decided and written down BEFORE (as `openregister.code`, lib/Service/Flow/Nodes/CodeNode.php; the sandbox is decided in openspec/changes/flow-code-step-in-a-sidecar/design.md: the code runs in a sidecar, never in the PHP process)
       implementation; this one executes caller-supplied code.
-- [ ] 6.6 `openconnector.synchronization`
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+- [x] 6.6 `openconnector.synchronization` (as `openconnector.synchronization-run`, ConductionNL/integriq `lib/Flow/SynchronizationRunNode.php`, registered through `RegisterFlowNodesEvent` in `lib/Flow/FlowNodeListener.php`; failure path `tests/Unit/Flow/SynchronizationRunNodeTest.php::testFailedSynchronizationRaises` and `testCeilingBreachRaisesAndNeverTruncates`; the proposal's table already lists it as existing. Checked on integriq development 0a8a6cb6, pipelinq overflow 5 Dec.)
 - [ ] 6.7 `openconnector.extend-external-input`
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Not blocked by access (pipelinq overflow, 5 Dec): ConductionNL/openconnector is now ConductionNL/integriq, which a lane attaches like any fleet repo. The rule lives in integriq's `EndpointService::processRules()`; `lib/Flow/FetchFileNode.php` is the pattern (a rule reference run per item, a `FlowNodeException` naming the rule, `onError`).
 - [ ] 6.8 `openconnector.download`
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Not blocked by access (pipelinq overflow, 5 Dec): ConductionNL/openconnector is now ConductionNL/integriq, which a lane attaches like any fleet repo. The rule lives in integriq's `EndpointService::processRules()`; `lib/Flow/FetchFileNode.php` is the pattern (a rule reference run per item, a `FlowNodeException` naming the rule, `onError`).
 - [ ] 6.9 `openconnector.fileparts-create` and `openconnector.filepart-upload`
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Not blocked by access (pipelinq overflow, 5 Dec): ConductionNL/openconnector is now ConductionNL/integriq, which a lane attaches like any fleet repo. The rule lives in integriq's `EndpointService::processRules()`; `lib/Flow/FetchFileNode.php` is the pattern (a rule reference run per item, a `FlowNodeException` naming the rule, `onError`).
 - [x] 6.10 Assert the engine still references no app id and no specific node type. (tests/Unit/Service/Flow/FlowEngineHasNoAppKnowledgeTest.php)
 - [ ] 6.11 Re-run the vocabulary comparison from the proposal and confirm only
       `custom` remains without a node.
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Not blocked by access (pipelinq overflow, 5 Dec): ConductionNL/openconnector is now ConductionNL/integriq, which a lane attaches like any fleet repo. The rule lives in integriq's `EndpointService::processRules()`; `lib/Flow/FetchFileNode.php` is the pattern (a rule reference run per item, a `FlowNodeException` naming the rule, `onError`).
 
 ## 7. Verification
 
@@ -108,4 +107,4 @@ silently completing) when it cannot do its work.
 - [ ] 7.2 Confirm the mapping-parity test from 1.4 is still meaningful after
       consolidation — with one implementation left it can no longer compare two,
       so replace it with a fixture asserting the retained behaviours.
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Not blocked by access (pipelinq overflow, 5 Dec): ConductionNL/openconnector is now ConductionNL/integriq, which a lane attaches like any fleet repo. The rule lives in integriq's `EndpointService::processRules()`; `lib/Flow/FetchFileNode.php` is the pattern (a rule reference run per item, a `FlowNodeException` naming the rule, `onError`).
