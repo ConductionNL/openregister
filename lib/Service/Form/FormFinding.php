@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
+use OCA\OpenRegister\Exception\FormSubmitRefusedException;
+
 /**
  * A finding as the validator reports it and an upload refusal carries it.
  *
@@ -46,8 +48,25 @@ final class FormFinding {
 	 * The finding in the shape the API returns.
 	 *
 	 * @return array{property: string, code: string, message: string}
+	 *
+	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function toArray(): array {
 		return ['property' => $this->property, 'code' => $this->code, 'message' => $this->message];
 	}//end toArray()
+
+	/**
+	 * The 422 refusal that carries this finding alone.
+	 *
+	 * @return FormSubmitRefusedException The refusal, its message the finding's.
+	 *
+	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 */
+	public function refusal(): FormSubmitRefusedException {
+		return new FormSubmitRefusedException(
+			message: $this->message,
+			status: 422,
+			findings: [$this->toArray()]
+		);
+	}//end refusal()
 }//end class
