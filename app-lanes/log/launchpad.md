@@ -8,3 +8,4 @@ DONE
 - 2026-12-05T11:49:37Z START OVERFLOW openregister/tasks-progress-report branch app-lane/launchpad/tasks-progress-report (4.2: the inbox applies the overdue link's flow, node and overdue filters)
 - 2026-12-05T11:58:10Z MERGED nextcloud-vue#2858 (Release unblocked: intlCache.spec.js import order); openregister/tasks-progress-report 4.2 waits on -dev.15 for nc-vue#2853
 - 2026-12-05T12:07:18Z OVERFLOW openregister/tasks-progress-report: 4.2 green live (NC34+PG16, nc-vue development), BOARD none (no board for the progress page), archived on branch app-lane/launchpad/tasks-progress-report; PR waits on nc-vue -dev.15 for the lockfile bump
+- 2026-12-05T12:08:31Z START OVERFLOW openregister/record-star-follow-and-unread-on-screen branch app-lane/launchpad/record-star-follow-and-unread-on-screen (3.1 follow column on with nc-vue#2847 once -dev.15 is out; 4.3; or-12 silent since 09:45Z)
