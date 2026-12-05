@@ -3,3 +3,6 @@ PHASE 1 BUILD
 - 2026-12-05T08:57:06Z BUILD: scope = 1 open change (admin-configuration-store). Its only open task 1.3 has no code left; it waits on openregister#11533, now merged on OR main. Nothing to build; 1.3 is verified live in TESTING.
 PHASE 2 BOARD COMPARISON
 - 2026-12-05T09:07:03Z START admin-configuration-store branch app-lane/larpinq/admin-configuration-store (TESTING 1.3: store.spec live on NC34+PG16, OR main 98f57bc7)
+- 2026-12-05T09:23:18Z BOARD LrStore compared at 1440 (live NC34+PG16 vs design-system board): fixed in larpinq#1234 the raw kind ids on the chips and the stale nl lead. Left for nextcloud-vue CnStorePage (NOTE in queue): category chips with counts, card icon + contents/version rows, view toggles, Downloaden, pagination, search placeholder.
+PHASE 3 TESTING
+- 2026-12-05T09:23:18Z TESTING admin-configuration-store: store.spec 5 passed 1 fixme x3, check:manifest PASS, npm run lint 0 errors; 1.3 ticked in larpinq#1234. composer check:strict running.
