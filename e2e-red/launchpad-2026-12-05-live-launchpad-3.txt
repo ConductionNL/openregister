@@ -13,3 +13,4 @@
   - pass 2 --workers=1 (the 33 files, 289 tests, 31.2 min): 284 passed, 1 red, 1 skipped, 3 not run.
   - The red: embedded-analytics:544 = RIG (my webpack-only rebuild for #3524 wiped the embed SDK); after npm run build:embed-sdk the whole file 11/11 green.
 # Result whole suite on e6a02c16 / 425ebd68: one app red (or-absent console errors from runtime dashboard menu entries), fixed in launchpad#3524 (MERGE PLEASE); everything else sandbox or rig.
+# Newman on 425ebd68 + #3524 (same rig): 185 requests, 256/256 assertions, 0 failed.
