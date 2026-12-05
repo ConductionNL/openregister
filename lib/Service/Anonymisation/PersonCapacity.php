@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/specs
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 /**
  * Reads the policy and the officials once, then suggests per occurrence.
  *
- * @spec openspec/changes/detection-knows-the-person/specs
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
  */
 class PersonCapacity {
 	/**
@@ -53,7 +53,7 @@ class PersonCapacity {
 	 *
 	 * @return callable(string $name, string $context): array{capacity: string, capacitySource: string}
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The shipped default policy, as detection reads it.
 	 */

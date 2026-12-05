@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 /**
  * Validate the `handoffContract` binding block on an implementing schema.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: Kind contract binding on the implementing schema)
  */
 class HandoffContractBindingValidator implements HandoffContractBindingValidatorInterface {
@@ -75,7 +75,7 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 *
 	 * @return array<int, array{code: string, message: string}> Aggregated errors (empty = valid).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Implementer omits a mandatory contract field)
 	 */
 	public function validate(array $schema): array {
@@ -124,7 +124,7 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 *
 	 * @return bool True when the kind is completely + validly bound.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Implementer binds all mandatory contract fields)
 	 */
 	public static function isCompleteBinding(HandoffKindBinding $kind): bool {
@@ -150,7 +150,7 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 *
 	 * @return array<int, array{code: string, message: string}> The kind's errors.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Implementer omits a mandatory contract field)
 	 */
 	private function kindErrors(HandoffKindBinding $binding, array $implemented): array {
@@ -175,7 +175,7 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 *
 	 * @return array<int, array{code: string, message: string}> The field map's errors.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Implementer omits a mandatory contract field)
 	 */
 	private function fieldMapErrors(HandoffKindBinding $binding): array {
@@ -289,7 +289,7 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 *
 	 * @return array<int, string> The implemented type URIs (own markers only).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Kind contract binding on the implementing schema)
 	 */
 	private function implementedTypes(array $schema): array {

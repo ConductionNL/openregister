@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * Freeze an object on entering a state that declares it.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  *
  * @template-implements IEventListener<ObjectTransitionedEvent>
  */
@@ -68,7 +68,7 @@ class StateEntryFreezeListener implements IEventListener {
 	 * @param EventSchemaLookup         $lookup     The schema, register and object tables, and the logger.
 	 * @param AuditTrailMapperInterface $auditTrail Where the freeze is recorded.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly EventSchemaLookup $lookup,
@@ -83,7 +83,7 @@ class StateEntryFreezeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
@@ -125,7 +125,7 @@ class StateEntryFreezeListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public static function stateFreezes(Schema $schema, string $state): bool {
 		$lifecycle = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
@@ -150,7 +150,7 @@ class StateEntryFreezeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	private function freeze(ObjectEntity $object, Schema $schema, ObjectTransitionedEvent $event): void {
 		$register = $this->lookup->catalog->registers()->find(id: (string)$object->getRegister());

@@ -70,7 +70,7 @@ use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
 use OCA\OpenRegister\Service\Serializer\SchemaObjectCounts;
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
-use OCA\OpenRegister\Service\Hardening\LastAdministratorGuard;
+use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -2045,7 +2045,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no schema matches.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function schemaInRegister(mixed $schemaRef, ?Register $register): Schema {
 		return (new SchemaRefInRegister(schemas: $this->schemaMapper))->find(schemaRef: $schemaRef, register: $register);
