@@ -79,7 +79,13 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objectService The RBAC/tenant-scoped, audited object store.
+	 * The transfer records are the archive process's own bookkeeping: the daily
+	 * TransferCheckJob, TransferExecutionJob and the outcome recorder write them
+	 * without a user session, and every endpoint over them is admin-only. So
+	 * they are read and written without RBAC or tenancy, as DestructionCheckJob
+	 * writes its destruction lists.
+	 *
+	 * @param ObjectOperationsInterface $objectService The audited object store.
 	 * @param LoggerInterface $logger Structured logging.
 	 */
 	public function __construct(
@@ -112,7 +118,9 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::REGISTER_SLUG, schema: self::TRANSFER_SCHEMA_SLUG),
 				uuid: self::uuidOrNull(uuid: $uuid)
-			)
+			),
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		return self::rendered(object: $saved);
@@ -158,7 +166,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 			return [];
 		}
 
-		return array_values(array_filter($rows, static fn (mixed $row): bool => is_array($row) === true));
+		return $rows;
 	}//end listTransferLists()
 
 	/**
@@ -185,7 +193,9 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 		}
 
 		$saved = $this->objectService->createObject(
-			data: self::dated(proof: $proof) + ['@self' => ['register' => self::REGISTER_SLUG, 'schema' => self::PROOF_SCHEMA_SLUG]]
+			data: self::dated(proof: $proof) + ['@self' => ['register' => self::REGISTER_SLUG, 'schema' => self::PROOF_SCHEMA_SLUG]],
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		return self::rendered(object: $saved);
@@ -285,7 +295,9 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 		try {
 			return WriteCause::asLookup(fn () => $this->objectService->find(
 				id: $uuid,
-				options: new ObjectFindOptions(register: self::REGISTER_SLUG, schema: self::TRANSFER_SCHEMA_SLUG)
+				options: new ObjectFindOptions(register: self::REGISTER_SLUG, schema: self::TRANSFER_SCHEMA_SLUG),
+				_rbac: false,
+				_multitenancy: false
 			));
 		} catch (\Throwable $e) {
 			return null;
@@ -297,12 +309,22 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 *
 	 * @param array<string, string> $filters The filters.
 	 *
-	 * @return array<mixed> The rows.
+	 * @return array<int, array<string, mixed>> The rows, each with its uuid.
 	 *
 	 * @throws \Throwable When the store cannot be read.
 	 */
 	private function rows(array $filters): array {
-		return $this->objectService->findAll(config: ['filters' => $filters]);
+		$rows = [];
+		foreach ($this->objectService->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false) as $row) {
+			// findAll answers entities; an array row is kept as it is.
+			if ($row instanceof ObjectEntity) {
+				$rows[] = self::rendered(object: $row);
+			} elseif (is_array($row) === true) {
+				$rows[] = $row;
+			}
+		}
+
+		return $rows;
 	}//end rows()
 
 	/**

@@ -297,20 +297,38 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 *
 	 * @param array<int, ObjectEntity> $objects The objects.
 	 *
-	 * @return list<array{uuid: string|null, schema: mixed, register: mixed}> The references.
+	 * @return list<array{uuid: string|null, schema: mixed, register: mixed}> The references, ids as integers.
 	 */
 	private static function referencesOf(array $objects): array {
 		$objectReferences = [];
 		foreach ($objects as $object) {
 			$objectReferences[] = [
 				'uuid' => $object->getUuid(),
-				'schema' => $object->getSchema(),
-				'register' => $object->getRegister(),
+				'schema' => self::idOf(value: $object->getSchema()),
+				'register' => self::idOf(value: $object->getRegister()),
 			];
 		}
 
 		return $objectReferences;
 	}//end referencesOf()
+
+	/**
+	 * A register or schema id as the integer the edepotTransfer schema declares.
+	 *
+	 * The object entity hands its register and schema back as strings; stored as
+	 * such, the transfer list fails validation and is never persisted.
+	 *
+	 * @param mixed $value The id as the object entity holds it.
+	 *
+	 * @return mixed The integer id, or the value unchanged when it is not numeric.
+	 */
+	private static function idOf(mixed $value): mixed {
+		if (is_string($value) === true && ctype_digit($value) === true) {
+			return (int)$value;
+		}
+
+		return $value;
+	}//end idOf()
 
 	/**
 	 * The configured package format (zip default | bagit).
