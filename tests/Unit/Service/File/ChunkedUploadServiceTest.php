@@ -373,6 +373,30 @@ class ChunkedUploadServiceTest extends TestCase {
 	}//end testCompletionCreatesTheFileWithTheDeclaredChecksum()
 
 	/**
+	 * A file write that closes the stream it was handed, as Nextcloud's does, still completes the upload.
+	 *
+	 * @return void
+	 */
+	public function testCompletionSurvivesAWriteThatClosesTheStream(): void {
+		$bytes   = 'aaaaaaaaaabbbbb';
+		$session = $this->session(size: 15, partSize: 10, sha256: hash('sha256', $bytes));
+		$service = $this->service();
+		$service->storePart(session: $session, n: 1, bytes: 'aaaaaaaaaa');
+		$service->storePart(session: $session, n: 2, bytes: 'bbbbb');
+
+		$created = $this->createMock(File::class);
+		$this->files->expects($this->once())->method('addFile')->willReturnCallback(
+			static function (FileTarget $target, FileUpload $upload) use ($created): File {
+				fclose($upload->content);
+				return $created;
+			}
+		);
+		$this->sessions->expects($this->once())->method('delete')->with($session);
+
+		$this->assertSame(expected: $created, actual: $service->complete(session: $session, object: $this->object()));
+	}//end testCompletionSurvivesAWriteThatClosesTheStream()
+
+	/**
 	 * One part altered in transit: 409 naming the checksum, no file, parts kept.
 	 *
 	 * @return void
