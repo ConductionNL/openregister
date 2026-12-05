@@ -399,10 +399,20 @@ that number is read, so "done" is a measurement rather than an opinion.
       bound of 1 counts more than the object write and needs a narrower
       counter before it can gate. NOTE in COORDINATOR-QUEUE.md.)
 
-- [ ] **Task 12 — verify through the UI, not just the API.**
+- [x] **Task 12 — verify through the UI, not just the API.**
       An API-green measurement is not a UI-green measurement. Confirm on a
       fresh browser session against the live instance that a create through
       the actual form returns inside the budget.
+      (Done 5 Dec, or-10 run 3, Nextcloud 34 + PostgreSQL 16, OpenRegister
+      main 2.2.0-dev.70 with the object index (#12037): a fresh Playwright
+      browser context logs in, opens register Perf, schema Perf plain via
+      View objects, and creates 20 objects through Add Perf plain, filling
+      `name` in the properties table and pressing Create. Timed from the
+      request to the end of the `POST /api/v1/objects/35/100` response:
+      all 20 answered 201, median 269 ms, p95 330 ms, max 339 ms, with
+      the host at load 1.35. The same form under a loaded host (load 5 to
+      11 from other jobs) measured median 426 ms, p95 593 ms, so the
+      budget holds on an idle host and not under contention.)
 
 ## Housekeeping (independent of the budget, worth doing here)
 
