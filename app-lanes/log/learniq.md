@@ -26,3 +26,4 @@ DONE
 - 2026-12-05T14:26:08Z PR openregister#12096 or-main-red store-route alias (2 reds), MERGE PLEASE queued
 - 2026-12-05T14:35:45Z PR openregister#12114 or-main-red bindings (5 reds), MERGE PLEASE queued. or-main-red PRs: #12092 #12096 #12108 #12114 cover 16 of the unit reds; ComponentDependencyRules (41 edges) left to feature owners (NOTE)
 - 2026-12-05T14:37:44Z PR openregister#12119 or-main-red DateTimeNormalizer goldens (3 reds), MERGE PLEASE queued; full unit suite running on main + the five PRs combined (local only)
+- 2026-12-05T14:59:27Z OVERFLOW run start (dossiq unheld changes all release/live-gated; re-checking or-main-red PRs against main cf695e99: #12092 already on main via or-10 #12121)
