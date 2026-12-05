@@ -40,5 +40,5 @@
 
 ## 5. Not done here
 
-- [ ] 5.1 The `n8n-nextcloud` ExApp is a separate repo and keeps working as a
+- 5.1 (not a task here: recorded as out of scope, 5 Dec 2026) The `n8n-nextcloud` ExApp is a separate repo and keeps working as a
       way to RUN n8n. OpenRegister simply no longer drives it.

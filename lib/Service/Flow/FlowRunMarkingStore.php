@@ -181,7 +181,7 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 *
 	 * @return array{consumed: array<int, string>, produced: array<int, string>} The delta.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function lastDelta(): array {
 		return $this->lastDelta;
@@ -196,7 +196,7 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function syncCommitted(array $marking): void {
 		$this->run->setMarking($this->normalise(places: $marking));

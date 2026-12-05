@@ -43,7 +43,7 @@ use Throwable;
  * Every source is read on its own: one that cannot be read leaves out its
  * warnings and is logged, it never fails the preview.
  *
- * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
  */
 class RenameReferenceWarnings {
 
@@ -70,7 +70,7 @@ class RenameReferenceWarnings {
 	 *
 	 * @return list<array{kind: string, id: mixed, name: string|null, names: string, op: string, paths: list<string>}> The warnings.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
 	public function forPlan(array $plan): array {
 		$renamed = self::renamedNames(plan: $plan);
@@ -109,7 +109,7 @@ class RenameReferenceWarnings {
 	 *
 	 * @return list<array{op: string, name: string}> The renamed names, each once per op.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
 	public static function renamedNames(array $plan): array {
 		$names = [];
@@ -138,7 +138,7 @@ class RenameReferenceWarnings {
 	 *
 	 * @return list<string> The paths, `$` for the document itself.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
 	public static function pathsNaming(mixed $value, string $name, string $path = '$'): array {
 		if ($name === '') {

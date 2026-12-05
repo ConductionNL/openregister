@@ -1026,7 +1026,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array The schema.
 	 *
-	 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md
+	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
 	private function inRequestedLanguage(array $schemaArr): array {
 		$language = PropertyTitles::requestedLanguage(

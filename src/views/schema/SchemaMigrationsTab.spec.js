@@ -2,7 +2,7 @@
  * The schema migrations tab: a field or record-type rename is previewed before it
  * runs, the run list shows what ran, and a finished run rolls back.
  *
- * @spec openspec/changes/modelling-rename-without-loss/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#3.1
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
