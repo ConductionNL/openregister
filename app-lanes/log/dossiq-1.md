@@ -15,3 +15,4 @@ PHASE 4 ARCHIVE
 - method-decomposition: all four phases done in this run; zgw-service-split-by-concern continues on its own branch
 - 2026-12-05T13:37:40Z TESTING found red: case schema rejected by OR main (undeclared handle verb from #8266); fix PR dossiq#8278 verified live, merge refused, MERGE PLEASE queued
 - 2026-12-05T13:47:29Z zgw-service-split-by-concern: PR dossiq#8273 now also carries task 1 part (resolvePathUuid off ZgwService, via ZrcCaseParts); getRequestBody/updateCachedBodyField/buildBaseUrl open (shared body state; a mechanical buildBaseUrl move broke 36 tests and 3 CBO limits, needs its own slice)
+- 2026-12-05T13:47:33Z TESTING live: ESLint 0 errors; demo seed + browser smoke (dashboard, cases 26, tasks 26, case detail) green with #8278; ZGW OAS 59/177 assertions red after #8278 (business-rule gaps, not this lane's changes); Decision/Approvals smoke not run (decidiq not installed)
