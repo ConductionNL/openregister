@@ -142,6 +142,7 @@ DOMAIN_ORDER=(
     "lifecycle-side-moves"
     "import-run-readback"
     "app-harvest"
+    "semantic-object-handoff"
     "organisation-from-property"
     "webhook-lifecycle"
 )
@@ -311,6 +312,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # app-harvest-fetchers-and-flow-node 8.2: source types, a scheduled source refused without runAs (422),
     # the source's flow and sync now returning a run id, the conflicts list, a resolve and its refusals.
     [app-harvest]="$REPO_ROOT/tests/newman/openregister-app-harvest.postman_collection.json"
+    # semantic-object-handoff-engine 6.2: availability and execute: available, executed with provenance both
+    # ways, unavailable (409), queued (202 parked), not declared (404), forbidden (403).
+    [semantic-object-handoff]="$REPO_ROOT/tests/newman/openregister-semantic-object-handoff.postman_collection.json"
     # object-organisation-from-a-property 1.3: an object takes its organisation from the property its schema
     # names; a user of only the other organisation does not see it; the 403 non-member and 422 unknown bodies.
     [organisation-from-property]="$REPO_ROOT/tests/newman/openregister-organisation-from-property.postman_collection.json"
