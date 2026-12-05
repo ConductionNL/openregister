@@ -12,11 +12,12 @@
 			<NcTextField v-model="form.schemas" :label="t('openregister', 'Schemas')" data-test="mc-schemas" />
 			<NcTextField v-model="form.expiresAt" type="date" :label="t('openregister', 'Expires')" data-test="mc-expires" />
 			<div class="machine-credentials__verbs">
-				<NcCheckboxRadioSwitch v-for="verb in verbs"
+				<NcCheckboxRadioSwitch
+v-for="verb in verbs"
 					:key="verb.id"
-					:model-value="form.verbs.includes(verb.id)"
+					:modelValue="form.verbs.includes(verb.id)"
 					:data-test="`mc-verb-${verb.id}`"
-					@update:model-value="toggleVerb(verb.id, $event)">
+					@update:modelValue="toggleVerb(verb.id, $event)">
 					{{ verb.label }}
 				</NcCheckboxRadioSwitch>
 			</div>
@@ -65,7 +66,8 @@
 					<td>{{ formatLastUsed(firstToken(account).lastUsed) }}</td>
 					<td>
 						<span v-if="account.enabled === false">{{ t('openregister', 'Revoked') }}</span>
-						<NcButton v-else
+						<NcButton
+v-else
 							variant="error"
 							:data-test="`mc-revoke-${account.uid}`"
 							@click="revoke(account)">
