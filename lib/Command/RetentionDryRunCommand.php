@@ -64,6 +64,8 @@ class RetentionDryRunCommand extends Command {
 	/**
 	 * Configure the command.
 	 *
+	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 *
 	 * @return void
 	 */
 	protected function configure(): void {
