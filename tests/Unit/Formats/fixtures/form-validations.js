@@ -1,3 +1,4 @@
+/* eslint-disable -- a verbatim copy of the form client's validators, kept as the client ships them so the PHP format tests compare against the real code. */
 import { isValidPhoneNumber } from 'libphonenumber-js';
 
 const validateEmail = (email) => {
