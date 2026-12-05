@@ -35,6 +35,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * One run of the rematerialise-calculations command over a (register, schema).
+ *
+ * @spec openspec/specs/computed-fields/spec.md
  */
 final class RematerialiseRun {
 

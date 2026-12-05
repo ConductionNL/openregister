@@ -50,11 +50,15 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Reads the rows, resolves references and aggregates,
  *   asks the update right and saves; each collaborator is one of those steps.
  * @SuppressWarnings(PHPMD.TooManyMethods)          The row walk is split into one step per method.
+ *
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class CalculationRematerialiser {
 
 	/**
 	 * The most objects the endpoint recomputes within the request; more are queued.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public const SYNC_LIMIT = 500;
 
@@ -138,6 +142,8 @@ class CalculationRematerialiser {
 	 * @param RecomputeSelection $selection The rows.
 	 *
 	 * @return ObjectEntity[] The rows.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function rows(RematerialiseRun $run, RecomputeSelection $selection): array {
 		$table = new RegisterSchema(register: $run->register, schema: $run->schema);
@@ -173,6 +179,8 @@ class CalculationRematerialiser {
 	 * @param ObjectEntity     $entity The row.
 	 *
 	 * @return bool True when the row may be recomputed.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function mayUpdate(RematerialiseRun $run, ObjectEntity $entity): bool {
 		if ($run->actor === null) {
@@ -257,6 +265,8 @@ class CalculationRematerialiser {
 	 * @param ObjectEntity $entity The row.
 	 *
 	 * @return array<string, mixed> The payload.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function payloadWithReferences(RematerialiseRun $run, ObjectEntity $entity): array {
 		$payload = (new CalculationPayload())->withSelf(data: ($entity->getObject() ?? []), entity: $entity);
@@ -279,6 +289,8 @@ class CalculationRematerialiser {
 	 * @param array<string, mixed> $row The row: entity and payload.
 	 *
 	 * @return array<string, mixed>|null The payload, or null when an aggregate failed.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function payloadWithAggregates(RematerialiseRun $run, array $row): ?array {
 		$outcome = $this->evaluation->aggregates->resolveOutcome(
@@ -303,6 +315,8 @@ class CalculationRematerialiser {
 	 * @param string                $uuid   The row's uuid.
 	 *
 	 * @return string[] The lines.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function aggregateFailureMessages(array $failed, string $uuid): array {
 		$messages = [];
@@ -321,6 +335,8 @@ class CalculationRematerialiser {
 	 * @param string[]         $messages The error lines.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function reportFailedAggregates(RematerialiseRun $run, string $uuid, array $messages): void {
 		$run->fail(id: $uuid, reason: RecomputeResult::REASON_AGGREGATE);
@@ -362,6 +378,8 @@ class CalculationRematerialiser {
 	 * @param array<string, mixed> $row The row: entity, stored data and payload.
 	 *
 	 * @return array<string, mixed> The evaluated values, by calculation name.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function recomputedValues(RematerialiseRun $run, array $row): array {
 		$values = [];
@@ -386,6 +404,8 @@ class CalculationRematerialiser {
 	 * @param RematerialiseRun $run The run.
 	 *
 	 * @return array<string, array> The calculations, by name.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function recomputableCalculations(RematerialiseRun $run): array {
 		$recomputable = [];
@@ -405,6 +425,8 @@ class CalculationRematerialiser {
 	 * @param array                $spec    The calculation.
 	 *
 	 * @return mixed The value.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function evaluatedValue(array $payload, array $spec): mixed {
 		$value = $this->evaluation->evaluator->evaluate($payload, $spec['expression'] ?? null);
@@ -423,6 +445,8 @@ class CalculationRematerialiser {
 	 * @param string           $message The error line.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function reportFailedCalculation(RematerialiseRun $run, string $uuid, string $message): void {
 		$run->fail(id: $uuid, reason: RecomputeResult::REASON_CALCULATION, message: $message);
@@ -577,6 +601,8 @@ class CalculationRematerialiser {
 	 * @param array<string, mixed> $row   The row: its stored data and the expected values, by name.
 	 *
 	 * @return array<int, string> The names that did not materialise.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private static function notMaterialised(array $after, array $row): array {
 		$missing = [];

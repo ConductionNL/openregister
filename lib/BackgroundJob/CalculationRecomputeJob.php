@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\Calculation\RecomputeSelection;
 
 /**
  * Recomputes a queued selection's calculated fields and writes the counts onto its run row.
+ *
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class CalculationRecomputeJob extends RecordedQueuedJob {
 
@@ -46,6 +48,8 @@ class CalculationRecomputeJob extends RecordedQueuedJob {
 	 * @param RecordedJobRuntime        $runtime        The scheduler clock and the recorder that writes the run row.
 	 * @param CalculationRematerialiser $rematerialiser Re-evaluates and saves the rows.
 	 * @param SchemaCatalogInterface    $catalog        Finds the register and schema by id.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
 		RecordedJobRuntime $runtime,

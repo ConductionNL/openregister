@@ -26,31 +26,43 @@ use OCA\OpenRegister\Command\RematerialiseRun;
 
 /**
  * The counts of one recompute, and each failed row with its reason.
+ *
+ * @spec openspec/specs/computed-fields/spec.md
  */
 final class RecomputeResult {
 
 	/**
 	 * The caller may not update the object.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public const REASON_FORBIDDEN = 'forbidden';
 
 	/**
 	 * No object of the schema has the id.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public const REASON_NOT_FOUND = 'not_found';
 
 	/**
 	 * An aggregate the calculations read could not be resolved.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public const REASON_AGGREGATE = 'aggregate';
 
 	/**
 	 * A calculation could not be evaluated.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public const REASON_CALCULATION = 'calculation';
 
 	/**
 	 * The save failed or did not materialise the new value.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public const REASON_SAVE = 'save';
 
@@ -62,6 +74,8 @@ final class RecomputeResult {
 	 * @param array<int, array{id: string, reason: string}> $failed    The failed rows.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
 		public readonly int $touched,
@@ -76,6 +90,8 @@ final class RecomputeResult {
 	 * @param RematerialiseRun $run The run.
 	 *
 	 * @return self The result.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public static function fromRun(RematerialiseRun $run): self {
 		return new self(touched: $run->touched, unchanged: $run->unchanged, failed: $run->failures);
@@ -85,6 +101,8 @@ final class RecomputeResult {
 	 * The answer the endpoint returns.
 	 *
 	 * @return array{touched: int, unchanged: int, failed: array<int, array{id: string, reason: string}>}
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function toArray(): array {
 		return ['touched' => $this->touched, 'unchanged' => $this->unchanged, 'failed' => $this->failed];

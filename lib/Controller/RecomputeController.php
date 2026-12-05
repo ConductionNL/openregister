@@ -46,6 +46,8 @@ use Throwable;
 
 /**
  * Recomputes the calculated fields of the selected objects, as the signed-in user.
+ *
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class RecomputeController extends Controller {
 
@@ -59,6 +61,8 @@ class RecomputeController extends Controller {
 	 * @param IUserSession              $userSession    The signed-in user, whose update right each object needs.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -117,6 +121,8 @@ class RecomputeController extends Controller {
 	 * @param string $actor The signed-in user.
 	 *
 	 * @return RecomputeSelection|null The selection, or null when it is ambiguous.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function selection(string $actor): ?RecomputeSelection {
 		$ids     = $this->request->getParam('ids');
@@ -145,6 +151,8 @@ class RecomputeController extends Controller {
 	 * @return RegisterSchema The pair.
 	 *
 	 * @throws Throwable When either is not found.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function table(string $register, string $schema): RegisterSchema {
 		$found = $this->catalog->registers()->find($register, _multitenancy: false);
@@ -165,6 +173,8 @@ class RecomputeController extends Controller {
 	 * @return JSONResponse `{run}` with status 202.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The request's own dry-run flag, carried into the job.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function queue(RegisterSchema $table, RecomputeSelection $selection, bool $dryRun): JSONResponse {
 		$argument = array_merge(

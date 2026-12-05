@@ -48,6 +48,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Re-evaluate every materialised calculation declared on a (register, schema).
  *
+ *
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class RematerialiseCalculationsCommand extends Command {
 

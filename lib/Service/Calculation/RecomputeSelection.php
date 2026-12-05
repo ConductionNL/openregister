@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Service\Calculation;
 
 /**
  * Exactly one selection: a list of ids, or the object list filters (none: the whole schema).
+ *
+ * @spec openspec/specs/computed-fields/spec.md
  */
 final class RecomputeSelection {
 
@@ -35,6 +37,8 @@ final class RecomputeSelection {
 	 * @param string|null             $actor   The user whose update right each object needs; null for the system.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function __construct(
 		public readonly ?array $ids,
@@ -47,6 +51,8 @@ final class RecomputeSelection {
 	 * Every object of the schema, as the system (the occ command).
 	 *
 	 * @return self The selection.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public static function wholeSchema(): self {
 		return new self(ids: null, filters: [], actor: null);
@@ -59,6 +65,8 @@ final class RecomputeSelection {
 	 * @param string|null        $actor The user asking, null for the system.
 	 *
 	 * @return self The selection.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public static function ofIds(array $ids, ?string $actor): self {
 		return new self(ids: array_values(array_unique(array_map('strval', $ids))), filters: [], actor: $actor);
@@ -71,6 +79,8 @@ final class RecomputeSelection {
 	 * @param string|null          $actor   The user asking, null for the system.
 	 *
 	 * @return self The selection.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public static function ofFilters(array $filters, ?string $actor): self {
 		return new self(ids: null, filters: $filters, actor: $actor);
@@ -80,6 +90,8 @@ final class RecomputeSelection {
 	 * The selection as a queued job argument.
 	 *
 	 * @return array{ids: array<int, string>|null, filters: array<string, mixed>, actor: string|null}
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function toArgument(): array {
 		return ['ids' => $this->ids, 'filters' => $this->filters, 'actor' => $this->actor];
@@ -91,6 +103,8 @@ final class RecomputeSelection {
 	 * @param array<string, mixed> $argument The argument.
 	 *
 	 * @return self The selection.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public static function fromArgument(array $argument): self {
 		$actor = null;
