@@ -138,12 +138,6 @@ class AnnotationNotificationListener implements IEventListener {
 			return;
 		}
 
-		// A note for named groups notifies nobody for now: a rule's recipients
-		// are not checked against the groups (a-timeline-entry-for-named-groups-only 2.2).
-		if ($event->getAudienceGroups() !== []) {
-			return;
-		}
-
 		$context = [
 			'noteId' => $event->getNoteId(),
 			'actorType' => $event->getActorType(),
