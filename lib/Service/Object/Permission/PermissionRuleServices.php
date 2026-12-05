@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
+use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -49,6 +50,8 @@ final class PermissionRuleServices {
 	 *                                                 grants nothing when that fails.
 	 * @param ?BreakGlassService     $breakGlass       Emergency takes on an object; absent means it is resolved
 	 *                                                 from the container, and none admits when that fails.
+	 * @param ?PartyRelationshipGrantResolver $relationshipGrants Dated access through a party relationship; absent means
+	 *                                                 it is resolved from the container, and none admits when that fails.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
@@ -60,6 +63,7 @@ final class PermissionRuleServices {
 		public readonly ?WriteElevationInterface $writeElevation = null,
 		public readonly ?PartyRoleSlotResolver $partyRoleSlots = null,
 		public readonly ?BreakGlassService $breakGlass = null,
+		public readonly ?PartyRelationshipGrantResolver $relationshipGrants = null,
 	) {
 	}//end __construct()
 }//end class

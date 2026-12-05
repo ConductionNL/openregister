@@ -876,6 +876,13 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public const BREAK_GLASS_ANNOTATION = 'x-openregister-break-glass';
 
 	/**
+	 * The relationship-grants annotation: the verbs a party relationship grants on the other party's records.
+	 *
+	 * @var string
+	 */
+	public const RELATIONSHIP_GRANTS_ANNOTATION = 'x-openregister-relationship-grants';
+
+	/**
 	 * The second-factor annotation: reading this schema's objects requires a verified second factor (REQ-IHC-003).
 	 *
 	 * @var string
