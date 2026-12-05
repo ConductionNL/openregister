@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace Unit\Service\Flow;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowTriggerMapperInterface;
@@ -77,7 +78,7 @@ class FlowLocatorScheduleEdgeTest extends TestCase {
 				$this->createMock(FlowTriggerMapperInterface::class),
 				$this->createMock(FlowVersionMapperInterface::class)
 			),
-			$this->createMock(ObjectOperationsInterface::class),
+			new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectOperationsInterface::class)),
 			$this->logger
 		);
 	}//end locator()
