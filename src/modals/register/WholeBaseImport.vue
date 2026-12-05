@@ -38,8 +38,39 @@
 				<p>{{ t('openregister', 'A base from {product} cannot be read yet. Export its tables as CSV or Excel and choose the file tile.', { product: productLabel }) }}</p>
 			</NcNoteCard>
 			<template v-else>
+				<template v-if="connects">
+					<label class="wholeBaseField">
+						<span>{{ t('openregister', 'URL') }}</span>
+						<input
+							v-model="address"
+							type="url"
+							data-test="base-address"
+							@input="plan = null">
+					</label>
+					<label class="wholeBaseField">
+						<span>{{ t('openregister', 'Base ID') }}</span>
+						<input
+							v-model="baseId"
+							type="text"
+							autocomplete="off"
+							data-test="base-id"
+							@input="plan = null">
+					</label>
+					<label class="wholeBaseField">
+						<span>{{ t('openregister', 'Personal token') }}</span>
+						<input
+							v-model="token"
+							type="password"
+							autocomplete="off"
+							data-test="base-token"
+							@input="plan = null">
+					</label>
+					<p class="wholeBaseHint">
+						{{ t('openregister', 'Only used for this import and forgotten afterwards.') }}
+					</p>
+				</template>
 				<label class="wholeBaseField">
-					<span>{{ t('openregister', 'Export of the base') }}</span>
+					<span>{{ connects ? t('openregister', 'Or the export of the base') : t('openregister', 'Export of the base') }}</span>
 					<input
 						type="file"
 						accept=".json,.zip"
@@ -48,7 +79,7 @@
 				</label>
 				<div class="wholeBaseRead">
 					<NcButton
-						:disabled="!file || busy"
+						:disabled="!canRead || busy"
 						data-test="base-read"
 						@click="readBase">
 						{{ t('openregister', 'Read base') }}
@@ -313,6 +344,9 @@ export default {
 		return {
 			product: BASE_PRODUCTS[0].id,
 			file: null,
+			address: 'https://app.nocodb.com',
+			baseId: '',
+			token: '',
 			plan: null,
 			readAt: null,
 			updateExisting: true,
@@ -344,6 +378,27 @@ export default {
 		 */
 		chosen() {
 			return BASE_PRODUCTS.find((option) => option.id === this.product) || BASE_PRODUCTS[0]
+		},
+
+		/**
+		 * Whether the chosen product can be read over its connection (base id and personal token).
+		 *
+		 * @return {boolean}
+		 */
+		connects() {
+			return this.chosen.connects === true
+		},
+
+		/**
+		 * Whether there is something to read: an export, or a base id with a token.
+		 *
+		 * @return {boolean}
+		 */
+		canRead() {
+			if (this.file) {
+				return true
+			}
+			return this.connects && this.baseId.trim() !== '' && this.token.trim() !== '' && this.address.trim() !== ''
 		},
 
 		/**
@@ -531,7 +586,13 @@ export default {
 		 */
 		baseForm() {
 			const form = new FormData()
-			form.append('file', this.file)
+			if (this.file) {
+				form.append('file', this.file)
+			} else {
+				form.append('address', this.address.trim())
+				form.append('baseId', this.baseId.trim())
+				form.append('token', this.token.trim())
+			}
 			form.append('format', this.product)
 			return form
 		},
@@ -724,6 +785,16 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
+}
+
+.wholeBaseField input:not([type='file']) {
+	width: 100%;
+	max-width: 480px;
+}
+
+.wholeBaseHint {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
 }
 
 .wholeBaseRead {

@@ -6829,9 +6829,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function countDeletedInTable(string $bareTableName, array $table, DeletedFilter $filter, array $access): int {
 		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$qb = $this->db->getQueryBuilder();
-		$selection = $qb->func()->count('*', 'cnt');
-		if ($filter->readsMarkers() === true) {
-			$selection = $deletedCol;
+		// Build the COUNT expression only when counting: a marker read selects the column itself.
+		$selection = $deletedCol;
+		if ($filter->readsMarkers() === false) {
+			$selection = $qb->func()->count('*', 'cnt');
 		}
 
 		$qb->select($selection);
@@ -11241,7 +11242,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @return Schema|null The schema, or null when absent or not found.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function findBulkSchema(mixed $id, ?Register $register = null): ?Schema {
 		if ($id === null) {

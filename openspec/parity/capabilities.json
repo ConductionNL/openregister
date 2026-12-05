@@ -3710,19 +3710,21 @@
    "area": "records",
    "name": "Select many records and change, delete or export them in one action.",
    "source": "competitor-derived",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "building",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Mass delete and mass copy on /tables: src/views/search/SearchIndex.vue:626 showMassDelete, :420 handleMassDelete; export disabled :620 showMassExport=false. Mass change only via API bulk#save appinfo/routes.php:1282 and bulk-jobs :1292 (committed from /operations).",
+    "evidence": "Tables page selection strip: Change a field and Run a step as one previewed bulk job (src/views/search/SearchIndex.vue bulkEdit/bulkTransitions/listQuery, CnIndexPage + CnBulkEditDialog), Select all N matching sends the page query, Export as job openregister:export-selection (lib/BulkAction/ExportSelectionAction.php) to one CSV under Exports/, mass delete and copy; a job left running links to /operations; outcome report download. Live e2e tests/e2e/ci/tables-bulk-jobs.spec.ts 2 passed (5 Dec 2026, NC 34 + PostgreSQL 16).",
+
     "change": "tables-bulk-jobs-and-file-search",
     "readOn": "2026-10-07",
-    "requirement": "openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs :: The Tables page runs bulk actions as jobs"
+    "requirement": "openspec/specs/bulk-action-jobs :: The Tables page runs bulk actions as jobs"
    },
-   "reachedOn": "/tables (delete, copy); API only for bulk change/export",
+   "reachedOn": "/tables (selection strip: Change a field, Run a step, Export, Copy, Delete)",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "Bulk export is switched off in the records table. Delivered by bulk-action-jobs; the missing part is specified in tables-bulk-jobs-and-file-search (spec round part 3, 2026-10-07).",
+   "note": "Built by tables-bulk-jobs-and-file-search on top of bulk-action-jobs (5 Dec 2026).",
+
    "objects-api": "partial",
    "directus": "yes",
    "strapi": "partial",
@@ -10761,7 +10763,7 @@
     "readOn": "2026-11-12",
     "requirement": [
      "openspec/changes/cross-app-semantic-references/specs/semantic-schema-references :: A property can reference a semantic type",
-     "openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff :: HandoffService executes conversions on top of SemanticTypeResolver"
+     "openspec/changes/archive/2026-12-05-semantic-object-handoff-engine/specs/semantic-object-handoff :: HandoffService executes conversions on top of SemanticTypeResolver"
     ],
     "plan": [
      "semantic-object-handoff-engine",

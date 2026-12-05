@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\HeldGrantAnswer;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Hardening\GrantHold;
+use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
 use OCP\AppFramework\Http;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,7 +38,7 @@ use stdClass;
 class HeldGrantAnswerTest extends TestCase {
 
 	/**
-	 * A container that answers the given service for GrantHold, or throws.
+	 * A container that answers the given service for the grant hold contract, or throws.
 	 *
 	 * @param mixed $service The service, or a Throwable to throw.
 	 *
@@ -46,7 +46,7 @@ class HeldGrantAnswerTest extends TestCase {
 	 */
 	private function container(mixed $service): ContainerInterface {
 		$container = $this->createMock(ContainerInterface::class);
-		$get       = $container->method('get')->with(GrantHold::class);
+		$get       = $container->method('get')->with(GrantHoldInterface::class);
 		if ($service instanceof \Throwable) {
 			$get->willThrowException($service);
 			return $container;
@@ -66,7 +66,7 @@ class HeldGrantAnswerTest extends TestCase {
 		$schema   = new Schema();
 		$document = ['authorization' => ['read' => ['iedereen']]];
 		$held     = ['id' => 'h-1', 'share' => 87.5, 'threshold' => 50];
-		$hold     = $this->createMock(GrantHold::class);
+		$hold     = $this->createMock(GrantHoldInterface::class);
 		$hold->expects($this->once())->method('hold')->with($schema, $document, 'admin')->willReturn($held);
 
 		$response = HeldGrantAnswer::for($this->container($hold), $schema, $document, 'admin');
@@ -89,7 +89,7 @@ class HeldGrantAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testGrantNotHeldAnswersNull(): void {
-		$hold = $this->createMock(GrantHold::class);
+		$hold = $this->createMock(GrantHoldInterface::class);
 		$hold->method('hold')->willReturn(null);
 
 		$this->assertNull(HeldGrantAnswer::for($this->container($hold), new Register(), ['title' => 'x'], 'admin'));

@@ -417,11 +417,10 @@ class ExampleSetPeople {
 		$today   = new DateTimeImmutable('today', new DateTimeZone((string) ($run->install->plan['timezone'] ?? 'UTC')));
 		$profile = $this->profiles->fromPerson(person: $person, today: $today);
 		// An adopted account only gains what it lacks; a created one gets the whole profile.
-		if ($held === 'adopted') {
-			$reasons = $this->profiles->fillMissing(uid: $uid, profile: $profile);
-		} else {
-			$reasons = $this->profiles->apply(uid: $uid, profile: $profile);
-		}
+		$reasons = match ($held === 'adopted') {
+			true => $this->profiles->fillMissing(uid: $uid, profile: $profile),
+			false => $this->profiles->apply(uid: $uid, profile: $profile),
+		};
 
 		foreach ($reasons as $reason) {
 			$run->report['dropped'][] = $reason;

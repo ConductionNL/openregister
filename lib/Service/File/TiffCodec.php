@@ -240,13 +240,11 @@ class TiffCodec {
 		foreach ($entries as $tag => [$type, $values]) {
 			$data = '';
 			foreach ($values as $value) {
-				if ($type === 3) {
-					$data .= pack('v', (int)$value);
-				} else if ($type === 4) {
-					$data .= pack('V', (int)$value);
-				} else {
-					$data .= pack('VV', $value[0], $value[1]);
-				}
+				$data .= match ($type) {
+					3 => pack('v', (int)$value),
+					4 => pack('V', (int)$value),
+					default => pack('VV', $value[0], $value[1]),
+				};
 			}
 
 			$head .= pack('vvV', $tag, $type, count($values));
@@ -641,11 +639,12 @@ class TiffCodec {
 					continue;
 				}
 
-				if (isset($table[$code]) === true) {
-					$entry = $table[$code];
-				} else if ($previous !== null && $code === count($table)) {
-					$entry = $previous . $previous[0];
-				} else {
+				$entry = match (true) {
+					isset($table[$code]) === true => $table[$code],
+					$previous !== null && $code === count($table) => $previous . $previous[0],
+					default => null,
+				};
+				if ($entry === null) {
 					return null;
 				}
 

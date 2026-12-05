@@ -6,12 +6,13 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * TABLES PAGE BULK JOBS: change one field on many records as one previewed job.
  *
- * openspec/changes/tables-bulk-jobs-and-file-search task 2.3. A reader opens the
+ * openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search task 2.3. A reader opens the
  * Tables page, picks a register and schema, ticks every row, chooses Change a
  * field, sets `prioriteit` to `hoog` and reads the preview: the rows that already
  * carry `hoog` are skipped and nothing is written yet. Applying it writes the
  * rest, and the API then reads `hoog` on every record. The browser sends one bulk
- * job, never a save per row.
+ * job, never a save per row. The outcome report downloads with every record
+ * once: the two already at `hoog` skipped, the rest applied.
  *
  * Export runs the same way: with every row ticked and "Select all N matching"
  * on, Export sends one bulk job whose selection is the page's query (not the
@@ -21,9 +22,10 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * Hermetic: it creates its own schema, register and records through the API
  * and removes them. Runs as the administrator from the shared storage state.
  *
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()
@@ -183,6 +185,22 @@ test.describe('Tables page bulk jobs', () => {
 			return ((await after.json()).results ?? []).map((o: { prioriteit?: string }) => o.prioriteit)
 		}, { timeout: 30_000 }).toEqual(ROWS.map(() => 'hoog'))
 		expect(rowSaves, 'one job, never a save per row').toHaveLength(0)
+
+		// The outcome report: every selected record once, the two that already read hoog skipped.
+		const [download] = await Promise.all([
+			page.waitForEvent('download'),
+			panel.locator('[data-testid="bulk-job-download"]').click(),
+		])
+		expect(download.suggestedFilename()).toMatch(/^bulk-job-.+\.csv$/)
+		const report = (await readFile(await download.path(), 'utf8')).trim().split('\n')
+		expect(report[0]).toBe('object,outcome,reason,schema version,added at commit')
+		// Cells are quoted; the object and outcome come first, before any reason that may hold a comma.
+		const cell = (raw: string) => raw.replace(/^"(.*)"$/, '$1').replace(/""/g, '"')
+		const outcomes = new Map(report.slice(1).map((line) => [cell(line.split(',')[0]), cell(line.split(',')[1])]))
+		expect([...outcomes.keys()].sort()).toEqual([...uuids].sort())
+		const skipped = uuids.filter((uuid, i) => ROWS[i].prioriteit === 'hoog')
+		expect(uuids.filter((uuid) => outcomes.get(uuid) === 'skipped').sort()).toEqual(skipped.sort())
+		expect(uuids.filter((uuid) => outcomes.get(uuid) === 'applied')).toHaveLength(ROWS.length - skipped.length)
 	})
 
 	test('Export sends the filtered set as one job and fills one CSV in Files', async ({ page }) => {

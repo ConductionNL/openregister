@@ -106,7 +106,7 @@ class ForeignTablePrefixTest extends TestCase {
 		$apps->method('isEnabledForUser')->willReturn(true);
 		$apps->method('isInstalled')->willReturn(true);
 		$session = $this->createMock(IUserSession::class);
-		// Nextcloud's own IUser::getUID() declares no return type, so an unstubbed mock answers null there.
+		// NC 34's IUser::getUID() has no return type, so an unstubbed mock answers null.
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$session->method('getUser')->willReturn($user);

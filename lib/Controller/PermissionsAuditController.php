@@ -600,7 +600,7 @@ class PermissionsAuditController extends Controller {
 	 *
 	 * @return Register|null The register a schema slug is looked up inside, or null without a filter.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function narrowedTo(?string $filter, array $registers): ?Register {
 		if ($filter === null || $filter === '' || count($registers) !== 1) {

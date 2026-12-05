@@ -654,7 +654,7 @@ class ContentSearchHandler {
 	 *
 	 * @return ObjectEntity[] The same rows.
 	 *
-	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/design.md
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function withMatchedFiles(array $rows): array {

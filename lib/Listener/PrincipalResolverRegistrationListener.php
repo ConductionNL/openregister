@@ -69,6 +69,7 @@ class PrincipalResolverRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof RegisterPrincipalResolversEvent) === false) {
 			return;

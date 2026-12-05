@@ -367,8 +367,8 @@ final class CoreListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function semanticProviders(IRegistrationContext $context): void {
-		foreach (SemanticProviderCacheListener::EVENTS as $semanticProviderEvent) {
-			$context->registerEventListener($semanticProviderEvent, SemanticProviderCacheListener::class);
+		foreach (SemanticProviderCacheListener::EVENTS as $providerEvent) {
+			$context->registerEventListener($providerEvent, SemanticProviderCacheListener::class);
 		}
 	}//end semanticProviders()
 

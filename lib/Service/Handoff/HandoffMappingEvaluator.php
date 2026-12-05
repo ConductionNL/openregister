@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 /**
  * Evaluate handoff mapping expressions to contract-field values.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: HandoffService executes conversions on top of SemanticTypeResolver)
  */
 class HandoffMappingEvaluator {
@@ -54,7 +54,7 @@ class HandoffMappingEvaluator {
 	 *
 	 * @return array<string, mixed> Contract field → evaluated value (fields evaluating to null are omitted).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Semantic references are carried, not copied)
 	 */
 	public function evaluate(array $mapping, HandoffMappingSource $source): array {
@@ -82,7 +82,7 @@ class HandoffMappingEvaluator {
 	 * @return mixed The evaluated value, or null when the expression yields nothing
 	 *               (e.g. `from` on an absent property without a `default`).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	private function evaluateExpression(array $expression, HandoffMappingSource $source): mixed {
@@ -157,7 +157,7 @@ class HandoffMappingEvaluator {
 	 *
 	 * @return string|null The reference UUID/identifier, or null when absent.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Semantic references are carried, not copied)
 	 */
 	private function carryReference(string $property, array $sourceData): ?string {
@@ -188,7 +188,7 @@ class HandoffMappingEvaluator {
 	 *
 	 * @return string The interpolated string.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	private function interpolate(string $template, array $data): string {

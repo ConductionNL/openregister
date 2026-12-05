@@ -4,7 +4,7 @@ import axios from '@nextcloud/axios'
  * task 2.2): the selection or the filtered set, one CSV per job, and that the
  * page turns the mass export on through it.
  *
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
  */
 import fs from 'fs'
 import path from 'path'

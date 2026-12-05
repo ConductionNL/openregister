@@ -4,7 +4,7 @@
  * one CSV in the user's Files under Exports, written on Nextcloud's background
  * jobs by the `openregister:export-selection` action.
  *
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'

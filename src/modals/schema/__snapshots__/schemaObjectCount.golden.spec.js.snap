@@ -20,7 +20,7 @@ exports[`DeleteSchemaObjects object count counts the objects of the schema on mo
 </slot-actions>
 <slot-default>
 <div>
-<p>Are you sure you want to delete<strong>all objects</strong>in the schema<strong>Books</strong>?</p>
+<p>t:Are you sure you want to delete all objects in the schema {schema}?</p>
 <div class="deletion-warning-section">
 </div>
 <div class="object-count-info">
@@ -48,7 +48,7 @@ exports[`DeleteSchemaObjects object count marks a failed count and logs it 1`] =
 </slot-actions>
 <slot-default>
 <div>
-<p>Are you sure you want to delete<strong>all objects</strong>in the schema<strong>Books</strong>?</p>
+<p>t:Are you sure you want to delete all objects in the schema {schema}?</p>
 <div class="no-objects-info">
 <x-schemastatsblock objectcount="0" objectstats="null" loading="false" failed="true" title="t:Objects in schema">
 </x-schemastatsblock>

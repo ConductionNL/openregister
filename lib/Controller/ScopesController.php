@@ -347,7 +347,7 @@ class ScopesController extends Controller {
 	 * @return Schema[] Schemas that should be reported on.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-5
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function resolveSchemas(?string $filter, ?Register $within = null): array {
 		if ($this->isFilter(filter: $filter) === true) {
@@ -368,7 +368,7 @@ class ScopesController extends Controller {
 	 *
 	 * @return Register|null The register, or null without a filter.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function narrowedTo(?string $filter, array $registers): ?Register {
 		if ($this->isFilter(filter: $filter) === false || count($registers) !== 1) {

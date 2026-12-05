@@ -42,7 +42,8 @@ Acceptance criteria
 
 ## 5. Quality and hand-off
 
-- [ ] 5.1 `composer check:strict` clean (PHPCS, PHPMD, Psalm, PHPStan); fix any pre-existing issues touched.
+- [x] 5.1 `composer check:strict` clean (PHPCS, PHPMD, Psalm, PHPStan); fix any pre-existing issues touched.
+  - Done (or-08, 5 Dec, overflow): on the change's own classes (`SchemaRefInRegister`, `RowSchemaRefsInRegister`, `SchemaNotInRegisterException`): PHPCS clean, PHPStan no errors, Psalm no errors, PHPMD clean after the one finding it raised (BooleanArgumentFlag on the `_rbac`/`_multitenancy` passthrough in `find()`/`findInRegister()`) got the documented suppression `SchemaMapperInterface` uses for the same flags; `php -l` clean. The change's 8 test classes pass: 34 tests, 100 assertions. The repo-wide `check:strict` stays red for reasons outside this change (PHPCS findings in other files; `check:modularity` asks to lower its baseline after improvements elsewhere; `check:migration-version` needs a base ref the shallow clone lacks); Psalm's three MissingOverrideAttribute findings in `RegisterScopedSchemaResolver` belong to register-scoped-slug-resolution, not this change.
 - [x] 5.2 Note in the PR that hermiq's `agent-core` widget sizing workaround can be revisited once this ships — it exists solely because of this bug. (In the PR body.)
 - [x] 5.3 Tell the hermiq chain this is merged AND released. `session-schema-declaration` lives in another repository, so Hydra's supervisor cannot gate it on this issue; the ordering is a human gate.
   - waiting (or-04, 5 Dec): the code is on main; the hermiq chain is told through COORDINATOR-QUEUE.md (NOTE or-04, 5 Dec). Tick once the OpenRegister release that carries it is out and hermiq's `session-schema-declaration` has been told.

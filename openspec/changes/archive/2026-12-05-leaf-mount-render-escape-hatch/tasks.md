@@ -2,10 +2,11 @@
 
 ## Ratification (do first)
 
-- [ ] Amend ADR-066 in `hydra/openspec/architecture/` with the mount escape-hatch
+- [x] Amend ADR-066 in `hydra/openspec/architecture/` with the mount escape-hatch
       clause (design.md "ADR-066 amendment text"): render may cross a Vue major
       via a mount hand-off; command boundary unchanged (ADR-041). Human review
       required before code.
+      > 5 Dec (hermiq lane): already done. hydra main (2ccf13a) `adr-066-cross-app-leaf-registration.md` is Accepted and "Amended 2026-07-26" with decision #7, "Render may cross a Vue major via a mount hand-off", which names this change as ratified and keeps the ADR-041 command boundary; decision #4 is amended to the renderMode-keyed render pair.
 
 ## openregister — server descriptor + discovery + parity
 
@@ -62,25 +63,31 @@
 
 ## hermiq — leaf migration (reference; fixes #44)
 
-- [ ] Expose `mount(el, props)` / `unmount(el)` from hermiq's init bundle that
+- [x] Expose `mount(el, props)` / `unmount(el)` from hermiq's init bundle that
       `createApp` the agent chat tab and the runs widget roots against `el`.
-- [ ] Flip the JS registration and the server `LeafDescriptor` to
+      > 5 Dec (hermiq lane): on hermiq development d2fccd7, `src/integration-leaf.js` roots its own Vue 3 app per host element (chat for `single-entity`, run widget for detail-page and dashboards), keyed by element, idempotent; `tests/vitest/integration-leaf-mount.spec.js` 10 passed.
+- [x] Flip the JS registration and the server `LeafDescriptor` to
       `renderMode: 'mount'`; drop the `tab`/`widget` SFC refs from the descriptor.
-- [ ] Live-verify on the Vue 2.7 host object page: chat tab + runs widget render
+      > 5 Dec (hermiq lane): the JS registration carries `renderMode: 'mount'` with `mount`/`unmount` and no `tab`/`widget`; `RegisterAgentLeafListener` declares `RENDER_MODE_MOUNT`. Live, OR's capabilities list `hermiq-agent` with `renderMode: mount`.
+- [x] Live-verify on the Vue 2.7 host object page: chat tab + runs widget render
       (no blank body, no `undefined` reads), unmount on tab switch, re-mount on
       object change.
+      > 5 Dec (hermiq lane), NC 34.0.6 + PostgreSQL 16, OR main 2f6ab824, hermiq development d2fccd7. OpenRegister is a Vue 3 app now, so the host is another Vue 3 bundle; the hand-off is the same. First run: Integrations > Agent on an object was BLANK and `mount()` was never called, because nextcloud-vue's `CnIntegrationWidget` mounted mount-mode leaves only in its single mode, not in the tab strip OR's object page uses. Fixed in nextcloud-vue#2890 (development fea9ee97). With that build: the run widget renders ("Run agent", "No runs yet"), `mount` on open, `unmount` on switching to Notes, `mount` again on return, and `unmount` + `mount` with the second object's id on picking another object; no leaf errors in the console. OR shows it once its lockfile takes the `@conduction/nextcloud-vue@dev` that carries #2890 (after 2.312.0-dev.22).
 
 ## decidesk — leaf migration
 
-- [ ] Expose `mount`/`unmount` from decidesk's init bundle; flip JS + server
+- [x] Expose `mount`/`unmount` from decidesk's init bundle; flip JS + server
       descriptor to `renderMode: 'mount'`; live-verify on the host object page.
+      > 5 Dec (hermiq lane): decidesk is decidiq now. On decidiq development a575167 both leaves, `decidesk-decisions` (Besluitvorming) and `decidiq-approval-chain` (Parafering), register `renderMode: 'mount'` with `mount`/`unmount` in JS and `RENDER_MODE_MOUNT` on the server; OR's capabilities list both as mount. Live on the same stack with nextcloud-vue#2890 built in: each renders its own panel ("No decision-making linked to this object yet", "No sign-off route on this object yet"), switching straight from one mount leaf to another unmounts the first and mounts the second, a non-mount tab unmounts, and another object re-mounts with its id; no leaf errors.
 
 ## openconnector — leaf migration
 
-- [ ] Expose `mount`/`unmount` from openconnector's init bundle; flip JS + server
+- [x] Expose `mount`/`unmount` from openconnector's init bundle; flip JS + server
       descriptor to `renderMode: 'mount'`; live-verify on the host object page.
+      > 5 Dec (hermiq lane): openconnector is integriq now (`<id>integriq</id>`). On integriq development e428b13 the `sync-contract` leaf ("Synced from") registers `renderMode: 'mount'` with `mount`/`unmount`. Its server face is an `IntegrationProvider` class, not a `LeafDescriptor`, so there is no server render mode to flip; gate-24 correlates the two faces by id. Live on the same stack: it mounts ("This object was not created by a synchronization."), swaps with hermiq's mount leaf, unmounts on Notes, re-mounts on return and with the second object's id; no errors.
 
 ## hydra — gate
 
-- [ ] Confirm gate-24 `integration-parity` accepts a mount provider (mirror of
+- [x] Confirm gate-24 `integration-parity` accepts a mount provider (mirror of
       the nextcloud-vue parity change) and correlates renderMode across layers.
+      > 5 Dec (hermiq lane): nextcloud-vue development `scripts/check-integration-parity.js` passes on hermiq, decidiq and integriq development (all mount leaves; 1, 2 and 1 server faces matched by id). On a copy of hermiq with the server descriptor set to `RENDER_MODE_COMPONENT` it reports "declares renderMode \"component\" server-side but \"mount\" in its JS registration" (advisory, the cross-layer half is WARN-only in its bake-in epoch). A JS mount leaf without `unmount` is refused by the registry at `register()`; the gate's hard half scans the library's own built-ins.

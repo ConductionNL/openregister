@@ -198,6 +198,8 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 * @param ReadableTrailRun $run The walk, starting at its offset.
 	 *
 	 * @return bool Whether the trail ended (exhausted).
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function walk(ReadableTrailRun $run): bool {
 		$start = $run->offset;

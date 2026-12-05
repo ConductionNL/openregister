@@ -6,7 +6,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * SEARCH INSIDE FILES ON THE TABLES PAGE.
  *
- * openspec/changes/tables-bulk-jobs-and-file-search task 2.4. A word that is
+ * openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search task 2.4. A word that is
  * only in a text file attached to an object finds nothing on the Tables page
  * with "Also search inside files" off; with it on, the object's row comes back
  * and names the file it was found in (`@self.matchedFile`, name only).

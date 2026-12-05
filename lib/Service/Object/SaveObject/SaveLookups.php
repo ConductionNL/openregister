@@ -178,7 +178,7 @@ final class SaveLookups {
 	 * @return null|numeric-string The schema id.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function schemaId(string $reference, mixed $register = null): ?string {
 		if (empty($reference) === true) {

@@ -54,6 +54,7 @@ class UserPrincipalResolver implements IPrincipalResolver, UserPrincipalResolver
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function type(): string {
 		return PrincipalReference::DEFAULT_TYPE;
 
@@ -68,6 +69,7 @@ class UserPrincipalResolver implements IPrincipalResolver, UserPrincipalResolver
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $id): array {
 		$uid = trim($id);
 		if ($uid === '' || $this->users->userExists($uid) === false) {

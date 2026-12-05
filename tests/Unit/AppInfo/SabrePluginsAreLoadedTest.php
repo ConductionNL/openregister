@@ -42,8 +42,8 @@ class SabrePluginsAreLoadedTest extends TestCase {
 	 */
 	private function infoXml(): SimpleXMLElement {
 		$path = dirname(__DIR__, 3) . '/appinfo/info.xml';
-		// Parse the bytes: with Nextcloud booted the entity loader refuses file paths and simplexml_load_file() answers false.
-		$xml = simplexml_load_string(data: (string) file_get_contents(filename: $path));
+		// Read as a string: Nextcloud's external entity loader refuses simplexml_load_file().
+		$xml = simplexml_load_string(data: (string)file_get_contents(filename: $path));
 		self::assertInstanceOf(expected: SimpleXMLElement::class, actual: $xml, message: 'appinfo/info.xml parses');
 
 		return $xml;

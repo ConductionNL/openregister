@@ -247,13 +247,22 @@
 - [x] 5.4 Link shares: token, expiry, password, revocation — all core's mechanics, redeemed on a
       PUBLIC endpoint because a link admits whoever holds the token and there is no principal
       for RBAC to resolve
-- [ ] 5.8 Carry object verbs (`run`, `use`) in `IShare`'s `IAttributes`; core's bitmask has no such verbs
+- [x] 5.8 Carry object verbs (`run`, `use`) in `IShare`'s `IAttributes`; core's bitmask has no such verbs
       HALF SHIPPED, and the half that shipped is `use`. 8.4 required ADR-010's IAttributes
       mechanism, so grants already carry extension verbs and `grantCarriesVerb()` is deliberately
       separate from `isGranted()`, which keeps answering only for the five core verbs.
       Deferred is `run` specifically: it has no consumer until run authorization exists (9.2,
       flow-engine owner), and shipping a verb nothing reads would be a control that silently does
       nothing — the exact defect shape this programme kept finding.
+      5 Dec 2026 (dossiq-2, overflow): `run` shipped, and on the flow's own share list rather than in
+      `IShare`'s `IAttributes`. Run authorization exists now (9.2, `flow-runs-honour-their-declaration`)
+      and flows live in the native `openregister_flows` table, not in register objects, so a grant on
+      a flow is not an object share: `shared-credentials-and-flows` group 6 gives each flow a
+      `sharedWith[]` with `read` and `run`, and `FlowRunAuthorization::shareVerdict()` admits a
+      non-owner only through `FlowViewer::mayRun()`. The verb now has a consumer, so the reason for
+      deferring it is gone. Checked on main 04caf769: `FlowRunAuthorizationTest` (incl.
+      `testAReadShareDoesNotRun`), `FlowServiceSharingTest`, `FlowServiceRunAccessGoldenTest`,
+      `FlowRunAuthorizationUndecidableGoldenTest`, `FlowRunCredentialContextTest`: 31 tests OK.
 - [x] 5.9 Make the file coupling explicit in the UI: a grant on the folder also reaches the files
       in it. The grants section now states it — "Everyone listed here can also open the files
       attached to this item" — with a unit test that fails without it (nextcloud-vue#591).
@@ -327,7 +336,24 @@
 - [ ] 7.2 A federated grant yields the same verdict as a local grant — NOT PROVEN, and cannot be
       on one instance. Needs a SECOND Nextcloud and an OCM handshake. Structurally it must hold
       (there is only one evaluator), but that is an argument, not evidence
-- [ ] 7.3 Revoking a federated grant denies it — same two-instance dependency as 7.2
+      Measured 5 Dec 2026 (or-12 overflow, two Nextcloud 34.0.6 instances A and B on one
+      PostgreSQL 16, OpenRegister main 13e88098 on both, OCM over http): it does NOT hold at the
+      object level. On A, alice made a private object and granted read to carol (local) and to
+      bob@B (remote, `type: remote`): both grants are created (201; the remote one through core's
+      OCM handshake, bob accepted it on B) and both are listed by `GET .../grants`. carol then reads
+      the object (200; 404 before the grant). bob reads nothing: on A he has no account (401, also
+      as the cloud id), on B the object does not exist (404, `shared-with-me` empty, search empty).
+      What the remote grant conveys is the object's FOLDER as a federated file mount in bob's
+      files on B. So a remote grant is file access, not object access; the scenario "that
+      principal is admitted at the granted permission" has no read path to be admitted on. Open:
+      either restate the requirement as "a remote grant shares the object's folder over OCM" or
+      build an object read for a remote principal (a security design, not a test). NOTE queued.
+- [x] 7.3 Revoking a federated grant denies it — same two-instance dependency as 7.2
+      Verified 5 Dec 2026 on the two-instance setup of 7.2: `DELETE .../shares/ocFederatedSharing:5`
+      on A answers 204, the grant leaves `GET .../grants`, and on B bob's mount of the object's
+      folder is gone (PROPFIND 404, no longer in his root listing); the local grant revoked the
+      same way denies carol (200 -> 404). Revocation reaches the remote principal for what the
+      grant conveys (the folder; see 7.2 for why that is not the object).
 - [x] 7.4 RESOLVED THE OTHER WAY, and the original wording was wrong. `FederatedShare` shares a
       register/schema/object/query with an ORGANISATION on a peer instance, authorised by
       OpenRegister's own bearer token and served by `federation#objects`; a `TYPE_REMOTE` grant
@@ -411,8 +437,17 @@
       executes a run. Half of the original finding DID ship here — `retry()` was an open IDOR and
       is fixed (#2290) — because that was a live hole, not a design question. `test()` and
       `FlowMcpToolProvider::runFlow()` are the engine owner's to close.
-- [ ] 9.3 Only then enable `credentialIdentity: owner` from `shared-credentials-and-flows` — until run authorization exists, any authenticated user could run someone else's flow and cause calls signed with that owner's secret
+- [x] 9.3 Only then enable `credentialIdentity: owner` from `shared-credentials-and-flows` — until run authorization exists, any authenticated user could run someone else's flow and cause calls signed with that owner's secret
       DEFERRED to the flow-engine migration, same owner as 9.2.
+      5 Dec 2026 (dossiq-2, overflow): built in `shared-credentials-and-flows` group 7, after its group 6
+      put run authorization in place, so the order this task asks for held. `credentialIdentity` on the
+      flow defaults to `runner`; only the owner changes it (`FlowService::applyCredentialIdentity()`,
+      not a recipient, not an administrator); the run records the resolved identity beside
+      `triggeredBy` (`FlowRunService::queueRun()`), and a run is admitted only for owner,
+      administrator or a `run` share. Tests on main 04caf769: `FlowServiceSharingTest::testOnlyTheOwnerSetsTheCredentialIdentity`,
+      `FlowRunCredentialContextTest`, in the 31 above. Live evidence in that change's 7.2 and 9.4
+      (NC 34 + PG 16, or-03: bram 403, admin 403, owner 200; carla's owner-mode run records
+      `credentialIdentity` anja).
 - [x] 9.4 Scope run history to the requester for a share recipient (that change's design D7).
       The task understated it: `FlowRunController::index()` had NO scoping at all —
       `findAllRuns()` filtered only by flowId and status — so any authenticated user could list

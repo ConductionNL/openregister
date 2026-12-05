@@ -79,6 +79,8 @@ class ContentReportRemovalListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */
 	private function onObjectDeleted(ObjectEntity $object, string $uuid): void {
 		$copies = $this->reports->noteRemoval(objectUuid: $uuid);
@@ -112,6 +114,8 @@ class ContentReportRemovalListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */
 	private function onDeletionFailure(Throwable $error): void {
 		$this->logger->warning(

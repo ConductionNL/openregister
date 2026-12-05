@@ -1106,7 +1106,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return null|numeric-string The resolved schema ID or null if not found
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function resolveSchemaReference(string $reference, mixed $register = null): ?string {
 		return $this->lookups()->schemaId(reference: $reference, register: $register);

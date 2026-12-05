@@ -87,7 +87,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	private function handoffDrainFailed(INotification $notification, IL10N $l): INotification {
@@ -114,7 +114,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return string The reason
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	private function handoffFailureReason(mixed $status, IL10N $l): string {
 		if ($status === 'failed-permission') {

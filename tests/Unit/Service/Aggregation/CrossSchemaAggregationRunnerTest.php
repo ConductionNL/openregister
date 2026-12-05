@@ -284,7 +284,7 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	 * A cross-schema `from:` slug two registers share resolves to the run's own
 	 * register's schema, and the aggregate runs on that register's table.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function testCrossSchemaFromSlugResolvesInsideTheRunsRegisterFirst(): void {
 		$parentSchema = $this->makeSchema('regulation', 10, [

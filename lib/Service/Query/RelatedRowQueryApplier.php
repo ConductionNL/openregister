@@ -540,7 +540,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @return Schema|null The schema.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function findSchema(string $name, ?Register $register = null): ?Schema {
 		$scoped = (new SchemaRefInRegister(schemas: $this->lookups->schemaMapper))->findInRegister(schemaRef: $name, register: $register);

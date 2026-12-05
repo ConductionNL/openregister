@@ -128,6 +128,8 @@ class ReportRowReader {
 	 * @throws InvalidArgumentException When the filter cannot be read or too many objects match.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	public function rows(Register $register, Schema $schema, array $filter, array $fields): Generator {
 		$this->assertReadable(schema: $schema, fields: $fields);

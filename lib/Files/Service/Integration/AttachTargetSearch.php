@@ -214,6 +214,28 @@ class AttachTargetSearch {
 	}//end titleHits()
 
 	/**
+	 * The uuid and title of a search row, or null when the row is neither an entity nor an array.
+	 *
+	 * @param mixed $row An object entity or its rendered array.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private function identity(mixed $row): ?array {
+		if ($row instanceof ObjectEntity) {
+			return [(string)$row->getUuid(), (string)($row->getName() ?? '')];
+		}
+
+		if (is_array($row) === true) {
+			return [
+				(string)($row['@self']['id'] ?? $row['id'] ?? $row['uuid'] ?? ''),
+				(string)($row['@self']['name'] ?? $row['name'] ?? $row['title'] ?? ''),
+			];
+		}
+
+		return null;
+	}//end identity()
+
+	/**
 	 * A search row as a picker hit, or null when it carries no id.
 	 *
 	 * @param mixed                                                                       $row   An object entity or its rendered array.
@@ -222,16 +244,12 @@ class AttachTargetSearch {
 	 * @return array<string,string>|null
 	 */
 	private function hit(mixed $row, array $entry): ?array {
-		if ($row instanceof ObjectEntity) {
-			$uuid  = (string)$row->getUuid();
-			$title = (string)($row->getName() ?? '');
-		} else if (is_array($row) === true) {
-			$uuid  = (string)($row['@self']['id'] ?? $row['id'] ?? $row['uuid'] ?? '');
-			$title = (string)($row['@self']['name'] ?? $row['name'] ?? $row['title'] ?? '');
-		} else {
+		$identity = $this->identity(row: $row);
+		if ($identity === null) {
 			return null;
 		}
 
+		[$uuid, $title] = $identity;
 		if ($uuid === '') {
 			return null;
 		}
