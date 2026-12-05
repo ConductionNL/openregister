@@ -167,7 +167,7 @@ class FlowLifecycleGuard {
 	 *
 	 * @throws FlowLifecycleRefused When the graph has a blocking finding.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	public function refusePublishOnBlockingFindings(string $flowId, array $graph): void {
 		$flow     = ['nodes' => (array)($graph['nodes'] ?? []), 'edges' => (array)($graph['edges'] ?? [])];

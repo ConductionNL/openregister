@@ -206,7 +206,7 @@ class FlowLifecycleGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	public function testPublishingAGraphWithABlockingFindingIsRefused(): void {
 		$preflight = $this->createMock(FlowNodePreflight::class);
