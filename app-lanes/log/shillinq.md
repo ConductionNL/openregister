@@ -9,3 +9,4 @@ PHASE 1 BUILD
 PHASE 2 BOARD COMPARISON
 - 2026-12-05T09:04:01Z BOARD COMPARISON: touched screens = minimum tax return detail (one new field, Accounting standard); no board on design-system main covers that page (zuiddrecht ShTaxes is the taxes overview, unchanged); hours-to-humaniq was docs-only. Nothing to fix.
 PHASE 3 TESTING
+- 2026-12-05T09:08:12Z TESTING: npm run lint on development had 1 error (import order, from #3605): fixed + merged shillinq#3610; 75 warnings left as is. Live stack up: NC 34.0.6 + embedded PostgreSQL 16.13 + OR main 6f743c4f + shillinq development
