@@ -54,7 +54,6 @@ use OCA\OpenRegister\Db\Organisation;
  * @method bool getIsDefault()
  * @method void setIsDefault(bool $isDefault)
  * @method array|null getQuery()
- * @method void setQuery(?array $query)
  * @method array|null getPresentation()
  * @method void setPresentation(?array $presentation)
  * @method array|null getFavoritedBy()
@@ -248,6 +247,23 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 		$this->addType(fieldName: 'alertState', type: 'json');
 		$this->addType(fieldName: 'alertEvaluatedAt', type: 'datetime');
 	}//end __construct()
+
+	/**
+	 * Set the query, always marking it written.
+	 *
+	 * The column is NOT NULL without a default, and an empty query equals the
+	 * property's default, which the magic setter would leave out of the insert.
+	 *
+	 * @param array|null $query Query parameters (registers, schemas, filters).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 */
+	public function setQuery(?array $query): void {
+		$this->query = $query;
+		$this->markFieldUpdated(attribute: 'query');
+	}//end setQuery()
 
 	/**
 	 * Get the favoredBy array
