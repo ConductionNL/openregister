@@ -356,3 +356,4 @@ RUNNING 2026-12-05T12:50:01Z
 NEEDS-COORDINATOR: merge workspace-demo#133 (squash, commit title "fix(frankendesk): Inês has the five open cases boards DqCases and Sidebar draw (#133) [skip ci]"); this run's merge call was refused by the session permission check (not worked around). Lease released.
 - 2026-12-05T12:51Z coordinator: workspace-demo#133 MERGED 6324d80b45c92d199570b9ab088f657fd9e6a936 [skip ci]; NEEDS-COORDINATOR cleared.
 2026-12-05T12:51:52Z workspace-demo#133 MERGED (6324d80b45c92d199570b9ab088f657fd9e6a936); NEEDS-COORDINATOR for #133 cleared. Next FD run: Werkvoorraad team 10 vs 23 (assigned_group for Inês's team in demo.sql), Mijn zaken 6 vs 5 off-by-one, bell 3 vs 2.
+RUNNING 2026-12-05T13:22:28Z
