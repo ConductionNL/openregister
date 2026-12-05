@@ -16,3 +16,4 @@ PHASE 1 BUILD
 - 2026-12-05T13:34:02Z MERGED dossiq#8277 duplication 1.4 retired (consumer documents-on-the-case 3.3 rescoped+archived), 1.5 ticked; 3.x/4.x/5.x tracked by dossiq-3 changes, umbrella owns no code
 - 2026-12-05T13:34:02Z NOTE live stack up: NC34 + PG16 (embedded-postgres 16.14.0-beta.17 as pgu, /srv/pgdata :54329), OR main 723bae8f, dossiq development; unit suite 20823 tests, 6 errors only in CaseTypeRightsRowsListenerTest (its eval stub collides with OR's real MatrixRowsRequestedEvent when OR is on the autoload path; not in CI)
 - 2026-12-05T14:12:49Z MERGED dossiq#8294 procedures T03: tests/packages/read-back.py, live NC34+PG16 + integriq: 23/23 packages OK, 1189 rows read back, wmo-melding case type adopted from register.d/30-beschikking.json
+- 2026-12-05T14:16:54Z run 3 started (session_01D6npeSpzQKZZNXkpLbkbr2), PHASE 1 BUILD continues: case-access 4.2 live, then procedures T04+
