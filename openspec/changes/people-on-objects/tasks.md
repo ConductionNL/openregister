@@ -25,3 +25,4 @@
 
 - [x] 5.1 `docs/Integrations/contacts.md`: user links, validity, `linkRoles` replaces `x-contactRoles`.
 - [ ] 5.2 `openspec validate people-on-objects --strict`; lint, phpcs, phpmd, phpstan, psalm on touched files; PHPUnit on touched suites; `composer check:strict` once before the PR.
+  - or-07, 5 Dec: `openspec validate --strict` refuses on one warning (the first requirement's text is over 500 characters); `composer check:strict` is red on main for debt outside this change (115 files fail phpcs, the modularity baseline, no `origin/development` for the migration check). Left open.
