@@ -33,4 +33,5 @@
   - Test: AccessReviewGateGoldenTest, ObjectSharingEndpointGoldenTest (each red without the fix)
 
 ## 5. Consumer
-- [ ] 5.1 dossiq `case-access-card-lists-team-and-group-grants` wires the Toegang card to this read
+- [x] 5.1 dossiq `case-access-card-lists-team-and-group-grants` wires the Toegang card to this read
+  - filinq lane (OVERFLOW), 5 Dec 2026: read on dossiq development. The change was archived there on 4 Dec (`openspec/changes/archive/2026-12-04-case-access-card-lists-team-and-group-grants`, dossiq#8048, live pass on NC 34 + PG 16, e2e case-access-card 3/3); `src/menu-layout.simple.json` points the Toegang card at `/apps/openregister/api/objects/dossiq/case/@objectId/grants`.
