@@ -5141,3 +5141,4 @@ HANDBACK or-main openregister@176e85ff9cd0fcf478794dce1256ac36a92c2967 #11677 No
 - 2026-12-05T07:06:06Z coordinator relayed HANDBACK part2 learniq@bd6f98ecce8d56f88fc0913e07f7d8230b5e1727 to workspace-demo (apps-extra-b9)
 - 2026-12-05T07:06:06Z coordinator relayed HANDBACK part2 learniq@cf46a6932a3bf6da50010aeed3128c797cd34baf to workspace-demo (apps-extra-b9)
 - 2026-12-05T07:06:06Z coordinator relayed HANDBACK part2 learniq@fb9e9e03fd4fa09192d73f03231fd8fa96053491 to workspace-demo (apps-extra-b9)
+- 2026-12-05T07:09:45Z coordinator sweep: merged: launchpad#3453 ([skip ci]). DIRTY (owning lane: merge development in, ask again): none. Skipped: frankendesk#36(base main). Failed: none. Releases started: launchpad dossiq portaliq. Non-release runs cancelled: 10.
