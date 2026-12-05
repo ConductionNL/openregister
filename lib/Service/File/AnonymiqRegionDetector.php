@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use RuntimeException;
  * confidence}], detector: {name, version}}`; anything else is refused, so a
  * malformed answer is recorded as a failed run and never as "no regions".
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
  */
 class AnonymiqRegionDetector implements IImageRegionDetector {
 
@@ -53,7 +53,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 * @param IAppManager        $apps      Whether AppAPI and anonymiq are enabled.
 	 * @param ExAppJsonRequester $requester The signed request.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function __construct(
 		private readonly IAppManager $apps,
@@ -66,7 +66,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 *
 	 * @return string `anonymiq`.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function name(): string {
 		return self::APP_ID;
@@ -77,7 +77,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 *
 	 * @return bool True when it can be called.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function isInstalled(): bool {
 		return $this->apps->isEnabledForUser('app_api') === true && $this->apps->isEnabledForUser(self::APP_ID) === true;
@@ -93,7 +93,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 *
 	 * @throws RuntimeException When the call fails or the answer is malformed.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function detect(string $imageBytes, ?int $page): array {
 		$answer = $this->requester->request(

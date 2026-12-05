@@ -378,7 +378,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function anonymize(DocumentAnonymisationRequest $request): File {
 		$node = $request->node;
@@ -538,7 +538,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return File The `_anonymized` sibling.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function anonymizeImage(File $file): File {
 		$images = $this->redaction->images;
@@ -617,7 +617,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return bool True when the image seam redacts it.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function takesTheImagePath(File $file): bool {
 		if (in_array((string)$file->getMimeType(), ImageRedactionService::STANDALONE_TYPES, true) === false) {
@@ -641,7 +641,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return bool True for a scanned PDF with decided regions, the image seam being available.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function isScannedPdfWithRegions(File $file): bool {
 		$images = $this->redaction->images;
@@ -663,7 +663,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return bool True when the PDF carries text or cannot be read.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function hasTextLayer(File $file): bool {
 		try {
@@ -687,7 +687,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function burnEmbeddedImages(File $source, File $output): void {
 		$images = $this->redaction->images;

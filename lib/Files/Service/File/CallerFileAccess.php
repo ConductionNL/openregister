@@ -88,7 +88,7 @@ final class CallerFileAccess {
 	 *
 	 * @return bool True when the caller may change it.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function mayChange(int $fileId): bool {
 		$user = $this->userSession->getUser();
