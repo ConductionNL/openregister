@@ -23,3 +23,4 @@ DONE
 - 2026-12-05T13:49:42Z MERGE PLEASE OVERFLOW openregister/production-observability openregister#12034 (Structured Logging ticked: 3 logger calls carried object data incl. DSAR gdprEntities, fixed + guard test). Merge refused (permission check), queued. BOARD: no screen touched. Left open in the change: Database Connection Monitoring (no query timing hook in IDBConnection, NOTE queued by or-11), Nextcloud Dashboard Integration (serverinfo has no extension point; no board) -> not archivable. Lease released.
 - 2026-12-05T14:42:40Z OVERFLOW run start
 - 2026-12-05T14:43:17Z START OVERFLOW dossiq/kvk-designed-confirmation-letter (all tasks ticked: verify + archive) branch app-lane/shillinq/kvk-designed-confirmation-letter
+- 2026-12-05T14:53:03Z MERGE PLEASE OVERFLOW dossiq/kvk-designed-confirmation-letter dossiq#8313 (archive, all 3 tasks ticked, unit test 3/3, docx nl-NL + names checked; BOARD: no screen, it is a docx). Merge refused, queued. Lease released.
