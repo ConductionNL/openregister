@@ -210,7 +210,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 						</NcButton>
 					</div>
 					<dl class="catalogueCardList">
-						<template v-for="row in catalogueRows" :key="row.key">
+						<template v-for="row in catalogueRowsOf(schemaStore.schemaItem)" :key="row.key">
 							<dt>{{ row.label }}</dt>
 							<dd :data-testid="`schema-catalogue-${row.key}`">
 								{{ row.value || '-' }}
@@ -382,16 +382,6 @@ export default {
 
 	computed: {
 		/**
-		 * The schema's catalogue description as label and value rows (OrSchema board).
-		 *
-		 * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
-		 * @return {Array<{key: string, label: string, value: string}>}
-		 */
-		catalogueRows() {
-			return catalogueRows(schemaStore.schemaItem)
-		},
-
-		/**
 		 * Whether the signed-in user is an administrator: the edit history is theirs only.
 		 *
 		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md#task-3-1
@@ -460,6 +450,13 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The schema's catalogue description as label and value rows (OrSchema board).
+		 *
+		 * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
+		 */
+		catalogueRowsOf: catalogueRows,
+
 		/**
 		 * Load the schema the `:id` route names when the store holds another one or none.
 		 *
@@ -601,10 +598,13 @@ export default {
 
 .catalogueCardList dt {
 	color: var(--color-text-maxcontrast);
+	text-align: start;
+	padding: 0;
 }
 
 .catalogueCardList dd {
 	margin: 0;
+	padding: 0;
 }
 
 .statsContainer {
