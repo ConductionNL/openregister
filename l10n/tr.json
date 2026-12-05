@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "%1$s kayıt içeren denetim izi dışa aktarımınız %2$s%3$s konumuna kaydedildi.",
         "Open Files": "Dosyaları aç",
         "Its ancestor %1$s has appraisal %2$s": "Üst kaydı %1$s, %2$s değerlendirmesine sahip",
-        "Its ancestor %s could not be read": "Üst kaydı %s okunamadı"
+        "Its ancestor %s could not be read": "Üst kaydı %s okunamadı",
+        "OpenRegister operations": "OpenRegister işletimi",
+        "Only administrators see the OpenRegister operations figures.": "OpenRegister işletim rakamlarını yalnızca yöneticiler görür.",
+        "Server errors in the last %s minutes": "Son %s dakikadaki sunucu hataları",
+        "no requests": "istek yok",
+        "Average response time in the last %s minutes": "Son %s dakikadaki ortalama yanıt süresi",
+        "No OpenRegister figures are available yet.": "Henüz OpenRegister rakamı yok.",
+        "OpenRegister error rate is over its alert threshold": "OpenRegister hata oranı uyarı eşiğinin üzerinde",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "Son %2$s dakikadaki isteklerin %%%1$s kadarı sunucu hatasıyla başarısız oldu; eşik %%%3$s.",
+        "OpenRegister response time is over its alert threshold": "OpenRegister yanıt süresi uyarı eşiğinin üzerinde",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Son %1$s dakikada 95. yüzdelik dilimdeki yanıt süresi %2$s ms idi; eşik %3$s ms.",
+        "This file changed after it was published and is not served": "Bu dosya yayımlandıktan sonra değiştirildi ve sunulmuyor",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "\"%1$s\" şeması, kullanımınızı bozabilecek şekilde değişti (sürüm %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "\"%1$s\" şemasında uyumsuz bir değişiklik %2$s sürümü olarak uygulandı. Bir sonraki çağrınızdan önce değişiklik günlüğünü kontrol edin.",
+        "Note from the administrator: %s": "Yöneticiden not: %s",
+        "Open changelog": "Değişiklik günlüğünü aç",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Kaydettiğiniz görünümler ve izlediğiniz nesneler. Nesnelerin kendisi kuruluşunuzda kalır.",
+        "Scheduled report \"%s\"": "Zamanlanmış rapor \"%s\"",
+        "all schemas": "tüm şemalar",
+        "Source: %1$s / %2$s.": "Kaynak: %1$s / %2$s.",
+        "Schedule: %s.": "Zamanlama: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Dışa aktarma (%1$s), %2$s MB e-posta eki sınırını aşıyor ve eklenmedi. Bunun yerine Nextcloud Dosyalarınızda %3$s%4$s konumuna kaydedildi.",
+        "LICENSE_PLATE": "PLAKA",
+        "New note on \"%1$s\"": "\"%1$s\" için yeni not",
+        "New note on \"%1$s\" in register \"%2$s\"": "\"%2$s\" kaydındaki \"%1$s\" için yeni not",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Zamanlanmış raporunuz \"%s\" çalıştı ve %n satır teslim etti.",
+            "Zamanlanmış raporunuz \"%s\" çalıştı ve %n satır teslim etti."
+        ],
+        "_%n record_::_%n records_": [
+            "%n kayıt",
+            "%n kayıt"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategori",
+            "%n kategori"
+        ],
+        "Awaiting approval": "Onay bekliyor",
+        "Awaiting second approval": "İkinci onay bekliyor",
+        "Destroyed": "İmha edildi",
+        "Transferring": "Aktarılıyor",
+        "Transferred": "Aktarıldı",
+        "Partly failed": "Kısmen başarısız",
+        "Stored": "Depolandı",
+        "Destruction list": "İmha listesi",
+        "Destruction list of %s": "%s imha listesi"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
