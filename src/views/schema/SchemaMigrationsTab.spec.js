@@ -116,7 +116,7 @@ describe('SchemaMigrationsTab', () => {
 		await flushPromises()
 
 		expect(previewSchemaMigration).toHaveBeenCalledWith(12, [{ op: 'rename', from: 'straat', to: 'straatnaam' }])
-		expect(wrapper.find('.previewCount').text()).toBe('1 of 2 sampled records change')
+		expect(wrapper.find('.previewCount').text()).toBe('1 of 2 sampled objects change')
 		expect(wrapper.find('.previewWarnings').text()).toContain('Open meldingen (view): query.straat')
 
 		await wrapper.find('[data-test="rename-run"]').trigger('click')
@@ -137,7 +137,7 @@ describe('SchemaMigrationsTab', () => {
 		await flushPromises()
 
 		expect(previewSchemaMigration).toHaveBeenCalledWith(12, [{ op: 'renameSchema', from: 'melding', to: 'incident' }])
-		expect(wrapper.find('.previewCount').text()).toBe('Records that change: 14880')
+		expect(wrapper.find('.previewCount').text()).toBe('Objects that change: 14880')
 
 		await wrapper.find('[data-test="rename-run"]').trigger('click')
 		await flushPromises()

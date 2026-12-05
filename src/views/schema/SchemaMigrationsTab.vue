@@ -3,7 +3,7 @@
 		<NcAppContentDetails>
 			<h2>{{ t('openregister', 'Migrations') }}</h2>
 			<p class="lead">
-				{{ t('openregister', 'Rename a field or the record type without losing data. Preview the change first; a run can be rolled back.') }}
+				{{ t('openregister', 'Renaming a field or the record type keeps every value. A preview comes first, and a run can be rolled back.') }}
 			</p>
 
 			<form class="renameBuilder" @submit.prevent="preview">
@@ -83,7 +83,7 @@
 			</section>
 
 			<p v-if="started" class="started" role="status">
-				{{ t('openregister', 'Started, the records are migrated in the background.') }}
+				{{ t('openregister', 'Started, the objects are migrated in the background.') }}
 			</p>
 
 			<h3>{{ t('openregister', 'Runs') }}</h3>
@@ -232,9 +232,9 @@ export default {
 		previewSummary() {
 			const count = affectedCount(this.results)
 			if (this.kind === 'schema') {
-				return t('openregister', 'Records that change: {count}', { count })
+				return t('openregister', 'Objects that change: {count}', { count })
 			}
-			return t('openregister', '{count} of {sample} sampled records change', { count, sample: this.results.length })
+			return t('openregister', '{count} of {sample} sampled objects change', { count, sample: this.results.length })
 		},
 	},
 
