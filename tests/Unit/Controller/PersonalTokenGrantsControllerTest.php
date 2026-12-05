@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -128,11 +128,10 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 			source: $this->source,
 			validator: new TokenGrantValidator($catalogue),
 			catalogue: $catalogue,
-			schemas: $schemas,
-			ceiling: new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groups, permissions: $permissions)
+			schemas: $schemas
 		);
 
-		return new PersonalTokenGrantsController($request, $session, $services);
+		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling(new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groups, permissions: $permissions), $schemas));
 	}//end controller()
 
 	private static function validGrant(string $expiresAt = '+30 days'): array {

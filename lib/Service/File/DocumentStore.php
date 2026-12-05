@@ -58,6 +58,11 @@ class DocumentStore {
 	public const ACCOUNT = 'openregister';
 
 	/**
+	 * The app config key the object file move sets once no person's home holds a managed folder.
+	 */
+	public const MOVE_DONE_KEY = 'object_files_move_done';
+
+	/**
 	 * The storage id prefix of object storage (S3, Swift, Azure) as primary storage.
 	 */
 	private const OBJECT_STORE_PREFIX = 'object::';
@@ -80,6 +85,20 @@ class DocumentStore {
 		private readonly IRootFolder $rootFolder,
 	) {
 	}//end __construct()
+
+	/**
+	 * Whether the object file move reported nothing left in any person's home.
+	 *
+	 * Until it does, a managed folder may still sit in a person's home, so a
+	 * caller accepts both forms; afterwards only the openregister home counts.
+	 *
+	 * @return bool True once the move has left no managed folder behind.
+	 *
+	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+	 */
+	public function movedIntoTheAccount(): bool {
+		return $this->appConfig->getValueBool('openregister', self::MOVE_DONE_KEY, false);
+	}//end movedIntoTheAccount()
 
 	/**
 	 * The root folder's path in the openregister account's home.
@@ -143,7 +162,10 @@ class DocumentStore {
 		return [
 			'root' => $this->root(),
 			'storageId' => (string)$storage->getId(),
-			'backend' => self::backend(mountType: (string)$mount->getMountType(), objectStore: str_starts_with((string)$storage->getId(), self::OBJECT_STORE_PREFIX)),
+			'backend' => self::backend(
+				mountType: (string)$mount->getMountType(),
+				objectStore: str_starts_with((string)$storage->getId(), self::OBJECT_STORE_PREFIX)
+			),
 			'backendName' => self::shortName(class: get_class($storage)),
 			'mountPoint' => (string)$mount->getMountPoint(),
 			'separate' => ((string)$storage->getId() !== (string)$this->home()->getStorage()->getId()),

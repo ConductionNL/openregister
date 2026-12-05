@@ -677,7 +677,7 @@ import {
 // from its folder), so a named import from '@conduction/nextcloud-vue' is
 // undefined and the Tasks tab rendered an empty <cntaskstab> element. Import
 // the component file directly, as App.vue does for CnObjectSidebar.
-// @spec openspec/changes/record-tasks-tab/tasks.md#task-2.2
+// @spec openspec/changes/archive/2026-12-05-record-tasks-tab/tasks.md#task-2.2
 import CnTasksTab from '@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
@@ -1393,7 +1393,7 @@ export default {
 		 * audience as the tab (`scope=all`), one row fetched, `total` read.
 		 * A failure leaves the badge off rather than showing a wrong number.
 		 *
-		 * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
 		 * @return {Promise<void>}
 		 */
 		async countOpenTasks() {
@@ -1416,7 +1416,7 @@ export default {
 		/**
 		 * Take the open count the Tasks tab reports once it has loaded or changed.
 		 *
-		 * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
 		 * @param {number} count The open tasks the tab lists.
 		 * @return {void}
 		 */
@@ -1770,7 +1770,7 @@ export default {
 		 * ends up showing the near label.
 		 *
 		 * @param {object} relation - The relation row
-		 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+		 * @spec openspec/specs/referential-integrity/spec.md
 		 * @return {string}
 		 */
 		relationLabel(relation) {

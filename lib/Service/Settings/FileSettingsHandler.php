@@ -68,7 +68,12 @@ use Throwable;
  *
  * @spec openspec/changes/archive-members-are-searchable/specs
  */
-class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSettingsInterface, UploadSettingsReaderInterface, CapacityPolicyReaderInterface {
+class FileSettingsHandler implements
+	FileSettingsReaderInterface,
+	RedactionSettingsInterface,
+	UploadSettingsReaderInterface,
+	CapacityPolicyReaderInterface
+{
 
 	/**
 	 * App config key holding the OpenAnonymiser password.

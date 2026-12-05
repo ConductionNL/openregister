@@ -1303,7 +1303,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when authenticated users inherit `public` rights.
 	 *
-	 * @spec openspec/changes/rbac-disable-public-inheritance/tasks.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function authenticatedInheritsPublic(Schema $schema): bool {
 		try {
@@ -1917,7 +1917,10 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return false;
 		}
 
-		return $this->objectGrants()?->isGranted(lookup: new GrantLookup(userId: $check->userId, objectUuid: $check->objectUuid), action: $check->action) !== true;
+		return $this->objectGrants()?->isGranted(
+			lookup: new GrantLookup(userId: $check->userId, objectUuid: $check->objectUuid),
+			action: $check->action
+		) !== true;
 	}//end privateObjectRefuses()
 
 	/**
@@ -2356,7 +2359,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|null The predicate, or null when no grant is bound.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1c
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
 	private function tokenCeilingSqlFor(RbacAccessCall $call): ?string {
 		if ($this->boundTokenGrant() === false) {
@@ -2390,7 +2393,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
 	private function tokenCeilingRefuses(RbacPermissionCheck $check): bool {
 		if ($this->boundTokenGrant() === false) {
@@ -2413,7 +2416,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when a grant is bound.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1c
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
 	private function boundTokenGrant(): bool {
 		return $this->resolvers?->tokenGrantSource?->current() !== null;

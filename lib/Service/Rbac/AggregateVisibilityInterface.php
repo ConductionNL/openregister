@@ -84,7 +84,7 @@ interface AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether its values may be summarised.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function maySummariseValues(?Schema $schema, string $property): bool;
 }//end interface

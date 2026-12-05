@@ -41,8 +41,9 @@
 - [x] 5.2 Hold no respondent reference on an anonymous survey's answer sets.
 - [x] 5.3 Withhold anonymous results below the configurable minimum, showing the count and the reason.
   - `GET /api/surveys/{register}/{survey}/results` (SurveyResultsController over SurveyResults and SurveyRules::disclosure)
-- [ ] 5.4 Apply the survey's reader roles to answer sets.
+- [x] 5.4 Apply the survey's reader roles to answer sets.
   - Open: the results and export routes already enforce `readerRoles`. Doing the same for the plain object API means an object-level authorization block on every answer set, and object-level blocks are not honoured by the list paths today (see the slot notes in `grants-that-follow-a-slot-a-relation-or-a-reason`). Stamping one would make a read and a list disagree, so this needs a decision on how a schema delegates reads to a parent record.
+  - DECISION (or-04, 5 Dec, the conservative option): reader roles apply where answers are read on purpose, the results and export routes, which already enforce `readerRoles`. No read delegation to the parent survey: the plain object API on `surveyAnswerSet` is limited to administrators by the schema's own block (`scope: private`, read/create/update/delete `admin`, `lib/Settings/survey_register.json`). The survey's own services read and write answer sets in the system scope, so answering by token, results and export are unaffected (survey unit tests: 99 pass). Caveat: the configuration import does not set a block on a schema an instance already has, so the block takes effect on a fresh install; an existing instance gets it when an administrator sets it (noted in COORDINATOR-QUEUE.md).
 - [x] 5.5 PHPUnit on the refusal, the withholding and the role check, probing with a reader who must be refused.
   - SurveyResultsTest, SurveyResultsControllerTest; the anonymity-change refusal in SurveyWriteListenerTest
 
@@ -57,7 +58,13 @@
 
 ## 7. Handover
 
-- [ ] 7.1 Give the pipelinq lane the object shape `customer-satisfaction-closed-loop` runs its campaign on, and agree what pipelinq owns of the reminder schedule.
-- [ ] 7.2 Give the dossiq lane the one declaration it needs: which case types fire a survey on closure. Row 6.16 records the rest as a deliberate no.
-- [ ] 7.3 Give the portaliq lane the rendering half, under decision D5, and check it against cluster 51.
+- [x] 7.1 Give the pipelinq lane the object shape `customer-satisfaction-closed-loop` runs its campaign on, and agree what pipelinq owns of the reminder schedule.
+  - handed over (or-04, 5 Dec, NOTE in COORDINATOR-QUEUE.md for the pipelinq lane): the campaign runs on register `surveys` (`lib/Settings/survey_register.json`): `survey` (definition, anonymous or attributed, fixed at creation), `surveyQuestion` (ordered), `surveyInvitation` (survey + subject + respondent, signed single-use token, fatigue-blocked recorded as blocked) and `surveyAnswerSet`. Decided (conservative): OpenRegister owns the invitation, its token, the fatigue rule and the rules-engine send action; pipelinq owns who a campaign targets and the reminder cadence, sending a reminder by calling the same action on its own schedule, never by writing invitations directly.
+- [x] 7.2 Give the dossiq lane the one declaration it needs: which case types fire a survey on closure. Row 6.16 records the rest as a deliberate no.
+  - handed over (or-04, 5 Dec, NOTE for the dossiq lanes): the one declaration dossiq needs is, per case type, the closure event that fires the survey's rules-engine send action (survey id and delay); everything else stays in OpenRegister (row 6.16).
+- [x] 7.3 Give the portaliq lane the rendering half, under decision D5, and check it against cluster 51.
+  - handed over (or-04, 5 Dec, NOTE for the portaliq lane): under D5 a respondent answers without an account through the invitation's signed token (access-by-link-not-by-account); portaliq renders the survey's questions for that token and posts one `surveyAnswerSet`. Checking it against cluster 51 is part of that portaliq work.
+  - portaliq#3620: `/enquete/{anchor}` on the portal site reads and answers through `/api/public/surveys/{anchor}` without a session, in the intake forms' field language (field shell, choice cards, error summary, "(niet verplicht)"; cluster 51); capability spec `site-survey-answer` REQ-SSA-001..003. Verified live 5 Dec on NC 34 + PG 16: anonymous open, the required scale question named before sending, an anonymous answer set with all three answers, the invitation marked answered, a second visit refused as already answered, an unknown anchor not found.
+  - The live run found the sibling reads (`SurveyRecords`) filtering on the legacy `object->survey` / `object->respondent` keys, which magic tables do not read, in the caller's RBAC scope: the public door served no questions and enforced no required answer, and the fatigue count saw nothing. Fixed here: filter by property, read in system scope.
+  - Open, not this task: the flow outcome's `url` is the JSON door; a mail template that sends the respondent to the portal builds `<portal>/apps/portaliq/site?route=/enquete/<anchor>` from it. The `surveyQuestion` schema does not declare `slug` (it is dropped with a warning and lives on `@self.slug`, which `questions()` reads), so answers key on the object slug.
 - [ ] 7.4 Add this change to the openregister umbrella index and tick it there when it archives.

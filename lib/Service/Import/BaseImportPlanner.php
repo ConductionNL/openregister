@@ -100,7 +100,8 @@ class BaseImportPlanner {
 	 * @param string $format   The product format.
 	 * @param string $filePath The uploaded export.
 	 *
-	 * @return array{format: string, proposal: array<string, mixed>, tables: array<string, int>, order: array<int, string>, deferredLinks: array<int, string>}
+	 * @return array{format: string, proposal: array<string, mixed>, tables: array<string, int>, views: array<string, array<int, string>>,
+	 *                       order: array<int, string>, deferredLinks: array<int, string>}
 	 *         The plan.
 	 *
 	 * @throws InvalidArgumentException When the format is unknown or the file is not an export of it.
@@ -115,6 +116,7 @@ class BaseImportPlanner {
 			'format' => strtolower(trim($format)),
 			'proposal' => $this->proposer->propose(set: $set),
 			'tables' => array_map(static fn (BaseTable $table): int => count($table->rows), $set->tables),
+			'views' => array_map(static fn (BaseTable $table): array => $table->views, $set->tables),
 			'order' => $order['order'],
 			'deferredLinks' => $order['deferred'],
 		];

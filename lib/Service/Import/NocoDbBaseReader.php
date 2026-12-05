@@ -74,6 +74,13 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	private const LINKS = ['LinkToAnotherRecord', 'Links'];
 
 	/**
+	 * NocoDB's view type number for a form.
+	 *
+	 * @var int
+	 */
+	private const FORM_VIEW = 1;
+
+	/**
 	 * NocoDB column types by the neutral type they read as; any other type reads as a string.
 	 *
 	 * @var array<string, string>
@@ -194,8 +201,34 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		return new BaseTable(name: self::title(item: $table), columns: $columns, rows: $rows);
+		$views = BaseTable::viewNames(views: self::views(raw: ($table['views'] ?? [])));
+
+		return new BaseTable(name: self::title(item: $table), columns: $columns, rows: $rows, views: $views);
 	}//end table()
+
+	/**
+	 * NocoDB's views with the numeric view type 1 (form) named as `form`, so a form is not taken for a record view.
+	 *
+	 * @param mixed $raw The views as the meta API lists them.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function views(mixed $raw): array {
+		$views = [];
+		if (is_array($raw) === false) {
+			return $views;
+		}
+
+		foreach ($raw as $view) {
+			if (is_array($view) === true && ($view['type'] ?? null) === self::FORM_VIEW) {
+				$view['type'] = 'form';
+			}
+
+			$views[] = $view;
+		}
+
+		return $views;
+	}//end views()
 
 	/**
 	 * Whether a column holds a value of its own to import.

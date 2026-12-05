@@ -37,7 +37,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * Re-projects the timers a changed calendar governs, once per calendar version.
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class CalendarRecompute implements CalendarRecomputeInterface {
 
@@ -92,7 +92,7 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 	 *
 	 * @return bool True when it has run.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function alreadyRan(string $slug, string $version): bool {
 		return ($this->appConfig->getValueString('openregister', $this->doneKey(slug: $slug), '') === $version);
@@ -106,7 +106,7 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function markRan(string $slug, string $version): void {
 		$this->appConfig->setValueString('openregister', $this->doneKey(slug: $slug), $version);
@@ -119,7 +119,7 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 	 *
 	 * @return array{examined: int, moved: int, unchanged: int, unresolvable: int, deferred: int, skipped: bool} The counts.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function recompute(CalendarBatch $batch): array {
 		if ($this->alreadyRan(slug: $batch->slug, version: $batch->version) === true) {
@@ -175,7 +175,7 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 	 *
 	 * @return string|null One of unchanged, deferred or unresolvable; null to supersede.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function outcomeFor(FlowTimer $timer, string $slug): ?string {
 		$verdict = $this->sources->dependency->verdictFor(timer: $timer, changedSlug: $slug);
@@ -212,7 +212,7 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 	 *
 	 * @return string|null The counter key, or null to supersede.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function armedOutcome(FlowTimer $timer, string $slug): ?string {
 		$projected = $this->projectedFireAt(timer: $timer, slug: $slug);
@@ -239,7 +239,7 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 	 *
 	 * @return string Moved, or unresolvable when superseding failed.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function superseded(FlowTimer $timer, CalendarBatch $batch): string {
 		try {
@@ -273,7 +273,7 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 	 *
 	 * @return int|null The projected timestamp, or null when it cannot be computed.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function projectedFireAt(FlowTimer $timer, string $slug): ?int {
 		$runningSince = $timer->getRunningSince();

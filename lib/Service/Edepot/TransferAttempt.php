@@ -93,13 +93,19 @@ final class TransferAttempt {
 			$attempts = [];
 		}
 
-		$attempts[] = [
+		$record = [
 			'attempt' => $this->number,
 			'timestamp' => (new DateTime())->format('c'),
 			'transport' => $this->transportName(),
 			'outcome' => $outcome,
-			'error' => $error,
 		];
+		// The schema stores the error as a string; a successful attempt has none, and a null
+		// there failed validation, so the completed attempt was never written.
+		if ($error !== null) {
+			$record['error'] = $error;
+		}
+
+		$attempts[] = $record;
 
 		$this->transferList['attempts'] = $attempts;
 

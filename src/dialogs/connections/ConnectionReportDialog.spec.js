@@ -6,7 +6,7 @@ import axios from '@nextcloud/axios'
  * The Connections page's daily report dialog: the recipients choice, the hour,
  * the quiet-day option, and the requests behind save, switch off and test.
  *
- * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import ConnectionReportDialog, {

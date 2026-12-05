@@ -48,6 +48,13 @@
       > another scope is declared and validated but refuses nothing yet.
 - [x] 3.4 The floor is checked at save and a lowering write is refused naming
       both levels.
+      > 5 Dec 2026 (helper-dossiq-4): the floor is also a validate-only rule. `ClassificationFloorCheck` (an
+      > `ObjectSaveCheck` over the same `ClassificationFloorGuard`) joins `ObjectSaveChecks`, so
+      > `ObjectServiceInterface::validateObject()` answers a below-floor label as `{property, message, rule:
+      > classification-floor}` without writing. An app that stores a file before its record (dossiq's document upload,
+      > dossiq document-clearance-declared-on-the-schema 3.3) asks first and leaves nothing behind. Live (NC 34.0.6 +
+      > PostgreSQL 16, dossiq informatieobject 1.8.0, a type at `vertrouwelijk`): `intern` refused naming both levels,
+      > `vertrouwelijk` and `geheim` valid, nothing saved. `ClassificationFloorCheckTest` 5/5, mutation-checked.
 
 ## 4. The dead vocabulary
 
@@ -85,7 +92,17 @@
       informatieobject schema, then delete
       `Service/InformatieobjectAccessGuard` and its call sites, including
       `filterDossierForUser()`.
-      > blocked (or-12, 5 Dec): a dossiq change (schema declaration and deleting its guard); this lane cannot reach dossiq. Queued for the dossiq lane.
-- [ ] 6.2 Migrate `dossier_clearance_group_map` and
+      > 5 Dec (dossiq-2, overflow): built in dossiq change `document-clearance-declared-on-the-schema`. The
+      > declaration landed in dossiq#8235 (`register.d/99-document-clearance.json`, informatieobject 1.8.0: the eight
+      > levels, `default: intern`, public ceiling at `vertrouwelijk`, floor from `informatieobjecttype`).
+      > `filterDossierForUser()` and the ZIP's clearance filter are gone in dossiq#8280 (every read is the caller's;
+      > live on NC 34 + PG 16: a page of 20 stays 20, `geheim` hidden from a reader without clearance). Left: deleting
+      > `InformatieobjectAccessGuard` itself, which waits on its last call (`isClassificationAllowed()`) moving to
+      > `validateObject()` (openregister#12027): open as dossiq#8290 (MERGE PLEASE queued by its lane).
+- [x] 6.2 Migrate `dossier_clearance_group_map` and
       `dossier_default_clearance` into the schema block on upgrade.
-      > blocked (or-12, 5 Dec): dossiq's repair step, with 6.1; queued for the dossiq lane.
+      > 5 Dec (dossiq-2, overflow): dossiq#8235. `DocumentClearanceProjector` writes the tenant's map and default into
+      > the block after every register import (`InitializeSettings`) and on every settings save, and records what it
+      > writes in the schema's shipped baseline. Live (helper-dossiq-4, NC 34.0.6 + PG 16, OpenRegister main 1204c24a):
+      > after `occ maintenance:repair` re-imported the register the block still carries `juristen:geheim`; a `juristen`
+      > member reads the `geheim` document through OpenRegister's object API (200), a plain member gets 404.
