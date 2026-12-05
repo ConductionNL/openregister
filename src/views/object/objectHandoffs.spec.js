@@ -2,7 +2,7 @@
  * The handoff actions of an object page (semantic-object-handoff-engine 6.2):
  * which entries the availability answer offers, and their URLs.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

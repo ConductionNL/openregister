@@ -937,7 +937,7 @@ export default {
 		 * The record the handoff list belongs to: register, schema and id.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
 		 */
 		handoffKey() {
 			const ctx = this.relationContext
@@ -948,7 +948,7 @@ export default {
 		 * The handoff entries of the actions menu, for the shown record only.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
 		 */
 		offeredHandoffs() {
 			if (this.handoffs.key === '' || this.handoffs.key !== this.handoffKey) {
@@ -1101,7 +1101,7 @@ export default {
 			/**
 			 * Read the record's handoffs when another record is shown.
 			 *
-			 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+			 * @spec openspec/specs/semantic-object-handoff/spec.md
 			 * @return {void}
 			 */
 			handler() {
@@ -1216,7 +1216,7 @@ export default {
 		 * Read the handoffs the record's schema declares. A failed read (or a
 		 * schema that declares none) leaves the menu without handoff entries.
 		 *
-		 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
 		 * @return {Promise<void>}
 		 */
 		async loadHandoffs() {
@@ -1242,7 +1242,7 @@ export default {
 		 *
 		 * @param {object} handoff An entry of offeredHandoffs
 		 * @return {string}
-		 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
 		 */
 		handoffLabel(handoff) {
 			if (handoff.state === 'available') {
@@ -1258,7 +1258,7 @@ export default {
 		 * Run one handoff, then show the record again with its new relation.
 		 *
 		 * @param {object} handoff An entry of offeredHandoffs
-		 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
 		 * @return {Promise<void>}
 		 */
 		async executeHandoff(handoff) {
@@ -1287,7 +1287,7 @@ export default {
 		 * Show the handed-over record fresh: its status, its relations and
 		 * what it can still hand over.
 		 *
-		 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
 		 * @return {Promise<void>}
 		 */
 		async reloadAfterHandoff() {

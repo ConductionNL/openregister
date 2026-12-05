@@ -8,7 +8,7 @@
  * (the default) an unavailable handoff is not offered at all. A parked
  * (`queued`) handoff shows as a disabled entry saying it waits.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 /**
