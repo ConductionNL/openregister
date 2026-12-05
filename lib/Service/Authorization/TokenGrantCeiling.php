@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IUser;
  * time, so it gives nothing beyond the issuer and is not judged. Without a
  * signed-in issuer or a check to ask, the grant is refused, never stored on a guess.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 class TokenGrantCeiling {
 
@@ -60,7 +60,7 @@ class TokenGrantCeiling {
 	 *
 	 * @return array<string, mixed>|null `{error: grant-exceeds-granter, excess}`, or null.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function refusal(?IUser $issuer, array $grant): ?array {
 		$slugs = array_values(array_filter((array)($grant['schemas'] ?? []), 'is_string'));
