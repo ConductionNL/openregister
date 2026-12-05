@@ -34,3 +34,4 @@ DONE
 - 2026-12-05T18:22:26Z MERGED OVERFLOW openregister/object-level-sharing-and-private-scope openregister#12076 (merged by the coordinator): shared-with-me endpoint on main; nextcloud-vue#2874 widget now has its data. Left open: 5.8, 7.2/7.3, 8.3/8.5, 9.3, 10.5 widget e2e.
 - 2026-12-05T18:52:52Z OVERFLOW run start
 - 2026-12-05T18:54:17Z CLOSED openregister#12197 unmerged as redundant: dossiq-3's openregister#12331 archived an-object-lists-its-grants-with-their-origin on main at 18:34Z (same result). Lease overflow-openregister-an-object-lists-its-grants-with-their-origin released.
+- 2026-12-05T18:54:42Z MERGED (by coordinator) openregister#12193 migration-pack-editor-ui 5.2. PR openregister#12366 archives the change (delta synced, refs repointed); merge refused here, MERGE PLEASE queued. Lease overflow-openregister-migration-pack-editor-ui kept until #12366 lands.
