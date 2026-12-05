@@ -297,3 +297,4 @@ RUNNING 2026-12-05T09:30:52Z
 2026-12-05T09:33:57Z dossiq#8229 MERGED as 2a291fa119d21fe1ecc2b599fb6561b8f81ae1d7 (by FD3): frankendesk example set CaseDetail overlay = KvK's header options (breadcrumb above, plain facts identifier / "stap {current} van {total}" / "handler {assignee|user}", editInMenu) + headerActionsBelow true + headerLine "{description}". vitest frankendeskCaseList 15/15, eslint 0, test:l10n OK; no PHP changed. Needs the example set reloaded in the demo.
 NOTE PIN frankendesk DOSSIQ_REF=2a291fa119d21fe1ecc2b599fb6561b8f81ae1d7
 RUNNING 2026-12-05T09:33:57Z
+2026-12-05T09:34:40Z Cancelled own superseded run 47503525821. MEASURING frankendesk run 47504942032 (boards frankendesk-DqCases,-LpToday,-LpTeamLead,-DqCase; thematiq 1718d8b = #2941, launchpad e6a02c1 = #3514, dossiq 2a291fa = #8229). RUNNING 2026-12-05T09:34:40Z
