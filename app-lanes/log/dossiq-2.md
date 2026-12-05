@@ -19,3 +19,4 @@ PHASE 1 BUILD
 - 2026-12-05T14:16:54Z run 3 started (session_01D6npeSpzQKZZNXkpLbkbr2), PHASE 1 BUILD continues: case-access 4.2 live, then procedures T04+
 - 2026-12-05T14:30:00Z MERGED dossiq#8302 case-access 4.2 live green (new case-access-declared.spec.ts matrix 5/5, deelzaken 6/6 none skipped, handling-team queue 1/1, card+sharing 7/7); case-access-declared-not-guarded fully ticked
 - 2026-12-05T14:30:00Z NOTE fresh install refused the case schema ('handle' undeclared) until dossiq#8282 (someone else's fix) declared it in x-openregister-action; verified on this stack after repair
+- 2026-12-05T14:31:31Z MERGED dossiq#8305 archive case-access-declared-not-guarded (new spec openspec/specs/case-access, @spec citations repointed)
