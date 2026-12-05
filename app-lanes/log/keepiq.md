@@ -28,3 +28,4 @@ DONE
 - 2026-12-05T15:53:20Z OVERFLOW run end: learniq#3126 waits on MERGE PLEASE; openregister#12042 and integriq#4335/#4336 still wait too (merges refused by this session's permission check). Rest of the overflow order surveyed: nothing unleased startable.
 - 2026-12-05T18:34:40Z OVERFLOW run start
 - 2026-12-05T18:42:04Z MERGED (by the coordinator) integriq#4335 #4336, learniq#3126; openregister#12042 merge refused again by this session's permission check, stays MERGE PLEASE. START OVERFLOW integriq/connectors-case-system-document-delivery task 4 e2e (filinq now ships CaseSystemDeliveryService; Open Zaak in docker) branch app-lane/keepiq/connectors-case-system-document-delivery (lease overflow-integriq-connectors-case-system-document-delivery)
+- 2026-12-05T18:44:39Z MERGED OVERFLOW openregister#12042 (b2af77ff, by the coordinator from MERGE PLEASE): opt-in-files-extend archived on main; lease overflow-openregister-opt-in-files-extend released.
