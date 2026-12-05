@@ -62,7 +62,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return int|null The depth.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function optionalDepth(): ?int {
 		if ($this->stringParam(name: 'depth') === null) {
@@ -115,7 +115,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return array<int, string> The items.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function csvParam(string $name): array {
 		return array_values(

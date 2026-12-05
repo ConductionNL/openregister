@@ -360,7 +360,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, mixed> {state, channels, requestedAt, deliveredAt}.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	public function deliveryState(TaskInterface $task): array {
 		$rows = null;
@@ -409,7 +409,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, array<string, mixed>> Context by object uuid.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function subjectContextsFor(array $tasks): array {
 		return $this->subjectContexts(tasks: $tasks);
@@ -647,7 +647,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The context row, or null without an identity.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	private function contextRow(array $serialised): ?array {
 		$self = ($serialised['@self'] ?? null);

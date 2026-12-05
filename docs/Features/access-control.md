@@ -870,6 +870,22 @@ The key is a setting, not a rule. A block that holds nothing but `onUndecidable`
 
 Sometimes a rule genuinely can't be expressed in this grammar. In that case the app-side guard **must** carry a comment that names the declaration it tried and says why it could not work, for example which operator or variable was missing. Without that comment, the next reader can't tell a necessary guard from a duplicate of a rule the schema could have held, and a duplicate drifts out of step with the schema the moment either one changes. A guard with such a comment is a request for a platform feature. Raise it against OpenRegister so the guard can be removed once the feature lands.
 
+#### A verb of your own that the block decides
+
+An app may need a verb beside the canonical ones, for example dossiq's `handle` ("act on this case as its handler"), narrower than `update`. A schema can only name a verb some app declares in the permission catalogue (`PermissionsDeclaringEvent`). A declared verb is normally the app's to decide: it votes on it through `CustomScopeEvaluatingEvent`, and a declared verb nobody votes on is refused.
+
+When the rule is expressible in the block, declare the verb with `rulesDecide` and write the rule in the block instead of a listener:
+
+```php
+$event->addVerb(declaration: new PermissionVerb(verb: 'handle', app: 'dossiq', description: 'Act on a case as its handler.', rulesDecide: true));
+```
+
+```json
+"authorization": { "handle": [ { "group": "authenticated", "match": { "assignee": "$userId" } } ] }
+```
+
+OpenRegister then answers `handle` from the block exactly as it answers `update`: administrators pass, the `match` decides, and `onUndecidable` applies. A listener vote, if one comes, still wins.
+
 ### Disabling public-group inheritance for authenticated users (`inheritFromPublic`)
 
 By default, authenticated users qualify for any rule that targets the `public`

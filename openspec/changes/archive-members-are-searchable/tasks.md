@@ -15,7 +15,8 @@
 ## 3. Reporting (REQ-AMS-003)
 
 - [x] 3.1 Set `partial` status and list refused, encrypted, over-bound and unsupported members on `GET /api/files/{fileId}/extraction-status` (`FileSidebarController::getExtractionStatus`). Verify: `testAnEncryptedMemberMakesThePartialStatus`, `testATarIsReportedUnsupportedAndKeepsItsMetadata`.
-- [ ] 3.2 End to end: `tests/e2e/ci/archive-members-search.spec.ts` uploads a zip fixture to an object, waits for extraction through the API, searches a phrase from one member and reads the member path in the result.
+- [x] 3.2 End to end: `tests/e2e/ci/archive-members-search.spec.ts` uploads a zip fixture to an object, waits for extraction through the API, searches a phrase from one member and reads the member path in the result.
+      > 2026-12-05 (or-x6): written and run on Nextcloud 34.0.6 with PostgreSQL 16 against OpenRegister main: 3 passed (archive report complete with 2 members; object search `_content_search` names `matchedFile`, `matchedFileId` and `matchedMember`; unified search hit). The run found the unified search provider's file hit named only the zip, not the member, against REQ-AMS-002: `FileHitSearch` now carries the chunk's `metadata.member` and `ObjectsProvider` titles the hit `archive.zip › member/path` with a `member` attribute (`ContentSearchFileHitsTest::testAHitInsideAZipNamesTheArchiveAndTheMemberPath`, failing without the change). Without it the e2e's unified test fails (`Received: "bezwaren-….zip"`).
 
 ## 4. Shared with the malware scan
 
@@ -24,6 +25,8 @@
 ## V. Verification and done
 
 Follow `openspec/woo-build-rules.md`.
+
+> 2026-12-05 (or-x6): V.1 to V.5 stay open. V.3/V.4 wait on main's suite and `check:strict` reds outside this change (owner or-main-red in COORDINATOR-QUEUE.md); the diff check of the 3.2 follow-up is green (`tests/Unit/Search/` 786 tests OK, phpcs and phpstan clean on the two changed files, eslint clean on the spec).
 
 - [ ] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same command as every `git add`.
 - [ ] V.2 Every test named above fails on `origin/development` and passes on the branch. Verify: run each new test file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body. A test that passes on today's code proves nothing and does not count.
