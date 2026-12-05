@@ -25,3 +25,4 @@ DONE
 - 2026-12-05T10:01:57Z OVERFLOW run end: 2 PRs open for the coordinator (openregister#11899, #11905); both leases released. dossiq had nothing unleased and buildable (all remaining tasks blocked/deferred or in dossiq-N lanes).
 - 2026-12-05T13:37:31Z OVERFLOW run start
 - 2026-12-05T13:38:49Z resuming own open PRs openregister#11899 #11905 (both conflict with main; leases adopted and renewed)
+- 2026-12-05T13:49:15Z openregister#11905 and #11899: main merged in, conflicts resolved, re-verified (unit 9073 OK); merge refused again, MERGE PLEASE queued for both. Leases kept until they land.
