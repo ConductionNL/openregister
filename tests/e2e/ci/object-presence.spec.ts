@@ -1,4 +1,4 @@
-import type { APIRequestContext, BrowserContext } from '@playwright/test'
+import type { APIRequestContext, Browser, BrowserContext } from '@playwright/test'
 
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -34,7 +34,7 @@ test.describe.configure({ mode: 'serial' })
  * @param user The user id.
  * @param password The password.
  */
-async function personIn(browser: import('@playwright/test').Browser, user: string, password: string): Promise<BrowserContext> {
+async function personIn(browser: Browser, user: string, password: string): Promise<BrowserContext> {
 	return browser.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
