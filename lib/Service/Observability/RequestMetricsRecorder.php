@@ -147,6 +147,32 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	}//end recordCacheLookup()
 
 	/**
+	 * Count one timed database operation: its duration bucket and, when slow, the slow counter.
+	 *
+	 * @param string $operation  The operation (`select`, `insert`, `update`, `delete`).
+	 * @param int    $durationMs The duration in milliseconds.
+	 * @param bool   $slow       Whether it passed the slow-query threshold.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	public function recordQuery(string $operation, int $durationMs, bool $slow): void {
+		if ($this->apcu->available() === false) {
+			return;
+		}
+
+		$operation  = self::clean(value: strtolower($operation));
+		$durationMs = max(0, $durationMs);
+		$this->apcu->increment(key: self::PREFIX.'q|'.$operation, amount: 1);
+		$this->apcu->increment(key: self::PREFIX.'qt|'.$operation, amount: $durationMs);
+		$this->apcu->increment(key: self::PREFIX.'qb|'.$operation.'|'.self::bucketOf(durationMs: $durationMs), amount: 1);
+		if ($slow === true) {
+			$this->apcu->increment(key: self::PREFIX.'qs|'.$operation, amount: 1);
+		}
+	}//end recordQuery()
+
+	/**
 	 * Flush when this request wins the 60-second marker; the number of rows written, 0 otherwise.
 	 *
 	 * @return int
@@ -233,6 +259,11 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 			$parts = explode('|', substr($key, strlen(self::PREFIX)));
 			$kind  = array_shift($parts);
 
+			if (str_starts_with((string) $kind, 'q') === true) {
+				self::addQueryRow(rows: $rows, kind: (string) $kind, parts: $parts, key: $key, value: $value);
+				continue;
+			}
+
 			if (($kind === 'r' || $kind === 't') && count($parts) === 3) {
 				$id = 'r|'.implode('|', $parts);
 				$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_REQUEST, entityType: $parts[0], entityId: $parts[1], status: $parts[2]);
@@ -275,6 +306,47 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 
 		return $rows;
 	}//end rowsOf()
+
+	/**
+	 * Fold one database query counter (kinds q, qt, qb, qs) into the store rows.
+	 *
+	 * @param array<string, array<string, mixed>> $rows  The rows so far, by id.
+	 * @param string                              $kind  The counter kind.
+	 * @param array<int, string>                  $parts The key's label parts.
+	 * @param string                              $key   The APCu key.
+	 * @param int                                 $value The taken value.
+	 *
+	 * @return void
+	 */
+	private static function addQueryRow(array &$rows, string $kind, array $parts, string $key, int $value): void {
+		if (($kind === 'q' || $kind === 'qt') && count($parts) === 1) {
+			$id = 'q|'.$parts[0];
+			$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_DB_QUERY, entityType: $parts[0], entityId: '', status: '');
+			if ($kind === 'q') {
+				$rows[$id]['count'] += $value;
+			} else {
+				$rows[$id]['sumMs'] += $value;
+			}
+
+			$rows[$id]['keys'][$key] = $value;
+			return;
+		}
+
+		$metricType = RequestMetricsStore::METRIC_DB_SLOW;
+		$status     = '';
+		if ($kind === 'qb' && count($parts) === 2) {
+			$metricType = RequestMetricsStore::METRIC_DB_BUCKET;
+			$status     = $parts[1];
+		} else if ($kind !== 'qs' || count($parts) !== 1) {
+			return;
+		}
+
+		$rows[$kind.'|'.implode('|', $parts)] = [
+			...self::row(metricType: $metricType, entityType: $parts[0], entityId: '', status: $status),
+			'count' => $value,
+			'keys' => [$key => $value],
+		];
+	}//end addQueryRow()
 
 	/**
 	 * An empty store row.
