@@ -370,7 +370,7 @@ survives even where the priority moved.
 
 ## Phase 5 — verification
 
-- [ ] **Task 14 — gate the floor-relative budget in CI.**
+- [x] **Task 14 — gate the floor-relative budget in CI.**
       `tests/perf/object-create.sh` already reports wall, floor and the counter
       bounds. Make it fail on **wall minus floor > 50 ms**, and run it on changes
       to the write path. Report min/median/p95 — a single timing is not evidence
@@ -383,6 +383,7 @@ survives even where the priority moved.
       > needed). Still open: running it in CI on write-path changes needs a live Nextcloud
       > with PostgreSQL in the job, so the box stays unticked.
       > 5 Dec 2026 (or-x1): CI now gates the absolute create budget (`object-write-budget.yml`, `object-write-sub-500ms` task 10, p95 500 ms). The floor-relative gate this task asks for (wall minus same-run floor under 50 ms) is in the script but not wired into a workflow; left open.
+      > 5 Dec 2026 (opencatalogi, overflow): wired. `object-write-budget.yml` (on pull requests and pushes to main, i.e. write-path changes) now sets `FLOOR_BUDGET_MS: '50'` next to `BUDGET_MS: '500'`, so the job fails on p95 wall minus the same-run floor over 50 ms. Measured with the job's exact env on Nextcloud 34.0.6 + PostgreSQL 16.16 (php -S), 30 creates into `perf-budget-plain` seeded by `seed-budget.sh`: deferral off p95 136 ms, floor 105 ms, p95 minus floor 31 ms, PASS; `defer_object_events=1` p95 127 ms, minus floor 22 ms, PASS. Lanes run no CI (Ruben 2 Dec), so the job runs when a workflow run is next allowed.
 
 - [x] **Task 15 — re-measure the full matrix.**
       create/update/delete × (no relations, typed relations, untyped references)
