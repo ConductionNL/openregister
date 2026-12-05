@@ -824,7 +824,7 @@ class FilesController extends Controller {
 	 *
 	 * @throws MalwareScanRefusal With 503 when no check is wired: an upload is never accepted unscanned.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function malwareCheck(): UploadMalwareCheck {
 		return ($this->malwareCheck ?? throw MalwareScanRefusal::unavailable());
@@ -839,7 +839,7 @@ class FilesController extends Controller {
 	 *
 	 * @return JSONResponse The file.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function scannedUpload(File $file, array $formatted, array $verdict): JSONResponse {
 		$check = $this->malwareCheck();
