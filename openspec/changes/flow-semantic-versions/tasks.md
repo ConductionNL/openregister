@@ -35,7 +35,8 @@
 
 - [x] 6.1 The version pill shows the semantic version where one exists, and the ordinal where it does not.
 - [x] 6.2 A back-filled version is distinguishable from a derived one, so it can be distrusted correctly.
-- [ ] 6.3 jest seen RED first; en and nl in place.
+- [x] 6.3 jest seen RED first; en and nl in place.
+  - nextcloud-vue `tests/components/CnFlowSidebarHeader.spec.js` pins the pill: `v2.1.0` once derived, the ordinal `v4` without one, and a back-filled version saying it was not derived. Seen RED on 5 Dec (or-03): with the back-fill branch of `CnFlowLifecycleControls::versionTitle()` removed, 1 of 18 fails; restored, 18 of 18 pass. The three pill strings are in nextcloud-vue `l10n/en.json` and `l10n/nl.json` ("Versienummer. Een semantische versie verschijnt zodra de flow is gepubliceerd.", "Genummerd toen semantische versies werden ingevoerd, niet afgeleid uit een vergelijking.", "Een major versie betekent dat een stap, een verbinding of een instelling is verwijderd.").
 
 ## 7. Proof
 
