@@ -42,3 +42,4 @@ DONE
 - 2026-12-05T19:05:03Z OVERFLOW run end (MERGE PLEASE: openregister#12366 #12372, dossiq#8402; lease overflow-openregister-migration-pack-editor-ui kept until #12366 lands)
 - 2026-12-05T19:19:44Z MERGED openregister#12372 (by the coordinator): rbac-cross-organisation-is-explicit 5.1 stackiq marked.
 - 2026-12-05T19:36:05Z MERGED dossiq#8402 (by the coordinator): noticeTemplate schema digest, SchemaVersionFloorTest green on development.
+- 2026-12-05T19:52:55Z OVERFLOW run start
