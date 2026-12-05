@@ -34,7 +34,12 @@ Postgres' 1664), `return $this->searchAcrossMultipleTablesSequential(...)` and
 `log()` the fallback (no silent degradation). Sequential already merges, sorts
 by `_search` score, and paginates in PHP, so results are correct.
 
-### 3. Index-backed provider (performance, the real fix)
+### 3. Index-backed provider (performance) — split out
+
+Moved to the change `unified-search-index-table` on 5 Dec 2026: the `search-index`
+capability named below was removed with Solr, so this is a new storage design.
+The text stays here as the record of why.
+
 Sequential scanning of N magic tables per keystroke is O(tables). Use the
 existing **`search-index`** capability as the provider's primary source:
 - One index row per object: `object_uuid, register_id, schema_id, title,

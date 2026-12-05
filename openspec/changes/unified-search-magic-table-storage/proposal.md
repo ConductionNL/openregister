@@ -41,23 +41,18 @@ nothing even though `GET /api/objects/{reg}/pet?_search=Rex` finds it directly.
   1664-column cap, fall back to the existing `searchAcrossMultipleTablesSequential()`
   path (per-table queries merged + sorted + paginated in PHP — no combined-column
   limit). This turns a fatal query into a correct (if slower) result.
-- **Index-backed unified search for scale (performance).** A sequential scan of
-  every searchable magic table per keystroke does not scale (1000+ tables in a
-  large fleet). Populate/consult the existing **`search-index`** capability (a
-  lightweight per-object FTS row: object id, register, schema, title, excerpt,
-  searchable text) so `ObjectsProvider` queries one index table instead of
-  N magic tables. Magic-table writes upsert the index row; a backfill job seeds
-  existing objects. The UNION/sequential magic-table path remains the fallback
-  when the index is absent/disabled.
+- **Index-backed unified search is split out.** The per-object index table that
+  would let `ObjectsProvider` read one table instead of N magic tables is its own
+  change, `unified-search-index-table`. The `search-index` capability it named
+  was removed with Solr and now guards that no external index exists, so the
+  table is a new storage design, not a switch on existing code. This change
+  ships the correctness half: register resolution and the column-cap fallback.
 
 ## Capabilities
 
 ### Modified Capabilities
 - **unified-search-provider** — must work over magic-table storage (register
-  resolution + column-cap fallback) and use the search index for scale.
-
-### Referenced Capabilities
-- **search-index** — the per-object FTS index the provider consults.
+  resolution + column-cap fallback).
 
 ## Impact
 
