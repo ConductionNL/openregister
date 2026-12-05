@@ -322,3 +322,6 @@ NOTE PIN frankendesk THEMATIQ_REF=2df1873d293ce21eb798903835b50227c2b3c554
 RUNNING 2026-12-05T13:17:09Z
 - 2026-12-05T13:17:25Z MEASURED frankendesk 20261205-1255 reports/frankendesk/20261205-1255 (run 47520767010; thematiq a6a2bcd, launchpad 2f6bce8, dossiq 00d5cea): DqCases 0/1 (exit met), LpTeamLead 4/1 (from 6), LpToday 12/0, DqCase 13/8. Warning figure still 102,71,0 (#2963 did not reach); LpToday Nieuws inset 31 vs 21, w 811 vs 800; Element titleInsetTop 28.8.
 MEASURING frankendesk run 47524200660 (boards frankendesk-DqCases,-LpToday,-LpTeamLead,-DqCase; thematiq d918fe5 dev head incl #2965, launchpad e8288c4, dossiq c2ce7dc). RUNNING 2026-12-05T13:17:44Z
+2026-12-05T13:19:12Z launchpad#3531 MERGED as 6fbd1498b160272496b13d17f07411374676e4fe (by FD3): frankendesk-boards My team "deadlines this week" figure valueColor var(--nldesign-color-warning, var(--color-warning-text)) (board #b34000; the seed's --color-warning-text was the 102,71,0 compdiff kept flagging, #2931/#2963 could not override an inline colour). JSON OK.
+NOTE PIN frankendesk LAUNCHPAD_REF=6fbd1498b160272496b13d17f07411374676e4fe
+RUNNING 2026-12-05T13:19:12Z
