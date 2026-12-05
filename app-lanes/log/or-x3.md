@@ -1,3 +1,4 @@
 # or-x3 lane log
 - 2026-12-05T17:41:31Z RUN START or-x3 (first run; no own scope file, overflow rules per or-x3.txt)
 - 2026-12-05T17:42:13Z Scan: every never-started unleased OR change is blocked (openbuild, ADR-119, dossiq/integriq ZGW, external accounts, operator instances); others leased. START OVERFLOW openregister/unit-test-coverage (standing programme, direct tests for untested classes) branch app-lane/or-x3/unit-test-coverage (lease overflow-openregister-unit-test-coverage)
+- 2026-12-05T17:47:16Z MERGED OVERFLOW openregister#12277 (c654e6e6): unit-test-coverage batch 1, DeclaredErrorMessageTest (21 tests on real Opis errors, 7 mutations break-checked, phpcs clean)
