@@ -34,7 +34,7 @@ use OCA\OpenRegister\Files\Service\ProvidedTextRequest;
  * as the file's content, and its word boxes let the image seam place a finding
  * on a scan or a photo.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */
 final class ProvidedTextBody {
 
@@ -55,7 +55,7 @@ final class ProvidedTextBody {
 	 * @throws InvalidArgumentException When the body is not valid; the message names the field. The words'
 	 *                                  boxes are checked by the extraction service, before anything is stored.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function toRequest(int $fileId, array $params, array $policyContext=[]): ProvidedTextRequest {
 		$text = ($params['text'] ?? null);

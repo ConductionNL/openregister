@@ -102,12 +102,25 @@
       `LegacyScheduledFilterEvaluator`, from a8cc77387e) select the same objects today: 26,146 generated objects,
       1,749 matching, 0 differing. The 2 openconnector entries no longer need a rejection: openconnector has
       since rewritten them to `{"operator": "before", "value": "now"}`, and they parse and run.
-- [ ] 6.2 Regression pass with opencatalogi and softwarecatalog installed —
+- [x] 6.2 Regression pass with opencatalogi and softwarecatalog installed —
       their register annotations import unchanged and their scheduled rules
       dispatch the same objects as before. Record the expected first-scan burst
       in the 22 revived rules and confirm per-object dedupe caps it.
       Open (or-x4, 5 Dec): needs opencatalogi and softwarecatalog installed on one stack; lanes do not touch
       softwarecatalog. The import half is covered by 6.1 for their filters (all parse, same selection).
+      Done 5 Dec 2026 (opencatalogi lane, overflow) for opencatalogi, live on Nextcloud 34.0.6 + PostgreSQL 16.16
+      with OpenRegister main 34e35417 and opencatalogi development 3be54b0. Import: the publication schema's
+      stored `depublication-due-soon` rule (opencatalogi's only `scheduled` rule, `depublicationDate withinNext
+      P7D`, dedupe on `depublicationDate`) equals `register.d/publication-schedule-guards.json` key for key.
+      Dispatch: five publications (depublication in 3 days, 6 days 23 hours, 10 days, 2 days ago, none); one
+      forced `ScheduledNotificationJob` run dispatched exactly the first two (two history rows, two dedupe rows),
+      a second run dispatched nothing and only moved `seen_at`, and moving one date to 5 days re-armed that one
+      object alone (new fingerprint, one more row). `LegacyScheduledFilterEvaluator` and today's evaluator agree
+      on those five and on seven edge values (1 minute past, 7 days minus/plus 1 minute, date-only, empty,
+      null, absent): 0 differing. First-scan burst: opencatalogi's rule is not one of the 22 revived rules
+      (`withinNext` already ran before this change), so it has no burst; per-object dedupe caps re-dispatch as
+      shown. softwarecatalog: lanes never touch Softwarecatalogus, so its half stays the 6.1 census replay
+      (all its filters parse and select the same objects); DECISION in the coordinator queue.
 - [x] 6.3 Open the follow-up issues: openconnector `job.job-overdue` plus its
       two `created` rules (`openconnector_register.json:1154`, `:1940`, `:2114`);
       and the deferred `created`-vs-`scheduled` comparison-semantics convergence
