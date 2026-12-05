@@ -1,0 +1,41 @@
+# done-launchpad (cloud) 2026-12-05 09:08Z-13:05Z. Rig: NC 34.0.6 + PostgreSQL 16, php -S :8080 (8 workers, pcov off, router), APCu + Redis, OR main 84447c89, launchpad development + #3518 (merged), Deck 1.18.7, thematiq DISABLED for e2e (its setup wizard covers admin pages: rig, not app); integriq not installed.
+# Newman 256/256 (185 requests). vitest 5090/5090. PHPUnit 7041: 1 red on development, FirstPaintPlaceholderTest style budget 8496 > 8192 (queued 5 Dec).
+# Full suite --workers=2: 2213 passed, 121 red, 45 skipped, 278 not run (1.9 h). Pass 2 --workers=1 over the 87 red files (895 tests): 763 passed, 36 red, 2 skipped, 94 not run (1.2 h).
+# Pass-2 reds by class: (a) rig guard, must run on a port other than 8080: cli-commands:806, or-absent:217; (b) integriq absent: integrations-page x4; (c) the 12-04 non-admin session-state class ('acting as (unknown)', 403/401/997 for a fresh user, {"message":""}): launchpad-adopt-or-abstractions:122, widget-calculated-fields:226, live-data-tile-widget:437, live-tile-lists:168, widgets-placements-api:339, runtime-shell-canEdit x3, more-menu*:123 x2, navigation-off-the-canvas x4, header-widget:234, image-widget-scenarios:892/919, office-tiles:172, wiki-widget:132, work-packages-widget:132, tile-launch-types:111, setup-wizard:631/770, start-page:73/136, shipped-template-update:126, template-hides-missing-register:108, template-reaches-member:123; (d) speed: Workspace first useful content 1092 ms on php -S (performance budget + performance.spec workspace-first-paint), the accepted Workspace known gap (30 Nov).
+# Not yet proven app reds; next run: rerun class (c) one file at a time on a fresh rig (the 12-04 run found them green alone).
+[chromium] › tests/e2e/cli-commands.spec.ts:806:2 › REQ-CLI-005 i18n management › on a signed release export-strings writes nothing into the app folder and exits 2 
+[chromium] › tests/e2e/header-widget.spec.ts:234:2 › REQ-HDR-006 file id image with ACL validation › a reader who cannot read the file sees the colour, with no error 
+[chromium] › tests/e2e/image-widget-scenarios.spec.ts:892:2 › image widget — a file-mode cell seen by someone who may not read the file › REQ-IMP-004: a file the viewer may not read 404s on preview and the cell falls back 
+[chromium] › tests/e2e/image-widget-scenarios.spec.ts:919:2 › image widget — a file-mode cell seen by someone who may not read the file › REQ-IMP-005: after a file share is revoked the cell falls back and the rest still works 
+[chromium] › tests/e2e/integrations-page.spec.ts:178:2 › Integrations over the connection registry › lists the six declared connections, all of them LaunchPad's 
+[chromium] › tests/e2e/integrations-page.spec.ts:195:2 › Integrations over the connection registry › reads Configured once a registry URL is saved 
+[chromium] › tests/e2e/integrations-page.spec.ts:203:2 › Integrations over the connection registry › reads Error naming the host once a search cannot reach the registry 
+[chromium] › tests/e2e/integrations-page.spec.ts:221:2 › Integrations over the connection registry › sends Add integration to integriq instead of offering a form 
+[chromium] › tests/e2e/launchpad-adopt-or-abstractions.spec.ts:122:2 › an OR-backed widget › a 503 shows a polite "Temporarily unavailable" state and retries on the next poll 
+[chromium] › tests/e2e/live-data-tile-widget.spec.ts:437:1 › REQ-LIVETILE-002: an off-list host is refused at save, an allowed one persists the url config 
+[chromium] › tests/e2e/live-tile-lists.spec.ts:168:1 › the server maps the fixture into two rows of the named fields 
+[chromium] › tests/e2e/more-menu-favourites.spec.ts:123:1 › the dashboard has no Dashboards panel and its header keeps only More 
+[chromium] › tests/e2e/more-menu.spec.ts:123:1 › the header carries only More ──────────────────
+[chromium] › tests/e2e/navigation-off-the-canvas.spec.ts:124:1 › the dashboard canvas has no panel and every destination in More 
+[chromium] › tests/e2e/navigation-off-the-canvas.spec.ts:151:1 › every app page off the canvas renders the navigation with its active entry and no More 
+[chromium] › tests/e2e/navigation-off-the-canvas.spec.ts:164:1 › the Marketplace navigation: Dashboards in main, Documentation and Features & roadmap in the footer, a member's Settings 
+[chromium] › tests/e2e/navigation-off-the-canvas.spec.ts:223:1 › Dashboards in the navigation leads back to the canvas, without the navigation and with More 
+[chromium] › tests/e2e/office-tiles.spec.ts:172:1 › a New document tile is placed through the App or link tile form and a document created twice gives two files 
+[chromium] › tests/e2e/or-absent.spec.ts:217:1 › without OpenRegister the app, its dashboards, widgets and admin settings work, and nothing complains in the log 
+[chromium] › node_modules/@conduction/nextcloud-vue/testing/performance.js:858:4 › performance budget (ADR-124) › Workspace is usable within its budget 
+[chromium] › tests/e2e/performance.spec.ts:49:3 › first paint (first-paint-skeleton REQ-FPS-007) › workspace-first-paint meets the first-paint rule 
+[chromium] › tests/e2e/runtime-shell-canEdit.spec.ts:109:2 › REQ-SHELL-014: the dashboards are reached through More › More marks the open dashboard and the page has no dashboard select 
+[chromium] › tests/e2e/runtime-shell-canEdit.spec.ts:295:2 › ADR-023: fresh install is usable by non-admins › an ordinary user may list and read dashboards, but not touch admin surfaces 
+[chromium] › tests/e2e/runtime-shell-canEdit.spec.ts:343:2 › ADR-023: fresh install is usable by non-admins › an ordinary user may create a dashboard (REQ-ASET-003) 
+[chromium] › tests/e2e/setup-wizard.spec.ts:631:2 › setup-wizard — fresh instance (complete = false) › Finish completes the wizard, and a non-admin cannot 
+[chromium] › tests/e2e/setup-wizard.spec.ts:770:2 › setup-wizard — completed instance and re-runs › a non-admin gets 403 from both wizard endpoints 
+[chromium] › tests/e2e/shipped-template-update.spec.ts:126:1 › the member gets a copy and the listing offers no update yet 
+[chromium] › tests/e2e/start-page.spec.ts:73:2 › start page (REQ-DWB-008) › the default-group start page is the Vandaag layout, and a new account opens on it 
+[chromium] › tests/e2e/start-page.spec.ts:136:2 › the start page stays Vandaag (REQ-DASH-018) › a member who opened another dashboard lands on Vandaag again, until Set as default 
+[chromium] › tests/e2e/template-hides-missing-register.spec.ts:108:1 › the ticket list is not shown and no error line appears 
+[chromium] › tests/e2e/template-reaches-member.spec.ts:123:1 › a new member of the group sees the template on their first visit 
+[chromium] › tests/e2e/tile-launch-types.spec.ts:111:1 › someone who may not view the dashboard cannot fetch the file 
+[chromium] › tests/e2e/widget-calculated-fields.spec.ts:226:2 › widget calculated fields (REQ-CALC-003, REQ-CALC-004, REQ-CALC-008) › a widget shows its calculated values, an inline error for a failing field, and the other widgets still render 
+[chromium] › tests/e2e/widgets-placements-api.spec.ts:339:2 › REQ-WDG-002 fetch widget items › a v2 widget answers with the items Nextcloud's v2 loader returns, in the widget item format 
+[chromium] › tests/e2e/wiki-widget.spec.ts:132:1 › the wiki lists recent pages as links, searches, and keeps a starred page across a reload 
+[chromium] › tests/e2e/work-packages-widget.spec.ts:132:1 › the widget lists the work packages as links with status and due date 
