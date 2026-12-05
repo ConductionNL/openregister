@@ -1,0 +1,73 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Mount a long card list in batches: the first batch at once, every next batch when the
+ * browser is idle. A register of a fleet install lists ~200 schemas, and mounting every
+ * card (actions menu, statistics, icons) in one go was one 500-700 ms task during the
+ * page load; in batches each task stays short and every card still renders.
+ *
+ * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+ */
+
+/** How many cards mount at once. */
+export const FIRST_BATCH = 24
+
+/** How many cards mount per idle callback after the first batch. */
+export const BATCH = 24
+
+/**
+ * Run `then` when the browser is idle (at the latest after 200 ms), or on the next
+ * macrotask without requestIdleCallback.
+ *
+ * @param {function(): void} then What to run.
+ * @return {function(): void} Cancels the call.
+ * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+ */
+export function whenIdle(then) {
+	if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+		const handle = window.requestIdleCallback(then, { timeout: 200 })
+		return () => window.cancelIdleCallback?.(handle)
+	}
+	const handle = setTimeout(then, 0)
+	return () => clearTimeout(handle)
+}
+
+/**
+ * Grow a rendered count up to `total` in batches.
+ *
+ * `onCount` receives the first count at once (at least `first`, never more than
+ * `total`), then each larger count, one batch per `schedule` call, until `total`.
+ *
+ * @param {object} options The batching.
+ * @param {number} options.total How many cards there are.
+ * @param {function(number): void} options.onCount Receives each count to render.
+ * @param {number} [options.first] How many to render at once.
+ * @param {number} [options.step] How many to add per batch.
+ * @param {function(function(): void): function(): void} [options.schedule] Schedules the next batch; returns a cancel function.
+ * @return {function(): void} Stops the batches.
+ * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+ */
+export function renderInBatches({ total, onCount, first = FIRST_BATCH, step = BATCH, schedule = whenIdle }) {
+	let count = Math.min(total, Math.max(first, 0))
+	let cancel = null
+	let stopped = false
+	const grow = () => {
+		if (stopped) {
+			return
+		}
+		count = Math.min(total, count + Math.max(step, 1))
+		onCount(count)
+		if (count < total) {
+			cancel = schedule(grow)
+		}
+	}
+	onCount(count)
+	if (count < total) {
+		cancel = schedule(grow)
+	}
+	return () => {
+		stopped = true
+		cancel?.()
+	}
+}
