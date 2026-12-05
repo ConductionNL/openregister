@@ -1498,7 +1498,6 @@ Mcp/Listener/ContextChatSubmissionListener.php,222,Mcp,Mcp,Mcp/Listener/ContextC
 Mcp/Listener/Registrar/McpListenerRegistrar.php,11,Mcp,Mcp,Mcp/Listener/Registrar/McpListenerRegistrar.php,0,,Integrations
 Mcp/Listener/ToolRegistrationListener.php,130,Mcp,Mcp,Mcp/Listener/ToolRegistrationListener.php,0,,Integrations
 Mcp/McpProviderDiscovery.php,317,Mcp,Mcp,Mcp/McpProviderDiscovery.php,0,,Integrations
-Mcp/PerAppMcpProviderProbe.php,230,Mcp,Mcp,Mcp/PerAppMcpProviderProbe.php,0,,Integrations
 Mcp/RegisterMcpToolProvidersEvent.php,13,Mcp,Mcp,Mcp/RegisterMcpToolProvidersEvent.php,0,,Integrations
 Mcp/Service/Chat/ContextRetrievalHandler.php,367,Mcp,Mcp,Mcp/Service/Chat/ContextRetrievalHandler.php,1,,Integrations
 Mcp/Service/Chat/ConversationManagementHandler.php,304,Mcp,Mcp,Mcp/Service/Chat/ConversationManagementHandler.php,1,,Integrations
