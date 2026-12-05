@@ -12,3 +12,4 @@ DONE
 - 2026-12-05T12:52:28Z OVERFLOW run start
 - 2026-12-05T12:52:28Z START OVERFLOW openregister/runtime-projected-group-rights 3.1 live check (OR+dossiq+portaliq on one stack) branch app-lane/portaliq/runtime-projected-group-rights
 - 2026-12-05T12:53:05Z MERGED OVERFLOW dossiq/attention-reasons-in-the-readers-language dossiq#8244 (merged by the coordinator from MERGE PLEASE); archived
+- 2026-12-05T13:01:18Z MERGED OVERFLOW openregister/runtime-projected-group-rights openregister#11960: 3.1 live on NC34+PG16 with dossiq+portaliq (team member keeps the case after portaliq enable + GroupReconcilerJob; control without the declaration strips it), change archived, REQ-RPG-001 synced
