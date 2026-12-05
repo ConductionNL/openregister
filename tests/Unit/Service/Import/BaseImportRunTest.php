@@ -71,7 +71,8 @@ final class BaseImportRunTest extends TestCase {
 
 	private function baseRun(
 		?\OCA\OpenRegister\Service\Import\BaseImportViews $views=null,
-		?\OCA\OpenRegister\Service\Import\BaseImportFiles $files=null
+		?\OCA\OpenRegister\Service\Import\BaseImportFiles $files=null,
+		?\OCA\OpenRegister\Service\Import\BaseImportHistory $history=null
 	): BaseImportRun {
 		$jobList = $this->createMock(IJobList::class);
 		$jobList->method('add')->willReturnCallback(
@@ -155,7 +156,8 @@ final class BaseImportRunTest extends TestCase {
 			$service,
 			$rowMapper,
 			$views,
-			$files
+			$files,
+			$history
 		);
 	}
 
@@ -372,5 +374,32 @@ final class BaseImportRunTest extends TestCase {
 		$projecten = $done['report']['tables'][0];
 		$this->assertSame([1, 10, 1, 1], [$projecten['files'], $projecten['fileBytes'], $projecten['filesSkipped'], $projecten['filesTooLarge']]);
 		$this->assertArrayNotHasKey('files', $done['report']['tables'][1]);
+	}
+
+	public function testAHistoryTableIsNoTypeAndItsRowsBecomeAuditEntriesOnTheirParent(): void {
+		$document = json_decode((string) file_get_contents(self::FIXTURE), true);
+		$document[0]['tables'][1]['name'] = 'Statushistorie';
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		file_put_contents($upload, json_encode($document));
+
+		$calls   = [];
+		$history = $this->createMock(\OCA\OpenRegister\Service\Import\BaseImportHistory::class);
+		$history->method('write')->willReturnCallback(
+			static function (\OCA\OpenRegister\Service\Import\BaseTable $table, array $entry, \OCA\OpenRegister\Service\Import\BaseImportPass $pass, string $source) use (&$calls): array {
+				$calls[] = [$table->name, $entry, $pass->uuidOf(table: 'Projecten', rowId: '1'), $source];
+				return ['table' => $table->name, 'parent' => $entry['parent'], 'entries' => 2, 'skipped' => 0];
+			}
+		);
+
+		$run = $this->baseRun(history: $history);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null);
+		unlink($upload);
+		$done = $run->run($run->runnable($job['id']), null);
+
+		$this->assertSame('completed', $done['state']);
+		$this->assertSame(['projecten'], array_keys($this->document['components']['schemas']));
+		$this->assertSame(['Projecten'], array_column($done['report']['tables'], 'table'));
+		$this->assertSame([['Statushistorie', ['parent' => 'Projecten', 'column' => 'Project'], 'uuid-1-1', 'baserow']], $calls);
+		$this->assertSame([['table' => 'Statushistorie', 'parent' => 'Projecten', 'entries' => 2, 'skipped' => 0]], $done['report']['history']);
 	}
 }
