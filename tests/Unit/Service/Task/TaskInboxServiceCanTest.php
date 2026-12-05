@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md
+ * @spec openspec/specs/flow-tasks/spec.md
  */
 
 declare(strict_types=1);

@@ -16,7 +16,7 @@
  * Complete button nobody had to be given. Admin only builds and removes the
  * fixture.
  *
- * @e2e openspec/changes/record-tasks-tab/specs
+ * @e2e openspec/changes/archive/2026-12-05-record-tasks-tab/specs
  */
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 

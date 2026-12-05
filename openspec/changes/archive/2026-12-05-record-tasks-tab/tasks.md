@@ -29,6 +29,7 @@
 
 - [x] 3.1 `docs/`: "Put a task on a record".
   - Built: `docs/features/record-tasks.md`, linked from `docs/features/flows.md`.
-- [ ] 3.2 `@spec` tags; `openspec validate record-tasks-tab --strict`; set row `rec-tasks` to built once 2.2 passes.
+- [x] 3.2 `@spec` tags; `openspec validate record-tasks-tab --strict`; set row `rec-tasks` to built once 2.2 passes.
+  - 2026-12-05 (lane filinq, overflow): the two long requirements are split into four (list, create, the `can` list, the state rules), each with its scenarios; `openspec validate record-tasks-tab --strict` answers "Change 'record-tasks-tab' is valid". The `@spec` tags are repointed to `openspec/specs/flow-tasks/spec.md` at archive.
   - 2026-11-29: row `rec-tasks` set to built (2.2 passes). `openspec validate record-tasks-tab --strict` exits 1 on two warnings only ("Requirement text is very long (>500 characters)" for both ADDED requirements in specs/flow-tasks); splitting those requirements is left to the spec's author, so 3.2 stays open.
   - `@spec` tags are on the new methods. Left open: `openspec validate` is not installed in this environment, and the row moves to built only once 2.2 passes.
