@@ -2585,11 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Numéro de port Zookeeper (facultatif, par défaut 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F AVERTISSEMENT DE SUPPRESSION DÉFINITIVE \\u26A0\\uFE0F\n\nVous êtes sur le point de supprimer DÉFINITIVEMENT TOUS les objets du schéma \"{schema}\" :\n\n\\u2022 Objets actifs : {active}\n\\u2022 Objets supprimés temporairement : {deleted}\n\\u2022 Total : {total}\n\nCes objets seront complètement retirés de la base de données et NE POURRONT PAS être récupérés.\n\nÊtes-vous absolument sûr ?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F AVERTISSEMENT DE SUPPRESSION DÉFINITIVE \\u26A0\\uFE0F\n\nVous êtes sur le point de supprimer DÉFINITIVEMENT {count} objets supprimés temporairement du schéma \"{schema}\".\n\nCes objets seront complètement retirés de la base de données et NE POURRONT PAS être récupérés.\n\nÊtes-vous absolument sûr ?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n entrée n'a pas encore de hachage",
-            "%n entrées n'ont pas encore de hachage",
-            "%n entrées n'ont pas encore de hachage"
-        ],
         "across {count} registers": "sur {count} registres",
         "and accessible to all users in selected groups (or all users if no groups selected).": "et accessible à tous les utilisateurs des groupes sélectionnés (ou à tous les utilisateurs si aucun groupe n'est sélectionné).",
         "and add the files there.": "et ajoutez-y les fichiers.",
@@ -2757,81 +2752,6 @@
         "Open Flows in the menu": "Ouvrir Flux dans le menu",
         "Copied": "Copié",
         "Creating…": "Création…",
-        "_object_::_objects_": [
-            "objet",
-            "objets",
-            "objets"
-        ],
-        "_log_::_logs_": [
-            "journal",
-            "journaux",
-            "journaux"
-        ],
-        "_file_::_files_": [
-            "fichier",
-            "fichiers",
-            "fichiers"
-        ],
-        "_register_::_registers_": [
-            "registre",
-            "registres",
-            "registres"
-        ],
-        "_schema_::_schemas_": [
-            "schéma",
-            "schémas",
-            "schémas"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} schéma",
-            "{count} schémas",
-            "{count} schémas"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n registre est manquant",
-            "%n registres sont manquants",
-            "%n registres sont manquants"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n est obsolète",
-            "%n sont obsolètes",
-            "%n sont obsolètes"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n déclaré au total",
-            "%n déclarés au total",
-            "%n déclarés au total"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-mail",
-            "{count} e-mails",
-            "{count} e-mails"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Supprimer {count} objet",
-            "Supprimer {count} objets",
-            "Supprimer {count} objets"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objet supprimé avec succès",
-            "Objets supprimés avec succès",
-            "Objets supprimés avec succès"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Purger {count} objet de la base de données",
-            "Purger {count} objets de la base de données",
-            "Purger {count} objets de la base de données"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Restaurer {count} objet",
-            "Restaurer {count} objets",
-            "Restaurer {count} objets"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} objet restauré avec succès",
-            "{count} objets restaurés avec succès",
-            "{count} objets restaurés avec succès"
-        ],
         "A message identity the notification subsystem resolves.": "Une identité de message que le système de notification résout.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Règles calculées des jours chômés. Type fixed : {month, day, name, observedShift?: {whenWeekday, days}}. Type easter : {offset, name}, décalage en jours depuis le dimanche de Pâques. Type observedShift : une date fixe avec report obligatoire.",
         "Date": "Date",
@@ -2920,11 +2840,6 @@
         "Open settings": "Ouvrir les paramètres",
         "Add integration": "Ajouter une intégration",
         "Last checked": "Dernière vérification",
-        "_%n day left_::_%n days left_": [
-            "%n jour restant",
-            "%n jours restants",
-            "%n jours restants"
-        ],
         "A date every year": "Une date chaque année",
         "Accept only the most specific value": "N'accepter que la valeur la plus spécifique",
         "Add a calendar": "Ajouter un calendrier",
@@ -3277,26 +3192,6 @@
         "Whether this survey is being sent.": "Si cette enquête est en cours d'envoi.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Qui a répondu. Entièrement absent sur une enquête anonyme, et non vide.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Pourquoi l'envoi n'a jamais eu lieu, en toutes lettres. Un état bloqué sans motif est un trou que personne ne peut expliquer.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n tâche en arrière-plan n'enregistre aucun résultat, cette liste ne peut donc pas montrer comment elle s'est déroulée.",
-            "%n tâches en arrière-plan n'enregistrent aucun résultat, cette liste ne peut donc pas montrer comment elles se sont déroulées.",
-            "%n tâches en arrière-plan n'enregistrent aucun résultat, cette liste ne peut donc pas montrer comment elles se sont déroulées."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n demande votre attention.",
-            "%n demandent votre attention.",
-            "%n demandent votre attention."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n événement de plateforme n'a aucun texte. Il se déclenche sans rien dire.",
-            "%n événements de plateforme n'ont aucun texte. Ils se déclenchent sans rien dire.",
-            "%n événements de plateforme n'ont aucun texte. Ils se déclenchent sans rien dire."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Compté sur la dernière heure.",
-            "Compté sur les %n dernières heures.",
-            "Compté sur les %n dernières heures."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Un lien donne à une personne sans compte l'accès à cet objet. Il expire à la date choisie et chaque utilisation est enregistrée.",
         "Access links": "Liens d'accès",
         "Comment": "Commentaire",
