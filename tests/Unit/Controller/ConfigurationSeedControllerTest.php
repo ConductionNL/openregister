@@ -41,7 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\ConfigurationSeedController
  * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 class ConfigurationSeedControllerTest extends TestCase {
 
