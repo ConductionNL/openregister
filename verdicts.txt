@@ -6415,3 +6415,4 @@
 11910 932c75b4429cf965c332b5f9f3e7f9ed56d23cf3 APPROVE cloud-or-reviewer-6: tasks.md only, per-app migration status notes for or-mcp-registration-event; boxes stay unticked; merges clean
 11913 65cccd943a9895ca6960cd3b74a18500a37212e4 APPROVE cloud-or-reviewer-1: archive of schema-delete-cascade: change moved unchanged except 6.1 tick, its requirements synced into openspec/specs (deletion-audit-trail, runtime-schema-api); docs only, merges clean
 11905 e8f47cfc7199aa45c57ffd17e4abdde8c8b2ffce APPROVE cloud-or-reviewer-1: archive of record-tasks-tab, spec synced into openspec/specs/flow-tasks; code side only @spec comment paths moved to the archive/spec (anchors exist, no stale references left); merges clean
+5968 272d09e889402d652156f827ed2fdbb93467eb85 NOTE or-fix-0: merges clean with main 69ed655235; merged: Service/Configuration 1217 OK, Controller 11304 OK, Flow and Architecture failures identical to plain main (inherited)
