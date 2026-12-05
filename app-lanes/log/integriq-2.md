@@ -62,3 +62,4 @@ DONE
 - 2026-12-05T18:42:21Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T183037-19a691a5 (active, run 6 started 18:30Z; expires 19:40Z)
 - 2026-12-05T18:51:40Z run 7 (the 18:42Z firing) ends: run 6 released app-integriq-2 at 18:48Z after a full overflow re-survey (dossiq, OR or-12..or-01 + or-x, integriq, decidiq, pipelinq, portaliq, launchpad) found nothing startable; no new work taken, no lease held
 - 2026-12-05T19:30:48Z OVERFLOW run start (run 8)
+- 2026-12-05T19:32:25Z START OVERFLOW openregister/main-red RegistersControllerWritesGoldenTest x20 (since #12367, integrator-cloud 19:23Z; golden records Service\Hardening\GrantHold, controller resolves Kernel\Contracts\GrantHoldInterface) branch app-lane/integriq-2/registers-writes-golden (lease overflow-openregister-registers-writes-golden-red)
