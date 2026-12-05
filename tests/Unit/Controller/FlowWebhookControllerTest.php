@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FlowWebhookController;
-use OCA\OpenRegister\Controller\Support\IncomingRequestParts;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
@@ -19,6 +18,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
+use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
 use OCP\AppFramework\Http;
 use OCP\ICache;
 use OCP\ICacheFactory;
