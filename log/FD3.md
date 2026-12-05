@@ -368,3 +368,9 @@ RUNNING 2026-12-05T14:30:07Z
 2026-12-05T14:35:15Z thematiq#2982 MERGED as faa98a0de9d4afda8540fc0ffc31d3287a9fd7f5 (by FD3): frankendesk set only, DqCases head select-all box 18px at the top of the head's 10px padding (th padding 10/12.5, vertical-align top, switch paddings/min-height 0) for card insetTop 14 vs 11 and head row 43.5 vs 41.5. Full vitest 2883 OK, stylelint clean.
 NOTE PIN frankendesk THEMATIQ_REF=faa98a0de9d4afda8540fc0ffc31d3287a9fd7f5
 RUNNING 2026-12-05T14:35:15Z
+2026-12-05T14:45:34Z launchpad#3548 MERGED as cc19e35c271529d6b76dfe30cec33291ef1751b1 (by FD3): frankendesk-boards Element card showActions false (the "... Acties" overflow made its header 66px, title 28.8 vs 19). JSON OK; PHPUnit not run (composer).
+NOTE PIN frankendesk LAUNCHPAD_REF=cc19e35c271529d6b76dfe30cec33291ef1751b1
+- 2026-12-05T14:45:34Z MEASURED frankendesk 20261205-1430 reports/frankendesk/20261205-1430 (run 47530501469; thematiq 1983da6, launchpad c54077b, dossiq 00d5cea): DqCases 1/1, LpTeamLead 5/0 (Voorrang geven blue took; new: greeting titleX 116 vs 112 from #2981), LpToday 13/0 (Nieuws width took; greeting titleX 116; Contacten pairing), DqCase 12/6.
+2026-12-05T14:45:34Z thematiq#2986 MERGED as d3f4b39a66e6cf50bcb14179c489be3bf527fd00 (by FD3): frankendesk set only, greeting band padding the bleed alone (drop + 4px made obsolete by #2981), greeting back at x 112. Full vitest 2883 OK, stylelint clean.
+NOTE PIN frankendesk THEMATIQ_REF=d3f4b39a66e6cf50bcb14179c489be3bf527fd00
+RUNNING 2026-12-05T14:45:34Z

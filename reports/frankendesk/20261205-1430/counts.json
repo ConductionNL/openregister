@@ -1,0 +1,20 @@
+{
+ "boards": {
+  "frankendesk-LpToday": {
+   "high": 13,
+   "medium": 0
+  },
+  "frankendesk-DqCases": {
+   "high": 1,
+   "medium": 1
+  },
+  "frankendesk-LpTeamLead": {
+   "high": 5,
+   "medium": 0
+  },
+  "frankendesk-DqCase": {
+   "high": 12,
+   "medium": 6
+  }
+ }
+}
