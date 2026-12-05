@@ -149,6 +149,7 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Exception\WriteRuleRefusedException;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
 use OCA\OpenRegister\Service\Object\AccessFlags;
@@ -3924,7 +3925,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return void
      *
-     * @throws ValidationException When one or more readOnly properties were mutated.
+     * @throws WriteRuleRefusedException When one or more readOnly or immutable properties were changed; it names each property and its rule.
      *
      * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-operation-may-stamp-a-readonly-property
      */
@@ -3948,9 +3949,15 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->logWriteRuleRefusal(uuid: $uuid, violations: array_merge($readOnly, $immutable));
 
         // ValidationException's `$errors` argument is typed `?ValidationError`
-        // (Opis), not an arbitrary array — pass null and let the message +
-        // log entry carry the violation detail.
-        throw new ValidationException(message: $this->describeWriteRuleRefusal(readOnly: $readOnly, immutable: $immutable));
+        // (Opis), not an arbitrary array; the violations ride on the subclass,
+        // so an app reads which property broke which rule without the text.
+        throw new WriteRuleRefusedException(
+            message: $this->describeWriteRuleRefusal(readOnly: $readOnly, immutable: $immutable),
+            violations: array_merge(
+                self::ruleViolations(violations: $readOnly, rule: WriteRuleRefusedException::RULE_READ_ONLY),
+                self::ruleViolations(violations: $immutable, rule: WriteRuleRefusedException::RULE_IMMUTABLE)
+            )
+        );
     }//end enforceReadOnlyOnUpdate()
 
     /**
@@ -4055,6 +4062,30 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             ]
         );
     }//end logWriteRuleRefusal()
+
+    /**
+     * The violations of one rule, as WriteRuleRefusedException carries them.
+     *
+     * @param array<int, array{property: string, message: string}> $violations The violations.
+     * @param string                                               $rule       The rule they broke.
+     *
+     * @return list<array{property: string, rule: string, message: string}>
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-refused-write-rule-names-its-property-and-rule
+     */
+    private static function ruleViolations(array $violations, string $rule): array
+    {
+        return array_values(
+            array_map(
+                static fn (array $violation): array => [
+                    'property' => (string) $violation['property'],
+                    'rule'     => $rule,
+                    'message'  => (string) $violation['message'],
+                ],
+                $violations
+            )
+        );
+    }//end ruleViolations()
 
     /**
      * The message of an update refused by readOnly or immutable rules.

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * hook (TaskVtodoWriteBackListener) uses, so whatever the order of the
  * registrar calls, a reverted projection is what the link rows see.
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
  */
 final class CalendarLinkListenerRegistrar {
 
@@ -68,7 +68,7 @@ final class CalendarLinkListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
 	public static function register(IRegistrationContext $context): void {
 		self::registerPresent(context: $context, listeners: self::LISTENERS);
@@ -84,7 +84,7 @@ final class CalendarLinkListenerRegistrar {
 	 *
 	 * @return int How many were registered.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
 	public static function registerPresent(IRegistrationContext $context, array $listeners): int {
 		$registered = 0;

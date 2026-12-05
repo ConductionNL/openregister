@@ -24,3 +24,12 @@ The whole-base import screen SHALL offer the source as product tiles, show what 
 - GIVEN a whole-base import that finished more than seven days ago, or was rolled back before
 - WHEN its rollback is asked for
 - THEN the server answers 400 with a reason and deletes nothing
+
+#### Scenario: the base's record views become saved views
+
+- GIVEN an administrator has read a base whose table "Taken" has the views "Alle taken" (grid), "Per status" (kanban) and "Nieuwe taak" (form)
+- WHEN step 2 is shown
+- THEN the option to take over the views from the product as saved views shows the count 2
+- WHEN the administrator imports with the option ticked
+- THEN two private saved views named "Alle taken" and "Per status", owned by the administrator, list the objects of the new type "Taken"
+- AND the task says how many views were saved

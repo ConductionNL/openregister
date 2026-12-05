@@ -106,6 +106,14 @@
 			</NcNoteCard>
 
 			<NcCheckboxRadioSwitch
+v-if="viewCount > 0"
+				:modelValue="takeViews"
+				type="checkbox"
+				data-test="base-take-views"
+				@update:modelValue="takeViews = $event">
+				{{ t('openregister', 'Take over the views from {product} as saved views ({count})', { product: productLabel, count: viewCount }) }}
+			</NcCheckboxRadioSwitch>
+			<NcCheckboxRadioSwitch
 				:modelValue="updateExisting"
 				type="checkbox"
 				data-test="base-update-existing"
@@ -182,6 +190,10 @@
 					</tr>
 				</tbody>
 			</table>
+
+			<p v-if="finished && job.report && job.report.views" class="wholeBaseSummary" data-test="base-views-saved">
+				{{ t('openregister', 'Saved views: {count}', { count: job.report.views.saved }) }}
+			</p>
 
 			<NcNoteCard v-if="finished && jobLinks.length > 0" type="warning">
 				<p>{{ t('openregister', 'Links to rows that are not in the export') }}</p>
@@ -261,6 +273,7 @@ import {
 	jobTables,
 	planRows,
 	policyFor,
+	viewCount,
 } from './wholeBase.js'
 
 /**
@@ -290,6 +303,7 @@ export default {
 			plan: null,
 			readAt: null,
 			updateExisting: true,
+			takeViews: true,
 			scope: 'all',
 			job: null,
 			startedAt: null,
@@ -452,6 +466,15 @@ export default {
 		finished() {
 			return isFinished(this.job)
 		},
+
+		/**
+		 * How many record views the read base holds.
+		 *
+		 * @return {number}
+		 */
+		viewCount() {
+			return viewCount(this.plan)
+		},
 	},
 
 	beforeUnmount() {
@@ -517,6 +540,7 @@ export default {
 			await this.call(async () => {
 				const form = this.baseForm()
 				form.append('policy', policyFor(this.updateExisting))
+				form.append('views', this.takeViews && this.viewCount > 0 ? 'true' : 'false')
 				form.append('trial', this.scope === 'trial' ? 'true' : 'false')
 				const response = await axios.post(generateUrl('/apps/openregister/api/import-previews/base/confirm'), form)
 				this.job = response.data

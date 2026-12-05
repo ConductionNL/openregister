@@ -50,6 +50,7 @@ section is one mergeable build (design D-11).
   - Still open: `hand-over` (convert-to-case, send-to-invoicing, ticket woo-request as `openregister.link-object` + `openregister.transition`), and removing `contracts/{id}/transition`, which is deprecated but stays: the successor draft on `renewed` still runs only in that route, so it moves to the salesContract lifecycle first.
 - [ ] 5.5 learniq change: `publish` (store), `sign` (issue credential), matrix rules as `action:learniq.*`.
   - Blocked: learniq's own lane (its repository); queued in COORDINATOR-QUEUE.md.
+  - 5 Dec 2026 (or-05): the migration is written as learniq's own openspec change `publish-and-sign-as-object-actions` (learniq#3125, queued for merge): shared services, the nodes `learniq.store-package` and `learniq.issue-credential` through `RegisterFlowNodesEvent`, the two `x-openregister-action` declarations with the action-matrix rights, the page buttons as `type: object-action`, and the old routes kept one release. The build is learniq's lane's.
 
 ## 6. Tests
 

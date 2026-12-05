@@ -139,7 +139,7 @@ class InstanceSetSerialiser {
 	 *
 	 * @return array<string, mixed> The set, shaped as serialise() answers it.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	public function serialiseEncrypted(): array {
 		return $this->build(fieldValues: self::FIELDS_OPENED);
@@ -212,7 +212,7 @@ class InstanceSetSerialiser {
 	 *
 	 * @return array{0: array<string, mixed>, 1: list<array{register: string, schema: string, property: string}>}
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	private function withFieldValues(array $export, string $register, string $fieldValues): array {
 		$objects = ($export['components']['objects'] ?? null);

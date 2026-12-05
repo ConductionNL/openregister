@@ -15,7 +15,7 @@
  * `backfill_calendar_links` to `no` is the kill switch: the job then scans
  * nothing.
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
  *
  * @category BackgroundJob
  * @package  OCA\OpenRegister\BackgroundJob
@@ -51,7 +51,7 @@ use Throwable;
 /**
  * Backfills the calendar link table from legacy X-OR-* CalDAV properties.
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Backfill job requires CalendarLinkMapper,
  *   CalendarEventService, IUserManager, IUserSession, IAppConfig, and LoggerInterface;
