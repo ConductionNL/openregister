@@ -70,7 +70,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
  */
 class MagicRbacClassificationTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -227,7 +227,7 @@ class MagicRbacClassificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	public function testAPageIsFullAndTheTotalCountsOnlyAdmittedRows(): void {
 		$db = new PDO('sqlite::memory:');
