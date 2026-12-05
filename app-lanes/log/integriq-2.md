@@ -19,3 +19,4 @@ retire-integriq-flow-schema: tasks 3.2/3.4/4/5.4 are the schema runbook per the 
 sources-route-distance-and-rdw-lookup: needs an OpenRouteService key (external)
 gateway-declared-data-feeds, connectors-graph-document-search-chat-threads, sources-sftp-adapter-watched-folder, zgw-catalogi-served: only gate/CI tasks left, TESTING
 PHASE 2 BOARD COMPARISON
+2026-12-05T07:39:47Z run 2 start, PHASE 2 BOARD COMPARISON continues (stack: NC34 + PG16)
