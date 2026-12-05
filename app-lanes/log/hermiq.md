@@ -36,3 +36,4 @@ DONE
 - 2026-12-05T16:19:32Z MERGED shillinq#3623 OVERFLOW or-mcp-registration-event (merged by the coordinator)
 - 2026-12-05T18:50:05Z OVERFLOW run start
 - 2026-12-05T18:50:05Z START OVERFLOW openregister/leaf-mount-render-escape-hatch (hermiq half: tasks 1-2 already on hermiq development, live check 3 on NC34) branch app-lane/hermiq/leaf-mount-render-escape-hatch
+- 2026-12-05T19:01:04Z OVERFLOW leaf-mount-render-escape-hatch: live NC34+PG16 (OR main 2f6ab824, hermiq development d2fccd7) found the Agent tab blank under Integrations on OR's object page, mount() never called: nc-vue CnIntegrationWidget tabbed mode had no CnLeafMountHost branch. Fix nextcloud-vue#2890 (jest red->green); live re-check with the built dist next.
