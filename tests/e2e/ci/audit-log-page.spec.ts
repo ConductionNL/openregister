@@ -21,12 +21,18 @@
  * the second user has four entries in the trail and the admin two, and a
  * dropped actor filter shows up as extra rows.
  *
+ * Entries are sealed (hashed into the chain) by AuditSealJob, never on the
+ * write path, so the export test runs that job through occ first (OR_OCC, or
+ * NC_CONTAINER for docker exec, as calendar-recompute.spec.ts) and skips when
+ * occ is not reachable.
+ *
  * SELF-CLEANING. The register, schema, objects and the second user are
  * created under a per-run slug and removed in `afterAll`.
  */
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request as playwrightRequest, test } from '@playwright/test'
+import { execSync } from 'child_process'
 import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
@@ -43,6 +49,37 @@ async function create(request: APIRequestContext, url: string, data: Record<stri
 	expect(resp.status(), `POST ${url} is accepted`).toBeLessThan(300)
 	const body = await resp.json()
 	return String(body.id ?? body.uuid ?? body['@self']?.id)
+}
+
+/**
+ * Run an occ command on the instance under test, or null when none is reachable.
+ *
+ * @param args The occ arguments
+ * @return The output, or null
+ */
+function occ(args: string): string | null {
+	const prefix = process.env.OR_OCC
+		?? (process.env.NC_CONTAINER ? `docker exec -u www-data ${process.env.NC_CONTAINER} php occ` : null)
+	if (prefix === null) {
+		return null
+	}
+	return execSync(`${prefix} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+}
+
+/**
+ * Seal the trail: run AuditSealJob once. False when occ is not reachable.
+ *
+ * @return Whether the job ran
+ */
+function sealTrail(): boolean {
+	const listing = occ("background-job:list --class='OCA\\OpenRegister\\BackgroundJob\\AuditSealJob' --output=json")
+	if (listing === null) {
+		return false
+	}
+	for (const job of JSON.parse(listing.slice(listing.indexOf('[')))) {
+		occ(`background-job:execute ${job.id} --force-execute`)
+	}
+	return true
 }
 
 /** Parse a CSV the export writes (quoted fields, commas inside quotes). */
@@ -148,8 +185,14 @@ test.describe('audit-log-page', () => {
 
 		actorRequest = await playwrightRequest.newContext({
 			baseURL,
-			httpCredentials: { username: ACTOR, password: ACTOR_PASSWORD },
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+			// No admin session: a Nextcloud session cookie outranks Basic auth.
+			storageState: { cookies: [], origins: [] },
+			// An explicit header: httpCredentials is only sent after a 401
+			// challenge, which a request with a session cookie jar never gets.
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Authorization: `Basic ${Buffer.from(`${ACTOR}:${ACTOR_PASSWORD}`).toString('base64')}`,
+			},
 		})
 
 		const writers: Array<[APIRequestContext, number]> = [[request, 1], [actorRequest, 2]]
@@ -208,6 +251,7 @@ test.describe('audit-log-page', () => {
 
 	// @e2e audit-trail-immutable::an-export-carries-the-chain-fields
 	test('the export of the filtered list carries hash and previousHash on every row', async ({ request }) => {
+		test.skip(!sealTrail(), 'occ not reachable to run AuditSealJob (set OR_OCC or NC_CONTAINER)')
 		const listed = await walk(request, { actor: ACTOR, schema: schemaId })
 
 		const csv = await request.get(`${API}/audit-trails/export?${listQuery({ actor: ACTOR, schema: schemaId, format: 'csv' })}`, { headers: { Accept: 'application/json' } })
