@@ -1383,11 +1383,20 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		}
 
-		if (ListingSyncParams::wantsJsonLines(params: $params) === true) {
-			return $this->jsonLinesListing(listing: $listing, objectService: $objectService);
+		// A field term (`behandelaar:me`) is resolved against this schema's
+		// property names while the query is built; an ambiguous or misplaced
+		// one is refused the way a malformed term is.
+		try {
+			if (ListingSyncParams::wantsJsonLines(params: $params) === true) {
+				return $this->jsonLinesListing(listing: $listing, objectService: $objectService);
+			}
+
+			$page = $this->listingPage(listing: $listing, objectService: $objectService);
+		} catch (SearchTermSyntaxException $exception) {
+			return $this->searchSyntaxRefusal(exception: $exception);
 		}
 
-		$response = $watermark->stamp(response: $this->listingPage(listing: $listing, objectService: $objectService));
+		$response = $watermark->stamp(response: $page);
 		if (ListingSyncParams::pagesByCursor(params: $params) === true) {
 			$response = $this->withNextCursor(response: $response);
 		}

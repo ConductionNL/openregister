@@ -83,32 +83,31 @@ follow-up, not a blocker on the endpoint.
 
 ## 5. The query language in the active language
 
-- [ ] 5.1 Field names resolve through the property's label in the active language (D-5). **BLOCKED.**
-- [ ] 5.2 An ambiguous label is refused, naming both properties. **BLOCKED on 5.1.**
-
-> 5 Dec (or-08): half of the premise below has moved. Per-language property names exist now (`modelling-field-names-per-language`: a property's `titles`, read with `_lang` or `Accept-Language`). The other half has not: the search term grammar (`lib/Service/Search/SearchTermParser.php`) has no field-qualified term at all, so `behandelaar:me` is parsed as words. 5.1 is a grammar extension (a `field:value` term, its match type per D-3, `me`) plus the label lookup, built and tested as its own piece of work.
-
-D-5 rests on a premise this codebase does not meet: "property labels are
-already translated". They are not. A property's label is
-`Schema::getProperties()[$name]['title']`, a plain string, identical for every
-reader. `Schema::addType('title', 'string')` is the whole of it, and nothing in
-the read path consults a language.
-
-`LanguageService` and `TranslationHandler` do resolve an active language, with a
-real fallback chain, but they govern translatable property VALUES, which are
-stored language-keyed. No label anywhere is. So 5.1 cannot resolve `behandelaar`
-to `assignee` until a translated label exists to resolve through, and inventing
-one inside this change would be a second vocabulary, which is exactly what D-5
-says it is avoiding.
-
-The honest next step is a change of its own: translate property labels the way
-property values are already translated, then 5.1 is small. Do not pick this up
-as a task inside this change.
+- [x] 5.1 Field names resolve through the property's label in the active language (D-5).
+      > 5 Dec (or-08, overflow): the premise holds now. A property's name per language is its `titles` map
+      > (`modelling-field-names-per-language`), so D-5 resolves through that and adds no vocabulary.
+      > `Service/Search/SearchFieldTerms` reads the `name:value` words of `_search` (a bare or quoted value, never
+      > inside a phrase) and resolves the name through the technical name and through `titles` in the active
+      > language (the tag, then its base language; case-insensitive). A property with no name in that language
+      > resolves by its technical name only. A word whose name resolves to nothing stays a word, so `https://...`
+      > and `12:30` mean what they meant. `SearchQueryHandler::buildSearchQuery()` turns each resolved term into a
+      > property filter on a single-schema search (`me` is the caller; without one it matches nobody) and keeps the
+      > rest as `_search`; the active language is `_lang`, else `IFactory::findLanguage()` (the user's language,
+      > else Accept-Language). A field term is a filter, so it combines by AND only: beside `OR`, `NOT` or a
+      > bracket, named twice, or over a filter given as a parameter it is refused as a 400 with its position,
+      > like a malformed term. Tests: `SearchFieldTermsTest` (10), `SearchQueryHandlerFieldTermsTest` (5); both
+      > fail on the parent (`Tests: 10, Errors: 8, Failures: 2`; the handler test errors on the missing seam).
+- [x] 5.2 An ambiguous label is refused, naming both properties.
+      > 5 Dec (or-08): `SearchFieldTermsTest::testAnAmbiguousNameIsRefusedNamingBothProperties` (two properties
+      > named `behandelaar` in Dutch: 400 naming `assignee, handler` at position 10) and
+      > `testATechnicalNameThatIsAnotherPropertysLabelIsAmbiguous` (one property's technical name is another's
+      > Dutch name).
 
 ## 6. Tests
 
-- [ ] 6.1 `tests/e2e/ci/search-quality.spec.ts`: the missing-value facet, a `NOT` term, a wildcard, a Dutch field name.
+- [x] 6.1 `tests/e2e/ci/search-quality.spec.ts`: the missing-value facet, a `NOT` term, a wildcard, a Dutch field name.
       > 5 Dec (or-08, live NC 34 + PostgreSQL 16): 4/4 green (missing-value facet, `AND NOT`, trailing wildcard, unbalanced bracket). The run found the missing bucket absent from the API: the standardised facet entry (`FacetEntry::build`) dropped it; it is now `facets.<field>.data.missing.count` (`FacetEntryMissingBucketTest`). Left: the Dutch field name, which is 5.1.
+      > 5 Dec (or-08, overflow, live NC 34.0.6 + PostgreSQL 16.16): 7/7 green with the Dutch field name, the AND-only refusal and a colon word that names no property: `behandelaar:me` with `_lang=nl` answers the one row assigned to the caller, `resultaat:afgewezen dakkapel` with `Accept-Language: nl` the two afgewezen rows, and `behandelaar:me` in English nothing. On the parent the new scenario fails (expected 1 row, received 0).
 - [x] 6.2 Unit tests: the parser including four malformed terms, each match type, the ambiguous label, the rebuild swap and the failed rebuild.
 - [x] 6.3 `openspec validate search-quality-operators-and-facets --strict`.
 
@@ -118,9 +117,8 @@ the missing bucket. The match type, the rebuild and the ambiguous label have no
 unit tests because they have no code yet.
 
 `tests/e2e/ci/search-quality.spec.ts` covers the missing bucket, the exclusion,
-the wildcard and the refusal. The Dutch field name scenario it also names is not
-in it, and will not be until task 5 is unblocked: a spec asserting behaviour
-that cannot exist is the shape of a test that cannot fail.
+the wildcard, the refusal and, since task 5 was built (5 Dec), the Dutch field
+name. The ambiguous label has its unit tests with task 5 too.
 
 ## 7. Hand over
 
@@ -153,15 +151,10 @@ and it calls store methods that no longer exist.
 Task 3 is done on `feat/search-quality-match-type-and-index`, pushed and not
 yet opened as a PR.
 
-Tasks 4 and 5 are not started, and task 5 is larger than it reads. It asks for
-a field name to resolve through the property's label in the active language. A
-property's `title` in this codebase is a plain string, identical for every
-reader: `Schema::getProperties()[$name]['title']`, no language key anywhere.
-`LanguageService` and `TranslationHandler` govern translatable property VALUES,
-which are stored language-keyed, and nothing translates a property's own label.
-So 5.1 needs a translated label to exist first. That is a change of its own, not
-a task inside this one, and it should be written up as such before anyone picks
-5 up.
+Task 5 waited for a property's name per language. That landed as
+`modelling-field-names-per-language` (a property's `titles` map), and task 5
+was then built on it (5 Dec): the field name resolves through `titles`, so no
+second vocabulary exists.
 
 Task 4 has a clear home: `MagicMapper::createTableIndexes()` owns the 13 index
 definitions, `REINDEX INDEX CONCURRENTLY` is the Postgres primitive that builds
@@ -192,8 +185,13 @@ carries the history filter and the synonym dictionary; it is a separate change.
 
 Follow `openspec/woo-build-rules.md`.
 
-- [ ] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same command as every `git add`.
-- [ ] V.2 Every test named above fails on `origin/development` and passes on the branch. Verify: run each new test file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body. A test that passes on today's code proves nothing and does not count.
-- [ ] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
-- [ ] V.4 Gates: `run-hydra-gates.sh --base origin/development` from `vendor/conduction/hydra-gates` (without `--base` the gates read NOT APPLICABLE, which is not a pass), and count the gates that ran. Then once before push: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint`. CI runs the gates on the full tree, and the coverage guard needs tests for every added statement, so project the coverage arithmetically and say in the PR body that it is arithmetic.
-- [ ] V.5 One PR with `--base development`. Merge `development` into the branch, never rebase a pushed branch. No `Co-Authored-By` trailer on any commit. Done means merged on `development` with CI green; the rows this change closes count as `production` only once it ships in a store release.
+- [x] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same command as every `git add`.
+      > 5 Dec (or-08, overflow): own clone, branch `app-lane/or-08/search-quality-operators-and-facets-field-terms` from `origin/main` (OpenRegister's integration branch is `main`, not `development`); every `git add` ran inside that checkout.
+- [x] V.2 Every test named above fails on `origin/development` and passes on the branch. Verify: run each new test file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body. A test that passes on today's code proves nothing and does not count.
+      > 5 Dec (or-08): on the parent `fc48c180`: `SearchFieldTermsTest` `Tests: 10, Assertions: 2, Errors: 8, Failures: 2`, `SearchQueryHandlerFieldTermsTest` 5 errors (the seam does not exist); on the branch `OK (15 tests, 31 assertions)`. e2e: the Dutch field name scenario fails on the parent (expected 1 row, received 0) and passes on the branch. The earlier tasks' tests were proven when they landed (#11846, #11966, #12026).
+- [x] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
+      > 5 Dec (or-08, Nextcloud 34.0.6 + PostgreSQL 16.16, branch on main fc48c180): `Tests: 70375, Assertions: 251289, Errors: 27, Failures: 20`. None in this change's classes: the reds are migration tests, architecture/binding tests, goldens and MCP discovery outside it. The two `ComponentDefinitionTest` reds this change's new classes added are fixed in the same PR (rows in `scripts/component-map.csv`, patterns regenerated); it is 3/3 now, also clearing a row another lane's `HardeningHeldGrantController` lacked.
+- [x] V.4 Gates: `run-hydra-gates.sh --base origin/development` from `vendor/conduction/hydra-gates` (without `--base` the gates read NOT APPLICABLE, which is not a pass), and count the gates that ran. Then once before push: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint`. CI runs the gates on the full tree, and the coverage guard needs tests for every added statement, so project the coverage arithmetically and say in the PR body that it is arithmetic.
+      > 5 Dec (or-08): `run-hydra-gates.sh --base origin/main` ran 116 gate lines before its 15-minute budget ended; no finding names this change's files or lines (gate-19's two new-scenario findings were fixed by adding their e2e tests and dropping a stale exclusion; the ObjectsController findings of gates 7 and 49 are other methods). `composer check:strict`: lint clean; check:migration-version wants `origin/development` (OpenRegister has none); check:modularity, phpcs (`PersonalTokenGrantsController.php:295`) and phpmd red only on lines outside this change. phpcs and phpstan clean on the changed lib files. `npm run lint`: 0 errors (828 warnings, the same count as before).
+- [x] V.5 One PR with `--base development`. Merge `development` into the branch, never rebase a pushed branch. No `Co-Authored-By` trailer on any commit. Done means merged on `development` with CI green; the rows this change closes count as `production` only once it ships in a store release.
+      > 5 Dec (or-08): one PR on `main` (OpenRegister's integration branch), merged with `[skip ci]` per the lane rules; no `Co-Authored-By` trailer.

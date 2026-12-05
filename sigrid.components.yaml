@@ -1316,6 +1316,8 @@ components:
       - ".*/lib/Service/Search/SearchDictionary[.]php"
       - ".*/lib/Service/Search/SearchDictionaryMappers[.]php"
       - ".*/lib/Service/Search/SearchDictionaryProvider[.]php"
+      - ".*/lib/Service/Search/SearchFieldTerms[.]php"
+      - ".*/lib/Service/Search/SearchFieldTermsResult[.]php"
       - ".*/lib/Service/Search/SearchGrammar[.]php"
       - ".*/lib/Service/Search/SearchResultDeclaration[.]php"
       - ".*/lib/Service/Search/SearchResultDeclarations[.]php"
