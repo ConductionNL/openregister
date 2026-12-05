@@ -1,0 +1,788 @@
+{
+ "board": "kvk-PtHome",
+ "url": "/apps/portaliq/site?portal=mijn-kvk&route=%2Fmijn",
+ "chrome": true,
+ "height": 2690,
+ "measuredAt": "2026-12-05T22:43:55.986Z",
+ "exempted": {
+  "kinds": [
+   "banner"
+  ],
+  "board": [],
+  "live": []
+ },
+ "counts": {
+  "boardComponents": 22,
+  "liveComponents": 6,
+  "paired": 1,
+  "missingOnLive": 12,
+  "extraOnLive": 5,
+  "flaggedComponents": 1
+ },
+ "page": {
+  "board": {
+   "background": "rgb(255, 255, 255)",
+   "share": 48
+  },
+  "live": {
+   "background": "rgb(255, 255, 255)",
+   "share": 95
+  }
+ },
+ "components": [
+  {
+   "name": "Goedemorgen Fenna",
+   "role": "pageHeader",
+   "matchedBy": "role",
+   "board": {
+    "role": "pageHeader",
+    "title": "Goedemorgen Fenna",
+    "rect": {
+     "x": 138,
+     "y": 242,
+     "w": 733.3,
+     "h": 43.2
+    },
+    "header": {
+     "fontSize": 36,
+     "fontWeight": 700,
+     "lineHeight": 43.2,
+     "color": "rgb(0, 82, 110)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Ciutadella",
+     "titleX": 138,
+     "titleY": 242,
+     "actions": 0
+    },
+    "subtitle": null,
+    "buttons": [],
+    "quickActions": {
+     "separate": false
+    },
+    "libClass": null
+   },
+   "live": {
+    "role": "pageHeader",
+    "title": "Inloggen op de werkplek",
+    "rect": {
+     "x": 72,
+     "y": 130,
+     "w": 416,
+     "h": 96
+    },
+    "header": {
+     "fontSize": 40,
+     "fontWeight": 700,
+     "lineHeight": 48,
+     "color": "rgb(0, 82, 110)",
+     "letterSpacing": 0,
+     "textTransform": "none",
+     "fontFamily": "Ciutadella",
+     "titleX": 72,
+     "titleY": 130,
+     "actions": 0
+    },
+    "subtitle": null,
+    "buttons": [],
+    "quickActions": {
+     "separate": false
+    },
+    "libClass": null
+   },
+   "cropMismatchPct": 19.2,
+   "rows": [
+    {
+     "prop": "header.fontSize",
+     "board": 36,
+     "live": 40,
+     "delta": 4,
+     "flag": "font"
+    },
+    {
+     "prop": "header.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.lineHeight",
+     "board": 43.2,
+     "live": 48,
+     "delta": 4.8,
+     "flag": "spacing"
+    },
+    {
+     "prop": "header.color",
+     "board": "rgb(0, 82, 110)",
+     "live": "rgb(0, 82, 110)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "header.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.fontFamily",
+     "board": "Ciutadella",
+     "live": "Ciutadella",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "header.titleX",
+     "board": 138,
+     "live": 72,
+     "delta": -66,
+     "flag": "spacing"
+    },
+    {
+     "prop": "header.titleY",
+     "board": 242,
+     "live": 130,
+     "delta": -112,
+     "flag": "spacing"
+    },
+    {
+     "prop": "subtitle",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "buttons",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "quickActions.separate",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 4,
+   "score": 9.1
+  }
+ ],
+ "elements": [],
+ "missingElements": [
+  {
+   "kind": "button",
+   "label": "Organisatie: Bakkerij De Gouden Korst, eigenaar",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 138,
+    "y": 352.2,
+    "w": 371.8,
+    "h": 36
+   },
+   "props": {
+    "h": 36,
+    "borderRadius": 0,
+    "border": 1,
+    "borderColor": "rgb(190, 190, 190)",
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(52, 52, 52)",
+    "fontSize": 14,
+    "fontWeight": 400,
+    "paddingLeft": 12,
+    "paddingRight": 12,
+    "textInsetLeft": 39,
+    "icon": true,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "badge",
+   "label": "Wacht op jou",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 635.7,
+    "y": 490,
+    "w": 95.6,
+    "h": 24
+   },
+   "props": {
+    "h": 24,
+    "borderRadius": 0,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(255, 243, 224)",
+    "color": "rgb(138, 75, 0)",
+    "fontSize": 13,
+    "fontWeight": 500,
+    "paddingLeft": 10,
+    "paddingRight": 10,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Document toevoegen",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 1072.8,
+    "y": 516.5,
+    "w": 204.2,
+    "h": 44
+   },
+   "props": {
+    "h": 44,
+    "borderRadius": 0,
+    "border": 2,
+    "borderColor": "rgb(170, 65, 140)",
+    "background": "rgb(170, 65, 140)",
+    "color": "rgb(255, 255, 255)",
+    "fontSize": 16,
+    "fontWeight": 500,
+    "paddingLeft": 24,
+    "paddingRight": 24,
+    "textInsetLeft": 26,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "badge",
+   "label": "Geen haast",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 600.9,
+    "y": 624,
+    "w": 85.5,
+    "h": 24
+   },
+   "props": {
+    "h": 24,
+    "borderRadius": 0,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(230, 242, 245)",
+    "color": "rgb(0, 82, 110)",
+    "fontSize": 13,
+    "fontWeight": 500,
+    "paddingLeft": 10,
+    "paddingRight": 10,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Voorkeur kiezen",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 1109.5,
+    "y": 650.5,
+    "w": 167.5,
+    "h": 44
+   },
+   "props": {
+    "h": 44,
+    "borderRadius": 0,
+    "border": 2,
+    "borderColor": "rgb(170, 65, 140)",
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(170, 65, 140)",
+    "fontSize": 16,
+    "fontWeight": 500,
+    "paddingLeft": 24,
+    "paddingRight": 24,
+    "textInsetLeft": 26,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "badge",
+   "label": "Wacht op jou",
+   "inControl": "record card",
+   "inRow": false,
+   "count": 1,
+   "repeated": true,
+   "rect": {
+    "x": 553.7,
+    "y": 857.8,
+    "w": 95.6,
+    "h": 24
+   },
+   "props": {
+    "h": 24,
+    "borderRadius": 0,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(255, 243, 224)",
+    "color": "rgb(138, 75, 0)",
+    "fontSize": 13,
+    "fontWeight": 500,
+    "paddingLeft": 10,
+    "paddingRight": 10,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "badge",
+   "label": "Klaar om te downloaden",
+   "inControl": "record card",
+   "inRow": false,
+   "count": 1,
+   "repeated": true,
+   "rect": {
+    "x": 948.3,
+    "y": 857.8,
+    "w": 160.6,
+    "h": 24
+   },
+   "props": {
+    "h": 24,
+    "borderRadius": 0,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(231, 244, 234)",
+    "color": "rgb(30, 107, 52)",
+    "fontSize": 13,
+    "fontWeight": 500,
+    "paddingLeft": 10,
+    "paddingRight": 10,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "badge",
+   "label": "2 nieuw",
+   "inControl": "record card",
+   "inRow": false,
+   "count": 1,
+   "repeated": true,
+   "rect": {
+    "x": 1106.9,
+    "y": 1365.2,
+    "w": 22,
+    "h": 22
+   },
+   "props": {
+    "h": 22,
+    "borderRadius": 0,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(170, 65, 140)",
+    "color": "rgb(255, 255, 255)",
+    "fontSize": 12,
+    "fontWeight": 700,
+    "paddingLeft": 6,
+    "paddingRight": 6,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "row",
+   "label": "Telefoon: 088 000 0000 (voorbeeldnummer)",
+   "inControl": null,
+   "inRow": false,
+   "count": 2,
+   "repeated": true,
+   "rect": {
+    "x": 566,
+    "y": 2438,
+    "w": 232,
+    "h": 36
+   },
+   "props": {
+    "h": 36,
+    "borderRadius": 0,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(0, 82, 110)",
+    "color": "rgb(255, 255, 255)",
+    "fontSize": 15,
+    "fontWeight": 300,
+    "paddingLeft": 0,
+    "paddingRight": 0,
+    "textInsetLeft": 0,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  }
+ ],
+ "extraElements": [
+  {
+   "kind": "field",
+   "label": "Gebruikersnaam of e-mail",
+   "inControl": null,
+   "inRow": false,
+   "count": 2,
+   "repeated": true,
+   "rect": {
+    "x": 72,
+    "y": 450,
+    "w": 416,
+    "h": 44
+   },
+   "props": {
+    "h": 44,
+    "borderRadius": 4,
+    "border": 1,
+    "borderColor": "rgb(117, 117, 117)",
+    "innerBorder": 0,
+    "innerBorderColor": null,
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(52, 52, 52)",
+    "fontSize": 15,
+    "fontWeight": 400,
+    "paddingLeft": 12,
+    "paddingRight": 12,
+    "icon": false,
+    "text": false,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Wachtwoord weergeven",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 416,
+    "y": 535,
+    "w": 70,
+    "h": 44
+   },
+   "props": {
+    "h": 44,
+    "borderRadius": 4,
+    "border": 0,
+    "borderColor": null,
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(0, 82, 110)",
+    "fontSize": 15,
+    "fontWeight": 700,
+    "paddingLeft": 16,
+    "paddingRight": 16,
+    "icon": true,
+    "text": false,
+    "badge": false,
+    "gapNext": null
+   }
+  },
+  {
+   "kind": "button",
+   "label": "Inloggen",
+   "inControl": null,
+   "inRow": false,
+   "count": 1,
+   "repeated": false,
+   "rect": {
+    "x": 72,
+    "y": 636,
+    "w": 416,
+    "h": 50
+   },
+   "props": {
+    "h": 50,
+    "borderRadius": 4,
+    "border": 1,
+    "borderColor": "rgb(170, 65, 140)",
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(170, 65, 140)",
+    "fontSize": 18,
+    "fontWeight": 500,
+    "paddingLeft": 16,
+    "paddingRight": 16,
+    "textInsetLeft": 173,
+    "icon": false,
+    "text": true,
+    "badge": false,
+    "gapNext": null
+   }
+  }
+ ],
+ "notMeasured": [],
+ "icons": [
+  {
+   "tag": "span",
+   "text": "",
+   "rect": {
+    "x": 553.7,
+    "y": 1158,
+    "w": 48,
+    "h": 48
+   }
+  },
+  {
+   "tag": "span",
+   "text": "",
+   "rect": {
+    "x": 948.3,
+    "y": 1158,
+    "w": 48,
+    "h": 48
+   }
+  },
+  {
+   "tag": "span",
+   "text": "",
+   "rect": {
+    "x": 553.7,
+    "y": 1362.5,
+    "w": 48,
+    "h": 48
+   }
+  },
+  {
+   "tag": "span",
+   "text": "",
+   "rect": {
+    "x": 948.3,
+    "y": 1362.5,
+    "w": 48,
+    "h": 48
+   }
+  }
+ ],
+ "missingOnLive": [
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 1440,
+    "h": 168
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 903.3,
+    "y": 340.2,
+    "w": 196.9,
+    "h": 48
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 1112.2,
+    "y": 340.2,
+    "w": 189.8,
+    "h": 48
+   }
+  },
+  {
+   "role": "card",
+   "title": "10",
+   "rect": {
+    "x": 138,
+    "y": 465,
+    "w": 1164,
+    "h": 295
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 138,
+    "y": 836.8,
+    "w": 374.7,
+    "h": 223.4
+   }
+  },
+  {
+   "role": "card",
+   "title": "Wijziging doorgeven",
+   "rect": {
+    "x": 138,
+    "y": 1137,
+    "w": 374.7,
+    "h": 184.5
+   }
+  },
+  {
+   "role": "card",
+   "title": "Klopt je inschrijving nog?",
+   "rect": {
+    "x": 138,
+    "y": 1558,
+    "w": 762.7,
+    "h": 436.4
+   }
+  },
+  {
+   "role": "card",
+   "title": "Je organisatie",
+   "rect": {
+    "x": 920.7,
+    "y": 1558,
+    "w": 381.3,
+    "h": 284
+   }
+  },
+  {
+   "role": "card",
+   "title": "Contact",
+   "rect": {
+    "x": 0,
+    "y": 2350,
+    "w": 1440,
+    "h": 339.6
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 114,
+    "y": 2553.5,
+    "w": 227.3,
+    "h": 48
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 0,
+    "y": 2641.5,
+    "w": 1440,
+    "h": 48
+   }
+  },
+  {
+   "role": "tabs",
+   "title": "tabs",
+   "rect": {
+    "x": 0,
+    "y": 114,
+    "w": 1440,
+    "h": 54
+   }
+  }
+ ],
+ "blockedWrites": [],
+ "extraOnLive": [
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 72,
+    "y": 324,
+    "w": 416,
+    "h": 50
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 560,
+    "y": 6,
+    "w": 880,
+    "h": 2684
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 632,
+    "y": 126,
+    "w": 358,
+    "h": 145.2
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 1010,
+    "y": 126,
+    "w": 358,
+    "h": 145.2
+   }
+  },
+  {
+   "role": "card",
+   "title": null,
+   "rect": {
+    "x": 632,
+    "y": 291.2,
+    "w": 736,
+    "h": 219.8
+   }
+  }
+ ],
+ "timings": {
+  "launch": 5696,
+  "board": 3746,
+  "login": 110,
+  "load": 3058,
+  "steps": 17692,
+  "settle": 1517,
+  "tables": 2024,
+  "screenshot": 246,
+  "extract": 59,
+  "compare": 476,
+  "write": 4,
+  "total": 34628
+ }
+}
