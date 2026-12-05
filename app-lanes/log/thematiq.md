@@ -18,3 +18,5 @@ DONE
 - 2026-12-05T13:45Z CLOSED dossiq#8230 frankendesk-case-header-board (superseded by dossiq#8234) and dossiq#8233 document-clearance-declared-on-the-schema (superseded by dossiq#8235), both closed by cloud-merge-dossiq; nothing to continue
 - 2026-12-05T13:45Z START OVERFLOW dossiq/document-clearance-declared-on-the-schema branch app-lane/thematiq/document-clearance-declared-on-the-schema-2 (3.3, 3.4)
 - 2026-12-05T13:48Z PR openregister#12031 (validateObject answers the floor) for dossiq document-clearance 3.3, merge refused, MERGE PLEASE queued
+- 2026-12-05T14:54:19Z OVERFLOW run start; closed openregister#12031 (superseded by #12027). PR dossiq#8290 document-clearance-declared-on-the-schema 3.3/3.4 verified (unit 20844 green, static clean), development merged in, merge refused, MERGE PLEASE queued; all tasks ticked, archive waits on the merge
+- 2026-12-05T14:54:58Z OVERFLOW run end: lease overflow-dossiq-document-clearance-declared-on-the-schema released (only the archive after dossiq#8290 merges remains); this lane's merges into dossiq and openregister are refused by the sandbox, so its PRs there wait in the MERGE PLEASE queue

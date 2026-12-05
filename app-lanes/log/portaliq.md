@@ -25,3 +25,5 @@ DONE
 - 2026-12-05T13:54:36Z START OVERFLOW openregister/survey-object 7.3 (portaliq account-free answer page over /api/public/surveys/{anchor}) branch app-lane/portaliq/survey-object-portaliq (lease xrepo-portaliq-survey-object)
 - 2026-12-05T14:10:53Z MERGED OVERFLOW openregister/survey-object 7.3: portaliq#3620 (/enquete/{anchor}: account-free survey page over OR's public door, intake-form field language; spec site-survey-answer; also fixes the PublicationDetailBlock button-link red from #3614) + openregister#12068 (SurveyRecords filtered on legacy object->survey keys in caller RBAC scope, so the public door served no questions; now by property in system scope; 7.3 ticked). Live NC34+PG16: anonymous answer set stored, invitation answered, reuse refused. survey-object left open: 5.4 (decision), 7.4 (umbrella index)
 - 2026-12-05T14:11:07Z OVERFLOW run end: merged portaliq#3620, openregister#12068 (survey-object 7.3). Next run: published-file-digest 3.1 (opencatalogi consumer test) or the end of or-10.
+- 2026-12-05T14:53:38Z OVERFLOW run start
+- 2026-12-05T14:53:39Z OVERFLOW run start
