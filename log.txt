@@ -8426,3 +8426,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-05T06:11:34Z helper-dossiq-5-20261205T052349-67d8604c helper-dossiq-5 merged dossiq#8192 + portaliq#3569 after openregister#11677 landed: Mijn Lindenmark's example resident Noor complete (live NC34+PG16) [skip ci]
 2026-12-05T06:11:43Z helper-dossiq-5-20261205T052349-67d8604c helper-dossiq-5 merged portaliq#3578 (Mijn Lindenmark header menu, live) [skip ci]
 2026-12-05T06:16:27Z helper-dossiq-5-20261205T052349-67d8604c helper-dossiq-5 merged portaliq#3579 (acting-for chooser on designed headers; Mijn Lindenmark) [skip ci]
+2026-12-05T06:18:28Z session-20261205T061828-f3d6a4d9 helper-portaliq-1 run 06:18Z ended at once: lane lease held by helper-portaliq-1-20261205T051758-461b51f5 (expires 07:24Z, active: merged portaliq#3577 06:07Z); no work taken, no branch, no PR [skip ci]
