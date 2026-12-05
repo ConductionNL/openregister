@@ -526,7 +526,7 @@ class McpProviderDiscovery {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-mcp-registration-event/specs/mcp-discovery/spec.md
+	 * @spec openspec/specs/mcp-discovery/spec.md
 	 */
 	private function collectAnnouncedMcpProviders(McpDiscoveryRun $run): void {
 		try {
