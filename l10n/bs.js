@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Ko je odobrio popis i kada.",
     "Who made it." : "Ko ga je izradio.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Ko smije kreirati, mijenjati, pokretati i čitati tokove i ko smije u tok staviti korak koji šalje e-poštu, obavještenja ili Talk poruke ili briše objekte. Administratori uvijek imaju sva prava; pravo bez odabrane grupe imaju samo administratori.",
+    "Who may see and change this field" : "Ko smije vidjeti i mijenjati ovo polje",
     "Who rejected the list, and why." : "Ko je odbio popis i zašto.",
     "Whole number" : "Cijeli broj",
     "Why is this the authoritative value?" : "Zašto je ovo mjerodavna vrijednost?",

@@ -4259,6 +4259,7 @@ OC.L10N.register(
     "Who made it." : "Wie het heeft gemaakt.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Wie flows mag aanmaken, wijzigen, uitvoeren en lezen, en wie een stap die e-mail, meldingen of Talk-berichten verstuurt of objecten verwijdert in een flow mag zetten. Beheerders hebben altijd elk recht; een recht zonder gekozen groep hebben alleen beheerders.",
     "Who may do what with objects of this schema, per value of a field and per role group." : "Wie wat mag met objecten van dit schema, per waarde van een veld en per rolgroep.",
+    "Who may see and change this field" : "Wie dit veld mag zien en wijzigen",
     "Who rejected the list, and why." : "Wie de lijst heeft afgewezen, en waarom.",
     "Who sees who read a record" : "Wie ziet wie een record heeft geopend",
     "Whole number" : "Geheel getal",

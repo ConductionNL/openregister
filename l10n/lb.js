@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Wien d'Lëscht genehmegt huet, a wéini.",
     "Who made it." : "Wien et hiergestallt huet.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Wien Fluxen erstelle, änneren, ausféieren a liese däerf, a wien e Schrëtt, deen E-Mailen, Notifikatiounen oder Talk-Messagen schéckt oder Objeten läscht, an e Flux setzen däerf. Administrateure hunn ëmmer all Recht; e Recht ouni gewielte Grupp hunn nëmmen Administrateuren.",
+    "Who may see and change this field" : "Wien dëst Feld gesi an änneren dierf",
     "Who rejected the list, and why." : "Wien d'Lëscht ofgeleent huet, a firwat.",
     "Whole number" : "Ganz Zuel",
     "Why is this the authoritative value?" : "Firwat ass dat de verbindleche Wäert?",

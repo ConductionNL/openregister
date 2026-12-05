@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Listeyi kimin onayladığı ve ne zaman.",
     "Who made it." : "Kimin yaptığı.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Kimin akış oluşturabileceği, değiştirebileceği, çalıştırabileceği ve okuyabileceği, ve kimin bir akışa e-posta, bildirim ya da Talk iletisi gönderen veya nesne silen bir adım koyabileceği. Yöneticiler her zaman tüm haklara sahiptir; hiçbir grup seçilmemiş bir hak yalnızca yöneticilere aittir.",
+    "Who may see and change this field" : "Bu alanı kimler görebilir ve değiştirebilir",
     "Who rejected the list, and why." : "Listeyi kimin reddettiği ve neden.",
     "Whole number" : "Tam sayı",
     "Why is this the authoritative value?" : "Bu neden yetkili değer?",

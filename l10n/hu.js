@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Ki hagyta jóvá a listát, és mikor.",
     "Who made it." : "Ki készítette.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Ki hozhat létre, módosíthat, futtathat és olvashat folyamatokat, és ki tehet egy folyamatba olyan lépést, amely e-mailt, értesítést vagy Talk-üzenetet küld, vagy objektumokat töröl. A rendszergazdák mindig minden joggal rendelkeznek; egy jogot, amelyhez nincs csoport kiválasztva, csak a rendszergazdák birtokolnak.",
+    "Who may see and change this field" : "Ki láthatja és módosíthatja ezt a mezőt",
     "Who rejected the list, and why." : "Ki utasította el a listát, és miért.",
     "Whole number" : "Egész szám",
     "Why is this the authoritative value?" : "Why is this the authoritative value?",

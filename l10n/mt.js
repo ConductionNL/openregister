@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Min approva l-lista, u meta.",
     "Who made it." : "Min għamilha.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Min jista' joħloq, ibiddel, iħaddem u jaqra flussi, u min jista' jpoġġi f'fluss pass li jibgħat emails, notifiki jew messaġġi Talk, jew li jħassar oġġetti. L-amministraturi dejjem għandhom kull dritt; dritt mingħajr grupp magħżul għandhom l-amministraturi biss.",
+    "Who may see and change this field" : "Min jista' jara u jibdel dan il-qasam",
     "Who rejected the list, and why." : "Min irrifjuta l-lista, u għaliex.",
     "Whole number" : "Numru sħiħ",
     "Why is this the authoritative value?" : "Għaliex dan huwa l-valur awtorevoli?",

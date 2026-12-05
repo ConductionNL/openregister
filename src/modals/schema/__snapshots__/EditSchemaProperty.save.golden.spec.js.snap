@@ -969,6 +969,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: calculation without type
  "selectedSchema": null,
  "titleRows": [],
  "messageRows": [],
+ "fieldAccessGroups": [],
  "isDateProperty": false
 }"
 `;
@@ -1207,6 +1208,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: calculation, facetable t
  "selectedSchema": null,
  "titleRows": [],
  "messageRows": [],
+ "fieldAccessGroups": [],
  "isDateProperty": false
 }"
 `;
@@ -1476,6 +1478,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: facet config with date o
  "selectedSchema": null,
  "titleRows": [],
  "messageRows": [],
+ "fieldAccessGroups": [],
  "isDateProperty": false
 }"
 `;
@@ -1709,6 +1712,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: facet config with option
  "selectedSchema": null,
  "titleRows": [],
  "messageRows": [],
+ "fieldAccessGroups": [],
  "isDateProperty": false
 }"
 `;
@@ -1940,6 +1944,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: facet config without opt
  "selectedSchema": null,
  "titleRows": [],
  "messageRows": [],
+ "fieldAccessGroups": [],
  "isDateProperty": false
 }"
 `;
@@ -2169,6 +2174,7 @@ exports[`EditSchemaProperty initializeSchemaItem loads: no property key 1`] = `
  "selectedSchema": null,
  "titleRows": [],
  "messageRows": [],
+ "fieldAccessGroups": [],
  "isDateProperty": false
 }"
 `;

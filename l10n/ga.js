@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Cé a cheadaigh an liosta, agus cathain.",
     "Who made it." : "Cé a rinne é.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Cé a fhéadfaidh sruthanna a chruthú, a athrú, a rith agus a léamh, agus cé a fhéadfaidh céim a sheolann ríomhphoist, fógraí nó teachtaireachtaí Talk, nó a scriosann réada, a chur i sruth. Bíonn gach ceart ag riarthóirí i gcónaí; ní bhíonn ceart nach bhfuil aon ghrúpa roghnaithe dó ach ag riarthóirí.",
+    "Who may see and change this field" : "Cé atá in ann an réimse seo a fheiceáil agus a athrú",
     "Who rejected the list, and why." : "Cé a dhiúltaigh don liosta, agus cén fáth.",
     "Whole number" : "Slánuimhir",
     "Why is this the authoritative value?" : "Cén fáth gurb é seo an luach údarásach?",

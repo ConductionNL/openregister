@@ -224,6 +224,7 @@ exports[`EditSchemaProperty initial state matches the golden state 1`] = `
  "selectedRegister": null,
  "selectedSchema": null,
  "titleRows": [],
- "messageRows": []
+ "messageRows": [],
+ "fieldAccessGroups": []
 }"
 `;

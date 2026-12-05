@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Kdo seznam schválil a kdy.",
     "Who made it." : "Kdo to vyrobil.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Kdo smí vytvářet, měnit, spouštět a číst toky a kdo smí do toku vložit krok, který odesílá e-maily, oznámení nebo zprávy Talk, nebo maže objekty. Správci mají vždy všechna práva; právo bez zvolené skupiny mají jen správci.",
+    "Who may see and change this field" : "Kdo smí toto pole vidět a měnit",
     "Who rejected the list, and why." : "Kdo seznam zamítl a proč.",
     "Whole number" : "Celé číslo",
     "Why is this the authoritative value?" : "Proč je toto směrodatná hodnota?",

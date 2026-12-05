@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Chi ha approvato l'elenco, e quando.",
     "Who made it." : "Chi l'ha realizzato.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Chi può creare, modificare, eseguire e leggere i flussi, e chi può inserire in un flusso un passaggio che invia e-mail, notifiche o messaggi Talk, o che elimina oggetti. Gli amministratori hanno sempre ogni diritto; un diritto senza gruppo scelto è detenuto solo dagli amministratori.",
+    "Who may see and change this field" : "Chi può vedere e modificare questo campo",
     "Who rejected the list, and why." : "Chi ha rifiutato l'elenco, e perché.",
     "Whole number" : "Numero intero",
     "Why is this the authoritative value?" : "Perché questo è il valore autorevole?",

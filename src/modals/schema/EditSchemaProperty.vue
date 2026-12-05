@@ -129,6 +129,16 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				</NcButton>
 			</fieldset>
 
+			<fieldset class="property-titles" data-testid="property-field-access">
+				<legend>{{ t('openregister', 'Who may see and change this field') }}</legend>
+				<CnPropertyAccessEditor
+					v-model="properties.authorization"
+					:groups="fieldAccessGroups"
+					:required="properties.required === true"
+					:schemaAuthorization="schemaStore.schemaItem?.authorization || null"
+					:disabled="loading" />
+			</fieldset>
+
 			<div class="ASP-selectContainer">
 				<NcSelect
 					v-bind="typeOptions"
@@ -951,6 +961,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 </template>
 
 <script>
+import { CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -1158,6 +1169,7 @@ export default {
 		NcDateTimePicker,
 		NcTextArea,
 		SchemaRelationFields,
+		CnPropertyAccessEditor,
 	},
 
 	data() {
@@ -1171,6 +1183,7 @@ export default {
 			...requestState(),
 			...titlesState(),
 			...messagesState(),
+			fieldAccessGroups: [],
 		}
 	},
 
@@ -1574,9 +1587,31 @@ export default {
 		this.loadRegistersAndSchemas()
 		this.loadOperatorCatalogue()
 		this.loadTextSearchIndexAvailability()
+		this.loadFieldAccessGroups()
 	},
 
 	methods: {
+		/**
+		 * Read the Nextcloud groups the field access table offers. A failed
+		 * read leaves only Everyone and Signed-in users in the table.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md#requirement-field-access-is-edited-in-the-property-editor
+		 */
+		async loadFieldAccessGroups() {
+			try {
+				const response = await fetch('/ocs/v1.php/cloud/groups?format=json', {
+					headers: { 'OCS-APIRequest': 'true' },
+				})
+				if (!response?.ok) return
+				const data = await response.json()
+				const ids = data?.ocs?.data?.groups || []
+				this.fieldAccessGroups = ids.map((id) => ({ id, name: id }))
+			} catch {
+				this.fieldAccessGroups = []
+			}
+		},
+
 		/**
 		 * Ask the schema's index list whether this instance can build a
 		 * text-search index. A schema that is not saved yet has no list, and a
@@ -2257,6 +2292,11 @@ export default {
 			}
 
 			this.dropUnsetNumbers(newSchemaItem.properties[this.propertyTitle])
+
+			// A property without field rules carries no authorization block at all.
+			if (!newSchemaItem.properties[this.propertyTitle].authorization) {
+				delete newSchemaItem.properties[this.propertyTitle].authorization
+			}
 
 			if (this.properties.required === false) {
 				this.dropFromRequired(newSchemaItem)

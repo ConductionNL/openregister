@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Ποιος ενέκρινε τη λίστα και πότε.",
     "Who made it." : "Ποιος το κατασκεύασε.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Ποιος μπορεί να δημιουργεί, να αλλάζει, να εκτελεί και να διαβάζει ροές και ποιος μπορεί να βάλει σε μια ροή ένα βήμα που στέλνει email, ειδοποιήσεις ή μηνύματα Talk ή διαγράφει αντικείμενα. Οι διαχειριστές έχουν πάντα κάθε δικαίωμα. Ένα δικαίωμα χωρίς επιλεγμένη ομάδα το έχουν μόνο οι διαχειριστές.",
+    "Who may see and change this field" : "Ποιος μπορεί να βλέπει και να αλλάζει αυτό το πεδίο",
     "Who rejected the list, and why." : "Ποιος απέρριψε τη λίστα και γιατί.",
     "Whole number" : "Ακέραιος αριθμός",
     "Why is this the authoritative value?" : "Why is this the authoritative value?",

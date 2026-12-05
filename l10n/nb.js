@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Hvem som godkjente listen, og når.",
     "Who made it." : "Hvem som har laget det.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Hvem som kan opprette, endre, kjøre og lese flyter, og hvem som kan sette et trinn som sender e-post, varsler eller Talk-meldinger eller sletter objekter, inn i en flyt. Administratorer har alltid alle rettigheter; en rettighet uten valgt gruppe har bare administratorer.",
+    "Who may see and change this field" : "Hvem kan se og endre dette feltet",
     "Who rejected the list, and why." : "Hvem som avslo listen, og hvorfor.",
     "Whole number" : "Heltall",
     "Why is this the authoritative value?" : "Why is this the authoritative value?",

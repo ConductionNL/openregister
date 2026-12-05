@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Kas apstiprināja sarakstu un kad.",
     "Who made it." : "Kas to izgatavoja.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Kas drīkst izveidot, mainīt, palaist un lasīt plūsmas un kas drīkst ievietot plūsmā soli, kas sūta e-pastus, paziņojumus vai Talk ziņojumus vai dzēš objektus. Administratoriem vienmēr ir visas tiesības; tiesības, kurām nav izvēlēta neviena grupa, ir tikai administratoriem.",
+    "Who may see and change this field" : "Kas drīkst redzēt un mainīt šo lauku",
     "Who rejected the list, and why." : "Kas noraidīja sarakstu un kāpēc.",
     "Whole number" : "Vesels skaitlis",
     "Why is this the authoritative value?" : "Kāpēc šī ir noteicošā vērtība?",

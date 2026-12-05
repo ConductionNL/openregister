@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Tgi che ha approvà la glista, e cura.",
     "Who made it." : "Tgi che al ha fatg.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Tgi che dastga crear, midar, exequir e leger fluxs, e tgi che dastga metter en in flux in pass che trametta e-mails, notificaziuns u messadis Talk u che stizza objects. Ils administraturs han adina mintga dretg; in dretg senza gruppa tschernida han mo ils administraturs.",
+    "Who may see and change this field" : "Tgi che dastga vesair e midar quest champ",
     "Who rejected the list, and why." : "Tgi che ha refusà la glista, e pertge.",
     "Whole number" : "Numer entir",
     "Why is this the authoritative value?" : "Pertge è quai la valur autoritativa?",

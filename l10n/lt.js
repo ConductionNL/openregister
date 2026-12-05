@@ -3881,6 +3881,7 @@ OC.L10N.register(
     "Who approved the list, and when." : "Kas patvirtino sąrašą ir kada.",
     "Who made it." : "Kas jį pagamino.",
     "Who may create, change, run and read flows, and who may put a step that sends e-mail, notifications or Talk messages, or deletes objects, into a flow. Administrators always hold every right; a right with no group chosen is held by administrators alone." : "Kas gali kurti, keisti, vykdyti ir skaityti srautus ir kas gali įdėti į srautą žingsnį, kuris siunčia el. laiškus, pranešimus ar Talk žinutes arba šalina objektus. Administratoriai visada turi visas teises; teisę, kuriai nepasirinkta jokia grupė, turi tik administratoriai.",
+    "Who may see and change this field" : "Kas gali matyti ir keisti šį lauką",
     "Who rejected the list, and why." : "Kas atmetė sąrašą ir kodėl.",
     "Whole number" : "Sveikasis skaičius",
     "Why is this the authoritative value?" : "Kodėl ši reikšmė yra autoritetinga?",
