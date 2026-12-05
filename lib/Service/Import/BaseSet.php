@@ -107,7 +107,8 @@ final class BaseSet {
 			$tables[] = new BaseTable(
 				name: $table->name,
 				columns: $table->columns,
-				rows: array_slice($table->rows, 0, max(0, $limit), true)
+				rows: array_slice($table->rows, 0, max(0, $limit), true),
+				views: $table->views
 			);
 		}
 

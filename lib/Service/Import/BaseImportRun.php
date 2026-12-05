@@ -22,9 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
+use DateTimeImmutable;
+use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
@@ -89,6 +92,7 @@ class BaseImportRun {
 	 * @param ConfigurationMapperInterface    $configurations Tracks what the import wrote.
 	 * @param ImportPreviewServiceInterface   $previews       Previews and commits each table.
 	 * @param ImportPreviewRowMapperInterface $rows           Reads which object each row became.
+	 * @param BaseImportViews|null            $views          Saves the base's record views, or null where a test built the run without it.
 	 */
 	public function __construct(
 		private readonly RunRecordsInterface $records,
@@ -98,6 +102,7 @@ class BaseImportRun {
 		private readonly ConfigurationMapperInterface $configurations,
 		private readonly ImportPreviewServiceInterface $previews,
 		private readonly ImportPreviewRowMapperInterface $rows,
+		private readonly ?BaseImportViews $views=null,
 	) {
 	}//end __construct()
 
@@ -110,6 +115,7 @@ class BaseImportRun {
 	 * @param array<string, mixed> $overrides Changes to the proposal: `register` {title, slug}, `schemas` {table: {title, slug}}.
 	 * @param string|null          $policy    The conflict policy; upsert when null.
 	 * @param bool                 $trial     Whether only the first TRIAL_ROWS rows of each table are imported.
+	 * @param bool                 $views     Whether the base's record views become saved views.
 	 *
 	 * @return array<string, mixed> The running job.
 	 *
@@ -118,7 +124,15 @@ class BaseImportRun {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
 	 */
-	public function queue(string $uid, string $format, string $filePath, array $overrides, ?string $policy, bool $trial=false): array {
+	public function queue(
+		string $uid,
+		string $format,
+		string $filePath,
+		array $overrides,
+		?string $policy,
+		bool $trial=false,
+		bool $views=false
+	): array {
 		$plan   = $this->planner->plan(format: $format, filePath: $filePath);
 		$tables = $plan['tables'];
 		if ($trial === true) {
@@ -138,6 +152,7 @@ class BaseImportRun {
 					'overrides' => $overrides,
 					'policy'    => ConflictPolicy::resolve(policy: $policy),
 					'trial'     => $trial,
+					'views'     => $views,
 				],
 				'selectionType' => RunRecordsInterface::SELECTION_FILE_ROWS,
 				'selection'     => ['path' => $staged, 'tables' => $tables],
@@ -191,7 +206,8 @@ class BaseImportRun {
 			}
 
 			$report = $this->import(job: $job, path: $path, user: $user);
-			$state  = RunRecordsInterface::STATE_COMPLETED;
+			$report['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+			$state = RunRecordsInterface::STATE_COMPLETED;
 		} catch (Throwable $error) {
 			$report = ['error' => $error->getMessage()];
 			$state  = RunRecordsInterface::STATE_FAILED;
@@ -244,13 +260,23 @@ class BaseImportRun {
 			$tables[] = $this->importTable(pass: $pass, table: $table, withDeferred: true);
 		}
 
-		return [
+		$report = [
 			'register' => $registerId,
 			'schemas'  => $schemaIds,
 			'order'    => $order['order'],
 			'tables'   => $tables,
 			'links'    => $proposal['outcomes'],
 		];
+		if (($parameters['views'] ?? false) === true && $this->views !== null) {
+			$report['views'] = $this->views->save(
+				set: $set,
+				registerId: $registerId,
+				schemaIds: $schemaIds,
+				owner: (string) ($user?->getUID() ?? ($job['startedBy'] ?? ''))
+			);
+		}
+
+		return $report;
 	}//end import()
 
 	/**
@@ -398,11 +424,17 @@ class BaseImportRun {
 			@unlink($file);
 		}
 
+		$created = [];
 		foreach ($this->rows->findByPreview((int) $preview->getId(), new ListQuery(limit: ListQuery::UNBOUNDED)) as $row) {
 			$payload = (array) $row->getPayload();
 			$uuid    = ($row->getTargetUuid() ?? ($payload['@self']['id'] ?? null));
 			if (isset($payload[self::SOURCE_ID]) === true && is_string($uuid) === true) {
 				$pass->remember(table: $table, rowId: (string) $payload[self::SOURCE_ID], uuid: $uuid);
+			}
+
+			// What this import created is what a rollback removes; updated objects are left alone.
+			if ($withDeferred === false && $row->getDecision() === ImportPreviewRow::DECISION_CREATE && is_string($uuid) === true) {
+				$created[] = $uuid;
 			}
 		}
 
@@ -422,6 +454,7 @@ class BaseImportRun {
 			'refused'  => $preview->getToRefuse(),
 			'applied'  => $preview->getApplied(),
 			'failed'   => $preview->getFailed(),
+			'createdUuids' => $created,
 		];
 	}//end importTable()
 

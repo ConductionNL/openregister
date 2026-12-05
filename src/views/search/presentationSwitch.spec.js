@@ -2,7 +2,7 @@
  * The switch handler for the open view's presentation: an editor saves,
  * a reader changes the page only and can save it as a new view.
  *
- * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.3
+ * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

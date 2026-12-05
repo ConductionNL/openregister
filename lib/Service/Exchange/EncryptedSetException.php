@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use RuntimeException;
  * One message for every cause — a changed byte, a changed header, a missing
  * end, a wrong key — so the answer tells nobody which part to work on.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
  */
 class EncryptedSetException extends RuntimeException {
 
@@ -44,7 +44,7 @@ class EncryptedSetException extends RuntimeException {
 	/**
 	 * Constructor.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
 	 */
 	public function __construct() {
 		parent::__construct(message: self::MESSAGE);

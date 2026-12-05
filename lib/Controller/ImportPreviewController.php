@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Service\Import\BaseImportPlanner;
+use OCA\OpenRegister\Service\Import\BaseImportRollback;
 use OCA\OpenRegister\Service\Import\BaseImportRun;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\ImportCommit;
@@ -167,6 +168,13 @@ class ImportPreviewController extends Controller {
 	private readonly ?BaseImportRun $baseRun;
 
 	/**
+	 * Rolls a whole-base import back, or null where a test built the controller without it.
+	 *
+	 * @var BaseImportRollback|null
+	 */
+	private readonly ?BaseImportRollback $baseRollback;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -187,6 +195,7 @@ class ImportPreviewController extends Controller {
 		$this->groupManager = $services->platform->groupManager;
 		$this->basePlanner = $services->domain->basePlanner;
 		$this->baseRun = $services->domain->baseRun;
+		$this->baseRollback = $services->domain->baseRollback;
 		$this->logger = $services->logger;
 	}//end __construct()
 
@@ -417,7 +426,8 @@ class ImportPreviewController extends Controller {
 				filePath: (string)$uploadedFile['tmp_name'],
 				overrides: $overrides,
 				policy: $this->request->getParam('policy'),
-				trial: filter_var($this->request->getParam('trial', false), FILTER_VALIDATE_BOOLEAN)
+				trial: filter_var($this->request->getParam('trial', false), FILTER_VALIDATE_BOOLEAN),
+				views: filter_var($this->request->getParam('views', false), FILTER_VALIDATE_BOOLEAN)
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
@@ -425,6 +435,38 @@ class ImportPreviewController extends Controller {
 
 		return new JSONResponse(data: $job, statusCode: 202);
 	}//end confirmBase()
+
+	/**
+	 * Roll a completed whole-base import back within seven days: the objects it
+	 * created are deleted; updated objects, the register and its types stay (REQ-WBB-001).
+	 *
+	 * @param int $id The bulk job of the import.
+	 *
+	 * @return JSONResponse 200 with the job and `report.rolledBack`, or 400 / 401 / 403 / 503.
+	 *
+	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 */
+	#[NoAdminRequired]
+	public function rollbackBase(int $id): JSONResponse {
+		$uid = $this->currentUid();
+		if ($uid === null) {
+			return $this->authRequired();
+		}
+
+		if ($this->groupManager->isAdmin($uid) === false) {
+			return new JSONResponse(data: ['error' => 'Only administrators may import a whole base, so only they may roll one back'], statusCode: 403);
+		}
+
+		if ($this->baseRollback === null) {
+			return new JSONResponse(data: ['error' => 'Rolling back a whole base is not available'], statusCode: 503);
+		}
+
+		try {
+			return new JSONResponse(data: $this->baseRollback->rollBack(jobId: $id, uid: $uid));
+		} catch (InvalidArgumentException $exception) {
+			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
+		}
+	}//end rollbackBase()
 
 	/**
 	 * The uuid of the run a retry names through `retryOf`, which the caller must be able to read.

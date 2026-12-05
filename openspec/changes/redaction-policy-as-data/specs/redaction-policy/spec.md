@@ -46,6 +46,7 @@ OpenRegister SHALL ship a `redaction-policy` register with a `termRule` schema (
 A `termRule` with `scope: request` and a `requestRef` SHALL apply only to detection and anonymise calls whose `policyContext.requestRef` equals it, and SHALL NOT apply to any other call.
 
 #### Scenario: a requester's own name is redacted in their request only
+<!-- @e2e exclude Request scope at detection; covered by PHPUnit PolicyAtDetectionTest::testARequestScopedRuleAppliesToItsRequestOnly. -->
 - **GIVEN** a request-scoped always rule for "P. de Boer" with `requestRef` `woo-2026-118`
 - **WHEN** a document is detected for request `woo-2026-118` and the same document is detected for request `woo-2026-119`
 - **THEN** the name is pre-set to redact in the first and not matched by that rule in the second
@@ -55,6 +56,7 @@ A `termRule` with `scope: request` and a `requestRef` SHALL apply only to detect
 Every policy object SHALL carry `layer` `base` or `local`. The repair step SHALL create and update `base` objects by slug and SHALL NEVER create, update or delete a `local` object. A `local` object with `overrides` naming a base slug and `active` false SHALL switch that base rule off, and SHALL keep doing so after the base is updated. `NlPatternSet`'s shipped patterns SHALL be reported as the base layer with their version.
 
 #### Scenario: an update keeps the organisation's rules
+<!-- @e2e exclude Repair-step behaviour across an upgrade; covered by PHPUnit ImportRedactionPolicyRegisterTest::testAnUpdateKeepsLocalObjects and DetectionPatternRunnerTest::testAnOverrideSwitchesOffABaseRuleAcrossAnUpdate. -->
 - **GIVEN** an organisation's local pattern for its own case numbers and a local override switching off a base rule
 - **WHEN** OpenRegister is upgraded and the base layer changes
 - **THEN** the local pattern still runs, the override still switches the base rule off, and the updated base rules run
@@ -64,6 +66,7 @@ Every policy object SHALL carry `layer` `base` or `local`. The repair step SHALL
 A `detectionPattern` of `kind` `regex` or `term` with an `entityType` SHALL run on every detection method beside the model. A regex SHALL be refused at save when it does not compile, matches the empty string, is longer than 500 characters, or exceeds the backtrack limit on a 100 KB test text. A pattern's detections SHALL carry `detectionMethod: pattern:<slug>`.
 
 #### Scenario: case numbers are found by the organisation's pattern
+<!-- @e2e exclude Needs the LLM backend; covered by PHPUnit PolicyAtDetectionTest::testALocalPatternRunsBesideTheLlm over every method, and checked live through the container-built DetectionPolicyInterface. -->
 - **GIVEN** a local pattern `\bZK-\d{4}-\d{5}\b` with entity type `CASE_NUMBER`
 - **WHEN** a document containing `ZK-2026-00412` is detected with the LLM backend
 - **THEN** a `CASE_NUMBER` detection exists with method `pattern:` and the pattern's slug
@@ -80,6 +83,7 @@ A `detectionPattern` of `kind` `regex` or `term` with an `entityType` SHALL run 
 `termRule`, `detectionPattern` and a profile's `basesByEntityType` SHALL carry optional `bases`: ground identifiers stored as text and never resolved against a list in OpenRegister (decision D3). At detection, when a relation's `bases` is empty, the matched rule's `bases`, else the pattern's, else the profile's for that entity type, SHALL be written into it. A reviewer's `bases` SHALL always win and SHALL NOT be overwritten by a later detection run. A rule without `bases` SHALL match exactly as before.
 
 #### Scenario: the ground arrives with the detection
+<!-- @e2e exclude Grounds on the stored relation; covered by PHPUnit PolicyAtDetectionTest::testGroundsFillOnlyWhenEmpty and testAPatternGroundFillsWhenNoRuleDid. -->
 - **GIVEN** the profile maps BSN to ground `5.1.1d` and an always rule carries `5.1.2e`
 - **WHEN** a document with a BSN and the rule's name is detected
 - **THEN** the BSN relation holds `5.1.1d` and the name's relation holds `5.1.2e`, with nobody having typed either
