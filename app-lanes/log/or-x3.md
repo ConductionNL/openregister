@@ -26,3 +26,5 @@
 - 2026-12-05T20:09:09Z MERGED+ARCHIVED OVERFLOW nextcloud-vue#2945 (fa01a129): board-index-header-wraps, facts-link-opens-sidebar-tab, column-cell-pills, notes-card-subtitle, each 1.3 verified live on dossiq. Seen, not fixed: the object sidebar's history list lets a long action ('registry.subscription.requested') run over the date line ('5 dec 2026,...') at 1440.
 - 2026-12-05T20:09:09Z RUN END or-x3 run 2 (final): nextcloud-vue #2922 #2934 #2938 #2945 merged, 10 changes archived, overdue edge colour fixed. Leases released.
 - 2026-12-05T20:10:21Z RUN CONTINUED: START OVERFLOW nextcloud-vue board-head-label-beside-funnel + board-head-over-row-icon (DqOrganisaties measurement)
+- 2026-12-05T20:11:46Z MERGED+ARCHIVED OVERFLOW nextcloud-vue#2948 (5b4a6541): board-head-label-beside-funnel + board-head-over-row-icon measured on DqOrganisaties (head row 59px, Lopende / zaken beside funnel; Naam over the row icon at x 83 vs board 76)
+- 2026-12-05T20:11:46Z RUN END or-x3 run 2: merged nextcloud-vue #2922 #2934 #2938 #2945 #2948; 12 changes archived; overdue edge colour fixed (#2934). No leases held.
