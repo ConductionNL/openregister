@@ -76,3 +76,5 @@ DONE
 - 2026-12-05T20:05:41Z MERGED OVERFLOW openregister/l10n-en-missing openregister#12442 (5e1a2948): 20 t() strings added to en.js (test:l10n green: every used key present), 11 new ones translated in all 36 locales, spec literal 'x' moved to a variable. Frontend parity green for all 36. Lease released.
 - 2026-12-05T20:05:41Z OVERFLOW run end (opencatalogi-20261205T193241-78e49a70): merged openregister#12427 (sr Cyrillic), #12440 (321-key parity gap, 35 locales), #12441 (cs/sk plural index 2), #12442 (en.js missing 20 + 36 locales). test:l10n and frontend test:l10n:parity green on main; backend .json parity (200 keys x35) left, NOTE in queue. No leases held.
 - 2026-12-05T20:07:14Z OVERFLOW run end (opencatalogi-20261205T194316-13f3cf7b): merged nextcloud-vue#2932 (development jest 6 reds -> 0). No leases held. l10n-sr stays with the 19:33Z run.
+- 2026-12-05T20:36:07Z OVERFLOW run start (session-20261205T203530-ed7b8de1)
+- 2026-12-05T20:36:07Z START OVERFLOW nextcloud-vue/layout-phone-width tasks 2 (narrow table as cards) then 4/5/6 branch app-lane/opencatalogi/layout-phone-width (lease overflow-nextcloud-vue-layout-phone-width)
