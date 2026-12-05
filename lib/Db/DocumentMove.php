@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\AppFramework\Db\Entity;
  * @method DateTime|null getMovedAt()
  * @method void setMovedAt(DateTime $movedAt)
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentMove extends Entity implements JsonSerializable {
 
@@ -127,7 +127,7 @@ class DocumentMove extends Entity implements JsonSerializable {
 	/**
 	 * Declare the column types.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct() {
 		$this->addType(fieldName: 'registerId', type: 'integer');
@@ -147,7 +147,7 @@ class DocumentMove extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function jsonSerialize(): array {
 		return (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));

@@ -339,7 +339,7 @@
 							:columns="versionColumns"
 							:rows="versionRows">
 							<template #column-semver="{ row: version }">
-								v{{ version.semver || version.version }}
+								{{ 'v' + (version.semver || version.version) }}
 							</template>
 							<template #column-status="{ value }">
 								<CnStatusBadge

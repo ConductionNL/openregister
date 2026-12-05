@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 /**
  * Files, app config, database, shares and system tags.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 final class DocumentStoreMovePlatform {
 
@@ -44,7 +44,7 @@ final class DocumentStoreMovePlatform {
 	 * @param IShareManager          $shares     Reads and recreates shares.
 	 * @param ISystemTagObjectMapper $tags       Reads and copies system tags.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		public readonly IRootFolder $rootFolder,
