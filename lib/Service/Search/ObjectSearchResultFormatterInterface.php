@@ -55,7 +55,7 @@ interface ObjectSearchResultFormatterInterface {
 	 *
 	 * @return string|null The URL, or null.
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function fileUrl(array|ObjectEntity $owner, int $fileId): ?string;
 }//end interface
