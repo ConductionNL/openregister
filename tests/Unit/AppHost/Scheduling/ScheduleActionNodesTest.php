@@ -53,6 +53,17 @@ class ScheduleActionNodesTest extends TestCase {
 		);
 	}
 
+	public function testAFlowCompilesToTheSubFlowNodeFromWhatBuildiqEmits(): void {
+		$this->assertSame(
+			['type' => 'openregister.sub-flow', 'config' => ['flowId' => 'flow-1']],
+			$this->nodeOf('openregister:flow', ['flowId' => 'flow-1'])
+		);
+	}
+
+	public function testAFlowWithoutItsIdHasNoNode(): void {
+		$this->assertNull($this->nodeOf('openregister:flow', ['synchronizationId' => 'sync-1']));
+	}
+
 	public function testAnActionOffTheMapHasNoNode(): void {
 		$this->assertNull($this->nodeOf('OCA\\Evil\\Backdoor', ['synchronizationId' => 'x']));
 	}

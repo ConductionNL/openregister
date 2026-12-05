@@ -87,7 +87,12 @@ When an application's production version is published, or the schedules of its p
 
 ### Requirement: Action type must be allow-listed
 
-A schedule SHALL only become a flow through a closed, server-controlled map from action type to flow node. A schedule whose `action` is not on the map, or that lacks the action's argument, SHALL be refused and logged with its application and id. `openconnector:synchronization` SHALL read `arguments.synchronizationId`.
+A schedule SHALL only become a flow through a closed, server-controlled map from action type to flow node. A schedule whose `action` is not on the map, or that lacks the action's argument, SHALL be refused and logged with its application and id. `openconnector:synchronization` SHALL read `arguments.synchronizationId`. `openregister:flow` SHALL read `arguments.flowId` and run that flow as a sub-flow step (ADR-092: the flow that replaces a classic synchronization).
+
+#### Scenario: A schedule runs a flow
+
+- **WHEN** a schedule declares `action: "openregister:flow"` with `arguments: { flowId: "<flow uuid>" }`
+- **THEN** its scheduled flow has one `openregister.sub-flow` step whose `flowId` is that uuid
 
 #### Scenario: Non-allow-listed action is refused
 
