@@ -821,8 +821,8 @@
             "#2 select(*)",
             "#2 from(openregister_webhooks, NULL)",
             "#2 param :p1 = 1, 2",
-            "#2 expr.eq(a, :p1, NULL)",
-            "#2 andWhere(eq(a, :p1, NULL))",
+            "#2 expr.eq(id, :p1, NULL)",
+            "#2 andWhere(eq(id, :p1, NULL))",
             "#2 andWhere(1 = 0)",
             "#2 executeQuery()"
         ]
@@ -838,8 +838,8 @@
             "#2 from(openregister_webhooks, NULL)",
             "#2 setMaxResults(5)",
             "#2 param :p1 = 1, 2",
-            "#2 expr.eq(a, :p1, NULL)",
-            "#2 andWhere(eq(a, :p1, NULL))",
+            "#2 expr.eq(id, :p1, NULL)",
+            "#2 andWhere(eq(id, :p1, NULL))",
             "#2 andWhere(1 = 0)",
             "#2 executeQuery()"
         ]
@@ -855,8 +855,8 @@
             "#2 from(openregister_webhooks, NULL)",
             "#2 setFirstResult(20)",
             "#2 param :p1 = 1, 2",
-            "#2 expr.eq(a, :p1, NULL)",
-            "#2 andWhere(eq(a, :p1, NULL))",
+            "#2 expr.eq(id, :p1, NULL)",
+            "#2 andWhere(eq(id, :p1, NULL))",
             "#2 andWhere(1 = 0)",
             "#2 executeQuery()"
         ]
@@ -873,8 +873,8 @@
             "#2 setMaxResults(0)",
             "#2 setFirstResult(0)",
             "#2 param :p1 = 1, 2",
-            "#2 expr.eq(a, :p1, NULL)",
-            "#2 andWhere(eq(a, :p1, NULL))",
+            "#2 expr.eq(id, :p1, NULL)",
+            "#2 andWhere(eq(id, :p1, NULL))",
             "#2 andWhere(1 = 0)",
             "#2 executeQuery()"
         ]
