@@ -5432,3 +5432,4 @@ Kernel/Contracts/LastAdministratorGuard.php,,Kernel,,,,,Kernel
 Db/Flow/FlowShares.php,,Db,,,,,Processes
 Db/Flow/FlowViewer.php,,Db,,,,,Processes
 Db/Flow/FlowSelection.php,,Db,,,,,Processes
+Controller/Trait/AnswersResourceWrites.php,,Controller,,,,,Kernel
