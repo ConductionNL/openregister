@@ -1,4 +1,4 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: Matrix `handle` resolution
 A department matrix row granting `handle` MUST compile to `handle` when the schema declares `handle` in its
