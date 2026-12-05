@@ -19,3 +19,4 @@
 - 2026-12-05T14:09:55Z START detection-knows-the-person branch app-lane/or-x6/detection-knows-the-person (2.3 e2e capacity-confirmation live; lease overflow-openregister-detection-knows-the-person)
 - 2026-12-05T14:29:56Z MERGED openregister#12100 detection-knows-the-person 2.3: e2e capacity-confirmation 2 passed x2 live (red on main without the change); a manually marked PERSON now gets the capacity suggestion (PersonCapacity). V.1-V.5 stay open (development/check:strict, main reds).
 - 2026-12-05T14:30:30Z START records-tree-view branch app-lane/or-x6/records-tree-view (2.2 e2e tree-view.spec.ts with keyboard + axe; OVERFLOW openregister)
+- 2026-12-05T14:54:39Z records-tree-view: or-x2 landed the same e2e + fix (#12112) and archived it (#12113) while this lane held the lease; closed own duplicate #12135; MERGED openregister#12137 (docs: tree example declares the parent $ref, the save refuses it otherwise)
