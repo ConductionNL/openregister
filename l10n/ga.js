@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Loga amh",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "Nuashonraíodh socruithe RBAC go rathúil",
+    "Re-analyze" : "Déan anailís arís",
     "Re-import" : "Athiompórtáil",
     "Re-import {register}?" : "An ndéanfar {register} a athiompórtáil?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Nuair a athiompórtáiltear {app}, tógtar údarú a scéimrí ón gcomhad, ag cur in ionad aon athraithe a rinneadh ar an gcás seo, agus is féidir gach clár den aip a athiompórtáil, ní hamháin {register}.",

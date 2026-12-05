@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Nyers napló",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "A RBAC-beállítások sikeresen frissítve",
+    "Re-analyze" : "Újraelemzés",
     "Re-import" : "Újraimportálás",
     "Re-import {register}?" : "Újraimportálja a(z) {register} nyilvántartást?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "A(z) {app} újraimportálása a sémái jogosultságait a fájlból veszi át, felülírva az ezen a példányon végzett összes módosítást, és az alkalmazás összes nyilvántartását újraimportálhatja, nem csak a(z) {register} nyilvántartást.",

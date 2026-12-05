@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Hrár annáll",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "RBAC stillingar uppfærðar",
+    "Re-analyze" : "Greina aftur",
     "Re-import" : "Flytja inn aftur",
     "Re-import {register}?" : "Flytja {register} inn aftur?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Þegar {app} er flutt inn aftur eru heimildir skemu þess teknar úr skránni og koma í stað allra breytinga sem gerðar voru á þessu tilviki, og það getur flutt inn aftur allar skrár forritsins, ekki bara {register}.",

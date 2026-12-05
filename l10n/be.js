@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Неапрацаваны журнал",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "налады RBAC паспяхова обновлены",
+    "Re-analyze" : "Аналізаваць зноў",
     "Re-import" : "Імпартаваць зноў",
     "Re-import {register}?" : "Імпартаваць {register} зноў?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Паўторны імпарт {app} бярэ аўтарызацыю яго схем з файла, замяняючы любыя змены, зробленыя на гэтым серверы, і можа паўторна імпартаваць кожны рэестр праграмы, а не толькі {register}.",

@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Jurnal brut",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "Setările RBAC au fost actualizate cu succes",
+    "Re-analyze" : "Analizați din nou",
     "Re-import" : "Reimportă",
     "Re-import {register}?" : "Reimportați {register}?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "La reimportarea aplicației {app}, autorizarea schemelor sale este preluată din fișier, înlocuind orice modificare făcută pe această instanță, și pot fi reimportate toate registrele aplicației, nu doar {register}.",

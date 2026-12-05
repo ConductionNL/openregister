@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Neapstrādāts žurnāls",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "RBAC iestatījumi veiksmīgi atjaunināti",
+    "Re-analyze" : "Analizēt atkārtoti",
     "Re-import" : "Importēt atkārtoti",
     "Re-import {register}?" : "Vai importēt {register} atkārtoti?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Atkārtoti importējot {app}, tās shēmu autorizācija tiek ņemta no faila, aizstājot visas šajā instancē veiktās izmaiņas, un var tikt atkārtoti importēti visi lietotnes reģistri, ne tikai {register}.",
