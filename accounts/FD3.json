@@ -1,0 +1,65 @@
+{
+ "old_id_on_cody": "trig_01VK5wcAx3Ft8wUyvwkKMfTN",
+ "create_body": {
+  "name": "cloud kvk lane FD3 :29",
+  "cron_expression": "29 * * * *",
+  "enabled": true,
+  "job_config": {
+   "ccr": {
+    "environment_id": "env_01WK6ZPKD9iWuGcFBHgpKmeN",
+    "events": [
+     {
+      "data": {
+       "message": {
+        "content": "Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this routine. You are cloud KvK lane FD3. Run `git config --global user.name \"Ruben van der Linde\"; git config --global user.email ruben@conduction.nl`, then in the FOREGROUND as its own Bash call with timeout 600000: `git clone -q --depth 1 --single-branch --branch kvk-demo/state https://github.com/ConductionNL/openregister ~/q`. If ~/q/log/FD3.md ends with DONE, end at once. Otherwise read ~/q/BUILD-BRIEF.md, then ~/q/LANE-FD3.md and ~/q/log/FD3.md, and follow them exactly (the Lease rule first). Decide everything yourself; never ask. Ruben authorised this lane (30 Nov 2026) to merge its own verified PRs into ConductionNL repositories with `gh pr merge --admin` or `gh api -X PUT repos/ConductionNL/<repo>/pulls/<n>/merge`.",
+        "role": "user"
+       },
+       "parent_tool_use_id": null,
+       "session_id": "",
+       "type": "user",
+       "uuid": "8b2d1f63-4c5e-4a7f-8b12-2c3d4e5f6a12"
+      }
+     }
+    ],
+    "session_context": {
+     "allowed_tools": [
+      "Bash",
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep"
+     ],
+     "model": "claude-opus-5-5",
+     "sources": [
+      {
+       "git_repository": {
+        "url": "https://github.com/ConductionNL/openregister"
+       }
+      },
+      {
+       "git_repository": {
+        "url": "https://github.com/ConductionNL/workspace-demo"
+       }
+      },
+      {
+       "git_repository": {
+        "url": "https://github.com/ConductionNL/thematiq"
+       }
+      },
+      {
+       "git_repository": {
+        "url": "https://github.com/ConductionNL/launchpad"
+       }
+      },
+      {
+       "git_repository": {
+        "url": "https://github.com/ConductionNL/dossiq"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}
