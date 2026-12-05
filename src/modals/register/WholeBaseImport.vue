@@ -677,6 +677,7 @@ export default {
 
 .wholeBaseBadge {
 	display: inline-block;
+	border: 1px solid transparent;
 	padding: 0 8px;
 	margin-inline-end: 6px;
 	border-radius: var(--border-radius-pill);
@@ -686,8 +687,9 @@ export default {
 }
 
 .wholeBaseBadge--done {
-	background: var(--color-success);
-	color: var(--color-primary-element-text);
+	background: var(--color-main-background);
+	border: 1px solid var(--color-success);
+	color: var(--color-success-text);
 }
 
 .wholeBaseBadge--running {
@@ -696,8 +698,9 @@ export default {
 }
 
 .wholeBaseBadge--failed {
-	background: var(--color-error);
-	color: var(--color-primary-element-text);
+	background: var(--color-main-background);
+	border: 1px solid var(--color-error);
+	color: var(--color-error-text);
 }
 
 .wholeBaseActions {
