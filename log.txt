@@ -8683,3 +8683,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-05T20:29:45Z helper-dossiq-2 run end: no PR, nothing startable (see builders-idle.md); lane lease released [skip ci]
 2026-12-05T20:38:26Z integrator-20261205T181859-19faa932 GREEN tree 29799ec99c on dev 6717c38d54 prs 4 front=skip: Tests: 71363, Assertions: 259957, Failures: 2, Warnings: 3, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 38.
 2026-12-05T20:38:32Z integrator-20261205T181859-19faa932 DEV-MOVED before #11915 after 0 merges; rebuild
+2026-12-05T20:39:32Z session-20261205T203526-860954dd or-fix-7 run end (main 33cd39408c): share #10627 #11917 #12287 (#12357 no longer open). All three APPROVE at head, merge clean with main, no file overlap with main's changes since 34d5b17f2d: left (no churn). Nothing pushed. Precheck not run (out of DEMO FOCUS). [skip ci]
