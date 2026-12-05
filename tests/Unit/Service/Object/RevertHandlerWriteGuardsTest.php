@@ -301,7 +301,7 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-an-archived-object-refuses-writes-to-its-data-req-oas-002
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-archived-object-refuses-writes-to-its-data-req-oas-002
 	 */
 	public function testArchivedObjectRefusesRevert(): void {
 		$this->current->setArchived(['by' => 'anna', 'at' => '2026-09-12T00:00:00+00:00', 'reason' => 'closed']);

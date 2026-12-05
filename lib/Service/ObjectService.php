@@ -4132,7 +4132,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return array|null The stored business data, or null when this is not an update.
      *
-     * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+     * @spec openspec/specs/object-lifecycle/spec.md
      */
     private function storedDataForWriteRules(array $object, string $uuid): ?array
     {
@@ -4172,7 +4172,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return string The sentence.
      *
-     * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+     * @spec openspec/specs/object-lifecycle/spec.md
      */
     private function describeViolations(array $violations, string $verb): string
     {

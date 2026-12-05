@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 
 declare(strict_types=1);
@@ -82,8 +82,9 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The four node events, the node and the abort are the contract.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Four node events share one refusal rule; split, it would drift.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 class FrozenNodeWriteListener implements IEventListener {
 
@@ -165,7 +166,7 @@ class FrozenNodeWriteListener implements IEventListener {
 	 *
 	 * @throws HintException On a refused write or create (Nextcloud has no abort for those).
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	public function handle(Event $event): void {
 		foreach ($this->nodesOf(event: $event) as $node) {

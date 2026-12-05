@@ -30,7 +30,7 @@ use Throwable;
 /**
  * A node about to change and the path it was reached by.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 final class NodeWriteTarget {
 
@@ -56,7 +56,7 @@ final class NodeWriteTarget {
 	 *
 	 * @return array{node: int|null, path: string, exception: Throwable} The context.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	public function logContext(Throwable $failure): array {
 		return ['node' => $this->nodeId(), 'path' => $this->path, 'exception' => $failure];
