@@ -431,7 +431,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface {
 	/**
 	 * Delete a mapping
 	 *
-	 * @param Entity $entity Mapping entity to delete
+	 * @param Mapping $entity Mapping entity to delete
 	 *
 	 * @return Mapping
 	 * @throws \Exception

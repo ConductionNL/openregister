@@ -735,9 +735,9 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * Includes RBAC permission check and auto-sets organisation from active session.
 	 *
-	 * @param Entity $entity The entity to insert
+	 * @param Register $entity The register to insert
 	 *
-	 * @return Entity The inserted entity
+	 * @return Register The inserted register
 	 *
 	 * @throws \Exception If RBAC permission check fails
 	 * @psalm-suppress LessSpecificImplementedReturnType - Register is more specific than Entity
@@ -934,9 +934,9 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	/**
 	 * Update an entity
 	 *
-	 * @param Entity $entity The entity to update
+	 * @param Register $entity The register to update
 	 *
-	 * @return Entity The updated entity
+	 * @return Register The updated register
 	 *
 	 * @psalm-suppress LessSpecificImplementedReturnType - Register is more specific than Entity
 	 *
