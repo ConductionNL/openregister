@@ -281,3 +281,4 @@ RUNNING 2026-12-05T03:21:59Z
 2026-12-05T03:25:43Z thematiq#2912 MERGED (e13f25b, squash, [skip ci]): frankendesk.css only: settings foldout container [data-testid='cn-nav-settings'] takes its 14px as margin-inline (padding-inline 0, width auto); #2909's padding left the measured container full width at x 0 with words 58 in. OpenSpec frankendesk-sidebar-board extended; vitest 249 files / 2828 tests green, stylelint, eslint, lint, audit:token-sets:check clean.
 NOTE PIN frankendesk THEMATIQ_REF=e13f25b1982339183e4c1ed39fca8bd26c5a2ade
 MEASURING frankendesk run 47473169609 (dispatched by FD 03:25Z: thematiq_ref=e13f25b = #2912, other refs = demos/frankendesk/apps.env pins, boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Left on Sidebar after this: count values 12 vs 5, 15 vs 23 (live data). Event needed: that run completes; next FD run publishes it. Lease released.
+RUNNING 2026-12-05T04:22:07Z
