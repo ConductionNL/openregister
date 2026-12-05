@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use RuntimeException;
  * Decrypting writes as it goes, so a load verifies the whole set first and
  * only then streams it again into the place that applies it.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
  */
 class EncryptedSetReader {
 
@@ -50,7 +50,7 @@ class EncryptedSetReader {
 	 *
 	 * @throws EncryptedSetException When the stream is not an encrypted set this reader knows.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EncryptedSetHeader's named constructor and key checks are pure functions of their arguments.
 	 */
@@ -69,7 +69,7 @@ class EncryptedSetReader {
 	 *
 	 * @throws EncryptedSetException When the set was changed, is truncated or the key is wrong.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
 	 */
 	public function verify($encrypted, string $key, EncryptedSetHeader $header): void {
 		$this->decrypt(encrypted: $encrypted, plain: null, key: $key, header: $header);
@@ -92,7 +92,7 @@ class EncryptedSetReader {
 	 * @throws EncryptedSetException When the set was changed, is truncated or the key is wrong.
 	 * @throws RuntimeException When the output cannot be written.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
 	 */
 	public function decrypt($encrypted, $plain, string $key, EncryptedSetHeader $header): void {
 		$state = $this->openStream(encrypted: $encrypted, key: $key, header: $header);

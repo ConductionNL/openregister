@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/scoped-file-content-search/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+ * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Keyword search over the extracted text of the files one user may read.
  *
- * @spec openspec/changes/scoped-file-content-search/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+ * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
  */
 class ScopedContentSearchService {
 
@@ -84,7 +84,7 @@ class ScopedContentSearchService {
 	 *         One hit per file, best rank first, the snippet HTML-escaped with the words in `<mark>`;
 	 *         and the readable listed files without extracted text.
 	 *
-	 * @spec openspec/changes/scoped-file-content-search/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
 	 */
 	public function searchFiles(string $words, array $fileIds, string $userId): array {
 		$readable = $this->readableFileIds(fileIds: $fileIds, userId: $userId);
@@ -209,7 +209,7 @@ class ScopedContentSearchService {
 	 *
 	 * @return string The snippet.
 	 *
-	 * @spec openspec/changes/scoped-file-content-search/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
 	 */
 	public static function snippet(string $text, string $words): string {
 		$text  = trim((string)preg_replace('/\s+/u', ' ', $text));

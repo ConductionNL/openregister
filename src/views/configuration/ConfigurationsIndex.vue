@@ -41,6 +41,22 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 					tableTitle="See configurations as a table" />
 			</ListActionsBar>
 
+			<!-- OrConfigurations board: the backup actions stand as their own row of outlined buttons. -->
+			<div class="configurationBackupActions">
+				<NcButton variant="secondary" @click="navigationStore.setModal('instanceBackup')">
+					<template #icon>
+						<Lock :size="20" />
+					</template>
+					{{ t('openregister', 'Make an encrypted backup') }}
+				</NcButton>
+				<NcButton variant="secondary" @click="navigationStore.setModal('instanceRestore')">
+					<template #icon>
+						<BackupRestore :size="20" />
+					</template>
+					{{ t('openregister', 'Restore a backup') }}
+				</NcButton>
+			</div>
+
 			<!-- Loading, Error, and Empty States -->
 			<NcEmptyContent
 				v-if="
@@ -107,7 +123,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 									<span
 										class="configBadge configBadge--local">
 										<CheckCircle :size="16" />
-										Local
+										{{ t('openregister', 'Local') }}
 									</span>
 									<span
 										v-if="configuration.app"
@@ -120,7 +136,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 									v-else
 									class="configBadge configBadge--external">
 									<Cloud :size="16" />
-									External
+									{{ t('openregister', 'External') }}
 								</span>
 								<span
 									v-if="
@@ -155,7 +171,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 									"
 									class="configBadge configBadge--update">
 									<Update :size="16" />
-									Update Available
+									{{ t('openregister', 'Update available') }}
 								</span>
 							</div>
 						</template>
@@ -213,11 +229,13 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 import { CnDataTable } from '@conduction/nextcloud-vue'
 import {
 	NcAppContent,
+	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
 } from '@nextcloud/vue'
 import AlertCircle from 'vue-material-design-icons/AlertCircle.vue'
 import ApplicationCog from 'vue-material-design-icons/ApplicationCog.vue'
+import BackupRestore from 'vue-material-design-icons/BackupRestore.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import Cloud from 'vue-material-design-icons/Cloud.vue'
@@ -225,6 +243,7 @@ import CloudUpload from 'vue-material-design-icons/CloudUpload.vue'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import EyeOutline from 'vue-material-design-icons/EyeOutline.vue'
+import Lock from 'vue-material-design-icons/Lock.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import Sync from 'vue-material-design-icons/Sync.vue'
 import Update from 'vue-material-design-icons/Update.vue'
@@ -254,10 +273,13 @@ export default {
 		ActionMenu,
 		ListActionsBar,
 		NcAppContent,
+		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
 		ConfigurationCard,
 		CogOutline,
+		Lock,
+		BackupRestore,
 		Update,
 		Sync,
 		CheckCircle,
@@ -526,6 +548,13 @@ export default {
 
 <style scoped lang="scss">
 @use '../../styles/common.scss' as *;
+
+.configurationBackupActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 16px;
+}
 
 /* Badge styles for table view only (card view uses ConfigurationCard styles) */
 .configBadge {

@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use DateTimeZone;
 /**
  * Writes a merged activity page as a file.
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 class ActivityFeedExport {
 
@@ -67,7 +67,7 @@ class ActivityFeedExport {
 	 *
 	 * @return string The CSV document, header first.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
 	 */
 	public function toCsv(array $rows, string $timezone = 'Europe/Amsterdam'): string {
 		$handle = fopen('php://temp', 'r+');
@@ -143,7 +143,7 @@ class ActivityFeedExport {
 	 *
 	 * @return string The cell.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
 	 */
 	private function cell(string $value): string {
 		return (string)SpreadsheetCell::csvValue(value: $value);

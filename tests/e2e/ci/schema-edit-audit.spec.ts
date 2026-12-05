@@ -10,7 +10,7 @@
  * old and new value. The changes read is administrator-only: a signed-in user
  * who is not an administrator gets 403 on `GET /api/schemas/{id}/changes`.
  *
- * @e2e openspec/changes/history-schema-and-settings-edits-audited/specs
+ * @e2e openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs
  */
 import type { APIRequestContext } from '@playwright/test'
 

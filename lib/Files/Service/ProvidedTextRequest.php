@@ -38,9 +38,10 @@ final class ProvidedTextRequest {
 	 * @param array<int, string>|null $entityTypes Entity types to detect; null for all.
 	 * @param string                  $method      The extraction method recorded with the chunks.
 	 * @param array<mixed>|null       $words       OCR words with positions, `[{text, page, box: {x, y, w, h}}]`; null when the provider has none.
+	 * @param array<string, mixed>    $policyContext The redaction policy context (`requestRef` scopes request rules).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function __construct(
 		public readonly int $fileId,
@@ -48,6 +49,7 @@ final class ProvidedTextRequest {
 		public readonly ?array $entityTypes = null,
 		public readonly string $method = 'ocr',
 		public readonly ?array $words = null,
+		public readonly array $policyContext = [],
 	) {
 	}//end __construct()
 }//end class

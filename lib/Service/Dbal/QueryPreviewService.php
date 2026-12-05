@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\Dbal;
 use Doctrine\DBAL\Exception as DbalException;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
+use ReflectionClass;
 
 /**
  * Previews a query against a database source (design D-3).
@@ -88,6 +89,8 @@ class QueryPreviewService {
 	 * @throws QueryPreviewException    When the database refuses the query.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyReadScope::platformName() is a pure lookup of the connection's platform.
 	 */
 	public function preview(SourceInterface $source, string $query): array {
 		$sql = trim($query);
@@ -108,7 +111,7 @@ class QueryPreviewService {
 				timeoutMs: self::TIMEOUT_MS
 			);
 		} catch (DbalException $exception) {
-			throw new QueryPreviewException(errorClass: (new \ReflectionClass($exception))->getShortName(), previous: $exception);
+			throw new QueryPreviewException(errorClass: (new ReflectionClass($exception))->getShortName(), previous: $exception);
 		}
 
 		return ['columns' => self::columnsOf(rows: $rows), 'rows' => $rows];

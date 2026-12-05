@@ -63,13 +63,14 @@
 					inputLabel="Openai Config Model"
 					:options="openaiModelOptions"
 					:placeholder="t('openregister', 'Select model')">
-					<template #detail="{ dimensions, cost }">{{ dimensions }} dimensions • {{ cost }}</template>
+					<template #detail="{ dimensions, cost }">{{ t('openregister', 'Dimensions: {count}', { count: dimensions }) }} • {{ cost }}</template>
 				</LlmModelSelect>
 
 				<div class="form-group">
 					<label for="openai-org">{{
 						t('openregister', 'Organization ID (Optional)')
 					}}</label>
+					<!-- eslint-disable vue/no-bare-strings-in-template -- an example value, not prose -->
 					<input
 						id="openai-org"
 						v-model="openaiConfig.organizationId"
@@ -77,6 +78,7 @@
 						autocomplete="off"
 						placeholder="org-..."
 						class="input-field" />
+					<!-- eslint-enable vue/no-bare-strings-in-template -->
 				</div>
 			</div>
 
@@ -124,19 +126,21 @@
 					inputLabel="Fireworks Config Embedding Model"
 					:options="fireworksEmbeddingModelOptions"
 					:placeholder="t('openregister', 'Select model')">
-					<template #detail="{ dimensions, cost }">{{ dimensions }} dimensions • {{ cost }}</template>
+					<template #detail="{ dimensions, cost }">{{ t('openregister', 'Dimensions: {count}', { count: dimensions }) }} • {{ cost }}</template>
 				</LlmModelSelect>
 
 				<div class="form-group">
 					<label for="fireworks-base-url">{{
 						t('openregister', 'Base URL (Optional)')
 					}}</label>
+					<!-- eslint-disable vue/no-bare-strings-in-template -- an example value, not prose -->
 					<input
 						id="fireworks-base-url"
 						v-model="fireworksConfig.baseUrl"
 						type="text"
 						placeholder="https://api.fireworks.ai/inference/v1"
 						class="input-field" />
+					<!-- eslint-enable vue/no-bare-strings-in-template -->
 					<small>{{
 						t(
 							'openregister',
@@ -166,7 +170,7 @@
 					inputLabel="Openai Config Chat Model"
 					:options="openaiChatModelOptions"
 					:placeholder="t('openregister', 'Select chat model')">
-					<template #detail="{ contextWindow, cost }">{{ contextWindow }} tokens • {{ cost }}/1M tokens</template>
+					<template #detail="{ contextWindow, cost }">{{ t('openregister', 'Tokens: {count}', { count: contextWindow }) }} • {{ t('openregister', '{cost} per million tokens', { cost }) }}</template>
 				</LlmModelSelect>
 			</div>
 
@@ -191,7 +195,7 @@
 					inputLabel="Fireworks Config Chat Model"
 					:options="fireworksChatModelOptions"
 					:placeholder="t('openregister', 'Select chat model')">
-					<template #detail="{ contextWindow, cost }">{{ contextWindow }} tokens • {{ cost }}</template>
+					<template #detail="{ contextWindow, cost }">{{ t('openregister', 'Tokens: {count}', { count: contextWindow }) }} • {{ cost }}</template>
 				</LlmModelSelect>
 			</div>
 
@@ -258,7 +262,7 @@
 								</div>
 								<small>{{ description }}</small>
 								<small v-if="!available" class="warning-text"
-									>⚠️ Not available</small
+									>⚠️ {{ t('openregister', 'Not available') }}</small
 								>
 							</div>
 						</template>
@@ -352,14 +356,14 @@
 					v-if="embeddingTestResult"
 					class="test-result-inline"
 					:class="embeddingTestResult.success ? 'success' : 'error'">
-					{{ embeddingTestResult.success ? '✅' : '❌' }} Embedding:
+					{{ embeddingTestResult.success ? '✅' : '❌' }} {{ t('openregister', 'Embedding test') }}:
 					{{ embeddingTestResult.message }}
 				</div>
 				<div
 					v-if="chatTestResult"
 					class="test-result-inline"
 					:class="chatTestResult.success ? 'success' : 'error'">
-					{{ chatTestResult.success ? '✅' : '❌' }} Chat:
+					{{ chatTestResult.success ? '✅' : '❌' }} {{ t('openregister', 'Chat test') }}:
 					{{ chatTestResult.message }}
 				</div>
 			</div>

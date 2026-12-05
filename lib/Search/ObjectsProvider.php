@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing;
 use OCP\IUser;
 use OCA\OpenRegister\Search\SearchScopes;
 use OCP\Search\FilterDefinition;
@@ -140,6 +141,8 @@ class ObjectsProvider implements IFilteringProvider {
 	 *                                                 file match answers its owning object as an object hit
 	 * @param SearchProviderIdentities|null $identities The provider identity per claiming app;
 	 *                                                 null reads them from the scope catalog's claims
+	 * @param SearchIndexNarrowing|null $indexNarrowing The per-object index that names the schemas a term can
+	 *                                                 hit; null opens every searchable schema
 	 *
 	 * @return void
 	 *
@@ -152,6 +155,7 @@ class ObjectsProvider implements IFilteringProvider {
 		?SearchScopeCatalog $scopeCatalog = null,
 		private readonly ?FileHitSearch $fileHits = null,
 		?SearchProviderIdentities $identities = null,
+		private readonly ?SearchIndexNarrowing $indexNarrowing = null,
 	) {
 		$this->scopeCatalog = ($scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
 		$this->identities   = ($identities ?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog));
@@ -684,13 +688,41 @@ class ObjectsProvider implements IFilteringProvider {
 		}
 
 		return $this->target(
-			chunks: array_chunk($searchableIds, self::SCHEMA_CHUNK_SIZE),
+			chunks: array_chunk($this->indexNarrowed(schemaIds: $searchableIds, query: $query), self::SCHEMA_CHUNK_SIZE),
 			schema: null,
 			schemaIds: array_values(array_map('intval', $searchableIds)),
 			query: $query,
 			scopes: $scopes
 		);
 	}//end resolveSchemaTarget()
+
+	/**
+	 * The searchable schemas the object arm opens: the ones the search index says can hold a hit.
+	 *
+	 * Only the object arm is narrowed; the file arm keeps every searchable
+	 * schema. Without the file arm a file match widens the object search,
+	 * which the index cannot see, so nothing is narrowed then.
+	 *
+	 * @param array<int, int|string> $schemaIds The searchable schema ids.
+	 * @param ISearchQuery           $query     The query, for its term.
+	 *
+	 * @return array<int, int> The schema ids to search.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
+	 */
+	private function indexNarrowed(array $schemaIds, ISearchQuery $query): array {
+		$schemaIds = array_values(array_map('intval', $schemaIds));
+		if ($this->indexNarrowing === null || $this->fileHits === null) {
+			return $schemaIds;
+		}
+
+		$term = $query->getFilter('term')?->get();
+		if (is_string($term) === false) {
+			return $schemaIds;
+		}
+
+		return $this->indexNarrowing->narrow(schemaIds: $schemaIds, term: $term);
+	}//end indexNarrowed()
 
 	/**
 	 * The search target, with the schema ids the file arm searches narrowed by a register named by slug.

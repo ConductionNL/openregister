@@ -55,7 +55,12 @@ final class HaltRequest {
 	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
 	 */
 	public function trimmed(): self {
-		return new self(organisation: trim($this->organisation), app: trim($this->app), reason: trim($this->reason), nodeTypePrefix: trim($this->nodeTypePrefix));
+		return new self(
+			organisation: trim($this->organisation),
+			app: trim($this->app),
+			reason: trim($this->reason),
+			nodeTypePrefix: trim($this->nodeTypePrefix)
+		);
 	}//end trimmed()
 
 	/**

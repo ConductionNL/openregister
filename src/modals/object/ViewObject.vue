@@ -100,12 +100,12 @@ import {
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Property
+													{{ t('openregister', 'Property') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Value
+													{{ t('openregister', 'Value') }}
 												</th>
 											</tr>
 										</thead>
@@ -487,12 +487,12 @@ import {
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Value
+													{{ t('openregister', 'Value') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnActions">
-													Actions
+													{{ t('openregister', 'Actions') }}
 												</th>
 											</tr>
 										</thead>
@@ -582,13 +582,13 @@ import {
 											variant="secondary"
 											size="small"
 											@click="formatJSON">
-											Format JSON
+											{{ t('openregister', 'Format JSON') }}
 										</NcButton>
 									</div>
 									<span
 										v-if="!isValidJson(jsonData)"
 										class="error-message">
-										Invalid JSON format
+										{{ t('openregister', 'Invalid JSON format') }}
 									</span>
 								</div>
 							</AppTab>
@@ -646,22 +646,22 @@ import {
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Name
+													{{ t('openregister', 'Name') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Size
+													{{ t('openregister', 'Size') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Type
+													{{ t('openregister', 'Type') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Labels
+													{{ t('openregister', 'Labels') }}
 												</th>
 												<th
 													scope="col"
@@ -704,16 +704,7 @@ import {
 																	v-else
 																	:size="20" />
 															</template>
-															Delete
-															{{
-																selectedAttachments.length
-															}}
-															file{{
-																selectedAttachments.length
-																> 1
-																	? 's'
-																	: ''
-															}}
+															{{ t('openregister', 'Delete selected ({count})', { count: selectedAttachments.length }) }}
 														</NcActionButton>
 													</NcActions>
 												</th>
@@ -768,7 +759,7 @@ import {
 															!attachment.accessUrl
 															&& !attachment.downloadUrl
 														"
-														title="Not shared"
+														:title="t('openregister', 'Not shared')"
 														class="warningIcon"
 														:size="20" />
 													<!-- Show published icon if file is shared -->
@@ -885,7 +876,7 @@ import {
 																<OpenInNew
 																	:size="20" />
 															</template>
-															View
+															{{ t('openregister', 'View') }}
 														</NcActionButton>
 														<NcActionButton
 															@click="
@@ -896,7 +887,7 @@ import {
 															<template #icon>
 																<Tag :size="20" />
 															</template>
-															Labels
+															{{ t('openregister', 'Labels') }}
 														</NcActionButton>
 														<NcActionButton
 															:disabled="
@@ -921,7 +912,7 @@ import {
 																	v-else
 																	:size="20" />
 															</template>
-															Delete
+															{{ t('openregister', 'Delete') }}
 														</NcActionButton>
 													</NcActions>
 												</td>
@@ -988,13 +979,13 @@ import {
 					<template #icon>
 						<Upload :size="20" />
 					</template>
-					Add File
+					{{ t('openregister', 'Add file') }}
 				</NcButton>
 				<NcButton v-if="!isNewObject" @click="viewAuditTrails">
 					<template #icon>
 						<TextBoxOutline :size="20" />
 					</template>
-					Audit Trails
+					{{ t('openregister', 'Audit Trails') }}
 				</NcButton>
 				<NcButton variant="primary" :disabled="isSaving" @click="saveObject">
 					<template #icon>
@@ -2980,7 +2971,7 @@ export default {
 		 *
 		 * @param {string} key The property
 		 * @return {boolean} True when the reader may not change it
-		 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+		 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
 		 */
 		isReadOnlyForReader(key) {
 			const readOnly = objectStore?.objectItem?.['@self']?.readOnlyProperties

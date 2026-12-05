@@ -29,8 +29,7 @@
                 "attempt": 2,
                 "timestamp": "<now>",
                 "transport": "rest_api",
-                "outcome": "completed",
-                "error": null
+                "outcome": "completed"
             }
         ]
     },

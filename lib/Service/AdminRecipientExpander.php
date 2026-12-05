@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IGroupManager;
 /**
  * Turn configured recipients, `@admins` included, into addresses.
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
  */
 class AdminRecipientExpander {
 
@@ -47,7 +47,7 @@ class AdminRecipientExpander {
 	 *
 	 * @param IGroupManager $groups The groups.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
 	 */
 	public function __construct(
 		private readonly IGroupManager $groups,
@@ -62,7 +62,7 @@ class AdminRecipientExpander {
 	 *
 	 * @return array{recipients: array<string, string>, notes: array<int, string>} Address => name, and notes.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
 	 */
 	public function expand(array $configured, int $cap): array {
 		$recipients = [];

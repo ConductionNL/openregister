@@ -15,13 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md
+ * @spec openspec/specs/image-anonymisation/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
 use DateTime;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\GdprEntity;
@@ -44,7 +45,7 @@ use Throwable;
  * An image nothing could look at is never reported clean: without OCR words
  * the detection says so, and a region that cannot be burned leaves no output.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md
+ * @spec openspec/specs/image-anonymisation/spec.md
  */
 class ImageRedactionService {
 
@@ -72,8 +73,9 @@ class ImageRedactionService {
 	 * @param ImageBurner                 $burner    Burns regions into pixels.
 	 * @param AnonymisationLogMapper|null $runs      Where detection runs are recorded; none records nothing.
 	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
+	 * @param EntityOrganisationResolver|null $entityOrganisation The organisation a new entity belongs to.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md
+	 * @spec openspec/specs/image-anonymisation/spec.md
 	 */
 	public function __construct(
 		private readonly ChunkSourceReaderInterface $chunks,
@@ -84,6 +86,7 @@ class ImageRedactionService {
 		private readonly ImageBurner $burner,
 		private readonly ?AnonymisationLogMapper $runs = null,
 		private readonly ?OfficeMediaBurner $media = null,
+		private readonly ?EntityOrganisationResolver $entityOrganisation = null,
 	) {
 	}//end __construct()
 
@@ -94,7 +97,7 @@ class ImageRedactionService {
 	 *
 	 * @return ImageDetection The regions, each detector's status, or why the file was not detected.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function detectImage(File $file): ImageDetection {
 		$fileId = (int)$file->getId();
@@ -115,7 +118,7 @@ class ImageRedactionService {
 					region: $region,
 					fileId: $fileId,
 					chunkId: $ocr['chunkId'],
-					organisation: $ocr['organisation']
+					organisation: $this->entityOrganisation?->forSource(sourceOrganisation: $ocr['organisation']) ?? $ocr['organisation']
 				);
 			}
 		}
@@ -137,7 +140,7 @@ class ImageRedactionService {
 	 *
 	 * @return int The number of findings that got a page and box.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function locateTextFindings(File $file): int {
 		$fileId = (int)$file->getId();
@@ -158,7 +161,7 @@ class ImageRedactionService {
 	 *
 	 * @return ImageDetection The same outcome.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	private function recordRun(File $file, ImageDetection $detection): ImageDetection {
 		if ($this->runs === null) {
@@ -199,7 +202,7 @@ class ImageRedactionService {
 	 *
 	 * @return list<ImageRegion> The regions.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function decidedRegions(File $file): array {
 		$regions = [];
@@ -237,7 +240,7 @@ class ImageRedactionService {
 	 *
 	 * @throws ImageRegionNotBurnableException When a region cannot be burned; no output is left behind.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function redactImage(File $file, array $regions): File {
 		$mimeType = (string)$file->getMimeType();
@@ -274,7 +277,7 @@ class ImageRedactionService {
 	 *
 	 * @return string The office file with the affected media replaced.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnOfficeMedia(string $bytes, string $mimeType, array $regions, string $fileName): string {
 		$media = ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
@@ -289,7 +292,7 @@ class ImageRedactionService {
 	 *
 	 * @return bool True when the images inside such a file are burned.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnsEmbeddedImages(string $mimeType): bool {
 		return OfficeMediaBurner::handles(mimeType: $mimeType) === true || $mimeType === ImageBurner::PDF_TYPE;
@@ -312,7 +315,7 @@ class ImageRedactionService {
 	 *
 	 * @return string The document with the affected images replaced.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnEmbeddedImages(string $bytes, string $mimeType, array $regions, string $fileName): string {
 		if ($mimeType === ImageBurner::PDF_TYPE) {

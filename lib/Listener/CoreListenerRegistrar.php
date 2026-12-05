@@ -209,6 +209,32 @@ final class CoreListenerRegistrar {
 	}//end objectStateDeleteGuard()
 
 	/**
+	 * An object in a lifecycle state that declares `refusesDelete: true` refuses its delete.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function stateDeleteGuard(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectDeletingEvent::class, StateDeleteGuardListener::class);
+	}//end stateDeleteGuard()
+
+	/**
+	 * A move takes the row away without a delete: a state that refuses delete refuses it there as well.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function stateLeavingGuard(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectLeavingEvent::class, StateDeleteGuardListener::class);
+	}//end stateLeavingGuard()
+
+	/**
 	 * A move takes the row away without a delete: a code-list value others hold is refused there as well.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -299,6 +325,21 @@ final class CoreListenerRegistrar {
 		$context->registerEventListener(ObjectDeletedEvent::class, FacetCacheInvalidationListener::class);
 		$context->registerEventListener(ObjectTransitionedEvent::class, FacetCacheInvalidationListener::class);
 	}//end facetCache()
+
+	/**
+	 * Keep the unified search index current on every object write (unified-search-index-table 1.2).
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function searchIndex(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectCreatedEvent::class, SearchIndexListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, SearchIndexListener::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, SearchIndexListener::class);
+	}//end searchIndex()
 
 	/**
 	 * A transition becomes an interval a history filter can join.

@@ -249,7 +249,7 @@ class ConsumersController extends Controller {
 	 *
 	 * @throws DoesNotExistException When the consumer does not exist.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	private function withRecordedRenewal(int $id, array $data): array {
 		$configuration = ($data['authorizationConfiguration'] ?? null);

@@ -49,7 +49,7 @@ export const CONNECTION_REPORT_DIALOG = 'connectionReport'
  * store names it as the active dialog.
  *
  * @return {void}
- * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
  */
 export function openConnectionReportDialog() {
 	useNavigationStore(pinia).setDialog(CONNECTION_REPORT_DIALOG)

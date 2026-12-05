@@ -159,7 +159,7 @@ import {
 									<template #icon>
 										<Pencil :size="20" />
 									</template>
-									Edit Schema
+									{{ t('openregister', 'Edit Schema') }}
 								</NcActionButton>
 							</NcActions>
 						</template>

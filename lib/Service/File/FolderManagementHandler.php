@@ -95,6 +95,7 @@ class FolderManagementHandler {
 	 *                                      (injected lazily to avoid circular dependency).
 	 * @param ContainerInterface|null $container Resolves the facade on first use when nothing
 	 *                                           has injected it yet (see fileService()).
+	 * @param DocumentStore|null $documentStore The document store, when one is wired.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
 	 */
@@ -121,7 +122,7 @@ class FolderManagementHandler {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function documentRoot(): string {
 		if ($this->documentStore === null) {
@@ -1483,16 +1484,23 @@ class FolderManagementHandler {
 	 *
 	 * Nextcloud node paths are `/<uid>/files/<path inside the home>`, so a
 	 * managed folder is `/<uid>/files/Open Registers` or anything beneath it.
-	 * The `<uid>` is deliberately unconstrained: object folders are created in
-	 * whichever home the creating identity had, so pinning it to the system
-	 * account would reject every folder created over HTTP.
+	 * Until the object file move reports nothing left, a pre-change folder may
+	 * still sit in a person's home, so any `<uid>` counts; once it has, only
+	 * the openregister account's home does.
 	 *
 	 * @param string $path The node path to test.
 	 *
-	 * @return bool True when the path is inside an `Open Registers` tree.
+	 * @return bool True when the path is inside a managed tree.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function isManagedFolderPath(string $path): bool {
-		$pattern = '#^/[^/]+/files/' . preg_quote($this->documentRoot(), '#') . '(/|$)#';
+		$home = '[^/]+';
+		if ($this->documentStore !== null && $this->documentStore->movedIntoTheAccount() === true) {
+			$home = preg_quote(DocumentStore::ACCOUNT, '#');
+		}
+
+		$pattern = '#^/' . $home . '/files/' . preg_quote($this->documentRoot(), '#') . '(/|$)#';
 
 		return preg_match($pattern, $path) === 1;
 	}//end isManagedFolderPath()

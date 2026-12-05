@@ -1987,6 +1987,142 @@ and schemas of that app; a runtime rule of any other group SHALL be ignored.
 - **WHEN** the reconciler runs
 - **THEN** `team-noord` is not given `delete`
 
+### Requirement: An administrator exports the full authorisation matrix with provenance (REQ-RAH-001)
+
+`GET /api/permissions/matrix` SHALL be administrator only and SHALL accept `format` (`csv` or `json`) and `level` (`group` or `user`). It SHALL list one row per subject (group, or user with their groups), register, schema and action from the permission catalogue, with `granted` true or false and the deciding rule as REQ-PPD-004 names it (register default, schema rule, role, object grant, ancestor or deny). Per-object grants SHALL be listed as their own rows. The export SHALL carry `generatedAt`, `generatedBy`, the instance id, the row count and a SHA-256 of the rows, as CSV header comment lines or JSON fields, SHALL be streamed, and SHALL write one administrative audit row naming the export's hash.
+
+#### Scenario: an auditor receives the matrix
+- **GIVEN** two registers, five schemas, groups `woo-coordinator` and `redactie`, and a deny on `update` for `redactie` on schema `besluit`
+- **WHEN** a functional administrator downloads the matrix as CSV from the permissions page
+- **THEN** every group, schema and action pair is a row, `redactie` and `besluit` and `update` reads `granted false` with the deny as rule, and the header names who generated it, when, the row count and the hash
+
+#### Scenario: a non-administrator cannot export
+<!-- @e2e exclude Covered by PHPUnit PermissionMatrixControllerTest::testANonAdministratorGets403; hydra semantic-auth gate. -->
+
+- **GIVEN** a signed-in user who is not an administrator
+- **WHEN** they call the export
+- **THEN** the response is 403
+
+#### Scenario: the hash proves the file
+<!-- @e2e exclude Covered by PHPUnit PermissionMatrixExporterTest::testTheHashCoversTheRows. -->
+
+- **GIVEN** an exported matrix
+- **WHEN** a row is altered afterwards
+- **THEN** the SHA-256 of the rows no longer matches the header and the audit row
+
+### Requirement: Nobody grants a right they do not hold (REQ-RAH-002)
+
+Every write that grants a right (schema and register authorization blocks and role matrix, object shares carrying permissions, organisation roles, derived grant rules, API tokens) SHALL call one `GrantCeiling` check before storing. For a caller who is not a Nextcloud administrator, a grant SHALL be refused with 403 `{error: "grant-exceeds-granter", excess: [{register, schema, action}]}` when it gives an action on a register or schema the caller does not hold there by effective scope, and `manage` SHALL never be grantable. Nothing SHALL be stored on refusal. A grant within the caller's rights SHALL be stored as today.
+
+#### Scenario: a functional administrator cannot hand out more than they have
+- **GIVEN** a delegated administrator who holds `read` and `update` on schema `publicatie` and is not a Nextcloud administrator
+- **WHEN** they edit the schema's authorization to give group `redactie` `delete`
+- **THEN** the save is refused naming `delete` on `publicatie`, and the block is unchanged
+
+#### Scenario: every grant path is guarded
+<!-- @e2e exclude Covered by PHPUnit GrantCeilingCoverageTest::testEveryGrantWriteCallsTheCeiling, which lists the grant writing actions and asserts each calls GrantCeiling, failing on a new one without it. -->
+
+- **GIVEN** the grant writing actions of the app
+- **WHEN** the suite runs
+- **THEN** each calls `GrantCeiling` before it stores
+
+#### Scenario: a share cannot carry more than its sharer holds
+<!-- @e2e exclude Covered by PHPUnit GrantCeilingTest::testAShareBeyondTheSharersRightsIsRefused through ObjectSharingController::createShare. -->
+
+- **GIVEN** a user with `read` only on an object
+- **WHEN** they share it with `update`
+- **THEN** the share is refused naming `update`
+
+### Requirement: A product-owned group's rights are restored to what the product declares (REQ-RAH-003)
+
+The configuration import SHALL store, per app, the rights its configuration declares for each declared group. `GroupReconciler` SHALL, for declared groups only, restore a declared right missing from a live authorization block and remove a right present in a live block but not declared, SHALL write one administrative audit row per change naming the group, the register or schema, the action, the direction and the app that declares it, and SHALL log it. It SHALL run on `GroupReconcilerJob` and at the end of every configuration import. It SHALL NOT change group membership, and SHALL NOT change entries for groups the app does not declare.
+
+#### Scenario: an edited product group is reverted on upgrade
+- **GIVEN** opencatalogi declares group `woo-redactie` with `update` on schema `publicatie`, and an administrator removed that right and added `delete`
+- **WHEN** opencatalogi is upgraded and its configuration imports
+- **THEN** `woo-redactie` again holds `update` and no longer holds `delete` on `publicatie`, and two audit rows name the reverts
+
+#### Scenario: the organisation's own groups are left alone
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testAnUndeclaredGroupIsNotTouched. -->
+
+- **GIVEN** an organisation group `team-noord` added to the same schema
+- **WHEN** the reconciler runs
+- **THEN** `team-noord`'s entries are unchanged
+
+#### Scenario: membership is the organisation's
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testMembershipIsNeverChanged. -->
+
+- **GIVEN** five users added to `woo-redactie` by an administrator
+- **WHEN** the reconciler runs
+- **THEN** the five are still members
+
+### Requirement: App code MAY act for an organisation without a Nextcloud user
+OpenRegister SHALL offer `ObjectService::runForOrganisation(string $organisationUuid, callable $operation)`. Inside the callable the named organisation MUST be the caller's organisation for every tenancy decision: the organisation filter, the `$organisation`, `$activeOrganisation` and `$organisation.uuid` tokens in read rules, and the organisation stamped on new objects. The context MUST be reachable only from PHP code; no request parameter, header or body field may open, close or change it. An empty or unknown organisation MUST be refused before the callable runs. The previous context MUST be in force again when the callable returns or throws, and nested contexts MUST apply the innermost organisation.
+
+#### Scenario: The context names the caller's organisation
+- **GIVEN** organisation `org-a` exists
+- **WHEN** app code calls `runForOrganisation('org-a', $fn)` and `$fn` asks `OrganisationService::getActiveOrganisation()`
+- **THEN** the answer MUST be `org-a`, whoever holds the Nextcloud session
+- @e2e exclude {server-side primitive with no request surface; covered by PHPUnit}
+
+#### Scenario: An unknown organisation is refused
+- **WHEN** app code calls `runForOrganisation('no-such-org', $fn)`
+- **THEN** an `InvalidArgumentException` MUST be thrown and `$fn` MUST NOT run
+- @e2e exclude {covered by PHPUnit}
+
+#### Scenario: The context ends with its callable
+- **GIVEN** a context for `org-a` with a nested context for `org-b`
+- **WHEN** the inner callable throws
+- **THEN** `org-a` MUST be the context's organisation again, and after the outer callable no context MUST be active
+- @e2e exclude {covered by PHPUnit}
+
+### Requirement: Inside an organisation context the caller is anonymous
+The callable MUST run as `runAsAnonymous()` runs it: the Nextcloud session user, an API token's grant and the trusted system scope MUST NOT apply. With RBAC on, only `public` rules MUST decide which rows are readable. `$user` tokens MUST resolve to nothing and deny.
+
+#### Scenario: An administrator's session does not widen a portal read
+- **GIVEN** a browser holds an administrator's Nextcloud session
+- **WHEN** a portal request reads inside a context for `org-a`
+- **THEN** the read MUST be decided as for an anonymous caller in `org-a`, not as the administrator
+- @e2e exclude {covered by PHPUnit on the organisation scope and the RBAC handler}
+
+### Requirement: Inside an organisation context the organisation filter always applies
+Every read path (list, union search, facets, count, aggregation, export and the single-object read) MUST apply the organisation filter inside a context, also when the caller passes `_multitenancy: false`, when the schema switches multitenancy off, and when the caller's rules would waive it. The filter MUST admit the context's organisation, its parent chain and the shared master data holders of the table being read, and no other organisation. Rows with no organisation are admitted only where the register cascade admits them, as outside a context. A `public` rule MUST NOT lift the filter, and no rule, also not one marked `crossOrganisation: true`, MUST take the read across organisations.
+
+#### Scenario: A public schema stays inside the organisation
+- **GIVEN** schema `vacancy` has RBAC `{ "read": ["public"] }` and rows in `org-a` and `org-b`
+- **WHEN** code reads the schema inside a context for `org-a`, on any read path
+- **THEN** only `org-a`'s rows MUST be returned
+- @e2e exclude {covered by the real-SQL tenancy probe}
+
+#### Scenario: Switching multitenancy off does not reach across
+- **GIVEN** rows in `org-a` and `org-b`
+- **WHEN** code inside a context for `org-a` reads with `_rbac: false` and `_multitenancy: false`
+- **THEN** only `org-a`'s rows MUST be returned
+- @e2e exclude {covered by the real-SQL tenancy probe}
+
+#### Scenario: A marked rule does not cross inside a context
+- **GIVEN** schema `case` has `{ "group": "public", "match": { "status": "open" }, "crossOrganisation": true }`
+- **WHEN** code reads the schema inside a context for `org-a`
+- **THEN** open rows of `org-b` MUST NOT be returned
+- @e2e exclude {covered by the real-SQL tenancy probe}
+
+### Requirement: Writes inside an organisation context belong to that organisation
+A new object written inside a context MUST be stamped with the context's organisation. A client-supplied `@self.organisation` MUST NOT override it. The owner MUST be the explicit owner the app passes, otherwise the system identity. An update inside a context MUST NOT find, and so MUST NOT change, an object of another organisation.
+
+#### Scenario: A system-saved booking gets the employer's organisation
+- **GIVEN** learniq saves a booking with `_rbac: false` on a public route inside a context for the employer's organisation `org-a`
+- **WHEN** the booking is created
+- **THEN** its `@self.organisation` MUST be `org-a`
+- @e2e exclude {covered by PHPUnit on OrganisationService}
+
+### Requirement: Audit rows name the organisation a context acted for
+An audit row written inside a context MUST carry the context's organisation uuid in `resultSummary.organisationContext`, set before the row is inserted so the hash chain seals it. Its `user` MUST read as the system, as for every write without a Nextcloud user.
+
+#### Scenario: A portal write is attributable
+- **WHEN** an object is created inside a context for `org-a`
+- **THEN** its audit row MUST carry `resultSummary.organisationContext = "org-a"` and `user = "System"`
+- @e2e exclude {covered by PHPUnit on OrganisationContextAttribution}
+
 ## ZGW Autorisaties Mapping Guide
 
 OpenRegister's existing group-based RBAC maps directly to ZGW autorisaties concepts. No additional code is required -- this is a configuration and documentation concern.

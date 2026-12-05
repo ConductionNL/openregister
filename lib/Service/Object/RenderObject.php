@@ -2515,7 +2515,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return string|null The key, or null when the object has no identifier.
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/tasks.md#task-7.2
+	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
 	 */
 	public static function visitKey(ObjectEntity $object): ?string {
 		$uuid = $object->getUuid();
@@ -3574,7 +3574,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
 	 */
 	private function attachReadOnlyProperties(RenderRun $run, array $stored): void {
 		if ($run->schema === null || $run->context->rbac === false) {
@@ -4550,7 +4550,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The descriptors, keyed by property name.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	private function exposuresFor(?Schema $schema): array {
 		if ($schema === null) {
@@ -4574,7 +4574,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return LinkExposure
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	private function exposureRules(): LinkExposure {
 		$this->linkExposure ??= new LinkExposure();
@@ -4601,7 +4601,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return array<string, mixed> The projection.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
 	 */
 	private function applyLinkExposure(array $rendered, ?array $descriptor): array {
 		if ($descriptor === null) {
@@ -4629,7 +4629,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The envelope and the body.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
 	 */
 	private static function splitEnvelope(array $rendered): array {
 		$envelope = [];
