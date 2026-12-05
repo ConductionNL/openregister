@@ -21,3 +21,4 @@ DONE
 - 2026-12-05T14:16:14Z MERGED OVERFLOW openregister/object-level-sharing-and-private-scope widget nextcloud-vue#2874 (13084c85): CnSharedWithMeWidget + form, catalogue 'shared-with-me' user-addable, share icon, nl strings; jest 172/172, eslint, check:jsdoc 100%.
 - 2026-12-05T14:16:14Z PR OVERFLOW openregister#12076 GET /api/shared-with-me/objects (6.3 backend; 6.3-6.5 ticked); merge refused by the session permission check, MERGE PLEASE queued. Left open in the change: 5.8, 7.2/7.3 (second instance), 8.3/8.5, 9.3, 10.5 widget e2e (after #12076 lands). Lease overflow-openregister-object-level-sharing-and-private-scope kept until #12076 lands; xrepo nc-vue lease released.
 - 2026-12-05T14:16:52Z OVERFLOW run end (dossiq: every open change gated or leased; openregister or-12/or-11/or-10 tails all blocked or leased; took or-09's object-level-sharing widget half)
+- 2026-12-05T14:52:30Z OVERFLOW run start
