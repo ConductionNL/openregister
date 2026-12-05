@@ -606,7 +606,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$chunk = $scan->chunk;
 
 		// Find or create entity.
-		$entity = $this->findOrCreateEntity(detected: $detected);
+		$entity = $this->findOrCreateEntity(detected: $detected, organisation: $chunk->getOrganisation());
 
 		// Create entity relation.
 		$relation = new EntityRelation();
@@ -1838,7 +1838,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	/**
 	 * Find or create an entity.
 	 *
-	 * @param array $detected One detected entity: its type, value and (optional) category.
+	 * @param array       $detected     One detected entity: its type, value and (optional) category.
+	 * @param string|null $organisation The organisation of the chunk it was found in; looked up and stamped within it.
 	 *
 	 * @return GdprEntity Entity instance.
 	 *
@@ -1846,7 +1847,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
 	 */
-	private function findOrCreateEntity(array $detected): GdprEntity {
+	private function findOrCreateEntity(array $detected, ?string $organisation=null): GdprEntity {
 		$type = $detected['type'];
 		// Scrub the value to valid UTF-8: text extracted from some PDFs
 		// contains ill-formed byte sequences (e.g. a stray 0xC3 lead byte)
@@ -1862,7 +1863,14 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 				->from('openregister_entities')
 				->where($qb->expr()->eq('type', $qb->createNamedParameter($type)))
 				->andWhere($qb->expr()->eq('value', $qb->createNamedParameter($value)))
+				->orderBy('id', 'ASC')
 				->setMaxResults(1);
+			// One organisation's entity row is never reused by another.
+			if ($organisation === null) {
+				$qb->andWhere($qb->expr()->isNull('organisation'));
+			} else {
+				$qb->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)));
+			}
 
 			/*
 			 * @psalm-suppress InaccessibleMethod - findEntities is accessible via inheritance.
@@ -1883,6 +1891,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			$entity = new GdprEntity();
 
 			$entity->setUuid((string)Uuid::v4());
+			$entity->setOrganisation($organisation);
 			$entity->setType($type);
 			$entity->setValue($value);
 			$entity->setCategory($category);
