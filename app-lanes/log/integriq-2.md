@@ -45,3 +45,4 @@ PHASE 4 ARCHIVE done; 16 changes stay open on external or decided blockers (each
 DONE
 - 2026-12-05T16:12:06Z OVERFLOW run start
 - 2026-12-05T16:13:57Z START OVERFLOW dossiq/document-clearance-declared-on-the-schema branch app-lane/integriq-2/document-clearance-declared-on-the-schema (3.3 via OpenRegister validateObject classification-floor, then 3.4)
+- 2026-12-05T16:21:17Z OVERFLOW dossiq/document-clearance-declared-on-the-schema: 3.3 done, PR dossiq#8337 open (merge refused in session, queued MERGE PLEASE); 3.4 (delete the guard) left for a later run, branch from dossiq#8337
