@@ -38,3 +38,4 @@ DONE
 - 2026-12-05T20:35:32Z MERGED OVERFLOW openregister/published-file-digest openregister#12386 (4807e35e), merged by the coordinator. Change still open per its tasks.md (V.4 psalm + one coupling finding, V.5).
 - 2026-12-05T20:55:30Z OVERFLOW run start
 - 2026-12-05T20:59:36Z START OVERFLOW nextcloud-vue/{avatar-cell-group-fallback 1.3, board-overdue-row-edge 1.3, named-source-header-filters 1.6, scalar-filter-reaches-request 1.3} (dossiq-side live checks on DqTaken/DqOrganisaties, NC34+PG16, nextcloud-vue development packed locally) branch app-lane/larpinq/nc-vue-dossiq-live-checks
+- 2026-12-05T23:24:54Z OVERFLOW run start (b-larpinq builder: larpinq merge-first: no mergeable PR on development, #909 colleague's left with its comment, #1232/#1233 on main, #716 release to beta; no open larpinq change). Previous run session-20261205T205530-17fa625b wrote no end line; its four nc-vue leases expired 22:59Z.
