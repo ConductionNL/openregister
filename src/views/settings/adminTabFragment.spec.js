@@ -92,7 +92,7 @@ describe('scrollToWhenDrawn', () => {
 		const frames = []
 		let drawn = false
 		const doc = { getElementById: jest.fn(() => (drawn ? element : null)) }
-		scrollToWhenDrawn('api-tokens', { doc, nextFrame: (cb) => frames.push(cb), frames: 5 })
+		scrollToWhenDrawn('api-tokens', { doc, nextFrame: (cb) => frames.push(cb), frames: 5, settle: 0 })
 		expect(element.scrollIntoView).not.toHaveBeenCalled()
 		frames.shift()()
 		drawn = true
@@ -109,5 +109,30 @@ describe('scrollToWhenDrawn', () => {
 		expect(doc.getElementById).toHaveBeenCalledTimes(3)
 		scrollToWhenDrawn('', { doc, nextFrame: (cb) => frames.push(cb) })
 		expect(doc.getElementById).toHaveBeenCalledTimes(3)
+	})
+
+	it('keeps the element in place while the cards above it grow, until the reader moves', () => {
+		let top = 0
+		const element = { scrollIntoView: jest.fn(() => { top = 0 }), getBoundingClientRect: () => ({ top }) }
+		const listeners = {}
+		const doc = {
+			getElementById: () => element,
+			addEventListener: (name, cb) => { listeners[name] = cb },
+			removeEventListener: (name) => { delete listeners[name] },
+		}
+		const frames = []
+		scrollToWhenDrawn('section-llm', { doc, nextFrame: (cb) => frames.push(cb), settle: 10 })
+		expect(element.scrollIntoView).toHaveBeenCalledTimes(1)
+
+		top = 640 // a card above finished loading and pushed the section down
+		frames.shift()()
+		frames.shift()()
+		expect(element.scrollIntoView).toHaveBeenCalledTimes(2)
+
+		listeners.wheel()
+		top = 300
+		while (frames.length > 0) frames.shift()()
+		expect(element.scrollIntoView).toHaveBeenCalledTimes(2)
+		expect(listeners).toEqual({})
 	})
 })
