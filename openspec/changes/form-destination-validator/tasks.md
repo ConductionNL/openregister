@@ -56,3 +56,4 @@
 ## 6. Verification
 
 - [ ] 6.1 `composer check:strict`, `npm run lint`, `openspec validate form-destination-validator --strict`
+  - or-07, 5 Dec run 4: `openspec validate form-destination-validator --strict` (openspec 2.1.1) valid after splitting the over-long requirements into one behaviour each (every clause kept; new scenarios only where a split part had none) and turning the journey delta into MODIFIED with the main spec's current text (the ADDED form would have been refused at archive: the requirement already exists there). `npm run lint`: 0 errors (828 warnings). check:strict: see the next note.
