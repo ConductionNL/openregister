@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -64,12 +65,14 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 * @param SchemaCatalogInterface     $catalog       Loads a provider schema.
 	 * @param ObjectOperationsInterface  $objectService Reads the matching rows.
 	 * @param LoggerInterface            $logger        Logs a failed read.
+	 * @param DeepLinkResolverInterface|null $deepLinks The owning apps' own pages, for a match's `url`.
 	 */
 	public function __construct(
 		private readonly SemanticProvidersInterface $providers,
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly ?DeepLinkResolverInterface $deepLinks=null,
 	) {
 	}//end __construct()
 
@@ -162,7 +165,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 			$found  = [];
 			foreach (self::annotatedProperties(schema: $schema, identifier: $query->identifier) as $property) {
 				foreach ($this->rowsWith(provider: $provider, property: $property, query: $query) as $entity) {
-					$found[] = self::matchOf(provider: $provider, entity: $entity);
+					$found[] = $this->matchOf(provider: $provider, entity: $entity);
 				}
 			}
 
@@ -224,18 +227,64 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	/**
 	 * Where a matching row lives and its display name; nothing else of the row.
 	 *
+	 * `url` is the owning app's own page for the row when that app claimed the
+	 * register and schema with a deep link. It is resolved from the row's uuid
+	 * and the register and schema alone, so no property of the row (such as the
+	 * number that matched) can reach it.
+	 *
 	 * @param array<string, mixed> $provider The provider row.
 	 * @param ObjectEntity         $entity   The matching row.
 	 *
-	 * @return array{app: string, register: string, schema: string, id: string, displayName: string}
+	 * @return array{app: string, register: string, schema: string, id: string, displayName: string, url?: string}
 	 */
-	private static function matchOf(array $provider, ObjectEntity $entity): array {
-		return [
+	private function matchOf(array $provider, ObjectEntity $entity): array {
+		$match = [
 			'app'         => (string) ($provider['appId'] ?? ''),
 			'register'    => (string) ($provider['registerSlug'] ?? ''),
 			'schema'      => (string) ($provider['schemaSlug'] ?? ''),
 			'id'          => (string) $entity->getUuid(),
 			'displayName' => ($entity->getName() ?? ''),
 		];
+
+		$url = $this->pageOf(provider: $provider, uuid: $match['id']);
+		if ($url !== '') {
+			$match['url'] = $url;
+		}
+
+		return $match;
 	}//end matchOf()
+
+	/**
+	 * The owning app's page for a row, '' when no app claimed the register and schema.
+	 *
+	 * @param array<string, mixed> $provider The provider row.
+	 * @param string               $uuid     The row's uuid.
+	 *
+	 * @return string The URL, or ''.
+	 */
+	private function pageOf(array $provider, string $uuid): string {
+		if ($this->deepLinks === null || $uuid === ''
+			|| is_numeric($provider['register'] ?? null) === false || is_numeric($provider['schema'] ?? null) === false
+		) {
+			return '';
+		}
+
+		try {
+			$url = $this->deepLinks->resolveUrl(
+				registerId: (int) $provider['register'],
+				schemaId: (int) $provider['schema'],
+				objectData: ['uuid' => $uuid, 'id' => $uuid, 'register' => (string) $provider['register'], 'schema' => (string) $provider['schema']]
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(message: '[IdentifierMatch] Could not resolve the owning app\'s page', context: ['exception' => $e->getMessage()]);
+			return '';
+		}
+
+		// A template that asks for a field of the row stays unresolved: no link rather than a broken one.
+		if (is_string($url) === false || str_contains($url, '{') === true) {
+			return '';
+		}
+
+		return $url;
+	}//end pageOf()
 }//end class

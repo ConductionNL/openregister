@@ -197,7 +197,7 @@ class DeepLinkRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testFileUrlTemplateFillsTheFilePlaceholdersEncoded(): void {
 		$base = new DeepLinkRegistration(appId: 'filinq', registerSlug: 'filinq', schemaSlug: 'dossier', urlTemplate: '/apps/filinq/dossiers/{uuid}');
@@ -215,7 +215,7 @@ class DeepLinkRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testNoBlankOrFilelessFileRouteResolvesToNull(): void {
 		$none  = new DeepLinkRegistration(appId: 'procest', registerSlug: 'main', schemaSlug: 'zaken', urlTemplate: '/apps/procest/#/cases/{uuid}');

@@ -58,8 +58,10 @@ interface IdentifierMatchInterface {
 	 * @param string             $value      The number, exactly as stored (no normalisation).
 	 * @param array<int, string> $kindUris   The semantic kinds to search (absolute IRIs).
 	 *
-	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string}>
-	 *         One entry per matching row: owning app, register and schema slugs, uuid and display name.
+	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string, url?: string}>
+	 *         One entry per matching row: owning app, register and schema slugs, uuid and display name,
+	 *         and `url`, the owning app's own page for the row, when that app claimed the register and
+	 *         schema with a deep link (resolved from the row's uuid only, never from its fields).
 	 *
 	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
 	 */
