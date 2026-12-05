@@ -3766,6 +3766,7 @@ OC.L10N.register(
     "Source System" : "Bronsysteem",
     "Source system" : "Bronsysteem",
     "Source type *" : "Brontype *",
+    "Source URL" : "Bron-URL",
     "Source:" : "Bron:",
     "Sources" : "Bronnen",
     "Sources:" : "Bronnen:",
