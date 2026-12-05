@@ -211,6 +211,8 @@ test.describe('the whole-base screen follows its board', () => {
 		await expect(page.locator('[data-test="base-table-Taken"]')).toContainText('Taken (new)')
 		await expect(page.locator('[data-test="base-table-Taken"]')).toContainText('link field Project becomes a relation')
 		await expect(page.locator('[data-test="base-proposal"]')).not.toContainText('upsert')
+		await expect(page.getByText('Take over the views from Baserow as saved views (2)', { exact: true })).toBeVisible()
+		await expect(page.locator('[data-test="base-take-views"]')).toBeChecked()
 		await page.screenshot({ path: test.info().outputPath('whole-base-step-2.png') })
 
 		await page.getByText('First a trial import of 100 rows', { exact: true }).click()
@@ -234,6 +236,15 @@ test.describe('the whole-base screen follows its board', () => {
 
 		const done = await (await admin.get(`${API}/bulk-jobs/${job.id}`)).json()
 		written = { register: done.report.register, schemas: done.report.schemas }
+
+		// The base's two record views became saved views over the new type (task 3.1); remove them again.
+		await expect(page.locator('[data-test="base-views-saved"]')).toHaveText('Saved views: 2')
+		expect(done.report.views).toMatchObject({ saved: 2, failed: 0 })
+		for (const viewId of done.report.views.ids as number[]) {
+			const view = await (await admin.get(`${API}/views/${viewId}`)).json()
+			expect((view.view ?? view).query.schemas).toEqual([done.report.schemas.Taken])
+			await admin.delete(`${API}/views/${viewId}`)
+		}
 
 		// Rolling back removes the five objects the import created; the register and its types stay.
 		await expect(page.locator('.wholeBaseFootnote')).toContainText('Rolling back is possible until 7 days after the task finished.')

@@ -11,7 +11,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * @e2e saved-view-presentation-picker::a-refused-field-stays-in-the-modal
  * @e2e saved-view-presentation-picker::a-readers-switch-leaves-the-view-unchanged
  *
- * openspec/changes/saved-view-presentation-picker task 3.1. The administrator
+ * openspec/changes/archive/2026-12-05-saved-view-presentation-picker task 3.1. The administrator
  * saves a search as a board through the sidebar's save form and sees one
  * column per status; switches the open view to a calendar and sees the records
  * on their due dates (an editor's switch is saved); a field the server refuses
