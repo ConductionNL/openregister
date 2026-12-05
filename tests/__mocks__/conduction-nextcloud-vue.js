@@ -107,4 +107,6 @@ module.exports = {
 	// The dashboard widget registry is empty here: no library widget type resolves.
 	getWidgetTypeEntry: () => null,
 	loadLazyComponent: (component) => Promise.resolve(component || null),
+	// The field access editor renders nothing here; its own tests live in the library.
+	CnPropertyAccessEditor: { name: 'CnPropertyAccessEditor', props: ['modelValue', 'groups', 'required', 'schemaAuthorization', 'disabled'], render: (h) => h('div') },
 }
