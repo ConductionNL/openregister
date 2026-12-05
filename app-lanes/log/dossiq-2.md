@@ -74,3 +74,4 @@ DONE
 - 2026-12-05T20:38:59Z MERGED OVERFLOW openregister#12471 (a846b61a) platform-provided-capabilities 3.1 follow-up: FileConfiguration's description + Dolphin/Presidio labels and hints t() (7 keys, 36 locales, 0 refusals; parity 36/36; jest 614/614, API-fields DOM golden re-recorded).
 - 2026-12-05T20:39:50Z START OVERFLOW openregister/platform-provided-capabilities 4.1 (archive, parity rows repointed; 3.1 ticked on main) branch app-lane/dossiq-2/platform-provided-capabilities-archive
 - 2026-12-05T20:40:31Z CORRECTION: platform-provided-capabilities archive lease went to session-20261205T201319 (20:39:44Z); not started here.
+- 2026-12-05T20:42:57Z START OVERFLOW nextcloud-vue/cn-flow-runs-widget-subject 7.3 (harness ?flowrunssubject=1 + Playwright for the two @e2e scenarios, routed OpenRegister reads) branch app-lane/dossiq-2/cn-flow-runs-widget-subject (lease overflow-nextcloud-vue-cn-flow-runs-widget-subject)
