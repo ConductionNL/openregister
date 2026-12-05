@@ -22,3 +22,4 @@ DONE
 - 2026-12-05T13:58:40Z START OVERFLOW dossiq/kvk-designed-confirmation-letter (all tasks ticked; ARCHIVE only) branch app-lane/learniq/kvk-designed-confirmation-letter
 - 2026-12-05T13:58:55Z DROPPED OVERFLOW dossiq/kvk-designed-confirmation-letter: lease lost to session-20261205T135828-33ac0e48 (taken 13:58:34Z), nothing built
 - 2026-12-05T13:59:48Z START OVERFLOW openregister/or-main-red (coordinator 10:07Z: fix main's inherited unit reds per cause, one PR each; blocks every OR V.3) branches app-lane/learniq/or-main-red-<cause>
+- 2026-12-05T14:24:44Z PR openregister#12092 or-main-red Flow goldens (6 reds), merge refused, MERGE PLEASE queued
