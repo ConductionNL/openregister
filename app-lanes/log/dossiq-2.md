@@ -25,3 +25,7 @@ PHASE 2 BOARD COMPARISON
 - 2026-12-05T14:32:40Z board comparison: none of this run's changes touched a screen (renames of register fragments, a test script, access declarations without UI, tasks docs). Nothing to compare.
 PHASE 3 TESTING
 - 2026-12-05T14:37:42Z NOTE run 3 (session_01D6npeSpzQKZZNXkpLbkbr2) overlapped run 2, which was still active: run 3 duplicated 4.2 before reading run 2's later lines; landed only the missing row as MERGED dossiq#8307 (a read share on the parent reaches the deelzaak, 6/6 live on NC34+PG16, OR main cd338a28). Run 3 ends here so it does not race run 2's PHASE 3 TESTING.
+- 2026-12-05T14:42:03Z TESTING: composer check:strict on development 9a? (after #8306) exit 1, none in files this lane touched: phpunit 20849 OK; phpstan OK; phpcs 4 errors (Server::get in TranslatesRefusals, TrustedRevealRead, PersonReachability, ObjectionSubscriptionRegistrar); phpmd CouplingBetweenObjects/MissingImport/LongClassName; psalm 1851 (1728 MissingOverrideAttribute, likely psalm version in this sandbox). npm run lint: 0 errors, 5 warnings, exit 2 on unpruned eslint suppressions. Development debt, not this lane's changes (OPENSPEC CHANGES, NOT DEBT).
+- 2026-12-05T14:42:03Z TESTING: e2e of touched specs green this run (#8302); T03 read-back green (#8294)
+PHASE 4 ARCHIVE
+- 2026-12-05T14:42:03Z ARCHIVE: case-access-declared-not-guarded archived (#8305). procedures-are-configuration-dossiq (T04-T12 open) and dossiq-duplication-to-abstractions (umbrella, 3.x-5.x track dossiq-3 changes) not archivable.
