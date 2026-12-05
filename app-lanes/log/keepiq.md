@@ -13,3 +13,5 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T13:34:51Z OVERFLOW run start
 - 2026-12-05T13:34:51Z START OVERFLOW openregister/opt-in-files-extend (7.1-7.4 opencatalogi docs, 8.2-8.4 live smoke on OR+opencatalogi) branch app-lane/keepiq/opt-in-files-extend (leases overflow-openregister-opt-in-files-extend, xrepo-opencatalogi-opt-in-files-extend)
+- 2026-12-05T13:58:16Z OVERFLOW openregister/opt-in-files-extend: live smoke 8.2-8.4 on NC34+PG16 (OR main, opencatalogi development, files_antivirus + clamd stand-in) found three gaps: OR EmptyValueStripper and opencatalogi EmptyValuePruner dropped @self.files: [] for a publication without files; opencatalogi's public extend allowlist dropped _extend[]=_files. Fixed + tested (red before, green after). PRs: opencatalogi#3532, openregister#12042 (fix + 7.1-7.4/8.2-8.5 ticked + archive + main spec synced). Both merges refused by the session permission check: MERGE PLEASE queued. Leases overflow-openregister-opt-in-files-extend and xrepo-opencatalogi-opt-in-files-extend kept (renewed 240) until the PRs land.
+- 2026-12-05T13:58:16Z OVERFLOW run end
