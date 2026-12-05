@@ -99,7 +99,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
-use OCA\OpenRegister\Listener\ObjectFileVersionAuthorListener;
+use OCA\OpenRegister\Files\Listener\ObjectFileVersionAuthorListener;
 use OCP\Files\Events\Node\NodeWrittenEvent;
 
 /**

@@ -20,10 +20,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Listener;
+namespace OCA\OpenRegister\Files\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
-use OCA\OpenRegister\Service\File\DocumentStore;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Files\Events\Node\NodeWrittenEvent;
@@ -86,11 +85,18 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 
 		$node   = $event->getNode();
 		$writer = $this->userSession->getUser();
-		if (($node instanceof File) === false || $writer === null || $writer->getUID() === DocumentStore::ACCOUNT) {
+		if (($node instanceof File) === false || $writer === null) {
 			return;
 		}
 
-		if (str_starts_with($node->getPath(), '/' . DocumentStore::ACCOUNT . '/files/') === false) {
+		try {
+			$account = $this->container->get(FileAccountInterface::class)->getUser();
+		} catch (\Throwable $e) {
+			return;
+		}
+
+		$owner = $account->getUID();
+		if ($writer->getUID() === $owner || str_starts_with($node->getPath(), '/' . $owner . '/files/') === false) {
 			return;
 		}
 
@@ -100,7 +106,7 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 		}
 
 		try {
-			$this->userSession->setVolatileActiveUser($this->container->get(FileAccountInterface::class)->getUser());
+			$this->userSession->setVolatileActiveUser($account);
 			$manager->setMetadataValue($node, $manager->getRevision($node), self::AUTHOR, $writer->getUID());
 		} catch (\Throwable $e) {
 			$this->logger->info(

@@ -440,7 +440,7 @@ class FileVersioningHandler {
 	 */
 	private function versionUser(File $file): ?IUser {
 		try {
-			$path = $file->getPath();
+			$path = (string)$file->getPath();
 		} catch (Exception $e) {
 			return $this->userSession->getUser();
 		}
