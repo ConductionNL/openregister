@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCP\IL10N;
 /**
  * Accept or refuse one upload for its target property.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 final class FormUploadIntake {
 
@@ -56,7 +56,7 @@ final class FormUploadIntake {
 	 *
 	 * @throws FormSubmitRefusedException 422 when the file breaks the property's rules or did not arrive.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function accept(FormUploadTarget $target, array $file): array {
 		$fileConfig = $this->fileConfigFor(property: $target->property, rule: $target->rule);
@@ -79,7 +79,7 @@ final class FormUploadIntake {
 	 *
 	 * @return FormSubmitRefusedException The 422 refusal.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function unknownToken(): FormSubmitRefusedException {
 		$message = $this->l10n->t('An uploaded file has expired or is unknown. Please add it again.');
@@ -94,7 +94,7 @@ final class FormUploadIntake {
 	 *
 	 * @return FormSubmitRefusedException The 422 refusal.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function tokenForAnotherProperty(string $property): FormSubmitRefusedException {
 		$message = $this->l10n->t('An uploaded file was sent for another question. Please add it again.');

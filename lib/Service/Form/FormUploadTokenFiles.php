@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCP\Files\SimpleFS\ISimpleFolder;
 /**
  * Read and delete one token's files in the store folder.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 final class FormUploadTokenFiles {
 
@@ -49,7 +49,7 @@ final class FormUploadTokenFiles {
 	 *
 	 * @return array{formId: string, property: string, name: string, type: string, size: int, expiresAt: int}|null The record.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function record(string $token): ?array {
 		if (preg_match('/^[a-f0-9]{32}$/', $token) !== 1 || $this->holds(token: $token) === false) {
@@ -66,7 +66,7 @@ final class FormUploadTokenFiles {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function delete(string $token): void {
 		foreach ([$token . '.bin', $token . '.json'] as $name) {

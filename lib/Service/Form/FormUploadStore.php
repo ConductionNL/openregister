@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\ITempManager;
 /**
  * Issue, materialise, claim and purge upload tokens.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 class FormUploadStore implements FormUploadStoreInterface {
 	/**
@@ -123,7 +123,7 @@ class FormUploadStore implements FormUploadStoreInterface {
 	 *
 	 * @throws FormSubmitRefusedException 422 when the file breaks the property's rules or did not arrive.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function issue(string $formId, string $property, array $rule, array $file): array {
 		return $this->issueFor(target: new FormUploadTarget(formId: $formId, property: $property, rule: $rule), file: $file);
@@ -139,7 +139,7 @@ class FormUploadStore implements FormUploadStoreInterface {
 	 *
 	 * @throws FormSubmitRefusedException 422 when the file breaks the property's rules or did not arrive.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function issueFor(FormUploadTarget $target, array $file): array {
 		$accepted = $this->intake->accept(target: $target, file: $file);
@@ -175,7 +175,7 @@ class FormUploadStore implements FormUploadStoreInterface {
 	 *
 	 * @throws FormSubmitRefusedException 422 when the token is unknown, expired, claimed or another form's.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function materialise(string $formId, string $token): array {
 		$meta = $this->liveMeta(formId: $formId, token: $token);
@@ -236,7 +236,7 @@ class FormUploadStore implements FormUploadStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function claim(array $tokens, ?string $draftId = null): void {
 		$folder = $this->folder(create: false);
@@ -264,7 +264,7 @@ class FormUploadStore implements FormUploadStoreInterface {
 	 *
 	 * @throws FormSubmitRefusedException 422 when the token is unknown, expired, another form's or issued for another property.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function redeem(FormUploadClaim $claim, string $token): ?array {
 		$claims = new FormUploadClaims(time: $this->storage->time, folder: $this->folder(create: false));
@@ -303,7 +303,7 @@ class FormUploadStore implements FormUploadStoreInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function claimPlanned(array $plans, ?string $draftId = null): void {
 		$this->claim(tokens: array_merge([], ...array_map(static fn (array $plan): array => $plan['tokens'], $plans)), draftId: $draftId);
@@ -314,7 +314,7 @@ class FormUploadStore implements FormUploadStoreInterface {
 	 *
 	 * @return int How many tokens were deleted, so a zero is a counted zero.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function purge(): int {
 		$folder = $this->folder(create: false);
