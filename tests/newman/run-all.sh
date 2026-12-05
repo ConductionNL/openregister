@@ -142,6 +142,7 @@ DOMAIN_ORDER=(
     "lifecycle-side-moves"
     "import-run-readback"
     "app-harvest"
+    "organisation-from-property"
 )
 
 declare -A DOMAIN_COLLECTIONS=(
@@ -309,6 +310,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # app-harvest-fetchers-and-flow-node 8.2: source types, a scheduled source refused without runAs (422),
     # the source's flow and sync now returning a run id, the conflicts list, a resolve and its refusals.
     [app-harvest]="$REPO_ROOT/tests/newman/openregister-app-harvest.postman_collection.json"
+    # object-organisation-from-a-property 1.3: an object takes its organisation from the property its schema
+    # names; a user of only the other organisation does not see it; the 403 non-member and 422 unknown bodies.
+    [organisation-from-property]="$REPO_ROOT/tests/newman/openregister-organisation-from-property.postman_collection.json"
 )
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
