@@ -13,11 +13,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
-use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode;
@@ -42,7 +42,7 @@ class WriteFileNodeTest extends TestCase {
 
 	private ObjectUpdateRightsInterface&MockObject $rights;
 
-	private FileServiceInterface&MockObject $files;
+	private ObjectFileWriterInterface&MockObject $files;
 
 	private ?UploadMalwareCheckInterface $scanner;
 
@@ -84,13 +84,13 @@ class WriteFileNodeTest extends TestCase {
 		);
 		$this->rights = $this->createMock(ObjectUpdateRightsInterface::class);
 		$this->rights->method('mayUpdateObject')->willReturn(true);
-		$this->files = $this->createMock(FileServiceInterface::class);
-		$this->files->method('saveFile')->willReturnCallback(
-			function (ObjectEntity $objectEntity, FileUpload $upload): File {
-				$this->written[] = [(string)$objectEntity->getUuid(), $upload];
+		$this->files = $this->createMock(ObjectFileWriterInterface::class);
+		$this->files->method('writeObjectFile')->willReturnCallback(
+			function (ObjectEntity $object, string $fileName, string $content, bool $share=false): File {
+				$this->written[] = [(string)$object->getUuid(), new FileUpload(fileName: $fileName, content: $content, share: $share)];
 				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn(40 + count($this->written));
-				$file->method('getName')->willReturn($upload->fileName);
+				$file->method('getName')->willReturn($fileName);
 				return $file;
 			}
 		);
@@ -194,8 +194,8 @@ class WriteFileNodeTest extends TestCase {
 	}//end testNoRightOnTheObjectFailsTheStep()
 
 	public function testARefusedWriteFailsTheStepNamingTheFile(): void {
-		$this->files = $this->createMock(FileServiceInterface::class);
-		$this->files->method('saveFile')->willThrowException(new RuntimeException('quota exceeded'));
+		$this->files = $this->createMock(ObjectFileWriterInterface::class);
+		$this->files->method('writeObjectFile')->willThrowException(new RuntimeException('quota exceeded'));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('"a.txt" could not be written on object case-1: quota exceeded');

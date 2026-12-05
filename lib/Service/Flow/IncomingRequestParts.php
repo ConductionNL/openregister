@@ -9,8 +9,8 @@
  * IRequest names one header at a time; a webhook binds every header the caller
  * sent, so the server globals are read here, behind a class a test can replace.
  *
- * @category Controller
- * @package  OCA\OpenRegister\Controller\Support
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Flow
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Controller\Support;
+namespace OCA\OpenRegister\Service\Flow;
 
 /**
  * The headers and query parameters of the current request.
