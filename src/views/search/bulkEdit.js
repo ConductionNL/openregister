@@ -129,3 +129,23 @@ export function bulkListQuery(searchParams) {
 	}
 	return query
 }
+
+/**
+ * Where a bulk job that keeps running after its dialog closed can be followed:
+ * the Operations page (design D-3). CnIndexPage links "1 job running" here.
+ *
+ * @param {object|null} router The app's router
+ * @return {string} The page's address, or '' when the router has no such page
+ * @spec openspec/changes/tables-bulk-jobs-and-file-search/design.md
+ */
+export function bulkJobsHref(router) {
+	if (!router || typeof router.resolve !== 'function') {
+		return ''
+	}
+	try {
+		const resolved = router.resolve({ name: 'operationsConsole' })
+		return (resolved && resolved.matched && resolved.matched.length > 0 && resolved.href) || ''
+	} catch {
+		return ''
+	}
+}
