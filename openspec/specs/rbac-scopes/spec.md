@@ -1987,6 +1987,123 @@ and schemas of that app; a runtime rule of any other group SHALL be ignored.
 - **WHEN** the reconciler runs
 - **THEN** `team-noord` is not given `delete`
 
+### Requirement: An object lists its grants with their origin
+
+OpenRegister SHALL answer `GET /api/objects/{register}/{schema}/{id}/grants` with one row
+per principal and origin. Each row MUST carry the principal (type, id, display name), the
+verbs it holds on this record, the origin (`owner`, `shared`, `inherited` or `rule`), and
+the level the grant is written at. A `shared` or `inherited` row MUST carry who created the
+share (`sharedBy`, with a display name). An `inherited` row MUST name the ancestor record.
+A `rule` row MUST carry the role it came through, if any, and the properties its condition
+matched on (`matchedOn`). A rule naming an app identity (`app:<appId>`) MUST be a row of principal type `app`
+with the app id as its id and display name, never a `group`. Rules naming the same principal at more than one level MUST fold into one
+`rule` row that carries the widest level (`register`, then `schema`, then `object`), the
+role of the entry at that level, and the verbs and `matchedOn` of all of them.
+
+A rule with a condition MUST appear only when the condition fits this record, evaluated with
+the same matcher the single-object decision uses. A condition that reads the asking user
+MUST be reported with `relative: true` instead of being evaluated for the caller. Link
+shares MUST NOT be listed. A verb an enforcing deny removes MUST NOT be in the row; a staged
+deny MUST leave the verb and be reported in `denyEnforcement`.
+
+A source that cannot be read MUST answer 500, never an empty list.
+
+#### Scenario: A group reads a record through a conditional schema rule
+- **GIVEN** a schema `case` whose `read` rule holds `{"group": "woo-team", "match": {"caseType": {"$in": ["ct-1"]}}}`
+- **AND** a record of `case` with `caseType` `ct-1`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** a row has principal type `group`, id `woo-team`, origin `rule`, level `schema` and `matchedOn` `["caseType"]`
+- **AND** its `displayName` is the Nextcloud group's display name
+
+#### Scenario: A group a rule names at two levels is one row
+- **GIVEN** the schema `case` holds `{"group": "woo-team"}` under `read`
+- **AND** a record's own authorization block holds `woo-team` under `update`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** exactly one `rule` row names `woo-team`, with level `schema` and verbs `read` and `update`
+
+#### Scenario: An app a rule names is an app row
+- **GIVEN** the schema `case` holds `app:portaliq` under `read` and `create`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** one `rule` row has principal type `app`, id `portaliq` and display name `portaliq`
+- **AND** asking with `principalTypes=user,group` leaves it out
+
+#### Scenario: A conditional rule that does not fit the record is left out
+- **GIVEN** the same rule
+- **AND** a record of `case` with `caseType` `ct-2`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** no row names `woo-team`
+
+#### Scenario: A share names who made it
+- **GIVEN** user `pjansen` shared a record with group `juridische-zaken`
+- **WHEN** a caller who may read its grants asks for the record's grants
+- **THEN** a row has principal `juridische-zaken`, origin `shared` and `sharedBy` `{"id": "pjansen", "displayName": "Pieter Jansen"}`
+
+#### Scenario: A share on the parent shows on the child
+- **GIVEN** a parent record shared with user `tvisser` by `pjansen`
+- **AND** a child record that inherits its parent's grants
+- **WHEN** a caller who may read the child's grants asks for them
+- **THEN** a row has principal `tvisser`, origin `inherited`, `inheritedFrom.uuid` the parent's uuid and `sharedBy.id` `pjansen`
+
+#### Scenario: A condition on the asking user is relative
+- **GIVEN** a schema `read` rule `{"group": "authenticated", "match": {"assignee": "$userId"}}`
+- **WHEN** a caller who may read the grants asks for them
+- **THEN** a row has principal type `authenticated`, origin `rule`, `relative` true and `matchedOn` `["assignee"]`
+
+#### Scenario: A principal type filter
+- **WHEN** the caller asks with `principalTypes=user,group`
+- **THEN** no row has type `authenticated`, `public`, `remote` or `email`
+
+#### Scenario: A link share is not a grant row
+- **GIVEN** a record with a public link share
+- **WHEN** a caller who may read its grants asks for them
+- **THEN** no row has origin `shared` for that link
+
+#### Scenario: An enforcing deny takes the verb out of the row
+- **GIVEN** a schema rule that grants `woo-team` read and update on a record
+- **AND** an enforcing deny on update for `woo-team`
+- **WHEN** a caller who may read the grants asks for them
+- **THEN** the `woo-team` row's verbs are `["read"]`
+
+### Requirement: Reading an object's grants needs its own right, checked before the read
+
+The grants read MUST resolve the record through the RBAC boundary first. A caller who
+cannot read the record MUST get 404. A caller who can read it MUST then be admitted as the
+owner, a member of the owning group, an administrator, a holder of `manage` through a
+written rule, a holder of the organisation's `grant_manage` special right on the record, or
+a caller the record's `readGrants` rule admits. Anyone else MUST get 403. No share, ancestor
+or rule MUST be read for a refused caller.
+
+`readGrants` SHALL be a canonical verb in the permission catalogue. It MUST NOT resolve
+default-open: a schema and register that do not write it admit nobody through it. A
+`readGrants` entry with a `match` clause MUST be evaluated against the record.
+
+#### Scenario: A reader of the record without the right is refused
+- **GIVEN** a caller who reads a record through the schema's `read` rule
+- **AND** the schema writes no `readGrants`, and the caller holds no other admitting right
+- **WHEN** the caller asks for the record's grants
+- **THEN** the answer is 403 and no share is read
+
+#### Scenario: A caller who cannot read the record learns nothing
+- **GIVEN** a caller the record's RBAC does not admit
+- **WHEN** the caller asks for the record's grants
+- **THEN** the answer is 404
+
+#### Scenario: The assignee reads the grants through a conditional readGrants rule
+- **GIVEN** a schema whose `readGrants` rule holds `{"group": "authenticated", "match": {"assignee": "$userId"}}`
+- **AND** a record whose `assignee` is the caller
+- **WHEN** the caller asks for the record's grants
+- **THEN** the answer is 200 with the rows
+
+#### Scenario: A grant_manage holder reads the grants
+- **GIVEN** a group that holds `grant_manage` on the record's organisation
+- **WHEN** a member of that group, who can read the record, asks for its grants
+- **THEN** the answer is 200
+
+#### Scenario: A schema that writes nothing is not open
+- **GIVEN** a schema with no `authorization` block
+- **WHEN** a signed-in caller who is not the owner or an administrator asks for a record's grants
+- **THEN** the answer is 403
+
 ### Requirement: An administrator exports the full authorisation matrix with provenance (REQ-RAH-001)
 
 `GET /api/permissions/matrix` SHALL be administrator only and SHALL accept `format` (`csv` or `json`) and `level` (`group` or `user`). It SHALL list one row per subject (group, or user with their groups), register, schema and action from the permission catalogue, with `granted` true or false and the deciding rule as REQ-PPD-004 names it (register default, schema rule, role, object grant, ancestor or deny). Per-object grants SHALL be listed as their own rows. The export SHALL carry `generatedAt`, `generatedBy`, the instance id, the row count and a SHA-256 of the rows, as CSV header comment lines or JSON fields, SHALL be streamed, and SHALL write one administrative audit row naming the export's hash.
@@ -2055,6 +2172,73 @@ The configuration import SHALL store, per app, the rights its configuration decl
 - **GIVEN** five users added to `woo-redactie` by an administrator
 - **WHEN** the reconciler runs
 - **THEN** the five are still members
+
+### Requirement: App code MAY act for an organisation without a Nextcloud user
+OpenRegister SHALL offer `ObjectService::runForOrganisation(string $organisationUuid, callable $operation)`. Inside the callable the named organisation MUST be the caller's organisation for every tenancy decision: the organisation filter, the `$organisation`, `$activeOrganisation` and `$organisation.uuid` tokens in read rules, and the organisation stamped on new objects. The context MUST be reachable only from PHP code; no request parameter, header or body field may open, close or change it. An empty or unknown organisation MUST be refused before the callable runs. The previous context MUST be in force again when the callable returns or throws, and nested contexts MUST apply the innermost organisation.
+
+#### Scenario: The context names the caller's organisation
+- **GIVEN** organisation `org-a` exists
+- **WHEN** app code calls `runForOrganisation('org-a', $fn)` and `$fn` asks `OrganisationService::getActiveOrganisation()`
+- **THEN** the answer MUST be `org-a`, whoever holds the Nextcloud session
+- @e2e exclude {server-side primitive with no request surface; covered by PHPUnit}
+
+#### Scenario: An unknown organisation is refused
+- **WHEN** app code calls `runForOrganisation('no-such-org', $fn)`
+- **THEN** an `InvalidArgumentException` MUST be thrown and `$fn` MUST NOT run
+- @e2e exclude {covered by PHPUnit}
+
+#### Scenario: The context ends with its callable
+- **GIVEN** a context for `org-a` with a nested context for `org-b`
+- **WHEN** the inner callable throws
+- **THEN** `org-a` MUST be the context's organisation again, and after the outer callable no context MUST be active
+- @e2e exclude {covered by PHPUnit}
+
+### Requirement: Inside an organisation context the caller is anonymous
+The callable MUST run as `runAsAnonymous()` runs it: the Nextcloud session user, an API token's grant and the trusted system scope MUST NOT apply. With RBAC on, only `public` rules MUST decide which rows are readable. `$user` tokens MUST resolve to nothing and deny.
+
+#### Scenario: An administrator's session does not widen a portal read
+- **GIVEN** a browser holds an administrator's Nextcloud session
+- **WHEN** a portal request reads inside a context for `org-a`
+- **THEN** the read MUST be decided as for an anonymous caller in `org-a`, not as the administrator
+- @e2e exclude {covered by PHPUnit on the organisation scope and the RBAC handler}
+
+### Requirement: Inside an organisation context the organisation filter always applies
+Every read path (list, union search, facets, count, aggregation, export and the single-object read) MUST apply the organisation filter inside a context, also when the caller passes `_multitenancy: false`, when the schema switches multitenancy off, and when the caller's rules would waive it. The filter MUST admit the context's organisation, its parent chain and the shared master data holders of the table being read, and no other organisation. Rows with no organisation are admitted only where the register cascade admits them, as outside a context. A `public` rule MUST NOT lift the filter, and no rule, also not one marked `crossOrganisation: true`, MUST take the read across organisations.
+
+#### Scenario: A public schema stays inside the organisation
+- **GIVEN** schema `vacancy` has RBAC `{ "read": ["public"] }` and rows in `org-a` and `org-b`
+- **WHEN** code reads the schema inside a context for `org-a`, on any read path
+- **THEN** only `org-a`'s rows MUST be returned
+- @e2e exclude {covered by the real-SQL tenancy probe}
+
+#### Scenario: Switching multitenancy off does not reach across
+- **GIVEN** rows in `org-a` and `org-b`
+- **WHEN** code inside a context for `org-a` reads with `_rbac: false` and `_multitenancy: false`
+- **THEN** only `org-a`'s rows MUST be returned
+- @e2e exclude {covered by the real-SQL tenancy probe}
+
+#### Scenario: A marked rule does not cross inside a context
+- **GIVEN** schema `case` has `{ "group": "public", "match": { "status": "open" }, "crossOrganisation": true }`
+- **WHEN** code reads the schema inside a context for `org-a`
+- **THEN** open rows of `org-b` MUST NOT be returned
+- @e2e exclude {covered by the real-SQL tenancy probe}
+
+### Requirement: Writes inside an organisation context belong to that organisation
+A new object written inside a context MUST be stamped with the context's organisation. A client-supplied `@self.organisation` MUST NOT override it. The owner MUST be the explicit owner the app passes, otherwise the system identity. An update inside a context MUST NOT find, and so MUST NOT change, an object of another organisation.
+
+#### Scenario: A system-saved booking gets the employer's organisation
+- **GIVEN** learniq saves a booking with `_rbac: false` on a public route inside a context for the employer's organisation `org-a`
+- **WHEN** the booking is created
+- **THEN** its `@self.organisation` MUST be `org-a`
+- @e2e exclude {covered by PHPUnit on OrganisationService}
+
+### Requirement: Audit rows name the organisation a context acted for
+An audit row written inside a context MUST carry the context's organisation uuid in `resultSummary.organisationContext`, set before the row is inserted so the hash chain seals it. Its `user` MUST read as the system, as for every write without a Nextcloud user.
+
+#### Scenario: A portal write is attributable
+- **WHEN** an object is created inside a context for `org-a`
+- **THEN** its audit row MUST carry `resultSummary.organisationContext = "org-a"` and `user = "System"`
+- @e2e exclude {covered by PHPUnit on OrganisationContextAttribution}
 
 ## ZGW Autorisaties Mapping Guide
 

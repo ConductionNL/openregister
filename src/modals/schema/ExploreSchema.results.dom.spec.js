@@ -369,7 +369,7 @@ describe('ExploreSchema selection footer', () => {
 			const { navigationStore, schemaStore } = jest.requireMock('../../store/store.js')
 			expect(schemaStore.setSchemaItem).toHaveBeenCalledWith({ id: 7, title: 'Updated' })
 			expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
-			expect(wrapper.text()).toContain('Schema successfully updated with 1 properties')
+			expect(wrapper.text()).toContain('Schema successfully updated. t:Properties: 1')
 			expect(navigationStore.setDialog).not.toHaveBeenCalled()
 			jest.advanceTimersByTime(2000)
 			expect(navigationStore.setDialog).toHaveBeenCalledWith(false)

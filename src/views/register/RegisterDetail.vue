@@ -135,7 +135,7 @@ import {
 					:registerId="register.id" />
 				<div v-else-if="loadingSchemas" class="loadingContainer">
 					<NcLoadingIcon :size="32" />
-					<span>Loading schemas...</span>
+					<span>{{ t('openregister', 'Loading schemas…') }}</span>
 				</div>
 				<div v-else-if="!loadedSchemas?.length" class="emptyContainer">
 					<NcEmptyContent :name="t('openregister', 'No schemas found')">
@@ -165,7 +165,7 @@ import {
 									"
 									class="managedBadge">
 									<Database :size="16" />
-									Managed
+									{{ t('openregister', 'Managed') }}
 								</span>
 							</h3>
 							<NcActions :primary="true" menuName="Schema Actions">

@@ -341,7 +341,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function testRegisterFolderIsCreatedUnderTheConfiguredRoot(): void {
 		$appConfig = $this->createMock(\OCP\IAppConfig::class);

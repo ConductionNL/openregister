@@ -87,7 +87,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return bool True when review is required.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function requireReview(): bool;
 
@@ -96,7 +96,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return bool True when a colleague must anonymise what someone checked.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function fourEyes(): bool;
 
@@ -106,7 +106,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return string The retention.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public function originalRetention(): string;
 

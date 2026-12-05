@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
+use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 
@@ -58,7 +59,7 @@ final class CallerFileAccess {
 	 *
 	 * @return bool True when the file is reachable in the caller's user folder.
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function mayOpen(int $fileId): bool {
 		// An object's file sits in the openregister account's home, never in
@@ -75,6 +76,36 @@ final class CallerFileAccess {
 		$userFolder = $this->rootFolder->getUserFolder($user->getUID());
 		return empty($userFolder->getById($fileId)) === false;
 	}//end mayOpen()
+
+	/**
+	 * Whether the caller may change what is stored about a file, such as its text layer.
+	 *
+	 * An object's file is answered by the object's read and addFiles rules. Any
+	 * other file must be in the caller's own tree and writable there, so a
+	 * read-only share cannot rewrite the text a file is searched and redacted by.
+	 *
+	 * @param int $fileId Nextcloud file ID.
+	 *
+	 * @return bool True when the caller may change it.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 */
+	public function mayChange(int $fileId): bool {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return false;
+		}
+
+		$objectVerdict = $this->fileChangeScope?->mayAddBeside(fileId: $fileId);
+		if ($objectVerdict !== null) {
+			return $objectVerdict;
+		}
+
+		$nodes = $this->rootFolder->getUserFolder($user->getUID())->getById($fileId);
+		$node  = ($nodes[0] ?? null);
+
+		return $node instanceof File && $node->isUpdateable() === true;
+	}//end mayChange()
 
 	/**
 	 * Whether an object's rules let the caller write a new file next to the given file.

@@ -30,6 +30,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use RuntimeException;
 
 /**
  * Publishes `objects_total{register,schema}`.
@@ -194,7 +195,7 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	private function magicTables(): array {
 		$prefix = (string) $this->config->getSystemValue('dbtableprefix', 'oc_');
 		if (preg_match('/^[A-Za-z0-9_]*$/', $prefix) !== 1) {
-			throw new \RuntimeException('the table prefix is not a plain identifier');
+			throw new RuntimeException('the table prefix is not a plain identifier');
 		}
 
 		$stmt = $this->db->prepare(

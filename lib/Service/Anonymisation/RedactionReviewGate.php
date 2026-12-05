@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -81,7 +81,7 @@ class RedactionReviewGate {
 	 * @throws ReviewRequiredException When a detection is undecided, no mark matches the current run,
 	 *                                 or under four eyes the checker is the one anonymising or unknown.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function assertMayAnonymise(int $fileId, ?bool $fourEyes = null): void {
 		// Four eyes needs a check by someone, so it requires review on its own.
@@ -145,7 +145,7 @@ class RedactionReviewGate {
 	 *
 	 * @throws ReviewRequiredException When the checker anonymises, or nobody is signed in.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	private function assertSomeoneElseChecked(string $checkedBy): void {
 		$actor = trim((string)$this->userSession?->getUser()?->getUID());

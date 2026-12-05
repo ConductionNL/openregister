@@ -45,6 +45,7 @@ import {
 	schemaStore,
 	viewsStore,
 } from '../../store/store.js'
+import { bulkEditConfig, bulkListQuery } from './bulkEdit.js'
 import { inheritedProperties } from './inheritedProperties.js'
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 import { headerSortOf, orderParams } from './searchSort.js'
@@ -185,7 +186,7 @@ export default {
 		 * The column header state, read back from the search's `_order`.
 		 *
 		 * @return {{sortKey: string|null, sortOrder: string}} The header state.
-		 * @spec openspec/changes/case-insensitive-ordering/specs/case-insensitive-ordering/spec.md
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 		 */
 		headerSort() {
 			return headerSortOf(objectStore.searchParams)
@@ -310,6 +311,27 @@ export default {
 			// Own properties take precedence over inherited; normalize order values
 			const rawProperties = { ...inheritedProperties(schema), ...schema.properties }
 			return { ...schema, properties: withNumericOrder(rawProperties) }
+		},
+
+		/**
+		 * "Change a field" on the selection strip: the listed schema's settable
+		 * properties, once a register and a schema are chosen (tables-bulk-jobs 2.1).
+		 *
+		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @return {{fields: Array<string>}|null}
+		 */
+		bulkEdit() {
+			return bulkEditConfig(this.normalizedSchema, this.hasSelectedRegisters && this.hasSelectedSchemas)
+		},
+
+		/**
+		 * The page's own search, for a bulk job over every matching row.
+		 *
+		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @return {object|null}
+		 */
+		bulkQuery() {
+			return bulkListQuery(objectStore.searchParams)
 		},
 
 		/**
@@ -1191,6 +1213,9 @@ export default {
 			showFollowColumn
 			showUnreadRows
 			searchInFiles
+			:bulkEdit="bulkEdit"
+			:bulkTransitions="hasSelectedRegisters && hasSelectedSchemas"
+			:listQuery="bulkQuery"
 			@add="handleAddObject"
 			@contentSearch="handleContentSearch"
 			@quickFilterChange="handleLensChange"

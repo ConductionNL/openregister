@@ -9,7 +9,7 @@
  * `_order={"title":"asc"}`), so the sort is stored as that, and the header
  * state is read back from it.
  *
- * @spec openspec/changes/case-insensitive-ordering/specs/case-insensitive-ordering/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -20,7 +20,7 @@
  * @param {string|null} key The column key, or null for the default order.
  * @param {string} order `asc` or `desc`; anything else sorts ascending.
  * @return {{_order: object|null}} The params to merge into the search.
- * @spec openspec/changes/case-insensitive-ordering/specs/case-insensitive-ordering/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
  */
 export function orderParams(key, order) {
 	if (!key) {
@@ -35,7 +35,7 @@ export function orderParams(key, order) {
  *
  * @param {object} params The search params.
  * @return {{sortKey: string|null, sortOrder: string}} The header state.
- * @spec openspec/changes/case-insensitive-ordering/specs/case-insensitive-ordering/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
  */
 export function headerSortOf(params) {
 	let order = params?._order

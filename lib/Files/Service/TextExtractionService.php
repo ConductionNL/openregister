@@ -263,7 +263,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
 	 */
 	private function persistSkippedFile(int $fileId, array $ncFile, ExtractionCeiling $ceiling): void {
 		$payload = [
@@ -299,7 +299,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function extractFromProvidedText(ProvidedTextRequest $request): void {
 		$ncFile = $this->sources->storage->fileMapper->getFile($request->fileId);
@@ -1176,7 +1176,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return array<string,mixed> The position reference.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	private function metadataPositionReference(array $payload): array {
 		$reference = ['type' => 'metadata'];

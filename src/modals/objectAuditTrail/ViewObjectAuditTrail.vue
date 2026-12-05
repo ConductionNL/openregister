@@ -12,7 +12,7 @@ import {
 	<NcModal labelId="View Object Audit Trail modal" @close="closeDialog">
 		<div class="modal__content">
 			<div class="audit-item">
-				<h3>Audit Trail ID: {{ auditTrail.id }}</h3>
+				<h3>{{ t('openregister', 'Audit trail ID: {id}', { id: auditTrail.id }) }}</h3>
 
 				<div class="audit-item-details">
 					<p>
@@ -20,12 +20,12 @@ import {
 						{{ auditTrail.action }}
 					</p>
 					<p>
-						<strong>User:</strong> {{ auditTrail.userName }} ({{
+						<strong>{{ t('openregister', 'User') }}:</strong> {{ auditTrail.userName }} ({{
 							auditTrail.user
 						}})
 					</p>
-					<p><strong>Session:</strong> {{ auditTrail.session }}</p>
-					<p><strong>IP Address:</strong> {{ auditTrail.ipAddress }}</p>
+					<p><strong>{{ t('openregister', 'Session') }}:</strong> {{ auditTrail.session }}</p>
+					<p><strong>{{ t('openregister', 'IP address') }}:</strong> {{ auditTrail.ipAddress }}</p>
 					<p>
 						<strong>{{ t('openregister', 'Created:') }}</strong>
 						{{ new Date(auditTrail.created).toLocaleString() }}
@@ -33,7 +33,7 @@ import {
 				</div>
 
 				<div v-if="auditTrail.changed" class="audit-trail-changes">
-					<h4>Changes:</h4>
+					<h4>{{ t('openregister', 'Changes') }}:</h4>
 					<div class="audit-trail-table-container">
 						<table class="audit-trail-table">
 							<thead>
@@ -65,7 +65,7 @@ import {
 				</div>
 
 				<div class="audit-trail-linked-items">
-					<h4>Linked Items:</h4>
+					<h4>{{ t('openregister', 'Linked items') }}:</h4>
 					<div class="audit-trail-linked-items-container">
 						<div>
 							<p>

@@ -53,6 +53,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
+use OCA\OpenRegister\Service\Anonymisation\AnonymiserCall;
 
 /**
  * Entity Recognition Handler.
@@ -1391,7 +1392,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$responseData = null;
 		if ($transport->useExternal === false) {
 			$responseData = $this->backends->anonymisationBackendService->requestOpenAnonymiser(
-				call: new \OCA\OpenRegister\Service\Anonymisation\AnonymiserCall(route: '/api/v1/analyze', params: $requestBody, method: 'POST')
+				call: new AnonymiserCall(route: '/api/v1/analyze', params: $requestBody, method: 'POST')
 			);
 		}
 
@@ -1866,11 +1867,12 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 				->andWhere($qb->expr()->eq('value', $qb->createNamedParameter($value)))
 				->setMaxResults(1);
 			// One organisation's entity row is never reused by another.
-			if ($organisation === null) {
-				$qb->andWhere($qb->expr()->isNull('organisation'));
-			} else {
-				$qb->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)));
+			$organisationMatch = $qb->expr()->isNull('organisation');
+			if ($organisation !== null) {
+				$organisationMatch = $qb->expr()->eq('organisation', $qb->createNamedParameter($organisation));
 			}
+
+			$qb->andWhere($organisationMatch);
 
 			/*
 			 * @psalm-suppress InaccessibleMethod - findEntities is accessible via inheritance.

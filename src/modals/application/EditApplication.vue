@@ -84,7 +84,7 @@ import {
 					<AppTab>
 						<template #title>
 							<Database :size="16" />
-							<span>Quota</span>
+							<span>{{ t('openregister', 'Quota') }}</span>
 						</template>
 						<div class="form-editor">
 							<NcTextField
@@ -132,16 +132,13 @@ import {
 					<AppTab>
 						<template #title>
 							<Shield :size="16" />
-							<span>Security</span>
+							<span>{{ t('openregister', 'Security') }}</span>
 						</template>
 						<div class="security-section">
 							<div class="rbac-container">
 								<div class="rbac-section">
 									<p class="rbac-description">
-										Configure CRUD permissions for this
-										application. Empty permissions = open access
-										for all application groups. The 'admin' group
-										always has full access.
+										{{ t('openregister', 'Configure CRUD permissions for this application. Empty permissions mean open access for all application groups. The admin group always has full access.') }}
 									</p>
 
 									<RbacTable

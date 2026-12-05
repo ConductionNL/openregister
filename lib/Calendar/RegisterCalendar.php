@@ -151,7 +151,7 @@ class RegisterCalendar implements ICalendar {
 	 * @return array Array of VEVENT-compatible arrays; VEVENT components for Nextcloud's CalDAV wrapper
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function search(
 		string $pattern = '',
