@@ -10614,9 +10614,9 @@
    "source": "spec-round-2026-10-07",
    "openregister": "partial",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Read on development e3c2954612. A changed-since read works: _updated is an @self metadata filter column (lib/Db/MagicMapper/MagicSearchHandler.php:146) with gte among the operators (:94), and _includeDeleted=true returns soft-deleted rows (:483). Deletions are the gap: the soft delete in lib/Service/Object/DeleteObject.php:334-361 writes the deleted block but never sets updated, GET /api/deleted (DeletedController::index) reads only limit and offset, and a destroyed object leaves only a per-object audit-trail destruction entry.",
+    "evidence": "Built by change incremental-sync-for-api-consumers (tasks 1-4 ticked, 14 Nov 2026), checked live on main 1c749a2d (Nextcloud 34, PostgreSQL 16) on 5 Dec 2026: GET /api/objects/{register}/{schema} with @self[updated][gte] and _includeDeleted=true answers the changed rows with syncWatermark, and GET /api/deleted?register=&deletedSince= answers 200 with syncWatermark (lib/Controller/Support/SyncWatermark.php, lib/Controller/DeletedController.php); recipe in docs/api/incremental-sync.md. Before: Read on development e3c2954612. A changed-since read works: _updated is an @self metadata filter column (lib/Db/MagicMapper/MagicSearchHandler.php:146) with gte among the operators (:94), and _includeDeleted=true returns soft-deleted rows (:483). Deletions are the gap: the soft delete in lib/Service/Object/DeleteObject.php:334-361 writes the deleted block but never sets updated, GET /api/deleted (DeletedController::index) reads only limit and offset, and a destroyed object leaves only a per-object audit-trail destruction entry.",
     "change": "incremental-sync-for-api-consumers",
     "requirement": [
      "openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync :: The deleted list filters by register, schema and deletion time (REQ-SYNC-002)",
