@@ -299,7 +299,7 @@ class PermissionsAuditController extends Controller {
 	 *
 	 * @return Response The streamed export, or a JSON refusal.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	#[NoCSRFRequired]
 	public function matrix(string $format = PermissionMatrixExport::FORMAT_CSV, string $level = PermissionMatrixSubject::TYPE_GROUP): Response {

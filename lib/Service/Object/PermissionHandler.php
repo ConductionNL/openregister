@@ -3279,6 +3279,32 @@ class PermissionHandler implements PermissionHandlerInterface {
 	}//end getReadableByUsers()
 
 	/**
+	 * Whether the object's schema names no reader groups: no read rule, or a broadcast set.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool False for a missing schema, an owner-only read and an unresolvable authorization.
+	 *
+	 * @spec openspec/specs/realtime-updates/spec.md
+	 */
+	public function readsAreOpen(ObjectEntity $object): bool {
+		$schema = $this->schemaForReaders(object: $object);
+		if ($schema === null) {
+			return false;
+		}
+
+		try {
+			if ($this->readIsOwnerOnly(schema: $schema) === true) {
+				return false;
+			}
+
+			return $this->resolveReadGroupIds(authorization: $this->resolveAuthorization(schema: $schema)) === null;
+		} catch (AuthorizationUnresolvableException $e) {
+			return false;
+		}
+	}//end readsAreOpen()
+
+	/**
 	 * The object's schema for the reader list; null when it has none or the lookup fails.
 	 *
 	 * System-internal lookup: bypass RBAC + multitenancy. The listener that calls
@@ -4164,7 +4190,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool True when authenticated users inherit `public` rights.
 	 *
-	 * @spec openspec/changes/rbac-disable-public-inheritance/tasks.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function resolveInheritFromPublic(Schema $schema): bool {
 		$schemaId = $schema->getId();

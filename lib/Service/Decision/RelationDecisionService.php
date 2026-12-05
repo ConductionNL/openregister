@@ -276,7 +276,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 *
 	 * @throws DecisionOwnedException When the change releases an always match without the right or a reason.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.3
 	 */
 	private function assertMayOverridePolicy(DecisionRun $run, GivenDecision $given): void {
 		if ($this->alwaysMatches === null || (string) $run->relation->getPolicyMatch() === '') {

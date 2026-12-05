@@ -4442,7 +4442,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "GraphiQL explorer lib/Search/Controller/GraphQLController.php:155 route appinfo/routes.php:1991 lets you run queries; REST docs open in external read-only Redoc (src/components/cards/RegisterSchemaCard.vue:910). No REST try-it, no generated code samples",
     "change": "api-explorer-in-the-app",
-    "requirement": "openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md :: REQ-APIX-001 The API can be tried from inside the app"
+    "requirement": "openspec/specs/graphql-api/spec.md :: REQ-APIX-001 The API can be tried from inside the app"
    },
    "reachedOn": "/api/graphql/explorer (not linked from any src page); /registers -> external Redoc",
    "provider": "openregister",
@@ -9494,7 +9494,7 @@
    "reachedOn": "audit trail page (/api/audit-trails) for leaf app settings, feature toggles and Open Register's own RBAC, multitenancy, organisation, object, retention and archival settings",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "Open Register's own access control, multitenancy and retention settings write an audit row since #4060 (2026-09-27); schema or register edits, the LLM, file and search settings, and role changes (Nextcloud logs those to a file) still leave no row, so the rating stays partial. built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something. OpenSpec pass 2026-09-27: specified in openspec/changes/history-schema-and-settings-edits-audited. The built half stays as the evidence describes; the change covers the missing half. The LLM, file and search settings part is task 1.3 of the open change settings-change-audit, whose handlers still bypass OwnSettingsChangeRecorder.",
+   "note": "Open Register's own access control, multitenancy and retention settings write an audit row since #4060 (2026-09-27); schema or register edits, the LLM, file and search settings, and role changes (Nextcloud logs those to a file) still leave no row, so the rating stays partial. built.state was 'partial' (outside the schema enum) until corrections round 5 (2026-09-27); mapped to 'built' because the evidence shows code that runs and reaches something. OpenSpec pass 2026-09-27: specified in openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited. The built half stays as the evidence describes; the change covers the missing half. The LLM, file and search settings part is task 1.3 of the open change settings-change-audit, whose handlers still bypass OwnSettingsChangeRecorder.",
    "objects-api": "partial",
    "directus": "yes",
    "strapi": "partial",
