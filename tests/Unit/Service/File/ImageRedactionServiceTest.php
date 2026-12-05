@@ -187,9 +187,10 @@ final class ImageRedactionServiceTest extends TestCase {
 	/**
 	 * The file's metadata chunk with the given OCR words (null: no OCR at all).
 	 */
-	private function ocrWords(?array $words): void {
+	private function ocrWords(?array $words, ?string $organisation = null): void {
 		$metadata = new Chunk();
 		$metadata->setId(900);
+		$metadata->setOrganisation($organisation);
 		$metadata->setChunkIndex(-1);
 		$reference = ['type' => 'metadata'];
 		if ($words !== null) {
@@ -383,7 +384,7 @@ final class ImageRedactionServiceTest extends TestCase {
 				'detector' => ['name' => 'anonymiq', 'version' => '0.4.1'],
 			]
 		);
-		$this->entities->method('findOneByValueAndType')->willReturn(null);
+		$this->entities->method('findOneInOrganisation')->willReturn(null);
 		$this->entities->expects($this->once())->method('insert')->willReturnCallback(
 			static function (GdprEntity $entity): GdprEntity {
 				$entity->setId(77);
@@ -421,7 +422,7 @@ final class ImageRedactionServiceTest extends TestCase {
 		);
 		$entity = new GdprEntity();
 		$entity->setId(77);
-		$this->entities->method('findOneByValueAndType')->with('FACE region p1 0.0000,0.0000,0.1000,0.1000', 'FACE')->willReturn($entity);
+		$this->entities->method('findOneInOrganisation')->with('FACE region p1 0.0000,0.0000,0.1000,0.1000', 'FACE', null)->willReturn($entity);
 		$other = new EntityRelation();
 		$other->setId(1);
 		$other->setFileId(41);
@@ -435,6 +436,36 @@ final class ImageRedactionServiceTest extends TestCase {
 
 		$this->assertSame(2, $detection->regions[0]->relationId);
 	}//end testADetectorRegionAlreadyStoredForTheFileIsNotStoredTwice()
+
+	public function testADetectorRegionEntityCarriesTheOrganisationOfTheFile(): void {
+		$this->ocrWords(self::janJansen(), 'org-zuiddrecht');
+		$this->relations->method('findEntitiesForFile')->willReturn([]);
+		$this->anonymiq->method('isInstalled')->willReturn(true);
+		$this->anonymiq->method('detect')->willReturn(
+			['regions' => [['box' => ['x' => 0, 'y' => 0, 'w' => 0.1, 'h' => 0.1], 'entityType' => 'FACE', 'confidence' => 0.5]], 'detector' => ['name' => 'anonymiq', 'version' => '1']]
+		);
+		$this->entities->expects($this->once())->method('findOneInOrganisation')
+			->with('FACE region p1 0.0000,0.0000,0.1000,0.1000', 'FACE', 'org-zuiddrecht')->willReturn(null);
+		$inserted = null;
+		$this->entities->expects($this->once())->method('insert')->willReturnCallback(
+			static function (GdprEntity $entity) use (&$inserted): GdprEntity {
+				$entity->setId(78);
+				$inserted = $entity;
+				return $entity;
+			}
+		);
+		$this->relations->method('findByEntityId')->willReturn([]);
+		$this->relations->method('insert')->willReturnCallback(
+			static function (EntityRelation $relation): EntityRelation {
+				$relation->setId(501);
+				return $relation;
+			}
+		);
+
+		$this->service()->detectImage($this->file('photo.png', 'image/png', 'PNG'));
+
+		$this->assertSame('org-zuiddrecht', $inserted?->getOrganisation());
+	}//end testADetectorRegionEntityCarriesTheOrganisationOfTheFile()
 
 	public function testAFailingDetectorIsRecordedAsFailedWithTheReason(): void {
 		$this->ocrWords(self::janJansen());
