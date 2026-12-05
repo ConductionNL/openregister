@@ -310,6 +310,28 @@ not an empty text.
 - **WHEN** the file's text is extracted
 - **THEN** the extracted text contains the subject and the body
 
+### Requirement: A consuming app reads one file's text without storing anything (REQ-005)
+
+OpenRegister SHALL publish `OCA\OpenRegister\Contract\FileTextReaderInterface`,
+whose `readFileText()` answers the text of a Nextcloud file node the caller
+already opened as its user: PDF, Word (docx, and legacy doc where an office
+server converts it), OpenDocument text and plain-text types. It SHALL answer
+null for a type it has no reader for or a file without text, and SHALL store
+no chunk, no extraction status and dispatch no event.
+
+#### Scenario: Buildiq reads a Word brief
+
+- **GIVEN** a maker's file `brief.docx` that Buildiq opened through the maker's user folder
+- **WHEN** Buildiq calls `readFileText()` with that file
+- **THEN** it receives the document's text
+- **AND** no chunk or extraction row exists for the file afterwards
+
+#### Scenario: An image has no text
+
+- **GIVEN** a file `logo.png`
+- **WHEN** a consuming app calls `readFileText()` with it
+- **THEN** it receives null
+
 ### Requirement: Archive members are enumerated under stated bounds (REQ-AMS-001)
 
 `ArchiveMemberEnumerator::enumerate(File $file): ArchiveListing` SHALL list the members of a zip archive and of zip archives nested one level inside it, each with `path`, `size`, `compressedSize` and detected MIME type. It SHALL stop and report when a bound is exceeded: `archive.maxMembers` (default 2,000), `archive.maxTotalBytes` (default 1 GiB uncompressed), `archive.maxRatio` (default 100 to 1 per member) and a nesting depth of 2. A member path with `..` or an absolute path SHALL be listed as refused and never resolved against the file system. An encrypted member SHALL be listed as encrypted. The bounds SHALL be returned by `GET /api/settings/files`.
