@@ -2496,7 +2496,8 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * scale that binds administrators.
 	 *
 	 * An administrator's HTTP read carries `_rbac: false`, so {@see applyRbacFilters()} never runs for it; this
-	 * is the classification term alone, nothing past it. Any other caller, a scale that does not bind
+	 * is the classification term alone, nothing past it, plus the ceiling of a token grant bound to the request
+	 * (a scoped token narrows the administrator who issued it). Otherwise a scale that does not bind
 	 * administrators and the userless system context are left exactly as they were.
 	 *
 	 * @param RbacFilterCall $call The query, schema, action and table being read.
@@ -2507,6 +2508,13 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 */
 	public function applyAdministratorClassification(RbacFilterCall $call): void {
 		$user = $this->identifyCaller(call: $call);
+
+		// A token's ceiling binds the administrator who issued it, on a read that skips the rules too.
+		$ceiling = $this->tokenCeilingSqlFor(call: $call);
+		if ($ceiling !== null) {
+			$call->qb->andWhere($call->qb->createFunction($ceiling));
+		}
+
 		if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
 			$this->applyClassification(call: $call);
 		}
@@ -2517,14 +2525,15 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @param RbacAccessCall $call The call: schema, action and table being read.
 	 *
-	 * @return string|null The classification term, `1=0` when no level is admitted, null when nothing narrows.
+	 * @return string|null The classification term and the token ceiling, `1=0` when no level is admitted, null when nothing narrows.
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function administratorClassificationSql(RbacAccessCall $call): ?string {
-		$user = $this->identifyCaller(call: $call);
+		$user    = $this->identifyCaller(call: $call);
+		$ceiling = $this->tokenCeilingSqlFor(call: $call);
 		if ($this->classificationBindsAdministrator(call: $call, user: $user) === false) {
-			return null;
+			return $ceiling;
 		}
 
 		$term = $this->classificationTermSql(call: $call);
@@ -2532,7 +2541,11 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return '1=0';
 		}
 
-		return $term;
+		if ($ceiling === null) {
+			return $term;
+		}
+
+		return '('.$term.') AND ('.$ceiling.')';
 	}//end administratorClassificationSql()
 
 	/**

@@ -133,7 +133,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			}
 		);
 
-		$this->objects->method('searchObjects')->willReturnCallback(
+		$this->objects->method('searchObjectsPaginated')->willReturnCallback(
 			function (array $query = [], bool $_rbac = true, bool $_multitenancy = true, SearchOptions $options = new SearchOptions()): array {
 				$views = $options->views;
 				$this->searches[] = [
@@ -144,7 +144,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 					'views' => $views,
 				];
 
-				return ($this->listable[(string)$this->currentUser] ?? []);
+				return ['results' => ($this->listable[(string)$this->currentUser] ?? [])];
 			}
 		);
 
@@ -307,7 +307,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		foreach ($this->searches as $search) {
 			$this->assertTrue($search['rbac']);
 			$this->assertTrue($search['multitenancy']);
-			$this->assertSame(['schema' => '9'], $search['query']['@self']);
+			$this->assertSame(['schema' => ['9']], $search['query']['@self']);
 			$this->assertNull($search['views']);
 		}
 	}
@@ -315,7 +315,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 	public function testADeniedReadAnswersNoEvents(): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
-		$objects->expects($this->once())->method('searchObjects')
+		$objects->expects($this->once())->method('searchObjectsPaginated')
 			->willThrowException(new RuntimeException('Access denied'));
 
 		$sources = new ObjectCalendarFeedSources($objects, $this->schemas, $this->views, $this->userManager);

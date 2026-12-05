@@ -115,7 +115,6 @@ The system SHALL accept a base from another product (such as Airtable, Baserow o
 - **WHEN** a functional administrator uploads it, confirms the proposed schemas and runs the import
 - **THEN** a register holds the schemas `projecten` and `taken`, and `taken.project` is a relation to `projecten`
 - **AND** every imported task points at its imported project
-- @e2e exclude {specified only; task 8.4 adds tests/e2e/ci/import-base.spec.ts}
 
 #### Scenario: a link to a row that was not exported
 

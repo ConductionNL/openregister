@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+SPDX-FileCopyrightText: 2026 Open Register Contributors
+SPDX-License-Identifier: EUPL-1.2
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>search_claim_first_stand_in</id>
+	<name>Search claim stand-in, first (e2e only)</name>
+	<summary>Claims one register and schema pair, so an e2e can search this app alone.</summary>
+	<description>Test fixture for platform-search-provider. Declares one deep link in src/manifest.json and registers OpenRegister's generic deep-link listener for it. Never install it on a real instance.</description>
+	<version>0.1.0</version>
+	<licence>agpl</licence>
+	<author>Open Register Contributors</author>
+	<namespace>SearchClaimFirstStandIn</namespace>
+	<category>tools</category>
+	<dependencies>
+		<nextcloud min-version="31" max-version="35"/>
+	</dependencies>
+</info>

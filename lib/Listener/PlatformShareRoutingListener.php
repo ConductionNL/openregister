@@ -135,7 +135,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 				message: '[PlatformShareRoutingListener] Could not tell whether a shared folder belongs to an object',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
-			$event->setError(self::NOT_OFFERED);
+			$this->refuse(event: $event, reason: self::NOT_OFFERED);
 			return;
 		}
 
@@ -145,9 +145,24 @@ final class PlatformShareRoutingListener implements IEventListener {
 
 		$refusal = $this->refusal(object: $object, permissions: (int)$share->getPermissions());
 		if ($refusal !== null) {
-			$event->setError($refusal);
+			$this->refuse(event: $event, reason: $refusal);
 		}
 	}//end handle()
+
+	/**
+	 * Refuse the share. Core only throws the error when propagation is stopped
+	 * as well (`Share20\Manager::createShare()`); an error alone is ignored and
+	 * the share is created ungated (measured live, 5 Dec 2026).
+	 *
+	 * @param BeforeShareCreatedEvent $event  The share about to be created.
+	 * @param string                  $reason Why it is refused.
+	 *
+	 * @return void
+	 */
+	private function refuse(BeforeShareCreatedEvent $event, string $reason): void {
+		$event->setError($reason);
+		$event->stopPropagation();
+	}//end refuse()
 
 	/**
 	 * Why the gate refuses this share, or null when it admits it.

@@ -105,7 +105,7 @@ class ShareTargets {
 	 *
 	 * @return array<int, Schema>|null The schemas.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	public function registerSchemas(FederatedShareInterface $share): ?array {
 		$register = $this->register(share: $share);

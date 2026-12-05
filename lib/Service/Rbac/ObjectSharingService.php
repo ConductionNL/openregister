@@ -365,6 +365,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 */
 	private function createDated(IShare $share, ?DateTime $sharedAt): IShare {
 		$created = $this->shares->shareManager->createShare($share);
+		$this->shares->acceptance?->acceptFor(share: $created);
 		if ($sharedAt !== null && $this->shares->shareTimes !== null) {
 			$this->shares->shareTimes->stamp(shareId: (int)$created->getId(), moment: $sharedAt);
 			$created->setShareTime($sharedAt);

@@ -173,12 +173,14 @@
 
 ## 4. Tests
 
-- [ ] 4.1 `tests/e2e/ci/scoped-token.spec.ts`: issue a scoped token, list and write with it.
+- [x] 4.1 `tests/e2e/ci/scoped-token.spec.ts`: issue a scoped token, list and write with it.
+      - 2026-12-05 (or-12): 8 passed on a live Nextcloud 34 + PostgreSQL 16 with a real app password. The first run found two holes, both fixed in the same PR: an administrator's list carries `_rbac: false`, so `MagicSearchHandler` never reached `applyRbacFilters()` and a token scoped to one schema still listed every other schema (now `applyAdministratorClassification()` / `administratorClassificationSql()` apply the ceiling too); and `ObjectsController` read the issuing administrator as an administrator, so the token could create in a schema outside its grant (now a request with a bound grant is a scoped caller). Tests: `TokenCeilingTest` (+2), `ObjectsControllerTokenGrantScopeTest` (3), each failing on main and passing on the branch.
 - [x] 4.2a 25 unit tests: every refusal, the intersection, the schema outside
       scope, the expired token, the forged marker, the unreadable marker, the
       marker as a control key, and the two bypasses. Three mutation checks.
 - [ ] 4.2b List filtering end to end, `actorVia`, and Newman with a real
       scoped token: all need an instance.
+      - 2026-12-05 (or-12): list filtering end to end and `actorVia` through `whoami` are proven by `scoped-token.spec.ts` (4.1). Left: the Newman sequence, which is W.1.
 
 ## Discovery cluster 40
 
