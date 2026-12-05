@@ -113,6 +113,7 @@ BackgroundJob/FormUploadPurgeJob.php,36,BackgroundJob,Work,Work/BackgroundJob/Fo
 BackgroundJob/GroupReconcilerJob.php,28,BackgroundJob,Access,Access/BackgroundJob/GroupReconcilerJob.php,0,,Core
 BackgroundJob/HandoffQueueDrainJob.php,34,BackgroundJob,Integrations,Integrations/BackgroundJob/HandoffQueueDrainJob.php,0,,Integrations
 BackgroundJob/ImportPreviewRunner.php,53,BackgroundJob,Configuration,Configuration/BackgroundJob/ImportPreviewRunner.php,0,,Configuration
+BackgroundJob/InstanceSetRunner.php,97,BackgroundJob,Configuration,Configuration/BackgroundJob/InstanceSetRunner.php,0,,Configuration
 BackgroundJob/LogCleanUpTask.php,175,BackgroundJob,Service,Service/BackgroundJob/LogCleanUpTask.php,0,,Compliance
 BackgroundJob/NameCacheWarmupJob.php,61,BackgroundJob,Configuration,Configuration/BackgroundJob/NameCacheWarmupJob.php,0,,Configuration
 BackgroundJob/OAuth2TokenRefreshJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/OAuth2TokenRefreshJob.php,0,,Integrations
@@ -306,6 +307,7 @@ Controller/HardeningStatementController.php,86,Controller,Compliance,Compliance/
 Controller/HardeningBarController.php,,Controller,,,,,Compliance
 Controller/IconController.php,32,Controller,Configuration,Configuration/Controller/IconController.php,0,,Configuration
 Controller/ImportPreviewController.php,305,Controller,Configuration,Configuration/Controller/ImportPreviewController.php,0,,Configuration
+Controller/InstanceSetController.php,158,Controller,Configuration,Configuration/Controller/InstanceSetController.php,0,,Configuration
 Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrations/Controller/IntegrationRegistryController.php,0,,Integrations
 Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Controller/IntegrationsController.php,0,,Integrations
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations

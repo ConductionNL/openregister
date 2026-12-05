@@ -1,7 +1,7 @@
 <?php
 
 /**
- * InstanceSetSerialiser: an instance's registers, schemas, objects and configuration as one portable set.
+ * InstanceSetSerialiser: an instance's registers, schemas, objects, files and configuration as one portable set.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -40,7 +40,9 @@ use Throwable;
  * every other export section, objects included.
  *
  * Each register carries its own outcome: one that fails to export is
- * reported with its error and the others are still serialised.
+ * reported with its error and the others are still serialised. The files
+ * attached to the exported objects travel under `files`, by register and
+ * object uuid, each with its own outcome in `fileOutcome`.
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
  */
@@ -75,6 +77,7 @@ class InstanceSetSerialiser {
 	 * @param ExportHandler           $exportHandler  Exports one register with its schemas and objects.
 	 * @param InstanceAppConfigReader $configReader   Reads the app configuration without secrets.
 	 * @param InstanceSecretFilter    $filter         Leaves secret values out of the exports.
+	 * @param InstanceFileCollector|null $files       Reads the objects' files into the set.
 	 *
 	 * @return void
 	 */
@@ -83,6 +86,7 @@ class InstanceSetSerialiser {
 		private readonly ExportHandler $exportHandler,
 		private readonly InstanceAppConfigReader $configReader,
 		private readonly InstanceSecretFilter $filter,
+		private readonly ?InstanceFileCollector $files=null,
 	) {
 	}//end __construct()
 
@@ -94,6 +98,8 @@ class InstanceSetSerialiser {
 	 *     version: int,
 	 *     registers: array<string, array<string, mixed>>,
 	 *     outcome: list<array{register: string, status: string, objects?: int, error?: string}>,
+	 *     files: array<string, array<string, list<array<string, mixed>>>>,
+	 *     fileOutcome: list<array<string, mixed>>,
 	 *     configuration: array<string, mixed>,
 	 *     secrets: array{excluded: true, paths: list<string>, note: string}
 	 * }
@@ -101,9 +107,11 @@ class InstanceSetSerialiser {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
 	public function serialise(): array {
-		$registers = [];
-		$outcome   = [];
-		$excluded  = [];
+		$registers   = [];
+		$outcome     = [];
+		$excluded    = [];
+		$files       = [];
+		$fileOutcome = [];
 		foreach ($this->registerMapper->findAll() as $register) {
 			$name = $this->nameOf(register: $register);
 			try {
@@ -120,7 +128,12 @@ class InstanceSetSerialiser {
 				'status'   => 'exported',
 				'objects'  => $this->objectCount(export: $export),
 			];
-		}
+
+			if ($this->files !== null) {
+				[$files[$name], $rows] = $this->files->collect(objects: $this->objectsOf(export: $export), register: $name);
+				$fileOutcome = array_merge($fileOutcome, $rows);
+			}
+		}//end foreach
 
 		[$configuration, $configExcluded] = $this->configReader->read(app: self::APP);
 
@@ -129,6 +142,8 @@ class InstanceSetSerialiser {
 			'version'       => self::VERSION,
 			'registers'     => $registers,
 			'outcome'       => $outcome,
+			'files'         => $files,
+			'fileOutcome'   => $fileOutcome,
 			'configuration' => $configuration,
 			'secrets'       => [
 				'excluded' => true,
@@ -176,13 +191,24 @@ class InstanceSetSerialiser {
 	 * @return int
 	 */
 	private function objectCount(array $export): int {
+		return count($this->objectsOf(export: $export));
+	}//end objectCount()
+
+	/**
+	 * The objects an export carries.
+	 *
+	 * @param array<string, mixed> $export The register's configuration export.
+	 *
+	 * @return list<mixed>
+	 */
+	private function objectsOf(array $export): array {
 		$objects = $export['components']['objects'] ?? [];
 		if (is_array($objects) === false) {
-			return 0;
+			return [];
 		}
 
-		return count($objects);
-	}//end objectCount()
+		return array_values($objects);
+	}//end objectsOf()
 
 	/**
 	 * The name a register is filed under in the set: its slug, else its id.

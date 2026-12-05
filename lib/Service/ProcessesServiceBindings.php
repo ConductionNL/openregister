@@ -378,6 +378,7 @@ final class ProcessesServiceBindings {
 		BulkActionRegistryInterface::class               => BulkActionRegistry::class,
 		BulkJobReversalInterface::class                  => BulkJobReversal::class,
 		BulkJobServiceInterface::class                   => BulkJobService::class,
+		\OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface::class => \OCA\OpenRegister\Service\BulkJob\BulkJobRunRecords::class,
 		CalculationPayloadBuilderInterface::class        => CalculationPayloadBuilder::class,
 		CalculationTrialServiceInterface::class          => CalculationTrialService::class,
 		CaseAdvanceNodeInterface::class                  => CaseAdvanceNode::class,

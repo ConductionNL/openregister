@@ -40,12 +40,14 @@ final readonly class ImportPreviewStore {
 	 * @param ImportPreviewRowMapperInterface $rowMapper Per-row decision persistence.
 	 * @param SourceRowReader $reader The file reader.
 	 * @param LoggerInterface $logger Logger.
+	 * @param ImportJobTracker|null $tracker The bulk job a running phase reports its progress to.
 	 */
 	public function __construct(
 		public ImportPreviewMapperInterface $previewMapper,
 		public ImportPreviewRowMapperInterface $rowMapper,
 		public SourceRowReader $reader,
 		public LoggerInterface $logger,
+		public ?ImportJobTracker $tracker=null,
 	) {
 	}//end __construct()
 }//end class
