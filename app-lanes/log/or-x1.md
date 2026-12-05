@@ -9,3 +9,5 @@ PHASE 1 BUILD
 - 2026-12-05T14:07:45Z START object-files-follow-object-access branch app-lane/or-x1/object-files-follow-object-access (open: 2.5 narrow managed path; 5.4 Collabora save)
 - 2026-12-05T14:20:03Z MERGED object-files-follow-object-access openregister#12085 (2.5 done; 5.4 open: needs Collabora CODE, sandbox has no container runtime)
 - 2026-12-05T14:24:58Z START apphost-settings-plane branch app-lane/or-x1/apphost-settings-plane (3.3 petstore reference consumer + 4.4 hydra ADRs; petstore branch app-lane/or-x1/apphost-settings-plane-petstore)
+PHASE 4 ARCHIVE
+- 2026-12-05T14:25:33Z ARCHIVED openregister#12093: object-event-sync-async-split, relation-types-with-inverses, working-calendar-admin (no screens touched, so no BOARD pass; TESTING evidence in each change's PR)
