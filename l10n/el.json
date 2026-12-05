@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Η εξαγωγή του ίχνους ελέγχου με %1$s εγγραφές αποθηκεύτηκε στο %2$s%3$s.",
         "Open Files": "Άνοιγμα Αρχείων",
         "Its ancestor %1$s has appraisal %2$s": "Ο πρόγονός του %1$s έχει αξιολόγηση %2$s",
-        "Its ancestor %s could not be read": "Δεν ήταν δυνατή η ανάγνωση του προγόνου του %s"
+        "Its ancestor %s could not be read": "Δεν ήταν δυνατή η ανάγνωση του προγόνου του %s",
+        "OpenRegister operations": "Λειτουργία OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Μόνο οι διαχειριστές βλέπουν τα στοιχεία λειτουργίας του OpenRegister.",
+        "Server errors in the last %s minutes": "Σφάλματα διακομιστή τα τελευταία %s λεπτά",
+        "no requests": "κανένα αίτημα",
+        "Average response time in the last %s minutes": "Μέσος χρόνος απόκρισης τα τελευταία %s λεπτά",
+        "No OpenRegister figures are available yet.": "Δεν υπάρχουν ακόμη διαθέσιμα στοιχεία του OpenRegister.",
+        "OpenRegister error rate is over its alert threshold": "Το ποσοστό σφαλμάτων του OpenRegister ξεπερνά το όριο ειδοποίησης",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "Το %1$s%% των αιτημάτων των τελευταίων %2$s λεπτών απέτυχε με σφάλμα διακομιστή· το όριο είναι %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Ο χρόνος απόκρισης του OpenRegister ξεπερνά το όριο ειδοποίησης",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Ο χρόνος απόκρισης στο 95ο εκατοστημόριο ήταν %2$s ms τα τελευταία %1$s λεπτά· το όριο είναι %3$s ms.",
+        "This file changed after it was published and is not served": "Αυτό το αρχείο άλλαξε μετά τη δημοσίευσή του και δεν διατίθεται",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Το σχήμα \"%1$s\" άλλαξε με τρόπο που μπορεί να χαλάσει τη χρήση του από εσάς (έκδοση %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Μια μη συμβατή αλλαγή στο σχήμα \"%1$s\" εφαρμόστηκε ως έκδοση %2$s. Ελέγξτε το αρχείο αλλαγών πριν από την επόμενη κλήση σας.",
+        "Note from the administrator: %s": "Σημείωση από τον διαχειριστή: %s",
+        "Open changelog": "Άνοιγμα αρχείου αλλαγών",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Οι αποθηκευμένες προβολές σας και τα αντικείμενα που παρακολουθείτε. Τα ίδια τα αντικείμενα παραμένουν στον οργανισμό σας.",
+        "Scheduled report \"%s\"": "Προγραμματισμένη αναφορά \"%s\"",
+        "all schemas": "όλα τα σχήματα",
+        "Source: %1$s / %2$s.": "Πηγή: %1$s / %2$s.",
+        "Schedule: %s.": "Πρόγραμμα: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Η εξαγωγή (%1$s) υπερβαίνει το όριο των %2$s MB για συνημμένα email και δεν επισυνάφθηκε. Αντ' αυτού αποθηκεύτηκε στα Αρχεία σας του Nextcloud στη θέση %3$s%4$s.",
+        "LICENSE_PLATE": "ΑΡΙΘΜΟΣ ΚΥΚΛΟΦΟΡΙΑΣ",
+        "New note on \"%1$s\"": "Νέα σημείωση για \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Νέα σημείωση για \"%1$s\" στο μητρώο \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Η προγραμματισμένη αναφορά σας \"%s\" εκτελέστηκε και παρέδωσε %n γραμμή.",
+            "Η προγραμματισμένη αναφορά σας \"%s\" εκτελέστηκε και παρέδωσε %n γραμμές."
+        ],
+        "_%n record_::_%n records_": [
+            "%n εγγραφή",
+            "%n εγγραφές"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n κατηγορία",
+            "%n κατηγορίες"
+        ],
+        "Awaiting approval": "Αναμένει έγκριση",
+        "Awaiting second approval": "Αναμένει δεύτερη έγκριση",
+        "Destroyed": "Καταστράφηκε",
+        "Transferring": "Μεταφέρεται",
+        "Transferred": "Μεταφέρθηκε",
+        "Partly failed": "Απέτυχε εν μέρει",
+        "Stored": "Αποθηκευμένο",
+        "Destruction list": "Λίστα καταστροφής",
+        "Destruction list of %s": "Λίστα καταστροφής της %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
