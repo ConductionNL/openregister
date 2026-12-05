@@ -513,7 +513,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return string|null The category, or null when the request names an unknown one.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	private function requestedCategory(): ?string {
 		$asked = $this->request->getParam('category');
