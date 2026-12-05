@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware;
 
-use OCA\OpenRegister\Service\Hardening\PrincipalBars;
+use OCA\OpenRegister\Kernel\Contracts\PrincipalBarReaderInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -50,14 +50,14 @@ class PrincipalBarMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param InboundCall   $call The request and the session.
-	 * @param PrincipalBars $bars The bars in force.
+	 * @param InboundCall                 $call The request and the session.
+	 * @param PrincipalBarReaderInterface $bars The bars in force.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly InboundCall $call,
-		private readonly PrincipalBars $bars,
+		private readonly PrincipalBarReaderInterface $bars,
 	) {
 	}//end __construct()
 

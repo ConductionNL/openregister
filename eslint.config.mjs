@@ -131,7 +131,7 @@ export default [
 		// The baseline: the components that held bare strings when the rule
 		// landed (77 files, 705 findings, 5 Dec 2026), mostly admin settings
 		// views; 38 left after the first wrapping pass (632 findings), 29 after
-		// the second, 27 after the third, 26 after the fourth, 13 after the seventeenth.
+		// the second, 27 after the third, 26 after the fourth, 13 after the seventeenth, 12 after the eighteenth, 11 after the nineteenth, 10 after the twentieth.
 		// A RATCHET, not an exemption list to grow: a file leaves this list when
 		// its strings are wrapped and translated in every locale, and no file
 		// is ever added. A new component is held to the rule from its first line.
@@ -146,9 +146,6 @@ export default [
 			'src/views/settings/sections/CacheManagement.vue',
 			'src/views/settings/sections/FileConfiguration.vue',
 			'src/views/settings/sections/LlmConfiguration.vue',
-			'src/views/settings/sections/MultitenancyConfiguration.vue',
-			'src/views/settings/sections/RbacConfiguration.vue',
-			'src/views/settings/sections/RetentionConfiguration.vue',
 		],
 		rules: {
 			'vue/no-bare-strings-in-template': 'off',

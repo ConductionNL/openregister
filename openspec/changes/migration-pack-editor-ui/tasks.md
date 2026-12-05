@@ -6,8 +6,8 @@ The API half (envelope body, slug lock, preview, CSRF, log lines, the one
 error shape of D-12, the save precondition of D-8), the screens, the draft
 model, their PHPUnit and Jest tests, the translations of the screens' strings
 and this change are written on one branch; a box is ticked when its tests
-pass. The Playwright file passes on a running instance (5.1); what is open
-is 5.2. The tests find the pages by their English names, so `beforeAll`
+pass. The Playwright file passes on a running instance (5.1), and 5.2 passed
+on a rig with stackiq. The tests find the pages by their English names, so `beforeAll`
 stops with the `occ` command to run when a test account is set to another
 language. CI runs the file only on promotion pull requests and
 `workflow_dispatch`.
@@ -146,7 +146,10 @@ language. CI runs the file only on promotion pull requests and
     - An administrator edits a lookup value and saves; deletes after confirming; imports a JSON file; tests a sample row
     - A non-admin sees no menu entry, a read-only list and a read-only editor, and is refused 403 by the API
     - A browser write without the request token is refused; the editor's own save carries it
-- [ ] 5.2 On a rig with stackiq: the four packs stackiq stores (module, manufacturer, usage, business owner; the municipality pack stays in stackiq's files, see D-2) are listed, an edited lookup value shows up in the next CMDB import, and an unedited save leaves the stored definition byte-equal. Open: the import half has not been run.
+- [x] 5.2 On a rig with stackiq: the four packs stackiq stores (module, manufacturer, usage, business owner; the municipality pack stays in stackiq's files, see D-2) are listed, an edited lookup value shows up in the next CMDB import, and an unedited save leaves the stored definition byte-equal.
+  - 5 Dec 2026 (app lane stackiq, overflow): `tests/e2e/migration-pack-editor-stackiq.spec.ts`, 3 of 3 passed on Nextcloud 34 + PostgreSQL 16 with OpenRegister main (eea908d7) and stackiq development plus its fix branch `app-lane/stackiq/migration-pack-editor-ui-stackiq`. The four packs are listed with Built-in Yes; an unedited pack offers no Save, a change undone by hand offers none either, and a name-only save leaves every other byte of the definition (the `x-stackiq` marker included) as stored; "In productie" changed to Planned in the editor's Transform dialog makes the next CMDB import write the "Beheerde" usage as Planned, and the definition put back counts as unedited again. The file needs stackiq, so it is not in the CI allow-list.
+  - The rig found two stackiq breaks against OpenRegister main, fixed in stackiq on that branch: the pack seed called `create(..., builtin: true)` and `update(..., expectedUpdatedAt:)`, which main replaced by `seedBuiltin()` and `revise(id, PackRevision)`, so no stackiq pack was stored; and every import row failed on the lifecycle's initial state, so the import's creates now run in `LifecycleStatesKeeperInterface`.
+  - `tests/e2e/ci/migration-pack-pages.spec.ts` waited for the editor's PUT on `/api/migration-packs/{id}`, but the editor saves on `/api/v1/migration-packs/{id}`, and looked for `table.migration-packs__table`, which is not a table element; both fixed, 36 of 38 then pass on the rig. Left failing, outside this task: a validation refusal's findings are not list items, an exported and re-imported pack, and a non-admin's click on Transform of row 3 that never lands.
   - spec_ref: `migration-mapping-packs#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show`
   - acceptance_criteria:
     - GIVEN a rig with stackiq WHEN the Migration packs page opens THEN the four stackiq packs are listed as built-in

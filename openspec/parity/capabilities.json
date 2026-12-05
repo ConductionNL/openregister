@@ -10761,7 +10761,7 @@
     "readOn": "2026-11-12",
     "requirement": [
      "openspec/changes/cross-app-semantic-references/specs/semantic-schema-references :: A property can reference a semantic type",
-     "openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff :: HandoffService executes conversions on top of SemanticTypeResolver"
+     "openspec/changes/archive/2026-12-05-semantic-object-handoff-engine/specs/semantic-object-handoff :: HandoffService executes conversions on top of SemanticTypeResolver"
     ],
     "plan": [
      "semantic-object-handoff-engine",
@@ -10906,9 +10906,9 @@
     "change": "object-archive-state",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/object-archive-state/specs/object-lifecycle :: An object can be archived and restored (REQ-OAS-001)",
-     "openspec/changes/object-archive-state/specs/object-lifecycle :: Archived objects leave the working views and search (REQ-OAS-003)",
-     "openspec/changes/object-archive-state/specs/object-lifecycle :: An archived object refuses writes to its data (REQ-OAS-002)"
+     "openspec/specs/object-lifecycle :: An object can be archived and restored (REQ-OAS-001)",
+     "openspec/specs/object-lifecycle :: Archived objects leave the working views and search (REQ-OAS-003)",
+     "openspec/specs/object-lifecycle :: An archived object refuses writes to its data (REQ-OAS-002)"
     ]
    },
    "reachedOn": "/objects/:register/:schema/:id (actions menu)",
