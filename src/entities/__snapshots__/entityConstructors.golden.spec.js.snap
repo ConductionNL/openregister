@@ -7575,6 +7575,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
       "draft",
       null,
     ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
+      null,
+    ],
   ],
   "distinct": [
     [
@@ -7656,6 +7664,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
     [
       "draft",
       "draft-19",
+    ],
+    [
+      "classification",
+      "classification-20",
+    ],
+    [
+      "catalogue",
+      "catalogue-21",
     ],
   ],
   "empty": [
@@ -7749,6 +7765,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
     ],
     [
       "draft",
+      null,
+    ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
       null,
     ],
   ],
@@ -7845,6 +7869,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
       "draft",
       null,
     ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
+      null,
+    ],
   ],
   "false": [
     [
@@ -7937,6 +7969,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
     ],
     [
       "draft",
+      null,
+    ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
       null,
     ],
   ],
@@ -8033,6 +8073,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
       "draft",
       null,
     ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
+      null,
+    ],
   ],
   "self": [
     [
@@ -8125,6 +8173,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
     ],
     [
       "draft",
+      null,
+    ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
       null,
     ],
   ],
@@ -8221,6 +8277,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
       "draft",
       null,
     ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
+      null,
+    ],
   ],
   "self-false": [
     [
@@ -8313,6 +8377,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
     ],
     [
       "draft",
+      null,
+    ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
       null,
     ],
   ],
@@ -8409,6 +8481,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
       "draft",
       null,
     ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
+      null,
+    ],
   ],
   "self-undefined": [
     [
@@ -8503,6 +8583,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
       "draft",
       null,
     ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
+      null,
+    ],
   ],
   "self-zero": [
     [
@@ -8595,6 +8683,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
     ],
     [
       "draft",
+      null,
+    ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
       null,
     ],
   ],
@@ -8692,6 +8788,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
       "draft",
       null,
     ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
+      null,
+    ],
   ],
   "zero": [
     [
@@ -8784,6 +8888,14 @@ exports[`entity constructors (golden) Schema matches the recorded behaviour 1`] 
     ],
     [
       "draft",
+      null,
+    ],
+    [
+      "classification",
+      null,
+    ],
+    [
+      "catalogue",
       null,
     ],
   ],

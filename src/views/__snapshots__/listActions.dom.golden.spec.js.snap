@@ -199,6 +199,9 @@ exports[`list page action menus golden auditTrails 2`] = `
 [
   [
     "t:Export",
+    [
+      "auditTrailStore.listFilters",
+    ],
   ],
   [
     "t:View Details",
@@ -2723,6 +2726,23 @@ exports[`list page index-page settings golden schemas 2`] = `
       "key": "properties",
       "label": "t:Properties",
       "type": "integer",
+    },
+    {
+      "enum": [
+        "open",
+        "internal",
+        "confidential",
+        "strictly-confidential",
+      ],
+      "enumLabels": {
+        "confidential": "t:Confidential",
+        "internal": "t:Internal",
+        "open": "t:Public",
+        "strictly-confidential": "t:Strictly confidential",
+      },
+      "key": "classification",
+      "label": "t:Classification",
+      "sortable": true,
     },
     {
       "key": "created",

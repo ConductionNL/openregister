@@ -36,6 +36,7 @@ jest.mock('./sections/IntegrationRegistry.vue', () => ({ __esModule: true, defau
 jest.mock('./sections/FlowConfiguration.vue', () => ({ __esModule: true, default: { name: 'FlowConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/LlmConfiguration.vue', () => ({ __esModule: true, default: { name: 'LlmConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/LoadSheddingConfiguration.vue', () => ({ __esModule: true, default: { name: 'LoadSheddingConfiguration', props: ['pushStatus'], render: () => null } }))
+jest.mock('./sections/MachineCredentials.vue', () => ({ __esModule: true, default: { name: 'MachineCredentials', render: () => null } }))
 jest.mock('./sections/LogIntegrity.vue', () => ({ __esModule: true, default: { name: 'LogIntegrity', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/MultitenancyConfiguration.vue', () => ({ __esModule: true, default: { name: 'MultitenancyConfiguration', props: ['pushStatus'], render: () => null } }))
 jest.mock('./sections/OrganisationConfiguration.vue', () => ({ __esModule: true, default: { name: 'OrganisationConfiguration', props: ['pushStatus'], render: () => null } }))
@@ -184,7 +185,7 @@ describe('Settings', () => {
 		it('puts the overview on the first tab and every other section under its own tab', async () => {
 			const wrapper = await mountIt()
 			expect(sectionsIn(wrapper, 'default')).toEqual(['StatisticsOverview', 'RegisterDescriptors'])
-			expect(sectionsIn(wrapper, 'tab-access')).toEqual(['RbacConfiguration', 'PermissionMatrix', 'MultitenancyConfiguration', 'OrganisationConfiguration', 'ApiTokenConfiguration', 'ActionRights', 'ReadEventVisibilityConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-access')).toEqual(['RbacConfiguration', 'PermissionMatrix', 'MultitenancyConfiguration', 'OrganisationConfiguration', 'ApiTokenConfiguration', 'MachineCredentials', 'ActionRights', 'ReadEventVisibilityConfiguration'])
 			expect(sectionsIn(wrapper, 'tab-flows')).toEqual(['FlowConfiguration', 'WorkingCalendars'])
 			expect(sectionsIn(wrapper, 'tab-retention')).toEqual(['RetentionConfiguration', 'LogIntegrity', 'EdepotHostKeyConfiguration'])
 			expect(sectionsIn(wrapper, 'tab-search')).toEqual(['SearchConfiguration', 'FileConfiguration', 'LlmConfiguration', 'TranslationConfiguration'])
