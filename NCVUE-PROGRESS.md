@@ -324,3 +324,4 @@
 2026-11-29T12:34:14Z ncvue-3 only lane PR #2325 (vue3-apexcharts 1.11.3) unchanged (head cf889657, needs apexcharts>=5.10, main pins ^4.7.0, major UI-framework peer bump, already commented), left open; no other N%6==3 PRs (open: 2486 lane 2, 2381 lane 5, 2329 lane 1, 2325); main 7b890a72
 2026-11-29T12:49:11Z ncvue-2 #2486 (walkthrough coachmark + no buildiq on admin pages) merged main in, fixed stale CnSettingsBoardLook expectation + spec/doc, local green (lint 0 err, jest 3057/3057, build, dist checks), merged; main 3a471160. No other N%6==2 PRs (open: 2381 lane 5, 2329 lane 1, 2325 lane 3)
 2026-12-05T18:31:58Z ncvue-4 start (lane share: 2656, 2860, 2884; all base development, which is now 125 ahead of main)
+2026-12-05T18:32:15Z ncvue-4 start (lane share: 2656, 2860, 2884; all base development, which is now 125 ahead of main)
