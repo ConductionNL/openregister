@@ -754,7 +754,7 @@ class NotifierTest extends TestCase {
 	/**
 	 * The holder of a lapsing token is told which token and when it stops.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function testPrepareTokenGrantLapsing(): void {
 		$parsed = $this->renderSubject(
