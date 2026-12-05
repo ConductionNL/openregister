@@ -61,6 +61,7 @@ class SeedFromDirectory implements IRepairStep {
 	 *
 	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import the OpenRegister seed directory';
 	}//end getName()
@@ -74,6 +75,7 @@ class SeedFromDirectory implements IRepairStep {
 	 *
 	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$report = $this->importer->import();

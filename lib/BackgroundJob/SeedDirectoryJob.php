@@ -65,6 +65,7 @@ class SeedDirectoryJob extends RecordedTimedJob {
 	 *
 	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
+	#[\Override]
 	protected function runRecorded(mixed $argument): void {
 		$this->importer->importIfChanged();
 	}//end runRecorded()

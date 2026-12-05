@@ -196,6 +196,7 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function status(): string {
 		if ($this->problems !== []) {
 			return self::STATUS_FAILED;
@@ -219,6 +220,7 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function failures(): array {
 		$failures = [];
 		foreach ($this->files as $file) {
@@ -280,6 +282,7 @@ final class SeedReport implements SeedOutcomeInterface {
 	 *
 	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function summary(): string {
 		$line = sprintf(
 			'Seed %s: %d file(s), %d imported, %d skipped, %d failure(s)',

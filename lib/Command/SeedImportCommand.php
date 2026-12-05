@@ -58,6 +58,7 @@ class SeedImportCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:seed:import')
 			->setDescription(
@@ -76,6 +77,7 @@ class SeedImportCommand extends Command {
 	 *
 	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$report = $this->importer->import();
 		if ($report === null) {

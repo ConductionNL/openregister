@@ -99,6 +99,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 *
 	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
+	#[\Override]
 	public function import(): ?SeedReport {
 		return $this->run(onlyWhenChanged: false);
 	}//end import()
