@@ -956,7 +956,7 @@ export default {
 		 * bulk transition: the first row's register and schema.
 		 *
 		 * @param {Array} ids The selected row ids.
-		 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+		 * @spec openspec/specs/computed-fields/spec.md
 		 * @return {void}
 		 */
 		handleMassRecompute(ids) {
