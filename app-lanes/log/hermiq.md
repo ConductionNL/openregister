@@ -6,3 +6,4 @@ PHASE 2 BOARD COMPARISON
 2026-12-05T08:49:16Z BOARD: run 1 compared HmAdmin (admin-settings-tabs, the only screen touched) side by side; two differences need a decision (nc-vue version card fact list; instance answer-cache switch), recorded in admin-settings-tabs 2.2. hermiq#2202 merged.
 PHASE 3 TESTING
 2026-12-05T08:49:16Z run 2 start (development cab535d). Run 1 already merged hermiq#2203 (npm run lint was red on stale suppressions). New since run 1: Ruben's ANSWER on agents-sharing Task 5 (build the page half), or-02 quota handover, or-10 /graphs handoff, or-06 kill-switch relay.
+- 2026-12-05T08:50:56Z START agents-sharing-and-catalog-columns branch app-lane/hermiq/agents-sharing-and-catalog-columns (Task 5 page half, per Ruben's 08:25Z answer)

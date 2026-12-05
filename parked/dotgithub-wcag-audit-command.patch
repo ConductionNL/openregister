@@ -1,10 +1,10 @@
-From f5557864e00c256e36c110126bfa11461edbfda6 Mon Sep 17 00:00:00 2001
+From 109d547596ee76405198417d4fb9dcd2d9e205d1 Mon Sep 17 00:00:00 2001
 From: Ruben van der Linde <ruben@conduction.nl>
-Date: Mon, 30 Nov 2026 07:09:11 +0000
+Date: Sat, 5 Dec 2026 08:50:16 +0000
 Subject: [PATCH] feat(quality): wcag-audit-command runs an app's own WCAG
  audit on release builds [skip ci]
 
-New input wcag-audit-command (default empty, nothing changes for callers without it). In the Playwright job, shard 1, on a tag, a push to main or a manual dispatch, the command runs in the app directory against the job's Nextcloud; tests/axe/report.json and docs/compliance/wcag-2.1-aa-audit.md are then uploaded as the artefact wcag-audit-report, also when the command fails. For decidiq platform-accessibility-audit-report task 5. scripts/test-wcag-audit-step.py evaluates the shipped guards per case, with a positive control, wired into quality-resolve-probe.
+New input wcag-audit-command (default empty, nothing changes for callers without it). In the Playwright job, shard 1, on a tag, a push to main or a manual dispatch, the command runs in the app directory against the job's Nextcloud; tests/axe/report.json and docs/compliance/wcag-2.1-aa-audit.md are then uploaded as the artefact wcag-audit-report, also when the command fails. For decidiq platform-accessibility-audit-report task 5. scripts/test-wcag-audit-step.py evaluates the shipped guards per case, with a positive control, wired into quality-resolve-probe. Refreshed onto main 277d26b (the 30 Nov patch no longer applied to quality-resolve-probe.yml).
 
 Assisted-by: ClaudeCode:claude-opus-5-5
 ---
@@ -15,7 +15,7 @@ Assisted-by: ClaudeCode:claude-opus-5-5
  create mode 100644 scripts/test-wcag-audit-step.py
 
 diff --git a/.github/workflows/quality-resolve-probe.yml b/.github/workflows/quality-resolve-probe.yml
-index f00f57a..0d8bcdf 100644
+index b06437c..3cda428 100644
 --- a/.github/workflows/quality-resolve-probe.yml
 +++ b/.github/workflows/quality-resolve-probe.yml
 @@ -229,6 +229,16 @@ jobs:
@@ -32,11 +32,11 @@ index f00f57a..0d8bcdf 100644
 +      - name: "Assert the WCAG audit runs on release builds only"
 +        run: python3 scripts/test-wcag-audit-step.py .github/workflows/quality.yml
 +
-   quality-test-counts:
-     name: "The report's test counts read real tool output"
+   phpunit-shard-plan:
+     name: "A sharded PHPUnit run cannot lose a test file"
      runs-on: ubuntu-latest
 diff --git a/.github/workflows/quality.yml b/.github/workflows/quality.yml
-index d014c86..48928b7 100644
+index 89a7e98..c70ab12 100644
 --- a/.github/workflows/quality.yml
 +++ b/.github/workflows/quality.yml
 @@ -361,6 +361,16 @@ on:
@@ -56,7 +56,7 @@ index d014c86..48928b7 100644
        axe-routes:
          description: "Newline- or comma-separated paths to run axe against, relative to the instance root (e.g. '/index.php/apps/openregister/,/index.php/apps/openregister/#/schemas'). Empty means the app's own root route. A path that answers HTTP >= 400 is a hard failure, not an empty result: axe would otherwise analyse Nextcloud's error page and report it as clean. Settings-only apps have no root route and MUST set this."
          required: false
-@@ -6981,6 +6991,40 @@ jobs:
+@@ -7959,6 +7969,40 @@ jobs:
            retention-days: 14
            if-no-files-found: error
  

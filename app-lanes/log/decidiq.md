@@ -1,3 +1,7 @@
 # decidiq app lane (account C)
 - 2026-12-05T08:49:31Z scope: 4 open changes on development bfa00f5e: approval-routes-on-flow-user-tasks (1), configurable-types-domain-model (2), decision-types-as-configuration (1), platform-accessibility-audit-report (6)
 PHASE 1 BUILD
+- 2026-12-05T08:50:43Z BUILD: no buildable code task in scope. .github task 5 patch refreshed (parked/dotgithub-wcag-audit-command.patch, APPLY PLEASE queued); task 6 waits on it (an unknown input to the reusable workflow would fail decidiq's CI). Old-engine delete, 3.4, 4.1 blocked (NOTEs in COORDINATOR-QUEUE.md).
+PHASE 2 BOARD COMPARISON
+- 2026-12-05T08:50:43Z BOARD COMPARISON: no screen changed by this lane; 1.24 (coloured widget icons, from nextcloud-vue 2.312.0-dev.7 titleIconVariant default primary) checked live in TESTING
+PHASE 3 TESTING
