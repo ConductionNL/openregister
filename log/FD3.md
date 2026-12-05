@@ -374,3 +374,4 @@ NOTE PIN frankendesk LAUNCHPAD_REF=cc19e35c271529d6b76dfe30cec33291ef1751b1
 2026-12-05T14:45:34Z thematiq#2986 MERGED as d3f4b39a66e6cf50bcb14179c489be3bf527fd00 (by FD3): frankendesk set only, greeting band padding the bleed alone (drop + 4px made obsolete by #2981), greeting back at x 112. Full vitest 2883 OK, stylelint clean.
 NOTE PIN frankendesk THEMATIQ_REF=d3f4b39a66e6cf50bcb14179c489be3bf527fd00
 RUNNING 2026-12-05T14:45:34Z
+MEASURING frankendesk run 47532344437 (boards frankendesk-DqCases,-LpToday,-LpTeamLead,-DqCase; thematiq d3f4b39 = #2982 #2986, launchpad cc19e35 = #3548, dossiq 00d5cea). RUNNING 2026-12-05T14:45:56Z
