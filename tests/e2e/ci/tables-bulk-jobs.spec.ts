@@ -13,6 +13,11 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * rest, and the API then reads `hoog` on every record. The browser sends one bulk
  * job, never a save per row.
  *
+ * Export runs the same way: with every row ticked and "Select all N matching"
+ * on, Export sends one bulk job whose selection is the page's query (not the
+ * ids on screen), and the CSV under Exports in the user's Files fills with
+ * every matching record, not only the page.
+ *
  * Hermetic: it creates its own schema, register and records through the API
  * and removes them. Runs as the administrator from the shared storage state.
  *
@@ -178,5 +183,61 @@ test.describe('Tables page bulk jobs', () => {
 			return ((await after.json()).results ?? []).map((o: { prioriteit?: string }) => o.prioriteit)
 		}, { timeout: 30_000 }).toEqual(ROWS.map(() => 'hoog'))
 		expect(rowSaves, 'one job, never a save per row').toHaveLength(0)
+	})
+
+	test('Export sends the filtered set as one job and fills one CSV in Files', async ({ page }) => {
+		// More records than one page of ten, so "Select all N matching" is offered.
+		for (let i = 0; i < 9; i++) {
+			const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Extra ${i}`, prioriteit: 'laag' } })
+			expect(created.status(), await created.text()).toBe(201)
+			const body = await created.json()
+			uuids.push(String(body['@self']?.id ?? body.id))
+		}
+		const total = uuids.length
+		const jobPosts: Array<Record<string, unknown>> = []
+		page.on('request', (req) => {
+			if (req.method() === 'POST' && /\/bulk-jobs(\?.*)?$/.test(req.url())) {
+				jobPosts.push(req.postDataJSON())
+			}
+		})
+
+		await page.goto('/index.php/apps/openregister/tables')
+		await clearDialogs(page)
+		await pick(page, 0, REGISTER_TITLE)
+		await pick(page, 1, SCHEMA_TITLE)
+		const pageSize = page.locator('.cn-pagination__page-size-select')
+		await pageSize.click()
+		await page.getByRole('option', { name: '10', exact: true }).click()
+		await expect(page.locator('table tbody tr')).toHaveCount(10)
+
+		await page.locator('table thead input[type="checkbox"]').first().check({ force: true })
+		const strip = page.locator('[data-testid="cn-selection-strip"]')
+		await strip.locator('[data-testid="cn-select-all-matching"]').click()
+		await expect(strip.locator('[data-testid="cn-select-page-only"]')).toBeVisible()
+
+		await page.getByRole('button', { name: 'Export', exact: true }).first().click()
+		const dialog = page.locator('[data-testid-modal="cn-mass-export-dialog"]').first()
+		await expect(dialog).toBeVisible({ timeout: 30_000 })
+		await page.locator('.cn-mass-export, [data-testid-modal="cn-mass-export-dialog"]').getByRole('button', { name: 'Export' }).last().click()
+		await expect(page.locator('[data-testid-modal="cn-mass-export-dialog"][data-testid-phase="result"]')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(/fills Exports\/.+\.csv in your Files/)).toBeVisible()
+
+		expect(jobPosts).toHaveLength(1)
+		const job = jobPosts[0]
+		expect(job.action).toBe('openregister:export-selection')
+		expect(job.selection, 'the selection is the query, not the ids on screen').toHaveProperty('query')
+		expect(job.selection).not.toHaveProperty('ids')
+		const fileName = String((job.parameters as { fileName: string }).fileName)
+
+		const dav = `/remote.php/dav/files/${ADMIN}/Exports/${fileName}.csv`
+		await expect.poll(async () => {
+			const file = await api.get(dav)
+			if (file.status() !== 200) {
+				return -1
+			}
+			const csv = await file.text()
+			return uuids.filter((uuid) => csv.includes(uuid)).length
+		}, { timeout: 90_000, message: 'the CSV holds every matching record, not only the page' }).toBe(total)
+		await api.delete(dav)
 	})
 })
