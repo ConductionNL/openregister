@@ -185,7 +185,7 @@ class SurveyRecordsTest extends TestCase {
 		$this->tables->expects($this->once())->method('findAllListed')
 			->with($this->callback(
 				fn (MagicListRequest $request): bool => $request->table->schema->getSlug() === 'surveyQuestion'
-					&& $request->query->filters === ['object->survey' => 's-1']
+					&& $request->query->filters === ['survey' => 's-1', '_rbac' => false, '_multitenancy' => false]
 					&& $request->query->limit === SurveyRecords::QUESTION_CAP
 			))
 			->willReturn([
@@ -214,7 +214,7 @@ class SurveyRecordsTest extends TestCase {
 			->with($this->callback(
 				fn (MagicListRequest $request): bool => $request->table->schema->getSlug() === 'surveyAnswerSet'
 					&& $request->query->limit === 1
-					&& $request->query->filters === ['object->survey' => 's-1']
+					&& $request->query->filters === ['survey' => 's-1', '_rbac' => false, '_multitenancy' => false]
 			))
 			->willReturnOnConsecutiveCalls([self::object(schema: '13', uuid: 'as-1')], []);
 
@@ -231,7 +231,7 @@ class SurveyRecordsTest extends TestCase {
 		$this->tables->expects($this->once())->method('findAllListed')
 			->with($this->callback(
 				fn (MagicListRequest $request): bool => $request->table->schema->getSlug() === 'surveyInvitation'
-					&& $request->query->filters === ['object->respondent' => 'jan@example.org']
+					&& $request->query->filters === ['respondent' => 'jan@example.org', '_rbac' => false, '_multitenancy' => false]
 					&& $request->query->limit === SurveyRecords::INVITATION_CAP
 			))
 			->willReturn([self::object(schema: '12', uuid: 'i-1')]);

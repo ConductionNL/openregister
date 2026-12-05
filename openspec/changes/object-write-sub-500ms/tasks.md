@@ -256,16 +256,41 @@ that number is read, so "done" is a measurement rather than an opinion.
       declared schema's table — is still worth doing for read paths, and is
       NOT done. It is folded into task 6.
 
-- [ ] **Task 6 — replace the global fan-out with an index table.**
+- [x] **Task 6 — replace the global fan-out with an index table.**
       For genuinely untyped references, `oc_openregister_object_index
       (uuid, slug, uri, register_id, schema_id, deleted_at)`, maintained on
       write, so an unknown reference is one index probe. Backfill migration +
       a repair step for existing rows. The 2,728-branch `UNION ALL` is then
       deleted, not optimised — 86 % of its cost is planning, which no index
       can touch.
-      5 Dec: still open. Not started in the or-10 lane: it needs a new table,
-      write-path maintenance on every create/update/delete, a backfill
-      migration and a repair step, which did not fit after tasks 7, 2 and 3.
+      (Done 5 Dec: `openregister_object_index (uuid, slug, uri, register_id,
+      schema_id, deleted_at)`, migration `Version1Date20261205150000`, read
+      and kept by `Db\ObjectIndexMapper`. Maintained at the SQL chokepoints
+      of the magic tables: MagicMapper's row insert, row update, claimed
+      update, slug fill, hard delete, batched and by-uuid soft delete,
+      restore, delete-all (re-copies the table) and the bulk upsert and
+      expiry purge in `MagicBulkHandler`. A maintenance write runs in a
+      savepoint inside the object write's transaction and never fails it: a
+      failure is logged and marks the index incomplete. The two raw SQL row
+      movers (`SchemaTableMigrator`, `openregister:dedup-collided-schemas`)
+      mark it incomplete too. Backfill: `Service\ObjectIndexBackfill` copies
+      every magic table (one transaction per table, resumable cursor), started
+      by the post-migration repair step `BackfillObjectIndex` (one minute),
+      finished by `ObjectIndexBackfillJob` (every ten minutes while
+      incomplete), or at once with `occ openregister:object-index:rebuild
+      [--restart]`; the last table copied marks the index complete.
+      `MagicMapper::findAcross()` probes the index (uuid, then uuid or slug,
+      then uri) and fetches from the one table it names; with a complete
+      index a miss is not found, and no union is built. Tests:
+      `ObjectIndexMapperTest` (11), `ObjectIndexBackfillTest` (5),
+      `MagicMapperObjectIndexMaintenanceTest` (4),
+      `MagicMapperFindAcrossAllMagicTablesTest` (+5, 20 in all).
+      DECISION (or-10): the `UNION ALL` scan is not deleted. It runs only
+      while the index is incomplete (before the backfill finishes, or after a
+      failed maintenance write), so no object becomes unfindable mid-upgrade,
+      and for a purely numeric identifier, which the scan also matches against
+      each table's own `_id` and the index does not hold. `object_index_reads=0`
+      switches index reads off.)
 
 ## Transaction and post-write work
 

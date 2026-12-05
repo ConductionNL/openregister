@@ -107,7 +107,7 @@ Every change to an object's files SHALL require update on that object, decided b
 
 ### Requirement: Existing files move into OpenRegister's own account (REQ-OFOA-004)
 
-On upgrade the system SHALL move every managed register and object folder that sits in a person's home into the `openregister` account's home. The move SHALL keep every file id and folder id. Tags, OpenRegister file records, extracted text and published links SHALL keep working on the moved files. A folder the step cannot move SHALL stay where it is, SHALL be logged and SHALL be counted. The step SHALL NOT delete any file. Running the step again SHALL move only what is left. The step SHALL move files on local storage only. On any other storage backend, or with server-side encryption on, it SHALL move nothing there, SHALL leave the files where they are and SHALL tell the admin why. The step SHALL set the `openregister` account's quota to unlimited unless an admin already set one.
+On upgrade the system SHALL move every managed register and object folder that sits in a person's home into the `openregister` account's home. The move SHALL keep every file id and folder id. Tags, OpenRegister file records, extracted text and published links SHALL keep working on the moved files. A folder the step cannot move SHALL stay where it is, SHALL be logged and SHALL be counted. The step SHALL NOT delete any file. Running the step again SHALL move only what is left. The step SHALL move files on local storage only. On any other storage backend, or with server-side encryption on, it SHALL move nothing there, SHALL leave the files where they are and SHALL tell the admin why. The step SHALL set the `openregister` account's quota to unlimited unless an admin already set one. Until a run of the step leaves no folder behind, the system SHALL treat an `Open Registers` tree in any home as managed; once a run leaves nothing behind and is not refused, the system SHALL treat only the `openregister` account's home as managed, until a later run leaves a folder behind again.
 
 #### Scenario: An intake's attachments migrate
 
@@ -142,6 +142,15 @@ On upgrade the system SHALL move every managed register and object folder that s
 - **AND** the step reports it in its count of folders left
 - **AND** a later run moves it once it can
 - @e2e exclude {failure and retry path; covered by PHPUnit on the repair step}
+
+#### Scenario: A clear run narrows the managed tree to the openregister home
+
+- **GIVEN** a run of the migration step that left no folder behind and was not refused
+- **WHEN** a node under `/alice/files/Open Registers/` is checked
+- **THEN** it is not treated as a managed folder
+- **AND** a node under `/openregister/files/Open Registers/` still is
+- **AND** while any run leaves a folder behind, or is refused, both forms stay managed
+- @e2e exclude {internal path rule; covered by PHPUnit on FolderManagementHandler and the repair step}
 
 #### Scenario: Migration on object storage refuses and explains
 
