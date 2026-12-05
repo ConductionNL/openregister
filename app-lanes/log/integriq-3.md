@@ -1,2 +1,10 @@
 - 2026-12-05T22:36:41Z run start (integriq-3-20261205T223608); first run of this lane, no scope file: integriq changes no other lane leases
 PHASE 1 BUILD
+- 2026-12-05T22:37:52Z BUILD survey: all 30 open integriq changes (every one in integriq-1/-2 scope, both DONE) keep only blocked tasks: external creds/systems (Logius, Haal Centraal, M365, Mollie, ORS, Power BI, DSO STAM, GO/iBabs, WOO env, i-Navigator, CORV/GGK), CI-green-on-development rows, live drains/instance runbooks (retire-integriq-flow-schema 4.x per 29 Nov decision, opt-outs 4.1, open-formulieren 1.4, flow-native 3.4), Outlook pane product decision (left unbuilt, conservative), OpenRegister store-over-federated-config, a human manual test (scim); sandboxed-tenant-scripts leased by portaliq-overflow. Nothing startable
+PHASE 2 BOARD COMPARISON
+- 2026-12-05T22:37:52Z no screen touched this lane
+PHASE 3 TESTING
+- 2026-12-05T22:37:52Z nothing built by this lane; integriq-2 testing-pass 15:57Z covers the scope (check:strict 0, lint 0)
+PHASE 4 ARCHIVE
+- 2026-12-05T22:37:52Z no change has every task ticked; nothing to archive
+DONE
