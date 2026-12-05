@@ -2,15 +2,16 @@
 	<ClearTableDialog
 		:open="open"
 		:clearing="clearing"
-		name="Confirm Clear Search Trails"
-		heading="Confirm Clear All Search Trails"
-		description="This operation will permanently delete all search trail logs from the database. This action cannot be undone."
-		:countText="`Current search trails: ${totalSearchTrails}`"
+		:name="t('openregister', 'Clear search trails')"
+		:heading="t('openregister', 'Clear all search trails?')"
+		:description="t('openregister', 'All search trails will be permanently deleted. This action cannot be undone.')"
+		:countText="t('openregister', 'Current search trails: {count}', { count: totalSearchTrails })"
 		@closing="$emit('closing')"
 		@confirm="$emit('confirm')" />
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import ClearTableDialog from './ClearTableDialog.vue'
 
 export default {
@@ -23,5 +24,9 @@ export default {
 	},
 
 	emits: ['closing', 'confirm'],
+
+	methods: {
+		t,
+	},
 }
 </script>
