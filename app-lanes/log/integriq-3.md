@@ -14,3 +14,4 @@ DONE
 - 2026-12-05T22:45:30Z MERGED integriq#4372 (c95f0ad9, development): vitest red on development fixed (actionFormStylesGolden did not list ScriptForm.vue from #4371); vitest 220/220 files, 2684 tests; test:l10n OK. No lease needed (snapshot only, sandboxed-tenant-scripts code untouched).
 - 2026-12-05T22:54:02Z integriq development PHP unit suite green (11633 tests, 10 skipped) at ff9929e3
 - 2026-12-05T22:54:02Z MERGED pipelinq#4667 (6bd0e15a, development): vitest red fixed (simpleTicketPage spec still listed assign-to-me as a header action after #4653 made it the declared action via actionsFrom/actionsInclude); vitest 788/788 files, 5896 tests; test:l10n OK
+- 2026-12-05T23:01:58Z MERGED launchpad#3584 (efc39169, development): vitest red fixed (placementReading golden lacked #3573's one-row weather styles, re-recorded with RECORD_GOLDEN=1, 62 lines added, none removed); vitest 551/551 files, 5102 tests. portaliq has no unit runner (e2e only)
