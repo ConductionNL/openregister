@@ -222,6 +222,19 @@ final class CoreListenerRegistrar {
 	}//end stateDeleteGuard()
 
 	/**
+	 * A move takes the row away without a delete: a state that refuses delete refuses it there as well.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function stateLeavingGuard(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectLeavingEvent::class, StateDeleteGuardListener::class);
+	}//end stateLeavingGuard()
+
+	/**
 	 * A move takes the row away without a delete: a code-list value others hold is refused there as well.
 	 *
 	 * @param IRegistrationContext $context The registration context.

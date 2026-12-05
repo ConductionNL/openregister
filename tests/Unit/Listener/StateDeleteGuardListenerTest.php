@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
+use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Listener\StateDeleteGuardListener;
 use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
@@ -147,6 +148,16 @@ final class StateDeleteGuardListenerTest extends TestCase {
 		$this->listener->handle($event);
 
 		$this->assertFalse($event->isPropagationStopped());
+	}
+
+	public function testAMoveOutOfTheSchemaIsRefusedAsADelete(): void {
+		$this->schemaMapper->method('find')->willReturn($this->schemaWithStates(['signed' => ['refusesDelete' => true]]));
+		$object = $this->deleting('signed')->getObject();
+
+		$event = new ObjectLeavingEvent(object: $object);
+		$this->listener->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
 	}
 
 	public function testAnotherStateLetsTheDeleteThrough(): void {

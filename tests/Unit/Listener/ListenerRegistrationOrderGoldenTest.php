@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 286;
+	private const LISTENER_COUNT = 287;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -63,10 +63,10 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * (history-schema-and-settings-edits-audited), after the register events (count 284 -> 287).
 	 * Then TalkAppScriptListener in FlowsListenerRegistrar (files-leaf-save-to-object, 287 -> 288).
 	 * Then SearchIndexListener on ObjectCreated/Updated/DeletedEvent (unified-search-index-table, 282 -> 285 counted here).
-	 * Then StateDeleteGuardListener on ObjectDeletingEvent, after ObjectStateDeleteGuardListener
-	 * (lifecycle-state-refuses-delete, 285 -> 286).
+	 * Then StateDeleteGuardListener on ObjectDeletingEvent, after ObjectStateDeleteGuardListener, and on
+	 * ObjectLeavingEvent after the concept leaving guard (lifecycle-state-refuses-delete, 285 -> 287).
 	 */
-	private const SEQUENCE_SHA256 = '752639c7ce27a808807ba1718eb0404a10563f6b3c56fe27c5bd379c26171f8b';
+	private const SEQUENCE_SHA256 = 'faf52ed8aea8a20e478d29476d81eec6b4bf338ca69203cebdc8a1d7d8a64921';
 
 	/**
 	 * The registration calls, in call order, with every argument.

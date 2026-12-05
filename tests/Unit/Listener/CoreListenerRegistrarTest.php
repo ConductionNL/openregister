@@ -73,6 +73,7 @@ final class CoreListenerRegistrarTest extends TestCase {
 			'objectStateDeleteGuard' => ['objectStateDeleteGuard', [[ObjectDeletingEvent::class, ObjectStateDeleteGuardListener::class]]],
 			'stateDeleteGuard' => ['stateDeleteGuard', [[ObjectDeletingEvent::class, \OCA\OpenRegister\Listener\StateDeleteGuardListener::class]]],
 			'conceptLeavingGuard' => ['conceptLeavingGuard', [[ObjectLeavingEvent::class, ConceptDeleteGuardListener::class]]],
+			'stateLeavingGuard' => ['stateLeavingGuard', [[ObjectLeavingEvent::class, \OCA\OpenRegister\Listener\StateDeleteGuardListener::class]]],
 			'uniqueConstraints' => ['uniqueConstraints', [[ObjectCreatingEvent::class, UniqueConstraintListener::class], [ObjectUpdatingEvent::class, UniqueConstraintListener::class]]],
 			'identityGuard' => ['identityGuard', [[ObjectUpdatingEvent::class, IdentityGuardListener::class]]],
 			'grantableRights' => ['grantableRights', [[SchemaCreatedEvent::class, GrantableRightsInvalidationListener::class], [SchemaUpdatedEvent::class, GrantableRightsInvalidationListener::class], [SchemaDeletedEvent::class, GrantableRightsInvalidationListener::class]]],

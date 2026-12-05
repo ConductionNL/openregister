@@ -703,6 +703,7 @@ final class ListenerRegistrar {
 	private static function registerLeavingGuards(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectLeavingEvent::class, WorkingCalendarDeleteGuardListener::class);
 		CoreListenerRegistrar::conceptLeavingGuard(context: $context);
+		CoreListenerRegistrar::stateLeavingGuard(context: $context);
 	}//end registerLeavingGuards()
 
 	/**
