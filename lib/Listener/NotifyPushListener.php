@@ -53,6 +53,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
+use OCA\OpenRegister\Listener\Support\CollectionHint;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
 use OCA\OpenRegister\Push\PushChannels;
 use OCA\OpenRegister\Service\Object\ObjectReadersInterface;
@@ -170,6 +171,30 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	}//end handle()
 
 	/**
+	 * The action of an update: a soft delete (an update that sets `deleted`) leaves its
+	 * collection and a restore (one that clears it) joins it again.
+	 *
+	 * @param ObjectUpdatedEvent $event The update.
+	 *
+	 * @return string `delete` for a soft delete, `create` for a restore, else `update`.
+	 *
+	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 */
+	private function updateAction(ObjectUpdatedEvent $event): string {
+		$wasDeleted = empty($event->getOldObject()?->getDeleted()) === false;
+		$isDeleted  = empty($event->getNewObject()->getDeleted()) === false;
+		if ($wasDeleted === $isDeleted) {
+			return 'update';
+		}
+
+		if ($isDeleted === true) {
+			return 'delete';
+		}
+
+		return 'create';
+	}//end updateAction()
+
+	/**
 	 * Accumulate the object's collection in batch mode, else push it now.
 	 *
 	 * @param NotifyPushRun $run The queue, action and object.
@@ -225,7 +250,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 		}
 
 		if ($event instanceof ObjectUpdatedEvent) {
-			return ['update', $event->getObject()];
+			return [$this->updateAction(event: $event), $event->getObject()];
 		}
 
 		if ($event instanceof ObjectDeletedEvent) {
@@ -271,9 +296,23 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	private function dispatchPushes(NotifyPushRun $run): void {
 		$run->payload = $this->lifecyclePayload(action: $run->action, object: $run->object);
 		$run->readers = $this->permissionHandler->getReadableByUsers(object: $run->object);
+		if ($run->readers === []) {
+			// No resolved readers: only an open object's collection is hinted (CollectionHint).
+			$this->markPushAvailable(
+				pushed: $this->platform->hint->toOpenCollection(
+					queue: $run->queue,
+					readers: $this->permissionHandler,
+					object: $run->object,
+					channel: $this->platform->hint->channelFor(payload: $run->payload),
+					payload: $run->payload
+				)
+			);
+			return;
+		}
+
 		$pushed = $this->pushToUsers(run: $run, channel: PushChannels::OR_OBJECT . '-' . $run->payload['uuid']);
 
-		$collectionChannel = $this->collectionChannel(payload: $run->payload);
+		$collectionChannel = $this->platform->hint->channelFor(payload: $run->payload);
 		if ($collectionChannel !== null) {
 			$pushed = ($this->pushToUsers(run: $run, channel: $collectionChannel) || $pushed);
 		}
@@ -299,27 +338,6 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 			'version' => $object->getVersion(),
 		];
 	}//end lifecyclePayload()
-
-	/**
-	 * The collection channel a lifecycle push is also sent on.
-	 *
-	 * Emit collection event on create and delete (not on update to avoid noise),
-	 * and only when both slugs resolved.
-	 *
-	 * @param array{action: string, register: string|null, schema: string|null, uuid: string|null, version: mixed} $payload The push body.
-	 *
-	 * @return string|null Null when the push has no collection channel.
-	 */
-	private function collectionChannel(array $payload): ?string {
-		if (in_array($payload['action'], ['create', 'delete'], true) === false
-			|| $payload['register'] === null
-			|| $payload['schema'] === null
-		) {
-			return null;
-		}
-
-		return PushChannels::OR_COLLECTION . '-' . $payload['register'] . '-' . $payload['schema'];
-	}//end collectionChannel()
 
 	/**
 	 * Push one message to each of the run's readers on one channel.
@@ -457,54 +475,25 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 * }
 	 * ```
 	 *
-	 * The flush is a broadcast: collection events carry no per-user targeting
-	 * (payload is slugs + action only); clients refetch through the RBAC-filtered
-	 * REST API, so no data can leak to unauthorised subscribers.
+	 * The flush is a collection hint: the payload is slugs + action only, and
+	 * clients refetch through the RBAC-filtered REST API, so no data can leak to
+	 * unauthorised subscribers. The push server refuses a message without a
+	 * `user`, so the hint goes to each user of the given CollectionHint's audience.
 	 *
-	 * @param object $queue Resolved IQueue instance.
+	 * @param object         $queue Resolved IQueue instance.
+	 * @param CollectionHint $hint  Sends the hints; without an audience one user-less push per pair.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/realtime-updates/spec.md
+	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
 	 */
-	public static function flushBatch(object $queue): void {
-		foreach (self::$batchedCollections as $entry) {
-			self::broadcastCollection(queue: $queue, entry: $entry);
-		}
+	public static function flushBatch(object $queue, CollectionHint $hint=new CollectionHint()): void {
+		$hint->flush(queue: $queue, entries: array_values(self::$batchedCollections));
 
 		self::$batchedCollections = [];
 		self::$seen = [];
 
 	}//end flushBatch()
-
-	/**
-	 * Broadcast one accumulated collection change.
-	 *
-	 * Batch flush is a collection-wide signal that does not target a specific
-	 * reader set. We omit the `user` field; notify_push treats this as a
-	 * broadcast to every connected client subscribed to the collection
-	 * channel. Clients that don't have access to the underlying objects
-	 * simply ignore the event when they refetch and the API returns an
-	 * empty page.
-	 *
-	 * @param object                                 $queue Resolved IQueue instance.
-	 * @param array{register: string, schema: string} $entry The accumulated pair.
-	 *
-	 * @return void
-	 */
-	private static function broadcastCollection(object $queue, array $entry): void {
-		$queue->push(
-			'notify_custom',
-			[
-				'message' => PushChannels::OR_COLLECTION . '-' . $entry['register'] . '-' . $entry['schema'],
-				'body' => [
-					'action' => 'batch',
-					'register' => $entry['register'],
-					'schema' => $entry['schema'],
-				],
-			]
-		);
-	}//end broadcastCollection()
 
 	/**
 	 * Lazily resolve the IQueue from the container.
