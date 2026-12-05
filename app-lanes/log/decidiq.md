@@ -10,3 +10,4 @@ PHASE 3 TESTING
 - 2026-12-05T09:06:05Z START platform-accessibility-audit-report branch app-lane/decidiq/platform-accessibility-audit-report
 - 2026-12-05T09:10:09Z MERGED nextcloud-vue#2846 (33a281f0) data widget relation skeleton role=img (aria-prohibited-attr on meeting detail)
 - 2026-12-05T09:16:23Z MERGED decidiq#2643 (08016012) a11y: calendar grid rows + contrast, dashboard list items, scan report survives worker restarts. Live scan with nc-vue development: 12 pass, 2 skipped, 0 fail. decidiq needs npm i @conduction/nextcloud-vue@dev once a -dev after f43c2b5e/33a281f0 is out (now dev.13).
+- 2026-12-05T09:18:08Z MERGED decidiq#2644 (2db30925) configurable-types-domain-model 1.24 ticked (board DcDashboard has no icons; library colours header icons by default)
