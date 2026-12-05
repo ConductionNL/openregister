@@ -2464,8 +2464,42 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getLogs(string $uuid, array $filters=[], bool $_rbac=true, bool $_multitenancy=true): array
     {
-        return $this->getHandler->findLogs(object: $this->objectMapper->find($uuid), filters: $filters);
+        return $this->getHandler->findLogs(object: $this->logsSubject(uuid: $uuid, filters: $filters), filters: $filters);
     }//end getLogs()
+
+    /**
+     * The object whose trail getLogs() reads.
+     *
+     * Looked up in one table when the caller names it (the filters' register and
+     * schema, else the pair set on this service), instead of across every magic
+     * table. A miss there falls back to the scan: a moved object keeps its uuid.
+     *
+     * @param string $uuid    The object's uuid.
+     * @param array  $filters The getLogs() filters.
+     *
+     * @return ObjectEntity The object.
+     *
+     * @throws OcpDoesNotExistException When no table holds it.
+     */
+    private function logsSubject(string $uuid, array $filters): ObjectEntity
+    {
+        try {
+            $register = $this->currentRegister;
+            $schema   = $this->currentSchema;
+            if (is_scalar($filters['register'] ?? null) === true && is_scalar($filters['schema'] ?? null) === true) {
+                $register = $this->registerMapper->find(id: (string) $filters['register'], _rbac: false, _multitenancy: false);
+                $schema   = $this->schemaMapper->find(id: (string) $filters['schema'], _rbac: false, _multitenancy: false);
+            }
+
+            if ($register !== null && $schema !== null) {
+                return $this->objectMapper->find(identifier: $uuid, register: $register, schema: $schema);
+            }
+        } catch (OcpDoesNotExistException) {
+            // Not in the named table (or no such table): scan below.
+        }
+
+        return $this->objectMapper->find($uuid);
+    }//end logsSubject()
 
     /**
      * Saves an object from an array or ObjectEntity.
