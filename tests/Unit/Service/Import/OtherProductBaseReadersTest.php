@@ -144,6 +144,14 @@ final class OtherProductBaseReadersTest extends TestCase {
 		$this->assertFalse($taken->rows['recT3']['Afgerond']);
 	}
 
+	#[DataProvider('readers')]
+	public function testRecordViewsAreReadAndFormsLeftOut(BaseSetReaderInterface $reader, string $fixture): void {
+		$set = $reader->read(self::FIXTURES.$fixture);
+
+		$this->assertSame(['Alle taken', 'Per status'], $set->table('Taken')->views);
+		$this->assertSame([], $set->table('Projecten')->views);
+	}
+
 	public function testAMissingFileIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('cannot be read');

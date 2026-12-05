@@ -167,7 +167,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		return new BaseTable(name: self::name(item: $table), columns: $columns, rows: $rows);
+		return new BaseTable(name: self::name(item: $table), columns: $columns, rows: $rows, views: BaseTable::viewNames(views: ($table['views'] ?? [])));
 	}//end table()
 
 	/**
