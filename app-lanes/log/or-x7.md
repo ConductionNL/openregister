@@ -25,3 +25,4 @@
 - 2026-12-05T22:54:42Z MERGED OVERFLOW openregister#12515 (0203382f): HardeningSettingsService::normaliseOrigin accepted/refused (14 tests, 4/4 mutations); a bare trailing slash is refused today and left unpinned (product call). Run total: 22 PRs (#12493-#12503, #12505-#12515). Lease released.
 - 2026-12-05T22:55:43Z MERGED OVERFLOW openregister#12516 (d3198d98): ObjectActionSecrets redactLog/redactItems (3 tests, 3/3 mutations).
 - 2026-12-05T22:55:43Z RUN END or-x7 run 1 (final): 23 PRs merged into openregister main (#12493-#12503, #12505-#12516). tasks.md progress recorded up to #12510; #12512-#12516 in this log only (next run: add one progress line). No lease held.
+- 2026-12-05T23:11:46Z RUN START or-x7 run 2 (or-x7-20261205T231124-b5503991); continue OVERFLOW openregister/unit-test-coverage on branch app-lane/or-x7/unit-test-coverage (lease re-taken)
