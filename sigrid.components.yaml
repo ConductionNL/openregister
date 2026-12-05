@@ -1301,6 +1301,7 @@ components:
       - ".*/lib/Service/Schemas/UniqueConflict[.]php"
       - ".*/lib/Service/Schemas/UniqueConstraintEvaluator[.]php"
       - ".*/lib/Service/Schemas/UniqueConstraintEvaluatorInterface[.]php"
+      - ".*/lib/Service/Search/ContentSnippetFinder[.]php"
       - ".*/lib/Service/Search/ContentSnippetSource[.]php"
       - ".*/lib/Service/Search/DictionaryExpansion[.]php"
       - ".*/lib/Service/Search/DictionaryStopwords[.]php"

@@ -74,12 +74,12 @@ class SearchSnippetAttacherContentTest extends TestCase {
 	/**
 	 * @return array<string, mixed>
 	 */
-	private function result(string $titel): array {
+	private function searchResult(string $titel): array {
 		return ['results' => [['@self' => ['id' => 'u-1', 'schema' => 7, 'matchedFileId' => 21], 'titel' => $titel]]];
 	}
 
 	public function testAChunkOnlyRowGetsTheContentSnippet(): void {
-		$result = $this->attacher()->attach(result: $this->result('Nota'), query: ['_search' => 'kapvergunning', '_snippet' => 'true']);
+		$result = $this->attacher()->attach(result: $this->searchResult('Nota'), query: ['_search' => 'kapvergunning', '_snippet' => 'true']);
 
 		$this->assertSame(
 			['source' => 'content', 'fileId' => 21, 'text' => 'De nota over de <mark>kapvergunning</mark>.'],
@@ -88,19 +88,19 @@ class SearchSnippetAttacherContentTest extends TestCase {
 	}
 
 	public function testAPropertyPassageWinsOverTheContent(): void {
-		$result = $this->attacher()->attach(result: $this->result('Kapvergunning Dorpsstraat'), query: ['_search' => 'kapvergunning', '_snippet' => 'true']);
+		$result = $this->attacher()->attach(result: $this->searchResult('Kapvergunning Dorpsstraat'), query: ['_search' => 'kapvergunning', '_snippet' => 'true']);
 
 		$this->assertSame('property', $result['results'][0]['@self']['snippet']['source']);
 	}
 
 	public function testWithoutAFinderAContentHitGetsNoSnippet(): void {
-		$result = $this->attacher(withFinder: false)->attach(result: $this->result('Nota'), query: ['_search' => 'kapvergunning', '_snippet' => 'true']);
+		$result = $this->attacher(withFinder: false)->attach(result: $this->searchResult('Nota'), query: ['_search' => 'kapvergunning', '_snippet' => 'true']);
 
 		$this->assertArrayNotHasKey('snippet', $result['results'][0]['@self']);
 	}
 
 	public function testWithoutTheFlagTheRowIsUntouched(): void {
-		$given  = $this->result('Nota');
+		$given  = $this->searchResult('Nota');
 		$result = $this->attacher()->attach(result: $given, query: ['_search' => 'kapvergunning']);
 
 		$this->assertSame($given, $result);
