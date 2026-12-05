@@ -34,7 +34,7 @@ use OCP\IUserSession;
  * A user link stores `user:<uid>` as its contact uid, takes display name,
  * email and avatar from the account, and needs no Contacts app.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
  */
 class UserLinkWriter {
 
@@ -76,7 +76,7 @@ class UserLinkWriter {
 	 *
 	 * @throws Exception 404 when no account has the id, 401 when nobody is signed in.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function write(UserLinkRequest $request, ?string $role): ContactLink {
 		$user = $this->account(userId: $request->userId);
