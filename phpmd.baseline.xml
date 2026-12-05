@@ -89,7 +89,6 @@
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Controller/SourcesController.php" method="__construct"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/SourcesController.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Controller/TransferController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Controller/TranslationController.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Search/Controller/ViewsController.php"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Search/Controller/ViewsController.php" method="create"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Search/Controller/ViewsController.php" method="update"/>
@@ -113,7 +112,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Db/MagicMapper.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Db/MagicMapper/MagicBulkHandler.php"/>
   <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Db/MagicMapper/MagicRbacHandler.php" method="hasPermission"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Db/MagicMapper/MagicSearchHandler.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Db/MultiTenancyTrait.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/OrganisationMapper.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Db/ProcessingLogMapper.php"/>
@@ -122,7 +120,6 @@
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Db/Schema.php" method="validateWriteOnlyPathsValue"/>
   <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/SchemaRun.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/Source.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Db/SourceMapper.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Db/SyncRecordMapper.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Db/TranslationMapper.php"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Event/AgentRunRequestedEvent.php" method="__construct"/>
@@ -145,7 +142,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Listener/ObjectEventProxyListener.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Listener/ObjectEventProxyListener.php" method="tokenMap"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Listener/ObjectEventProxyListener.php" method="tokenMap"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Listener/ObjectEventProxyListener.php"/>
   <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="lib/Listener/ObjectEventProxyListener.php" method="traceEnabled"/>
   <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="lib/Listener/ObjectEventProxyListener.php" method="flushTrace"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Notifications/Listener/SystemEntityNotificationListener.php" method="extractEventData"/>
@@ -164,7 +160,6 @@
   <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Service/Aggregation/AggregationRunner.php" method="bucketInPhp"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Aggregation/AggregationRunner.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Aggregation/AggregationRunner.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Service/Aggregation/AggregationRunner.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Aggregation/AggregationRunner.php" method="applyFilter"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Aggregation/AggregationRunner.php" method="tryNativeMultiMetric"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Anonymisation/AnonymisationBackendService.php"/>
@@ -178,7 +173,6 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Config/FederatedConfigService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Config/FederatedConfigService.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Config/FederatedConfigService.php" method="discover"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Service/Config/FederatedConfigService.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Config/FederatedConfigService.php" method="fetchBundle"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Configuration/GitHubHandler.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/Configuration/ImportHandler.php"/>
@@ -252,20 +246,17 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Handoff/HandoffService.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/ImportService.php" method="importFromJson"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/ImportService.php" method="importFromJson"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Service/ImportService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Integration/ExternalIntegrationRouter.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Integration/ExternalIntegrationRouter.php" method="readSourceConfiguration"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Integration/ExternalIntegrationRouter.php" method="extractMeta"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/Integration/ExternalIntegrationRouter.php" method="extractMeta"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/JsonLd/JsonLdContextService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Service/JsonLd/JsonLdContextService.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/JsonLd/JsonLdContextService.php" method="buildSchemaContext"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/JsonLd/JsonLdContextService.php" method="buildSchemaContext"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/JsonLd/JsonLdContextService.php" method="validateMapping"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/JsonLd/JsonLdSerializer.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/JsonLd/JsonLdSerializer.php" method="wantsJsonLd"/>
   <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Service/JsonLd/JsonLdSerializer.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Service/JsonLd/JsonLdSerializer.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Service/LanguageService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Lifecycle/LifecycleAnnotationValidator.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Lifecycle/TransitionEngine.php"/>
@@ -326,7 +317,6 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/ProcessingLogService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/PropertyRbacHandler.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/RegisterResolverService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Service/RegisterResolverService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/RegisterService.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/RegisterService.php" method="getSchemaObjectCounts"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/RegisterService.php" method="getSchemaObjectCounts"/>
@@ -345,10 +335,8 @@
   <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Service/Schema/SchemaMigrationService.php" method="processBatch"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/Service/Schema/SchemaMigrationService.php"/>
   <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Service/Schema/SchemaMigrationService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Service/Schema/SchemaRevalidationService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Schema/SchemaVersioningService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/SchemaImport/GgmImporter.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Service/SchemaImport/GgmImporter.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/SchemaImport/GgmSnapshot.php" method="ensureParsed"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/SchemaImport/ImportOptions.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Service/SchemaImport/SchemaImportService.php"/>
@@ -365,7 +353,6 @@
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/TenantLifecycleService.php" method="provision"/>
   <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Service/TenantLifecycleService.php" method="provision"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Files/Service/TextExtraction/EntityRecognitionHandler.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Files/Service/TextExtraction/EntityRecognitionHandler.php"/>
   <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="lib/Files/Service/TextExtraction/EntityRecognitionHandler.php" method="sanitizeUtf8"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Files/Service/TextExtraction/SpreadsheetExtractor.php" method="extract"/>
   <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Files/Service/TextExtraction/SpreadsheetExtractor.php" method="extract"/>
