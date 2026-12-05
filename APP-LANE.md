@@ -26,6 +26,15 @@ Your log is `app-lanes/log/<lane-id>.md` on this branch. Its last line `PHASE <n
 
 A task that cannot be done (a missing external system, another app's open work): leave it open with one line under it saying what blocks it, add a NOTE to `COORDINATOR-QUEUE.md`, and move on. Do not stop the phase for it.
 
+## Save as you go (a run can end at any moment)
+
+A run can be cut off without warning (token limit, account switch, sandbox recycled). Nothing in the sandbox survives; only what is pushed does. So:
+
+- Work on a branch named `app-lane/<lane-id>/<change>`. Commit and `git push` after every meaningful step (a task done, a test green, before any long command), not only at the end. Use `git add` on new files explicitly (`git ls-files --others --exclude-standard`), never only `git add -u`.
+- The moment you start a change, append `- <UTC> START <change> branch app-lane/<lane-id>/<change>` to your log and push the state branch.
+- A later run, on any account, resumes from the log: for a START line without a matching merge line, fetch that branch, read what is there, and continue it. Never start the same change over on a new branch.
+- The state branch is the only memory between runs: phase lines, START lines, merge lines, blockers.
+
 ## Rules (all of FINISH-ORDER.md's top notes apply)
 
 - Every commit and every merge carries `[skip ci]`; never trigger, re-run or wait on a GitHub workflow.
