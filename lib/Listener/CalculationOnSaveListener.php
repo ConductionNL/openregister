@@ -131,7 +131,7 @@ class CalculationOnSaveListener implements IEventListener {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function process(ObjectEntity $object, bool $isUpdate): void {
 		$schema = $this->loadSchema(object: $object);

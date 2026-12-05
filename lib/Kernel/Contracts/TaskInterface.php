@@ -185,7 +185,7 @@ interface TaskInterface extends JsonSerializable {
 	 * never a Nextcloud uid, group or role; it is never pooled, claimed or
 	 * delegated, and only the matched portal subject may complete it.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	public const PERFORMER_EXTERNAL = 'external';
 

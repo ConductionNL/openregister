@@ -16,7 +16,7 @@ call a single move uses, as the job's actor, and its outcome SHALL be
 - **WHEN** the handler creates a bulk job through `POST /api/bulk-jobs` with action `openregister:transition`, `action: "start"`, over all forty
 - **THEN** thirty-eight records are `in behandeling` with one audit entry each naming the handler
 - **AND** the job lists thirty-eight `applied` and two `skipped`
-- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/bulk-transition.spec.ts}
+- @e2e tests/e2e/ci/bulk-transition.spec.ts — three records selected on the tables page, previewed (two move, one already there) and committed through the Change status dialog
 
 #### Scenario: a move the lifecycle refuses is reported, not forced
 

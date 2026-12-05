@@ -383,7 +383,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return AuthorizationRuleEvaluator The evaluator.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	private function ruleEvaluator(): AuthorizationRuleEvaluator {
 		return new AuthorizationRuleEvaluator();
@@ -1350,7 +1350,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	private function anonymousVerdict(PermissionCheck $check): bool {
 		if ($this->appPrincipalGrantsCreate(check: $check) === true) {
@@ -1443,7 +1443,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
 	 */
 	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check, bool $failClosedWrite): void {
 		$authorization = $check->authorization;
@@ -1520,7 +1520,9 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * A declared verb that nobody voted on fails closed, naming the app that owes the
 	 * listener (design D-2): falling through would let the schema's own rules answer
-	 * for a verb the declaring app said it owns.
+	 * for a verb the declaring app said it owns. Unless the declaration says the rules
+	 * decide it (`rulesDecide`): then the schema's block answers the verb as it answers
+	 * `update`, which is how an app declares object access rather than guarding it.
 	 *
 	 * @param PermissionCheck $check The check
 	 *
@@ -1537,7 +1539,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 		}
 
 		$declaration = $this->declaredCustomVerb(action: $check->action);
-		if ($declaration === null) {
+		if ($declaration === null || ($declaration['rulesDecide'] ?? false) === true) {
 			return null;
 		}
 
