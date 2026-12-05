@@ -14,3 +14,8 @@ PHASE 1 BUILD
 - 2026-12-05T14:00:06Z TEST npm run lint on main f49028cd: 0 errors, 828 warnings (pre-existing)
 - 2026-12-05T14:02:27Z MERGED local-changes-to-app-shipped-configuration 5.2b live openregister#12057 (importFromApp v1 -> local edit -> v1.1: completes, local kept, addition lands, conflict recorded, accept works). Open: 2.2 (entity audit), 5.3 (no HTTP import route)
 - 2026-12-05T14:04:37Z START OVERFLOW openregister/relations-that-travel-and-what-they-expose 2.3/2.4/4.1b (pipelinq owns the relationship schema) branch app-lane/or-x4/relations-that-travel-and-what-they-expose-pipelinq
+- 2026-12-05T14:10:32Z MERGED openregister#12069: nextcloud-vue 2.312.0-dev.17 in OR's lock; upload-malware-scan.spec.ts 1/1 on the published package
+- 2026-12-05T14:10:32Z PHASE 2 BOARD COMPARISON: nothing to compare; this run's changes touched no layout (UploadFiles dialog now shows a refusal it already had room for)
+- 2026-12-05T14:10:32Z PHASE 3 TESTING: npm run lint on main 0 errors; e2e/Newman live per change above; composer check:strict not rerun (other lanes recorded it red on main for reasons outside these changes)
+- 2026-12-05T14:10:32Z PHASE 4 ARCHIVE: archived object-quota-per-organisation (#12029). Not archivable: upload-malware-scan (3.1 CI log, V.x), notification-scheduled-filter-grammar (6.2, 6.3, .github#1025 merge), a-leaf-that-cannot-render-refuses-to-register (3.2 hydra gate), local-changes-to-app-shipped-configuration (2.2, 5.3)
+- 2026-12-05T14:10:32Z RUN SUMMARY or-x4 run 1: merged openregister #12021 #12029 #12035 #12043 #12051 #12057 #12069, nextcloud-vue #2870; open .github#1025 (MERGE PLEASE queued)
