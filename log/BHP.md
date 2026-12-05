@@ -187,3 +187,4 @@ RUNNING 2026-12-05T08:42Z
   (2) The Dossiq screens in the Baarn movie seem to have ROUNDED corners. Check against the Baarn boards on identity.conduction.nl/screens (the boards are canon). If the boards are square, make Baarn's Dossiq corners square in the baarn style. If the boards are rounded, say so in this log and change nothing.
   Both are visibly wrong in the movie, so they lift the pin freeze: write FOR workspace-demo: #11 with pins once they are merged.
 - RUNNING 2026-12-05T11:31Z
+- 2026-12-05T11:32Z NOTE BHP (decision Ruben 5 Dec: square corners in EVERY demo style): make every card, panel, container and tab panel radius 0 in the baarn and zuiddrecht set(s) (thematiq; set-scoped only). Buttons and fields keep their control radius, dialogs theirs. This overrides the boards where they draw rounded cards. KvK is lane KC. Check the Dossiq case page (DqCase/DqNota) in particular. Pin it for the movie as a visible fix.
