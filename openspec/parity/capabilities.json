@@ -10761,7 +10761,7 @@
     "readOn": "2026-11-12",
     "requirement": [
      "openspec/changes/cross-app-semantic-references/specs/semantic-schema-references :: A property can reference a semantic type",
-     "openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff :: HandoffService executes conversions on top of SemanticTypeResolver"
+     "openspec/changes/archive/2026-12-05-semantic-object-handoff-engine/specs/semantic-object-handoff :: HandoffService executes conversions on top of SemanticTypeResolver"
     ],
     "plan": [
      "semantic-object-handoff-engine",
