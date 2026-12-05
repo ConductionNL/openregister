@@ -28,6 +28,7 @@ use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Exception\PackChangedException;
 use OCA\OpenRegister\Exception\PropertyAlreadySetException;
+use OCA\OpenRegister\Exception\RuleRefusedException;
 use OCA\OpenRegister\Service\Schemas\PropertySourceException;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyException;
@@ -187,4 +188,30 @@ final class ExceptionParentsTest extends TestCase {
 	public function testAnInvalidAuthorisationRuleIsA400(): void {
 		$this->assertSame(400, InvalidAuthorizationRuleException::HTTP_STATUS);
 	}//end testAnInvalidAuthorisationRuleIsA400()
+	/**
+	 * The abstract rule refusal answers 403 by default, and its body puts the
+	 * subclass's labels first, then rule and message, then the context.
+	 *
+	 * @return void
+	 */
+	public function testARuleRefusalDefaultsTo403AndOrdersItsBody(): void {
+		$refusal = new class('rule-x', 'Not allowed.', context: ['object' => 'o-1']) extends RuleRefusedException {
+			/**
+			 * The labels this refusal publishes.
+			 *
+			 * @return array<string, string> The labels.
+			 */
+			protected function responseLabels(): array {
+				return ['error' => 'X_REFUSED'];
+			}//end responseLabels()
+		};
+
+		$this->assertSame(403, $refusal->getStatusCode());
+		$this->assertSame(403, $refusal->getCode());
+		$this->assertSame('rule-x', $refusal->getRule());
+		$this->assertSame(
+			['error' => 'X_REFUSED', 'rule' => 'rule-x', 'message' => 'Not allowed.', 'object' => 'o-1'],
+			$refusal->toResponseBody()
+		);
+	}//end testARuleRefusalDefaultsTo403AndOrdersItsBody()
 }//end class
