@@ -269,6 +269,26 @@ class MappingService implements MappingServiceInterface {
 	}//end startOutput()
 
 	/**
+	 * Render one Twig template string against a context, HTML entities decoded.
+	 *
+	 * Ported from Integriq's copy (the former OpenConnector), which renders
+	 * synchronisation endpoints with it; here it shares the mapping rules'
+	 * environment and template cache.
+	 *
+	 * @param string               $template The template.
+	 * @param array<string, mixed> $context  The variables it renders against.
+	 *
+	 * @return string The rendered text.
+	 *
+	 * @throws \Twig\Error\Error When the template does not parse or render
+	 *
+	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md#requirement-one-mapping-engine
+	 */
+	public function renderTemplateString(string $template, array $context = []): string {
+		return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($context));
+	}//end renderTemplateString()
+
+	/**
 	 * Map every item of a list, passing the extra values of a `listInput` wrapper down to each item.
 	 *
 	 * @param Mapping $mapping The mapping recipe.

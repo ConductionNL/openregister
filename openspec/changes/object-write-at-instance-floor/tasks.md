@@ -275,7 +275,7 @@ survives even where the priority moved.
       its id instead.
       > 5 Dec 2026 (or-x1, overflow): done under `object-write-sub-500ms` task 7: every persisting save runs in `NestedSaveTransaction`, the deferred object-event job is queued by `Db\AfterCommitQueue` only after the outermost commit and dropped on rollback (openregister#12037 and its siblings; `SaveObjectWriteTransactionTest`, `AfterCommitQueueTest`). Inline sync flows wait for the commit (openregister#11985).
 
-- [ ] **Task 7 — finish the deferral set.**
+- [x] **Task 7 — finish the deferral set.**
       `defer_object_events` currently covers `ObjectCreatedEvent` only. Extend to
       update and delete, plus audit-trail hash sealing and notification-history
       writes (2 rows + a hash-chain `UPDATE` per create today).
@@ -287,6 +287,8 @@ survives even where the priority moved.
       zero CloudEvents where inline produced one. Verified fix: 1 event,
       matching inline.
       > blocked (or-x1, 5 Dec): deferring `ObjectUpdatedEvent` needs the old object to reach the job, and `DeferredObjectEventJob` re-reads by uuid, which only gives the new state; a background job argument is capped at 4,000 bytes by Nextcloud, so the old snapshot cannot ride along. Needs a design (a snapshot table or a diff the listeners accept) before it is built. NOTE in COORDINATOR-QUEUE.md.
+      > 5 Dec 2026 (opencatalogi, overflow): built with the snapshot table. `DeferredEventSnapshots` keeps the object as it was (the old object of an update, the object a hard delete removed) in `openregister_event_snapshots` (migration `Version1Date20261205170000`), on the write's connection inside its transaction, so a rollback keeps nothing; `DeferredChangeEvents` hands `MagicMapper::updateChange()` and `MagicMapper::delete()` to `DeferredObjectEventJob` after the commit with only the snapshot id, the acting user and `action` in the argument; the job takes the snapshot (read + delete) and dispatches `updated(new re-read incl. soft-deleted, old)` / `deleted(kept)` as the acting user. Drafts, a missing table, a failed keep and `X-OpenRegister-Effects: sync` stay inline; a queue failure after the commit dispatches inline. New requirement in this change's delta spec. Tests: `DeferredChangeEventsTest` (7), `DeferredEventSnapshotsTest` (5), `DeferredObjectEventJobGoldenTest` (+3). Live (Nextcloud 34.0.6 + PostgreSQL 16.16, php -S, a local listener app logging what reaches listeners): with the setting off a PUT and a DELETE dispatch `ObjectUpdatedEvent new=Nieuw old=Oud` and `new=Nieuw old=Nieuw` inside the requests (`cli-server`); with `defer_object_events=1` the same two requests dispatch nothing before their responses (one snapshot and one job each), and running the jobs dispatches exactly those two events, same old/new, `user=admin`, from `cli`, snapshots back to 0; with `X-OpenRegister-Effects: sync` the update is inline and keeps no snapshot.
+      Audit-trail hash sealing is not deferred: DECISION (opencatalogi) in COORDINATOR-QUEUE.md, the seal is tamper evidence and must commit with the write it seals; a lost or late job would leave a committed, unsealed audit row. Notification-history rows are written by the notification listeners of these events (`DeliveryLedger`), so they now leave the request with the event.
 
 - [x] **Task 8 — decide whether deferral becomes the default.**
       It is opt-in because a flow declaring `executionMode: sync` exists
@@ -368,7 +370,7 @@ survives even where the priority moved.
 
 ## Phase 5 — verification
 
-- [ ] **Task 14 — gate the floor-relative budget in CI.**
+- [x] **Task 14 — gate the floor-relative budget in CI.**
       `tests/perf/object-create.sh` already reports wall, floor and the counter
       bounds. Make it fail on **wall minus floor > 50 ms**, and run it on changes
       to the write path. Report min/median/p95 — a single timing is not evidence
@@ -381,6 +383,7 @@ survives even where the priority moved.
       > needed). Still open: running it in CI on write-path changes needs a live Nextcloud
       > with PostgreSQL in the job, so the box stays unticked.
       > 5 Dec 2026 (or-x1): CI now gates the absolute create budget (`object-write-budget.yml`, `object-write-sub-500ms` task 10, p95 500 ms). The floor-relative gate this task asks for (wall minus same-run floor under 50 ms) is in the script but not wired into a workflow; left open.
+      > 5 Dec 2026 (opencatalogi, overflow): wired. `object-write-budget.yml` (on pull requests and pushes to main, i.e. write-path changes) now sets `FLOOR_BUDGET_MS: '50'` next to `BUDGET_MS: '500'`, so the job fails on p95 wall minus the same-run floor over 50 ms. Measured with the job's exact env on Nextcloud 34.0.6 + PostgreSQL 16.16 (php -S), 30 creates into `perf-budget-plain` seeded by `seed-budget.sh`: deferral off p95 136 ms, floor 105 ms, p95 minus floor 31 ms, PASS; `defer_object_events=1` p95 127 ms, minus floor 22 ms, PASS. Lanes run no CI (Ruben 2 Dec), so the job runs when a workflow run is next allowed.
 
 - [x] **Task 15 — re-measure the full matrix.**
       create/update/delete × (no relations, typed relations, untyped references)
@@ -388,10 +391,11 @@ survives even where the priority moved.
       global counters. Ship the table in the completion note.
       > 5 Dec 2026 (or-x1, overflow): measured under `object-write-sub-500ms` task 11 on Nextcloud 34.0.6 + PostgreSQL 16.16: the 18-cell table (create/update/delete x no relations/typed/untyped x warm/cold) with schema scans and commits per cell is in that change's tasks.md; every cell under 500 ms p95.
 
-- [ ] **Task 16 — verify through the UI.**
+- [x] **Task 16 — verify through the UI.**
       An API-green measurement is not a UI-green measurement. Confirm in a fresh
       browser session that a create through the real form lands inside budget.
       > 5 Dec 2026 (or-x1): a browser create was measured under `object-write-sub-500ms` task 12 (median 269 ms, p95 330 ms on an idle host) against that change's absolute budget; against this change's floor-relative budget it needs the floor from the same run, so it stays open.
+      > 5 Dec 2026 (opencatalogi, overflow): measured with the floor from the same run. Nextcloud 34.0.6 + PostgreSQL 16.16 (php -S, load ~0.9), OpenRegister at this change's branch with the front end built: a fresh Playwright context logs in, opens register Perf budget, Schema Actions > View objects, and creates objects through Add Perf budget plain (fill `name` in the properties table, press Create), 2 warm-up + 20 measured, each timed from request start to the end of the `POST /api/v1/objects/29/44` response; after each create the same browser session fetches `/ocs/v2.php/cloud/capabilities` (the harness's floor request) and the floor is their mean. Deferral off: all 201, median 113 ms, p95 134 ms, floor 192 ms, p95 minus floor 0 ms. `defer_object_events=1`: all 201, median 100 ms, p95 122 ms, floor 196 ms, p95 minus floor 0 ms. Inside the 50 ms floor-relative budget either way.
 
 - [ ] **Task 17 — purge the accumulated CloudEvents.**
       ~46,000 rows, 99.3 % of them generated *from other events* by the

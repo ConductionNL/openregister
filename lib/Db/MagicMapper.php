@@ -44,6 +44,8 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
+use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
@@ -10683,11 +10685,48 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			]
 		);
 		if ($this->suppressLifecycleEvents() === false) {
-			(new ObjectEventGate(events: $this->eventDispatcher))->updated(new: $updatedEntity, old: $oldEntity);
+			$gate   = new ObjectEventGate(events: $this->eventDispatcher);
+			$inline = static fn () => $gate->updated(new: $updatedEntity, old: $oldEntity);
+			if ($this->deferredChangeEvents()->updated(
+				new: $updatedEntity,
+				old: $oldEntity,
+				table: new RegisterSchema(register: $register, schema: $schema),
+				inline: $inline
+			) === false
+			) {
+				$inline();
+			}
 		}
 
 		return $updatedEntity;
 	}//end updateChange()
+
+	/**
+	 * The deferral of updated and deleted events (see DeferredChangeEvents).
+	 *
+	 * @return DeferredChangeEvents
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private function deferredChangeEvents(): DeferredChangeEvents {
+		$jobList = null;
+		try {
+			$found = $this->container->get(\OCP\BackgroundJob\IJobList::class);
+			if ($found instanceof \OCP\BackgroundJob\IJobList === true) {
+				$jobList = $found;
+			}
+		} catch (\Throwable $e) {
+			$jobList = null;
+		}
+
+		return new DeferredChangeEvents(
+			deferral: new ObjectEventDeferral(appConfig: $this->appConfig, request: $this->currentRequest()),
+			snapshots: new DeferredEventSnapshots(db: $this->db),
+			jobList: $jobList,
+			userSession: $this->userSession,
+			logger: $this->logger
+		);
+	}//end deferredChangeEvents()
 
 	/**
 	 * Whether object lifecycle events should be withheld for this write.
@@ -10766,7 +10805,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			table: fn (): string => $this->timedTableName(table: $table)
 		);
 
-		(new ObjectEventGate(events: $this->eventDispatcher))->deleted(object: $deletedEntity);
+		$gate   = new ObjectEventGate(events: $this->eventDispatcher);
+		$inline = static fn () => $gate->deleted(object: $deletedEntity);
+		if ($this->deferredChangeEvents()->deleted(object: $deletedEntity, table: $table, inline: $inline) === false) {
+			$inline();
+		}
 
 		return $deletedEntity;
 	}//end delete()

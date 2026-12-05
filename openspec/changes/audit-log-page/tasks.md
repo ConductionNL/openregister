@@ -61,11 +61,25 @@
 
 ## 3. Surface
 
-- [ ] 3.1 Audit leaf `index` surface with filter bar and export button. (not run: the audit leaf surface is nextcloud-vue's)
+- [x] 3.1 Audit leaf `index` surface with filter bar and export button.
+      DELIVERED 5 Dec 2026 (or-x2) as nextcloud-vue#2882: `CnLogsPage` (`type: "logs"`) over the
+      list's URL with `sourceFilters` (actor, period, action, search as query parameters; a date
+      range names `from`/`to`), `cursorPagination` (`cursor` / `nextCursor`, Previous / Next, no
+      count) and `exportUrl` + `exportFormats` (CSV / JSON buttons; inline file, or the queued
+      message past 10,000 rows). A consuming app places the page with one manifest entry; the
+      example is in `docs/features/versioning-and-audit.md`. Decision: a `logs` page over the URL
+      instead of a new `leaf: audit` surface kind, which neither LeafDescriptor nor the manifest
+      knows; spec delta amended to match. Jest: `CnLogsPageSourceQuery.spec.js` 8 green.
 
 ## 4. Tests
 
 - [x] 4.1 Unit tests for filters, RBAC join and export contents (filters and export
       above; the RBAC join is 1.2's `ReadableAuditTrailListerTest`).
-- [ ] 4.2 `tests/e2e/ci/audit-log-page.spec.ts`: as admin, filter by actor (not run: e2e needs a browser and 3.1) (live pass, decision 139)
+- [x] 4.2 `tests/e2e/ci/audit-log-page.spec.ts`: as admin, filter by actor
       and period, see the rows, export and check the hash columns.
+      5 Dec 2026 (or-x2), NC 34.0.6 + PostgreSQL 16.15 + OR main 85a82cd1, run twice: 2 passed
+      both times. The second actor's four entries come back alone, newest first, across cursor
+      pages of 3; a later period holds none; a bad date answers 400; the CSV and JSON exports
+      hold exactly those entries with a 64-hex `hash` and a filled `previousHash`. Entries are
+      sealed by AuditSealJob only (never on the write path), so the export test runs it through
+      occ (`OR_OCC`) first and skips without occ.

@@ -7,27 +7,27 @@ list is long.
 
 ## 1. Consolidate the mapping engine
 
-- [ ] 1.1 Diff `openconnector/lib/Service/MappingService.php` against
+- [x] 1.1 Diff `openconnector/lib/Service/MappingService.php` against
       `openregister/lib/Service/MappingService.php` method by method and record
       every behavioural difference, not just the missing-method list. Two copies
       that drifted may differ inside methods with the same name.
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
-- [ ] 1.2 Port `renderTemplateString` into OpenRegister's service.
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
-- [ ] 1.3 For each difference found in 1.1, decide and record which behaviour is
+      (or-12, 5 Dec) Measured, not read: both engines run on the cases of the two mapping goldens (`scripts/record-integriq-mapping-parity.php`); the copy now lives in Integriq (`ConductionNL/integriq`, the former OpenConnector). Every difference is in `consolidation.md`.
+- [x] 1.2 Port `renderTemplateString` into OpenRegister's service.
+      (or-12, 5 Dec) `MappingService::renderTemplateString()` and `MappingServiceInterface`, in the mapping rules' sandboxed environment; `MappingServiceIntegriqParityTest::testRenderTemplateStringRendersAsIntegriqsCopyDid`.
+- [x] 1.3 For each difference found in 1.1, decide and record which behaviour is
       correct. A silent pick is a data-correctness bug with no audit trail.
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
-- [ ] 1.4 Add a test that evaluates the same stored mapping through both call
+      (or-12, 5 Dec) D-1 to D-6 in `consolidation.md`; every one keeps OpenRegister's behaviour, so its evaluation does not change.
+- [x] 1.4 Add a test that evaluates the same stored mapping through both call
       paths and asserts identical output. This must be observed FAILING against
       the two-copy state first, or it proves nothing.
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      (or-12, 5 Dec) `tests/Unit/Service/MappingServiceIntegriqParityTest.php` against the recording `fixtures/mapping-integriq-parity.json`. Observed failing first: with no decisions it fails on 69 differences (`Tests: 1, Assertions: 1, Failures: 1`); with D-1 to D-6 it passes, and it fails again on a new drift or a stale decision.
 - [ ] 1.5 Point OpenConnector's callers at OpenRegister's service.
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Open (or-12, 5 Dec): the code is in ConductionNL/integriq (the former OpenConnector), not blocked by access; the plan is in `consolidation.md` ("What only one copy has"): Integriq keeps its mapping lookup, contributes its Twig functions through `RegisterMappingFunctionsEvent`, and moves the endpoint helpers into its own classes.
 - [ ] 1.6 Delete `openconnector/lib/Service/MappingService.php`.
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Open (or-12, 5 Dec): the code is in ConductionNL/integriq (the former OpenConnector), not blocked by access; the plan is in `consolidation.md` ("What only one copy has"): Integriq keeps its mapping lookup, contributes its Twig functions through `RegisterMappingFunctionsEvent`, and moves the endpoint helpers into its own classes.
 - [ ] 1.7 Confirm no `MappingService` remains outside OpenRegister, including in
       DI registration and tests.
-      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Open (or-12, 5 Dec): the code is in ConductionNL/integriq (the former OpenConnector), not blocked by access; the plan is in `consolidation.md` ("What only one copy has"): Integriq keeps its mapping lookup, contributes its Twig functions through `RegisterMappingFunctionsEvent`, and moves the endpoint helpers into its own classes.
 
 ## 2. The mapping node
 
