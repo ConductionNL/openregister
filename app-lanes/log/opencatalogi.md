@@ -2,3 +2,8 @@
 2026-12-05T07:19:16Z run 1 start (opencatalogi development @49364f0, 15 changes / 45 open tasks)
 PHASE 1 BUILD
 2026-12-05T07:30:29Z publications-reference-the-shared-organisation 6.1 6.3 built, opencatalogi#3523 merged (4.1 fleet run and 6.4 left for TESTING)
+2026-12-05T07:36:51Z ci-seed upload scanner (officer-flow-accessibility 1.3 prerequisite): opencatalogi#3524 merged
+2026-12-05T07:36:51Z BUILD blocked/skipped: dcat-sparql-endpoint (on hold, no OR query endpoint), hermiq-ai-tooling T4 (agent principal not in OR recorder), maintainability-back-to-4.82 (floor_check.py lives in ConductionNL/.github, outside this session), publications-for-signed-in-readers 4.x (portaliq), publish-from-stackiq 5.4/6.x (stackiq/OR), woo-metadata-suggestions 6.4/6.5 (D10 gated, no keep), woo-request-intake 6.x (unmigrated counts on org instances), woo-request-screens 4.1 (after intake 6), woo-decision 3.3 (portaliq issue post), attachments-are-files 4.3 (after fleet migration), council 4.2 (api.notubiz.nl refused), delegate-broadcast (needs Docker 2-instance rig), publications 13 (tilburg-woo-ui external)
+PHASE 2 BOARD COMPARISON
+2026-12-05T07:36:51Z board comparison: no screen touched this run (schema annotation, docs, CI seed); nothing to compare
+PHASE 3 TESTING
