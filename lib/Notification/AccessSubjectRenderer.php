@@ -312,7 +312,7 @@ class AccessSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	private function tokenGrantLapsing(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();

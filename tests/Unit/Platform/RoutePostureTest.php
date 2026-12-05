@@ -291,8 +291,35 @@ final class RoutePostureTest extends TestCase {
 			}
 		}
 
+		// A controller OpenRegister binds in the container instead of defining
+		// (Bootstrap::aliasStoreController, #11817) answers from the generic class.
+		if (class_exists($class) === false && isset(self::hostAliases()[$class]) === true) {
+			return self::hostAliases()[$class];
+		}
+
 		return ($aliases[$class] ?? $class);
 	}//end controllerClass()
+
+	/**
+	 * The controllers Application::register binds to a generic AppHost controller.
+	 *
+	 * Read from Application.php, so a route only resolves through an alias the
+	 * app really declares.
+	 *
+	 * @return array<string, string> Leaf controller class => generic controller class.
+	 */
+	private static function hostAliases(): array {
+		static $aliases = null;
+		if ($aliases === null) {
+			$aliases = [];
+			$source = (string) file_get_contents(dirname(__DIR__, 3) . '/lib/AppInfo/Application.php');
+			if (str_contains($source, 'Bootstrap::aliasStoreController(') === true) {
+				$aliases['OCA\\OpenRegister\\Controller\\StoreController'] = 'OCA\\OpenRegister\\AppHost\\Controller\\GenericStoreController';
+			}
+		}
+
+		return $aliases;
+	}//end hostAliases()
 
 	/**
 	 * The posture Nextcloud's security middleware gives a method: public, signed-in or administrator.

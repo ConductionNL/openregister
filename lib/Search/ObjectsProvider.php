@@ -708,7 +708,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, int> The schema ids to search.
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	private function indexNarrowed(array $schemaIds, ISearchQuery $query): array {
 		$schemaIds = array_values(array_map('intval', $schemaIds));

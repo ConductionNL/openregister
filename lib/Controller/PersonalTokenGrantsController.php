@@ -26,7 +26,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use OCP\IUserSession;
  * POST /api/tokens/grants/resolve and POST /api/tokens/grants/preview for the
  * grant editor on the account page.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class PersonalTokenGrantsController extends Controller {
 
@@ -82,7 +82,9 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{tokenId, actorVia, grant, issuedBy, issuedAt, renewals}`; 404 when the token has none.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @no-admin-idor-exempt the grant is read from the caller's own user namespace (uid from the session), so another account's token id finds nothing.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[NoAdminRequired]
 	public function show(string $tokenId): JSONResponse {
@@ -109,7 +111,7 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse The stored record; 401, 403 or 422 when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	#[NoAdminRequired]
 	public function update(string $tokenId): JSONResponse {
@@ -215,7 +217,7 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{tokenId, grant: null}`; 401 or 403 when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $tokenId): JSONResponse {
@@ -238,7 +240,7 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{results: [{tokenId, label, actorVia, grant, readable, issuedBy, issuedAt, renewals}]}`; 401 without a user.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -273,7 +275,7 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{tokenId, name, grant}`; 401, 403, 404 or 422 when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
 	#[NoAdminRequired]
 	public function resolve(): JSONResponse {
@@ -327,7 +329,9 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{verbs: [{verb, holder, token}], expired, empty}`; 401, 404 or 422 when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+	 * @no-admin-idor-exempt the object is read through the object access gate with the caller's own rights, so an object the caller cannot read answers 404.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
 	#[NoAdminRequired]
 	public function preview(): JSONResponse {

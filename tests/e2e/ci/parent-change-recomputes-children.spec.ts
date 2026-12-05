@@ -14,6 +14,8 @@
  * it, else by driving `/cron.php` in ajax mode) until the run is recorded, and then reads the new name on the cases, finds them all with a
  * filter on it, and sees the run in the console's run history.
  *
+ * @e2e computed-fields::renaming-a-case-type-updates-its-cases-derived-label
+ *
  * Hermetic: it creates its own schemas, register and objects and removes them.
  */
 import type { APIRequestContext } from '@playwright/test'

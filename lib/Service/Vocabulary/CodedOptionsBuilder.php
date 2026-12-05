@@ -236,9 +236,11 @@ class CodedOptionsBuilder implements CodedOptionsBuilderInterface {
 		$declaration = $query->declaration;
 		$concept = $query->concept(uri: $uri);
 		$lifecycle = $this->scheme->lifecycle;
-		$offerable = ($declaration->allowDeprecated === true)
-			? $lifecycle->isWithinWindow(concept: $concept, at: $query->reading->instant)
-			: $lifecycle->isOfferable(concept: $concept, at: $query->reading->instant);
+		if ($declaration->allowDeprecated === true) {
+			$offerable = $lifecycle->isWithinWindow(concept: $concept, at: $query->reading->instant);
+		} else {
+			$offerable = $lifecycle->isOfferable(concept: $concept, at: $query->reading->instant);
+		}
 		if ($offerable === false) {
 			return false;
 		}

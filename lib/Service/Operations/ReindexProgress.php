@@ -113,7 +113,8 @@ final class ReindexProgress {
 	/**
 	 * The progress as the run row's details.
 	 *
-	 * @return array{total: int, processed: int, failed: int, failures: array<int, array{id: string, reason: string}>, failuresTruncated: bool} The details.
+	 * @return array{total: int, processed: int, failed: int, failures: array<int, array{id: string, reason: string}>, failuresTruncated: bool}
+	 *                      The details.
 	 *
 	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */

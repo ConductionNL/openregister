@@ -18,7 +18,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version GIT: <git-id>
  * @link https://OpenRegister.app
- * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ class SearchIndexListener implements IEventListener {
 	 * @param SearchIndexState $state  The flag.
 	 * @param LoggerInterface  $logger Receives a failed index write; the object write never fails for it.
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function __construct(
 		private readonly SearchIndexStore $store,
@@ -66,7 +66,7 @@ class SearchIndexListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent || $event instanceof ObjectDeletedEvent) === false) {

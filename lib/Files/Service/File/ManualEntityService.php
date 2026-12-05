@@ -45,6 +45,7 @@ use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Exception\ChunkMatcherException;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
 use OCP\Files\File as NcFile;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
@@ -149,12 +150,14 @@ class ManualEntityService {
 	 * @param ManualEntityRecording $recording The audit trail mapper, the root folder and the database connection
 	 * @param LoggerInterface       $logger    Structured log sink for write-access failures and forensic context on rollback paths.
 	 * @param EntityOrganisationResolver|null $entityOrganisation The organisation a new entity belongs to.
+	 * @param PersonCapacity|null             $personCapacity     The capacity suggestion for a marked person (REQ-DKP-001).
 	 */
 	public function __construct(
 		ManualEntityCatalogue $catalogue,
 		ManualEntityRecording $recording,
 		LoggerInterface $logger,
 		private readonly ?EntityOrganisationResolver $entityOrganisation = null,
+		private readonly ?PersonCapacity $personCapacity = null,
 	) {
 		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
 		$this->entityRelationMapper = $catalogue->entityRelationMapper;
@@ -590,6 +593,7 @@ class ManualEntityService {
 		$fileId = $placement->fileId;
 		$rowsToInsert = [];
 		$matchesSkipped = 0;
+		$suggest = $this->capacitySuggester(entity: $placement->entity);
 
 		foreach ($matches as $match) {
 			$mention = EntityMention::atMatch(entityId: $placement->entityId(), match: $match);
@@ -612,11 +616,31 @@ class ManualEntityService {
 				'skipAnonymization' => false,
 				'createdAt' => new DateTime(),
 			];
+			if ($suggest !== null) {
+				$rowsToInsert[array_key_last($rowsToInsert)] += $suggest((string) $placement->entity->getValue(), (string) $match['context']);
+			}
 		}//end foreach
 
 		$inserted = $this->entityRelationMapper->insertBatch(rows: $rowsToInsert);
 		return [$inserted, $matchesSkipped];
 	}//end createRelationsForMatches()
+
+	/**
+	 * The capacity suggester for a marked PERSON, as detection gives one (REQ-DKP-001); null for any other type.
+	 *
+	 * @param GdprEntity $entity The marked entity.
+	 *
+	 * @return callable|null The suggester, or null.
+	 *
+	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+	 */
+	private function capacitySuggester(GdprEntity $entity): ?callable {
+		if ($this->personCapacity === null || $entity->getType() !== EntityRecognitionHandler::ENTITY_TYPE_PERSON) {
+			return null;
+		}
+
+		return $this->personCapacity->forBatch();
+	}//end capacitySuggester()
 
 	/**
 	 * Write the per-operation audit-trail rows.

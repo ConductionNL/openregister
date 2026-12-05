@@ -181,6 +181,32 @@ final class BaseImportRunTest extends TestCase {
 		);
 	}
 
+	public function testATrialImportCountsAndWritesAtMostTheTrialRowsPerTable(): void {
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		copy(self::FIXTURE, $upload);
+		$run = $this->baseRun();
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, true);
+		unlink($upload);
+
+		$this->assertTrue($job['parameters']['trial']);
+		$this->assertSame(5, $job['total']);
+
+		$done = $run->run($run->runnable($job['id']), null);
+
+		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $done['state']);
+		$this->assertSame([2, 3], array_map(static fn (array $p): int => count($p['rows']), $this->previews));
+	}
+
+	public function testAFullImportIsNoTrial(): void {
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		copy(self::FIXTURE, $upload);
+		$job = $this->baseRun()->queue('beheer', 'baserow', $upload, [], null);
+		unlink($upload);
+		@unlink($job['selection']['path']);
+
+		$this->assertFalse($job['parameters']['trial']);
+	}
+
 	public function testAnUnreadableBaseIsRefusedBeforeAnythingIsQueued(): void {
 		$this->expectException(InvalidArgumentException::class);
 		try {
