@@ -9,6 +9,7 @@ import {
 /**
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-across-registers-global-search
  */
+import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcActionButton, NcActions, NcAppContent, NcButton } from '@nextcloud/vue'
 import { toRaw } from 'vue'
@@ -46,6 +47,7 @@ import {
 	viewsStore,
 } from '../../store/store.js'
 import { bulkEditConfig, bulkListQuery } from './bulkEdit.js'
+import { exportErrorMessage, exportFileName, exportSelection, startExportJob } from './exportJob.js'
 import { inheritedProperties } from './inheritedProperties.js'
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 import { headerSortOf, orderParams } from './searchSort.js'
@@ -150,6 +152,8 @@ export default {
 			bulkTransition: null,
 			// The selection the recompute dialog is open for (recompute-and-reindex-on-demand).
 			bulkRecompute: null,
+			// The export job writes CSV only.
+			exportJobFormats: [{ id: 'csv', label: 'CSV (.csv)' }],
 			// Following, Recent and Unread quick filters (record-star-follow-and-unread-on-screen).
 			personalLenses: TABLE_LENSES,
 			isAddingNewObject: false,
@@ -940,6 +944,40 @@ export default {
 		},
 
 		/**
+		 * Export the selection, or every row the filter matches, as a bulk
+		 * job that fills one CSV under Exports in the user's Files.
+		 *
+		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+		 * @return {Promise<void>}
+		 */
+		async handleMassExport() {
+			const indexPage = this.$refs.indexPage
+			const selection = exportSelection({
+				ids: this.selectedIdsForPage,
+				query: this.bulkQuery,
+				allMatching: Boolean(indexPage?.allMatchingSelected),
+			})
+			if (selection === null) {
+				indexPage?.setExportResult({ error: t('openregister', 'Select a register and schema') })
+				return
+			}
+			try {
+				const { path } = await startExportJob({
+					selection,
+					register: this.searchRegisterId,
+					schema: this.normalizedSchema?.id ?? objectStore.searchParams?.schema,
+					fileName: exportFileName(this.normalizedSchema),
+				})
+				showSuccess(t('openregister', 'The export runs in the background and fills {path} in your Files.', { path }))
+				indexPage?.setExportResult({ success: true })
+			} catch (error) {
+				indexPage?.setExportResult({
+					error: t('openregister', 'Export failed: {error}', { error: exportErrorMessage(error) }),
+				})
+			}
+		},
+
+		/**
 		 * Open the mass-validate dialog for the selected ids.
 		 *
 		 * @param {Array} ids The selected row ids.
@@ -1200,7 +1238,8 @@ export default {
 			:sortOrder="headerSort.sortOrder"
 			:showTitle="false"
 			:showMassImport="false"
-			:showMassExport="false"
+			:showMassExport="hasSelectedRegisters && hasSelectedSchemas"
+			:exportFormats="exportJobFormats"
 			useAdvancedFormDialog
 			:showEditAction="false"
 			:showCopyAction="false"
@@ -1222,6 +1261,7 @@ export default {
 			@refresh="handleRefresh"
 			@massDelete="handleMassDelete"
 			@massCopy="handleMassCopy"
+			@massExport="handleMassExport"
 			@rowClick="handleRowClick"
 			@sort="handleSort"
 			@pageChanged="handlePageChanged"

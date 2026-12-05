@@ -3774,6 +3774,7 @@ OC.L10N.register(
     "The English (en) preferred label of this concept, when the source publishes one." : "Het Engelse (en) voorkeurslabel van dit concept, als de bron er een publiceert.",
     "The equipment number, such as SP-0117." : "Het toestelnummer, zoals SP-0117.",
     "The export key action failed" : "De actie op de exportsleutel is mislukt",
+    "The export runs in the background and fills {path} in your Files." : "De export loopt op de achtergrond en vult {path} in je Bestanden.",
     "The expression could not be evaluated." : "De expressie kon niet worden geëvalueerd.",
     "The expression or the sample is not valid JSON." : "De expressie of het voorbeeld is geen geldige JSON.",
     "The file could not be added to the object." : "Het bestand kon niet aan het object worden toegevoegd.",

@@ -3678,6 +3678,7 @@ OC.L10N.register(
     "The English (en) preferred label of this concept, when the source publishes one." : "The English (en) preferred label of this concept, when the source publishes one.",
     "The equipment number, such as SP-0117." : "The equipment number, such as SP-0117.",
     "The export key action failed" : "The export key action failed",
+    "The export runs in the background and fills {path} in your Files." : "The export runs in the background and fills {path} in your Files.",
     "The expression could not be evaluated." : "The expression could not be evaluated.",
     "The expression or the sample is not valid JSON." : "The expression or the sample is not valid JSON.",
     "The file could not be added to the object." : "The file could not be added to the object.",
