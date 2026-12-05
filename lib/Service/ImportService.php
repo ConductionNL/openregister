@@ -1585,11 +1585,12 @@ class ImportService implements ObjectImporterInterface {
 			$result = $this->stores->validator->validateObject(object: $object, schema: $batch->schema);
 			$isValid = $result->isValid();
 
+			$tally = 'invalidRows';
 			if ($isValid === true) {
-				$summary['validRows']++;
-			} else {
-				$summary['invalidRows']++;
+				$tally = 'validRows';
 			}
+
+			$summary[$tally]++;
 
 			$rowErrors = [];
 			if ($isValid === false) {
@@ -1939,7 +1940,7 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @return Schema The schema or null if not found
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function getSchemaBySlug(string $slug, ?Register $register = null): Schema {
 		// NO ERROR SUPPRESSION: Let schema lookup errors bubble up immediately!

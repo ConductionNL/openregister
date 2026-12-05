@@ -39,7 +39,7 @@ interface HandoffQueueEntryMapperInterface {
 	 *
 	 * @return list<HandoffQueueEntry> Parked entries.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	public function findParked(?int $limit = null): array;
@@ -51,7 +51,7 @@ interface HandoffQueueEntryMapperInterface {
 	 *
 	 * @return list<HandoffQueueEntry> Parked entries for the kind, oldest first.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	public function findParkedByKind(string $kindUri): array;
@@ -63,7 +63,7 @@ interface HandoffQueueEntryMapperInterface {
 	 *
 	 * @return list<HandoffQueueEntry> Parked entries for the object.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Handoff REST surface)
 	 */
 	public function findParkedForObject(string $sourceObjectUuid): array;

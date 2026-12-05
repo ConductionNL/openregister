@@ -235,9 +235,13 @@ class ImageBurner {
 		if ($format === 'png') {
 			imagesavealpha($image, true);
 			imagepng($image);
-		} else if ($format === 'jpeg') {
+		}
+
+		if ($format === 'jpeg') {
 			imagejpeg($image, null, 92);
-		} else {
+		}
+
+		if ($format !== 'png' && $format !== 'jpeg') {
 			imagewebp($image, null, 90);
 		}
 

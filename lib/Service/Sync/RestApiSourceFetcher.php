@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Source;
 use OCP\Security\ICrypto;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use stdClass;
 
 /**
  * REST/OpenRegister transport for the harvest pipeline.
@@ -109,7 +110,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function getConfigSchema(): array {
-		return ['type' => 'object', 'properties' => new \stdClass()];
+		return ['type' => 'object', 'properties' => new stdClass()];
 	}//end getConfigSchema()
 
 	/**

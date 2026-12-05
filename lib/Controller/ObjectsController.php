@@ -171,6 +171,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\OpenRegister\Service\Object\VerbListing;
+use OCA\OpenRegister\Service\Object\CopyPayload;
+use RuntimeException;
 
 /**
  * Objects controller for OpenRegister
@@ -236,7 +238,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @var array<int, string>
 	 */
-	private array $listingWithheldParams = [];
+	private array $withheldListParams = [];
 
 	/**
 	 * Whether show() is already reading an object at the address it moved to.
@@ -907,7 +909,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return array<string, Schema> The schemas, by reference.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function crossTableSchemasOf(Register $register, array $schemaEntities): array {
 		$scoped = [];
@@ -1738,7 +1740,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
 		$query = $objectService->buildSearchQuery(
-			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->listingWithheldParams)),
+			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams)),
 			register: $listing['resolved']['register'],
 			schema: $listing['resolved']['schema']
 		);
@@ -2618,11 +2620,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		// keys are not filters on the listing: a filter on a property the
 		// schema does not declare matches nothing, so `geometry` reaching the
 		// listing emptied every geo-search before the post-filter ran.
-		$this->listingWithheldParams = self::GEO_SEARCH_BODY_KEYS;
+		$this->withheldListParams = self::GEO_SEARCH_BODY_KEYS;
 		try {
 			$listing = $this->index(register: $register, schema: $schema, objectService: $objectService);
 		} finally {
-			$this->listingWithheldParams = [];
+			$this->withheldListParams = [];
 		}
 
 		return $this->geoFilteredListing(listing: $listing, filters: $filters);
@@ -6209,7 +6211,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			$overrides = [];
 		}
 
-		$body = (new \OCA\OpenRegister\Service\Object\CopyPayload())->of(
+		$body = (new CopyPayload())->of(
 			source: $source->getObject(),
 			overrides: $overrides,
 			schema: $resolved['schemaEntity']
@@ -6302,7 +6304,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			_multitenancy: false
 		);
 		if ($uuid === '' || $copy === null) {
-			throw new \RuntimeException('The copy could not be read back.');
+			throw new RuntimeException('The copy could not be read back.');
 		}
 
 		return $copy;
@@ -6448,7 +6450,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the schema does not exist.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function schemaInRegister(string|int $schemaRef, ?Register $register): Schema {
 		$schemas = $this->services->store->schemaMapper;
@@ -6469,7 +6471,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return Register|null The register.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function registerOrNull(string|int $registerRef): ?Register {
 		try {

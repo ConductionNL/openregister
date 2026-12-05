@@ -275,10 +275,10 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 
 		if (ctype_digit($sourceId) === true) {
 			$qb->where($qb->expr()->eq('id', $qb->createNamedParameter((int)$sourceId, IQueryBuilder::PARAM_INT)));
-		} else {
-			$qb->where($qb->expr()->eq('uuid', $qb->createNamedParameter($sourceId)));
+			return $this->findEntity(query: $qb);
 		}
 
+		$qb->where($qb->expr()->eq('uuid', $qb->createNamedParameter($sourceId)));
 		return $this->findEntity(query: $qb);
 	}//end findForSystem()
 

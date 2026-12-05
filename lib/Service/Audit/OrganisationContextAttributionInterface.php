@@ -38,7 +38,7 @@ interface OrganisationContextAttributionInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function apply(AuditTrail $auditTrail): void;
 }//end interface

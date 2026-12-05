@@ -20,6 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use LogicException;
+use WeakMap;
+
 /**
  * Who may use a new credential, the secret it holds, and whose it is.
  *
@@ -55,7 +58,7 @@ final class CredentialMintOptions {
 		public readonly string $scope='personal',
 		public readonly ?string $organisation=null,
 	) {
-		self::$secrets ??= new \WeakMap();
+		self::$secrets ??= new WeakMap();
 		self::$secrets[$this] = $secret;
 	}//end __construct()
 
@@ -101,6 +104,6 @@ final class CredentialMintOptions {
 	 * @spec exclude ADR-011 value-object plumbing, redaction only
 	 */
 	public function __serialize(): array {
-		throw new \LogicException('CredentialMintOptions cannot be serialised.');
+		throw new LogicException('CredentialMintOptions cannot be serialised.');
 	}//end __serialize()
 }//end class
