@@ -5823,7 +5823,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * The old annotation said `results: array<never, never>, total: 0` — read
 	 * off the stub this method used to be. Each row now carries a `relation`
 	 * block naming the referencing property and its inverse label
-	 * (openspec/changes/relation-types-with-inverses).
+	 * (openspec/changes/archive/2026-12-05-relation-types-with-inverses).
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */

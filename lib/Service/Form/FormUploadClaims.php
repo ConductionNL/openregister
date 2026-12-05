@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\Files\SimpleFS\ISimpleFolder;
  * holds. A token claimed by another draft, for another property or form, or
  * expired, is not.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 class FormUploadClaims {
 
@@ -66,7 +66,7 @@ class FormUploadClaims {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function record(string $token, FormUploadClaim $claim): void {
 		$this->folder?->newFile(
@@ -90,7 +90,7 @@ class FormUploadClaims {
 	 *
 	 * @return bool True when the draft already holds the file this token named.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function isClaimedBy(string $token, FormUploadClaim $claim): bool {
 		if ($claim->draftId === null || $this->folder === null) {
@@ -146,7 +146,7 @@ class FormUploadClaims {
 	 *
 	 * @return int 1 when the file was deleted, else 0.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function purgeIfExpired(ISimpleFile $file): int {
 		$record = json_decode($file->getContent(), true);

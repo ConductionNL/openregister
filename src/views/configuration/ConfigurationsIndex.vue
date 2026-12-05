@@ -41,6 +41,22 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 					tableTitle="See configurations as a table" />
 			</ListActionsBar>
 
+			<!-- OrConfigurations board: the backup actions stand as their own row of outlined buttons. -->
+			<div class="configurationBackupActions">
+				<NcButton variant="secondary" @click="navigationStore.setModal('instanceBackup')">
+					<template #icon>
+						<Lock :size="20" />
+					</template>
+					{{ t('openregister', 'Make an encrypted backup') }}
+				</NcButton>
+				<NcButton variant="secondary" @click="navigationStore.setModal('instanceRestore')">
+					<template #icon>
+						<BackupRestore :size="20" />
+					</template>
+					{{ t('openregister', 'Restore a backup') }}
+				</NcButton>
+			</div>
+
 			<!-- Loading, Error, and Empty States -->
 			<NcEmptyContent
 				v-if="
@@ -213,6 +229,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 import { CnDataTable } from '@conduction/nextcloud-vue'
 import {
 	NcAppContent,
+	NcButton,
 	NcEmptyContent,
 	NcLoadingIcon,
 } from '@nextcloud/vue'
@@ -226,8 +243,8 @@ import CloudUpload from 'vue-material-design-icons/CloudUpload.vue'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import EyeOutline from 'vue-material-design-icons/EyeOutline.vue'
+import Lock from 'vue-material-design-icons/Lock.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
-import ShieldLock from 'vue-material-design-icons/ShieldLock.vue'
 import Sync from 'vue-material-design-icons/Sync.vue'
 import Update from 'vue-material-design-icons/Update.vue'
 import ConfigurationCard from '../../components/cards/ConfigurationCard.vue'
@@ -256,10 +273,13 @@ export default {
 		ActionMenu,
 		ListActionsBar,
 		NcAppContent,
+		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
 		ConfigurationCard,
 		CogOutline,
+		Lock,
+		BackupRestore,
 		Update,
 		Sync,
 		CheckCircle,
@@ -300,16 +320,6 @@ export default {
 					label: 'Import Configuration',
 					icon: CloudUpload,
 					run: () => navigationStore.setModal('importConfiguration'),
-				},
-				{
-					label: t('openregister', 'Make an encrypted backup'),
-					icon: ShieldLock,
-					run: () => navigationStore.setModal('instanceBackup'),
-				},
-				{
-					label: t('openregister', 'Restore a backup'),
-					icon: BackupRestore,
-					run: () => navigationStore.setModal('instanceRestore'),
 				},
 				refreshAction(() => configurationStore.refreshConfigurationList()),
 			]
@@ -538,6 +548,13 @@ export default {
 
 <style scoped lang="scss">
 @use '../../styles/common.scss' as *;
+
+.configurationBackupActions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 16px;
+}
 
 /* Badge styles for table view only (card view uses ConfigurationCard styles) */
 .configBadge {

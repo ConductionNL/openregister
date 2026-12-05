@@ -404,7 +404,7 @@ class WebhookService {
 	 *
 	 * @return bool True when at least one webhook is subscribed.
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
 	 */
 	public function hasWebhooksFor(string $eventName): bool {
 		return $this->webhooksForEvent(eventName: $eventName) !== [];

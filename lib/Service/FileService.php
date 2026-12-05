@@ -1846,15 +1846,35 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 		// the endpoint, another app or a batch path (REQ-RRS-002).
 		$this->reviewGate?->assertMayAnonymise(fileId: $node->getId(), fourEyes: $anonymization->fourEyes);
 
+		$profile = $anonymization->profile;
 		$options = new DocumentAnonymisationOptions(
 			scope: $anonymization->scope,
 			fileKey: $anonymization->fileKey,
-			preserveStructure: $anonymization->preserveStructure
+			preserveStructure: $anonymization->preserveStructure,
+			profile: $profile,
+			maskForms: self::profileMaskForms(profile: $profile)
 		);
 		return $this->documentProcessingHandler->anonymize(
 			request: new DocumentAnonymisationRequest(node: $node, entities: $anonymization->entities, options: $options)
 		);
 	}//end anonymizeDocument()
+
+	/**
+	 * The mask forms a `mask` profile sets (`IBAN: last4`); null leaves the instance's own.
+	 *
+	 * @param array<string, mixed>|null $profile The redaction profile the run is under.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	private static function profileMaskForms(?array $profile): ?array {
+		if ($profile === null || ($profile['method'] ?? '') !== 'mask' || is_array($profile['maskForms'] ?? null) === false) {
+			return null;
+		}
+
+		return $profile['maskForms'];
+	}//end profileMaskForms()
 
 	/**
 	 * Residual entities from the most recent anonymizeDocument() call.

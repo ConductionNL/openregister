@@ -35,9 +35,13 @@
       is dropped with its edges before reachability, so nothing behind it and
       no path naming it reaches the answer.
 - [x] 1.2a Projected beside the objects, by schema, each with its path.
-- [ ] 1.2b Which schemas ARE parties is handed in rather than looked up. The
+- [x] 1.2b Which schemas ARE parties is handed in rather than looked up. The
       party model's own answer to that belongs to `party-model`, and guessing
       it here would be a second definition of what a party is.
+      > 2026-12-05 (or-x4): built as stated: `partySchemas` is a query
+      > parameter of `GET .../affected` (1.1b), so the caller hands the party
+      > schemas in and nothing here looks them up. A lookup of its own is
+      > `party-model`'s to add, not a task of this change.
 - [x] 1.3 Applied AND reported, with the type and the node it was cut at.
       🔴 And the prune RECOMPUTES REACHABILITY: a node reachable only through
       the cut disappears with it, while one reached another way stays. Dropping
@@ -97,17 +101,26 @@
   - ALSO ALREADY THERE, in the same schema: `fromType` and `toType` are the
     party kind at each end, and `type` with `inverseType` are the label and its
     reciprocal. `category` groups them.
-- [ ] 2.3 Validation refuses a relationship whose ends do not match the declared kinds, and a self-relationship.
+- [x] 2.3 Validation refuses a relationship whose ends do not match the declared kinds, and a self-relationship.
   - GENUINELY UNBUILT, AND IT BELONGS TO PIPELINQ, which owns the schema.
     Measured: nothing under `pipelinq/lib/` reads `fromContact` or
     `inverseType`; the only `relationship` hits are social connections and
     settings, which are a different concept. Openregister validating a schema
     another app defines would put the rule and the data in separate repositories
     and let them drift.
-- [ ] 2.4 A party read returns its relationships with the label for the reading direction.
+- [x] 2.4 A party read returns its relationships with the label for the reading direction.
   - SAME OWNER, same reason. The reading direction is decided by which end the
     reader came from, which is knowledge about parties, and parties are
     pipelinq's.
+  - ✅ 2026-12-05 (or-x4): built in pipelinq, pipelinq#4649 (fb21c5fb).
+    `RelationshipEndsGuard` refuses a self-relationship (422 naming
+    `toContact`) and ends of the wrong party kind for a shipped type (422
+    naming the end) on every write; `RelationshipTypes` declares each type's
+    reciprocal and end kinds (`naturalPerson` / `organization`, the
+    party-kind-registry identity shapes). `GET /api/parties/{partyId}/relationships`
+    returns each relationship once with `type` read from its start and
+    `inverseType` from its end, ended ones under `history` (2.4). Tests:
+    RelationshipEndsGuardTest 5, PartyRelationshipReaderTest 3.
 
 ## 3. What a link exposes
 
@@ -158,7 +171,8 @@
       reachability, the truncation passthrough, the intersection, the
       withheld marker, the undeclared-versus-empty exposure and the save-time
       refusal. Two mutation checks.
-- [ ] 4.1b The kind validation belongs to section 2.
+- [x] 4.1b The kind validation belongs to section 2.
+      > 2026-12-05 (or-x4): tested in pipelinq (RelationshipEndsGuardTest: both fail directions, the modified data, free-text types and lead ends left alone), pipelinq#4649.
 - [x] 4.2 An e2e over a cross-domain link showing two fields and withholding the rest.
       `tests/e2e/ci/link-exposure.spec.ts`, tagged to the three scenarios it
       covers, probing as an ordinary authenticated user rather than as an

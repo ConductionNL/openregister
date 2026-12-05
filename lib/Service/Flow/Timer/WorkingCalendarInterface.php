@@ -71,7 +71,7 @@ interface WorkingCalendarInterface extends BusinessCalendarInterface {
 	 *
 	 * @return array<int, int> ISO weekdays, 1 = Monday.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 	 */
 	public function getWorkingWeekdays(): array;
 

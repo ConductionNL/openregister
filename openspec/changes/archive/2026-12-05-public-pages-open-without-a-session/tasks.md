@@ -35,4 +35,5 @@
 
 ## 6. The leaf half
 
-- [ ] 6.1 dossiq declares its status page public and reads the access link instead of a share token. Not in this change: it is the leaf's own PR, and this one is the engine it needs.
+- [x] 6.1 dossiq declares its status page public and reads the access link instead of a share token. Not in this change: it is the leaf's own PR, and this one is the engine it needs.
+  > 2026-12-05 (or-x4): dossiq#8303 (d5d0594e). The PublicStatus page carries `config.mode: "public"`; routes.php uses `Routes::standardWithPublicPages()`; dossiq's own DashboardController gains `publicPage()` (resolver looked up by name, nothing public without it); the page reads `/api/public/links/{anchor}` first and falls back to the case token for links already handed out. DashboardControllerPublicPageTest 5, publicStatusLoadGolden 3 new.
