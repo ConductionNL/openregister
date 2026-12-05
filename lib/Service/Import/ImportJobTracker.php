@@ -22,9 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
-use OCA\OpenRegister\Db\BulkJob;
-use OCA\OpenRegister\Db\BulkJobMapperInterface;
 use OCA\OpenRegister\Db\ImportPreview;
+use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use Throwable;
 
 /**
@@ -56,19 +55,26 @@ class ImportJobTracker {
 	public const ACTION_COMMIT = 'import.commit';
 
 	/**
-	 * The job being kept in step, or null when no phase is tracked.
+	 * The id of the job being kept in step, or null when no phase is tracked.
 	 *
-	 * @var BulkJob|null
+	 * @var int|null
 	 */
-	private ?BulkJob $job = null;
+	private ?int $jobId = null;
+
+	/**
+	 * Whether the tracked phase is the writing one.
+	 *
+	 * @var bool
+	 */
+	private bool $commit = false;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param BulkJobMapperInterface $jobMapper The bulk job persistence.
+	 * @param RunRecordsInterface $records The bulk job records.
 	 */
 	public function __construct(
-		private readonly BulkJobMapperInterface $jobMapper,
+		private readonly RunRecordsInterface $records,
 	) {
 	}//end __construct()
 
@@ -78,19 +84,21 @@ class ImportJobTracker {
 	 * @param ImportPreview $preview The preview about to run.
 	 * @param bool          $commit  True for the writing phase, false for the deciding one.
 	 *
-	 * @return BulkJob The running job.
+	 * @return array<string, mixed> The running job.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
-	public function open(ImportPreview $preview, bool $commit): BulkJob {
+	public function open(ImportPreview $preview, bool $commit): array {
 		$action = self::ACTION_PREVIEW;
 		if ($commit === true) {
 			$action = self::ACTION_COMMIT;
 		}
 
-		$this->job = $this->jobMapper->createFromArray(
+		$job = $this->records->open(
 			[
 				'action'        => $action,
 				'parameters'    => ['policy' => $preview->getPolicy(), 'matchKey' => $preview->getMatchKey()],
-				'selectionType' => BulkJob::SELECTION_FILE_ROWS,
+				'selectionType' => RunRecordsInterface::SELECTION_FILE_ROWS,
 				'selection'     => [
 					'preview'    => $preview->getUuid(),
 					'sourceName' => $preview->getSourceName(),
@@ -98,13 +106,16 @@ class ImportJobTracker {
 				],
 				'registerId'    => $preview->getRegisterId(),
 				'schemaId'      => $preview->getSchemaId(),
-				'state'         => BulkJob::STATE_RUNNING,
+				'state'         => RunRecordsInterface::STATE_RUNNING,
 				'total'         => $preview->getTotal(),
 				'startedBy'     => $preview->getCreatedBy(),
 			]
 		);
 
-		return $this->job;
+		$this->jobId  = (int)$job['id'];
+		$this->commit = $commit;
+
+		return $job;
 	}//end open()
 
 	/**
@@ -119,18 +130,19 @@ class ImportJobTracker {
 	 * @return void
 	 *
 	 * @throws ImportCancelledException When the job was asked to stop.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
 	public function progress(ImportPreview $preview): void {
-		if ($this->job === null) {
+		if ($this->jobId === null) {
 			return;
 		}
 
-		if ($this->jobMapper->readState((int)$this->job->getId()) === BulkJob::STATE_CANCELLING) {
+		if ($this->records->readState($this->jobId) === RunRecordsInterface::STATE_CANCELLING) {
 			throw new ImportCancelledException(message: 'The import was cancelled from its bulk job.');
 		}
 
-		self::copyCounts(job: $this->job, preview: $preview);
-		$this->job = $this->jobMapper->save($this->job);
+		$this->records->save($this->jobId, $this->counts(preview: $preview));
 	}//end progress()
 
 	/**
@@ -139,28 +151,28 @@ class ImportJobTracker {
 	 * @param ImportPreview  $preview The preview after the phase.
 	 * @param Throwable|null $failure Why the phase stopped, or null when it finished.
 	 *
-	 * @return BulkJob|null The closed job, or null when no phase was tracked.
+	 * @return array<string, mixed>|null The closed job, or null when no phase was tracked.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
-	public function close(ImportPreview $preview, ?Throwable $failure=null): ?BulkJob {
-		if ($this->job === null) {
+	public function close(ImportPreview $preview, ?Throwable $failure=null): ?array {
+		if ($this->jobId === null) {
 			return null;
 		}
 
-		$job = $this->job;
-		$this->job = null;
+		$jobId = $this->jobId;
+		$fields = $this->counts(preview: $preview);
+		$this->jobId = null;
 
-		self::copyCounts(job: $job, preview: $preview);
-		$job->setState(self::closingState(failure: $failure));
-		$job->setReport(
-			[
-				'preview' => $preview->getUuid(),
-				'state'   => $preview->getState(),
-				'error'   => $failure?->getMessage(),
-				'report'  => $preview->getReport(),
-			]
-		);
+		$fields['state']  = self::closingState(failure: $failure);
+		$fields['report'] = [
+			'preview' => $preview->getUuid(),
+			'state'   => $preview->getState(),
+			'error'   => $failure?->getMessage(),
+			'report'  => $preview->getReport(),
+		];
 
-		return $this->jobMapper->save($job);
+		return $this->records->save($jobId, $fields);
 	}//end close()
 
 	/**
@@ -172,40 +184,44 @@ class ImportJobTracker {
 	 */
 	private static function closingState(?Throwable $failure): string {
 		if ($failure instanceof ImportCancelledException) {
-			return BulkJob::STATE_CANCELLED;
+			return RunRecordsInterface::STATE_CANCELLED;
 		}
 
 		if ($failure !== null) {
-			return BulkJob::STATE_FAILED;
+			return RunRecordsInterface::STATE_FAILED;
 		}
 
-		return BulkJob::STATE_COMPLETED;
+		return RunRecordsInterface::STATE_COMPLETED;
 	}//end closingState()
 
 	/**
-	 * Map the preview's counters onto the job's.
+	 * The preview's counters as the job's.
 	 *
 	 * In the deciding phase a row counts as applied when it would be created
 	 * or updated; in the writing phase applied and failed are the writes.
 	 *
-	 * @param BulkJob       $job     The job.
 	 * @param ImportPreview $preview The preview.
 	 *
-	 * @return void
+	 * @return array<string, int>
 	 */
-	private static function copyCounts(BulkJob $job, ImportPreview $preview): void {
-		$job->setTotal($preview->getTotal());
-		$job->setSkipped($preview->getToSkip());
-		$job->setRefused($preview->getToRefuse());
+	private function counts(ImportPreview $preview): array {
+		$counts = [
+			'total'   => $preview->getTotal(),
+			'skipped' => $preview->getToSkip(),
+			'refused' => $preview->getToRefuse(),
+		];
 
-		if ($job->getAction() === self::ACTION_COMMIT) {
-			$job->setApplied($preview->getApplied());
-			$job->setFailed($preview->getFailed());
-			$job->setProcessed($preview->getApplied() + $preview->getFailed() + $preview->getToSkip() + $preview->getToRefuse());
-			return;
+		if ($this->commit === true) {
+			return $counts + [
+				'applied'   => $preview->getApplied(),
+				'failed'    => $preview->getFailed(),
+				'processed' => $preview->getApplied() + $preview->getFailed() + $preview->getToSkip() + $preview->getToRefuse(),
+			];
 		}
 
-		$job->setApplied($preview->getToCreate() + $preview->getToUpdate());
-		$job->setProcessed($preview->getProcessed());
-	}//end copyCounts()
+		return $counts + [
+			'applied'   => $preview->getToCreate() + $preview->getToUpdate(),
+			'processed' => $preview->getProcessed(),
+		];
+	}//end counts()
 }//end class

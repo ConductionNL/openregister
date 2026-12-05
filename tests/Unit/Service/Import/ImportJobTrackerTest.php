@@ -21,15 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\BackgroundJob\ImportPreviewRunner;
-use OCA\OpenRegister\Db\BulkJob;
-use OCA\OpenRegister\Db\BulkJobMapperInterface;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewFinderInterface;
+use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCA\OpenRegister\Service\Import\ImportCancelledException;
 use OCA\OpenRegister\Service\Import\ImportJobTracker;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -40,27 +38,13 @@ use RuntimeException;
  */
 class ImportJobTrackerTest extends TestCase {
 
-	/** @var BulkJobMapperInterface&MockObject */
-	private BulkJobMapperInterface $jobs;
-
-	/** @var array<int, array<string, mixed>> */
-	private array $created = [];
+	private InMemoryRunRecords $records;
 
 	private ImportJobTracker $tracker;
 
 	protected function setUp(): void {
-		$this->jobs = $this->createMock(BulkJobMapperInterface::class);
-		$this->jobs->method('createFromArray')->willReturnCallback(
-			function (array $data): BulkJob {
-				$this->created[] = $data;
-				$job = new BulkJob();
-				$job->hydrate($data);
-				$job->setId(31);
-				return $job;
-			}
-		);
-		$this->jobs->method('save')->willReturnArgument(0);
-		$this->tracker = new ImportJobTracker($this->jobs);
+		$this->records = new InMemoryRunRecords();
+		$this->tracker = new ImportJobTracker($this->records);
 	}
 
 	private function preview(): ImportPreview {
@@ -78,11 +62,11 @@ class ImportJobTrackerTest extends TestCase {
 	public function testThePreviewPhaseOpensARunningFileRowsJob(): void {
 		$job = $this->tracker->open($this->preview(), false);
 
-		$this->assertSame(ImportJobTracker::ACTION_PREVIEW, $job->getAction());
-		$this->assertSame(BulkJob::SELECTION_FILE_ROWS, $job->getSelectionType());
-		$this->assertSame(BulkJob::STATE_RUNNING, $job->getState());
-		$this->assertSame('p-1', $this->created[0]['selection']['preview']);
-		$this->assertSame('admin', $job->getStartedBy());
+		$this->assertSame(ImportJobTracker::ACTION_PREVIEW, $job['action']);
+		$this->assertSame(RunRecordsInterface::SELECTION_FILE_ROWS, $job['selectionType']);
+		$this->assertSame(RunRecordsInterface::STATE_RUNNING, $job['state']);
+		$this->assertSame('p-1', $job['selection']['preview']);
+		$this->assertSame('admin', $job['startedBy']);
 	}
 
 	public function testProgressCopiesTheDecisionCounts(): void {
@@ -96,12 +80,13 @@ class ImportJobTrackerTest extends TestCase {
 		$preview->setToRefuse(5);
 
 		$this->tracker->progress($preview);
+		$job = $this->records->find($job['id']);
 
-		$this->assertSame(200, $job->getTotal());
-		$this->assertSame(100, $job->getProcessed());
-		$this->assertSame(80, $job->getApplied());
-		$this->assertSame(15, $job->getSkipped());
-		$this->assertSame(5, $job->getRefused());
+		$this->assertSame(200, $job['total']);
+		$this->assertSame(100, $job['processed']);
+		$this->assertSame(80, $job['applied']);
+		$this->assertSame(15, $job['skipped']);
+		$this->assertSame(5, $job['refused']);
 	}
 
 	public function testTheWritePhaseCountsTheWrites(): void {
@@ -115,17 +100,17 @@ class ImportJobTrackerTest extends TestCase {
 
 		$closed = $this->tracker->close($preview);
 
-		$this->assertSame(ImportJobTracker::ACTION_COMMIT, $job->getAction());
-		$this->assertSame(BulkJob::STATE_COMPLETED, $closed?->getState());
-		$this->assertSame(6, $closed?->getApplied());
-		$this->assertSame(1, $closed?->getFailed());
-		$this->assertSame(10, $closed?->getProcessed());
+		$this->assertSame(ImportJobTracker::ACTION_COMMIT, $job['action']);
+		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $closed['state']);
+		$this->assertSame(6, $closed['applied']);
+		$this->assertSame(1, $closed['failed']);
+		$this->assertSame(10, $closed['processed']);
 	}
 
 	public function testACancelAskedOnTheJobStopsTheImportAtItsNextFlush(): void {
-		$this->jobs->method('readState')->with(31)->willReturn(BulkJob::STATE_CANCELLING);
 		$preview = $this->preview();
-		$this->tracker->open($preview, false);
+		$job = $this->tracker->open($preview, false);
+		$this->records->records[$job['id']]['state'] = RunRecordsInterface::STATE_CANCELLING;
 
 		try {
 			$this->tracker->progress($preview);
@@ -134,7 +119,7 @@ class ImportJobTrackerTest extends TestCase {
 			$closed = $this->tracker->close($preview, $exception);
 		}
 
-		$this->assertSame(BulkJob::STATE_CANCELLED, $closed->getState());
+		$this->assertSame(RunRecordsInterface::STATE_CANCELLED, $closed['state']);
 	}
 
 	public function testAFailedPhaseFailsTheJobAndNamesTheError(): void {
@@ -143,15 +128,14 @@ class ImportJobTrackerTest extends TestCase {
 
 		$closed = $this->tracker->close($preview, new RuntimeException('unreadable file'));
 
-		$this->assertSame(BulkJob::STATE_FAILED, $closed?->getState());
-		$this->assertSame('unreadable file', $closed?->getReport()['error']);
+		$this->assertSame(RunRecordsInterface::STATE_FAILED, $closed['state']);
+		$this->assertSame('unreadable file', $closed['report']['error']);
 	}
 
 	public function testNothingIsTrackedWithoutAnOpenPhase(): void {
-		$this->jobs->expects($this->never())->method('save');
-
 		$this->tracker->progress($this->preview());
 		$this->assertNull($this->tracker->close($this->preview()));
+		$this->assertSame(0, $this->records->saves);
 	}
 
 	public function testTheRunnerRunsEachPhaseAsATrackedJob(): void {
@@ -170,7 +154,8 @@ class ImportJobTrackerTest extends TestCase {
 		);
 		(new ReflectionMethod(ImportPreviewRunner::class, 'run'))->invoke($runner, ['preview_id' => 4]);
 
-		$this->assertCount(1, $this->created);
-		$this->assertSame(ImportJobTracker::ACTION_PREVIEW, $this->created[0]['action']);
+		$this->assertCount(1, $this->records->records);
+		$this->assertSame(ImportJobTracker::ACTION_PREVIEW, $this->records->records[1]['action']);
+		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $this->records->records[1]['state']);
 	}
 }
