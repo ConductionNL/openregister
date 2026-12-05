@@ -231,8 +231,10 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			return $objectUrl;
 		}
 
+		// The object's page (ui#objectDetail), not objects#show: that one is
+		// the JSON API and would open raw JSON from the search bar.
 		return $this->urlGenerator->linkToRoute(
-			'openregister.objects.show',
+			'openregister.ui.objectDetail',
 			['register' => $ids['register'], 'schema' => $ids['schema'], 'id' => $ids['uuid']]
 		);
 	}//end resolveObjectUrl()
