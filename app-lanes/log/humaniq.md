@@ -12,3 +12,5 @@ PHASE 3 TESTING
 - 2026-12-05T09:10:51Z ARCHIVE: example-set-zuidwaard archived (#1430). Not archived, tasks open on external specifications: education-staff-deployment-and-count (3.1-3.3, IPTO spec from DUO/OCW), filings-pension-upa-message (2.1, 2.3, 2.4, 3.1, SIVI UPA XSD and APG ABP format). No leases held.
 PHASE 4 ARCHIVE
 DONE
+- 2026-12-05T09:53:13Z OVERFLOW run start
+- 2026-12-05T09:53:13Z START OVERFLOW openregister/tasks-delegation-and-substitution 4.2 (task page shows the audit, then the screenshot) branch app-lane/humaniq/tasks-delegation-and-substitution
