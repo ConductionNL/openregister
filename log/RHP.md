@@ -175,3 +175,4 @@ RUNNING 2026-12-05T08:03Z
 - 2026-12-05T08:08Z coordinator: thematiq#2924 MERGED 952e0edd35328ff903822e6d7352dfca74ca3148 [skip ci]; NEEDS-COORDINATOR cleared.
 RUNNING 2026-12-05T08:28Z
 - 2026-12-05T08:26Z NOTE RHP (decision Ruben, 5 Dec): if the decision-stage read error is not fixable fast, drop the 5 seeded stages from the ministry example data so the ministry builds and DqNota can be judged; fix the read error in a later PR.
+- 2026-12-05T08:30Z progress: run 47495541983 FAILED at the seed check again, now without a read error: the 5 decision-stage rows are created (id returned) and then not found (DoesNotExist, no throw). Tracing a silent rollback of the system-write transaction (OR NestedSaveTransaction opens one for every runAsSystem save; a caught failed query inside it on PostgreSQL turns COMMIT into ROLLBACK).
