@@ -315,3 +315,4 @@ RUNNING 2026-12-05T12:30:10Z
 NOTE PIN frankendesk THEMATIQ_REF=a6a2bcd0f7fc5fafdebf2dd1dc8bfad4000049f8
 2026-12-05T12:38:46Z launchpad#3527 MERGED as 2f6bce84738bd5178f2ed063005e932124d2fc00 (by FD3): frankendesk-boards First things today styleConfig.cssVars --cn-attention-list-offset-top -13px, title/reason line-height normal (as kvk). JSON OK; PHPUnit not run.
 NOTE PIN frankendesk LAUNCHPAD_REF=2f6bce84738bd5178f2ed063005e932124d2fc00
+MEASURING frankendesk run 47520767010 (boards frankendesk-DqCases,-LpToday,-LpTeamLead,-DqCase; thematiq a6a2bcd = #2963, launchpad 2f6bce8 = #3527, dossiq 00d5cea dev head). RUNNING 2026-12-05T12:38:59Z
