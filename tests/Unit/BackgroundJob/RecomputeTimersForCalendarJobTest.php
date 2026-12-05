@@ -129,7 +129,7 @@ final class RecomputeTimersForCalendarJobTest extends TestCase {
 	 * Every open timer is offered, superseded with the calendar reason naming
 	 * the version, and the version is marked.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md#requirement-a-calendar-change-re-projects-the-timers-that-depend-on-it
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-change-re-projects-the-timers-that-depend-on-it
 	 *
 	 * @return void
 	 */

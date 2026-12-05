@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-calendar-change-recomputes-timers/tasks.md
  */
 
 declare(strict_types=1);
