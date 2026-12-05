@@ -27,23 +27,37 @@
 
 ## 4. Surface
 
-- [ ] 4.1 `CnStorePage` renders the card's type and publisher
-- [ ] 4.2 Kind filters fall back to type display names when an app declares no
+- [x] 4.1 `CnStorePage` renders the card's type and publisher
+      - nextcloud-vue: the card's kind line reads `<typeName> · <publisher>`;
+        pinned by `CnStorePage.spec.js` "shows a federated card's type and
+        publisher on its kind line" (nextcloud-vue#2824).
+- [x] 4.2 Kind filters fall back to type display names when an app declares no
       kinds
+      - OpenRegister serves the declared type ids as `kinds` when the app names
+        none (`GenericStoreController::searchKinds()`); nextcloud-vue#2824 names
+        each such chip after the type (`card.typeName`), remembered across
+        searches. Red first: 2 of the new jest tests fail without it.
 
 ## 5. First consumer
 
 - [ ] 5.1 Decidiq declares `store.types` and a Store menu entry at footer 92
+      - blocked: decidiq's own repository, outside the OpenRegister lane (NOTE in COORDINATOR-QUEUE.md, or-03).
 - [ ] 5.2 Decidiq marks the schemas that may travel with
       `x-openregister-shareable`
+      - blocked: decidiq's own repository (as 5.1).
 - [ ] 5.3 A default gemeente configuration set is published and installs onto a
       clean instance
+      - blocked: needs 5.1 and 5.2 in decidiq first.
 - [ ] 5.4 The four example sets in `lib/Settings/profiles/` are offered as
       built-in store items, so the store names what decidiq already ships
       rather than rendering blank without a registry
+      - blocked: the profiles live in decidiq's `lib/Settings/profiles/`; the
+        engine side (a `store.builtIn` block served as `builtIn`) is on main.
 - [ ] 5.5 An example set serialises to a configuration set, so the seed data an
       app bundles and the configuration it publishes are one artefact rather
       than two formats holding the same thing
+      - blocked: needs the decidiq store declaration of 5.1 to name the type a
+        serialised example set belongs to.
 
 ## 6. Verification
 

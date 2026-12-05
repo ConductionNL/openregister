@@ -51,6 +51,7 @@
 
 - [ ] 6.1 Add a minimal add-database-source flow: driver/host/db/user + credential selection, a "Test connection" button, table selection, and "Create virtual register" (introspect). Modals in their own files; `NcSelect` with `inputLabel`.
   - Acceptance: an admin can add the SQLite-fixture source, test it, pick tables, and browse the resulting virtual schemas through the standard objects UI. (live pass, decision 139)
+  - Built (5 Dec, or-01): the source modal already had the driver, host, database, user and credential fields, "Test connection" and "Create virtual register". Added the table pick: `src/modals/source/DatabaseTablePicker.vue` (its own file) on a saved database source lists the tables and views through the new admin-only `GET /api/sources/{id}/tables` (`SourcesController::tables`, `DatabaseIntrospectionService::listTables`) and stores the pick as `authConfig.tables`; introspection (and the scheduled re-introspection) then keeps only the picked tables, and a key to a table left out is skipped. Tests: `DatabaseIntrospectionServiceTest` (+2), `SourcesControllerTest` (+4), `DatabaseTablePicker.spec.js` (5). Open: the live walk of the acceptance on the stack (testing phase).
 
 ## 7. Tests & quality gates
 

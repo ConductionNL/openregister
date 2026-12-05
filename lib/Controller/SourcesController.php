@@ -680,6 +680,41 @@ class SourcesController extends Controller {
 	}//end introspect()
 
 	/**
+	 * The tables and views of a `type: database` source, for the table picker.
+	 *
+	 * Answers `{tables, views, chosen}`: names only, never rows and never the
+	 * password. `chosen` is what `authConfig.tables` holds; empty means every
+	 * table and view is introspected.
+	 *
+	 * @param int $id The source id.
+	 *
+	 * @return JSONResponse The names, or a 403/404/422/502/503 error.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt Admin-gated (isCurrentUserAdmin → 403) AND
+	 *   organisation-scoped: the source is loaded via SourceMapperInterface::find(),
+	 *   which applies the active-organisation filter and 404s on a foreign
+	 *   tenant's id. The response never contains the credential value.
+	 *
+	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 */
+	public function tables(int $id): JSONResponse {
+		$source = $this->databaseSource(id: $id);
+		if ($source instanceof JSONResponse) {
+			return $source;
+		}
+
+		try {
+			return new JSONResponse(data: $this->services->domain->introspectionService->listTables(source: $source));
+		} catch (DbalConnectionException $exception) {
+			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
+		} catch (Throwable $exception) {
+			return $this->introspectionFailed(exception: $exception);
+		}
+	}//end tables()
+
+	/**
 	 * Log an unexpected introspection failure and answer a fixed 502.
 	 *
 	 * Never echo raw exception text to the client (it may carry DSN fragments

@@ -15,13 +15,9 @@
   - `tests/Unit/Db/MagicMapper/MagicMapperUnionColumnBudgetTest.php`: 1500 columns keep their projection, 1501 fall back to metadata-only with the warning.
 
 ## 3. Index-backed unified search (performance)
-- [ ] 3.1 Confirm/extend the `search-index` schema row shape (object_uuid, register_id, schema_id, title, excerpt, search_text tsvector, organisation, owner, published).
-- [ ] 3.2 Write-path hook: upsert/remove the index row on magic-table object save/delete.
-- [ ] 3.3 Backfill `BackgroundJob` to seed index rows for existing objects; chunked + resumable.
-- [ ] 3.4 `ObjectsProvider` reads from the index (single query, allow-list + RBAC/tenant/published predicates) behind a feature flag; falls back to the magic-table path (§1+§2) when the index is empty/disabled.
+- [x] 3.0 Split out to `unified-search-index-table` (5 Dec 2026, or-03): the `search-index` capability this group named was removed with Solr, so the per-object index table, its write hook, backfill job and provider read path are a new storage design with their own change. Kept here: 3.5, which holds unchanged once the index serves the search.
 - [x] 3.5 Newman: OCS search endpoint returns seeded objects across multiple registers (e.g. pet-store + pipelinq) for an admin.
   - 2026-11-25: `tests/integration/openregister-unified-search-across-registers.postman_collection.json`, 15 requests and 19 assertions green on a sandbox Nextcloud 34 on MariaDB: a pet-store and a pipeline register, each with one object carrying the same term; `/ocs/v2.php/search/providers/openregister_objects/search` answers both to the administrator, each naming its own register. It runs against today's magic-table path (`backend: database`), since 3.1 to 3.4 are not built; it asserts only what the endpoint answers, so it holds unchanged once the index serves the search.
-- [ ] 3.6 PHPUnit: `ObjectsProviderTest` covers index hit, fallback path, and RBAC/tenant filtering.
 
 ## 4. Verification
 - [ ] 4.1 Live: searching a pet name in the NC top bar returns the pet (Pet Store feature F).

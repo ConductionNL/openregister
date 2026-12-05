@@ -31,6 +31,13 @@ The system SHALL introspect a connected database via the DBAL schema manager and
 - **WHEN** an administrator introspects the same source twice
 - **THEN** the second run updates the existing schemas in place and does not create duplicate schemas
 
+#### Scenario: An administrator picks the tables to include
+- **GIVEN** a saved database source over the permits fixture
+- **WHEN** the administrator shows its tables, picks `permits` and `applicants` and introspects
+- **THEN** only the schemas `permits` and `applicants` are produced, stored as `authConfig.tables`, and `permits.permit_type_id` gets no relation because `permit_types` was left out
+- **AND** with nothing picked every table and view is introspected, as before
+- **AND** listing the tables (`GET /api/sources/{id}/tables`) answers names only, never rows or the password, and only to an administrator
+
 ### Requirement: Scheduled re-introspection detects schema drift
 The system SHALL run a background job on a configurable interval that re-introspects every `type: database` source, applies structural changes to the affected schemas as diffs via the existing schema-diff path, and logs detected drift (added, dropped, or retyped columns; new or removed tables). A failure for one source SHALL NOT prevent the job from processing the remaining sources. A manual introspect action SHALL remain available for on-demand refresh. The job's run method SHALL perform this work directly (no stub body).
 

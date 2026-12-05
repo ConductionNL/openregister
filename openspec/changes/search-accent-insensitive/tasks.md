@@ -18,7 +18,8 @@
 
 ## 3. Tests and docs
 
-- [ ] 3.1 Add `tests/e2e/ci/search-accents.spec.ts`: seed objects named "Café de Flore" and "reünie", search the object API and the index page with `cafe` and `reunie`, and with `_accents=exact`.
+- [x] 3.1 Add `tests/e2e/ci/search-accents.spec.ts`: seed objects named "Café de Flore" and "reünie", search the object API and the index page with `cafe` and `reunie`, and with `_accents=exact`.
+  - `tests/e2e/ci/search-accents.spec.ts`, 3 passed on NC 34 + PostgreSQL 16.14 (or-02, 5 Dec). The first live run found three reds, fixed here: a fresh install never created `unaccent`/`openregister_fold()` (post-schema steps are skipped on install; `Repair\PrepareSearchExtensions` now runs them, with `pg_trgm`), `_accents=exact` still matched through the Dutch stemmer (which folds accents itself; `stemmingConfiguration()` now drops the stemmed arm for it), and the Tables page sent `search`, `page` and `limit` without the underscore, which the API reads as property filters (no search hit at all, an empty page on paging).
 - [x] 3.2 Document accent-insensitive search and the setting in `docs/features/`.
   - The "Accents (`_accents`)" section of `docs/features/search-and-faceting.md`.
 

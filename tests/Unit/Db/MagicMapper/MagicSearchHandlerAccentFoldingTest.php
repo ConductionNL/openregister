@@ -44,6 +44,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use ReflectionMethod;
 use ReflectionProperty;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
@@ -215,6 +216,35 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 		$this->assertNull($this->handler(isPostgres: true, available: true)->searchFolding(query: ['_accents' => 'exact']));
 		$this->assertNull($this->handler(isPostgres: true, available: false)->searchFolding(query: []));
 	}//end testSearchFoldingAnswers()
+
+	/**
+	 * `_accents=exact` also drops the stemmed match: a language's stemmer folds
+	 * accents itself, so it would still find "Café" for `cafe`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 */
+	public function testExactAccentsDropsTheStemmedMatch(): void {
+		$textSearch = $this->createMock(TextSearchConfiguration::class);
+		$textSearch->method('configured')->willReturn('dutch');
+
+		$handler = new MagicSearchHandler(
+			$this->createMock(IDBConnection::class),
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(MagicRbacHandler::class),
+			$this->createMock(MagicOrganizationHandler::class),
+			new SchemaTypeConverter(),
+			$this->createMock(DateTimeNormalizer::class),
+			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
+			textSearch: $textSearch
+		);
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'stemmingConfiguration');
+
+		$this->assertSame('dutch', $method->invoke($handler, true, ['_search' => 'cafe']));
+		$this->assertNull($method->invoke($handler, true, ['_search' => 'cafe', '_accents' => 'exact']));
+		$this->assertNull($method->invoke($handler, false, ['_search' => 'cafe']));
+	}//end testExactAccentsDropsTheStemmedMatch()
 
 	/**
 	 * An administrator who switched folding off gets the historical comparison

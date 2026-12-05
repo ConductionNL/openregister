@@ -441,7 +441,8 @@ output keeps its input's place, so provenance survives the step.
 The refusal without the runner names it: the preflight reports the step as one
 that "cannot run on this instance" because it needs the `flow-code-runner` ExApp,
 rather than as a config it cannot read. Install the runner as an ExApp through
-AppAPI and enable it; the step appears in the palette once its health check
+AppAPI and enable it (the runner and its install steps are in
+`exapps/flow-code-runner/`); the step appears in the palette once its health check
 answers. The step's run record keeps what ran: the `source` and its SHA-256
 `sourceHash`, the mode, the runner's duration and item counts, and the runner's
 log lines (also when the run failed), beside the items in and out every step

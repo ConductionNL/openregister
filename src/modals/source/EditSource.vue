@@ -117,6 +117,10 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 						)
 					}}
 				</p>
+				<DatabaseTablePicker
+					v-if="sourceItem.id"
+					v-model="connection.tables"
+					:sourceId="sourceItem.id" />
 			</template>
 		</div>
 
@@ -181,6 +185,7 @@ import DatabaseImportOutline from 'vue-material-design-icons/DatabaseImportOutli
 import Plus from 'vue-material-design-icons/Plus.vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
+import DatabaseTablePicker from './DatabaseTablePicker.vue'
 import { freshState } from '../../services/initialState.js'
 import { authConfigOf, closedForm, connectionOf, optionOf } from './sourceForm.js'
 
@@ -204,6 +209,7 @@ const INITIAL_STATE = {
 		credential: '',
 		path: '',
 		writable: false,
+		tables: [],
 	},
 
 	typeOptions: {
@@ -249,6 +255,7 @@ export default {
 		NcNoteCard,
 		BusyButton,
 		CloseCancelButton,
+		DatabaseTablePicker,
 		// Icons
 		ContentSaveOutline,
 		Plus,
