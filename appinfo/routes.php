@@ -2169,6 +2169,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		// File Anonymization - Replace detected entities with placeholders.
 		['name' => 'fileText#anonymizeFile', 'url' => '/api/files/{fileId}/anonymize', 'verb' => 'POST', 'requirements' => ['fileId' => '\\d+']],
 		['name' => 'redactionReviewMark#create', 'url' => '/api/files/{fileId}/anonymisation/review-mark', 'verb' => 'POST', 'requirements' => ['fileId' => '\\d+']],
+		['name' => 'redactionPolicyLayers#index', 'url' => '/api/redaction-policy/layers', 'verb' => 'GET'],
 		['name' => 'redactionCustody#show', 'url' => '/api/files/{fileId}/anonymisation/custody', 'verb' => 'GET', 'requirements' => ['fileId' => '\\d+']],
 
 		// Manual entity addition - operator-supplied value, chunk-aware string matching, persists catalogue + relations.

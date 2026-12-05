@@ -456,28 +456,35 @@ Search functionality spans multiple controllers (SearchController, SolrControlle
 
 #### Scenario: Basic keyword search
 - **GIVEN** indexed objects
-- **WHEN** `GET /api/search?q=keyword` is called
-- **THEN** matching objects SHALL be returned ranked by relevance
+- **WHEN** `GET /api/search?query=keyword` is called
+- **THEN** the objects holding the keyword SHALL be returned, and none for a keyword no object holds
+- **AND** `_search` on an object list SHALL narrow it the same way, also together with a property filter
+
+#### Scenario: Faceted search
+- **GIVEN** objects with a property taking several values
+- **WHEN** `GET /api/objects/{register}/{schema}?_facets[<property>][type]=terms` is called
+- **THEN** the facet SHALL count the objects per value, and a filter on the list SHALL narrow the counts
+- **AND** `_facetable=true` SHALL list the metadata and property fields that can be faceted
 
 #### Scenario: Semantic vector search
-- **GIVEN** objects with vector embeddings
-- **WHEN** `POST /api/search/semantic` is called with a natural language query
-- **THEN** semantically similar objects SHALL be returned
+- **GIVEN** files with vector embeddings
+- **WHEN** `POST /api/search/files/semantic` is called with a natural language query
+- **THEN** semantically similar file chunks SHALL be returned, ranked by similarity
 
 #### Scenario: Hybrid search combines keyword and semantic
-- **GIVEN** indexed objects with embeddings
-- **WHEN** `POST /api/search/hybrid` is called
-- **THEN** results SHALL combine keyword and semantic relevance scores
+- **GIVEN** files with extracted text and embeddings
+- **WHEN** `POST /api/search/files/hybrid` is called
+- **THEN** results SHALL carry a combined score from keyword and semantic relevance, with the weights reported
 
 #### Scenario: Vector statistics
-- **GIVEN** objects with varying vectorization states
+- **GIVEN** objects and files with varying vectorization states
 - **WHEN** `GET /api/vectors/stats` is called
-- **THEN** the response SHALL include counts of vectorized vs non-vectorized objects
+- **THEN** the response SHALL include the vector counts per entity type and per model
 
 #### Scenario: Test vector embedding
-- **GIVEN** LLM/embedding settings are configured
-- **WHEN** `POST /api/vectors/test` is called with sample text
-- **THEN** the response SHALL return a vector embedding array
+- **GIVEN** an embedding provider
+- **WHEN** `POST /api/vectors/test-embedding` is called with the provider, its configuration and sample text
+- **THEN** the response SHALL report the vector length and sample values
 
 ### Requirement: CI integration with automated Newman runs and PCOV coverage
 
