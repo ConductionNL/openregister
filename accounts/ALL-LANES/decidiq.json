@@ -1,0 +1,64 @@
+{
+ "name": "cloud app lane decidiq :45 (opus)",
+ "cron_expression": "45 * * * *",
+ "enabled": true,
+ "mcp_connections": [
+  {
+   "connector_uuid": "bf7c680d-5fdc-5ef4-b4a0-abadb619bf0a",
+   "name": "Claude_Code_Remote",
+   "url": "https://api.anthropic.com/v1/code/mcp/meta"
+  }
+ ],
+ "job_config": {
+  "ccr": {
+   "environment_id": "__ENV__",
+   "session_context": {
+    "model": "claude-opus-5-5",
+    "sources": [
+     {
+      "git_repository": {
+       "url": "https://github.com/ConductionNL/openregister"
+      }
+     },
+     {
+      "git_repository": {
+       "url": "https://github.com/ConductionNL/decidiq"
+      }
+     },
+     {
+      "git_repository": {
+       "url": "https://github.com/ConductionNL/nextcloud-vue"
+      }
+     },
+     {
+      "git_repository": {
+       "url": "https://github.com/ConductionNL/design-system"
+      }
+     }
+    ],
+    "allowed_tools": [
+     "Bash",
+     "Read",
+     "Write",
+     "Edit",
+     "Glob",
+     "Grep"
+    ]
+   },
+   "events": [
+    {
+     "data": {
+      "uuid": "8e5444e9-a5ca-4ad2-8209-a47c2c020b60",
+      "session_id": "",
+      "type": "user",
+      "parent_tool_use_id": null,
+      "message": {
+       "role": "user",
+       "content": "Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this routine. You are cloud app lane LANE=decidiq on REPO=decidiq. In the FOREGROUND as its own Bash call with timeout 600000: `git clone -q --depth 1 --single-branch --branch sig-pipeline/state https://github.com/ConductionNL/openregister ~/st`, then read ~/st/APP-LANE-START.md and follow it exactly with LANE=decidiq and REPO=decidiq. Ruben authorised this lane (5 Dec 2026) to merge its own locally verified PRs into development of ConductionNL/decidiq, development of nextcloud-vue and main of design-system, every commit and merge with [skip ci]. Decide everything yourself; never ask."
+      }
+     }
+    }
+   ]
+  }
+ }
+}
