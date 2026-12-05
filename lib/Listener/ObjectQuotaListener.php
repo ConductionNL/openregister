@@ -51,7 +51,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+ * @spec openspec/specs/tenant-quotas/spec.md
  */
 class ObjectQuotaListener implements IEventListener {
 
@@ -75,7 +75,7 @@ class ObjectQuotaListener implements IEventListener {
 	 * @param ObjectQuotaServiceInterface $quotas  Reads the cap and counts.
 	 * @param EventSchemaLookup $lookup Resolves the object's schema and logs a failure.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectQuotaServiceInterface $quotas,
@@ -90,7 +90,7 @@ class ObjectQuotaListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false) {
@@ -240,7 +240,7 @@ class ObjectQuotaListener implements IEventListener {
 	 *
 	 * @return string The message.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	public static function exceededMessage(int $count, int $limit, string $schema): string {
 		return (new ObjectQuotaRefusal(schema: $schema, held: $count, limit: $limit))->message();
@@ -253,7 +253,7 @@ class ObjectQuotaListener implements IEventListener {
 	 *
 	 * @return string The message.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	public static function uncheckedMessage(string $schema): string {
 		return (new ObjectQuotaRefusal(schema: $schema))->message();
