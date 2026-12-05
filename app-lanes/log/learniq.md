@@ -29,3 +29,4 @@ DONE
 - 2026-12-05T14:59:04Z PR openregister#12142 or-main-red (11 reds: listener order, move-done, booted-NC parsing/mocks), MERGE PLEASE queued. Six or-main-red PRs open: #12092 #12096 #12108 #12114 #12119 #12142 (35 reds); lease or-main-red kept for the next run to land/follow up
 - 2026-12-05T14:59:44Z OVERFLOW run end: lease or-main-red released (supersedes 'kept' above) so any lane can land or follow up the six PRs; all branches pushed; nothing else held
 - 2026-12-05T14:59:27Z OVERFLOW run start (dossiq unheld changes all release/live-gated; or-main-red: six PRs await MERGE PLEASE, my merge call refused again)
+- 2026-12-05T15:02:45Z START OVERFLOW openregister/tables-bulk-jobs-and-file-search 1.1 = nextcloud-vue index-bulk-edit-and-transitions (0/14 built, unheld) branch app-lane/learniq/index-bulk-edit-and-transitions-nextcloud-vue (lease xrepo-nextcloud-vue-index-bulk-edit-and-transitions)
