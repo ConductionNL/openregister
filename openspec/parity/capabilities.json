@@ -10650,10 +10650,10 @@
     "change": "survey-object",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-001 A survey is its own object with its own questions",
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-002 An invitation is answerable without an account",
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-003 The answers are an object linked to the subject",
-     "openspec/changes/survey-object/specs/survey-object :: REQ-SURV-006 Answers export as rows"
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-001 A survey is its own object with its own questions",
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-002 An invitation is answerable without an account",
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-003 The answers are an object linked to the subject",
+     "openspec/changes/archive/2026-12-05-survey-object/specs/survey-object :: REQ-SURV-006 Answers export as rows"
     ]
    },
    "reachedOn": "Not reached yet: a record page section and an account-free answer page once built",
