@@ -66,17 +66,17 @@ class FileDigestMapper extends QBMapper {
 	 * at the same moment. Unpublishing closes them all (no record is kept open).
 	 *
 	 * @param int      $fileId The Nextcloud file id.
-	 * @param DateTime $at     The moment the records stop being valid.
+	 * @param DateTime $moment The moment the records stop being valid.
 	 * @param int|null $keepId The id of the record to leave open, or null to close all.
 	 *
 	 * @return int The number of records closed.
 	 *
 	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
-	public function closeOpenForFile(int $fileId, DateTime $at, ?int $keepId = null): int {
+	public function closeOpenForFile(int $fileId, DateTime $moment, ?int $keepId = null): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
-			->set('unpublished_at', $qb->createNamedParameter($at, IQueryBuilder::PARAM_DATETIME_MUTABLE))
+			->set('unpublished_at', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE))
 			->where($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->isNull('unpublished_at'));
 
@@ -118,17 +118,17 @@ class FileDigestMapper extends QBMapper {
 	 * download stays flagged from the first refusal, not from the latest one.
 	 *
 	 * @param int      $id      The record id.
-	 * @param DateTime $at      When the mismatch was found.
+	 * @param DateTime $moment  When the mismatch was found.
 	 * @param string   $current The digest the file has now, '' when it is gone or unreadable.
 	 *
 	 * @return int The number of records marked: 1, or 0 when it already was.
 	 *
 	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
-	public function flagMismatch(int $id, DateTime $at, string $current): int {
+	public function flagMismatch(int $id, DateTime $moment, string $current): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
-			->set('mismatch_at', $qb->createNamedParameter($at, IQueryBuilder::PARAM_DATETIME_MUTABLE))
+			->set('mismatch_at', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE))
 			->set('mismatch_sha256', $qb->createNamedParameter($current, IQueryBuilder::PARAM_STR))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->isNull('mismatch_at'));

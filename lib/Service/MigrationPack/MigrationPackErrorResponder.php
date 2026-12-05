@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * exception message reaches a response; an unexpected failure is logged with
  * its exception and answered with a static message.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
  */
 class MigrationPackErrorResponder implements MigrationPackErrorResponderInterface {
 	/**
@@ -65,7 +65,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 * @param IL10N           $l10n   Translates the messages.
 	 * @param LoggerInterface $logger Records unexpected failures.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -78,7 +78,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function notAuthenticated(): JSONResponse {
 		return $this->error(
@@ -92,7 +92,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function adminRequired(): JSONResponse {
 		return $this->error(
@@ -123,7 +123,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function refused(MigrationPackRefusedException $exception): JSONResponse {
 		if ($exception instanceof MigrationPackRequestException) {
@@ -147,7 +147,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
 	private function badRequest(MigrationPackRequestException $exception): JSONResponse {
 		return new JSONResponse(
@@ -215,7 +215,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function unexpected(string $action, Throwable $exception, array $context = []): JSONResponse {
 		$logMessage = '[MigrationPacksController] Error during migration pack ' . $action . ': ' . $exception->getMessage();
@@ -248,7 +248,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	private function error(string $error, string $message): JSONResponse {
 		return new JSONResponse(data: ['message' => $message, 'error' => $error], statusCode: self::STATUS_OF[$error]);

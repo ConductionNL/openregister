@@ -111,6 +111,21 @@ class UuidFormatPatternsGoldenTest extends TestCase {
 	}//end replacedPatterns()
 
 	/**
+	 * Whether a string ends in the one newline the replaced patterns let through.
+	 *
+	 * The inline patterns had no `D` modifier, so their `$` also matched before a
+	 * final newline. UuidFormat refuses that newline on purpose; on every other
+	 * string the two still have to agree.
+	 *
+	 * @param string $value The corpus string.
+	 *
+	 * @return bool
+	 */
+	private static function endsInOneNewline(string $value): bool {
+		return str_ends_with(haystack: $value, needle: "\n") === true && str_ends_with(haystack: $value, needle: "\n\n") === false;
+	}//end endsInOneNewline()
+
+	/**
 	 * A replaced pattern and its method agree on the whole corpus.
 	 *
 	 * @param string $pattern The inline pattern.
@@ -123,12 +138,43 @@ class UuidFormatPatternsGoldenTest extends TestCase {
 		$accepted = 0;
 		foreach (self::corpus() as $value) {
 			$inline = (preg_match($pattern, $value) === 1);
+			if (self::endsInOneNewline(value: $value) === true) {
+				$this->assertFalse(condition: UuidFormat::$method(value: $value), message: json_encode(value: $value, flags: JSON_INVALID_UTF8_SUBSTITUTE));
+				continue;
+			}
+
 			$accepted += (int)$inline;
 			$this->assertSame($inline, UuidFormat::$method(value: $value), json_encode($value, JSON_INVALID_UTF8_SUBSTITUTE));
 		}
 
 		$this->assertGreaterThan(1, $accepted);
 	}//end testAPatternAndItsMethodAcceptAndRejectTheSameStrings()
+
+	/**
+	 * The one difference on purpose: a value with a trailing newline matched the
+	 * replaced patterns and is no UUID to UuidFormat.
+	 *
+	 * @param string $pattern The inline pattern.
+	 * @param string $method  The UuidFormat method.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('replacedPatterns')]
+	public function testATrailingNewlinePassedTheInlinePatternAndFailsUuidFormat(string $pattern, string $method): void {
+		$valid = array_values(
+			array: array_filter(
+				array: self::corpus(),
+				callback: static fn (string $value): bool => preg_match(pattern: $pattern, subject: $value) === 1
+					&& self::endsInOneNewline(value: $value) === false
+			)
+		);
+		$this->assertNotSame(expected: [], actual: $valid);
+
+		$withNewline = $valid[0] . "\n";
+		$this->assertSame(expected: 1, actual: preg_match(pattern: $pattern, subject: $withNewline));
+		$this->assertTrue(condition: UuidFormat::$method(value: $valid[0]));
+		$this->assertFalse(condition: UuidFormat::$method(value: $withNewline));
+	}//end testATrailingNewlinePassedTheInlinePatternAndFailsUuidFormat()
 
 	/**
 	 * Why a pattern stays inline: a string it answers differently from every method.

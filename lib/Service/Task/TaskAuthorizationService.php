@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups;
+use OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch;
 use OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
@@ -107,6 +108,13 @@ class TaskAuthorizationService {
 	private readonly FailClosedGroups $groups;
 
 	/**
+	 * Whether a caller is the stored assignee (uid, `user:`, `group:`).
+	 *
+	 * @var TaskAssigneeMatch
+	 */
+	private readonly TaskAssigneeMatch $assignee;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IGroupManager|null $groupManager Resolves group membership, role
@@ -130,6 +138,7 @@ class TaskAuthorizationService {
 		private readonly ?PrincipalResolverRegistry $principals = null,
 	) {
 		$this->groups = new FailClosedGroups(groupManager: $groupManager);
+		$this->assignee = new TaskAssigneeMatch(groups: $this->groups, principals: $principals);
 
 	}//end __construct()
 
@@ -243,7 +252,7 @@ class TaskAuthorizationService {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
 	private function isRelated(TaskInterface $task, string $uid): bool {
-		return trim((string)$task->getAssignee()) === $uid
+		return $this->assignee->matches(assignee: $task->getAssignee(), uid: $uid) === true
 			|| trim((string)$task->getRequester()) === $uid
 			|| in_array($uid, ($task->getWatchers() ?? []), true) === true;
 	}//end isRelated()
@@ -366,7 +375,7 @@ class TaskAuthorizationService {
 			return;
 		}
 
-		if (trim((string)$attempt->task->getAssignee()) === $attempt->uid) {
+		if ($this->assignee->matches(assignee: $attempt->task->getAssignee(), uid: $attempt->uid) === true) {
 			return;
 		}
 
@@ -510,8 +519,7 @@ class TaskAuthorizationService {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
 	private function assertAssignee(TaskVerbAttempt $attempt): void {
-		$assignee = trim((string)$attempt->task->getAssignee());
-		if ($assignee === '' || $assignee !== $attempt->uid) {
+		if ($this->assignee->matches(assignee: $attempt->task->getAssignee(), uid: $attempt->uid) === false) {
 			throw new TaskAccessDeniedException(
 				message: sprintf("Verb '%s' denied: only the current assignee may perform it.", $attempt->verb)
 			);

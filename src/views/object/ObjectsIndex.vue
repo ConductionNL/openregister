@@ -16,8 +16,7 @@ import {
 			<NcEmptyContent
 				v-if="!objectStore.objectItem || !isObjectsRoute"
 				class="detailContainer"
-				name="No object"
-				description="No object selected yet">
+				:name="t('openregister', 'No object selected')">
 				<template #icon>
 					<DatabaseOutline />
 				</template>

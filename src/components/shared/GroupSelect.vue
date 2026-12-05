@@ -3,7 +3,7 @@
 		<label class="groups-label">{{ label }}</label>
 		<NcSelect
 			:modelValue="modelValue"
-			inputLabel="Selected Groups"
+			:inputLabel="label"
 			:disabled="disabled || loading"
 			:options="options"
 			label="name"

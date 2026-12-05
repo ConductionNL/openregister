@@ -2,7 +2,7 @@
   The last run of the operator's seed directory, on the operations console.
   Reads GET /api/settings/seed (administrator only).
 
-  @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+  @spec openspec/specs/data-import-export/spec.md
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
@@ -52,7 +52,7 @@ import { generateUrl } from '@nextcloud/router'
 /**
  * The seed directory's last report: its outcome, totals, problems and failures.
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 export default {
 	name: 'SeedReportSection',
