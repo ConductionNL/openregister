@@ -2585,12 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Numru tal-port ta' Zookeeper (mhux obbligatorju, l-istandard huwa 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F TWISSIJA TA' TĦASSIR PERMANENTI \\u26A0\\uFE0F\n\nInti wasalt biex tħassar B'MOD PERMANENTI l-oġġetti KOLLHA għall-iskema \"{schema}\":\n\n\\u2022 Oġġetti attivi: {active}\n\\u2022 Oġġetti mħassra b'mod artab: {deleted}\n\\u2022 Total: {total}\n\nDawn l-oġġetti se jitneħħew kompletament mid-database u MA JISTGĦUX jiġu rkuprati.\n\nInti assolutament ċert?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F TWISSIJA TA' TĦASSIR PERMANENTI \\u26A0\\uFE0F\n\nInti wasalt biex tħassar B'MOD PERMANENTI {count} oġġetti mħassra b'mod artab għall-iskema \"{schema}\".\n\nDawn l-oġġetti se jitneħħew kompletament mid-database u MA JISTGĦUX jiġu rkuprati.\n\nInti assolutament ċert?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n entrata għadha m'għandhiex hash",
-            "%n entrati għadhom m'għandhomx hash",
-            "%n entrata għadha m'għandhiex hash",
-            "%n entrata għadha m'għandhiex hash"
-        ],
         "across {count} registers": "fi {count} Reġistri",
         "and accessible to all users in selected groups (or all users if no groups selected).": "u aċċessibbli għall-utenti kollha fil-gruppi magħżula (jew l-utenti kollha jekk ma jintgħażel ebda grupp).",
         "and add the files there.": "u żid il-fajls hemmhekk.",
@@ -2758,96 +2752,6 @@
         "Open Flows in the menu": "Iftaħ Flussi fil-menu",
         "Copied": "Ikkupjat",
         "Creating…": "Qed jinħoloq…",
-        "_object_::_objects_": [
-            "oġġett",
-            "oġġetti",
-            "oġġett",
-            "oġġett"
-        ],
-        "_log_::_logs_": [
-            "log",
-            "logs",
-            "log",
-            "log"
-        ],
-        "_file_::_files_": [
-            "fajl",
-            "fajls",
-            "fajl",
-            "fajl"
-        ],
-        "_register_::_registers_": [
-            "reġistru",
-            "reġistri",
-            "reġistru",
-            "reġistru"
-        ],
-        "_schema_::_schemas_": [
-            "skema",
-            "skemi",
-            "skema",
-            "skema"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} skema",
-            "{count} skemi",
-            "{count} skema",
-            "{count} skema"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n reġistru nieqes",
-            "%n reġistri neqsin",
-            "%n reġistru nieqes",
-            "%n reġistru nieqes"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n huwa skadut",
-            "%n huma skaduti",
-            "%n huwa skadut",
-            "%n huwa skadut"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n dikjarat b’kollox",
-            "%n dikjarati b’kollox",
-            "%n dikjarat b’kollox",
-            "%n dikjarat b’kollox"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} email",
-            "{count} emails",
-            "{count} email",
-            "{count} email"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Ħassar {count} oġġett",
-            "Ħassar {count} oġġetti",
-            "Ħassar {count} oġġett",
-            "Ħassar {count} oġġett"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "L-oġġett tħassar b'suċċess",
-            "L-oġġetti tħassru b'suċċess",
-            "L-oġġetti tħassru b'suċċess",
-            "L-oġġetti tħassru b'suċċess"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Neħħi {count} oġġett mid-database",
-            "Neħħi {count} oġġetti mid-database",
-            "Neħħi {count} oġġett mid-database",
-            "Neħħi {count} oġġett mid-database"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Irrestawra {count} oġġett",
-            "Irrestawra {count} oġġetti",
-            "Irrestawra {count} oġġett",
-            "Irrestawra {count} oġġett"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} oġġett ġie rrestawrat b'suċċess",
-            "{count} oġġetti ġew irrestawrati b'suċċess",
-            "{count} oġġett ġie rrestawrat b'suċċess",
-            "{count} oġġett ġie rrestawrat b'suċċess"
-        ],
         "A message identity the notification subsystem resolves.": "Identità ta' messaġġ li s-sottosistema tan-notifiki tirrisolvi.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Regoli kkalkulati tal-ġranet mhux tax-xogħol. Tip fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Tip easter: {offset, name}, spostament f'ġranet minn Ħadd il-Għid. Tip observedShift: data fissa bi trasferiment obbligatorju.",
         "Date": "Data",
@@ -2936,12 +2840,6 @@
         "Open settings": "Iftaħ is-settings",
         "Add integration": "Żid integrazzjoni",
         "Last checked": "L-aħħar verifika",
-        "_%n day left_::_%n days left_": [
-            "Fadal %n jum",
-            "Fadal %n ijiem",
-            "Fadal %n ijiem",
-            "Fadal %n jum"
-        ],
         "A date every year": "Data kull sena",
         "Accept only the most specific value": "Aċċetta biss l-aktar valur speċifiku",
         "Add a calendar": "Żid kalendarju",
@@ -3294,30 +3192,6 @@
         "Whether this survey is being sent.": "Jekk dan l-istħarriġ qedx jintbagħat.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Min wieġeb. Nieqes għalkollox fi stħarriġ anonimu, mhux vojt.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Għaliex qatt ma ntbagħtet, bil-kliem. Stat ta' mblukkat mingħajr raġuni huwa vojt li ħadd ma jista' jispjega.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n xogħol fl-isfond ma jirreġistra l-ebda riżultat, għalhekk din il-lista ma tistax turi kif mar.",
-            "%n xogħlijiet fl-isfond ma jirreġistraw l-ebda riżultat, għalhekk din il-lista ma tistax turi kif marru.",
-            "%n xogħol fl-isfond ma jirreġistra l-ebda riżultat, għalhekk din il-lista ma tistax turi kif mar.",
-            "%n xogħol fl-isfond ma jirreġistra l-ebda riżultat, għalhekk din il-lista ma tistax turi kif mar."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n jeħtieġ ħarsa.",
-            "%n jeħtieġu ħarsa.",
-            "%n jeħtieġ ħarsa.",
-            "%n jeħtieġ ħarsa."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n avveniment tal-pjattaforma m'għandu l-ebda test. Jitlaq mingħajr ma jkollu xi jgħid.",
-            "%n avvenimenti tal-pjattaforma m'għandhom l-ebda test. Jitilqu mingħajr ma jkollhom xi jgħidu.",
-            "%n avveniment tal-pjattaforma m'għandu l-ebda test. Jitlaq mingħajr ma jkollu xi jgħid.",
-            "%n avveniment tal-pjattaforma m'għandu l-ebda test. Jitlaq mingħajr ma jkollu xi jgħid."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Magħdud fuq l-aħħar siegħa.",
-            "Magħdud fuq l-aħħar %n sigħat.",
-            "Magħdud fuq l-aħħar %n siegħa.",
-            "Magħdud fuq l-aħħar %n siegħa."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Link jagħti aċċess għal dan l-oġġett lil xi ħadd mingħajr kont. Jiskadi fid-data magħżula u kull użu jiġi rreġistrat.",
         "Access links": "Links ta' aċċess",
         "Comment": "Kumment",
@@ -3356,7 +3230,58 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "L-esportazzjoni tiegħek tar-reġistru tal-awditjar b'%1$s entrati ġiet issejvjata f'%2$s%3$s.",
         "Open Files": "Iftaħ il-Fajls",
         "Its ancestor %1$s has appraisal %2$s": "L-antenat tiegħu %1$s għandu l-valutazzjoni %2$s",
-        "Its ancestor %s could not be read": "L-antenat tiegħu %s ma setax jinqara"
+        "Its ancestor %s could not be read": "L-antenat tiegħu %s ma setax jinqara",
+        "OpenRegister operations": "Operazzjonijiet ta' OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "L-amministraturi biss jaraw iċ-ċifri operattivi ta' OpenRegister.",
+        "Server errors in the last %s minutes": "Żbalji tas-server fl-aħħar %s minuta",
+        "no requests": "l-ebda talba",
+        "Average response time in the last %s minutes": "Ħin medju ta' rispons fl-aħħar %s minuta",
+        "No OpenRegister figures are available yet.": "Għad m'hemmx ċifri ta' OpenRegister disponibbli.",
+        "OpenRegister error rate is over its alert threshold": "Ir-rata ta' żbalji ta' OpenRegister qabżet il-limitu ta' twissija",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% tat-talbiet fl-aħħar %2$s minuta fallew bi żball tas-server; il-limitu huwa %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Il-ħin ta' rispons ta' OpenRegister qabeż il-limitu ta' twissija",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Il-ħin ta' rispons fil-95 perċentil kien %2$s ms fl-aħħar %1$s minuta; il-limitu huwa %3$s ms.",
+        "This file changed after it was published and is not served": "Dan il-fajl inbidel wara li ġie ppubblikat u mhux qed jingħata",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "L-iskema \"%1$s\" inbidlet b'mod li jista' jkisser l-użu tiegħek tagħha (verżjoni %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Bidla inkompatibbli fl-iskema \"%1$s\" ġiet applikata bħala verżjoni %2$s. Iċċekkja r-reġistru tal-bidliet qabel is-sejħa li jmiss tiegħek.",
+        "Note from the administrator: %s": "Nota mill-amministratur: %s",
+        "Open changelog": "Iftaħ ir-reġistru tal-bidliet",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Il-veduti salvati tiegħek u l-oġġetti li ssegwi. L-oġġetti nfushom jibqgħu mal-organizzazzjoni tiegħek.",
+        "Scheduled report \"%s\"": "Rapport skedat \"%s\"",
+        "all schemas": "l-iskemi kollha",
+        "Source: %1$s / %2$s.": "Sors: %1$s / %2$s.",
+        "Schedule: %s.": "Skeda: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "L-esportazzjoni (%1$s) taqbeż il-limitu ta' %2$s MB għall-annessi tal-email u ma ġietx mehmuża. Minflok ġiet issejvjata fil-Fajls ta' Nextcloud tiegħek f'%3$s%4$s.",
+        "LICENSE_PLATE": "NUMRU TAL-KARROZZA",
+        "New note on \"%1$s\"": "Nota ġdida fuq \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nota ġdida fuq \"%1$s\" fir-reġistru \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Ir-rapport skedat tiegħek \"%s\" ħadem u ta %n ringiela.",
+            "Ir-rapport skedat tiegħek \"%s\" ħadem u ta %n ringieli.",
+            "Ir-rapport skedat tiegħek \"%s\" ħadem u ta %n-il ringiela.",
+            "Ir-rapport skedat tiegħek \"%s\" ħadem u ta %n ringiela."
+        ],
+        "_%n record_::_%n records_": [
+            "%n rekord",
+            "%n rekords",
+            "%n rekord",
+            "%n rekord"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategorija",
+            "%n kategoriji",
+            "%n kategorija",
+            "%n kategorija"
+        ],
+        "Awaiting approval": "Qed jistenna l-approvazzjoni",
+        "Awaiting second approval": "Qed jistenna t-tieni approvazzjoni",
+        "Destroyed": "Meqrud",
+        "Transferring": "Qed jiġi ttrasferit",
+        "Transferred": "Ittrasferit",
+        "Partly failed": "Falla parzjalment",
+        "Stored": "Maħżun",
+        "Destruction list": "Lista tal-qerda",
+        "Destruction list of %s": "Lista tal-qerda ta' %s"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

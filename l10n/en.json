@@ -2733,10 +2733,6 @@
         "Verify chain": "Verify chain",
         "Verifying …": "Verifying …",
         "Write an audit-trail entry for every step": "Write an audit-trail entry for every step",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n entry has no hash yet",
-            "%n entries have no hash yet"
-        ],
         "KvK Company Register": "KvK Company Register",
         "OpenCorporates": "OpenCorporates",
         "A flow runs a series of steps when something happens — an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "A flow runs a series of steps when something happens — an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.",
@@ -2780,66 +2776,6 @@
         "Open Flows in the menu": "Open Flows in the menu",
         "Copied": "Copied",
         "Creating…": "Creating…",
-        "_object_::_objects_": [
-            "object",
-            "objects"
-        ],
-        "_log_::_logs_": [
-            "log",
-            "logs"
-        ],
-        "_file_::_files_": [
-            "file",
-            "files"
-        ],
-        "_register_::_registers_": [
-            "register",
-            "registers"
-        ],
-        "_schema_::_schemas_": [
-            "schema",
-            "schemas"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} schema",
-            "{count} schemas"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n register is missing",
-            "%n registers are missing"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n is out of date",
-            "%n are out of date"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n declared in total",
-            "%n declared in total"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} email",
-            "{count} emails"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Delete {count} object",
-            "Delete {count} objects"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Object successfully deleted",
-            "Objects successfully deleted"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Purge {count} object from database",
-            "Purge {count} objects from database"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Restore {count} object",
-            "Restore {count} objects"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Successfully restored {count} object",
-            "Successfully restored {count} objects"
-        ],
         "Working calendar": "Working calendar",
         "Escalation ladder": "Escalation ladder",
         "Working weekdays": "Working weekdays",
@@ -2926,10 +2862,6 @@
         "Open settings": "Open settings",
         "Add integration": "Add integration",
         "Last checked": "Last checked",
-        "_%n day left_::_%n days left_": [
-            "%n day left",
-            "%n days left"
-        ],
         "A date every year": "A date every year",
         "Accept only the most specific value": "Accept only the most specific value",
         "Add a calendar": "Add a calendar",
@@ -3282,22 +3214,6 @@
         "Whether this survey is being sent.": "Whether this survey is being sent.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Who answered. Absent entirely on an anonymous survey, not empty.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n background job records no outcome, so this list cannot show how it went.",
-            "%n background jobs record no outcome, so this list cannot show how they went."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n needs a look.",
-            "%n need a look."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n platform event has no text. It fires with nothing to say.",
-            "%n platform events have no text. They fire with nothing to say."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Counted over the last hour.",
-            "Counted over the last %n hours."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.",
         "Access links": "Access links",
         "Comment": "Comment",
@@ -3326,36 +3242,6 @@
         "Audit trail export ready": "Audit trail export ready",
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Your audit trail export of %1$s entries was saved to %2$s%3$s.",
         "Open Files": "Open Files",
-        "Errors": "Errors",
-        "Filename": "Filename",
-        "Merge report": "Merge report",
-        "Migrate": "Migrate",
-        "Migrate objects": "Migrate objects",
-        "Migration report": "Migration report",
-        "Other value": "Other value",
-        "Property mapping": "Property mapping",
-        "Referencing object": "Referencing object",
-        "Related": "Related",
-        "Related object": "Related object",
-        "Result value": "Result value",
-        "Source:": "Source:",
-        "Target": "Target",
-        "Target:": "Target:",
-        "Warnings": "Warnings",
-        "Archiving": "Archiving",
-        "Create destruction list": "Create destruction list",
-        "Legal holds": "Legal holds",
-        "Held back by an inherited appraisal": "Held back by an inherited appraisal",
-        "Held by": "Held by",
-        "List": "List",
-        "Record": "Record",
-        "Since": "Since",
-        "Transfer": "Transfer",
-        "Records": "Records",
-        "Categories": "Categories",
-        "e-Depot": "e-Depot",
-        "Package": "Package",
-        "Last failure": "Last failure",
         "Awaiting approval": "Awaiting approval",
         "Awaiting second approval": "Awaiting second approval",
         "Destroyed": "Destroyed",
@@ -3380,16 +3266,6 @@
         "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Your saved views and the objects you watch. The objects themselves stay with your organisation.",
         "Its ancestor %1$s has appraisal %2$s": "Its ancestor %1$s has appraisal %2$s",
         "Its ancestor %s could not be read": "Its ancestor %s could not be read",
-        "(optional)": "(optional)",
-        "Connecting": "Connecting",
-        "Undo": "Undo",
-        "sender": "sender",
-        "person": "person",
-        "address": "address",
-        "email address": "email address",
-        "phone number": "phone number",
-        "link": "link",
-        "other": "other",
         "Scheduled report \"%s\"": "Scheduled report \"%s\"",
         "all schemas": "all schemas",
         "Source: %1$s / %2$s.": "Source: %1$s / %2$s.",

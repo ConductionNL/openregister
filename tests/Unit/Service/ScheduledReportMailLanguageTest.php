@@ -61,7 +61,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\ScheduledReport
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  *
- * @spec openspec/changes/platform-provided-capabilities/tasks.md#2.5
+ * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
  */
 class ScheduledReportMailLanguageTest extends TestCase {
 

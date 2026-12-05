@@ -57,7 +57,10 @@ class SeedImportCommand extends Command {
 	 * Name and describe the command.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:seed:import')
 			->setDescription(
@@ -78,6 +81,7 @@ class SeedImportCommand extends Command {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Symfony's; the command takes no input.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$report = $this->importer->import();
 		if ($report === null) {

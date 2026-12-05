@@ -107,7 +107,7 @@
 								}}</label>
 								<NcSelect
 									v-model="selectedUsers"
-									inputLabel="Selected Users"
+									:inputLabel="t('openregister', 'Share with Users')"
 									:disabled="loading || loadingUsers"
 									:options="availableUsers"
 									label="name"

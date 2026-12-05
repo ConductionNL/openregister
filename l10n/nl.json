@@ -2632,10 +2632,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Zookeeper-poortnummer (optioneel, standaard 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F WAARSCHUWING PERMANENTE VERWIJDERING \\u26A0\\uFE0F\n\nU staat op het punt om ALLE objecten voor schema \"{schema}\" PERMANENT te verwijderen:\n\n\\u2022 Actieve objecten: {active}\n\\u2022 Zacht-verwijderde objecten: {deleted}\n\\u2022 Totaal: {total}\n\nDeze objecten worden volledig uit de database verwijderd en kunnen NIET worden hersteld.\n\nWeet u het absoluut zeker?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F WAARSCHUWING PERMANENTE VERWIJDERING \\u26A0\\uFE0F\n\nU staat op het punt om {count} zacht-verwijderde objecten voor schema \"{schema}\" PERMANENT te verwijderen.\n\nDeze objecten worden volledig uit de database verwijderd en kunnen NIET worden hersteld.\n\nWeet u het absoluut zeker?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n regel heeft nog geen hash",
-            "%n regels hebben nog geen hash"
-        ],
         "across {count} registers": "over {count} registers",
         "and accessible to all users in selected groups (or all users if no groups selected).": "en toegankelijk voor alle gebruikers in geselecteerde groepen (of alle gebruikers als er geen groepen zijn geselecteerd).",
         "and add the files there.": "en voeg de bestanden daar toe.",
@@ -2837,66 +2833,6 @@
         "Open Flows in the menu": "Open Flows in het menu",
         "Copied": "Gekopieerd",
         "Creating…": "Aanmaken…",
-        "_object_::_objects_": [
-            "object",
-            "objecten"
-        ],
-        "_log_::_logs_": [
-            "logregel",
-            "logregels"
-        ],
-        "_file_::_files_": [
-            "bestand",
-            "bestanden"
-        ],
-        "_register_::_registers_": [
-            "register",
-            "registers"
-        ],
-        "_schema_::_schemas_": [
-            "schema",
-            "schema's"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} schema",
-            "{count} schema's"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n register ontbreekt",
-            "%n registers ontbreken"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n is verouderd",
-            "%n zijn verouderd"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n in totaal gedeclareerd",
-            "%n in totaal gedeclareerd"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-mail",
-            "{count} e-mails"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "{count} object verwijderen",
-            "{count} objecten verwijderen"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Object succesvol verwijderd",
-            "Objecten succesvol verwijderd"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "{count} object uit de database wissen",
-            "{count} objecten uit de database wissen"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "{count} object herstellen",
-            "{count} objecten herstellen"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} object succesvol hersteld",
-            "{count} objecten succesvol hersteld"
-        ],
         "Working calendar": "Werkkalender",
         "Escalation ladder": "Escalatieladder",
         "Working weekdays": "Werkdagen",
@@ -2988,10 +2924,6 @@
         "Object \"%1$s\" created in register \"%2$s\"": "Object \"%1$s\" aangemaakt in register \"%2$s\"",
         "Object \"%1$s\" updated in register \"%2$s\"": "Object \"%1$s\" bijgewerkt in register \"%2$s\"",
         "Object \"%1$s\" assigned to you in register \"%2$s\"": "Object \"%1$s\" aan je toegewezen in register \"%2$s\"",
-        "_%n day left_::_%n days left_": [
-            "Nog %n dag",
-            "Nog %n dagen"
-        ],
         "A date every year": "Een datum elk jaar",
         "Accept only the most specific value": "Accepteer alleen de meest specifieke waarde",
         "Add a calendar": "Een kalender toevoegen",
@@ -3343,22 +3275,6 @@
         "Whether this survey is being sent.": "Of deze enquête wordt verstuurd.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Wie heeft geantwoord. Bij een anonieme enquête helemaal afwezig, niet leeg.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Waarom het nooit is verzonden, in woorden. De status geblokkeerd zonder reden is een gat dat niemand kan verklaren.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n achtergrondtaak legt geen uitkomst vast, dus deze lijst kan niet tonen hoe het is gegaan.",
-            "%n achtergrondtaken leggen geen uitkomst vast, dus deze lijst kan niet tonen hoe het is gegaan."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n vraagt om aandacht.",
-            "%n vragen om aandacht."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n platformgebeurtenis heeft geen tekst. Die vuurt zonder iets te melden.",
-            "%n platformgebeurtenissen hebben geen tekst. Die vuren zonder iets te melden."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Geteld over het afgelopen uur.",
-            "Geteld over de afgelopen %n uur."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Met een link krijgt iemand zonder account toegang tot dit object. De link verloopt op de gekozen datum en elk gebruik wordt vastgelegd.",
         "Access links": "Toegangslinks",
         "Comment": "Reactie",
@@ -3558,37 +3474,7 @@
         "Ask a person, a group or an agent to do something, and wait for the answer. For a system that will call back, use \"Wait for an answer\" instead.": "Vraag een persoon, groep of agent iets te doen en wacht op het antwoord. Voor een systeem dat terugbelt gebruik je \"Wachten op een antwoord\".",
         "Wait": "Wachten",
         "Pause the flow for a while, then carry on where it left off.": "Pauzeer de flow een tijd en ga daarna verder waar hij was.",
-        "Errors": "Fouten",
-        "Filename": "Bestandsnaam",
-        "Merge report": "Rapport samenvoegen",
-        "Migrate": "Migreren",
-        "Migrate objects": "Objecten migreren",
-        "Migration report": "Migratierapport",
-        "Other value": "Andere waarde",
-        "Property mapping": "Eigenschappen koppelen",
-        "Referencing object": "Verwijzend object",
-        "Related": "Gerelateerd",
-        "Related object": "Gerelateerd object",
-        "Result value": "Resultaatwaarde",
-        "Source:": "Bron:",
-        "Target": "Doel",
-        "Target:": "Doel:",
-        "Warnings": "Waarschuwingen",
         "Store": "Store",
-        "Archiving": "Archivering",
-        "Create destruction list": "Vernietigingslijst maken",
-        "Legal holds": "Juridische blokkades",
-        "Held back by an inherited appraisal": "Tegengehouden door een overgeërfde waardering",
-        "Held by": "Tegengehouden door",
-        "List": "Lijst",
-        "Record": "Record",
-        "Since": "Sinds",
-        "Transfer": "Overbrenging",
-        "Records": "Records",
-        "Categories": "Categorieën",
-        "e-Depot": "e-Depot",
-        "Package": "Pakket",
-        "Last failure": "Laatste mislukking",
         "Awaiting approval": "Wacht op goedkeuring",
         "Awaiting second approval": "Wacht op tweede goedkeuring",
         "Destroyed": "Vernietigd",
@@ -3613,16 +3499,6 @@
         "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Uw opgeslagen weergaven en de objecten die u volgt. De objecten zelf blijven bij uw organisatie.",
         "Its ancestor %1$s has appraisal %2$s": "Bovenliggend record %1$s heeft waardering %2$s",
         "Its ancestor %s could not be read": "Bovenliggend record %s kon niet worden gelezen",
-        "(optional)": "(niet verplicht)",
-        "Connecting": "Koppelen",
-        "Undo": "Ongedaan maken",
-        "sender": "afzender",
-        "person": "persoon",
-        "address": "adres",
-        "email address": "e-mailadres",
-        "phone number": "telefoonnummer",
-        "link": "link",
-        "other": "overig",
         "Scheduled report \"%s\"": "Geplande rapportage \"%s\"",
         "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
             "Je geplande rapportage \"%s\" is uitgevoerd en leverde %n rij op.",

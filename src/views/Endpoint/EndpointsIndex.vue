@@ -15,8 +15,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 					|| navigationStore.selected != 'endpoints'
 				"
 				class="detailContainer"
-				name="No endpoint"
-				description="No endpoint selected yet">
+				:name="t('openregister', 'No endpoint selected')">
 				<template #icon>
 					<Api />
 				</template>

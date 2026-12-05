@@ -17,7 +17,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 				<NcSelect
 					v-bind="labelOptions"
 					v-model="labelOptions.value"
-					inputLabel="Label Options Value"
+					:inputLabel="t('openregister', 'Labels')"
 					:disabled="loading || tagsLoading"
 					:loading="tagsLoading"
 					:taggable="true"
