@@ -1127,11 +1127,6 @@
       "count": 1
     }
   },
-  "src/views/settings/sections/RetentionConfiguration.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
   "src/views/settings/sections/StatisticsOverview.vue": {
     "@nextcloud/l10n-enforce-ellipsis": {
       "count": 1

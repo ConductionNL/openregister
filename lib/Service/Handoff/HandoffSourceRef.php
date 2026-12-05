@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Handoff;
  * The source object of a handoff, as the caller names it: register and schema
  * (slug or id) and the object's id or uuid.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffSourceRef {
 
@@ -41,7 +41,7 @@ final class HandoffSourceRef {
 	 * @param string $schema   The source schema slug or id.
 	 * @param string $id       The source object id/uuid.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function __construct(
 		public readonly string $register,

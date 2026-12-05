@@ -321,7 +321,7 @@ function recordUpdates(page: Page, id: number): Request[] {
 	page.on('request', (sent) => {
 		if (
 			sent.method() === 'PUT'
-			&& sent.url().endsWith(`/api/migration-packs/${id}`)
+			&& new RegExp(`/api/(v1/)?migration-packs/${id}$`).test(sent.url())
 		) {
 			seen.push(sent)
 		}
@@ -342,7 +342,7 @@ async function saveInEditor(
 	const answer = page.waitForResponse(
 		(response) =>
 			response.request().method() === 'PUT'
-			&& response.url().endsWith(`/api/migration-packs/${pack.id}`),
+			&& new RegExp(`/api/(v1/)?migration-packs/${pack.id}$`).test(response.url()),
 	)
 	await saveButton(page).click()
 	const response = await answer
@@ -419,7 +419,7 @@ test.describe('migration packs as an administrator', () => {
 		const pack = await createPack(plainPack('list'))
 		await openList(page, ADMIN)
 
-		const table = page.locator('table.migration-packs__table')
+		const table = page.locator('.migration-packs__table')
 		await expect(
 			table.getByRole('columnheader', { name: 'Slug', exact: true }),
 		).toBeVisible()
