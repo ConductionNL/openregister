@@ -1,0 +1,1192 @@
+{
+	"info": {
+		"_postman_id": "or-list-query-2026-12-05",
+		"name": "OpenRegister list query: pagination, sorting and filtering",
+		"description": "Pagination (_limit, _page, _offset, total/page/pages), sorting (_order) and filtering (property values, comparison operators, _search, filters[...] on registers and schemas, schema= on registers, action/register on audit trails) on the list endpoints. Sets up its own register, schema and five objects and removes them again, so runs are idempotent. Closes api-test-coverage: Pagination, sorting, and filtering tests on all list endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "registerId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "schemaId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "firstRegisterId",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "00 - setUp",
+			"item": [
+				{
+					"name": "setUp: a register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('register created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+									"pm.collectionVariables.set('registerId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"List query register\", \"slug\": \"or-list-query-2026-12-05-register\"}"
+						}
+					}
+				},
+				{
+					"name": "setUp: a schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('schema created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+									"pm.collectionVariables.set('schemaId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/schemas",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"List query book\", \"slug\": \"or-list-query-2026-12-05-book\", \"properties\": {\"titel\": {\"type\": \"string\"}, \"jaar\": {\"type\": \"integer\"}, \"genre\": {\"type\": \"string\"}}}"
+						}
+					}
+				},
+				{
+					"name": "setUp: link the schema to the register",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.body = { mode: 'raw', raw: JSON.stringify({ title: 'List query register', slug: 'or-list-query-2026-12-05-register', schemas: [Number(pm.collectionVariables.get('schemaId'))] }) };"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('register updated', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{registerId}}"
+					}
+				},
+				{
+					"name": "setUp: object Appel",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('object created', () => pm.expect([200, 201]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"titel\": \"Appel\", \"jaar\": 2001, \"genre\": \"poezie\"}"
+						}
+					}
+				},
+				{
+					"name": "setUp: object Beuk",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('object created', () => pm.expect([200, 201]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"titel\": \"Beuk\", \"jaar\": 2002, \"genre\": \"roman\"}"
+						}
+					}
+				},
+				{
+					"name": "setUp: object Cypres",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('object created', () => pm.expect([200, 201]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"titel\": \"Cypres\", \"jaar\": 2003, \"genre\": \"poezie\"}"
+						}
+					}
+				},
+				{
+					"name": "setUp: object Den",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('object created', () => pm.expect([200, 201]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"titel\": \"Den\", \"jaar\": 2004, \"genre\": \"roman\"}"
+						}
+					}
+				},
+				{
+					"name": "setUp: object Eik",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('object created', () => pm.expect([200, 201]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"titel\": \"Eik\", \"jaar\": 2005, \"genre\": \"poezie\"}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "01 - objects",
+			"item": [
+				{
+					"name": "objects: a page reports total, page, pages, limit and offset",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = pm.response.json();",
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('total counts every object, not the page', () => pm.expect(d.total).to.eql(5));",
+									"pm.test('page 2 of 3, limit 2, offset 2', () => { pm.expect(Number(d.page)).to.eql(2); pm.expect(Number(d.pages)).to.eql(3); pm.expect(Number(d.limit)).to.eql(2); pm.expect(Number(d.offset)).to.eql(2); });",
+									"pm.test('the page holds two rows', () => pm.expect(d.results.length).to.eql(2));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?_limit=2&_page=2"
+					}
+				},
+				{
+					"name": "objects: the last page holds the remainder",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = pm.response.json();",
+									"pm.test('one row on page 3', () => pm.expect(d.results.length).to.eql(1));",
+									"pm.test('total unchanged', () => pm.expect(d.total).to.eql(5));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?_limit=2&_page=3"
+					}
+				},
+				{
+					"name": "objects: an offset maps to its page",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = pm.response.json();",
+									"pm.test('offset 4 with limit 2 is page 3', () => pm.expect(Number(d.page)).to.eql(3));",
+									"pm.test('one row', () => pm.expect(d.results.length).to.eql(1));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?_limit=2&_offset=4"
+					}
+				},
+				{
+					"name": "objects: a page past the end is empty, not an error",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('no rows', () => pm.expect(pm.response.json().results.length).to.eql(0));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?_limit=2&_page=9"
+					}
+				},
+				{
+					"name": "objects: sort ascending on a string property",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const t = pm.response.json().results.map(r => r.titel);",
+									"pm.test('alphabetical', () => pm.expect(t).to.eql(['Appel', 'Beuk', 'Cypres', 'Den', 'Eik']));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?_order%5Btitel%5D=asc"
+					}
+				},
+				{
+					"name": "objects: sort descending on an integer property",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const y = pm.response.json().results.map(r => r.jaar);",
+									"pm.test('newest first', () => pm.expect(y).to.eql([2005, 2004, 2003, 2002, 2001]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?_order%5Bjaar%5D=desc"
+					}
+				},
+				{
+					"name": "objects: sort and page together",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const y = pm.response.json().results.map(r => r.jaar);",
+									"pm.test('second page of the sorted list', () => pm.expect(y).to.eql([2003, 2002]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?_order%5Bjaar%5D=desc&_limit=2&_page=2"
+					}
+				},
+				{
+					"name": "objects: filter on a property value",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = pm.response.json();",
+									"pm.test('two novels', () => pm.expect(d.total).to.eql(2));",
+									"pm.test('only novels', () => d.results.forEach(r => pm.expect(r.genre).to.eql('roman')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?genre=roman"
+					}
+				},
+				{
+					"name": "objects: filter with a comparison operator",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = pm.response.json();",
+									"pm.test('two from 2004 on', () => pm.expect(d.total).to.eql(2));",
+									"pm.test('every row from 2004 on', () => d.results.forEach(r => pm.expect(r.jaar).to.be.at.least(2004)));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?jaar%5Bgte%5D=2004"
+					}
+				},
+				{
+					"name": "objects: filter, sort and page together",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = pm.response.json();",
+									"pm.test('total is the filtered count', () => pm.expect(d.total).to.eql(3));",
+									"pm.test('two pages', () => pm.expect(Number(d.pages)).to.eql(2));",
+									"pm.test('newest poetry first', () => pm.expect(d.results.map(r => r.titel)).to.eql(['Eik', 'Cypres']));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?genre=poezie&_order%5Bjaar%5D=desc&_limit=2"
+					}
+				},
+				{
+					"name": "objects: full-text search narrows the list",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = pm.response.json();",
+									"pm.test('one hit', () => pm.expect(d.total).to.eql(1));",
+									"pm.test('the right one', () => pm.expect(d.results[0].titel).to.eql('Cypres'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?_search=Cypres"
+					}
+				},
+				{
+					"name": "objects: a filter without hits counts nothing",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = pm.response.json();",
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('total 0 and no rows', () => { pm.expect(d.total).to.eql(0); pm.expect(d.results.length).to.eql(0); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?genre=thriller"
+					}
+				}
+			]
+		},
+		{
+			"name": "02 - registers and schemas",
+			"item": [
+				{
+					"name": "registers: a page of the list",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('one register', () => pm.expect(pm.response.json().results.length).to.eql(1));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers?_limit=1&_page=1"
+					}
+				},
+				{
+					"name": "registers: pages do not overlap",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.sendRequest({ url: pm.variables.replaceIn('{{baseUrl}}/index.php/apps/openregister/api/registers?_limit=1&_page=1'), header: { 'OCS-APIRequest': 'true', Authorization: 'Basic ' + btoa(pm.variables.get('username') + ':' + pm.variables.get('password')) } }, (e, res) => pm.collectionVariables.set('firstRegisterId', res.json().results[0].id));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json().results;",
+									"pm.test('one register', () => pm.expect(r.length).to.eql(1));",
+									"pm.test('not the register on page 1', () => pm.expect(String(r[0].id)).to.not.eql(String(pm.collectionVariables.get('firstRegisterId'))));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers?_limit=1&_page=2"
+					}
+				},
+				{
+					"name": "registers: filter on slug",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json().results;",
+									"pm.test('exactly the fixture register', () => { pm.expect(r.length).to.eql(1); pm.expect(String(r[0].id)).to.eql(String(pm.collectionVariables.get('registerId'))); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers?filters%5Bslug%5D=or-list-query-2026-12-05-register"
+					}
+				},
+				{
+					"name": "registers: filter on the schemas a register holds",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json().results;",
+									"pm.test('the fixture register holds the schema', () => pm.expect(r.map(x => String(x.id))).to.include(String(pm.collectionVariables.get('registerId'))));",
+									"pm.test('every register returned holds it', () => r.forEach(x => pm.expect(x.schemas.map(String)).to.include(String(pm.collectionVariables.get('schemaId')))));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers?schema={{schemaId}}"
+					}
+				},
+				{
+					"name": "schemas: a page of the list",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('two schemas', () => pm.expect(pm.response.json().results.length).to.eql(2));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/schemas?_limit=2&_page=1"
+					}
+				},
+				{
+					"name": "schemas: an offset skips rows",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('one schema', () => pm.expect(pm.response.json().results.length).to.eql(1));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/schemas?_limit=1&_offset=1"
+					}
+				},
+				{
+					"name": "schemas: filter on slug",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json().results;",
+									"pm.test('exactly the fixture schema', () => { pm.expect(r.length).to.eql(1); pm.expect(String(r[0].id)).to.eql(String(pm.collectionVariables.get('schemaId'))); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/schemas?filters%5Bslug%5D=or-list-query-2026-12-05-book"
+					}
+				}
+			]
+		},
+		{
+			"name": "03 - audit trails",
+			"item": [
+				{
+					"name": "audit trails: a page reports total and pages",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = pm.response.json();",
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('five creations in the fixture register', () => pm.expect(d.total).to.eql(5));",
+									"pm.test('page 2 of 3', () => { pm.expect(Number(d.page)).to.eql(2); pm.expect(Number(d.pages)).to.eql(3); });",
+									"pm.test('two rows', () => pm.expect(d.results.length).to.eql(2));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/audit-trails?register={{registerId}}&_limit=2&_page=2"
+					}
+				},
+				{
+					"name": "audit trails: filter on action",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const d = pm.response.json();",
+									"pm.test('every row is a create', () => d.results.forEach(r => pm.expect(r.action).to.eql('create')));",
+									"pm.test('every row is in the fixture register', () => d.results.forEach(r => pm.expect(String(r.register)).to.eql(String(pm.collectionVariables.get('registerId')))));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/audit-trails?register={{registerId}}&action=create"
+					}
+				}
+			]
+		},
+		{
+			"name": "99 - tearDown",
+			"item": [
+				{
+					"name": "tearDown: the objects",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('listed', () => pm.response.to.have.status(200));",
+									"const auth = 'Basic ' + btoa(pm.variables.get('username') + ':' + pm.variables.get('password'));",
+									"pm.response.json().results.forEach(r => pm.sendRequest({ url: pm.variables.replaceIn('{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}/') + (r.id || r['@self'].id), method: 'DELETE', header: { 'OCS-APIRequest': 'true', Authorization: auth } }, () => {}));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}?_limit=50"
+					}
+				},
+				{
+					"name": "tearDown: the schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('schema removed (or already gone)', () => pm.expect([200, 204, 404, 409]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/schemas/{{schemaId}}"
+					}
+				},
+				{
+					"name": "tearDown: the register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('register removed (or already gone)', () => pm.expect([200, 204, 404, 409]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{registerId}}"
+					}
+				}
+			]
+		}
+	]
+}

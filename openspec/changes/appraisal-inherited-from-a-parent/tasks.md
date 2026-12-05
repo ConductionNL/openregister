@@ -12,7 +12,8 @@
 
 ## 3. Hand-over
 
-- [ ] 3.1 Tell the opencatalogi lane the contract: declare `inheritAppraisalFrom: ["subjects"]` on the publication schema and set `retention.archiefnominatie` on the subject. Verify: the PR body quotes the key and the `opencatalogi/theme-archive-hotspot` issue links back here.
+- [x ] 3.1 Tell the opencatalogi lane the contract: declare `inheritAppraisalFrom: ["subjects"]` on the publication schema and set `retention.archiefnominatie` on the subject. Verify: the PR body quotes the key and the `opencatalogi/theme-archive-hotspot` issue links back here.
+  - Done (or-07, 5 Dec run 4): opencatalogi took the contract in its change `theme-archive-hotspot` (archived 2026-11-25, `openspec/changes/archive/2026-11-25-theme-archive-hotspot/tasks.md`, whose header names `openregister/appraisal-inherited-from-a-parent` as its prerequisite). It declares `configuration.x-openregister-retention.inheritAppraisalFrom: ["themes"]` on `publication` in `lib/Settings/register.d/theme-archive-hotspot.json` (the subject is modelled as a theme there, so the key names `themes`, not `subjects`), sets `retention.archiefnominatie` on the marked theme, and its 2.2 live pass shows `occ openregister:retention:dry-run` holding a publication back "held by its ancestor ..., appraisal blijvend_bewaren".
 
 ## V. Verification and done
 

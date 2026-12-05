@@ -108,6 +108,7 @@ DOMAIN_ORDER=(
     "platform-annotations"
     "auth-matrix"
     "error-matrix"
+    "list-query"
     "files"
     "file-text-read"
     "frozen-files"
@@ -158,6 +159,7 @@ declare -A DOMAIN_COLLECTIONS=(
     [platform-annotations]="$REPO_ROOT/tests/integration/openregister-platform-annotations.postman_collection.json"
     [auth-matrix]="$REPO_ROOT/tests/integration/openregister-auth-matrix.postman_collection.json"
     [error-matrix]="$REPO_ROOT/tests/integration/openregister-error-matrix.postman_collection.json"
+    [list-query]="$REPO_ROOT/tests/integration/openregister-list-query.postman_collection.json"
     [files]="$REPO_ROOT/tests/integration/openregister-files-domain.postman_collection.json"
     # A file's extracted text goes to whoever can open the file: the owner
     # reads it (200), a stranger gets the same 404 as for an id that does not

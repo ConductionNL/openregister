@@ -37,7 +37,8 @@
   - Test: DraftListLensTest, MagicSearchHandlerDraftLensTest (union path, single-table path, reserved parameter), DraftFinderTest (the finder asks for drafts)
 - [x] 2b.8 Live: on an instance, a draft is absent from `GET /api/objects/{register}/{schema}` for an administrator, present with `_drafts=any`, and its total and facets agree (live pass, decision 139)
   - Verified (or-07, 5 Dec, Nextcloud 34 on PostgreSQL 16): a draft another user (noor) owns is absent from `GET /api/objects/meldingen-or/melding` for the administrator (total 2, two rows), present with `_drafts=any` (total 3, three rows), and the owner facet sums agree with each total (2; 2 + 1). The administrator's own draft is listed by default, as the draft lens keeps a draft to its owner.
-- [ ] 2b.3 Answered by Ruben (decision 201), the rest not built here: a draft expires after the owning app's retention (30 days by default); since decision 216 the app declares that as `draftLifetimeDays` on its schema and OpenRegister's one cleanup job enforces it (change `draft-owner-activation-and-lifetime`); a draft gets its case number only when it leaves draft. The list half is 2b.7. Anonymous drafts stay open (Q-openregister-F2)
+- [x ] 2b.3 Answered by Ruben (decision 201), the rest not built here: a draft expires after the owning app's retention (30 days by default); since decision 216 the app declares that as `draftLifetimeDays` on its schema and OpenRegister's one cleanup job enforces it (change `draft-owner-activation-and-lifetime`); a draft gets its case number only when it leaves draft. The list half is 2b.7. Anonymous drafts stay open (Q-openregister-F2)
+  - Closed here (or-07, 5 Dec run 4): the decision is recorded and the list half is 2b.7 (built, verified live in 2b.8). The lifetime and cleanup job are the open change `draft-owner-activation-and-lifetime`, which owns them; nothing of 2b.3 is left for this change to build.
 
 ## 3. Uploads
 
