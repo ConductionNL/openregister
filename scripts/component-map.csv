@@ -5377,3 +5377,11 @@ Kernel/Contracts/FeatureTogglesInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AlwaysMatchOverrideInterface.php,,Kernel,,,,,Kernel
 Listener/MailMessageLinksListener.php,,Listener,,,,,Integrations
 Service/EmailLinkReconciler.php,,Service,,,,,Integrations
+Controller/FlowShareController.php,,Controller,,,,,Processes
+Db/Flow/FlowShares.php,,Db,,,,,Processes
+Db/Flow/FlowViewer.php,,Db,,,,,Processes
+Exception/FlowEditRefused.php,,Exception,,,,,Processes
+Controller/MachineCredentialsController.php,,Controller,,,,,Core
+Db/AfterCommitQueue.php,,Db,,,,,Core
+Repair/PrepareSearchExtensions.php,,Repair,,,,,Platform
+Db/Flow/FlowSelection.php,,Db,,,,,Processes

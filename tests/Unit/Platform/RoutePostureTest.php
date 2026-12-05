@@ -289,6 +289,10 @@ final class RoutePostureTest extends TestCase {
 			foreach (ClassAliasMap::fromFile()->entries() as $alias => $entry) {
 				$aliases[$alias] = $entry['class'];
 			}
+
+			// Aliased at boot rather than in the map: OpenRegister's own Store page
+			// reads the engine store plane (Application::register, aliasStoreController).
+			$aliases['OCA\\OpenRegister\\Controller\\StoreController'] = 'OCA\\OpenRegister\\AppHost\\Controller\\GenericStoreController';
 		}
 
 		return ($aliases[$class] ?? $class);

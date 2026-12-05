@@ -97,6 +97,10 @@ class WriteRoutesRequireRequestTokenTest extends TestCase {
 			$classes[$class[1]]        ??= $fqcn;
 		}
 
+		// Aliased at boot, not a file of its own: OpenRegister's Store page reads the
+		// engine store plane (Application::register, aliasStoreController).
+		$classes['Store'] ??= 'OCA\\OpenRegister\\AppHost\\Controller\\GenericStoreController';
+
 		return $classes;
 	}//end controllerClasses()
 
