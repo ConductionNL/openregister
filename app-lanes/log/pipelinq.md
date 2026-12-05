@@ -40,3 +40,4 @@
 - 2026-12-05T17:21:44Z MERGED OVERFLOW planninq/add-week-view-to-planning-board + blocked-task-reason-and-filter: planninq#1465 (5eaf932) and #1466 (e16fe83, both changes archived) merged by the coordinator from the MERGE PLEASE queue.
 - 2026-12-05T17:36:27Z OVERFLOW run start (continuing openregister/flow-parity-mapping-and-webhooks, own leases to 19:28Z: 6.7 extend-external-input node next)
 - 2026-12-05T17:39:32Z START OVERFLOW openregister/flow-parity-mapping-and-webhooks 6.7 branch app-lane/pipelinq/flow-parity-extend-external-input (integriq; leases held to 19:28Z)
+- 2026-12-05T17:50:13Z MERGED OVERFLOW openregister/flow-parity-mapping-and-webhooks 6.7: integriq#4358 (0e110587) openconnector.extend-external-input node (+ list-of-URLs fallthrough fix in RuleService); 6.8: integriq#4359 (a26a4343) openconnector.download node, file choice shared via DownloadRuleFile. Next: tick in OR tasks.md, then 6.9 fileparts.
