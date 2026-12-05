@@ -16,7 +16,7 @@ whole table on page load.
 - **GIVEN** an admin and a trail with entries by user A yesterday and by user B today
 - **WHEN** they list with actor A and a period of the last two days
 - **THEN** only A's entries are returned, newest first
-- @e2e exclude {proposal only; task 4.2 adds tests/e2e/ci/audit-log-page.spec.ts when the page ships}
+- @e2e tests/e2e/ci/audit-log-page.spec.ts
 
 #### Scenario: a handler sees only readable objects' entries
 
@@ -37,16 +37,17 @@ when the result exceeds 10,000 rows.
 - **GIVEN** a filtered list of twelve entries
 - **WHEN** the admin exports it as CSV
 - **THEN** the file has twelve rows and the columns `hash` and `previousHash` are filled on each
-- @e2e exclude {proposal only; task 4.2 adds tests/e2e/ci/audit-log-page.spec.ts when the export ships}
+- @e2e tests/e2e/ci/audit-log-page.spec.ts
 
 ### Requirement: The audit list is a leaf surface
 
-The audit leaf SHALL expose the instance-wide list as an `index` surface so
-that a consuming app places it through its manifest and writes no list code.
+A consuming app SHALL be able to place the instance-wide list through its
+manifest and write no list code: a `logs` page over the list's URL that sends
+its filters to it, pages by cursor and offers the filtered export.
 
 #### Scenario: a manifest places the audit page
 
-- **GIVEN** a consuming app whose manifest declares a page with `leaf: audit`, surface `index`
+- **GIVEN** a consuming app whose manifest declares a `logs` page with `source` `/apps/openregister/api/audit-trails`, `sourceFilters`, `cursorPagination`, `exportUrl` and `exportFormats`
 - **WHEN** a user opens that page
-- **THEN** the instance-wide audit list renders with its filter bar
-- @e2e exclude {leaf placement is asserted by the manifest parity gate and the consuming app's e2e}
+- **THEN** the instance-wide audit list renders with its filter bar and export buttons
+- @e2e exclude {placement is nextcloud-vue's CnLogsPage, covered by its CnLogsPageSourceQuery.spec.js; the consuming app's e2e covers its own page}

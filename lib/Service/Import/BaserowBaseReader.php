@@ -70,6 +70,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 		'email' => BaseColumn::TYPE_EMAIL,
 		'url' => BaseColumn::TYPE_URL,
 		'multiple_select' => BaseColumn::TYPE_LIST,
+		'file' => BaseColumn::TYPE_FILE,
 	];
 
 	/**
