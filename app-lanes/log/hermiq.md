@@ -53,3 +53,4 @@ DONE
 - 2026-12-05T20:04:16Z MERGED OVERFLOW nextcloud-vue#2937 (c512c3c4) form-conditions-from-schema 6: Show when / Required when in CnSchemaPropertyActions (writes the two annotations, clear removes); jest 4 green, mutation red, l10n green.
 - 2026-12-05T20:07:31Z MERGED OVERFLOW nextcloud-vue#2941 (27725363) form-conditions-from-schema 3 (CnFormPage dependent values) + 7 test half (root export test, public-safe OK, partials regenerated)
 - 2026-12-05T20:07:31Z ARCHIVED OVERFLOW nextcloud-vue/form-conditions-from-schema (all 14 tasks ticked; requirements merged into openspec/specs/dialog-system; 12 @spec repointed) in #2941. Lease released.
+- 2026-12-05T20:08:50Z START OVERFLOW nextcloud-vue/sandboxed-code-frame (task 2 protocol checks first; filed 19:50Z, unleased) branch app-lane/hermiq/sandboxed-code-frame
