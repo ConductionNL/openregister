@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Asks GrantHold whether an update is held and, when it is, answers 202 with
@@ -54,7 +55,13 @@ final class HeldGrantAnswer {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public static function for(ContainerInterface $container, Register|Schema $target, array $document, string $requestedBy): ?JSONResponse {
-		$hold = $container->get(GrantHold::class);
+		try {
+			$hold = $container->get(GrantHold::class);
+		} catch (Throwable $unresolved) {
+			// A container that cannot build the hold leaves the update as it was before holds existed.
+			return null;
+		}
+
 		if ($hold instanceof GrantHold === false) {
 			return null;
 		}

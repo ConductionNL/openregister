@@ -237,7 +237,12 @@ class HardeningHeldGrantController extends Controller {
 			$this->registerCache->invalidate(registerId: $updated->getId());
 			$this->log(
 				write: fn () => $this->registerLog->recordRegisterChange(
-					change: new AuthorizationChange(entityId: $updated->getId(), entityTitle: (string) $updated->getTitle(), before: $before, after: $updated->getAuthorization())
+					change: new AuthorizationChange(
+						entityId: $updated->getId(),
+						entityTitle: (string) $updated->getTitle(),
+						before: $before,
+						after: $updated->getAuthorization()
+					)
 				)
 			);
 			return;
@@ -247,7 +252,12 @@ class HardeningHeldGrantController extends Controller {
 		$updated = $this->schemas->updateFromArray(id: $held['targetId'], object: ['authorization' => $held['authorization']]);
 		$this->log(
 			write: fn () => $this->schemaLog->recordSchemaChange(
-				change: new AuthorizationChange(entityId: $updated->getId(), entityTitle: (string) $updated->getTitle(), before: $before, after: $updated->getAuthorization())
+				change: new AuthorizationChange(
+					entityId: $updated->getId(),
+					entityTitle: (string) $updated->getTitle(),
+					before: $before,
+					after: $updated->getAuthorization()
+				)
 			)
 		);
 	}//end apply()
