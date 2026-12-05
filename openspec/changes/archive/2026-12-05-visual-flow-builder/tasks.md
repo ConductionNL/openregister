@@ -28,3 +28,10 @@
 - [ ] 5.1 Reconcile branches with development (nc-vue + procest merge; openbuild cherry-pick); publish lib (bump vue3 tag) + procest dep; prod build.
 - [ ] 5.2 Deploy to 8080; live-verify on `/cases`.
 - [ ] 5.3 `openspec verify` + archive; push everything to development.
+
+## Retired (5 Dec 2026)
+
+Superseded by `flow-engine-unification` (task 3.5). The `CnFlowCanvas` editor and the
+`{ name, trigger, actions[] }` dialect it wrote are removed; flows are edited on the shared
+`CnFlowDetail` canvas and run on the one engine. Tasks 5.1 to 5.3 are not done and will not be.
+The delta specs were not synced into `openspec/specs/`.
