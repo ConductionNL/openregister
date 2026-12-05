@@ -127,4 +127,5 @@
 
 - [ ] 10.1 doriath — credential share UI and "shared with me"
 - [ ] 10.2 hermiq — flow share UI plus the owner-only `credentialIdentity` control
-- [ ] 10.3 hermiq — add shared credentials as a candidate in `CredentialScopeResolver`, which stays a selector re-validated by the broker's guards and so cannot widen access on its own
+- [x] 10.3 hermiq — add shared credentials as a candidate in `CredentialScopeResolver`, which stays a selector re-validated by the broker's guards and so cannot widen access on its own
+  > 5 Dec 2026 (or-11, overflow): hermiq#2214 (d2fccd7f). After the user's own key and the organisation's key, `CredentialScopeResolver` selects a credential whose `sharedWith` names the user or one of their groups with `use` (or no permission), inside its organisation, read the way Guard 1c reads it (`CredentialShareMatch`). A pinned shared key is admitted. The broker still re-runs every guard. `CredentialScopeResolverSharedTest` 6 OK (6 errors on hermiq development); hermiq credential and provider suites 283 OK.
