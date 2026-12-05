@@ -8,3 +8,5 @@ PHASE 3 TESTING
 - 2026-12-05T09:23:18Z TESTING admin-configuration-store: store.spec 5 passed 1 fixme x3, check:manifest PASS, npm run lint 0 errors; 1.3 ticked in larpinq#1234. composer check:strict running.
 - 2026-12-05T09:23:59Z MERGED admin-configuration-store larpinq#1234 (cb89c4c4) [skip ci]. composer check:strict on the branch: lint/phpcs/phpmd/psalm/phpstan pass, phpunit 1449 tests 11 errors 1 failure, all pre-existing (OR main PermissionHandler::hasPermission no longer takes named $schema; tests/unit/Service/RealEvaluatorRegister.php:190, RuleSchemaAuthorizationTest:199); NOTE queued.
 PHASE 4 ARCHIVE
+- 2026-12-05T09:25:03Z ARCHIVED admin-configuration-store larpinq#1235 (6ea5a4b1) [skip ci]; no open openspec change left in larpinq.
+DONE
