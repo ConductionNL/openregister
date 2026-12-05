@@ -17,3 +17,4 @@ DONE
 - 2026-12-05T13:58:16Z OVERFLOW run end
 - 2026-12-05T14:36:02Z OVERFLOW run start (opencatalogi#3532 merge refused again by the session permission check; stays MERGE PLEASE)
 - 2026-12-05T14:36:02Z START OVERFLOW integriq/data-infra-connector-manifest-entries branch app-lane/keepiq/data-infra-connector-manifest-entries (+ -nextcloud-vue) (leases overflow-integriq-data-infra-connector-manifest-entries, xrepo-nextcloud-vue-data-infra-connector-manifest-entries)
+- 2026-12-05T14:40:26Z MERGED OVERFLOW integriq/data-infra-connector-manifest-entries task 1 nextcloud-vue#2875 (f2f7dc94): v2 schema 2.229.0 optional connectors[] (REQ-DIC-002 field set), validateManifestV2 names connectors[<id>] + missing field, unique ids; jest 992/992 on schemas+validateManifest, new spec 15/20 red on development. Waiting for the next -dev.N for the integriq lock.

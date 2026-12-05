@@ -26,3 +26,5 @@ DONE
 - 2026-12-05T13:49:27Z START OVERFLOW openregister/register-document-store (V tasks only; or-11 DONE, or-12 remainder all blocked) branch app-lane/hermiq/register-document-store
 - 2026-12-05T14:03:47Z OVERFLOW register-document-store: V.2 seen (9 test files red on ea4117fc, the commit before the build; 87 tests green on main f5eb388a); phpcs+phpmd fix on branch app-lane/hermiq/register-document-store (pushed); hydra gates running
 - 2026-12-05T14:07:24Z OVERFLOW register-document-store: openregister#12062 opened (V.2 ticked with evidence; V.4 gates recorded; phpcs+phpmd fixed); merge refused by the session permission check, MERGE PLEASE queued. V.1/V.3/V.4/V.5 stay open (full suite + whole-tree check:strict red on inherited findings), so no archive. Lease released. Run end.
+- 2026-12-05T14:49:39Z OVERFLOW run start
+- 2026-12-05T14:49:39Z START OVERFLOW openregister/or-mcp-registration-event alias-scan removal (migrate the remaining alias registrations: petstore, portaliq) branch app-lane/hermiq/or-mcp-alias-removal
