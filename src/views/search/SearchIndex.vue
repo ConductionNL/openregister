@@ -46,7 +46,7 @@ import {
 	schemaStore,
 	viewsStore,
 } from '../../store/store.js'
-import { bulkEditConfig, bulkListQuery } from './bulkEdit.js'
+import { bulkEditConfig, bulkJobsHref, bulkListQuery } from './bulkEdit.js'
 import { exportErrorMessage, exportFileName, exportSelection, startExportJob } from './exportJob.js'
 import { inheritedProperties } from './inheritedProperties.js'
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
@@ -336,6 +336,11 @@ export default {
 		 */
 		bulkQuery() {
 			return bulkListQuery(objectStore.searchParams)
+		},
+
+		/** @return {string} The Operations page, where a bulk job left running is followed. */
+		jobsHref() {
+			return bulkJobsHref(this.$router)
 		},
 
 		/**
@@ -1255,6 +1260,7 @@ export default {
 			:bulkEdit="bulkEdit"
 			:bulkTransitions="hasSelectedRegisters && hasSelectedSchemas"
 			:listQuery="bulkQuery"
+			:jobsHref="jobsHref"
 			@add="handleAddObject"
 			@contentSearch="handleContentSearch"
 			@quickFilterChange="handleLensChange"

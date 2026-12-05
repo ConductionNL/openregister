@@ -7,7 +7,7 @@
  */
 import fs from 'fs'
 import path from 'path'
-import { bulkEditConfig, bulkEditFields, bulkListQuery } from './bulkEdit.js'
+import { bulkEditConfig, bulkEditFields, bulkJobsHref, bulkListQuery } from './bulkEdit.js'
 
 const schema = {
 	properties: {
@@ -66,6 +66,20 @@ describe('bulkListQuery', () => {
 	})
 })
 
+describe('bulkJobsHref', () => {
+	it('is the Operations page the router knows', () => {
+		const router = { resolve: jest.fn(() => ({ matched: [{}], href: '/index.php/apps/openregister/operations' })) }
+		expect(bulkJobsHref(router)).toBe('/index.php/apps/openregister/operations')
+		expect(router.resolve).toHaveBeenCalledWith({ name: 'operationsConsole' })
+	})
+
+	it('is empty when the router has no such page, refuses the name, or is absent', () => {
+		expect(bulkJobsHref({ resolve: () => ({ matched: [], href: '/operations' }) })).toBe('')
+		expect(bulkJobsHref({ resolve: () => { throw new Error('No match') } })).toBe('')
+		expect(bulkJobsHref(null)).toBe('')
+	})
+})
+
 describe('SearchIndex passes the bulk edit to CnIndexPage', () => {
 	const source = fs.readFileSync(path.join(__dirname, 'SearchIndex.vue'), 'utf8')
 	const indexPage = source.slice(source.indexOf('<CnIndexPage'), source.indexOf('>', source.indexOf('@quickFilterChange')))
@@ -74,5 +88,9 @@ describe('SearchIndex passes the bulk edit to CnIndexPage', () => {
 		expect(indexPage).toContain(':bulkEdit="bulkEdit"')
 		expect(indexPage).toContain(':bulkTransitions="hasSelectedRegisters && hasSelectedSchemas"')
 		expect(indexPage).toContain(':listQuery="bulkQuery"')
+	})
+
+	it('links a job left running to the Operations page (D-3)', () => {
+		expect(indexPage).toContain(':jobsHref="jobsHref"')
 	})
 })

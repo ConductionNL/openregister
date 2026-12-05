@@ -296,7 +296,7 @@ class MappingService implements MappingServiceInterface {
 	 *
 	 * @throws \Twig\Error\Error When the template does not parse or render
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md#requirement-one-mapping-engine
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-one-mapping-engine
 	 */
 	public function renderTemplateString(string $template, array $context = []): string {
 		return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($context));
@@ -887,7 +887,7 @@ class MappingService implements MappingServiceInterface {
 	 * @return array{functions: array<int, \Twig\TwigFunction>, names: array<int, string>}
 	 *                                                                                     The contributed functions and the names to allowlist.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	private function contributedFunctions(): array {
 		if ($this->events === null) {

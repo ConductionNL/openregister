@@ -237,7 +237,7 @@ class MapNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	public function testAUuidResolvesThroughFindAndNeverReachesTheRefLookup(): void {
 		$mapping = $this->createMock(Mapping::class);
