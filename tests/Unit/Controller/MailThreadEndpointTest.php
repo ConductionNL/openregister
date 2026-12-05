@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 
 declare(strict_types=1);

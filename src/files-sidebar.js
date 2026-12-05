@@ -190,7 +190,7 @@ function isMail(fileInfo) {
  * The tab showing the conversation a collected mail belongs to.
  *
  * @return {object} The Files sidebar tab
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 function mailThreadTab() {
 	return vueTab({

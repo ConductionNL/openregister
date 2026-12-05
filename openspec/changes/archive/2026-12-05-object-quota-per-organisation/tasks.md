@@ -15,8 +15,8 @@
 ## 4. Follow-ups
 
 - [x] 4.1 Enforce the cap on bulk creates (`saveObjects`), which do not dispatch `ObjectCreatingEvent` per object. `BulkObjectQuota` counts each register, schema and organisation once and admits the batch's creates in order up to the cap; the rest are refused with `object-quota-exceeded` (a failed count: `object-quota-unchecked`). Updates are known from the safeguard screen and never counted. `BulkObjectQuotaTest`, `SaveObjectsBulkQuotaTest`.
-- [ ] 4.2 hermiq moves its schedule quota onto the annotation and `status()` (hermiq lane, after this lands).
-      Blocked (or-02, 5 Dec): hermiq's own repository; HANDOVER in COORDINATOR-QUEUE.md, 07:46:06Z.
+- [x] 4.2 hermiq moves its schedule quota onto the annotation and `status()` (hermiq lane, after this lands).
+      Done in hermiq development (seen 5 Dec 2026, or-x4): hermiq register v0.86.2 declares `x-openregister-quota: {perOrganisation: 100}` on the Schedule schema, so OpenRegister refuses a schedule create past the cap, and `OCA\Hermiq\Service\ScheduleQuota::status()` reads `limitFor()` and `count()` from `ObjectQuotaServiceInterface` for the quota card (`ScheduleQuotaTest`). Live on Nextcloud 34 + PostgreSQL 16 with OpenRegister main: the server container resolves `ObjectQuotaServiceInterface` (the id hermiq asks for) to `ObjectQuotaService`, and `limitFor()` reads 100 from that annotation.
 
 ## 5. Tests
 
