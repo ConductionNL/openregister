@@ -42,7 +42,7 @@ use ZipArchive;
  * cannot be read, refused by the scan or not written is skipped and named in
  * the outcome; the rest of the table goes on.
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 class BaseImportFiles {
 
@@ -92,7 +92,7 @@ class BaseImportFiles {
 	 *
 	 * @return array{files: int, bytes: int, skipped: list<array{row: string, file: string, reason: string, message: string}>}
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function attach(BaseTable $table, array $uuids, string $exportPath): array {
 		$outcome = ['files' => 0, 'bytes' => 0, 'skipped' => []];
@@ -132,7 +132,7 @@ class BaseImportFiles {
 	 *
 	 * @return array{count: int, bytes: int}
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public static function declared(BaseTable $table): array {
 		$declared = ['count' => 0, 'bytes' => 0];

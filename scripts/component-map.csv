@@ -4566,6 +4566,8 @@ Service/Lifecycle/StateFieldRulesInterface.php,9,Service,,,0,,Core
 Service/Import/BaseColumn.php,27,Service,Configuration,Configuration/Service/Import/BaseColumn.php,0,,Configuration
 Service/Import/BaseTable.php,14,Service,Configuration,Configuration/Service/Import/BaseTable.php,0,,Configuration
 Service/Import/BaseSet.php,33,Service,Configuration,Configuration/Service/Import/BaseSet.php,0,,Configuration
+Service/Import/BaseHistoryTables.php,60,Service,Configuration,Configuration/Service/Import/BaseHistoryTables.php,0,,Configuration
+Service/Import/BaseImportHistory.php,50,Service,Configuration,Configuration/Service/Import/BaseImportHistory.php,0,,Configuration
 Service/Import/BaseSetReaderInterface.php,8,Service,Configuration,Configuration/Service/Import/BaseSetReaderInterface.php,0,,Configuration
 Service/Import/BaserowBaseReader.php,160,Service,Configuration,Configuration/Service/Import/BaserowBaseReader.php,0,,Configuration
 Service/Import/BaserowCells.php,41,Service,Configuration,Configuration/Service/Import/BaserowCells.php,0,,Configuration

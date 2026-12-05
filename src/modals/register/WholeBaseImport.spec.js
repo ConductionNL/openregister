@@ -54,6 +54,32 @@ describe('wholeBase helpers', () => {
 		expect(planRows(null)).toEqual([])
 	})
 
+	it('shows a history table as skipped, becoming the audit trail of its parent', () => {
+		const plan = { ...PLAN, history: { Statushistorie: { parent: 'Meldingen', rows: 1350 } } }
+		const rows = planRows(plan)
+
+		expect(rows.map((row) => row.table)).toEqual(['Wijken', 'Meldingen', 'Statushistorie'])
+		expect(rows[2]).toEqual({ table: 'Statushistorie', type: '', isNew: false, rows: 1350, links: [], attachments: { count: 0, bytes: 0 }, historyOf: 'Meldingen' })
+	})
+
+	it('reports the audit trail entries a history table became once the import is done', () => {
+		const plan = { ...PLAN, history: { Statushistorie: { parent: 'Meldingen', rows: 3 } } }
+		const running = { state: 'running', report: { tables: [] } }
+		const done = {
+			state: 'completed',
+			report: {
+				tables: [
+					{ table: 'Wijken', pass: 'rows', created: 12 },
+					{ table: 'Meldingen', pass: 'rows', created: 4812 },
+				],
+				history: [{ table: 'Statushistorie', parent: 'Meldingen', entries: 2, skipped: 1 }],
+			},
+		}
+
+		expect(jobTables(plan, running)[2]).toMatchObject({ table: 'Statushistorie', status: 'waiting', historyOf: 'Meldingen' })
+		expect(jobTables(plan, done)[2]).toMatchObject({ table: 'Statushistorie', status: 'done', records: 2, failed: 1, historyOf: 'Meldingen' })
+	})
+
 	it('turns the checkbox into a policy', () => {
 		expect(policyFor(true)).toBe('upsert')
 		expect(policyFor(false)).toBe('create-only')
@@ -377,5 +403,40 @@ describe('attachments become files (tasks 2.1, 2.2)', () => {
 		expect(outcome).toContain('files')
 		expect(outcome).toContain('attachments too large (skipped)')
 		expect(outcome).not.toContain('not written')
+	})
+})
+
+describe('a history table becomes the audit trail of its parent (task 2.1)', () => {
+	it('shows it as skipped with the board\'s remark, and what it became in the outcome', async () => {
+		axios.post.mockReset()
+		axios.post.mockResolvedValueOnce({ data: { ...PLAN, history: { Statushistorie: { parent: 'Meldingen', rows: 1350 } } } }).mockResolvedValueOnce({
+			data: {
+				id: 9,
+				state: 'completed',
+				report: {
+					tables: [{ table: 'Wijken', pass: 'rows', created: 12 }, { table: 'Meldingen', pass: 'rows', created: 4812 }],
+					history: [{ table: 'Statushistorie', parent: 'Meldingen', entries: 1350, skipped: 0 }],
+				},
+			},
+		})
+		const wrapper = mount(WholeBaseImport)
+		const file = new File(['{}'], 'base.json', { type: 'application/json' })
+		const input = wrapper.find('[data-test="base-file"]')
+		Object.defineProperty(input.element, 'files', { value: [file] })
+		await input.trigger('change')
+		await wrapper.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+
+		const row = wrapper.find('[data-test="base-table-Statushistorie"]').text()
+		expect(row).toContain('skipped')
+		expect(row).toContain('becomes audit trail on Meldingen')
+		expect(row).not.toContain('(new)')
+
+		await wrapper.find('[data-test="base-confirm"]').trigger('click')
+		await flushPromises()
+
+		const outcome = wrapper.find('[data-test="base-outcome-Statushistorie"]').text()
+		expect(outcome).toContain('records')
+		expect(outcome).toContain('becomes audit trail on Meldingen')
 	})
 })
