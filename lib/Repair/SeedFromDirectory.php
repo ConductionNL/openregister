@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * Imports whatever the digest: an upgrade may have changed how a file imports.
  * A failure never stops the upgrade; it is reported and the report is stored.
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class SeedFromDirectory implements IRepairStep {
 
@@ -59,7 +59,7 @@ class SeedFromDirectory implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -73,7 +73,7 @@ class SeedFromDirectory implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {

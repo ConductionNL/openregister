@@ -12,7 +12,7 @@
  * line. Either way a section that renders nothing, or something other than
  * the report, fails.
  *
- * @e2e openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @e2e openspec/specs/data-import-export/spec.md
  */
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
