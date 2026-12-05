@@ -19,8 +19,9 @@
  *
  * Hermetic: it creates its own schema, register and records and removes them.
  */
-import { expect, request as pwRequest, test } from '@playwright/test'
 import type { APIRequestContext, Page } from '@playwright/test'
+
+import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()
