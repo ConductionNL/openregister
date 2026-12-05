@@ -145,6 +145,7 @@ use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
 use OCA\OpenRegister\Exception\AppendOnlyException;
 use OCA\OpenRegister\Exception\ReadOnlyTypeException;
 use OCA\OpenRegister\Exception\ArchivalImmutableException;
+use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
@@ -3785,7 +3786,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $object;
         }
 
-        return ExplicitReveal::restoreMasked(write: new MaskedWrite(schema: $this->currentSchema, incoming: $object, stored: ($existing->getObject() ?? [])));
+        $write = new MaskedWrite(
+            schema: $this->currentSchema,
+            incoming: $object,
+            stored: ($existing->getObject() ?? [])
+        );
+
+        return ExplicitReveal::restoreMasked(write: $write);
     }//end restoreMaskedReveals()
 
     /**
@@ -4266,7 +4273,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         try {
             $this->assertStoredFolderBinding(uuid: $uuid, currentUser: $currentUser);
-        } catch (\OCA\OpenRegister\Exception\FolderAccessDeniedException $e) {
+        } catch (FolderAccessDeniedException $e) {
             // Propagate folder-access denials up to the controller.
             throw $e;
         } catch (OcpDoesNotExistException $e) {
@@ -4284,7 +4291,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 message: '[ObjectService] Folder binding re-check failed, save refused',
                 context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'exception' => $e]
             );
-            throw new \OCA\OpenRegister\Exception\FolderAccessDeniedException(attemptedFolderId: '', previous: $e);
+            throw new FolderAccessDeniedException(attemptedFolderId: '', previous: $e);
         }//end try
     }//end revalidateFolderBinding()
 
@@ -4812,7 +4819,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         if (OrganisationContext::multitenancy(requested: $request->multitenancy) === true
             && $this->objectMapper->readsOnlyAsShippedConfiguration(row: $row) === true
         ) {
-            throw new \OCA\OpenRegister\Exception\NotAuthorizedException(message: 'You may not delete this object.');
+            throw new NotAuthorizedException(message: 'You may not delete this object.');
         }
 
         $this->permissionHandler->checkPermission(
@@ -5832,7 +5839,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 _viewScopeRequired: $options->viewScopeRequired
             );
         } else if ($options->viewScopeRequired === true) {
-            throw new \Exception('Refusing a view-scoped search without a view to scope it by.');
+            throw new Exception('Refusing a view-scoped search without a view to scope it by.');
         }
 
         // Strip deprecated _source parameter (silently ignore for backward compatibility).
@@ -6399,7 +6406,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function unlockObject(PublishedUnlockRequest $request): bool
     {
         if ($request->break === true) {
-            throw new \InvalidArgumentException('unlockObject() does not break locks; use breakObjectLock().');
+            throw new InvalidArgumentException('unlockObject() does not break locks; use breakObjectLock().');
         }
 
         return $this->lockHandler->unlock(request: $request);

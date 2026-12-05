@@ -26,4 +26,6 @@
 ## 5. Adoption (other repos)
 
 - [ ] 5.1 portaliq: every claim-scoped read runs inside the context with multitenancy on.
+  > BLOCKED 5 Dec (or-08): portaliq's code, not OpenRegister's; handed to the portaliq lanes in COORDINATOR-QUEUE.md (HANDOFF portaliq). OpenRegister's half (`OrganisationContext::run()`) is on main.
 - [ ] 5.2 learniq: employer writes and the occ invite run inside the context; redundant app-side checks removed.
+  > BLOCKED 5 Dec (or-08): learniq's code; handed to the learniq lane in COORDINATOR-QUEUE.md (HANDOFF learniq).

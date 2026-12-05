@@ -280,7 +280,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	private function countBypassedReveals(Schema $schema, array $object): void {
 		if ($this->reveals?->inProcess() !== true) {
@@ -343,7 +343,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	private function recordReveal(ProtectedPropertyRead $read): void {
 		if ($this->revealIsAudited(authorization: $read->authorization) === false) {

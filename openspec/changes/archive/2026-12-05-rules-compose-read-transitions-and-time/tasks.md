@@ -224,7 +224,8 @@
       message refused at save, the undeclared property, the unknown severity,
       the named condition inside a validation, and the unevaluable check that
       refuses.
-- [ ] 5.4 The e2e, which needs a surface rendering the message.
+- [x] 5.4 The e2e, which needs a surface rendering the message.
+      (5 Dec 2026: the surface is the save response every client renders. `tests/e2e/ci/administered-validation-message.spec.ts`, live on Nextcloud 34 + PostgreSQL 16, 3 passed: a `refuse` validation answers 422 with the administrator's sentence and the property, in Dutch for a Dutch user and in English for an English one, and stores nothing; the same request with a reason saves; a `warn` validation saves and carries its Dutch sentence on `OpenRegister-Warnings` and `@self.warnings`.)
 - [x] 5.5 Recorded in the PR body: one evaluator (`ConditionDialect`), one
       expression vocabulary, one annotation vocabulary. No second evaluator
       and no second dialect.

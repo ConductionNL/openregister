@@ -628,6 +628,52 @@ number SHALL be ignored. The filter SHALL NOT widen what the caller may read.
 - **THEN** the list is the same as without the parameter
 - @e2e exclude a query-filter detail of an API endpoint; covered by PHPUnit
 
+### Requirement: An emergency grant records its reason and every read made under it (REQ-GSR-006)
+
+Taking an emergency self-granted access SHALL write an audit entry naming
+the principal, the record, the verbs granted, the duration and the reason
+the principal supplied, on the hash-chained trail where it cannot be edited
+afterwards. Every read and write performed under that grant SHALL be audited
+as made under it, naming the grant. The entries SHALL survive the expiry of
+the grant.
+
+#### Scenario: the reason cannot be edited later
+
+- **GIVEN** an emergency grant taken with a reason
+- **WHEN** the audit trail is verified
+- **THEN** the entry holding the reason is part of the chain
+
+#### Scenario: what was looked at is on the record
+
+- **GIVEN** a handler reading a record under an emergency grant
+- **WHEN** the record's audit trail is read
+- **THEN** the read is recorded as made under that grant
+
+#### Scenario: the trail outlives the grant
+
+- **GIVEN** an expired emergency grant
+- **WHEN** the record's audit trail is read
+- **THEN** the grant, its reason and the reads made under it are still there
+- @e2e exclude {time-dependent, covered by unit tests with a clock fixture}
+
+### Requirement: A history read can leave out actions and actors in the query
+
+The audit trail list SHALL accept `field[notIn]` on an allowlisted column and leave out, before paging, the rows whose
+column is one of the named values, compared case-insensitively. A plain list value SHALL keep only the rows whose
+column is one of the values. Any other operator SHALL be refused, never read as no filter.
+
+#### Scenario: A busy object's history without reads and System
+
+- **GIVEN** an object with 2,538 `read` rows, 67 `update` rows by `System` and one `file.downloaded` row by fatma.kaya
+- **WHEN** a reader asks `/api/objects/{register}/{schema}/{id}/audit-trails?limit=10&action[notIn]=read&user[notIn]=System`
+- **THEN** the first page holds the `file.downloaded` row
+- **AND** `total` counts only the rows that are left
+
+#### Scenario: An unknown operator
+
+- **WHEN** a caller asks `action[like]=read`
+- **THEN** the list is refused rather than answered unfiltered
+
 ## Current Implementation Status
 - **Implemented:**
   - `AuditTrail` entity (`lib/Db/AuditTrail.php`) with fields: uuid, schema, register, object, objectUuid, registerUuid, schemaUuid, action, changed, user, userName, created, organisation, session, request, ipAddress, size, hash, previousHash

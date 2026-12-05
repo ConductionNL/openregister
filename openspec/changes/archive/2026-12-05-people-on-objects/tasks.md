@@ -24,5 +24,6 @@
 ## 5. Docs and checks
 
 - [x] 5.1 `docs/Integrations/contacts.md`: user links, validity, `linkRoles` replaces `x-contactRoles`.
-- [ ] 5.2 `openspec validate people-on-objects --strict`; lint, phpcs, phpmd, phpstan, psalm on touched files; PHPUnit on touched suites; `composer check:strict` once before the PR.
+- [x] 5.2 `openspec validate people-on-objects --strict`; lint, phpcs, phpmd, phpstan, psalm on touched files; PHPUnit on touched suites; `composer check:strict` once before the PR.
   - or-07, 5 Dec: `openspec validate --strict` refuses on one warning (the first requirement's text is over 500 characters); `composer check:strict` is red on main for debt outside this change (115 files fail phpcs, the modularity baseline, no `origin/development` for the migration check). Left open.
+  - or-07, 5 Dec run 2: the link's JSON shape is its own requirement now and `openspec validate people-on-objects --strict` says valid. On the five touched classes (ContactsController, ContactLink, ContactLinkMapper, ContactService, PersonLinkService): php -l clean; phpcs 0 errors after wrapping two 160-character lines in ContactsController; phpstan no errors; psalm no errors; phpmd reports class size and coupling only (debt of the whole class, not lines this change wrote). PHPUnit on the touched suites: 70 tests, 218 assertions, OK. `composer check:strict` was run once (run 1): red only on debt outside this change.

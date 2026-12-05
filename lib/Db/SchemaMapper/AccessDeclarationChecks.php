@@ -69,7 +69,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When a property audits a reveal it cannot restrict.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function checkRevealAudit(Schema $schema): void {
 		$offenders = array_filter($schema->getProperties(), fn (mixed $config): bool => $this->auditsWithoutRead(config: $config));

@@ -10,7 +10,7 @@
  * to the new one. It puts the setting back afterwards, which writes a second
  * row; both are real changes and stay on the append-only trail.
  *
- * @e2e openspec/changes/settings-change-audit/specs
+ * @e2e openspec/changes/archive/2026-12-05-settings-change-audit/specs
  */
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
