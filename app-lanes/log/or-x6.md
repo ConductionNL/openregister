@@ -10,3 +10,6 @@
 - 2026-12-05T13:11:47Z MERGED openregister#11977 object-organisation-from-a-property 1.3 (Newman 32/32, e2e form 1 passed x2). V.1-V.5 stay open (main reds).
 - 2026-12-05T13:12:16Z START ai-translation-with-a-glossary branch app-lane/or-x6/ai-translation-with-a-glossary (4.2 e2e; testing app via sparse git checkout of nextcloud/server stable34)
 - 2026-12-05T13:17:06Z MERGED openregister#11987 ai-translation-with-a-glossary 4.2 e2e (1 passed x2, testing app live); ARCHIVED openregister#11988
+- 2026-12-05T13:18:16Z PHASE 2 BOARD COMPARISON: touched screens are the object Files tab (label chip, badges) and no others; design-system zuiddrecht/OrObject.dc.html is the full record-page redesign and shows no file-tag chip, so nothing to compare for these changes. Other work: APIs, Newman, e2e (no screen).
+- 2026-12-05T13:18:16Z PHASE 3 TESTING
+- 2026-12-05T13:20:41Z START semantic-object-handoff-engine branch app-lane/or-x6/semantic-object-handoff-engine (6.2 Newman + e2e)
