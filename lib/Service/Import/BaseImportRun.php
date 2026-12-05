@@ -22,9 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
+use DateTimeImmutable;
+use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
@@ -191,7 +194,8 @@ class BaseImportRun {
 			}
 
 			$report = $this->import(job: $job, path: $path, user: $user);
-			$state  = RunRecordsInterface::STATE_COMPLETED;
+			$report['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+			$state = RunRecordsInterface::STATE_COMPLETED;
 		} catch (Throwable $error) {
 			$report = ['error' => $error->getMessage()];
 			$state  = RunRecordsInterface::STATE_FAILED;
@@ -398,11 +402,17 @@ class BaseImportRun {
 			@unlink($file);
 		}
 
+		$created = [];
 		foreach ($this->rows->findByPreview((int) $preview->getId(), new ListQuery(limit: ListQuery::UNBOUNDED)) as $row) {
 			$payload = (array) $row->getPayload();
 			$uuid    = ($row->getTargetUuid() ?? ($payload['@self']['id'] ?? null));
 			if (isset($payload[self::SOURCE_ID]) === true && is_string($uuid) === true) {
 				$pass->remember(table: $table, rowId: (string) $payload[self::SOURCE_ID], uuid: $uuid);
+			}
+
+			// What this import created is what a rollback removes; updated objects are left alone.
+			if ($withDeferred === false && $row->getDecision() === ImportPreviewRow::DECISION_CREATE && is_string($uuid) === true) {
+				$created[] = $uuid;
 			}
 		}
 
@@ -422,6 +432,7 @@ class BaseImportRun {
 			'refused'  => $preview->getToRefuse(),
 			'applied'  => $preview->getApplied(),
 			'failed'   => $preview->getFailed(),
+			'createdUuids' => $created,
 		];
 	}//end importTable()
 
