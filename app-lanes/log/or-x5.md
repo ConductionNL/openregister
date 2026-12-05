@@ -19,3 +19,4 @@
 - 2026-12-05T13:05:13Z RUN 2 START store-install-target branch app-lane/or-x5/store-install-target-larpinq (2.1 larpinq consumer)
 - 2026-12-05T13:06:05Z MERGED store-install-target openregister#11968 (2.1 already shipped and live-verified in larpinq admin-configuration-store 1.3; ARCHIVED)
 - 2026-12-05T13:07:12Z MERGED configset-install-tracks-a-configuration + federated-store-api-base openregister#11971 (2.1 = larpinq store e2e, green live today per larpinq#1235; both ARCHIVED, start living spec federated-config-sharing)
+- 2026-12-05T13:08:24Z MERGED openregister#11973: ARCHIVED a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did, property-code-list-from-concept-scheme (all tasks were ticked). Left flow-node-config-forms to or-08 (its own 'ready to archive')
