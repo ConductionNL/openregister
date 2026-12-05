@@ -401,4 +401,25 @@ class FlowWebhookControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller()->receive(token: self::TOKEN)->getStatus());
 	}//end testWithoutADeclaredResponseTheCallIsOnlyQueued()
+
+	public function testARunThatReachesItsEndNodeAnswersTheDeclaredResponse(): void {
+		$this->config = ['response' => ['status' => 201]];
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->method('advance')->willReturn(self::ended(status: FlowRun::STATUS_STOPPED, jsons: [['id' => 7]]));
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame(['id' => 7], $response->getData());
+	}//end testARunThatReachesItsEndNodeAnswersTheDeclaredResponse()
+
+	public function testASuspendedRunAnswersAnErrorStatus(): void {
+		$this->config = ['response' => ['status' => 200]];
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->method('advance')->willReturn(self::ended(status: FlowRun::STATUS_SUSPENDED));
+
+		$this->assertSame(500, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testASuspendedRunAnswersAnErrorStatus()
 }//end class

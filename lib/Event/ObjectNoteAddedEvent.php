@@ -44,6 +44,7 @@ class ObjectNoteAddedEvent extends Event {
 	 * @param string $actorType  The author's actor type, e.g. `users` or `openregister_links`.
 	 * @param string $actorId    The author's actor id.
 	 * @param string $visibility The note's normalised visibility, e.g. `public` or `internal`.
+	 * @param array<int, string> $audienceGroups The groups the note is restricted to; empty for none.
 	 *
 	 * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
 	 */
@@ -53,6 +54,7 @@ class ObjectNoteAddedEvent extends Event {
 		private readonly string $actorType,
 		private readonly string $actorId,
 		private readonly string $visibility,
+		private readonly array $audienceGroups = [],
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -111,4 +113,14 @@ class ObjectNoteAddedEvent extends Event {
 	public function getVisibility(): string {
 		return $this->visibility;
 	}//end getVisibility()
+	/**
+	 * The groups the note is restricted to; empty for a note every internal reader reads.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	public function getAudienceGroups(): array {
+		return $this->audienceGroups;
+	}//end getAudienceGroups()
 }//end class

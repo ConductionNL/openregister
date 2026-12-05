@@ -50,6 +50,7 @@ export function moveSectionAnchorToTab(win = globalThis.window) {
 		return ''
 	}
 	const anchor = decodeURIComponent(String(win.location.hash || '').replace(/^#/, ''))
+		|| linkedSectionAnchor(win.location.href)
 	if (anchor === '' || ADMIN_TAB_IDS.includes(anchor)) {
 		return ''
 	}
@@ -61,6 +62,29 @@ export function moveSectionAnchorToTab(win = globalThis.window) {
 	url.hash = '#' + tab
 	win.history.replaceState(win.history.state, '', url.toString())
 	return anchor
+}
+
+/** The `section` query values a deep link may carry, and the section anchor each opens. */
+export const LINKED_SECTIONS = Object.freeze({
+	calendars: 'working-calendars',
+})
+
+/**
+ * The section anchor a deep link's `section` query names (the term diagnostic's
+ * `?section=calendars&calendar=…` link), or '' when it names none.
+ *
+ * @param {string} href The page address.
+ * @return {string} The section anchor.
+ * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+ */
+export function linkedSectionAnchor(href) {
+	let section
+	try {
+		section = new URL(href).searchParams.get('section') ?? ''
+	} catch {
+		return ''
+	}
+	return Object.hasOwn(LINKED_SECTIONS, section) ? LINKED_SECTIONS[section] : ''
 }
 
 /**
