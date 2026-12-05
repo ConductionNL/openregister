@@ -1,0 +1,38 @@
+# done-launchpad (cloud) 2026-12-05 14:08Z-18:05Z. Rig: NC 34.0.6 + PostgreSQL 16, php -S :8095 (8 workers, pcov off, router), APCu + Redis, OpenRegister main 45a724c0, launchpad development c54077bb + launchpad#3546 template, Deck 1.18.7, thematiq disabled, integriq not installed. Playwright via PLAYWRIGHT_BROWSERS_PATH symlinks to the preinstalled chromium 1243 (+ ffmpeg); LAUNCHPAD_E2E_OCC='env -C <nc> php occ'.
+# Newman 256/256 (185 requests). check:strict ALL CHECKS PASSED with launchpad#3546 + #3550 (PHPUnit 7046, 16 skipped).
+# Full suite in two parts (playwright.config globalTimeout 38 min stops an unsharded run): part A --workers=2 799 passed / 26 red (stopped by the cap); part B (the 251 files part A did not reach) --workers=3 --global-timeout 105 min: 1074 passed / 189 red / 591 serial followers not run.
+# Rig classes in parts A/B: brute-force throttle 429 'Reached maximum delay' (78; auth.bruteforce.protection off for pass 2), 503 'launchpad needs an upgrade' while an upgrade test resets the app version in parallel (A), session-state 'acting as (unknown)'.
+# Pass 2 (135 failed files, --workers=2, capped 35 min, interrupted): 591 passed / 33 red / rest not run. Remaining 33 below. Candidate APP or SPEC red for the next run: link-button-widget* x8: the widget renders (link, icon, label) but no element has class cn-link-button-widget; check the renderer/nc-vue class against the specs. Sandbox: integrations-page x4 (integriq absent), people-widget profile fields x2 (Unknown profile field), files-widget* waitForResponse x5 (php -S). Others unclassified, rerun alone.
+admin-drawn-tabs.spec.ts:89 chromium| Error: expect(locator).toContainText(expected) failed  Locator: locator('[data-admin-section="org-navigation"]') Expected substring: "The or
+admin-settings-ui.spec.ts:177 chromium| Error: {"status":"error","error":"personal_dashboards_disabled","message":"Personal dashboards are not enabled by your administrator"}  expe
+admin-templates-crud.spec.ts:314 chromium| Error: expect(received).toBeLessThan(expected)  Expected: < 300 Received:   403
+admin-templates-distribution.spec.ts:217 chromium| Error: expect(received).toBe(expected) // Object.is equality  Expected: 3444 Received: 3447
+divider-widget.spec.ts:1051 chromium| Error: expect(locator).toBeAttached() failed  Locator: locator('.launchpad-grid-item[data-placement-id="17224"]').locator('.cn-divider-widge
+files-widget-actions.spec.ts:210 chromium| TimeoutError: page.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"
+files-widget-listing.spec.ts:167 chromium| TimeoutError: page.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"
+files-widget-navigation.spec.ts:318 chromium| TimeoutError: page.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"
+files-widget.spec.ts:211 chromium| Error: expect(received).toBe(expected) // Object.is equality  Expected: true Received: false  Call Log: - Timeout 15000ms exceeded while wai
+first-paint-shell.spec.ts:261 chromium| Error: expect(locator).toHaveAttribute(expected) failed  Locator: locator('[data-testid="widget-placement-17331"] .cn-widget-wrapper') Expec
+footer-customization-render-defects.spec.ts:530 chromium| Error: expect(received).toBe(expected) // Object.is equality  Expected: "<p>Custom footer</p>" Received: "<p>E2E global</p>"
+footer-customization-render.spec.ts:172 chromium| Error: expect(received).toBe(expected) // Object.is equality  Expected: false Received: true
+image-widget-clickthrough.spec.ts:73 chromium| Error: expect(locator).toBeVisible() failed  Locator: getByRole('dialog', { name: /^add widget$/i }) Expected: visible Timeout: 10000ms Erro
+image-widget-scenarios.spec.ts:892 chromium| TimeoutError: page.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"
+image-widget.spec.ts:130 chromium| Error: expect(locator).toBeVisible() failed  Locator: getByRole('dialog', { name: /^add widget$/i }) Expected: visible Timeout: 10000ms Erro
+integrations-page.spec.ts:178 chromium| Error: list integriq/app_connection -> 404  expect(received).toBeTruthy()  Received: false
+integrations-page.spec.ts:195 chromium| Error: expect(received).toBe(expected) // Object.is equality  Expected: "configured Required settings are filled." Received: " "  Call Log: 
+integrations-page.spec.ts:203 chromium| Error: expect(received).toBe(expected) // Object.is equality  Expected: "error The last search could not reach the dashboard registry at reg
+integrations-page.spec.ts:221 chromium| Error: expect(locator).toBeVisible() failed  Locator: locator('.cn-index-page') Expected: visible Timeout: 30000ms Error: element(s) not fou
+link-button-widget-form.spec.ts:265 chromium| Error: expect(locator).toBeVisible() failed  Locator: locator('[data-placement-id="17733"]').locator('.cn-link-button-widget') Expected: vis
+link-button-widget-list.spec.ts:472 chromium| Error: expect(locator).toBeVisible() failed  Locator: locator('[data-placement-id="17751"]').locator('.cn-link-button-widget') Expected: vis
+link-button-widget.spec.ts:103 chromium| Error: expect(locator).toBeVisible() failed  Locator: locator('[data-placement-id="17767"]').locator('.cn-link-button-widget') Expected: vis
+link-button-widget.spec.ts:164 chromium| Error: expect(locator).toBeVisible() failed  Locator: locator('[data-placement-id="17799"]').locator('.cn-link-button-widget') Expected: vis
+link-button-widget.spec.ts:282 chromium| Error: expect(locator).toBeVisible() failed  Locator: locator('[data-placement-id="17830"]').locator('.cn-link-button-widget') Expected: vis
+link-button-widget.spec.ts:381 chromium| Error: expect(locator).toBeVisible() failed  Locator: locator('[data-placement-id="17858"]').locator('.cn-link-button-widget') Expected: vis
+link-button-widget.spec.ts:521 chromium| Error: expect(locator).toBeVisible() failed  Locator: locator('[data-placement-id="17891"]').locator('.cn-link-button-widget') Expected: vis
+link-button-widget.spec.ts:569 chromium| Error: expect(locator).toBeVisible() failed  Locator: locator('[data-placement-id="17937"]').locator('.cn-link-button-widget') Expected: vis
+people-widget-new-colleagues.spec.ts:205 chromium| Error: {"error":"Unknown profile field: e2e_in_dienst_sinds"}  expect(received).toBe(expected) // Object.is equality  Expected: 200 Received
+people-widget-profile-fields.spec.ts:231 chromium| Error: {"error":"Unknown profile field: e2e_expertise"}  expect(received).toBe(expected) // Object.is equality  Expected: 200 Received: 400
+recent-work-and-web-search-widgets.spec.ts:227 chromium| Error: expect(locator).toHaveCount(expected) failed  Locator:  locator('.launchpad-grid-item[data-placement-id="18264"]').locator('[data-tes
+responsive-grid-breakpoints.spec.ts:209 chromium| Error: expect(locator).toHaveCount(expected) failed  Locator:  locator('.grid-stack > .grid-stack-item') Expected: 9 Received: 1 Timeout:  3
+role-feature-permissions-fresh-install.spec.ts:106 chromium| Error: {"id":18285,"dashboardId":4323,"widgetId":"notes","gridX":4,"gridY":10,"gridWidth":4,"gridHeight":4,"isCompulsory":0,"isVisible":1,"s
+role-feature-permissions.spec.ts:405 chromium| Error: this context is acting as "(unknown)", not "admin". Every refusal probed with it would be measuring the wrong principal.
