@@ -95,3 +95,6 @@ Specs: launchpad branch `cloud/done-launchpad-compdiff-specs` (`tests/compdiff/z
 | LpViewVersion | /apps/launchpad/demo-werkplek | trigger > item-edit > edit-bar settings > Versions > version-row | 6 / 5 | page:page background[background rgb(245, 246, 248)>rgb(146, 148, 149)] // element button:button "Restore this version"[background rgb(54, 105, 165)>rgb(229, 229, 229)] |
 | LpVisibility | /apps/launchpad/demo-werkplek | trigger > item-edit > cn-widget-edit-cog > Who sees this widget? | 6 / 7 | element toggle:toggle "If all rules match"[h 18>50.5; optionGround rgb(234, 240, 247)>-] // element toggle:toggle "If one rule matches"[h 18>50.5] // element button:button "Add rule"[h 40>34] |
 | LpWorkspace | /apps/launchpad/demo-werkplek |  | 15 / 9 | card:Assistant[header.titleInsetLeft 45>19; content.firstRowInsetLeft 538.7>19; content.gapBelowTitle 22>10.2; structure title meta / meta / meta pill / pill>title / meta] // card:Weather Zuiddrecht[header (title row) present>absent; conten… |
+
+## Fixed after the table (launchpad#3576)
+Admin page header 22 px low on every tab: core's `.settings-content` padding-top 22 above the shell; dropped in the board look. Every LpAdmin* board, LpAnnouncements and LpReadReceipts lose one high flag (LpAdminProfileFields 0/6, LpReadReceipts 0/3 now); counts before/after in the PR.
