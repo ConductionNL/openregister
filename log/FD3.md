@@ -339,3 +339,6 @@ RUNNING 2026-12-05T13:34:42Z
 NOTE FD: frankendesk image seed fails at dossiq c2ce7dc ("Dossiq is not configured against a register yet, missing: case", run 47524200660); 00d5cea is good. Pin DOSSIQ_REF no newer than 00d5cea for frankendesk until a dossiq dev head seeds.
 MEASURING frankendesk run 47525790713 (boards frankendesk-DqCases,-LpToday,-LpTeamLead,-DqCase; thematiq 2815954 = #2965 #2970 #2971, launchpad 6fbd149 = #3531, dossiq 00d5cea)
 RUNNING 2026-12-05T13:35:14Z
+2026-12-05T13:37:35Z thematiq#2973 MERGED as b6470a57d0de76f5d8e1bbf6f3b08e57576f715f (by FD3): frankendesk set only, DqCase board-look header type pill (data-testid cn-detail-page-pill-type) as the grey chip 229/58, 12/500, 22px. Full vitest 2878 OK, stylelint/eslint clean.
+NOTE PIN frankendesk THEMATIQ_REF=b6470a57d0de76f5d8e1bbf6f3b08e57576f715f
+RUNNING 2026-12-05T13:37:35Z
