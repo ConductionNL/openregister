@@ -5319,7 +5319,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function applyRelationsContainsFilter(IQueryBuilder $qb, string $uuid): void {
 		$param  = $qb->createNamedParameter($uuid);
@@ -5356,7 +5356,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string The pattern, `%/<uuid>`.
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private static function uriSuffixPattern(string $uuid): string {
 		return '%/'.addcslashes($uuid, '\\%_');
