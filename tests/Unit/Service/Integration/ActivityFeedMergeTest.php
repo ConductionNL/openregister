@@ -131,6 +131,32 @@ class ActivityFeedMergeTest extends TestCase {
 		$this->assertSame(['f1'], array_column($page['rows'], 'id'));
 	}//end testTheDateRangeNarrowsTheFeed()
 
+	public function testTheActorFilterNarrowsTheFeedAndAnEmptyOneKeepsAll(): void {
+		$page = $this->merge->page($this->threeWrites(), ['actor' => 'bob']);
+		$this->assertSame(['f1'], array_column($page['rows'], 'id'));
+		$this->assertSame(1, $page['counts']['file']);
+		$this->assertSame(0, $page['counts']['note']);
+
+		$all = $this->merge->page($this->threeWrites(), ['actor' => '']);
+		$this->assertCount(3, $all['rows']);
+	}//end testTheActorFilterNarrowsTheFeedAndAnEmptyOneKeepsAll()
+
+	public function testAPublicFilterKeepsOnlyRowsThatDeclarePublicAndCountsThem(): void {
+		$sources = $this->threeWrites();
+		$sources['note'][] = ['id' => 'n2', 'timestamp' => 400, 'actor' => 'carol', 'summary' => 'aan de melder', 'visibility' => 'Public'];
+
+		$page = $this->merge->page($sources, ['visibility' => 'public']);
+		$this->assertSame(['n2'], array_column($page['rows'], 'id'));
+		$this->assertSame(0, $page['counts']['audit'], 'an audit row declares nothing and so is internal');
+		$this->assertSame(1, $page['counts']['note']);
+
+		$internal = $this->merge->page($sources, ['visibility' => 'internal']);
+		$this->assertSame(['n1', 'f1', 'a1'], array_column($internal['rows'], 'id'));
+		$this->assertSame('internal', $internal['rows'][0]['visibility']);
+
+		$this->assertCount(4, $this->merge->page($sources, [])['rows']);
+	}//end testAPublicFilterKeepsOnlyRowsThatDeclarePublicAndCountsThem()
+
 	/**
 	 * Two pages hold every row exactly once, which is what a shared cursor is
 	 * for and what five offsets cannot do.
