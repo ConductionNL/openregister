@@ -28,3 +28,4 @@ DONE
 - 2026-12-05T14:07:24Z OVERFLOW register-document-store: openregister#12062 opened (V.2 ticked with evidence; V.4 gates recorded; phpcs+phpmd fixed); merge refused by the session permission check, MERGE PLEASE queued. V.1/V.3/V.4/V.5 stay open (full suite + whole-tree check:strict red on inherited findings), so no archive. Lease released. Run end.
 - 2026-12-05T14:49:39Z OVERFLOW run start
 - 2026-12-05T14:49:39Z START OVERFLOW openregister/or-mcp-registration-event alias-scan removal (migrate the remaining alias registrations: petstore, portaliq) branch app-lane/hermiq/or-mcp-alias-removal
+- 2026-12-05T15:00:56Z OVERFLOW or-mcp-registration-event: petstore#101 and portaliq#3632 opened (listener on RegisterMcpToolProvidersEvent; diff checks green, unit suites green); petstore merge refused by this session's permission check (MERGE PLEASE queued). Fleet development scan: shillinq, stackiq next; launchpad still on the alias (local lanes own launchpad).

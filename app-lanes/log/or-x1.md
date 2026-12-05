@@ -22,3 +22,4 @@ PHASE 2 BOARD COMPARISON
 PHASE 3 TESTING
 - 2026-12-05T15:00:32Z OVERFLOW run start (or-x1-overflow-20261205T150023). Log has DONE; parallel or-x1 session holds PHASE 3 TESTING of its own changes, so this session takes overflow work only.
 - 2026-12-05T15:00:32Z START OVERFLOW openregister/object-write-at-instance-floor branch app-lane/or-x1/object-write-at-instance-floor (lease overflow-openregister-object-write-at-instance-floor; tasks 10/12/18 first)
+- 2026-12-05T15:01:12Z TESTING: npm run lint on OR main 0 errors (828 warnings); object-files 2.5 live on NC34+PG16: upgrade repair step on a clean instance sets object_files_move_done=1, occ openregister:files:move-to-account moved a person's folder (1 folder, 1 file, 0 left) and kept it done; petstore settings-plane e2e 7 passed x3. check:strict running
