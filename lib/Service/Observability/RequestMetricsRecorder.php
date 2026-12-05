@@ -201,7 +201,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 		}
 
 		$written = 0;
-		foreach (self::rowsOf(taken: $taken) as $row) {
+		foreach ([...self::rowsOf(taken: $taken), ...self::queryRowsOf(taken: $taken)] as $row) {
 			try {
 				$this->store->add(
 					metricType: $row['metricType'],
@@ -259,11 +259,6 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 			$parts = explode('|', substr($key, strlen(self::PREFIX)));
 			$kind  = array_shift($parts);
 
-			if (str_starts_with((string) $kind, 'q') === true) {
-				self::addQueryRow(rows: $rows, kind: (string) $kind, parts: $parts, key: $key, value: $value);
-				continue;
-			}
-
 			if (($kind === 'r' || $kind === 't') && count($parts) === 3) {
 				$id = 'r|'.implode('|', $parts);
 				$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_REQUEST, entityType: $parts[0], entityId: $parts[1], status: $parts[2]);
@@ -308,6 +303,26 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	}//end rowsOf()
 
 	/**
+	 * The store rows of the database query counters among the taken ones.
+	 *
+	 * @param array<string, int> $taken The taken counters by APCu key.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function queryRowsOf(array $taken): array {
+		$rows = [];
+		foreach ($taken as $key => $value) {
+			$parts = explode('|', substr($key, strlen(self::PREFIX)));
+			$kind  = (string) array_shift($parts);
+			if (str_starts_with($kind, 'q') === true) {
+				self::addQueryRow(rows: $rows, kind: $kind, parts: $parts, key: $key, value: $value);
+			}
+		}
+
+		return $rows;
+	}//end queryRowsOf()
+
+	/**
 	 * Fold one database query counter (kinds q, qt, qb, qs) into the store rows.
 	 *
 	 * @param array<string, array<string, mixed>> $rows  The rows so far, by id.
@@ -319,30 +334,22 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 * @return void
 	 */
 	private static function addQueryRow(array &$rows, string $kind, array $parts, string $key, int $value): void {
-		if (($kind === 'q' || $kind === 'qt') && count($parts) === 1) {
+		$field = ['q' => 'count', 'qt' => 'sumMs'][$kind] ?? null;
+		if ($field !== null && count($parts) === 1) {
 			$id = 'q|'.$parts[0];
 			$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_DB_QUERY, entityType: $parts[0], entityId: '', status: '');
-			if ($kind === 'q') {
-				$rows[$id]['count'] += $value;
-			} else {
-				$rows[$id]['sumMs'] += $value;
-			}
-
+			$rows[$id][$field]      += $value;
 			$rows[$id]['keys'][$key] = $value;
 			return;
 		}
 
-		$metricType = RequestMetricsStore::METRIC_DB_SLOW;
-		$status     = '';
-		if ($kind === 'qb' && count($parts) === 2) {
-			$metricType = RequestMetricsStore::METRIC_DB_BUCKET;
-			$status     = $parts[1];
-		} else if ($kind !== 'qs' || count($parts) !== 1) {
+		$shape = ['qb' => [RequestMetricsStore::METRIC_DB_BUCKET, 2], 'qs' => [RequestMetricsStore::METRIC_DB_SLOW, 1]][$kind] ?? null;
+		if ($shape === null || count($parts) !== $shape[1]) {
 			return;
 		}
 
 		$rows[$kind.'|'.implode('|', $parts)] = [
-			...self::row(metricType: $metricType, entityType: $parts[0], entityId: '', status: $status),
+			...self::row(metricType: $shape[0], entityType: $parts[0], entityId: '', status: ($parts[1] ?? '')),
 			'count' => $value,
 			'keys' => [$key => $value],
 		];

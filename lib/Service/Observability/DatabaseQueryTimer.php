@@ -133,6 +133,8 @@ class DatabaseQueryTimer {
 	 * The slow-query threshold in milliseconds, at least 1.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	public function thresholdMs(): int {
 		if ($this->thresholdMs === null) {
