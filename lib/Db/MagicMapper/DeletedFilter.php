@@ -33,7 +33,7 @@ use Exception;
  * with the writer's offset, and a row written before the marker was JSON holds
  * a bare timestamp, so a text comparison would order some rows wrongly.
  *
- * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+ * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
  */
 final class DeletedFilter {
 
@@ -58,7 +58,7 @@ final class DeletedFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function admitsTable(array $table): bool {
 		if ($this->registerId !== null && (int)$table['registerId'] !== $this->registerId) {
@@ -78,7 +78,7 @@ final class DeletedFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function admitsMarker(mixed $marker): bool {
 		if ($this->deletedSince === null) {
@@ -95,7 +95,7 @@ final class DeletedFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function readsMarkers(): bool {
 		return $this->deletedSince !== null;

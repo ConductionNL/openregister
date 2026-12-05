@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * that was sent stays sent when its entry cannot be written, and the failure
  * is logged instead.
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
  */
 class ScheduledMessageAudit {
 
@@ -69,7 +69,7 @@ class ScheduledMessageAudit {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function sent(array $message): void {
 		$this->record(
@@ -89,7 +89,7 @@ class ScheduledMessageAudit {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function failed(array $message, array $outcome): void {
 		$this->record(

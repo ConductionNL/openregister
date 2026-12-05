@@ -78,12 +78,13 @@ final class FlowServiceRunAccessGoldenTest extends TestCase {
 	 *
 	 * @return Flow
 	 */
-	private function flow(string $organisation = 'org-a'): Flow {
+	private function flow(string $organisation = 'org-a', array $shares = []): Flow {
 		$flow = new Flow();
 		$flow->setUuid('flow-1');
 		$flow->setOwner('anja');
 		$flow->setOrganisation($organisation);
 		$flow->setEnabled(true);
+		$flow->applyShares($shares);
 
 		return $flow;
 	}//end flow()
@@ -93,12 +94,13 @@ final class FlowServiceRunAccessGoldenTest extends TestCase {
 	 *
 	 * @param string $uid          The signed-in uid.
 	 * @param string $organisation The organisation the stored flow belongs to.
+	 * @param array  $shares       The stored flow's share list.
 	 *
 	 * @return FlowService
 	 */
-	private function service(string $uid, string $organisation = 'org-a'): FlowService {
+	private function service(string $uid, string $organisation = 'org-a', array $shares = []): FlowService {
 		$mapper = $this->createMock(FlowMapper::class);
-		$mapper->method('findByUuid')->willReturn($this->flow(organisation: $organisation));
+		$mapper->method('findByUuid')->willReturn($this->flow(organisation: $organisation, shares: $shares));
 
 		$runner = $this->createMock(FlowRunService::class);
 		$runner->method('queueRun')->willReturnCallback(
@@ -210,21 +212,49 @@ final class FlowServiceRunAccessGoldenTest extends TestCase {
 	}//end testAWaitingCallerGetsTheQueuedRunAdvancedInline()
 
 	/**
-	 * A colleague who neither owns the flow nor may edit it is refused before anything is queued.
+	 * A colleague the flow is not shared with does not see it: the run reads as "no such flow".
 	 *
 	 * @return void
 	 */
-	public function testAColleagueIsRefusedBeforeAnythingIsQueued(): void {
+	public function testAnUnsharedColleagueDoesNotSeeTheFlow(): void {
 		try {
 			$this->service(uid: 'bram')->run('flow-1', [], [], true);
 			$this->fail('a colleague ran a flow that is not theirs');
+		} catch (DoesNotExistException $absent) {
+			$this->assertSame('No such flow', $absent->getMessage());
+		}
+
+		$this->assertSame([], $this->queued);
+		$this->assertSame([], $this->advanced);
+	}//end testAnUnsharedColleagueDoesNotSeeTheFlow()
+
+	/**
+	 * A colleague with a `read` share sees the flow but is refused before anything is queued.
+	 *
+	 * @return void
+	 */
+	public function testAReadShareIsRefusedBeforeAnythingIsQueued(): void {
+		try {
+			$this->service(uid: 'bram', shares: [['type' => 'user', 'id' => 'bram', 'permission' => 'read']])->run('flow-1', [], [], true);
+			$this->fail('a read share ran the flow');
 		} catch (FlowRunRefused $refused) {
 			$this->assertSame(FlowRunAuthorization::NOT_YOURS, $refused->getVerdict());
 		}
 
 		$this->assertSame([], $this->queued);
 		$this->assertSame([], $this->advanced);
-	}//end testAColleagueIsRefusedBeforeAnythingIsQueued()
+	}//end testAReadShareIsRefusedBeforeAnythingIsQueued()
+
+	/**
+	 * A colleague with a `run` share runs the flow, as themselves.
+	 *
+	 * @return void
+	 */
+	public function testARunShareQueuesTheRunAsTheRecipient(): void {
+		$this->service(uid: 'bram', shares: [['type' => 'user', 'id' => 'bram', 'permission' => 'run']])->run('flow-1');
+
+		$this->assertSame('bram', ($this->queued[0]['user'] ?? null));
+	}//end testARunShareQueuesTheRunAsTheRecipient()
 
 	/**
 	 * Another organisation's flow reads as absent, even to its owner's uid.

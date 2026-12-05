@@ -1527,3 +1527,38 @@ listener that fails SHALL NOT fail the install.
 #### Scenario: A refused install is not announced
 - **WHEN** an install is refused before it writes anything
 - **THEN** no `ExampleSetInstalledEvent` SHALL be dispatched
+
+### Requirement: The KvK cast places Groenwerk Van Dijk B.V. in Amersfoort
+
+The `groenwerkbv` organisation of the `kvk` cast MUST have Veenbloemweg 5, 3812ZX Amersfoort as its address and as the
+address of its main establishment, and Amersfoort as its statutory seat. The vof it continues MUST keep its own address.
+
+#### Scenario: the mock KVK branch of the bv
+
+- GIVEN the `kvk` example set is installed
+- WHEN the KVK register is searched for vestigingsnummer 990000733101
+- THEN its bezoekadres is Veenbloemweg 5, 3812ZX Amersfoort
+
+#### Scenario: the vof keeps its address
+
+- GIVEN the `kvk` example set is installed
+- WHEN dossiq's company record for KVK number 90587214 is read
+- THEN its address is Polderweg 5, 8021PD Zwolle
+
+### Requirement: The KVK set carries the BAG addresses of its registration story
+
+The `kvk` set SHALL require the `bag` register as a mock register. It SHALL hold a
+BAG nummeraanduiding, verblijfsobject and pand for Broodmarkt 12, 3811KX
+Amersfoort; Zuidersingel 41, 3812KR Amersfoort; Kerkpad 7, 3814BC Amersfoort and
+Korenmolenstraat 8, 3812PL Amersfoort. It SHALL hold at least two other
+businesses with a branch whose bezoekadres is Broodmarkt 12, 3811KX.
+
+#### Scenario: The bakery's address exists in the BAG
+- **GIVEN** the `kvk` set is installed
+- **WHEN** the BAG is searched for postcode 3811KX and huisnummer 12
+- **THEN** exactly one nummeraanduiding SHALL be found, on Broodmarkt in Amersfoort
+
+#### Scenario: Other businesses are registered at the bakery's address
+- **GIVEN** the `kvk` set is installed
+- **WHEN** the KVK branches are searched for an address with postcode 3811KX and huisnummer 12
+- **THEN** at least two branches SHALL be found, none of them Bakkerij De Gouden Korst

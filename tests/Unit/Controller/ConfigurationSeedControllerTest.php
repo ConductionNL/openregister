@@ -116,4 +116,23 @@ class ConfigurationSeedControllerTest extends TestCase {
 			$response->getData()
 		);
 	}//end testADeploymentRefusalAnswersWithItsOwnBodyAndStatus()
-}//end class
+	public function testALeafAppsSeedIsStagedUnderItsProvider(): void {
+		$this->withName(null);
+		$this->seeds->expects($this->once())->method('seedFrom')->with('dossiq', null)
+			->willReturn(['set' => ['uuid' => 'set-1'], 'seeded' => [['key' => 'dossiq.defaultTermDays']], 'skipped' => [], 'message' => '1 default staged']);
+
+		$response = $this->controller()->createFor('dossiq');
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame('set-1', $response->getData()['set']['uuid']);
+	}
+
+	public function testAnUnknownProviderAnswers404(): void {
+		$this->withName(null);
+		$this->seeds->method('seedFrom')->willThrowException(
+			new \OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException(reason: 'unknown', message: 'No installed app offers the seed "nobody".', statusCode: 404)
+		);
+
+		$this->assertSame(404, $this->controller()->createFor('nobody')->getStatus());
+	}
+}

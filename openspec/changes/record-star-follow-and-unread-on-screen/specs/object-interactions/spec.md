@@ -4,7 +4,7 @@
 
 ### Requirement: The record page shows one Follow control
 
-OpenRegister's record page SHALL show, beside the record's title, one Follow control bound to `@self.watching`, with a notifications switch bound to `@self.watchNotify` and the follower count from `@self.watcherCount`. It SHALL show no star. Following, unfollowing and switching notifications SHALL call `PUT .../watch` (with `{"notify": bool}`) or `DELETE .../watch` for the current user and SHALL revert the control with the server's message when the call fails. When the record's schema has no notification rule that targets watchers, the Follow toggle SHALL say that following adds the record to the Following list and sends no change notifications.
+OpenRegister's record page SHALL show, beside the record's title, one Follow control bound to `@self.watching`, with a notifications switch bound to `@self.watchNotify`, the follower count from `@self.watcherCount`, and no star. It SHALL call `PUT .../watch` (with `{"notify": bool}`) or `DELETE .../watch` for the current user, and SHALL revert the control with the server's message when the call fails.
 
 #### Scenario: a user follows a record quietly from its page
 
@@ -20,6 +20,13 @@ OpenRegister's record page SHALL show, beside the record's title, one Follow con
 - **THEN** the toggle returns to not following and the page shows the server's message
 - @e2e exclude {specified only; covered by the component test of the toggle with a failing request}
 
+#### Scenario: following a record whose schema notifies nobody says so
+
+- **GIVEN** a record whose schema has no notification rule that targets watchers
+- **WHEN** the user hovers the Follow toggle
+- **THEN** the toggle says that following adds the record to the Following list and sends no change notifications
+- @e2e exclude {covered by `recordFollow.spec.js` and `ObjectDetails.follow.spec.js` (task 2.1, D-4)}
+
 ### Requirement: The Tables page filters on following and recent
 
 The Tables page SHALL offer quick filters Following and Recent that add `_watching=true` and `_recent=true` to the list query, combined with every other filter on the page, and SHALL show a follow column the user can toggle per row. It SHALL NOT offer a separate Favourites filter. While Recent is on, the list SHALL keep the order the lens returns.
@@ -33,7 +40,7 @@ The Tables page SHALL offer quick filters Following and Recent that add `_watchi
 
 ### Requirement: The record read says whether the reader may change who follows it
 
-When a read or list asks for `_extend=@self.can`, each object's `@self.can` SHALL carry `manage` next to `update`. `manage` SHALL be true exactly when `PUT` and `DELETE .../watchers/{userId}` for another user would be admitted for the caller: the object's owner or an administrator, decided by the same `ObjectScopeResolver::admitsUnconditionally` call that `WatcherService::requireManage` makes. It SHALL NOT be derived from the schema's RBAC rules, because `manage` is not one of core's five RBAC verbs (ADR-010 Rule 4). When the decision cannot be taken, `manage` SHALL be false.
+When a read or list asks for `_extend=@self.can`, `@self.can` SHALL carry `manage` next to `update`: true exactly when the caller may change another user's following (the owner or an administrator, decided by the same `ObjectScopeResolver::admitsUnconditionally` call `WatcherService::requireManage` makes), never derived from the schema's RBAC rules (ADR-010 Rule 4), and false when the decision cannot be taken.
 
 #### Scenario: the owner may add a colleague
 

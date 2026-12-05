@@ -39,7 +39,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * its validator (a BSN by the elfproef, a plate by its sidecode) is not a phone
  * number, so under the regex method an overlapping PHONE gives way.
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 class JurisdictionPatternSets {
 
@@ -64,7 +64,7 @@ class JurisdictionPatternSets {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public static function codes(): array {
 		return array_keys(self::SETS);
@@ -77,7 +77,7 @@ class JurisdictionPatternSets {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public static function unknown(array $codes): array {
 		return array_values(
@@ -98,7 +98,7 @@ class JurisdictionPatternSets {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function merge(array $entities, EntityDetectionQuery $query, array $codes, bool $isRegex): array {
 		$found = $this->found(query: $query, codes: $codes);

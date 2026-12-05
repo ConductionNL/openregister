@@ -1315,6 +1315,70 @@ A `@self` filter key MUST be able to name a field inside the `retention` or `tml
 - **WHEN** the caller filters with `@self[authorization.read]=x`
 - **THEN** the filter MUST be refused as an unknown metadata field, never evaluated
 
+### Requirement: The records table sorts by a column and shows the columns the user picks (REQ-RAT-002)
+
+The records page SHALL show the objects of the selected register and schema in a table with one column per chosen property and the metadata columns. Clicking a column header SHALL sort the list on that column server-side, a second click SHALL reverse the order, and the sort SHALL survive paging. The sidebar SHALL let the user choose which properties and metadata fields are columns, and the choice SHALL be kept for that schema when the user comes back.
+
+#### Scenario: A user sorts on a column
+- **GIVEN** the records page for schema `melding` with more than one page of objects
+- **WHEN** the user clicks the `aangemaakt` header twice
+- **THEN** the list is sorted on `aangemaakt` descending
+- **AND** the second page continues in the same order
+- @e2e exclude {task 2.2 adds tests/e2e/ci/records-table.spec.ts}
+
+#### Scenario: A user picks the columns
+- **GIVEN** the records page for schema `melding`
+- **WHEN** the user turns on `prioriteit` and turns off `omschrijving` in the sidebar
+- **THEN** the table shows a `prioriteit` column and no `omschrijving` column
+- **AND** the choice is still there after reloading the page
+- @e2e exclude {task 2.2}
+
+### Requirement: Object search ignores accents where the database supports it
+
+When accent-insensitive search is enabled, object search SHALL match a term
+regardless of accents as well as case, on PostgreSQL through the `unaccent`
+extension and on MariaDB and MySQL through an accent-insensitive collation.
+This SHALL apply to the plain search, to every leaf of a boolean search, to
+fuzzy matching and to the search condition behind facet counts, so a facet
+count equals the number of results it stands for.
+
+#### Scenario: a reader finds an accented name without typing the accent
+
+- **GIVEN** a decision object titled "Reünie oud-raadsleden" and a location object named "Café de Flore"
+- **WHEN** a council clerk calls `GET /api/objects/{register}/{schema}?_search=reunie` and `?_search=cafe`
+- **THEN** the first response contains the decision and the second contains the location
+- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/search-accents.spec.ts}
+
+#### Scenario: the facet count matches the results
+
+- **GIVEN** three objects with `Café` in their name and a facet on their status
+- **WHEN** the clerk searches `cafe` with that facet
+- **THEN** the facet buckets add up to the three results returned
+- @e2e exclude {specified only; task 1.3 adds the integration test, task 3.1 adds tests/e2e/ci/search-accents.spec.ts}
+
+### Requirement: Accent folding is visible to administrators and can be bypassed
+
+The search settings SHALL report whether accent-insensitive search is enabled
+and available, with the reason when it is not. It SHALL be enabled by default
+where available. Enabling it where it is unavailable SHALL be refused naming
+the reason. A caller SHALL be able to request an exact comparison for one
+search with `_accents=exact`.
+
+#### Scenario: an administrator sees that the extension is missing
+
+- **GIVEN** a PostgreSQL instance where the `unaccent` extension could not be created
+- **WHEN** an administrator calls `GET /api/settings/search-backend`
+- **THEN** `accentInsensitive.available` is false and `reason` names the extension
+- **AND** `PATCH /api/settings/search-backend` with `accentInsensitive: true` answers 400 naming the same reason
+- @e2e exclude {specified only; task 2.1 adds SettingsControllerTest, task 3.1 adds tests/e2e/ci/search-accents.spec.ts}
+
+#### Scenario: an integration asks for an exact match
+
+- **GIVEN** accent-insensitive search enabled and an object named "Café de Flore"
+- **WHEN** an integration calls `GET /api/objects/{register}/{schema}?_search=cafe&_accents=exact`
+- **THEN** the object is not in the results
+- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/search-accents.spec.ts}
+
 ## Current Implementation Status
 
 **Substantially implemented.** The search and filtering system is mature with comprehensive SQL-based and Solr-based backends.

@@ -7,7 +7,7 @@
  * A `referrers` recipient: accepted when well-formed, each refusal naming its field,
  * and a nested `referrers` block refused naming `recipients`.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
  */
 
 declare(strict_types=1);

@@ -8,3 +8,4 @@
 ## 2. Consumers
 
 - [ ] 2.1 larpinq admin-configuration-store 1.3: the e2e stack runs a fixture server answering the search and tarball paths, sets the key, and installs a seeded bundle into one world.
+  - Blocked: a larpinq e2e (larpinq lane and repository); queued in COORDINATOR-QUEUE.md.

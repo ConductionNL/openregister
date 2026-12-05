@@ -10,8 +10,10 @@
  * writes one file into the object's folder (creating it, or replacing a file of
  * the same name) and adds `writtenFile: {id, name}` to the item. Everything it
  * cannot do fails the step: no object, an empty name or content, content that is
- * not valid base64 when it says it is, no right to change the object, a refused
- * write. It never completes having written nothing.
+ * not valid base64 when it says it is, no right to change the object, a malware
+ * scan that refuses the bytes or cannot run, a refused write. It never completes
+ * having written nothing. Like every upload path, the bytes are scanned by
+ * files_antivirus before they are written, and the verdict is stored on the file.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Flow\Nodes
@@ -30,10 +32,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\ObjectFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
-use OCA\OpenRegister\Service\File\FileUpload;
-use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
@@ -92,18 +95,20 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @param ObjectOperationsInterface   $objects      Finds the object and runs as the acting user.
 	 * @param ObjectUpdateRightsInterface $rights       Whether the acting user may change the object.
-	 * @param FileServiceInterface        $files        Writes the file.
+	 * @param ObjectFileWriterInterface   $files        Writes the file.
 	 * @param IUserManager                $userManager  Resolves the acting user.
 	 * @param FlowNodePresentation        $presentation Localiser and URL generator.
+	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans the bytes before the write; without it nothing is written.
 	 *
 	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly ObjectUpdateRightsInterface $rights,
-		private readonly FileServiceInterface $files,
+		private readonly ObjectFileWriterInterface $files,
 		private readonly IUserManager $userManager,
 		FlowNodePresentation $presentation,
+		private readonly ?UploadMalwareCheckInterface $malwareCheck=null,
 	) {
 		$this->l10n = $presentation->l10n;
 		$this->urls = $presentation->urls;
@@ -359,12 +364,10 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 			);
 		}
 
+		$verdict = $this->scanned(write: $write);
 		try {
 			$object = $this->objects->findSilent(id: $write['uuid']);
-			$file = $this->files->saveFile(
-				objectEntity: $object,
-				upload: new FileUpload(fileName: $write['name'], content: $write['content'], share: $share)
-			);
+			$file = $this->files->writeObjectFile(object: $object, fileName: $write['name'], content: $write['content'], share: $share);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				$this->l10n->t('The file "%s" could not be written on object %s: %s', [$write['name'], $write['uuid'], $e->getMessage()]),
@@ -373,8 +376,37 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 			);
 		}
 
+		$this->malwareCheck?->record(fileId: (int)$file->getId(), verdict: $verdict);
+
 		return ['id' => (int)$file->getId(), 'name' => (string)$file->getName()];
 	}//end write()
+
+	/**
+	 * Scan the bytes as every upload is scanned; a refusal or a missing scanner fails the step.
+	 *
+	 * @param array{uuid: string, name: string, content: string} $write The planned write.
+	 *
+	 * @return array<string, mixed> The verdict.
+	 *
+	 * @throws RuntimeException When the bytes are refused or cannot be scanned.
+	 *
+	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 */
+	private function scanned(array $write): array {
+		try {
+			if ($this->malwareCheck === null) {
+				throw new UploadScanUnavailable();
+			}
+
+			return $this->malwareCheck->scanBytes(fileName: $write['name'], bytes: $write['content']);
+		} catch (Throwable $e) {
+			throw new RuntimeException(
+				$this->l10n->t('The file "%s" was not written on object %s: %s', [$write['name'], $write['uuid'], $e->getMessage()]),
+				0,
+				$e
+			);
+		}
+	}//end scanned()
 
 	/**
 	 * The object an item points at: the configured template, else its uuid, else its `@self.id`.

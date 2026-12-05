@@ -90,7 +90,13 @@
 
 ## 3. Tests
 
-- [ ] 3.1 `tests/e2e/ci/settings-audit.spec.ts`: change a setting, filter the audit page, read the diff.
+- [x] 3.1 `tests/e2e/ci/settings-audit.spec.ts`: change a setting, filter the audit page, read the diff.
+      Green on Nextcloud 34 + PostgreSQL 16 (5 Dec, 1 passed). The run found that the
+      explicit-reveal trail masker masked every `settings.*` row as a schema-less object
+      row ("*****ster" for the app, the key and the value), so the Setting and Change
+      columns could not be read; `ExplicitRevealTrailMasker` now leaves `settings.*` rows
+      as written (their secrets are masked at write time, 1.2), pinned in
+      `ExplicitRevealTrailMaskerShapeTest::testASettingsChangeIsNotMaskedAsAnObjectRow`.
 - [x] 3.2a Unit tests for the diff and the masking: 11 cases, including the
       no-op save, type juggling, add and remove, the introduced-versus-removed
       secret, the system actor and the fail-soft write.

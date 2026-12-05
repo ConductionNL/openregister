@@ -229,7 +229,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function whereAudienceAllows(IQueryBuilder $qb, array $readerGroups): void {
 		$allowed = [

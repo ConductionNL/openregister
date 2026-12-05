@@ -4,7 +4,8 @@
 
 ## 1. Cross-repo prerequisite
 
-- [ ] 1.1 nextcloud-vue ships `CnFollowToggle` with the notifications switch (`merge-follow-and-favourites`), `CnUnreadMarker`, the tab badge on `CnDetailPage`, and the `CnIndexPage` options for the follow column and the quick filters `watching`, `recent`, `unread` (design D-1). Bump `@conduction/nextcloud-vue` to that release.
+- [x] 1.1 nextcloud-vue ships `CnFollowToggle` with the notifications switch (`merge-follow-and-favourites`), `CnUnreadMarker`, the tab badge on `CnDetailPage`, and the `CnIndexPage` options for the follow column and the quick filters `watching`, `recent`, `unread` (design D-1). Bump `@conduction/nextcloud-vue` to that release.
+  - Checked (or-12, 5 Dec): the pinned `^2.312.0-dev.12` exports `CnFollowToggle` (with the notifications switch) and `CnUnreadMarker`, and `CnIndexPage` takes `showFollowColumn`, `personalLenses` and `showUnreadRows`. The record page draws its tab badges itself (`ObjectDetails.vue`, task 2.3), since it is not a `CnDetailPage`.
 
 ## 1b. Backend: `manage` in `@self.can`
 
@@ -27,11 +28,14 @@
 
 - [ ] 3.1 Turn on the `CnIndexPage` follow column, unread marker and the three quick filters; Recent disables the column sort (D-5). `tests/e2e/ci/record-star-follow-and-unread.spec.ts`: follow from the record page and find it under Following, switch its notifications off and still find it there, a colleague's change shows the record bold under Unread, opening it clears it, Mark as unread brings it back.
   - Partly built (fourth pass): `SearchIndex.vue` passes `personalLenses` (Following, Recent, Unread) and `showUnreadRows`; a lens tab maps to `_watching` / `_recent` / `_unread` on the search query from page 1 (`src/views/search/personalLensQuery.js`), and Recent clears the column sort (CnIndexPage disables sorting while it is on). Open: the follow column. CnIndexPage builds each row's follow call from its `register` prop as a string, and this page passes the register object there, so the column would call an address without a register; switching that prop to a string turns on other register-keyed behaviour of the page, which is its own change. The e2e spec needs a live instance.
+  - Turned off again (or-12, 5 Dec, live check): with the follow column as the only declared column, `CnDataTable` stops deriving the schema's columns, so the table showed no data columns. Fixed in nextcloud-vue; the column goes back on once OpenRegister takes that release.
+  - Follow column on (or-12, 5 Dec): the page now passes the register as its id string (`searchRegisterId`), so `SearchIndex.vue` sets `showFollowColumn`; `SearchIndex.followColumn.spec.js`. `tests/e2e/ci/record-star-follow-and-unread.spec.ts` written; it runs in the lane's testing pass.
 - [ ] 3.2 Newman: the list with each lens and a page size returns correct totals (guards the screen's counts against a post-page filter).
 
 ## 4. Close
 
 - [x] 4.1 `docs/`: "Follow and catch up on records".
   - Built: `docs/features/follow-and-catch-up.md`, listed in `docs/features/README.md`.
-- [ ] 4.2 `@spec` tags on every touched method; `openspec validate record-star-follow-and-unread-on-screen --strict`.
+- [x] 4.2 `@spec` tags on every touched method; `openspec validate record-star-follow-and-unread-on-screen --strict`.
+  - or-12, 5 Dec: valid under `--strict` after the two long requirement texts were shortened and the D-4 sentence became its own scenario.
 - [ ] 4.3 Set rows `rec-favourites`, `rec-follow` and `rec-unread` to built once 3.1 passes.

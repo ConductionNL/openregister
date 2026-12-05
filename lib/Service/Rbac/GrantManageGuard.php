@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * The one answer to "may this caller manage this record's grants, and as what".
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 class GrantManageGuard {
 
@@ -75,7 +75,7 @@ class GrantManageGuard {
 	 *
 	 * @return string|null AS_OWNER, AS_HOLDER, or null for a caller who is refused.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function admittedAs(GrantCaller $caller, ObjectEntity $object): ?string {
 		if ($this->scopeResolver->admitsUnconditionally(
@@ -115,7 +115,7 @@ class GrantManageGuard {
 	 *
 	 * @return bool True when the request must be refused.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function letsItselfIn(?string $admittedAs, GrantCaller $caller, GrantedPrincipal $principal): bool {
 		return $admittedAs === self::AS_HOLDER

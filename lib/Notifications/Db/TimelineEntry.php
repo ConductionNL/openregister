@@ -385,7 +385,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array<int, string> The group ids.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function audienceGroupList(): array {
 		if ($this->audienceGroups === null || trim($this->audienceGroups, ',') === '') {
@@ -402,7 +402,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function setAudienceGroupList(array $groups): void {
 		if ($groups === []) {

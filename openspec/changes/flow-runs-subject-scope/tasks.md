@@ -31,10 +31,11 @@
 
 ## 4. Follow-up (not in this change)
 
-- [ ] 4.1 nc-vue: a follow-up change in nc-vue gives `CnFlowRunsWidget` a
+- [x] 4.1 nc-vue: a follow-up change in nc-vue gives `CnFlowRunsWidget` a
       `subject` option (rendering the case-scoped list on detail pages)
       and a per-row deep link to the run, consuming these two reads.
       Nothing of it is specified here.
+      > Checked (or-12, 5 Dec) on nextcloud-vue `development`: `CnFlowRunsWidget` takes a subject (a token resolved on detail pages, with its own "nothing ever ran" line and the terminal run history) and links each row to its run (`runHref()`, `?run=<uuid>`); `tests/components/CnFlowRunsWidgetSubject.spec.js` and `CnFlowRunsWidget.spec.js` 44 passed.
 
 ## 5. Tests
 

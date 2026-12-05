@@ -1275,7 +1275,7 @@ export default {
 		 * "Export PDF": download the record's readable fields as a PDF in the
 		 * house style; a refusal is shown, not downloaded.
 		 *
-		 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+		 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 		 * @return {Promise<void>}
 		 */
 		async exportPdf() {

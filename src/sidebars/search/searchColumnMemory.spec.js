@@ -1,7 +1,7 @@
 /**
  * The columns picked on the records page are kept per schema and come back.
  *
- * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

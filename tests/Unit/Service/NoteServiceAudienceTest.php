@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 namespace Unit\Service;
@@ -140,8 +140,31 @@ class NoteServiceAudienceTest extends TestCase {
 				$this->fail('A reader outside the groups reached the note');
 			} catch (Exception $e) {
 				$this->assertSame('Note not found', $e->getMessage());
+				$this->assertSame(404, $e->getCode(), 'answered as a missing note, not a bad request');
 			}
 		}
+	}
+
+	private function restrictedNoteOnCase(): void {
+		$comment = $this->comment('2', ['audienceGroups' => ['vertrouwenspersonen']]);
+		$comment->method('getObjectType')->willReturn('openregister');
+		$comment->method('getObjectId')->willReturn('case-1');
+		$this->comments->method('get')->willReturn($comment);
+	}
+
+	public function testEveryWriteRouteFindsNoNoteOutsideTheGroups(): void {
+		$this->restrictedNoteOnCase();
+
+		// Edit, lock, delete, history and a reply all ask requireNoteOf() first.
+		$this->expectExceptionCode(404);
+		$this->service(audience: $this->audienceFor(['admin', 'behandelaars']))->requireNoteOf(objectUuid: 'case-1', noteId: 2);
+	}
+
+	public function testAMemberReachesTheNoteOnEveryWriteRoute(): void {
+		$this->restrictedNoteOnCase();
+
+		$this->service(audience: $this->audienceFor(['vertrouwenspersonen']))->requireNoteOf(objectUuid: 'case-1', noteId: 2);
+		$this->addToAssertionCount(1);
 	}
 
 	public function testARestrictedNoteCannotBeMadePublic(): void {

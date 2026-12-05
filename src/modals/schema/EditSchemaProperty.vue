@@ -1197,7 +1197,7 @@ export default {
 		/**
 		 * The validation keywords a message row may pick.
 		 *
-		 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 * @return {Array<string>}
 		 */
 		messageKeywords() {
@@ -1824,7 +1824,7 @@ export default {
 		 * that is a single string.
 		 *
 		 * @param {object|undefined} messages The stored `x-error-messages`
-		 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		hydrateMessageRows(messages) {
 			this.messageRows = []
@@ -1847,7 +1847,7 @@ export default {
 		/**
 		 * Add an empty validation message row.
 		 *
-		 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		addMessageRow() {
 			this.messageRows.push({ keyword: 'pattern', language: 'nl', message: '' })
@@ -1857,7 +1857,7 @@ export default {
 		 * Remove one validation message row.
 		 *
 		 * @param {number} index The row
-		 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		removeMessageRow(index) {
 			this.messageRows.splice(index, 1)
@@ -1870,7 +1870,7 @@ export default {
 		 * Rows without a keyword or a message are left out, and the key is
 		 * removed when no message is left.
 		 *
-		 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		applyMessageRows() {
 			const byKeyword = {}

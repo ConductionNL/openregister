@@ -178,7 +178,7 @@ final class NotificationRecipientValidator {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
 	 */
 	private function nestedRecipientErrors(RecipientEntry $entry): array {
 		if (is_array($entry->recipient) === true && ($entry->recipient['kind'] ?? null) === 'field') {

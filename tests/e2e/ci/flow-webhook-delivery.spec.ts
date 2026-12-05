@@ -11,12 +11,16 @@
  * and no run is created), and once against a trigger that declared nothing, which
  * must refuse an unsigned call: the default is the signature, never `none`.
  *
+ * It also calls a trigger that declares the shared secret (`secret`): without
+ * the secret the answer is 401 and no run exists; with it the flow reads the id
+ * from the path it was called on (`context.request.segments`) and answers it.
+ *
  * HERMETIC BY CONSTRUCTION. It creates its own flows and deletes them.
  */
 import type { APIRequestContext } from '@playwright/test'
 
-import { createHmac } from 'node:crypto'
 import { expect, request as pwRequest, test } from '@playwright/test'
+import { createHmac } from 'node:crypto'
 import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()
@@ -120,6 +124,26 @@ test.describe('flow-parity-mapping-and-webhooks: a webhook answers its caller', 
 
 		const unsigned = await anonymous.post(flow.hook.address, { headers: { 'Content-Type': 'application/json' }, data: BODY })
 		expect(unsigned.status()).toBe(404)
+		expect(await runCount(admin, flow.id)).toBe(1)
+	})
+
+	test('a shared-secret trigger refuses a call without the secret with 401, and binds the path for a call with it', async () => {
+		const flow = await hookFlow(admin, `e2e-hook-secret-${RUN}`, 'sync', {
+			authentication: 'secret',
+			response: { status: 200, body: { var: 'context.request.segments.1' } },
+		})
+		flows.push(flow.id)
+
+		const refused = await anonymous.post(`${flow.hook.address}/orders/A-${RUN}`, { headers: { 'Content-Type': 'application/json' }, data: BODY })
+		expect(refused.status()).toBe(401)
+		expect(await runCount(admin, flow.id)).toBe(0)
+
+		const answered = await anonymous.post(`${flow.hook.address}/orders/A-${RUN}`, {
+			headers: { 'Content-Type': 'application/json', 'X-OpenRegister-Secret': flow.hook.secret },
+			data: BODY,
+		})
+		expect(answered.status()).toBe(200)
+		expect(await answered.json()).toBe(`A-${RUN}`)
 		expect(await runCount(admin, flow.id)).toBe(1)
 	})
 
