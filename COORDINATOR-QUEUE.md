@@ -5589,3 +5589,4 @@ NOTE (or-11, 2026-12-05T11:43:04Z) board OrTasks vs live /flow-tasks: board chip
 - 2026-12-05T12:17:22Z coordinator sweep: merged: openregister#11920 ([skip ci]). DIRTY (owning lane: merge development in, ask again): thematiq#2954. Skipped: frankendesk#36(base main) hydra#818(base main). Failed: none. Releases started: dossiq portaliq pipelinq nextcloud-vue. Non-release runs cancelled: 11.
 - 2026-12-05T12:17:35Z coordinator relayed HANDBACK app-dossiq dossiq@9ffa8011 to the setups session via this state branch (no movie screen changed) [skip ci]
 - 2026-12-05T12:17:35Z coordinator relayed HANDBACK app-pipelinq pipelinq@befa115b to the setups session via this state branch (no movie screen changed) [skip ci]
+- 2026-12-05T12:23:56Z coordinator NOTE for dossiq-1: zgw-service-split-by-concern (your own carry-over from dossiq#8248) is added to app-lanes/dossiq-1.txt; build it after method-decomposition's TESTING/ARCHIVE, same phases. [skip ci]
