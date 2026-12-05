@@ -55,7 +55,7 @@ import { headerSortOf, orderParams } from './searchSort.js'
  *
  * @param {object} vm The page
  * @return {object|null}
- * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
  */
 function shownPresentation(vm) {
 	return vm.sessionPresentation || vm.activeView?.presentation || null
@@ -341,7 +341,7 @@ export default {
 		 * The presentation the page shows: a reader's switch for this page,
 		 * else the open view's own.
 		 *
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
 		 * @return {object|null}
 		 */
 		effectivePresentation() {
@@ -735,7 +735,7 @@ export default {
 		 * the new presentation is fetched again.
 		 *
 		 * @param {object|null} presentation The session presentation, or null
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
 		 * @return {void}
 		 */
 		handleSessionPresentation(presentation) {

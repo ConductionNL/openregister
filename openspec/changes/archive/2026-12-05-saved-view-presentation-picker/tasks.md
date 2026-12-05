@@ -21,5 +21,6 @@
       > 5 Dec (or-08, live NC 34 + PostgreSQL 16): 4/4 green. The run also fixed the Presentation button sitting under Nextcloud's navigation toggle (`ViewPresentationSwitch.vue` clears it).
 - [x] 3.2 `docs/`: "Show a view as a board or a calendar", with the field rules of D-2.
       > 5 Dec (or-08): `docs/features/views.md`, section "Show a view as a board or a calendar" (the D-2 field table, the editor and reader switch, `_presentation`).
-- [ ] 3.3 `openspec validate saved-view-presentation-picker --strict`; `@spec` tags on every touched method; set rows `rec-kanban` and `rec-calendar` to built once 3.1 passes.
+- [x] 3.3 `openspec validate saved-view-presentation-picker --strict`; `@spec` tags on every touched method; set rows `rec-kanban` and `rec-calendar` to built once 3.1 passes.
       > 5 Dec (or-08): rows `rec-kanban` and `rec-calendar` set to built in `openspec/parity/capabilities.json`; `@spec` tags are on the switch, `presentationSwitch.js` and `presentationErrors.js`. Left: the strict validate, the OpenSpec CLI is not installed in this sandbox.
+      > 5 Dec (or-11): `openspec validate saved-view-presentation-picker --strict` (OpenSpec 2.3.0) valid, after moving the per-type field list of REQ-VIEW-PRES-06 into its own scenario (the requirement text was over 500 characters).
