@@ -11,3 +11,4 @@ PHASE 2 BOARD COMPARISON
 - 2026-12-05T09:18:49Z no screen with a board was touched this run (docs, the editor relay script and its toast only); nothing to compare
 PHASE 3 TESTING
 - 2026-12-05T09:21:14Z MERGED filinq#2667 archived boot-skips-an-up-to-date-settings-import, dashboard-widgets-on-demand, competitor-parity-2026-09, document-editing-tools. npm run lint: 0 errors (136 warnings). composer check:strict running
+- 2026-12-05T09:21:47Z MERGED filinq#2668 blockers named for image-redaction 5.4 and the portaliq signing walk
