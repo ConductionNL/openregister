@@ -75,6 +75,17 @@ class TimelineAudience {
 	}//end readerGroups()
 
 	/**
+	 * Whether this instance can keep an entry for named groups (it has the group manager).
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	public function canRestrict(): bool {
+		return $this->groups !== null;
+	}//end canRestrict()
+
+	/**
 	 * Whether the current reader may read an entry.
 	 *
 	 * @param TimelineEntry $entry The entry.

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
+use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 
@@ -36,11 +37,13 @@ final readonly class MentionPrincipals {
 	 * @param WatcherServiceInterface $watchers Subscribes the named principal.
 	 * @param IUserManager $userManager Resolves a token to a real principal.
 	 * @param IUserSession $userSession The caller, who is never notified of their own mention.
+	 * @param IGroupManager|null $groups Membership of the groups an entry is for.
 	 */
 	public function __construct(
 		public WatcherServiceInterface $watchers,
 		public IUserManager $userManager,
 		public IUserSession $userSession,
+		public ?IGroupManager $groups=null,
 	) {
 	}//end __construct()
 }//end class

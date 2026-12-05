@@ -1118,6 +1118,7 @@ Exception/NoteEditForbiddenException.php,14,Exception,Exception,Exception/NoteEd
 Exception/NoteLockedException.php,17,Exception,Exception,Exception/NoteLockedException.php,0,,Kernel
 Exception/EntriesClosedException.php,,Exception,,,,,Kernel
 Exception/NoteWriteRefusedException.php,10,Exception,Exception,Exception/NoteWriteRefusedException.php,0,,Kernel
+Exception/NoteForNamedGroupsCannotBePublicException.php,,Exception,,,,,Kernel
 Exception/OasValidationException.php,19,Exception,Exception,Exception/OasValidationException.php,0,,Core
 Exception/ObjectExistsException.php,19,Exception,Exception,Exception/ObjectExistsException.php,9,,Kernel
 Exception/ObjectFileAccessDeniedException.php,21,Exception,Exception,Exception/ObjectFileAccessDeniedException.php,0,,Files

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Exception\NoteEditForbiddenException;
+use OCA\OpenRegister\Exception\NoteForNamedGroupsCannotBePublicException;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Exception\NoteLockedException;
 use OCP\Comments\IComment;
@@ -84,6 +85,13 @@ class NoteService implements NoteServiceInterface {
 	 * @var string
 	 */
 	private const VISIBILITY_KEY = 'visibility';
+
+	/**
+	 * The key the groups a note is for are stored under in the comment's metadata.
+	 *
+	 * @var string
+	 */
+	private const AUDIENCE_KEY = 'audienceGroups';
 
 	/**
 	 * The comment verb a locked note carries.
@@ -349,13 +357,19 @@ class NoteService implements NoteServiceInterface {
 		$comment = $this->commentsManager->create(trim($author->type), trim($author->id), self::OBJECT_TYPE, $draft->objectUuid);
 
 		$visibility = $draft->visibility;
+		$audience   = $draft->audienceGroups;
 		if ($draft->parentId !== null) {
 			$visibility = $this->replies()->attach(reply: $comment, draft: $draft);
+			// A reply to a note for named groups is for those groups too, unless it names its own.
+			if ($audience === []) {
+				$audience = $this->audienceOf(comment: $this->loadComment(noteId: $draft->parentId));
+			}
 		}
 
 		$comment->setMessage($draft->message);
 		$comment->setVerb('comment');
 		$this->applyVisibility(comment: $comment, visibility: $visibility);
+		$this->applyAudience(comment: $comment, audienceGroups: $audience);
 		$this->commentsManager->save($comment);
 
 		// After the save, so a listener never sees a note that is not stored.
@@ -444,6 +458,12 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		if ($edit->visibility !== null) {
+			if ($this->audienceOf(comment: $comment) !== []
+				&& $this->visibility->normalise(value: $edit->visibility) === TimelineVisibilityServiceInterface::PUBLIC_ENTRY
+			) {
+				throw new NoteForNamedGroupsCannotBePublicException();
+			}
+
 			$this->applyVisibility(comment: $comment, visibility: $edit->visibility);
 		}
 
@@ -511,6 +531,48 @@ class NoteService implements NoteServiceInterface {
 	}//end applyVisibility()
 
 	/**
+	 * Write the groups a note is for onto a comment; nothing is written for none.
+	 *
+	 * @param IComment          $comment        The comment being written.
+	 * @param array<int,string> $audienceGroups The groups, already checked by the caller.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	private function applyAudience(IComment $comment, array $audienceGroups): void {
+		if ($audienceGroups === []) {
+			return;
+		}
+
+		$metaData = $comment->getMetaData();
+		if (is_array($metaData) === false) {
+			$metaData = [];
+		}
+
+		$metaData[self::AUDIENCE_KEY] = array_values($audienceGroups);
+		$comment->setMetaData($metaData);
+	}//end applyAudience()
+
+	/**
+	 * The groups a note is for, read off its comment; empty for a note for every reader.
+	 *
+	 * @param IComment $comment The comment.
+	 *
+	 * @return array<int,string>
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	private function audienceOf(IComment $comment): array {
+		$metaData = $comment->getMetaData();
+		if (is_array($metaData) === false || is_array($metaData[self::AUDIENCE_KEY] ?? null) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($metaData[self::AUDIENCE_KEY], 'is_string'));
+	}//end audienceOf()
+
+	/**
 	 * Read the flag off a comment, defaulting to internal.
 	 *
 	 * @param IComment $comment The comment being read
@@ -549,6 +611,12 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		if ($comment->getObjectType() !== self::OBJECT_TYPE || $comment->getObjectId() !== $objectUuid) {
+			throw new Exception('Note not found', 404);
+		}
+
+		// A note for named groups does not exist for a reader outside them: show, edit, lock, delete and history answer 404.
+		$audience = $this->audienceOf(comment: $comment);
+		if ($audience !== [] && $this->visibility->readerMayRead(audienceGroups: $audience) === false) {
 			throw new Exception('Note not found', 404);
 		}
 	}//end requireNoteOf()
@@ -706,6 +774,7 @@ class NoteService implements NoteServiceInterface {
 			'createdAt' => $comment->getCreationDateTime()->format('c'),
 			'isCurrentUser' => $isCurrentUser,
 			'visibility' => $this->readVisibility(comment: $comment),
+			'audienceGroups' => $this->audienceOf(comment: $comment),
 			'locked' => $this->lockService->isLocked(comment: $comment),
 			'lockedBy' => $this->lockService->lockedBy(comment: $comment)['by'],
 			'lockedByDisplayName' => $this->displayNameOf(userId: $this->lockService->lockedBy(comment: $comment)['by']),

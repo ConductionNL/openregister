@@ -288,6 +288,11 @@ class TimelineWriteService {
 	 * @return void
 	 */
 	private function recordReferences(WrittenEntry $written): void {
+		// A reference shows the entry's text from the object it names, outside the groups an entry is for.
+		if ($written->entry->audienceGroupList() !== []) {
+			return;
+		}
+
 		try {
 			$this->derived->references->record(source: $written->referenceSource());
 		} catch (Throwable $e) {

@@ -274,6 +274,28 @@ class TimelineWriteServiceTest extends TestCase {
 		$this->assertSame('entry-a', $entry?->getUuid());
 	}
 
+	/**
+	 * A note for named groups gives its record the groups and records no reference;
+	 * the mention step runs, and itself reaches only the members.
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	public function testProjectingANoteForNamedGroupsKeepsItsGroupsAndRecordsNoReference(): void {
+		$entry = new TimelineEntry();
+		$entry->setUuid('entry-g');
+		$entry->setAudienceGroupList(['vertrouwenspersonen']);
+		$this->entries->expects($this->once())->method('record')
+			->with($this->anything(), $this->callback(static fn (array $data): bool => $data['audienceGroups'] === ['vertrouwenspersonen']))
+			->willReturn($entry);
+		$this->references->expects($this->never())->method('record');
+		$this->mentions->expects($this->once())->method('apply');
+
+		$this->service->projectNote(
+			$this->object(),
+			new NoteProjection(['id' => 41, 'message' => 'zie Z-2026-0044', 'visibility' => 'internal', 'audienceGroups' => ['vertrouwenspersonen']], 'zaken', 'zaak')
+		);
+	}
+
 	public function testTheRecordBehindANoteComesFromTheEntries(): void {
 		$entry = new TimelineEntry();
 		$this->entries->expects($this->once())->method('entryForNote')->with(41)->willReturn($entry);

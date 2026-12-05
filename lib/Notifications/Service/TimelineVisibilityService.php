@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\IUserSession;
@@ -60,6 +61,13 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 * @var array<int,string>
 	 */
 	public const TIMELINE_INTEGRATIONS = ['notes', 'activity'];
+
+	/**
+	 * The groups of each reader seen in this process, read once per reader.
+	 *
+	 * @var array<string,array<int,string>>
+	 */
+	private array $readerGroups = [];
 
 	/**
 	 * Constructor.
@@ -257,6 +265,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
 	public function filterRows(array $rows, ?string $filter): array {
+		$rows = $this->withinAudience(rows: $rows);
 		if ($filter === null) {
 			return $rows;
 		}
@@ -270,6 +279,50 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 			)
 		);
 	}//end filterRows()
+
+	/**
+	 * Whether the current reader is in one of the groups an entry is for.
+	 *
+	 * @param array<int,string> $audienceGroups The entry's groups.
+	 *
+	 * @return boolean True for no groups, or a reader in one of them.
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	public function readerMayRead(array $audienceGroups): bool {
+		$audienceGroups = array_values(array_filter($audienceGroups, 'is_string'));
+		if ($audienceGroups === []) {
+			return true;
+		}
+
+		$reader = (string) $this->platform->userSession->getUser()?->getUID();
+		if (isset($this->readerGroups[$reader]) === false) {
+			$this->readerGroups[$reader] = (new TimelineAudience(userSession: $this->platform->userSession, groups: $this->platform->groups))->readerGroups();
+		}
+
+		return array_intersect($audienceGroups, $this->readerGroups[$reader]) !== [];
+	}//end readerMayRead()
+
+	/**
+	 * Drop the rows that name groups the reader is in none of; rows that name none stay as they are.
+	 *
+	 * @param array<int,mixed> $rows Timeline rows.
+	 *
+	 * @return array<int,mixed> The rows, re-indexed only when one was dropped.
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	private function withinAudience(array $rows): array {
+		$kept = array_filter(
+			$rows,
+			fn (mixed $row): bool => is_array($row) === false || $this->readerMayRead(audienceGroups: (array) ($row['audienceGroups'] ?? []))
+		);
+		if (count($kept) === count($rows)) {
+			return $rows;
+		}
+
+		return array_values($kept);
+	}//end withinAudience()
 
 	/**
 	 * The visibility a timeline row declares, when it declares one as a string.

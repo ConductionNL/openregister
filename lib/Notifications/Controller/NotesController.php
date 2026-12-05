@@ -47,6 +47,8 @@ use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteRewrite;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -697,17 +699,26 @@ class NotesController extends Controller {
 			return $refusal;
 		}
 
-		// A note cannot be restricted to groups yet: the notes list has no audience filter, so a
-		// note carrying audienceGroups would be read by every internal reader. Refuse rather than
-		// store it as if restricted; a timeline entry takes audienceGroups (a-timeline-entry-for-named-groups-only).
-		if (($data['audienceGroups'] ?? null) !== null && $data['audienceGroups'] !== []) {
-			return new JSONResponse(data: ['error' => 'A note cannot name audience groups; write a timeline entry for named groups'], statusCode: 400);
+		try {
+			$audience = $this->audienceOf(data: $data);
+		} catch (TimelineValidationException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage(), 'errors' => $e->getErrors()], statusCode: 400);
+		}
+
+		if ($audience !== [] && $this->services->visibility->mayManage(object: $object) === false) {
+			return new JSONResponse(data: ['error' => 'Only someone who manages this object may write a note for named groups'], statusCode: 403);
 		}
 
 		$parentId = $this->parentIdOf(data: $data);
 		$readable = null;
 		if ($parentId !== null) {
 			$readable = $this->services->visibility->effectiveFilter(object: $object, requested: null);
+			// A note for groups the writer is not in cannot be answered: to them it does not exist.
+			try {
+				$this->noteService->requireNoteOf(objectUuid: (string)$object->getUuid(), noteId: $parentId);
+			} catch (Exception $e) {
+				return new JSONResponse(data: ['error' => InvalidNoteParentException::MESSAGE], statusCode: 422);
+			}
 		}
 
 		try {
@@ -717,7 +728,8 @@ class NotesController extends Controller {
 					message: $data['message'],
 					visibility: $this->visibilityOf(data: $data),
 					parentId: $parentId,
-					readable: $readable
+					readable: $readable,
+					audienceGroups: $audience
 				)
 			);
 		} catch (InvalidNoteParentException $e) {
@@ -728,6 +740,38 @@ class NotesController extends Controller {
 
 		return $this->projected(target: $target, note: $note);
 	}//end createOn()
+
+	/**
+	 * The groups a new note is for, checked: a list of group ids, never on a public note.
+	 *
+	 * @param array<string, mixed> $data The payload.
+	 *
+	 * @return array<int, string> The groups; empty for a note for every reader.
+	 *
+	 * @throws TimelineValidationException When the groups are malformed, named on a public note, or cannot be kept.
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	private function audienceOf(array $data): array {
+		$requested = ($data['audienceGroups'] ?? null);
+		if ($requested === null || $requested === [] || $requested === '') {
+			return [];
+		}
+
+		$audience = $this->services->audience;
+		if ($audience === null || $audience->canRestrict() === false) {
+			throw new TimelineValidationException(['audienceGroups' => 'This instance cannot restrict a note to groups']);
+		}
+
+		$groups = $audience->fromPayload(value: $requested);
+		$public = $this->services->visibility->normalise(value: $this->visibilityOf(data: $data))
+			=== TimelineVisibilityServiceInterface::PUBLIC_ENTRY;
+		if ($groups !== [] && $public === true) {
+			throw new TimelineValidationException(['audienceGroups' => 'A note for named groups is internal and cannot be public']);
+		}
+
+		return $groups;
+	}//end audienceOf()
 
 	/**
 	 * The note a new note replies to, from the request; null for a top-level note.

@@ -48,6 +48,7 @@ final class NoteDraft {
 	 *                                who may not manage the object); null when they may read every note.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
+	 * @param array<int,string> $audienceGroups The groups the note is for; empty for every reader of the timeline.
 	 */
 	public function __construct(
 		public readonly string $objectUuid,
@@ -55,6 +56,7 @@ final class NoteDraft {
 		public readonly ?string $visibility = null,
 		public readonly ?int $parentId = null,
 		public readonly ?string $readable = null,
+		public readonly array $audienceGroups = [],
 	) {
 	}//end __construct()
 }//end class

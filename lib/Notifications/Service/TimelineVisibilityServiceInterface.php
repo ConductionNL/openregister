@@ -97,7 +97,8 @@ interface TimelineVisibilityServiceInterface {
 	 * Keep only the rows a filter admits.
 	 *
 	 * Rows are read through {@see normalise()}, so a row that never declared a
-	 * flag counts as internal here too.
+	 * flag counts as internal here too. Whatever the filter, a row naming
+	 * `audienceGroups` the reader is in none of is dropped.
 	 *
 	 * @param array<int,array<string,mixed>> $rows   Timeline rows.
 	 * @param string|null                    $filter The effective filter, or null for everything.
@@ -107,6 +108,20 @@ interface TimelineVisibilityServiceInterface {
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
 	public function filterRows(array $rows, ?string $filter): array;
+
+	/**
+	 * Whether the current reader is in one of the groups an entry is for.
+	 *
+	 * No groups means everyone who may read the timeline. Being an instance
+	 * admin is not membership; no session reads nothing restricted.
+	 *
+	 * @param array<int,string> $audienceGroups The entry's groups.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	public function readerMayRead(array $audienceGroups): bool;
 
 	/**
 	 * Whether a leaf renders timeline entries and is therefore filtered.

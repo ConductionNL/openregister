@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TablePdfRendererInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 
 /**
@@ -42,6 +43,7 @@ final class NotesControllerServices {
 	 * @param TimelineVisibilityService $visibility    Visibility guard, filter and audit
 	 * @param TimelineWriteService      $timeline      Projects a note into the entry record, so it is searchable
 	 * @param TablePdfRendererInterface|null $export   Renders the PDF journal sheet; null where no PDF is served
+	 * @param TimelineAudience|null          $audience Checks the groups a note is for; without it no note names groups.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
@@ -51,6 +53,7 @@ final class NotesControllerServices {
 		public readonly TimelineVisibilityService $visibility,
 		public readonly TimelineWriteService $timeline,
 		public readonly ?TablePdfRendererInterface $export = null,
+		public readonly ?TimelineAudience $audience = null,
 	) {
 	}//end __construct()
 }//end class
