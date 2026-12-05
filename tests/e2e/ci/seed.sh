@@ -87,6 +87,16 @@ else
 	echo 'firstrunwizard already disabled (or not installed)'
 fi
 
+# Measured figures for the regex backend over the shipped corpus, so the file
+# configuration page has an evaluation of the current detector version to show
+# (anonymisation-discloses-itself, anonymisation-disclosure.spec.ts). Tolerant:
+# the spec checks backend-state itself and names this command when it is missing.
+if php occ openregister:anonymisation:evaluate --method regex; then
+	echo 'measured the regex backend'
+else
+	echo 'the regex backend could not be measured; anonymisation-disclosure.spec.ts will say so'
+fi
+
 echo 'e2e seed complete'
 
 # ── Settle the demo-data decision ────────────────────────────────────────────
