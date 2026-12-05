@@ -30,13 +30,14 @@
 
 ## 5. Named open
 
-- [ ] 5.1 An invitation path. `private` means "owner, administrators and
+- [x] 5.1 An invitation path. `private` means "owner, administrators and
       invited principals", and flows have no invitation mechanism — so
       `flow.update` stands in for "invited". The grant primitive of
       `object-level-sharing-and-private-scope` is keyed by object uuid and a
       flow is not an object, so this wants either a flow-shares table or the
       primitive widened. Named rather than approximated further.
       > blocked (or-12, 5 Dec): a product decision (a flow-shares table, or widening the object grant primitive to flows). DECISION (or-12) in COORDINATOR-QUEUE.md: the conservative choice, `flow.update` keeps standing in for "invited" and no invitation mechanism is built in this change; the invitation path becomes its own change.
+      > 5 Dec 2026 (or-x2): moved, as decided, to its own change `flow-invitation-path` (proposal, spec delta and tasks written). Nothing of it is built here.
 - [x] 5.2 An e2e over the refusal, which needs two accounts on an instance. (live pass, decision 139)
       > 2026-11-25: `tests/e2e/ci/flow-run-refusal.spec.ts`, 3/3 green on a Nextcloud 34 + MariaDB
       > sandbox. With `flow.update` narrowed to `admin`, `e2e-other` gets 403 naming the right on
