@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Import;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\FieldEncryptionHandler;
 use Throwable;
 
 /**
@@ -78,6 +79,7 @@ class InstanceSetSerialiser {
 	 * @param InstanceAppConfigReader $configReader   Reads the app configuration without secrets.
 	 * @param InstanceSecretFilter    $filter         Leaves secret values out of the exports.
 	 * @param InstanceFileCollector|null $files       Reads the objects' files into the set.
+	 * @param FieldEncryptionHandler|null $fields     Opens field-encrypted values for an encrypted set.
 	 *
 	 * @return void
 	 */
@@ -87,11 +89,20 @@ class InstanceSetSerialiser {
 		private readonly InstanceAppConfigReader $configReader,
 		private readonly InstanceSecretFilter $filter,
 		private readonly ?InstanceFileCollector $files=null,
+		private readonly ?FieldEncryptionHandler $fields=null,
 	) {
 	}//end __construct()
 
 	/**
 	 * The portable set.
+	 *
+	 * Field-encrypted values travel only inside encryption (design D-5 of
+	 * exchange-encrypted-instance-export): for a set that will be encrypted
+	 * they are opened and written as plaintext, which the receiving instance's
+	 * save re-encrypts; for a plain set they are left out and listed under
+	 * `omittedFields` by register, schema and property.
+	 *
+	 * @param bool $encrypted Whether the set will be written encrypted.
 	 *
 	 * @return array{
 	 *     format: string,
@@ -101,13 +112,15 @@ class InstanceSetSerialiser {
 	 *     files: array<string, array<string, list<array<string, mixed>>>>,
 	 *     fileOutcome: list<array<string, mixed>>,
 	 *     configuration: array<string, mixed>,
-	 *     secrets: array{excluded: true, paths: list<string>, note: string}
+	 *     secrets: array{excluded: true, paths: list<string>, note: string},
+	 *     omittedFields: list<array{register: string, schema: string, property: string}>
 	 * }
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
-	public function serialise(): array {
+	public function serialise(bool $encrypted=false): array {
 		$registers   = [];
+		$omitted     = [];
 		$outcome     = [];
 		$excluded    = [];
 		$files       = [];
@@ -121,6 +134,8 @@ class InstanceSetSerialiser {
 				continue;
 			}
 
+			[$export, $fieldRows] = $this->withFieldValues(export: $export, register: $name, encrypted: $encrypted);
+			$omitted = array_merge($omitted, $fieldRows);
 			[$registers[$name], $inner] = $this->withoutSecrets(export: $export, path: 'registers.'.$name);
 			$excluded  = array_merge($excluded, $inner);
 			$outcome[] = [
@@ -150,8 +165,70 @@ class InstanceSetSerialiser {
 				'paths'    => array_merge($excluded, $configExcluded),
 				'note'     => 'Secret values were left out of this set; supply them again after loading it.',
 			],
+			'omittedFields' => self::distinct(rows: $omitted),
 		];
 	}//end serialise()
+
+	/**
+	 * Open or leave out the field-encrypted values of one register's objects.
+	 *
+	 * @param array<string, mixed> $export    The register's export.
+	 * @param string               $register  The register's name in the set.
+	 * @param bool                 $encrypted Whether the set will be written encrypted.
+	 *
+	 * @return array{0: array<string, mixed>, 1: list<array{register: string, schema: string, property: string}>}
+	 *
+	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 */
+	private function withFieldValues(array $export, string $register, bool $encrypted): array {
+		$objects = ($export['components']['objects'] ?? null);
+		if ($this->fields === null || is_array($objects) === false) {
+			return [$export, []];
+		}
+
+		$omitted = [];
+		foreach ($objects as $index => $object) {
+			if (is_array($object) === false) {
+				continue;
+			}
+
+			foreach ($object as $property => $value) {
+				if ($property === '@self' || $this->fields->isEnvelope(value: $value) === false) {
+					continue;
+				}
+
+				if ($encrypted === true) {
+					$object[$property] = $this->fields->decryptValue(envelope: $value);
+					continue;
+				}
+
+				unset($object[$property]);
+				$omitted[] = ['register' => $register, 'schema' => (string)($object['@self']['schema'] ?? ''), 'property' => (string)$property];
+			}
+
+			$objects[$index] = $object;
+		}
+
+		$export['components']['objects'] = $objects;
+
+		return [$export, $omitted];
+	}//end withFieldValues()
+
+	/**
+	 * Rows without repeats, in first-seen order.
+	 *
+	 * @param list<array<string, string>> $rows The rows.
+	 *
+	 * @return list<array<string, string>> The distinct rows.
+	 */
+	private static function distinct(array $rows): array {
+		$seen = [];
+		foreach ($rows as $row) {
+			$seen[json_encode($row)] = $row;
+		}
+
+		return array_values($seen);
+	}//end distinct()
 
 	/**
 	 * One register export without secrets, its schema definitions kept whole.

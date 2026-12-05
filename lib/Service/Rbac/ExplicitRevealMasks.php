@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) Delegates to ExplicitReveal's static reads.
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 final class ExplicitRevealMasks {
 
@@ -42,7 +42,7 @@ final class ExplicitRevealMasks {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function isExplicit(mixed $definition): bool {
 		return ExplicitReveal::isExplicit(definition: $definition);
@@ -55,7 +55,7 @@ final class ExplicitRevealMasks {
 	 *
 	 * @return array<int, string> The property names.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function explicitProperties(?Schema $schema): array {
 		return ExplicitReveal::explicitProperties(schema: $schema);
@@ -69,7 +69,7 @@ final class ExplicitRevealMasks {
 	 *
 	 * @return array<string, mixed> The object, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function maskAll(?Schema $schema, array $object): array {
 		return ExplicitReveal::maskAll(schema: $schema, object: $object);

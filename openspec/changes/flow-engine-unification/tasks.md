@@ -53,4 +53,5 @@
 - [ ] 7.1 `composer check:strict` green in openregister and hermiq.
 - [ ] 7.2 Hydra gates green (spec-coverage, route-auth, no-admin-idor, modal-isolation, redundant-controller).
 - [ ] 7.3 Live UI verification per surface in a fresh browser context — API-green is not UI-green. (live pass, decision 139)
-- [ ] 7.4 Positive control on the node-dispatch fix: a flow authored from the palette must change observable state, proving the run is not a no-op.
+  OpenRegister surfaces live 5 Dec (fresh browser context, `OR_UI_E2E=1`, 9 page tests green: list, overview, run page, failed run, editor, new flow, publish, draft, ownerless flow; three specs updated to the current UI: verbs in the sidebar's action menu, Publish confirms in a dialog, semantic version, New flow is a link). Still open: the hermiq `/flows` surface on a stack with hermiq installed.
+- [x] 7.4 Positive control on the node-dispatch fix: a flow authored from the palette must change observable state, proving the run is not a no-op. (Live 5 Dec, Nextcloud 34 + PostgreSQL 16: `tests/e2e/flow-engine.spec.ts` 26 passed with `OR_UI_E2E=1`; "a run records one step per node, naming the catalogue node type" asserts a step row per node with the namespaced catalogue type, and "an unresolvable node fails its step instead of being skipped" the negative side.)

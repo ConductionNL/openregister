@@ -469,7 +469,7 @@ export default {
 		 * Read the task's audit trail. It is a supplement to the page: when it
 		 * cannot be read the section stays hidden and the task still shows.
 		 *
-		 * @spec openspec/changes/tasks-delegation-and-substitution/tasks.md#task-4.2
+		 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/tasks.md#task-4.2
 		 * @param {string} uuid The task uuid.
 		 * @return {Promise<void>} Resolves when the read settled.
 		 */
