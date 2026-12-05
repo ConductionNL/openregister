@@ -92,15 +92,24 @@ class VeventSearchShape {
 	 * (`$object['UID']`, `new VCalendar($results)`). Rows break the wrapper, so a
 	 * calendar answers that call with components.
 	 *
+	 * @param string             $pattern          The searched value.
 	 * @param array<int, string> $searchProperties The properties searched in.
 	 * @param array              $options          The search options.
 	 *
-	 * @return bool True for the CalDAV wrapper's call.
+	 * @return bool True for the CalDAV wrapper's call: `search('')`, or a search on `UID` or `X-FILENAME` alone.
 	 *
 	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
-	public function wantsComponents(array $searchProperties, array $options): bool {
-		return $options === [] && array_diff($searchProperties, ['UID', 'X-FILENAME']) === [];
+	public function wantsComponents(string $pattern, array $searchProperties, array $options): bool {
+		if ($options !== []) {
+			return false;
+		}
+
+		if ($searchProperties === []) {
+			return $pattern === '';
+		}
+
+		return $searchProperties === ['UID'] || $searchProperties === ['X-FILENAME'];
 	}//end wantsComponents()
 
 	/**

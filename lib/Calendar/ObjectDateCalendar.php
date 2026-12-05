@@ -127,7 +127,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 		?int $offset = null,
 	): array {
 		$shape = new VeventSearchShape();
-		if ($shape->wantsComponents(searchProperties: $searchProperties, options: $options) === true) {
+		if ($shape->wantsComponents(pattern: $pattern, searchProperties: $searchProperties, options: $options) === true) {
 			$results = $this->source->searchResults(
 				scope: $this->scope,
 				query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null)
