@@ -119,5 +119,22 @@
       administrators read across tenants (here through `adminOverride`, on by default). A scheduled report runs as
       its owner (`ScheduledReportService::runOne()` puts the owner in the session), so it counts in the owner's
       organisation; exports pass `_multitenancy` as before.
-- [ ] Implement: The system MUST provide an OData v4 endpoint for external BI tool integration
+- [x] Implement: The system MUST provide an OData v4 endpoint for external BI tool integration
+      DONE (5 Dec, or-06): `GET /api/odata` is the service document (one entity set per register/schema pair the
+      caller may read, named `<register>_<schema>`, url `<register>/<schema>`), `GET /api/odata/$metadata` the CSDL
+      (one open entity type per set, keyed on `id`, scalar properties typed from the schema, `created`, `updated`,
+      `owner`, `organisation`), and `GET /api/odata/{register}/{schema}` a page: `{@odata.context, @odata.count,
+      value, @odata.nextLink}`, 100 rows without `$top`, at most 1000 per page, a larger `$top` served in pages.
+      `$filter` takes `eq ne gt ge lt le`, `and` and brackets over quoted text, numbers, booleans and dates;
+      `status eq 'nieuw' and created gt 2026-01-01` becomes `{status: nieuw, @self: {created: {gt: 2026-01-01}}}`.
+      `or`, `not`, functions and `null` are a 400 naming what is not supported, never a page that ignored part of
+      the filter. `$select`, `$orderby` (metadata as `@self.<column>`), `$skip` and `$count` as OData defines them.
+      Read through `ObjectService::searchObjectsPaginated()` with RBAC and multi-tenancy on; property rules and the
+      explicit-reveal mask apply before `$select`; a schema whose purpose (doelbinding) is not accepted is left out
+      of the documents and refused on its set as the REST list refuses it; an unreadable or unknown set is a 404.
+      `ODataQueryTranslator`, `ODataService`, `ODataController`; pinned in `ODataQueryTranslatorTest` and
+      `ODataServiceTest`. Live on Nextcloud 34 + PostgreSQL 16 (5 Dec) with Basic auth: 228 meldingen, 100 per
+      page with nextLink, the spec's filter plus `bedrag ge 100` gave 43, `$select`/`$orderby`/`$top` honoured;
+      a `medewerkers` user saw `zaken/meldingen` but not `zaken/geheim` (404, absent from `$metadata`) and no `bsn`
+      (admin-only property), with the same 228 total as the REST list.
 - [ ] Implement: The system MUST support API access for external BI tools beyond OData

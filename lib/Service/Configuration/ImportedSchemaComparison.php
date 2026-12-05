@@ -50,7 +50,7 @@ final class ImportedSchemaComparison
 	 *
 	 * @return bool True when the properties, the required list, the authorization or the annotations differ.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
 	 */
 	public function differs(array $data, Schema $existing): bool
 	{
@@ -82,7 +82,7 @@ final class ImportedSchemaComparison
 	 *
 	 * @return bool True when a carried field differs.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
 	 */
 	private function catalogueDiffers(array $data, Schema $existing): bool
 	{

@@ -108,6 +108,7 @@ DOMAIN_ORDER=(
     "platform-annotations"
     "auth-matrix"
     "error-matrix"
+    "list-paging"
     "files"
     "file-text-read"
     "frozen-files"
@@ -117,6 +118,7 @@ DOMAIN_ORDER=(
     "flow-subjects"
     "delegation"
     "task-delegation-mandate"
+    "token-row-condition"
     "register-descriptors"
     "working-calendars"
     "object-watchers"
@@ -160,6 +162,7 @@ declare -A DOMAIN_COLLECTIONS=(
     [platform-annotations]="$REPO_ROOT/tests/integration/openregister-platform-annotations.postman_collection.json"
     [auth-matrix]="$REPO_ROOT/tests/integration/openregister-auth-matrix.postman_collection.json"
     [error-matrix]="$REPO_ROOT/tests/integration/openregister-error-matrix.postman_collection.json"
+    [list-paging]="$REPO_ROOT/tests/integration/openregister-list-paging.postman_collection.json"
     [files]="$REPO_ROOT/tests/integration/openregister-files-domain.postman_collection.json"
     # A file's extracted text goes to whoever can open the file: the owner
     # reads it (200), a stranger gets the same 404 as for an id that does not
@@ -179,6 +182,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # through Nextcloud's own out-of-office API
     # (tasks-delegation-and-substitution 4.1).
     [task-delegation-mandate]="$REPO_ROOT/tests/integration/openregister-task-delegation-mandate.postman_collection.json"
+    # A scoped token's grant with a row condition (match) through the route
+    # (scoped-api-tokens W.1, row 12.19).
+    [token-row-condition]="$REPO_ROOT/tests/integration/openregister-token-row-condition.postman_collection.json"
     # A reviewer owns their decision on a relation on an object's file:
     # one decides, a second is refused 403 decision-owned, the decision
     # reads back (reviewer-owns-their-decisions 1.3).

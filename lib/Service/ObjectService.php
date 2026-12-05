@@ -3766,7 +3766,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return array The payload.
      *
-     * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+     * @spec openspec/specs/row-field-level-security/spec.md
      */
     private function restoreMaskedReveals(array $object, ?string $uuid): array
     {

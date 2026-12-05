@@ -30,6 +30,8 @@
 
 Follow `openspec/woo-build-rules.md`.
 
+- Evidence so far (or-12, 5 Dec): V.2 for 2.2, `entityDetail.decision.spec.js` 2 failed with `EntityDetail.vue` from before #11735 and 2 passed after; V.4 for the slice of #11735, Hydra gates with `--base` its parent: 120 gate lines, delta gates 16 and 47 pass, 29, 48 and 61 not applicable, the 28 failures are whole-tree gates on files this change does not touch. V.3 not met: the full unit suite was stopped after 2,242 of 70,019 tests (no failure), and `check:strict` on main is red for inherited reasons (see flow-typed-principals 7.4). OpenRegister's integration branch is main, so V.1 and V.5's `development` read as main.
+
 - [x] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same command as every `git add`.
   - DECISION (as for every OpenRegister lane, 5 Dec): `origin/development` reads as OpenRegister `main`, its integration branch, and CI green as local green, since every commit carries [skip ci].
   - opencatalogi lane (overflow, 5 Dec): the verification and the gate-16 fix ran in a lane clone on `app-lane/opencatalogi/reviewer-owns-their-decisions` cut from `origin/main`; the earlier slices came from or-12 lane branches.

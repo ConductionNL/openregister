@@ -73,27 +73,47 @@
       empty-`all`/empty-`any` asymmetry, array-field intersection, fail-closed
       instants) and `NotificationAnnotationValidatorTest.php` (the entry that
       used to be silently accepted is now an error). (verified: tests/Unit/Service/Notification/ScheduledFilterEvaluatorTest.php)
-- [ ] 5.3 Gate-18 check (c) in `ConductionNL/.github`
+- [x] 5.3 Gate-18 check (c) in `ConductionNL/.github`
       (`hydra-gates/scripts/lib/check_notification_dialect.py`, wired at
       `scripts/run-hydra-gates.sh:3926-4031`): classify every `scheduled` filter
       entry and every `created` filter as executable or not, hard-fail on not,
       empty scope reported as empty. Pin its operator list against a fixture set
       generated from `ScheduledFilterGrammar` so the two cannot drift silently.
+      Built 5 Dec 2026 (or-x4) in ConductionNL/.github#1025 (MERGE PLEASE queued: this lane may not merge
+      there): `check_notification_dialect.py` reports `token=unexecutable-filter field=<f> reason=<why>` for a
+      scheduled filter outside the parser's grammar and a created filter that is not the
+      `{field, operator, value|values}` object `createdFilterMatches()` reads, counted with check (a). Its
+      operator list is `hydra-gates/scripts/lib/fixtures/scheduled_filter_grammar.json`; the same file is
+      `tests/fixtures/notifications/scheduled_filter_grammar.json` here, pinned to the class by
+      `ScheduledFilterGrammarFixtureTest`. Helper suite 26 OK (8 EVIDENCE arms red on the old helper); over 26
+      apps' `lib/Settings/**` it sees 189 filtered rules and reports none.
 
 ## 6. Verification and rollout
 
-- [ ] 6.1 Replay the fleet census against the new parser: the 18 decidesk and 4
+- [x] 6.1 Replay the fleet census against the new parser: the 18 decidesk and 4
       shillinq entries parse and evaluate; the 2 openconnector entries are
       rejected with the `operator` message; the 49 working entries (28 scalar,
       21 canonical) produce byte-identical results to the current evaluator.
+      Replayed 5 Dec 2026 (or-x4) as `tests/Unit/Service/Notification/ScheduledFilterCensusReplayTest.php` over
+      a fresh census (`tests/fixtures/notifications/scheduled-filter-census-2026-12-05.json`: 171 scheduled
+      filters in 13 apps; the fleet grew since the 73 above). All 171 parse. The decidesk bare lists (18 or
+      more) and the shillinq `all`/`any` rules (4 or more) give an AST. The 106 filters the evaluator from before
+      this change could run (scalars and equals/notEquals/withinNext/olderThan; kept verbatim as
+      `LegacyScheduledFilterEvaluator`, from a8cc77387e) select the same objects today: 26,146 generated objects,
+      1,749 matching, 0 differing. The 2 openconnector entries no longer need a rejection: openconnector has
+      since rewritten them to `{"operator": "before", "value": "now"}`, and they parse and run.
 - [ ] 6.2 Regression pass with opencatalogi and softwarecatalog installed —
       their register annotations import unchanged and their scheduled rules
       dispatch the same objects as before. Record the expected first-scan burst
       in the 22 revived rules and confirm per-object dedupe caps it.
+      Open (or-x4, 5 Dec): needs opencatalogi and softwarecatalog installed on one stack; lanes do not touch
+      softwarecatalog. The import half is covered by 6.1 for their filters (all parse, same selection).
 - [ ] 6.3 Open the follow-up issues: openconnector `job.job-overdue` plus its
       two `created` rules (`openconnector_register.json:1154`, `:1940`, `:2114`);
       and the deferred `created`-vs-`scheduled` comparison-semantics convergence
       (design Decision 4) with a before/after census as its entry criterion.
+      Open (or-x4, 5 Dec): the openconnector half is moot, its job-overdue filter is already rewritten (see 6.1);
+      the convergence issue is a decision to file, queued as a NOTE in COORDINATOR-QUEUE.md.
 
 ## Acceptance criteria
 

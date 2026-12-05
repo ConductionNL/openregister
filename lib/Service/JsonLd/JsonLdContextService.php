@@ -346,7 +346,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface {
 	 *
 	 * @return array<string, mixed> The context.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
 	 */
 	private static function withCatalogueTerms(array $context, Schema $schema): array {
 		if ($schema->getCatalogue() === null) {
