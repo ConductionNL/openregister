@@ -6409,3 +6409,4 @@
 11819 2acf47aadcfdf4b580ef361fea47e4ca5548003d REVERIFY or-fix-0: merged main, added component-map rows for InstanceSetRunner and InstanceSetController (the BLOCK); Arch now only main's inherited reds, Import/BulkJob/InstanceSetController tests green; review needed
 11798 45439102cf883460c4e44c1bc07b07b4380a1e16 REVERIFY or-fix-0: merged main (tasks.md conflict: kept main's task 2 close and this PR's task 3 close and task 6 note); docs only; review needed
 11040 a404c876174b9781e7fd1f5a9dd834cde3a28716 NOTE or-fix-0: obsolete, main 69ed655235 has 0 eslint errors in src; conflicts with main in eslint config and l10n; commented, left open
+11899 5534b0bcd492752de16ec7570c09334e732c47b3 NOTE or-fix-9: not red; merged with main b28c1a31 clean, phpstan on its 3 lib files clean, tests/Unit/Service/Rbac 1492, MagicMapper Rbac* 318, Service/Object Permission* 409 green; needs its OR review
