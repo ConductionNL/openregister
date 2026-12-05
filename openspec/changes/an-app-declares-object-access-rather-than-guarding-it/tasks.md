@@ -70,8 +70,9 @@ issuer and are outside this pass. Test: `tests/Unit/Service/Rbac/ObjectGrantIssu
 - [x] 5.1 Unit tests: the four contract scenarios, both postures, issuer
       derive and revoke, and the validator refusals on the issue path. Doubles
       use `onlyMethods`.
-- [ ] 5.2 `tests/e2e/api-direct/object-access-contract.spec.ts`, probing with
+- [x] 5.2 `tests/e2e/api-direct/object-access-contract.spec.ts`, probing with
       an ordinary authenticated user who should be refused.
+      > 5 Dec 2026: live on Nextcloud 34 + PostgreSQL 16 (OpenRegister main), 4 passed: the D-1 block on a schema; the assignee and a member of `assignees` read on the single read and in the list; an ordinary authenticated stranger is refused on both (the member is the control that this is the rule, not tenancy); only the assignee may write.
 - [x] 5.3 A test asserting `PermissionHandler` and `MagicRbacHandler` answer
       the same set for one declaration, which is the layer-agreement guard.
 

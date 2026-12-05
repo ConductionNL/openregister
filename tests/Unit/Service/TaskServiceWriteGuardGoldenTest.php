@@ -11,8 +11,8 @@
  * document createTask writes and the exact document a standalone update
  * stores, and the Tasks-app deep link.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-status-mapping
+ * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+ * @spec openspec/specs/object-interactions/spec.md#requirement-task-status-mapping
  */
 
 declare(strict_types=1);

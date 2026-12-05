@@ -86,7 +86,7 @@ class TimelineWriteService {
 	 * @throws TimelineValidationException When the kind, a field, the named text block or the audience groups do not fit.
 	 *
 	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function write(ObjectEntity $object, array $data): TimelineEntry {
 		$message = $this->resolveMessage(object: $object, data: $data);

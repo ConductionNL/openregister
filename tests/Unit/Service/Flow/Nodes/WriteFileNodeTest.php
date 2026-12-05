@@ -13,10 +13,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
-use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode;
@@ -41,7 +42,16 @@ class WriteFileNodeTest extends TestCase {
 
 	private ObjectUpdateRightsInterface&MockObject $rights;
 
-	private FileServiceInterface&MockObject $files;
+	private ObjectFileWriterInterface&MockObject $files;
+
+	private ?UploadMalwareCheckInterface $scanner;
+
+	/**
+	 * The file ids a verdict was recorded for.
+	 *
+	 * @var list<int>
+	 */
+	private array $recorded = [];
 
 	/**
 	 * The uploads the file service received, per object uuid.
@@ -53,6 +63,16 @@ class WriteFileNodeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->written = [];
+		$this->recorded = [];
+		$scanner = $this->createMock(UploadMalwareCheckInterface::class);
+		$scanner->method('scanBytes')->willReturn(['verdict' => 'clean', 'engine' => 'test', 'scannedAt' => '2026-12-05T09:00:00+00:00', 'members' => 0]);
+		$scanner->method('record')->willReturnCallback(
+			function (int $fileId, array $verdict): bool {
+				$this->recorded[] = $fileId;
+				return true;
+			}
+		);
+		$this->scanner = $scanner;
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $op): mixed => $op());
 		$this->objects->method('findSilent')->willReturnCallback(
@@ -64,13 +84,13 @@ class WriteFileNodeTest extends TestCase {
 		);
 		$this->rights = $this->createMock(ObjectUpdateRightsInterface::class);
 		$this->rights->method('mayUpdateObject')->willReturn(true);
-		$this->files = $this->createMock(FileServiceInterface::class);
-		$this->files->method('saveFile')->willReturnCallback(
-			function (ObjectEntity $objectEntity, FileUpload $upload): File {
-				$this->written[] = [(string)$objectEntity->getUuid(), $upload];
+		$this->files = $this->createMock(ObjectFileWriterInterface::class);
+		$this->files->method('writeObjectFile')->willReturnCallback(
+			function (ObjectEntity $object, string $fileName, string $content, bool $share=false): File {
+				$this->written[] = [(string)$object->getUuid(), new FileUpload(fileName: $fileName, content: $content, share: $share)];
 				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn(40 + count($this->written));
-				$file->method('getName')->willReturn($upload->fileName);
+				$file->method('getName')->willReturn($fileName);
 				return $file;
 			}
 		);
@@ -90,7 +110,8 @@ class WriteFileNodeTest extends TestCase {
 			$this->rights,
 			$this->files,
 			$users,
-			new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))
+			new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class)),
+			$this->scanner
 		);
 	}//end node()
 
@@ -121,6 +142,7 @@ class WriteFileNodeTest extends TestCase {
 		$this->assertSame(['case-1', 'note-Z-1.txt', 'hello'], [$this->written[0][0], $this->written[0][1]->fileName, $this->written[0][1]->content]);
 		$this->assertSame(['case-2', 'note-Z-2.txt', 'world'], [$this->written[1][0], $this->written[1][1]->fileName, $this->written[1][1]->content]);
 		$this->assertSame(['id' => 41, 'name' => 'note-Z-1.txt'], $out[0]['json']['writtenFile']);
+		$this->assertSame([41, 42], $this->recorded, 'Each written file carries its scan verdict.');
 	}//end testEachItemWritesItsContentOnItsObjectAndReportsTheFile()
 
 	public function testBase64ContentIsDecodedAndTheObjectCanBeNamed(): void {
@@ -172,8 +194,8 @@ class WriteFileNodeTest extends TestCase {
 	}//end testNoRightOnTheObjectFailsTheStep()
 
 	public function testARefusedWriteFailsTheStepNamingTheFile(): void {
-		$this->files = $this->createMock(FileServiceInterface::class);
-		$this->files->method('saveFile')->willThrowException(new RuntimeException('quota exceeded'));
+		$this->files = $this->createMock(ObjectFileWriterInterface::class);
+		$this->files->method('writeObjectFile')->willThrowException(new RuntimeException('quota exceeded'));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('"a.txt" could not be written on object case-1: quota exceeded');
@@ -193,4 +215,32 @@ class WriteFileNodeTest extends TestCase {
 
 		$this->node()->execute(new FlowNodeCall(items: [['json' => ['uuid' => 'c', 'content' => 'x']]], config: ['fileName' => 'a.txt'], context: []));
 	}//end testARunActingAsNobodyFailsTheStep()
+
+	public function testWithoutAScannerNothingIsWritten(): void {
+		$this->scanner = null;
+
+		try {
+			$this->fire([['uuid' => 'case-1', 'content' => 'x']], ['fileName' => 'a.txt']);
+			$this->fail('Without files_antivirus the write must fail.');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('files_antivirus', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->written);
+	}//end testWithoutAScannerNothingIsWritten()
+
+	public function testBytesTheScannerRefusesAreNotWritten(): void {
+		$scanner = $this->createMock(UploadMalwareCheckInterface::class);
+		$scanner->method('scanBytes')->willThrowException(new RuntimeException('Eicar-Test-Signature'));
+		$this->scanner = $scanner;
+
+		try {
+			$this->fire([['uuid' => 'case-1', 'content' => 'x']], ['fileName' => 'a.txt']);
+			$this->fail('A refused scan must fail the step.');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('Eicar-Test-Signature', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->written);
+	}//end testBytesTheScannerRefusesAreNotWritten()
 }//end class

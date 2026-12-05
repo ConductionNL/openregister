@@ -238,6 +238,40 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 	}//end testSweepRewritesOnlyChangedNonTerminalObjects()
 
 	/**
+	 * A number read back as a float (`5.0`) equals the recomputed int (`5`):
+	 * no rewrite, so no second boundary notification.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dsar-escalation-and-dpia/tasks.md#1-temporal-re-evaluation-sweep-deadline-escalation
+	 */
+	public function testAFloatReadBackEqualToTheRecomputedIntIsNoChange(): void {
+		$schema = $this->dsarSchema();
+		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->registerMapper->method('findAll')->willReturn([$this->register()]);
+
+		$data = $this->recomputedData(
+			$this->caseObject(uuid: 'case-float', status: 'in-progress', dueInDays: -3, storedTier: 'escalation', storedDaysRemaining: -1),
+			$schema
+		);
+		$this->assertIsInt($data['daysRemaining']);
+		$data['daysRemaining'] = (float)$data['daysRemaining'];
+		$stored = new ObjectEntity();
+		$stored->setUuid('case-float');
+		$stored->setRegister('7');
+		$stored->setSchema('12');
+		$stored->setObject($data);
+		$this->objectMapper->method('findAllInRegisterSchemaTable')->willReturn([$stored]);
+
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$summary = $this->service->runSweep();
+
+		$this->assertSame(1, $summary['objectsEvaluated']);
+		$this->assertSame(0, $summary['objectsRewritten']);
+	}//end testAFloatReadBackEqualToTheRecomputedIntIsNoChange()
+
+	/**
 	 * The sweep re-saves a row whose `type: string` property the read decoded
 	 * with the stored JSON string, so validation does not refuse it.
 	 *

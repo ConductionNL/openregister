@@ -918,7 +918,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @throws UnknownPatternSetException When the submitted list names an unknown code.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	private function submittedPatternSets(array $fileData): ?array {
 		if (array_key_exists(EntityPatternSetSetting::SETTINGS_KEY, $fileData) === true) {

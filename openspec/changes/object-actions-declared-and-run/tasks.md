@@ -40,13 +40,18 @@ section is one mergeable build (design D-11).
 ## 5. Docs and consumers (recorded here, built elsewhere)
 
 - [x] 5.1 `docs/features/` page for object actions; remove the stale schema-hooks / n8n section of `docs/features/workflow-automation.md`. (main has since split the automation docs: `flows.md` is the built-in engine, `workflow-automation.md` the external-tools page that keeps schema hooks and lifecycles, so that section stays; object actions are linked from `flows.md`, `workflow-automation.md` and the features README.)
-- [ ] 5.2 nextcloud-vue change: `useObjectActions`, manifest `type: object-action`, `actionsFrom: "openregister"`, input-schema dialog, disabled-with-reason, `CnMacrosWidget` over the same list.
+- [x] 5.2 nextcloud-vue change: `useObjectActions`, manifest `type: object-action`, `actionsFrom: "openregister"`, input-schema dialog, disabled-with-reason, `CnMacrosWidget` over the same list.
+  - Present in nextcloud-vue development (checked 5 Dec 2026, or-05): `composables/useObjectActions.js` (exported), header entries of `type: object-action` built by `CnDetailPage` from `config.actionsFrom: "openregister"` (`actionsInclude` narrows), the input dialog `cn-object-action-dialog` in `CnActionButtons` for an action with an inputs schema, an unavailable action shown disabled with its reason, and `CnMacrosWidget` running the declared `macro: true` actions through the same run route.
 - [ ] 5.3 dossiq change: `publish`, `withdraw-publication`, case acts, claim/release, task effects to steps (design D-9).
+  - Blocked: dossiq's own lane (its repository); queued in COORDINATOR-QUEUE.md.
 - [ ] 5.4 pipelinq change: `hand-over`, `assign-to-me`, article `publish`, remove `contracts/{id}/transition`.
+  - Blocked: pipelinq's own lane (its repository); queued in COORDINATOR-QUEUE.md.
 - [ ] 5.5 learniq change: `publish` (store), `sign` (issue credential), matrix rules as `action:learniq.*`.
+  - Blocked: learniq's own lane (its repository); queued in COORDINATOR-QUEUE.md.
 
 ## 6. Tests
 
 - [ ] 6.1 `tests/e2e/ci/object-actions.spec.ts`: list, run with inputs through a dialog, precondition reason, history line (needs the nextcloud-vue half).
+  - Blocked 5 Dec 2026 (or-05): no OpenRegister page renders object actions (`actionsFrom` is a consuming app's manifest config); it can run once dossiq or pipelinq ships 5.3/5.4 on the CI stack. The routes are covered by the Newman collection (6.2).
 - [x] 6.2 Newman collection for the five routes, including the refusal order.
   - 2026-11-25: `tests/integration/openregister-object-actions.postman_collection.json`, 25 requests and 36 assertions green on a sandbox Nextcloud 34 on MariaDB; with main's code 19 assertions fail. Its first run found two defects, fixed in the same PR: both run routes named their parameter `{action}`, which Nextcloud's router keeps for the controller method, so the key reached the controller as null and every run answered 400 with an empty body (now `{key}`, same URL shape, with `RouteParametersAvoidRouterKeysTest`); and inline steps end at an End node, which stops the run cleanly, while the action path asked the run's status, so every steps action answered 422 "The run ended stopped." (now the run's outcome, as `FlowRun::getOutcome()` reads it). Seen, not changed: an entry is a grantable key only with `name` and `description` (`DeclaredActions::isDeclared()`), which the documented `label` shape lacks, so a documented action named in `authorization` is refused at save; the docs example's `set-fields` step uses `fields` (the node reads `set`) and changes only the item, so it writes nothing; a refused declaration (`DeclaredActionCheck`) answers 500, not 422; the 409 carries its code in `error`, not `code`.

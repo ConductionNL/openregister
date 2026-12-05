@@ -10,7 +10,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+  @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
 -->
 <template>
 	<section
@@ -119,7 +119,7 @@ import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
  * The request the diagnostic takes for a calendar definition and the typed term;
  * null when the start moment or the length is missing.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
  * @param {object} calendar The calendar definition, as the form would save it.
  * @param {{anchorAt: string, value: string|number, unit: string, roll: string}} term The typed term.
  * @return {object|null} The request body.
@@ -213,7 +213,7 @@ export default {
 		/**
 		 * What a walked day was: a working day, the weekend, or the rule's own name.
 		 *
-		 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
 		 * @param {string} kind `working`, `weekend` or a rule name.
 		 * @return {string} The label.
 		 */
@@ -230,7 +230,7 @@ export default {
 		/**
 		 * Ask the diagnostic when the term ends and show its walk.
 		 *
-		 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
 		 * @return {Promise<void>}
 		 */
 		async explain() {

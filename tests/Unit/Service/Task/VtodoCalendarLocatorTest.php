@@ -7,7 +7,7 @@
  * Calendar selection by uid: the first VTODO-capable calendar of the NAMED
  * user, and a named exception when there is none.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+ * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
  */
 
 declare(strict_types=1);

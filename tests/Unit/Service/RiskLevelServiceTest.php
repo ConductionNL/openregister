@@ -56,7 +56,7 @@ class RiskLevelServiceTest extends TestCase {
 	/**
 	 * A file whose only personal data is a licence plate reads medium, not the unrecognised-type default.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/file-risk-classification/spec.md
+	 * @spec openspec/specs/file-risk-classification/spec.md
 	 */
 	public function testComputeRiskLevelReturnsMediumForALicencePlateAlone(): void {
 		$this->entityRelationMapper->method('findEntitiesForFile')->willReturn([

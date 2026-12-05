@@ -2,7 +2,7 @@
 
 ### Requirement: Fuzzy search with pg_trgm integration
 
-The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=true` parameter is explicitly set AND the PostgreSQL `pg_trgm` extension is available. Fuzzy search MUST use the `similarity()` function on the `_name` column with a threshold of `0.1`. When fuzzy search is active, a `_relevance` score column MUST be available for sorting. Every magic table's `_name` column MUST additionally be backed by a `pg_trgm` GIN index (`USING GIN (_name gin_trgm_ops)`), created automatically at table-creation and sync time whenever the platform is PostgreSQL and the `pg_trgm` extension is available — this makes both the `_fuzzy=true` `similarity()` path and the always-on `ILIKE`-based `_name` matching in ordinary (non-fuzzy) full-text search index-backed rather than a sequential scan. The query logic (`MagicSearchHandler.buildSearchConditionSql()` / `applyFullTextSearch()`) is unchanged by the index's presence — only its execution plan improves.
+The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=true` parameter is explicitly set AND the PostgreSQL `pg_trgm` extension is available. Fuzzy search MUST use the `similarity()` function on the `_name` column with a threshold of `0.1`. When fuzzy search is active, a `_relevance` score column MUST be available for sorting. Every magic table's `_name` column MUST additionally be backed by a `pg_trgm` GIN index (`USING GIN (_name gin_trgm_ops)`), created automatically at table-creation and sync time whenever the platform is PostgreSQL and the `pg_trgm` extension is available. The index serves a query that matches `_name` itself (`_name ILIKE '%term%'`, `similarity(_name, …)`). The query logic (`MagicSearchHandler.buildSearchConditionSql()` / `applyFullTextSearch()`) is unchanged by this change: `_search` still ORs `LOWER(col) LIKE` over every string property plus the tsvector branches, so it does not use the index yet (measured 2026-11-25, see tasks 5.4). Making `_search` index-backed changes either what it reads or what every string column costs to write; that is a follow-up change, not this one.
 
 #### Scenario: Fuzzy search enabled with pg_trgm
 - **GIVEN** PostgreSQL database with `pg_trgm` extension installed
@@ -29,11 +29,11 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - **THEN** `hasPgTrgmExtension()` MUST return `false` (cached for request lifetime)
 - **AND** the search MUST fall back to ILIKE-only matching without error
 
-#### Scenario: `_name` search is index-backed on PostgreSQL with pg_trgm
+#### Scenario: A `_name` match is index-backed on PostgreSQL with pg_trgm
 - **GIVEN** a magic table with 80,000+ rows, PostgreSQL, and `pg_trgm` installed
-- **WHEN** `?_search=<rare term>` is executed against `_name`
+- **WHEN** a query matches `_name ILIKE '%<rare term>%'`
 - **THEN** the query plan MUST use the `{table}_name_trgm_idx` GIN index (not a sequential scan)
-- **AND** this MUST hold whether or not `_fuzzy=true` is set, since the index accelerates both the plain `ILIKE` and the `similarity()` conditions on `_name`
+- **AND** `?_search=` keeps its current query and results; it is not required to use the index (it ORs unindexed branches)
 
 #### Scenario: Index absent gracefully degrades to unindexed matching
 - **GIVEN** PostgreSQL without `pg_trgm`, or MariaDB/SQLite

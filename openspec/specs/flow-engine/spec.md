@@ -1466,3 +1466,156 @@ property names as `changedFields`.
 - **WHEN** an update event arrives without the previous version of the object
 - **THEN** no run is queued, because nothing proves a watched field changed
 - @e2e exclude {engine-internal; covered by the listener unit test in task 2.1}
+
+### Requirement: A flow step type can require a named right
+
+A node type SHALL be able to declare, per step configuration, a right from
+Open Register's action matrix that an author needs to use it, and an
+administrator SHALL be able to mark any node type as requiring a right or lift
+a node's own declaration. The administrator's choice SHALL take precedence.
+The built-in steps that send e-mail, notifications or Talk messages, and the
+object-write step when it deletes, SHALL declare rights.
+
+#### Scenario: an administrator restricts another app's step
+
+- **GIVEN** an administrator on the action rights settings screen
+- **WHEN** they mark node type `openconnector.source-call` as requiring `flow.node.source-call` and grant it to group `integration-builders`
+- **THEN** `GET /api/flow/node-catalog` for a planner outside that group lists the source-call step with `locked: true` and `requiresRight: "flow.node.source-call"`
+- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+
+### Requirement: A flow with a restricted step is saved only by someone who holds its right
+
+Creating, importing, updating, drafting, publishing or adopting a flow SHALL be
+refused with 403 when the new definition, or the stored definition of the flow
+being changed, contains a step whose right the caller does not hold. The
+refusal SHALL name the step type and the right. Administrators SHALL pass.
+Running a stored flow SHALL NOT be affected.
+
+#### Scenario: a planner cannot save an e-mail step without the right
+
+- **GIVEN** a planner who holds `flow.create` but not `flow.node.send-email`
+- **WHEN** they call `POST /api/flows` with a flow containing an `openregister.send-email` step
+- **THEN** the response is 403 and its message names `openregister.send-email` and `flow.node.send-email`, and no flow is stored
+- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+
+#### Scenario: editing a powerful flow is refused too
+
+- **GIVEN** a stored flow with an e-mail step, built by an administrator
+- **WHEN** the same planner calls `PUT /api/flows/{id}` changing only its name
+- **THEN** the response is 403 naming `flow.node.send-email`, and the flow is unchanged
+- @e2e exclude {specified only; task 2.1 adds FlowControllerTest, task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+
+### Requirement: The action rights are administered and published
+
+An administrator SHALL be able to read and change which groups hold each of
+Open Register's action rights, including node rights, through
+`/api/settings/action-rights` and a settings screen. A right a node declares
+SHALL be added to the matrix, granted to administrators, when absent, without
+changing any existing entry. `GET /api/permissions` SHALL list every action
+right with its app, its description and the node types that require it.
+
+#### Scenario: an upgrade keeps an administrator's choices
+
+- **GIVEN** an instance where an administrator narrowed `flow.create` to group `flow-authors`
+- **WHEN** Open Register is upgraded to the release with node rights
+- **THEN** `GET /api/settings/action-rights` shows `flow.create` still granted to `flow-authors`, and `flow.node.send-email` granted to administrators
+- @e2e exclude {specified only; task 3.1 adds the repair test, task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+
+#### Scenario: the catalogue shows a node right
+
+- **GIVEN** any signed-in user
+- **WHEN** they call `GET /api/permissions`
+- **THEN** `actions` contains `flow.node.send-email` with app `openregister` and node type `openregister.send-email`
+- @e2e exclude {specified only; task 3.3 adds PermissionsControllerTest, task 4.1 adds tests/e2e/ci/flow-node-rights.spec.ts}
+
+### Requirement: A calendar trigger starts a flow at a date held on a record
+
+The engine SHALL offer the trigger node type `openregister.trigger-calendar`. Its config names a register, a schema, a `date` or `date-time` property of that schema, an `offset` as an ISO 8601 duration (negative for before the date), and optionally a `workingCalendar`. For every record of the schema with a value in that property, the trigger SHALL queue one run at the date plus the offset, with the record as the run's subject.
+
+When a `workingCalendar` is named, the offset SHALL be counted in that calendar's working time, and a moment that lands outside working hours SHALL move to the next opening. A changed date SHALL move the moment, a cleared date or a deleted record SHALL remove it, and one date value SHALL start at most one run. Moments that passed before the trigger was enabled SHALL NOT fire.
+
+The run SHALL execute as the `runAs` declared on the node, as a schedule trigger does. A calendar trigger without a resolvable `runAs` SHALL be refused on save.
+
+#### Scenario: A reminder a month before the contract ends
+- **GIVEN** a calendar trigger on schema `contracten` with date property `einddatum` and offset `-P30D`
+- **AND** a contract whose `einddatum` is 31 March 2027
+- **WHEN** the clock reaches 1 March 2027
+- **THEN** one run is queued with that contract as its subject
+- **AND** no second run is queued for the same `einddatum`
+- @e2e exclude clock-driven background job, covered by clock-controlled unit tests
+
+#### Scenario: A moved end date moves the reminder
+- **GIVEN** the trigger above and a contract whose reminder is due on 1 March 2027
+- **WHEN** a user changes `einddatum` to 30 June 2027 before 1 March
+- **THEN** no run is queued on 1 March 2027
+- **AND** one run is queued on 31 May 2027
+- @e2e exclude clock-driven background job, covered by clock-controlled unit tests
+
+#### Scenario: A cleared date or a deleted record cancels the run
+- **GIVEN** two contracts with a reminder due next week
+- **WHEN** a user clears `einddatum` on the first and deletes the second
+- **THEN** neither contract gets a run
+- @e2e exclude clock-driven background job, covered by clock-controlled unit tests
+
+#### Scenario: An offset counted in working days skips the weekend and a holiday
+- **GIVEN** a calendar trigger with offset `-P5D` and the working calendar `gemeente-standaard`, on which Monday 5 April 2027 is a holiday
+- **AND** a record whose date is Friday 9 April 2027
+- **WHEN** the moment is computed
+- **THEN** it is Thursday 1 April 2027 at the calendar's opening time, five working days before the date
+- @e2e exclude date arithmetic, covered by unit tests on the working-time calculator
+
+#### Scenario: Enabling a trigger does not fire for dates already past
+- **GIVEN** a schema with three records whose moment lies in the past and one whose moment lies next week
+- **WHEN** an author enables a calendar trigger on it
+- **THEN** no run is queued for the three past moments
+- **AND** the flow reports that 3 moments before enabling were skipped
+- **AND** the fourth record gets its run next week
+- @e2e exclude clock-driven background job, covered by clock-controlled unit tests
+
+#### Scenario: A calendar trigger on a property that is not a date is refused
+- **GIVEN** a calendar trigger whose `dateProperty` names the text property `omschrijving`
+- **WHEN** the flow is saved
+- **THEN** the save is refused with a message naming `omschrijving` and the date types it accepts
+- @e2e exclude engine-internal config validation, covered by the node's unit tests
+
+### Requirement: An incoming-webhook trigger starts a flow from a signed call by another system
+
+The engine SHALL offer the trigger node type `openregister.trigger-webhook`. Saving the node SHALL give it an address `POST /api/flows/hooks/{token}`, where the token is random and names nothing about the flow, and a signing secret that is shown once and stored encrypted.
+
+A call SHALL be accepted only when the header `X-OpenRegister-Signature` holds the HMAC-SHA256 of the raw body under the trigger's secret. The check SHALL run before anything is read from the body or queued. An accepted call SHALL queue one run with the parsed JSON body as its input, executing as the `runAs` declared on the node, and SHALL answer `202 Accepted` with the run's id. The body is data: no part of it is evaluated as an expression or a node config.
+
+A call with a bad or missing signature, an unknown token, or a disabled flow SHALL be answered with the same `404 Not Found` and SHALL leave no run. A body over 1 MB SHALL be answered with `413`. A call repeating an `X-Delivery-Id` seen in the last 24 hours SHALL return the first call's run id and queue nothing. The route SHALL carry Nextcloud's rate limiter.
+
+#### Scenario: A signed call starts a run
+- **GIVEN** a flow with an incoming-webhook trigger whose `runAs` is the account `betalingen`
+- **WHEN** the payment provider posts `{"order": "A-1042", "status": "paid"}` to the trigger's address with a valid signature
+- **THEN** the answer is `202 Accepted` with the id of a new run
+- **AND** the run's input is that body and the run executes as `betalingen`
+- @e2e exclude a server-to-server call with no screen, covered by API tests
+
+#### Scenario: A call with a wrong signature leaves no trace in the flow
+- **GIVEN** the same flow
+- **WHEN** a caller posts a body with a signature made under another secret
+- **THEN** the answer is `404 Not Found`, the same as for an address that does not exist
+- **AND** no run is queued
+- @e2e exclude a server-to-server call with no screen, covered by API tests
+
+#### Scenario: A repeated delivery returns the first run
+- **GIVEN** a call with `X-Delivery-Id: 7f3a` that started run `R1` ten minutes ago
+- **WHEN** the provider retries the same call with the same delivery id
+- **THEN** the answer is `202 Accepted` naming `R1`
+- **AND** no second run is queued
+- @e2e exclude a server-to-server call with no screen, covered by API tests
+
+#### Scenario: A disabled flow refuses calls
+- **GIVEN** a flow with an incoming-webhook trigger that an author has disabled
+- **WHEN** a correctly signed call arrives
+- **THEN** the answer is `404 Not Found` and no run is queued
+- @e2e exclude a server-to-server call with no screen, covered by API tests
+
+#### Scenario: The secret is shown once and can be rotated
+- **GIVEN** an author saving a new incoming-webhook trigger
+- **WHEN** the save completes
+- **THEN** the editor shows the address and the secret once
+- **AND** a later read of the flow returns the address but not the secret
+- **AND** after the author rotates the secret, a call signed with the old one is refused

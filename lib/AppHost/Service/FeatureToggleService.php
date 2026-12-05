@@ -43,6 +43,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\FeatureTogglesInterface;
 use OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -54,7 +55,7 @@ use Throwable;
  *
  * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
  */
-class FeatureToggleService {
+class FeatureToggleService implements FeatureTogglesInterface {
 
 	/**
 	 * The app-config key the instance overrides live under, as a JSON object.

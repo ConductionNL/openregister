@@ -2169,6 +2169,9 @@ Service/ConfigurationDeployment/ConfigurationExplainer.php,127,Service,Configura
 Service/ConfigurationDeployment/ConfigurationKeyRegistry.php,103,Service,Configuration,Configuration/Service/ConfigurationDeployment/ConfigurationKeyRegistry.php,0,,Configuration
 Service/ConfigurationDeployment/ConfigurationLayer.php,28,Service,Configuration,Configuration/Service/ConfigurationDeployment/ConfigurationLayer.php,0,,Configuration
 Service/ConfigurationDeployment/ConfigurationSeedService.php,,Service,,,,,Configuration
+Service/ConfigurationDeployment/SeedActionProviderInterface.php,,Service,,,,,Configuration
+Service/ConfigurationDeployment/SeedActionProviderRegistry.php,,Service,,,,,Configuration
+Service/ConfigurationDeployment/RegisterSeedActionProvidersEvent.php,,Service,,,,,Configuration
 Service/ConfigurationDeployment/ConfigurationSnapshot.php,39,Service,Configuration,Configuration/Service/ConfigurationDeployment/ConfigurationSnapshot.php,0,,Configuration
 Service/ConfigurationDeployment/ConfigurationValueStore.php,155,Service,Configuration,Configuration/Service/ConfigurationDeployment/ConfigurationValueStore.php,0,,Configuration
 Service/ConfigurationDeployment/DeploymentPreviewService.php,138,Service,Configuration,Configuration/Service/ConfigurationDeployment/DeploymentPreviewService.php,0,,Configuration
@@ -5365,6 +5368,7 @@ Kernel/Contracts/Core/TranslationCompletenessBatchInterface.php,,Kernel,,,,,Core
 Service/RedactionPolicy/DetectionPolicy.php,,Service,,,,,Configuration
 Service/RedactionPolicy/AlwaysMatchOverride.php,,Service,,,,,Configuration
 Kernel/Contracts/DetectionPolicyInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/FeatureTogglesInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AlwaysMatchOverrideInterface.php,,Kernel,,,,,Kernel
 Listener/MailMessageLinksListener.php,,Listener,,,,,Integrations
 Service/EmailLinkReconciler.php,,Service,,,,,Integrations

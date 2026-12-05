@@ -48,14 +48,24 @@
 
 ## JS (coordinated @conduction/nextcloud-vue change — reference only)
 
-- [ ] Formalise `registerIntegration()` as the render-surface half of the leaf (not run: a nextcloud-vue change)
+- [x] Formalise `registerIntegration()` as the render-surface half of the leaf
       contract; require the JS id to equal the server descriptor id.
       (Coordinated @conduction/nextcloud-vue change — out of scope for this repo.)
-- [ ] Extend the `integration-parity` gate to correlate the server descriptor (not run: lives in hydra and nextcloud-vue)
+      — 2026-12-05 (or-12): nextcloud-vue#2841. `registerIntegration()` reads
+      `openregister.integrations.leaves` from the capabilities and warns when
+      the server announces leaves for the descriptor's `requiredApp` and none
+      carries its id; it still registers (`src/integrations/leafParity.js`,
+      `tests/integrations/leafParity.spec.js`, 8 tests).
+- [x] Extend the `integration-parity` gate to correlate the server descriptor
       with the JS registration cross-app. (The canonical gate-24 lives in
       hydra `scripts/run-hydra-gates.sh` + the JS check in nextcloud-vue; the
       openregister wrapper only delegates to it. Follow-up in those repos —
       not edited here.)
+      — Checked 2026-12-05 (or-12): nextcloud-vue's `scripts/check-integration-parity.js`
+      has the ADR-066 server↔JS half (WARN-only); run through this repo's
+      `scripts/check-integration-parity.sh` it correlated 24 server leaf faces
+      against 27 JS registrations, matched 18 ids and named the 6 server
+      providers with no JS face.
 
 ## Tests
 

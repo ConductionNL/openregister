@@ -129,7 +129,7 @@ class OdtWriter implements OdtWriterInterface {
 	 * @throws RuntimeException When the package cannot be written.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function fromHtml(string $html, bool $landscape, ?OdtHouseStyle $houseStyle = null): string {
 		$converter = new HtmlToOdt();
@@ -301,7 +301,7 @@ class OdtWriter implements OdtWriterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	private function fontFaces(?OdtHouseStyle $houseStyle): string {
 		$fonts = ($houseStyle?->fonts() ?? []);
@@ -328,7 +328,7 @@ class OdtWriter implements OdtWriterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	private function fontName(?OdtHouseStyle $houseStyle, string $role): string {
 		$font = $houseStyle?->bodyFont;

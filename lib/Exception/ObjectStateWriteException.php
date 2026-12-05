@@ -153,7 +153,7 @@ class ObjectStateWriteException extends Exception {
 	 *
 	 * @return self The refusal.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	public static function preserved(ObjectEntity $object): self {
 		$marker = new ObjectStateMarker(marker: ($object->getTmlo() ?? []));

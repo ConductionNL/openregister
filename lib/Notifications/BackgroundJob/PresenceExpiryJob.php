@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+ * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+ * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
  */
 class PresenceExpiryJob extends TimedJob {
 
@@ -93,7 +93,7 @@ class PresenceExpiryJob extends TimedJob {
 	 * QueuedJob/TimedJob contract; this job sweeps on a clock and takes no
 	 * argument.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
 	protected function run($argument): void {
 		try {

@@ -502,7 +502,7 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/tasks.md
 	 */
 	public function testAnAuthenticatedReadIsABroadcastNotTheOwnerAlone(): void {
 		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);

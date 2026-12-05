@@ -71,7 +71,7 @@ final class ArchivalDeclarationRefusals {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function checkMdtoMapping(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ElementMappingValidatorInterface::ANNOTATION_KEY);

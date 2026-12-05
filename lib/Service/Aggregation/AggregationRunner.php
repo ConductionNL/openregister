@@ -3098,7 +3098,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	private function addPreservedPredicate(NativeAggregationQuery $query, Schema $schema): void {
 		if ($schema->isPreservationEnabled() === false) {

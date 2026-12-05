@@ -1703,6 +1703,86 @@ a persistent webhook.
 - **THEN** nothing SHALL be sent
 - **AND** the reason SHALL be logged
 
+### Requirement: A rule can fire when a note is added
+
+`x-openregister-notifications` SHALL accept the trigger `noteAdded`, which
+fires when a note is added to an object of the schema, optionally restricted
+to `public` or `internal` notes. A delivery for this trigger SHALL NOT reach the
+note's author and SHALL NOT reach anyone who cannot read the object. Templates
+SHALL be able to use the note's author and a plain-text excerpt of at most 140
+characters.
+
+#### Scenario: a watcher hears about a new comment
+
+- **GIVEN** a task schema with a `noteAdded` rule addressing `watchers` on the nc-notification channel
+- **AND** a colleague who watches task "Replace boiler" and can read it
+- **WHEN** a planner posts `POST /api/objects/{register}/{schema}/{id}/notes` with a message on that task
+- **THEN** the colleague receives a notification naming the planner and the task, linking to the task
+- **AND** the planner receives no notification for their own note
+- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
+
+#### Scenario: a watcher who lost access is not told
+
+- **GIVEN** the same rule and a watcher whose read access to the task was removed
+- **WHEN** a note is added to the task
+- **THEN** that watcher receives nothing
+- @e2e exclude {specified only; task 1.3 adds the dispatcher test, task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
+
+### Requirement: A rule can address the people behind referring objects
+
+`x-openregister-notifications` SHALL accept a recipient kind `referrers` that
+names a register, a schema and a property. It SHALL find the objects of that
+schema whose property refers to the triggering object, or to the objects the
+triggering object points at through an optional `of` property, and SHALL
+resolve a nested recipient block of any other kind against each of them. It
+SHALL read at most 200 referring objects and SHALL record when it stopped at
+that cap. A person it reaches SHALL be told only when they can read the
+triggering object.
+
+#### Scenario: organisations using an application hear about a new version
+
+- **GIVEN** a `moduleVersion` rule `module-version-published` with a `referrers` recipient of `of: module`, schema `usage`, property `module`, and nested `object-acl` with `read`
+- **AND** two `usage` objects pointing at module "Zaaksysteem X", readable by the members of two municipalities
+- **WHEN** a supplier creates a new `moduleVersion` for "Zaaksysteem X"
+- **THEN** the members of both municipalities receive the new version notification
+- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
+
+#### Scenario: a nested referrers block is refused
+
+- **GIVEN** a functional administrator importing a schema
+- **WHEN** a rule's `referrers` recipient nests another `referrers` block
+- **THEN** the import reports the rule invalid, naming `recipients`
+- @e2e exclude {specified only; task 2.1 adds the validator tests, task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
+
+### Requirement: Every dispatch of a declared notification leaves a readable record
+
+A notification declaration MAY carry a `key`. Each evaluation of a declared notification for one object event SHALL write one automation record with kind `notification`, the key, the notification slug, the schema, the object uuid, the event id, the time, counts per channel and an outcome `sent`, `partial`, `failed` or `skipped`, with the reason when skipped. The record SHALL NOT name recipients.
+
+#### Scenario: an app's automation shows its sends
+
+- **GIVEN** a schema with a notification declared with `key` `aut-7f3a`
+- **WHEN** an object event triggers it and two of three recipients are reached by mail
+- **THEN** `GET /api/automation-records?kind=notification&key=aut-` returns one record for that object with outcome `partial` and mail counts 2 sent, 1 failed
+- @e2e exclude {backend; task 3.1 adds a Newman case}
+
+#### Scenario: a duplicate is recorded as skipped
+
+- **GIVEN** the same notification with an idempotency key
+- **WHEN** the same event fires twice within the dedup window
+- **THEN** the second record has outcome `skipped` with reason `duplicate`
+- @e2e exclude {backend; covered by a unit test on the dispatcher}
+
+### Requirement: Automation records are read by key prefix under the object's read access
+
+`GET /api/automation-records` SHALL return automation records filtered by kind, key prefix, schema, object and time range, and SHALL return only records of objects the caller may read.
+
+#### Scenario: a reader sees only what they may read
+
+- **GIVEN** records for objects of a schema the caller may not read
+- **WHEN** the caller reads `GET /api/automation-records?key=aut-`
+- **THEN** those records are not returned
+- @e2e exclude {authorisation; covered by a controller test with a real RBAC fixture}
+
 ## Current Implementation Status
 - **Partially implemented -- in-app notifications**: `NotificationService` (`lib/Service/NotificationService.php`) exists and integrates with Nextcloud's `IManager` (INotificationManager). Currently limited to `configuration_update_available` notifications. `Notifier` (`lib/Notification/Notifier.php`) implements `INotifier` for formatting notifications with translations. Registered as a notifier service in `appinfo/info.xml`.
 - **Partially implemented -- webhook notifications**: `WebhookService` (`lib/Service/WebhookService.php`) handles outbound webhook delivery with HMAC signing, event filtering, and payload mapping. `WebhookEventListener` (`lib/Listener/WebhookEventListener.php`) listens for 55+ object/register/schema/configuration lifecycle events and triggers webhooks. Webhook entities stored via `WebhookMapper` with `organisation` field for multi-tenant scoping. Delivery logged in `WebhookLog`/`WebhookLogMapper`.

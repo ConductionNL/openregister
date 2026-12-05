@@ -3,7 +3,7 @@
 - [x] 1.1 Add an object file access guard that takes an object and an action (`read` or `update`), calls `PermissionHandler::hasPermission()` with the object entity, and refuses a read with 404 and a change by a reader with 403 (decision 4); verify with PHPUnit using a real `PermissionHandler` (group grant, `user:<uid>`, owner rule, conditional `match`, admin, anonymous, system operation)
 - [x] 1.2 Call the read guard from `FilesController::index()`, `show()`, `downloadById()`, `preview()`, `listVersions()` and the ZIP export, before any file lookup
 - [x] 1.3 Call the update guard from every change endpoint (create, save, createMultipart, update, delete, rename, labels, metadata, lock, unlock, restoreVersion, batch); copy checks read on source and update on target, move checks update on both
-- [ ] 1.4 Stop `ReadFileHandler::getFiles()` loading the object with `_rbac: false` on a person's request
+- [x] 1.4 Stop `ReadFileHandler::getFiles()` loading the object with `_rbac: false` on a person's request
   - Done at the controller instead: `index()` now runs the read guard before `getFiles()`. `ReadFileHandler::getFiles()` keeps `_rbac: false`, because apps call it as a trusted service (integriq's copy, exports) and the person's check belongs to the endpoint.
 - [x] 1.5 Resolve the parent object in `FilesController::resolveParentObjectForFile()` from the file's parent folder id, and refuse a person's download by id when no object owns that folder
 - [x] 1.6 Add a route walk test: every `files#` route in `appinfo/routes.php` that takes an object runs the guard; the test fails on a new route without it
@@ -47,8 +47,8 @@
 ## 6. Fleet impact
 
 - [x] 6.1 Search the fleet for `Open Registers` paths and direct `getUserFolder()` reads of OpenRegister folders on each app's `development` branch, and list each hit in the PR body
-- [ ] 6.2 Tell the pipelinq maintainers that the root-share workaround from openregister#4165 can go once this lands
-  - Open: for the coordinator, after merge.
+- [x] 6.2 Tell the pipelinq maintainers that the root-share workaround from openregister#4165 can go once this lands
+  - 2026-12-05 (or-12): told through COORDINATOR-QUEUE.md (NOTE or-12 object-files-follow-object-access 6.2); the change is on main.
 - [x] 6.3 Live check on a throwaway instance with integriq and Collabora CODE: an intake account saves a submission with attachments, a handler lists and downloads them, an admin lists them, a non-member gets 404, the post-handoff copy to the case succeeds, an update holder edits in Office and a read-only holder opens read-only, and folders from a pre-change install migrate with their file ids
 
 ## 7. Verification
