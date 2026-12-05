@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Notifications\Controller\Support;
 /**
  * The service bundles of the timeline entries API.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class TimelineEntriesControllerServices {
 	/**
@@ -34,7 +34,7 @@ final class TimelineEntriesControllerServices {
 	 * @param TimelineEntriesDomain     $domain     The domain bundle.
 	 * @param TimelineEntriesVisibility $visibility The internal or public flag and who may set it bundle.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function __construct(
 		public readonly TimelineEntriesDomain $domain,

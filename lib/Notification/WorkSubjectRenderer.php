@@ -132,7 +132,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function timelineMention(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();
