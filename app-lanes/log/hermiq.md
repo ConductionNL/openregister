@@ -20,3 +20,4 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T09:49:55Z OVERFLOW run start
 - 2026-12-05T09:49:55Z START OVERFLOW openregister/or-mcp-registration-event (hermiq migration; dossiq's unleased changes all deferred/externally blocked) branch app-lane/hermiq/or-mcp-registration-event-hermiq
+- 2026-12-05T09:58:28Z MERGED hermiq#2213 OVERFLOW openregister/or-mcp-registration-event: hermiq announces HermiqToolProvider on RegisterMcpToolProvidersEvent (alias kept only without the event); diff check green, live not run (sandbox refused PostgreSQL start)

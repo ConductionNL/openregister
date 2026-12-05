@@ -18,3 +18,6 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T09:45:27Z OVERFLOW run start
 - 2026-12-05T09:45:27Z START OVERFLOW openregister/scoped-api-tokens (or-12 NOTE BUG 09:43:05Z: scoped token refuses default-open schemas; then 4.1/4.2b) branch app-lane/filinq/scoped-api-tokens
+- 2026-12-05T09:57:33Z PR openregister#11899 OVERFLOW openregister/scoped-api-tokens: default-open token bug fixed, 4.1 ticked (e2e 4 passed live), 4.2b list+actorVia live; merge refused, MERGE PLEASE queued. Left open: 4.2b Newman, W.1, V.*
+- 2026-12-05T10:00:15Z openregister#11899 +Newman 30/30 (4.2b ticked); W.1 blocked (no route authenticates a Consumer), V.* process tasks left; change not archivable this run
+- 2026-12-05T10:00:34Z START OVERFLOW openregister/record-tasks-tab (3.2, then archive) branch app-lane/filinq/record-tasks-tab
