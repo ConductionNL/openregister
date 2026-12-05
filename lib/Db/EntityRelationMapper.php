@@ -724,7 +724,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	public function findEntitiesForAnonymization(int $fileId): array {
 		$qb = $this->selectFileEntities(fileId: $fileId);
-		$qb->addSelect('r.bases');
+		$qb->addSelect('r.bases', 'r.policy_match');
 		$qb->andWhere($qb->expr()->eq('r.skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
 			->orderBy('r.position_start', 'ASC');
 

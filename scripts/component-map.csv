@@ -5387,3 +5387,5 @@ Listener/MailMessageLinksListener.php,,Listener,,,,,Integrations
 Service/EmailLinkReconciler.php,,Service,,,,,Integrations
 Controller/RedactionPolicyLayersController.php,,Controller,,,,,Configuration
 Service/RedactionPolicy/PolicyLayers.php,,Service,,,,,Configuration
+Service/RedactionPolicy/ProfileApplier.php,,Service,,,,,Configuration
+Service/RedactionPolicy/RedactionProfileSourceInterface.php,,Service,,,,,Configuration
