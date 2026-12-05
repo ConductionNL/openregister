@@ -335,7 +335,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @return string|null The right.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	private function requiredRightOf(IFlowNode $node): ?string {
 		if (($node instanceof IFlowNodeRequiresRight) === false) {

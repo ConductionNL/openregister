@@ -61,7 +61,7 @@ interface ArchivalNominationServiceInterface {
 	 *
 	 * @return array<string, mixed> The nomination block that was written.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function nominate(ObjectEntity $object, Schema $schema): array;
 
@@ -74,7 +74,7 @@ interface ArchivalNominationServiceInterface {
 	 *
 	 * @return array<string, mixed> The nomination block that was written.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function recompute(NominationRecompute $request): array;
 	/**
@@ -85,8 +85,8 @@ interface ArchivalNominationServiceInterface {
 	 *
 	 * @return bool True when the schema calls this state an end.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function isTerminalState(Schema $schema, string $state): bool;
 }//end interface

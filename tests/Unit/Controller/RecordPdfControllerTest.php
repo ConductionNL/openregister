@@ -50,7 +50,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Exception\OfficeServerRequiredException
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 final class RecordPdfControllerTest extends TestCase {
 

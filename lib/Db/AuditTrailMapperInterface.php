@@ -193,7 +193,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return int The number of matching rows.
 	 *
-	 * @spec openspec/changes/audit-trail-list-counts-in-the-database/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.1
 	 */
 	public function countTrail(array $filters): int;
 

@@ -87,7 +87,7 @@ class SearchResultDeclarations {
 	 *
 	 * @return ReferenceCardDeclaration|null The card.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function cardFor(int $schemaId): ?ReferenceCardDeclaration {
 		$schema = $this->schemaOf(schemaId: $schemaId);

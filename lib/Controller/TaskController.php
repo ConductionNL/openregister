@@ -490,7 +490,7 @@ class TaskController extends Controller {
 	 *
 	 * @return TaskInboxOrder The order.
 	 *
-	 * @spec openspec/changes/task-inbox-open-first/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
 	 */
 	private function inboxOrder(ListQuery $query): TaskInboxOrder {
 		return new TaskInboxOrder(
