@@ -273,3 +273,4 @@ openregister#11574 4cd931c86e4c86a73cc752381e5413b9d24329aa auto-park: sbom: pac
 openregister#11570 8b1573f6ffda1313c3fee32a29f0b137c7f80db6 auto-park: sbom: package-lock.json changed without sbom.cdx.json
 openregister#11640 ac213be150fa2b7c8b3851359dffdd30f87286ed auto-park: sbom: package-lock.json changed without sbom.cdx.json
 openregister#11901 9a3524e9ba886fc73bb73d21519b502fb5460c3d precheck-red alone on main: OCA\OpenRegister\Tests\Unit\Architecture\ContractIsALeafTest::testKernelContractsNameNoDbClassBeyondTheShrinki;OCA\OpenRegister\Tests\Unit\Architecture\D1InterfaceBindingsTest::testNoOtherComponentNamesTheClass w
+openregister#11894 8497c9cbfaf760f6eedf03b0516367169c9905f4 precheck-red alone on main: OCA\OpenRegister\Tests\Unit\Service\File\MalwareScanCoverageTest::testEveryFileWriterIsAnUploadPathOrNamedAsNo

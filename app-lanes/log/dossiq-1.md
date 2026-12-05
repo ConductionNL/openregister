@@ -1,0 +1,8 @@
+# dossiq-1 log
+PHASE 1 BUILD
+- 2026-12-05T12:07:12Z START method-decomposition branch app-lane/dossiq-1/method-decomposition
+- 2026-12-05T12:21:46Z MERGED method-decomposition build dossiq#8248 (ac8d0227): stale suppression gone, legacy tasks reconciled, delta spec rewritten, ZgwService class split carried to new change zgw-service-split-by-concern
+PHASE 2 BOARD COMPARISON
+- 2026-12-05T12:22:04Z PHASE 2 done: no screens in method-decomposition (screens.md: pure refactor)
+PHASE 3 TESTING
+- 2026-12-05T12:52:22Z TESTING: live stack up (NC 34.0.6, PG 16.14, OR main 7be036de, dossiq ac8d0227); check:strict red on development drift outside the ZGW surface (phpcs 5, phpmd 24, psalm env, phpstan 1, phpunit 17F+1E none in ZGW); ZGW surface clean but one phpcs (ApiCredentialResolver \OC::$server) fixed on branch app-lane/dossiq-1/method-decomposition-testing

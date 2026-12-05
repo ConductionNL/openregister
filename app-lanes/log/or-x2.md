@@ -1,0 +1,24 @@
+- 2026-12-05T11:59:09Z PHASE 1 BUILD (or-x2 overflow lane, scope per or-x2.txt)
+- 2026-12-05T11:59:09Z START draft-creation-side-effects branch app-lane/or-x2/draft-creation-side-effects (only 5.1 open)
+- 2026-12-05T12:07:45Z START object-write-templates-nested-fields branch app-lane/or-x2/archive-batch-1 (all ticked, archive only)
+- 2026-12-05T12:07:45Z START a-translatable-string-column-is-text branch app-lane/or-x2/archive-batch-1 (all ticked, archive only)
+- 2026-12-05T12:07:45Z START retention-linked-destruction-conflict branch app-lane/or-x2/retention-linked-destruction-conflict (4.2 e2e spec open)
+- 2026-12-05T12:18:46Z MERGED retention-linked-destruction-conflict openregister#11925 (finder magic-table fix + e2e 3 passed on PG16); archive pending
+- 2026-12-05T12:21:42Z START shipped-flow-update-is-published (2.4 live) on app-lane/or-x2/archive-batch-1
+- 2026-12-05T12:21:42Z ARCHIVED openregister#11926: shipped-flow-update-is-published (2.4 live green: v2 published by nobody, v1 deprecated), retention-linked-destruction-conflict, object-write-templates-nested-fields, a-translatable-string-column-is-text
+- 2026-12-05T12:23:07Z ARCHIVED openregister#11927: kvk-team-today-roster, show-refuses-an-object-of-another-schema, example-set-objects-in-the-set-organisation (all ticked, code on main)
+- 2026-12-05T12:24:48Z START clients-vault-event-flow-triggers (1.3 live) + calculation-pick-operator (archive) on app-lane/or-x2/archive-batch-3
+- 2026-12-05T12:24:48Z ARCHIVED openregister#11928: clients-vault-event-flow-triggers (Vault group live, 133 triggers), calculation-pick-operator
+- 2026-12-05T12:27:39Z START registry-subscriptions branch app-lane/or-x2/registry-subscriptions (4.2 e2e)
+- 2026-12-05T12:27:39Z MERGED registry-subscriptions openregister#11929 (api-direct e2e 6 passed on PG16, lens verified live); archive pending
+- 2026-12-05T12:33:35Z START platform-caldav-backend branch app-lane/or-x2/platform-caldav-backend (2.1 e2e)
+- 2026-12-05T12:33:35Z MERGED openregister#11932: calendar feed + platform calendar were empty on magic tables, fixed; 2.1 stays open (NC AppCalendar reads search() rows as Sabre components, ours returns Manager rows)
+- 2026-12-05T12:36:04Z START reimport-real-register-configuration branch app-lane/or-x2/reimport-real-register-configuration
+- 2026-12-05T12:36:04Z ARCHIVED openregister#11936: reimport-real-register-configuration (4.2 live with portaliq; 3.3 DECISION conservative), registry-subscriptions
+- 2026-12-05T12:37:56Z TEST npm run lint on main 5010e041: 0 errors, 828 warnings (pre-existing). composer check:strict running (phpmd stage). Skipped as too deep for this run: external-register-view-leaf 3.1 (needs integriq + source + stub), calendar-change-recomputes-timers 3.2 (no timer-history read API)
+- 2026-12-05T12:52:59Z TEST composer check:strict on main: exit 1 (none from my changes; breakdown in openregister#11954)
+- 2026-12-05T12:52:59Z ARCHIVED openregister#11954: draft-creation-side-effects (5.1 strict recorded)
+- 2026-12-05T12:52:59Z RUN SUMMARY or-x2: merged #11925 #11926 #11927 #11928 #11929 #11932 #11936 #11954; 14 changes archived; open with blockers: platform-caldav-backend 2.1 (CalDAV shape, NOTE queued). Next run: continue with free changes from the ends of or-12..or-01 (OVERFLOW-style).
+- 2026-12-05T13:00:35Z run 2 start (continuing overflow; free changes not in any log)
+- 2026-12-05T13:00:35Z START OVERFLOW openregister/search-over-history-and-an-administered-dictionary (all ticked, archive only) branch app-lane/or-x2/archive-batch-4
+- 2026-12-05T13:00:35Z START OVERFLOW openregister/or-flow-object-write-node (4.1 live via flow UI, 4.2) branch app-lane/or-x2/or-flow-object-write-node

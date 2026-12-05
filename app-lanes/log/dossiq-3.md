@@ -2,3 +2,23 @@
 PHASE 1 BUILD
 - 2026-12-05T11:32:24Z START starter-content-and-templates branch app-lane/dossiq-3/starter-content-and-templates (+ nextcloud-vue app-lane/dossiq-3/starter-content-and-templates-nextcloud-vue)
 - 2026-12-05T11:45:20Z MERGED nextcloud-vue#2857 (starter-content-and-templates 7.2 library half: templateSource on the note composer/notes widget, create.template on the tasks widget)
+- 2026-12-05T12:08:05Z MERGED dossiq#8239 starter-content-and-templates 7.2 (note templates on the case; content-templates scoped by ?case=). 7.2 stays open: approval template is decidiq's (raised in its route); dossiq lockfile moves to the next nextcloud-vue -dev.N carrying #2857.
+- 2026-12-05T12:09:28Z START gate-23-exceptions-retired branch app-lane/dossiq-3/gate-23-exceptions-retired
+- 2026-12-05T12:10:30Z MERGED dossiq#8240 gate-23-exceptions-retired: decided (option C, sunsets kept, OR definition-driven lifecycle first), tasks.md written; open: 2.1 StateMachineService retirement (own reviewed change), 2.2/2.3 live/6.4-gated, 3.1 Jan 2027, 4.1 openregister change
+- 2026-12-05T12:12:15Z MERGED dossiq#8242 starting-documents-follow-the-house-style 6 ticked (done by workspace-demo#121); change ready for ARCHIVE
+- 2026-12-05T12:14:51Z START contacts-domain branch app-lane/dossiq-3/contacts-domain (+ openregister app-lane/dossiq-3/contacts-domain-openregister, pipelinq app-lane/dossiq-3/contacts-domain-pipelinq): 4.2 the agent panel's elsewhere caller opens the owning app's page
+- 2026-12-05T12:25:28Z MERGED openregister#11924 (identifier match answers the owning app's deep link), pipelinq#4643 (agent panel links it), dossiq#8251 (kvkNumber identifier annotation) for contacts-domain 4.2; 4.2 stays open: BSN person match blocked by explicit reveal (decision queued)
+- 2026-12-05T12:27:15Z BUILD done for what is buildable this run. Merged: nextcloud-vue#2857, dossiq#8239 #8240 #8242 #8251, openregister#11924, pipelinq#4643. Still open with a blocker line or a queue note: case-mail (upstream Mail), dossiq-delivers-nothing (when commissioned), capability rows 1.11 (dossiq side, not started) 1.13/1.21 (external), tenancy 6.4/6.14 (person), migrate-committees T4 (deferred), hermiq 5.4 (real model), e2e-citation 5.2/6.3, a-request-form 3.3 (drain), ui-facing 7b (1.0), retire-cmmn 3.2 (group 2 report), inspection 5 (next release), frankendesk x3 (lane FD), decisions-to-decidiq (Q-L6-4), contacts 4.2 (BSN decision), cases-archival 4.1 (live instances), starter-content 7.2 (approval in decidiq), gate-23 2.x-4.x. Leased by others: competitor-parity, voorbeeldzaken.
+PHASE 2 BOARD COMPARISON
+- 2026-12-05T12:28:45Z run 2 started (session_01D6npeRSX1kFECmjVVZ6My9), continuing PHASE 1 BUILD. Remaining open tasks are blocked/live/archive-time except capability-rows 1.11.
+- 2026-12-05T12:28:45Z START capability-rows-say-the-whole-capability branch app-lane/dossiq-3/capability-rows-say-the-whole-capability (+ integriq app-lane/dossiq-3/capability-rows-say-the-whole-capability-integriq, nextcloud-vue app-lane/dossiq-3/capability-rows-say-the-whole-capability-nextcloud-vue): 1.11 live registry lookup
+- 2026-12-05T12:29:09Z MERGED dossiq#8253 board pass: Notes tab composer without template (DqCaseNotes); the timeline note card already offers OR text blocks
+PHASE 3 TESTING
+- 2026-12-05T12:31:53Z TESTING: npm run lint on development 97a02663: 0 errors (5 warnings). composer check:strict running. ARCHIVE prepared: dossiq#8254 (starting-documents-follow-the-house-style), merges after the gate.
+- 2026-12-05T12:38:21Z TESTING: composer check:strict on development 97a02663: lint + refusal-grounds pass; phpcs 5, phpmd (StartingDocumentStyler @), psalm 1854 (mostly MissingOverrideAttribute) red, inherited; phpstan 1 + PHPUnit 1 error (of 20844) fixed in dossiq#8256 (merged). npm run lint 0 errors. No e2e spec added or touched by this lane.
+PHASE 4 ARCHIVE
+- 2026-12-05T12:38:21Z MERGED dossiq#8254 archive starting-documents-follow-the-house-style (only change in scope with every task ticked)
+DONE
+- 2026-12-05T12:46:57Z MERGED nextcloud-vue#2861 (party picker shows an exact lookup's notice), dossiq#8259 capability-rows 1.11 (KvK + BSN exact lookups ask OpenRegister's KvK/BRP leaves, take over, notice when no registry). integriq not needed (OpenRegister already carries the lookups). capability-rows left open: 1.13 Office add-ins (integriq), 1.21 eIDAS (integriq); lockfile moves with next nextcloud-vue -dev.N.
+- 2026-12-05T12:48:58Z MERGED dossiq#8261 (capability-rows 1.21 provided by integriq+portaliq; 1.13 waits on integriq's Office pane decision). BUILD done: every other open task in scope is blocked, live-only (TESTING) or archive-time.
+PHASE 2 BOARD COMPARISON

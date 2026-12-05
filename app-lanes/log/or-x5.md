@@ -1,0 +1,18 @@
+- 2026-12-05T12:06:17Z PHASE 1 BUILD (or-x5 overflow lane, scope per or-x5.txt)
+- 2026-12-05T12:06:17Z START or-flow-scheduled-trigger branch app-lane/or-x5/or-flow-scheduled-trigger-hermiq (only hermiq findAll fix open)
+- 2026-12-05T12:06:17Z START organisation-capability-halt branch app-lane/or-x5/organisation-capability-halt-hermiq (only 3.1 hermiq open)
+- 2026-12-05T12:06:17Z START a-file-text-read-for-consuming-apps (only 3.1 hydra-gates contracts open)
+- 2026-12-05T12:09:02Z MERGED or-flow-scheduled-trigger + organisation-capability-halt openregister#11922 (last tasks done in hermiq #45/#71, #2206/#2208; all tasks ticked)
+- 2026-12-05T12:09:02Z PR a-file-text-read-for-consuming-apps .github#1022 (3.1 contract shipped; merge refused, MERGE PLEASE queued)
+- 2026-12-05T12:10:13Z ARCHIVED openregister#11923: or-flow-scheduled-trigger, organisation-capability-halt
+- 2026-12-05T12:11:10Z START file-hits-open-in-their-app branch app-lane/or-x5/file-hits-open-in-their-app (3.1 live with filinq)
+- 2026-12-05T12:33:41Z MERGED file-hits-open-in-their-app filinq#2676 (filinq bound no deep link listener; live red fixed) + openregister#11933 (3.1 ticked live, ARCHIVED)
+- 2026-12-05T12:35:48Z START identifier-match-seam branch app-lane/or-x5/identifier-match-seam-dossiq (3.1 live; dossiq's brpPerson BSN carries no identifier annotation)
+- 2026-12-05T12:46:21Z MERGED identifier-match-seam pipelinq#4645 (KvK elsewhere matches live; pipelinq container has() false for the seam) + openregister#11944 (3.1 state). 3.1 open: BSN waits on the privacy question; drafts openregister#11942 + dossiq#8258 hold the code
+- 2026-12-05T12:47:23Z START a-portal-task-names-the-app-that-completes-it (2.1 live with dossiq)
+- 2026-12-05T12:49:22Z MERGED a-portal-task-names-the-app-that-completes-it openregister#11949 (2.1 ticked live with dossiq; all tasks ticked; archive waits on flow-portal-task, its capability spec is not on main)
+- 2026-12-05T12:51:47Z MERGED anonymous-write-creates-allow-listed-tags openregister#11952 (2.1 ticked live with portaliq's writer as an anonymous web request; ARCHIVED)
+- 2026-12-05T12:52:09Z PHASE 2 BOARD COMPARISON: nothing to compare, no change of this run touched a screen
+- 2026-12-05T12:52:09Z PHASE 3 TESTING: done live per change above (NC34+PG16, OR main, filinq/dossiq/pipelinq/portaliq development, files_antivirus with a sandbox clamd stand-in)
+- 2026-12-05T12:52:09Z PHASE 4 ARCHIVE: archived or-flow-scheduled-trigger, organisation-capability-halt (#11923), file-hits-open-in-their-app (#11933), anonymous-write-creates-allow-listed-tags (#11952). Not archived: a-portal-task-names-the-app-that-completes-it (waits on flow-portal-task), a-file-text-read-for-consuming-apps (3.1 waits on MERGE PLEASE .github#1022), identifier-match-seam (3.1 BSN waits on the privacy question)
+- 2026-12-05T12:52:09Z RUN END or-x5 run 1. Left for a next run: register-card-header-actions-on-demand 2.2 (reference-stack timing); the rest of the unclaimed list is other apps' migrations (opencatalogi/stackiq organisation repoint, rbac marker PRs per app, portaliq/learniq act-for-an-organisation) or post-release/operator steps
