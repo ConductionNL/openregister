@@ -316,6 +316,31 @@ final class TokenCeilingTest extends TestCase {
 		);
 	}//end testTheAdministratorIsRefusedAnotherSuppliersRow()
 
+	public function testAnAdministratorsReadThatSkipsTheRulesStillMeetsTheCeiling(): void {
+		$call = (new RbacAccessCall(schema: self::schema(), columnPrefix: 't.'))->forAction(action: 'read');
+		$sql  = $this->adminHandler(grant: self::supplierGrant())->administratorClassificationSql(call: $call);
+
+		$this->assertNotNull($sql, 'an `_rbac: false` read with a token bound is not unfiltered');
+		$this->assertStringContainsString("'lev-42'", $sql);
+
+		$this->assertNull(
+			$this->adminHandler(grant: null)->administratorClassificationSql(call: self::call(authorization: null)),
+			'without a token the administrator read keeps no filter'
+		);
+	}//end testAnAdministratorsReadThatSkipsTheRulesStillMeetsTheCeiling()
+
+	public function testAnAdministratorsReadOutsideTheGrantedSchemaReachesNoRow(): void {
+		$grant = new TokenGrant(
+			verbs: ['read'],
+			reach: new TokenGrantReach(schemas: ['iets-anders']),
+			terms: new TokenGrantTerms(expiresAt: new DateTimeImmutable('+1 year')),
+			tokenId: 'lev-42'
+		);
+		$call  = (new RbacAccessCall(schema: self::schema(), columnPrefix: 't.'))->forAction(action: 'read');
+
+		$this->assertSame(TokenCeiling::NONE, $this->adminHandler(grant: $grant)->administratorClassificationSql(call: $call));
+	}//end testAnAdministratorsReadOutsideTheGrantedSchemaReachesNoRow()
+
 	/**
 	 * A one-object question about a supplier's row of `zaak`.
 	 *
