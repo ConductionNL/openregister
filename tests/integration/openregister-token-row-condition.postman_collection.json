@@ -654,6 +654,18 @@
 			}
 		},
 		{
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+							"pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+						]
+					}
+				}
+			],
 			"name": "tearDown: the grant",
 			"request": {
 				"method": "DELETE",
@@ -690,6 +702,18 @@
 			}
 		},
 		{
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+							"pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+						]
+					}
+				}
+			],
 			"name": "tearDown: the app password",
 			"request": {
 				"method": "DELETE",
@@ -729,6 +753,18 @@
 			}
 		},
 		{
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+							"pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+						]
+					}
+				}
+			],
 			"name": "tearDown: acmeA",
 			"request": {
 				"method": "DELETE",
@@ -765,6 +801,18 @@
 			}
 		},
 		{
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+							"pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+						]
+					}
+				}
+			],
 			"name": "tearDown: acmeB",
 			"request": {
 				"method": "DELETE",
@@ -801,6 +849,18 @@
 			}
 		},
 		{
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+							"pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+						]
+					}
+				}
+			],
 			"name": "tearDown: other",
 			"request": {
 				"method": "DELETE",
@@ -837,6 +897,18 @@
 			}
 		},
 		{
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+							"pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+						]
+					}
+				}
+			],
 			"name": "tearDown: the register",
 			"request": {
 				"method": "DELETE",
@@ -873,6 +945,18 @@
 			}
 		},
 		{
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+							"pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+						]
+					}
+				}
+			],
 			"name": "tearDown: the schema",
 			"request": {
 				"method": "DELETE",

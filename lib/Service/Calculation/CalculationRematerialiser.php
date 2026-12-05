@@ -149,6 +149,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function recomputeQueued(array $argument): array {
 		return $this->run(
 			table: $this->table(register: $argument['register'], schema: $argument['schema']),
