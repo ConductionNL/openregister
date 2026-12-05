@@ -29,3 +29,4 @@ DONE
 - 2026-12-05T18:59:21Z MERGED OVERFLOW openregister/platform-provided-capabilities 3.1 pass 18 openregister#12376 (25821d0e): MultitenancyConfiguration wrapped, ratchet 13 -> 12 files, 20 new keys in all 36 locales; 3.1 stays open (12 files)
 - 2026-12-05T19:05:56Z MERGED OVERFLOW openregister/platform-provided-capabilities 3.1 pass 19 openregister#12379 (a5f7cbaf): RbacConfiguration wrapped, ratchet 12 -> 11 files, 24 new keys in all 36 locales
 - 2026-12-05T19:14:11Z MERGED OVERFLOW openregister/platform-provided-capabilities 3.1 pass 20 openregister#12387 (04caf769): RetentionConfiguration template wrapped, ratchet 11 -> 10 files, 14 new keys in 36 locales; its script-side row labels/status message still bare (noted in tasks.md)
+- 2026-12-05T19:19:27Z MERGED OVERFLOW openregister/platform-provided-capabilities 3.1 pass 21 openregister#12390 (380ad942): LlmConfiguration wrapped, ratchet 10 -> 9 files, 2 new + 9 en-only keys valued in 36 locales
