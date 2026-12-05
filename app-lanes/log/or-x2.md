@@ -1,2 +1,5 @@
 - 2026-12-05T11:59:09Z PHASE 1 BUILD (or-x2 overflow lane, scope per or-x2.txt)
 - 2026-12-05T11:59:09Z START draft-creation-side-effects branch app-lane/or-x2/draft-creation-side-effects (only 5.1 open)
+- 2026-12-05T12:07:45Z START object-write-templates-nested-fields branch app-lane/or-x2/archive-batch-1 (all ticked, archive only)
+- 2026-12-05T12:07:45Z START a-translatable-string-column-is-text branch app-lane/or-x2/archive-batch-1 (all ticked, archive only)
+- 2026-12-05T12:07:45Z START retention-linked-destruction-conflict branch app-lane/or-x2/retention-linked-destruction-conflict (4.2 e2e spec open)
