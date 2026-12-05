@@ -143,6 +143,7 @@ DOMAIN_ORDER=(
     "import-run-readback"
     "app-harvest"
     "organisation-from-property"
+    "webhook-lifecycle"
 )
 
 declare -A DOMAIN_COLLECTIONS=(
@@ -313,6 +314,8 @@ declare -A DOMAIN_COLLECTIONS=(
     # object-organisation-from-a-property 1.3: an object takes its organisation from the property its schema
     # names; a user of only the other organisation does not see it; the 403 non-member and 422 unknown bodies.
     [organisation-from-property]="$REPO_ROOT/tests/newman/openregister-organisation-from-property.postman_collection.json"
+    # Webhook lifecycle: CRUD, a logged test delivery (refused by the loopback guard), stats, delete.
+    [webhook-lifecycle]="$REPO_ROOT/tests/integration/openregister-webhook-lifecycle.postman_collection.json"
 )
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
