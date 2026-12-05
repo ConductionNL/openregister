@@ -118,6 +118,17 @@
 					}}
 				</NcNoteCard>
 
+				<!--
+					A change held for approval (records-change-held-for-approval 4.1):
+					the delta, the submitter and the approver's task, above the record.
+				-->
+				<PendingChangePanel
+					v-if="relationContext"
+					:register="relationContext.register"
+					:schema="relationContext.schema"
+					:objectId="String(relationContext.id)"
+					:published="objectStore.objectItem" />
+
 				<span
 					><b>Uri:</b>
 					{{
@@ -697,6 +708,7 @@ import Translate from 'vue-material-design-icons/Translate.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import ObjectAccessLinks from '../../components/access-links/ObjectAccessLinks.vue'
 import DraftsTab from '../../components/object-drafts/DraftsTab.vue'
+import PendingChangePanel from '../../components/object-drafts/PendingChangePanel.vue'
 import ContactsTab from '../../components/object-relations/ContactsTab.vue'
 import DeckTab from '../../components/object-relations/DeckTab.vue'
 import EmailsTab from '../../components/object-relations/EmailsTab.vue'
@@ -828,6 +840,7 @@ export default {
 		RelationsTab,
 		ReferencedByTab,
 		DraftsTab,
+		PendingChangePanel,
 		CnIntegrationWidget,
 		CnObjectAccessTab,
 		CnObjectMetadataWidget,

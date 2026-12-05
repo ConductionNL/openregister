@@ -25,9 +25,12 @@
 
 ## 4. Interface and docs
 
-- [ ] 4.1 Pending change panel on `ObjectDetails.vue` with the delta, the submitter and a link to the approver's task. Verify: `tests/e2e/change-held-for-approval.spec.ts` changes a bank account, sees it pending, approves as a second user and sees it applied.
+- [x] 4.1 Pending change panel on `ObjectDetails.vue` with the delta, the submitter and a link to the approver's task. Verify: `tests/e2e/change-held-for-approval.spec.ts` changes a bank account, sees it pending, approves as a second user and sees it applied.
+      Built (or-02, 5 Dec): `src/components/object-drafts/PendingChangePanel.vue` above the record on `ObjectDetails.vue` (each `pending-<n>` draft: field, now, after approval; submitter and date; link to the open flow task of the record, or a line that the caller cannot see it), unit-tested in `PendingChangePanel.spec.js`. `tests/e2e/change-held-for-approval.spec.ts` 2 passed on NC 34 + PostgreSQL 16 (the panel shows old and new IBAN, the submitter and the task link; the submitter's own approve answers 403; the approver's `approved` applies the change and the panel is gone).
 - [ ] 4.2 buildiq issue to compile "Require approval before the change" to a change gate (buildiq change, linked here).
-- [ ] 4.3 `docs/` page on four-eyes approval of sensitive fields.
+      Blocked for lane or-02: buildiq is outside this lane's repositories; queued as NOTE for the buildiq lane in COORDINATOR-QUEUE.md (5 Dec).
+- [x] 4.3 `docs/` page on four-eyes approval of sensitive fields.
+      `docs/features/four-eyes-approval-of-sensitive-fields.md`.
 
 Acceptance:
 - A rejected change never appears on the record.
