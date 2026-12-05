@@ -13,3 +13,4 @@ PHASE 1 BUILD
 - 2026-12-05T14:00:06Z MERGED a-leaf-that-cannot-render-refuses-to-register 3.1 openregister#12051: LeafDescriptor accepts the flat named args again (released hermiq/decidiq/decidesk/portaliq leaves threw 'Unknown named parameter $id' since 0c0d508deb); live red on main / green on branch with hermiq's released listener. Open: 3.2 (hydra gate)
 - 2026-12-05T14:00:06Z TEST npm run lint on main f49028cd: 0 errors, 828 warnings (pre-existing)
 - 2026-12-05T14:02:27Z MERGED local-changes-to-app-shipped-configuration 5.2b live openregister#12057 (importFromApp v1 -> local edit -> v1.1: completes, local kept, addition lands, conflict recorded, accept works). Open: 2.2 (entity audit), 5.3 (no HTTP import route)
+- 2026-12-05T14:04:37Z START OVERFLOW openregister/relations-that-travel-and-what-they-expose 2.3/2.4/4.1b (pipelinq owns the relationship schema) branch app-lane/or-x4/relations-that-travel-and-what-they-expose-pipelinq
