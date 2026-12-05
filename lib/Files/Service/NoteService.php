@@ -245,7 +245,7 @@ class NoteService implements NoteServiceInterface {
 
 		$note = $this->commentToArray(comment: $comment);
 		if ($this->mayReadNote(note: $note) === false) {
-			throw new Exception('Note not found');
+			throw new Exception('Note not found', 404);
 		}
 
 		$notes = $this->withEditSummaries(notes: [$note]);
@@ -276,7 +276,7 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		if ($this->mayReadNote(note: ['audienceGroups' => $this->readAudience(comment: $comment)]) === false) {
-			throw new Exception('Note not found');
+			throw new Exception('Note not found', 404);
 		}
 
 		return $this->versions->versions(noteId: $noteId);
@@ -482,7 +482,7 @@ class NoteService implements NoteServiceInterface {
 		$comment = $this->loadComment(noteId: $noteId);
 		$audience = $this->readAudience(comment: $comment);
 		if ($this->mayReadNote(note: ['audienceGroups' => $audience]) === false) {
-			throw new Exception('Note not found');
+			throw new Exception('Note not found', 404);
 		}
 
 		if ($this->lockService->isLocked(comment: $comment) === true) {
@@ -675,6 +675,12 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		if ($comment->getObjectType() !== self::OBJECT_TYPE || $comment->getObjectId() !== $objectUuid) {
+			throw new Exception('Note not found', 404);
+		}
+
+		// A note for groups the caller is not in does not exist for them: edit, lock, delete,
+		// history and a reply to it answer 404 like a note that is not there.
+		if ($this->mayReadNote(note: ['audienceGroups' => $this->readAudience(comment: $comment)]) === false) {
 			throw new Exception('Note not found', 404);
 		}
 	}//end requireNoteOf()
