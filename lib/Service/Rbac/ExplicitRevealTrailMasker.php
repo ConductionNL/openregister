@@ -87,7 +87,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 */
 	private function maskedRow(mixed $entry): ?array {
 		$row = self::rowOf(entry: $entry);
-		if (is_array($row) === false) {
+		if (is_array($row) === false || self::isSettingsChange(row: $row) === true) {
 			return null;
 		}
 
@@ -98,6 +98,26 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 
 		return $this->rowMaskedBySchema(row: $row, changed: $changed);
 	}//end maskedRow()
+
+	/**
+	 * Whether the row records a settings change (`settings.*`).
+	 *
+	 * Such a row is no object's history: it names an app and a setting, not a
+	 * schema, and its secret values were masked when it was written
+	 * (`x-openregister-secret`, settings-change-audit 1.2). Masking it here as
+	 * a schema-less object row would hide which setting changed.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/settings-change-audit/tasks.md
+	 */
+	private static function isSettingsChange(array $row): bool {
+		$action = ($row['action'] ?? null);
+
+		return is_string($action) === true && str_starts_with($action, 'settings.') === true;
+	}//end isSettingsChange()
 
 	/**
 	 * The entry as its serialised form when it is an entity, else as it is.
