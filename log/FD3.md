@@ -222,3 +222,4 @@ NOTE PIN frankendesk THEMATIQ_REF=27e7e9a780ae825400a286961d28c4632557c316 RUNNI
 NOTE PIN frankendesk DOSSIQ_REF=ac9925eb27879ffe9036815d34a5300ad8c4cfe0
 MEASURING frankendesk run 47485430401 (boards DqCases,LpToday,LpTeamLead,DqCase; thematiq 27e7e9a = #2915+#2917, dossiq ac9925e = #8193, launchpad 20d7dc5)
 2026-12-05T05:45:32Z Lease released. Next run: read run 47485430401 (Kolommen/Exporteren text buttons, checkbox inset 58, no chevrons?), then DqCases: header filter icons off (frankendesk Cases page overlay config headerFilters:false), titleY 144.9 vs 119, Status/Sortering selects (toolbar 5 vs 7), status dot + text, row action column; then LpToday, LpTeamLead, DqCase.
+RUNNING 2026-12-05T06:17:10Z
