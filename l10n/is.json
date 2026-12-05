@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Útflutningur endurskoðunarslóðar með %1$s færslum var vistaður í %2$s%3$s.",
         "Open Files": "Opna Skrár",
         "Its ancestor %1$s has appraisal %2$s": "Yfirfærða færslan %1$s hefur matið %2$s",
-        "Its ancestor %s could not be read": "Ekki tókst að lesa yfirfærðu færsluna %s"
+        "Its ancestor %s could not be read": "Ekki tókst að lesa yfirfærðu færsluna %s",
+        "OpenRegister operations": "Rekstur OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Aðeins stjórnendur sjá rekstrartölur OpenRegister.",
+        "Server errors in the last %s minutes": "Villur á þjóni síðustu %s mínútur",
+        "no requests": "engar beiðnir",
+        "Average response time in the last %s minutes": "Meðalsvartími síðustu %s mínútur",
+        "No OpenRegister figures are available yet.": "Engar tölur frá OpenRegister eru tiltækar enn.",
+        "OpenRegister error rate is over its alert threshold": "Villuhlutfall OpenRegister er yfir viðvörunarmörkum",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% beiðna síðustu %2$s mínútur mistókust með villu á þjóni; mörkin eru %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Svartími OpenRegister er yfir viðvörunarmörkum",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Svartími við 95. hundraðshlutamark var %2$s ms síðustu %1$s mínútur; mörkin eru %3$s ms.",
+        "This file changed after it was published and is not served": "Þessari skrá var breytt eftir birtingu og hún er ekki afhent",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Skemanu \"%1$s\" var breytt á þann hátt að það getur brotið notkun þína á því (útgáfa %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Ósamhæf breyting á skemanu \"%1$s\" var tekin upp sem útgáfa %2$s. Skoðaðu breytingaskrána fyrir næsta kall.",
+        "Note from the administrator: %s": "Athugasemd frá stjórnanda: %s",
+        "Open changelog": "Opna breytingaskrá",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Vistuðu yfirlitin þín og hlutirnir sem þú fylgist með. Hlutirnir sjálfir verða áfram hjá fyrirtækinu þínu.",
+        "Scheduled report \"%s\"": "Áætluð skýrsla \"%s\"",
+        "all schemas": "öll skemu",
+        "Source: %1$s / %2$s.": "Uppruni: %1$s / %2$s.",
+        "Schedule: %s.": "Tímaáætlun: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Útflutningurinn (%1$s) er yfir %2$s MB mörkum fyrir viðhengi í tölvupósti og var ekki hengdur við. Hann var í staðinn vistaður í Nextcloud-skránum þínum á %3$s%4$s.",
+        "LICENSE_PLATE": "BÍLNÚMER",
+        "New note on \"%1$s\"": "Ný athugasemd við \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Ný athugasemd við \"%1$s\" í skránni \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Áætlaða skýrslan þín \"%s\" var keyrð og skilaði %n línu.",
+            "Áætlaða skýrslan þín \"%s\" var keyrð og skilaði %n línum."
+        ],
+        "_%n record_::_%n records_": [
+            "%n færsla",
+            "%n færslur"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n flokkur",
+            "%n flokkar"
+        ],
+        "Awaiting approval": "Bíður samþykkis",
+        "Awaiting second approval": "Bíður annars samþykkis",
+        "Destroyed": "Fargað",
+        "Transferring": "Í flutningi",
+        "Transferred": "Flutt",
+        "Partly failed": "Mistókst að hluta",
+        "Stored": "Geymt",
+        "Destruction list": "Förgunarlisti",
+        "Destruction list of %s": "Förgunarlisti fyrir %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
