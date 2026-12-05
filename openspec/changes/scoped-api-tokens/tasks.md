@@ -173,12 +173,14 @@
 
 ## 4. Tests
 
-- [ ] 4.1 `tests/e2e/ci/scoped-token.spec.ts`: issue a scoped token, list and write with it.
+- [x] 4.1 `tests/e2e/ci/scoped-token.spec.ts`: issue a scoped token, list and write with it.
+      - Done 5 Dec 2026 (lane filinq, overflow), live NC 34.0.6 + PostgreSQL 16, OpenRegister main b467d5ff + this branch: 4 passed. A non-admin issues an app password, resolves it and grants `read` on one schema: the token lists the same 3 rows as the password (2 of them the administrator's), reads one, is refused create/update/delete (403) and reaches nothing on a schema outside the grant. On main without the fix the first test fails (1 row instead of 3): the marker made a default-open block read as configured, so only the holder's own rows came back and another user's row answered 404 (or-12's live finding). Fixed by `TokenGrantNarrower::declaresNoRules()` in the PHP verdict and the three SQL paths; unit test `PermissionHandlerTokenCeilingTest::testAReadOnlyTokenReadsADefaultOpenSchema` fails before, passes after.
 - [x] 4.2a 25 unit tests: every refusal, the intersection, the schema outside
       scope, the expired token, the forged marker, the unreadable marker, the
       marker as a control key, and the two bypasses. Three mutation checks.
 - [ ] 4.2b List filtering end to end, `actorVia`, and Newman with a real
       scoped token: all need an instance.
+      - 5 Dec 2026 (lane filinq), live: list filtering end to end and `actorVia` are covered by `scoped-token.spec.ts` (a write through a read+update token leaves an audit row with the user as actor and `resultSummary.actorVia` equal to `/api/whoami`'s `actorVia`). Still open: the Newman run with a real scoped token.
 
 ## Discovery cluster 40
 
