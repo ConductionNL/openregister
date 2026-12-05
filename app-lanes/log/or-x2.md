@@ -35,3 +35,5 @@
 - 2026-12-05T14:09:47Z START OVERFLOW openregister/lifecycle-guards-see-the-stored-object 2.1 branches app-lane/or-x2/lifecycle-guards-see-the-stored-object-<repo> in buildiq, shillinq, humaniq, learniq
 - 2026-12-05T14:14:31Z MERGED buildiq#2092 (ApplicationVersionOwnerGuard) humaniq#1432 (6 guards + LeaveApprovalStepGuard) for lifecycle-guards 2.1; shillinq PurchaseOrderApprovalGuard no longer exists (approvals are tasks, approvalChain locked by PurchaseOrderDecisionLockListener); learniq next
 - 2026-12-05T14:18:02Z MERGED learniq#3122 (12 guards); ARCHIVED openregister#12080: lifecycle-guards-see-the-stored-object (buildiq#2092 humaniq#1432 learniq#3122; shillinq guard gone)
+- 2026-12-05T14:35:38Z START OVERFLOW openregister/records-tree-view 2.2 (e2e) branch app-lane/or-x2/records-tree-view
+- 2026-12-05T14:35:38Z MERGED openregister#12112: a tree view chosen on /tables was always empty (RecordsTreeView loaded before the schema arrived), fixed; tests/e2e/tree-view.spec.ts 2 passed twice on NC34+PG16, axe clean. ARCHIVED openregister#12113: records-tree-view
