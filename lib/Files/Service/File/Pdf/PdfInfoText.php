@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use ddn\sapp\pdfvalue\PDFValueString;
  * its byte order mark) as UTF-8, and writes UTF-8 back as a PDF string, so
  * an /Info field can be masked as text rather than as escaped bytes.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
  */
 final class PdfInfoText {
 
@@ -62,7 +62,7 @@ final class PdfInfoText {
 	 *
 	 * @return string|null The text, or null when the entry is not a string.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public static function read(mixed $value): ?string {
 		if ($value instanceof PDFValueHexString) {
@@ -89,7 +89,7 @@ final class PdfInfoText {
 	 *
 	 * @return PDFValueString The value to store.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public static function write(string $text): PDFValueString {
 		if (preg_match('/^[\x20-\x7E]*$/', $text) === 1) {

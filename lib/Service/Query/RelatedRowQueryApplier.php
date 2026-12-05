@@ -162,7 +162,12 @@ class RelatedRowQueryApplier {
 		}
 
 		$engine = (new RelatedRowExistsClause())->engineFor(db: $this->db, logger: $this->logger);
-		$run    = new RelatedRowApplyRun(qb: $target->qb, register: $target->register, organisationScopeFor: $target->organisationScopeFor, engine: $engine);
+		$run    = new RelatedRowApplyRun(
+			qb: $target->qb,
+			register: $target->register,
+			organisationScopeFor: $target->organisationScopeFor,
+			engine: $engine
+		);
 		$this->refusedAsCallerMistake(
 			read: function () use ($run, $filters): array {
 				foreach ($filters as $filter) {
@@ -428,7 +433,7 @@ class RelatedRowQueryApplier {
 		// be read, and answering without it would return the unfiltered set.
 		if ($schema === null) {
 			throw new RelatedRowFilterNotSupportedException(
-				ReferenceFilterParser::KEY . ' filters need the schema being queried; narrow the query to one schema.'
+				message: ReferenceFilterParser::KEY . ' filters need the schema being queried; narrow the query to one schema.'
 			);
 		}
 
@@ -441,7 +446,7 @@ class RelatedRowQueryApplier {
 		} catch (RelatedRowFilterNotSupportedException $e) {
 			throw $e;
 		} catch (InvalidArgumentException $e) {
-			throw new RelatedRowFilterNotSupportedException($e->getMessage(), 0, $e);
+			throw new RelatedRowFilterNotSupportedException(message: $e->getMessage(), code: 0, previous: $e);
 		}
 	}//end referenceFiltersIn()
 

@@ -516,7 +516,7 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @throws \InvalidArgumentException When the period is not text or not an ISO 8601 duration.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	private function submittedAdministrativeRetention($audit): ?string {
 		if (is_array($audit) === false || array_key_exists('administrativeRetention', $audit) === false || $audit['administrativeRetention'] === null) {

@@ -155,7 +155,7 @@ final class ArchivalDeclarationRefusals {
 	 *
 	 * @throws \Exception When the declaration cannot be followed.
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function checkRetention(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: InheritedAppraisal::ANNOTATION);

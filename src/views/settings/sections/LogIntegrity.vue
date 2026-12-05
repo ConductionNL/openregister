@@ -185,9 +185,11 @@
 								)
 							}}
 						</p>
+						<!-- eslint-disable vue/no-bare-strings-in-template -- a shell command, not prose -->
 						<code class="integrity__command"
 							>occ openregister:rechain-audit-trail</code
 						>
+						<!-- eslint-enable vue/no-bare-strings-in-template -->
 					</template>
 				</div>
 

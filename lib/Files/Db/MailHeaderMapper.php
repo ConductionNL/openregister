@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<MailHeader>
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
 class MailHeaderMapper extends QBMapper {
 	/**
@@ -56,7 +56,7 @@ class MailHeaderMapper extends QBMapper {
 	 *
 	 * @return MailHeader The stored row.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	public function replaceForFile(MailHeader $row): MailHeader {
 		$this->db->beginTransaction();
@@ -79,7 +79,7 @@ class MailHeaderMapper extends QBMapper {
 	 *
 	 * @return int The number of rows deleted.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	public function deleteByFileId(int $fileId): int {
 		$qb = $this->db->getQueryBuilder();
@@ -96,7 +96,7 @@ class MailHeaderMapper extends QBMapper {
 	 *
 	 * @return list<MailHeader> The rows; a file without one is absent.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	public function findByFileIds(array $fileIds): array {
 		$fileIds = array_values(array_unique(array_map('intval', $fileIds)));

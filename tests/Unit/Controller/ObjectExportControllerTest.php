@@ -283,7 +283,7 @@ class ObjectExportControllerTest extends TestCase {
 	 * ODS carries the same sheet the Excel export builds, written as an
 	 * OpenDocument spreadsheet.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
 	 */
 	public function testExportReturnsOdsWithTheSameSheetAsExcel(): void {
 		$this->grantExport();

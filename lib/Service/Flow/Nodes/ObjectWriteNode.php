@@ -114,7 +114,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -334,7 +334,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function getId(): string {
 		return 'openregister.object-write';
@@ -345,7 +345,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('Write an object');
@@ -356,7 +356,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t(
@@ -370,7 +370,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/edit.svg');
@@ -458,7 +458,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @throws UnexpectedValueException When the configuration is unusable.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function validateConfig(array $config): void {
 		$this->validator()->validate(config: $config);
@@ -480,7 +480,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @throws RuntimeException When the run has no owner, a match is ambiguous or absent,
 	 *                          or the write cap is exceeded.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
@@ -542,7 +542,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @throws RuntimeException When the owner, register, schema or match pairs cannot be resolved.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	private function writePlan(array $config, array $context): ObjectWritePlan {
 		$operation = $this->validator()->operation(config: $config);
@@ -650,7 +650,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @throws RuntimeException When a match is ambiguous or absent, or the cap is exceeded.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	private function writeItems(array $items, ObjectWritePlan $plan): array {
 		$out = [];
@@ -675,7 +675,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @throws RuntimeException When a match is ambiguous or absent, or the cap is exceeded.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	private function writeItem(ObjectWritePlan $plan, ObjectWriteItem $item): array {
 		if ($this->payloads()->template->isSkipped(path: $plan->skipWhen, json: $item->json) === true) {
@@ -703,7 +703,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @throws RuntimeException When an update matches nothing, a match is ambiguous, or the cap is exceeded.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	private function saveItem(ObjectWritePlan $plan, ObjectWriteItem $item): array {
 		$item->payload = $this->payloads()->build(plan: $plan, json: $item->json);
@@ -1237,7 +1237,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @return bool True to destroy the row, false to tombstone it.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	private function permanenceOf(array $config): bool {
 		return (($config['permanent'] ?? false) === true);

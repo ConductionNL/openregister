@@ -192,7 +192,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	 *
 	 * @return array<int, string> The read-only property names, in schema order.
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
 	 */
 	public function readOnlyProperties(Schema $schema, array $object = []): array {
 		if ($schema->hasPropertyAuthorization() === false || $this->isAdmin() === true) {
@@ -307,7 +307,10 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	private function keepIfReadable(ProtectedPropertyRead $read): array {
 		$object = $read->object;
 		$property = $read->property;
-		if ($this->canReadProperty(property: new SchemaProperty(schema: $read->schema, name: $property), request: new PropertyAccessRequest(object: $object)) === false) {
+		if ($this->canReadProperty(
+			property: new SchemaProperty(schema: $read->schema, name: $property),
+			request: new PropertyAccessRequest(object: $object)
+		) === false) {
 			unset($object[$property]);
 			$this->logger->debug(
 				message: '[PropertyRbacHandler] Filtered unreadable property',
@@ -607,7 +610,10 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 			return false;
 		}
 
-		return $this->canReadProperty(property: new SchemaProperty(schema: $update->schema, name: $property), request: new PropertyAccessRequest(object: $stored)) === false
+		return $this->canReadProperty(
+			property: new SchemaProperty(schema: $update->schema, name: $property),
+			request: new PropertyAccessRequest(object: $stored)
+		) === false
 			|| $this->canUpdateProperty(
 				property: new SchemaProperty(schema: $update->schema, name: $property),
 				request: new PropertyAccessRequest(object: $stored)

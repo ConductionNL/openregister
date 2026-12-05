@@ -484,7 +484,7 @@ class EmailsController extends Controller {
 	 * @no-admin-idor-exempt Guarded downstream: ReplyThreadService keeps only objects the
 	 *   caller can read through ObjectService::find() with RBAC and multitenancy on.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function resolve(): JSONResponse {
 		if ($this->replyThreads === null) {

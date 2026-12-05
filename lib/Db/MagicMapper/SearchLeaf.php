@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 /**
  * One literal search term in its scope, and the raw SQL that matches a column against it.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SearchLeaf {
 
@@ -48,7 +48,7 @@ final class SearchLeaf {
 	 *
 	 * @return string The quoted value.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function quote(string $value): string {
 		return $this->scope->connection->quote($value);
@@ -62,7 +62,7 @@ final class SearchLeaf {
 	 *
 	 * @return string The SQL condition.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function similarity(string $plain, string $text): string {
 		$column = $plain;
@@ -90,7 +90,7 @@ final class SearchLeaf {
 	 *
 	 * @return string The SQL condition for this column.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function columnMatch(string $column, string $likePattern): string {
 		if ($this->scope->folding !== null) {

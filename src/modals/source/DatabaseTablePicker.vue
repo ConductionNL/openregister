@@ -42,7 +42,7 @@ import { NcButton, NcCheckboxRadioSwitch, NcNoteCard } from '@nextcloud/vue'
  * schemas of its virtual register. The pick is stored as `authConfig.tables`;
  * an empty pick introspects every table and view.
  *
- * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 export default {
 	name: 'DatabaseTablePicker',

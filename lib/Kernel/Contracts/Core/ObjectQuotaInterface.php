@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\Schema;
  * The bulk save path (Core) holds its creates to the cap; Processes keeps the quota
  * rules and binds its answer in its own wiring.
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+ * @spec openspec/specs/tenant-quotas/spec.md
  */
 interface ObjectQuotaInterface {
 	/**
@@ -37,7 +37,7 @@ interface ObjectQuotaInterface {
 	 *
 	 * @return int|null The cap, a positive integer, or null for no quota.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function limitFor(Schema $schema): ?int;
 
@@ -55,7 +55,7 @@ interface ObjectQuotaInterface {
 	 *
 	 * @throws \Throwable When the count cannot be made (it never answers 0 for a failure).
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function count(int $registerId, Schema $schema, string $organisationUuid): int;
 }//end interface

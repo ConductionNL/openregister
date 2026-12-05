@@ -198,13 +198,21 @@ Computed fields appear transparently in all API responses alongside stored field
 GET /api/objects/{register}/{schema}/{id}?_computeFields=true
 ```
 
-To recompute all computed fields on all objects in a schema (e.g., after a formula change):
+To recompute the stored (materialised) calculations of a selection, for example after a formula change:
 
 ```
-POST /api/schemas/{id}/recompute
+POST /api/objects/{register}/{schema}/recompute
+{"ids": ["<uuid>", "..."]}          // or {"filters": {"status": "open"}}, never both
+{"ids": [...], "dryRun": true}      // count only, write nothing
 ```
 
-This schedules a background job that re-evaluates all save-mode computed fields.
+The answer counts `touched` (stored with a new value), `unchanged` and `failed` (each with its id and reason, such as an object you may not update). Up to 500 objects run in the request. A larger selection answers `202` with a queued `CalculationRecomputeJob`, which shows in the operations console's run history with the same counts.
+
+On the tables page, select records and choose **Calculate** in the actions menu. The dialog opens on a dry run that shows what would change, and **Apply** stores it.
+
+A change to a referenced object refreshes the objects that read it through `@ref`. Up to 200 referrers are refreshed in the same save. A larger set queues one `CalculationRecomputeJob` per changed object.
+
+For a whole schema from the command line: `occ openregister:rematerialise-calculations`.
 
 ## Related Features
 

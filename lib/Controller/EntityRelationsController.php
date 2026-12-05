@@ -452,7 +452,7 @@ class EntityRelationsController extends Controller {
 	 *
 	 * @return bool False when the file is not found, belongs to no object, or the object refuses.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	private function canUpdateFileObject(int $fileId, string $userId): bool {
 		if ($this->fileOwners === null) {

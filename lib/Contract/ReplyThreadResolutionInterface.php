@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Contract;
 /**
  * Resolves `In-Reply-To` and `References` across RBAC.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 interface ReplyThreadResolutionInterface {
 
@@ -45,7 +45,7 @@ interface ReplyThreadResolutionInterface {
 	 * @return array<string, mixed> `state` (`threaded`, `ambiguous` or `unthreaded`), the object or the
 	 *         candidates, the header that matched, and `scope: system`.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function resolveAsSystem(array $headers): array;
 }//end interface

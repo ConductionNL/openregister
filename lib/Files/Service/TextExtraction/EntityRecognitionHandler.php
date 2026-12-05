@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
+use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use DateTime;
@@ -452,7 +453,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return array The detections with the policy applied.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
 	 */
 	private function applyPolicy(array $detectedEntities, string $text, array $options): array {
 		if ($this->policy === null) {
@@ -469,7 +470,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
 	 */
 	private static function requestRef(array $options): ?string {
 		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
@@ -606,7 +607,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$chunk = $scan->chunk;
 
 		// Find or create entity.
-		$entity = $this->findOrCreateEntity(detected: $detected, organisation: $chunk->getOrganisation());
+		$entity = $this->findOrCreateEntity(detected: $detected, organisation: $this->entityOrganisation(chunk: $chunk));
 
 		// Create entity relation.
 		$relation = new EntityRelation();
@@ -660,7 +661,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
 	 */
 	private function presetFromPolicy(EntityRelation $relation, array $detected): void {
 		$match = ($detected['policyMatch'] ?? null);
@@ -700,7 +701,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	private static function detectionMethodOf(array $detected, string $method): string {
 		$own = ($detected['detectionMethod'] ?? null);
@@ -721,7 +722,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-a-rule-carries-the-ground-it-implies-req-rpd-005-carried-from-filinq-req-ddarw-005
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-a-rule-carries-the-ground-it-implies-req-rpd-005-carried-from-filinq-req-ddarw-005
 	 */
 	private static function fillPatternBases(EntityRelation $relation, array $detected): void {
 		$bases = array_values(array_filter((array) ($detected['bases'] ?? []), 'is_string'));
@@ -1566,7 +1567,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @throws TextDisclosureNotRecordedException When no recorder is wired or the record cannot be written.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
 	 */
 	private function recordDisclosure(AnalyzeCall $call, int $bytes): void {
 		$recorder = $this->backends->disclosureRecorder;
@@ -1900,6 +1901,28 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			return $this->stores->entityMapper->insert($entity);
 		}//end try
 	}//end findOrCreateEntity()
+
+	/**
+	 * The organisation a new entity found in a chunk belongs to: the chunk's, else the active one.
+	 *
+	 * @param Chunk $chunk The chunk.
+	 *
+	 * @return string|null The organisation UUID, or null.
+	 */
+	private function entityOrganisation(Chunk $chunk): ?string {
+		$organisation = $chunk->getOrganisation();
+		if (($organisation !== null && $organisation !== '') || $this->backends->container === null) {
+			return $organisation;
+		}
+
+		try {
+			$resolver = $this->backends->container->get(EntityOrganisationResolver::class);
+		} catch (\Throwable $e) {
+			return $organisation;
+		}
+
+		return $resolver->forSource(sourceOrganisation: $organisation);
+	}//end entityOrganisation()
 
 	/**
 	 * Get category for entity type.

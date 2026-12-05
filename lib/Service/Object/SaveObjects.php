@@ -450,7 +450,7 @@ class SaveObjects {
 	 *
 	 * @return array<int, array<string, mixed>> The rows within the cap.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	private function applyBulkQuota(BulkSaveRun $run, array $rows): array {
 		$quota = $this->checks->rowRules?->quota;
@@ -899,7 +899,7 @@ class SaveObjects {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	private static function noteStoredRow(SafeguardBatchRun $batch, BulkSafeguardRun $run): void {
 		if ($run->rowExisting !== null && (string)$run->rowUuid !== '') {
@@ -1106,7 +1106,11 @@ class SaveObjects {
 			return $row;
 		}
 
-		return ExplicitReveal::restoreMasked(write: new MaskedWrite(schema: $run->rowSchema, incoming: $row, stored: ($run->rowExisting->getObject() ?? [])));
+		return ExplicitReveal::restoreMasked(write: new MaskedWrite(
+			schema: $run->rowSchema,
+			incoming: $row,
+			stored: ($run->rowExisting->getObject() ?? [])
+		));
 	}//end restoreRevealedValues()
 
 	/**

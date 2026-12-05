@@ -57,7 +57,7 @@ interface FlowSemanticVersionInterface {
 	 *
 	 * @return string The back-filled semantic version.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
 	public function backfilled(int $ordinalPosition): string;
 }//end interface

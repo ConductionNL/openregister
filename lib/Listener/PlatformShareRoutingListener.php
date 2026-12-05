@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 final class PlatformShareRoutingListener implements IEventListener {
 
@@ -117,8 +117,8 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md#requirement-an-object-share-is-a-nextcloud-share-req-psh-001
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md#requirement-permission-bits-map-explicitly-and-an-unmapped-bit-is-refused-req-psh-002
+	 * @spec openspec/specs/platform-share-provider/spec.md#requirement-an-object-share-is-a-nextcloud-share-req-psh-001
+	 * @spec openspec/specs/platform-share-provider/spec.md#requirement-permission-bits-map-explicitly-and-an-unmapped-bit-is-refused-req-psh-002
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof BeforeShareCreatedEvent) === false || $this->fromPlatformSurface() === false) {
@@ -174,7 +174,7 @@ final class PlatformShareRoutingListener implements IEventListener {
 	 *
 	 * @return string|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
 	public function refusal(ObjectEntity $object, int $permissions): ?string {
 		$schema = $this->schemaOf(object: $object);

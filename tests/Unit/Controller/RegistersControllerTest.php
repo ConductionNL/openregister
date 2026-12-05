@@ -2509,7 +2509,7 @@ class RegistersControllerTest extends TestCase {
 	 * the register's block decides, is refused naming it; a schema with its own
 	 * block is not judged, because the register's block does not reach it.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARegisterBlockBeyondTheEditorsRightsIsRefused(): void {
 		$this->editorHolds(actions: ['read', 'update']);
@@ -2530,7 +2530,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A register edit within the editor's rights is stored as before.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARegisterGrantWithinTheEditorsRightsIsStored(): void {
 		$this->editorHolds(actions: ['read', 'update']);
@@ -2546,7 +2546,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A manager cannot hand on manage through the register block either.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARegisterManagerCannotGrantManage(): void {
 		$this->editorHolds(actions: ['read', 'update', 'manage']);
@@ -2564,7 +2564,7 @@ class RegistersControllerTest extends TestCase {
 	 * With no schema the register decides, a new grant cannot be shown to be
 	 * within the editor's rights and is refused, naming the register.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARegisterGrantWithNoSchemaToJudgeIsRefused(): void {
 		$this->editorHolds(actions: ['read', 'update', 'delete']);
@@ -2581,7 +2581,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * An unchanged block, and an administrator's edit, are not judged.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnUnchangedBlockAndAnAdministratorsEditAreNotJudged(): void {
 		$this->editorHolds(actions: []);
@@ -2596,7 +2596,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * An administrator may add any right through the register block.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnAdministratorMayGrantBeyondTheRulesOnARegister(): void {
 		$this->editorHolds(actions: []);
@@ -2612,7 +2612,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * Adding a group to a role in the register's role matrix grants the role's actions, judged like a plain rule.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARegisterRoleAssignmentBeyondTheEditorsRightsIsRefused(): void {
 		$this->editorHolds(actions: ['read', 'update']);
@@ -2634,7 +2634,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * An action added to a role definition reaches every group the role is assigned to, here through a schema's own block.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARoleDefinitionThatGainsAnActionBeyondTheEditorsRightsIsRefused(): void {
 		$this->editorHolds(actions: ['read', 'update']);
@@ -2651,7 +2651,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A role definition that gains an action within the editor's rights, or a role assigned nowhere, is stored.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARoleDefinitionWithinTheEditorsRightsOrAssignedNowhereIsStored(): void {
 		$this->editorHolds(actions: ['read', 'update']);

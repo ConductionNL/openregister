@@ -1246,7 +1246,12 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$stored = $read['row'];
 			if ($stored === null) {
 				// A read that failed is not "not there": name why, so the cause can be found.
-				$report['missing'][] = $type.' '.$name.($read['error'] !== '' ? ' (the read failed: '.$read['error'].')' : '');
+				$missing = $type.' '.$name;
+				if ($read['error'] !== '') {
+					$missing .= ' (the read failed: '.$read['error'].')';
+				}
+
+				$report['missing'][] = $missing;
 				continue;
 			}
 

@@ -421,7 +421,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @throws ConnectionReportForbiddenException When the caller is not an administrator.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	private function assertMayChangeKind(ScheduledReport $report, array $data, ReportCaller $caller): void {
 		if ($caller->isAdmin === true) {
@@ -616,7 +616,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	private function validateConnectionHealth(array $data): void {
 		if (empty($data['name']) === true) {
@@ -648,8 +648,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as ConnectionReportKind::options() is for its kind.
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
+	 *                                                                          ConnectionReportKind::options() is for its kind.
 	 */
 	private function validateTemplateReport(array $data): void {
 		if (empty($data['name']) === true) {
@@ -675,8 +676,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as ConnectionReportKind::options() is for its kind.
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
+	 *                                                                          ConnectionReportKind::options() is for its kind.
 	 */
 	private function applyKind(ScheduledReport $report, array $data): void {
 		$kind = (string)($data['kind'] ?? ConnectionReportKind::EXPORT);
@@ -1245,7 +1247,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @throws RuntimeException When the kind is not wired in, or integriq is not installed.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	private function runConnectionReport(ScheduledReport $report): array {
 		if ($this->connectionReports === null) {
@@ -1394,7 +1396,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @param ScheduledReport $report The report.
 	 *
 	 * @return string
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as ConnectionReportKind::options() is for its kind.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
+	 *                                                                          ConnectionReportKind::options() is for its kind.
 	 */
 	private function buildFilename(ScheduledReport $report): string {
 		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH) {
@@ -1756,7 +1759,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return array<string,string> Email address => display name.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
 	 */
 	private function configuredRecipients(ScheduledReportRun $run, array $configured): array {
 		if ($this->adminRecipients !== null) {

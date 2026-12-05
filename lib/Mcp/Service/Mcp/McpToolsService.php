@@ -215,7 +215,7 @@ class McpToolsService implements McpToolCatalogueInterface {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-6
 	 */
 	public function callTool(string $name, array $arguments): array {
-		$this->logger->debug(message: '[MCP] Tool call', context: ['tool' => $name, 'arguments' => $arguments]);
+		$this->logger->debug(message: '[MCP] Tool call', context: ['tool' => $name, 'argumentNames' => array_keys($arguments)]);
 		$match = $this->findProviderForTool(toolId: $name);
 		if ($match === null) {
 			throw new InvalidArgumentException('Unknown tool: ' . $name);

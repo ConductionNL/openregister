@@ -35,6 +35,8 @@ use OCA\OpenRegister\AppHost\Observability\Source\AppConfigMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\TableMetricSource;
+use OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface;
+use OCA\OpenRegister\Service\Observability\DatabaseQueryTimer;
 use OCA\OpenRegister\Service\Observability\OpenRegisterHealthChecks;
 use OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -100,6 +102,8 @@ final class ObservabilityWiring {
 			}
 		);
 
+		// The object mapper (Core) times its queries through the Kernel contract.
+		$context->registerServiceAlias(QueryTimerInterface::class, DatabaseQueryTimer::class);
 		$context->registerService(MetricsEngine::class, self::metricsEngine(...));
 
 		self::registerControllers(context: $context, appId: $appId);

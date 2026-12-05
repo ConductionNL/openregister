@@ -70,6 +70,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 		'email' => BaseColumn::TYPE_EMAIL,
 		'url' => BaseColumn::TYPE_URL,
 		'multiple_select' => BaseColumn::TYPE_LIST,
+		'file' => BaseColumn::TYPE_FILE,
 	];
 
 	/**
@@ -250,7 +251,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 			}
 		}
 
-		return new BaseTable(name: $this->name(item: $table), columns: $columns, rows: $rows);
+		return new BaseTable(name: $this->name(item: $table), columns: $columns, rows: $rows, views: BaseTable::viewNames(views: ($table['views'] ?? [])));
 	}//end table()
 
 	/**
