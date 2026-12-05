@@ -15,7 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
@@ -23,7 +23,7 @@ use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCA\OpenRegister\Service\Hardening\GrantShare;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
-use OCA\OpenRegister\Service\RegisterService;
+use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -118,7 +118,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$registers = $this->createMock(originalClassName: RegisterService::class);
+		$registers = $this->createMock(originalClassName: RegisterServiceInterface::class);
 		$registers->method('find')->willReturnCallback(fn (): Register => $this->register());
 		$registers->method('updateFromArray')->willReturnCallback(
 			function (int $id, array $data): Register {
@@ -142,7 +142,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 			elevation: $elevation,
 			userSession: $session,
 			registers: $registers,
-			schemas: $this->createMock(originalClassName: SchemaMapper::class),
+			schemas: $this->createMock(originalClassName: SchemaMapperInterface::class),
 			registerCache: $this->createMock(originalClassName: RegisterCacheHandlerInterface::class),
 			registerLog: $registerLog,
 			schemaLog: $this->createMock(originalClassName: SchemaAccessChangeLogInterface::class),
