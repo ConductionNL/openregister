@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+ * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
  * cleartext header; an export key is named by its id and read through the
  * broker when the job runs. Neither a passphrase nor a key is ever returned.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+ * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
  */
 class InstanceSetEncryption {
 
@@ -74,7 +74,7 @@ class InstanceSetEncryption {
 	 * @throws InvalidArgumentException When the block is malformed, the passphrase too short or no organisation is active.
 	 * @throws EncryptedSetException    When a load's header cannot take a passphrase.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	public function forJob(mixed $block, string $jobName, string $uid, ?EncryptedSetHeader $fileHeader=null): ?array {
 		if ($block === null || $block === '' || $block === []) {
@@ -107,7 +107,7 @@ class InstanceSetEncryption {
 	 *
 	 * @throws EncryptedSetException When an export key does not match the file's fingerprint.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	public function withKey(array $entry, ?EncryptedSetHeader $fileHeader, callable $work): mixed {
 		$organisation = (string)($entry['organisation'] ?? '');
@@ -146,7 +146,7 @@ class InstanceSetEncryption {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	public function writeSet(string $json, array $entry, string $path): void {
 		$plain = fopen('php://temp', 'w+b');
@@ -182,7 +182,7 @@ class InstanceSetEncryption {
 	 *
 	 * @throws EncryptedSetException When the file was changed or the key is wrong; nothing is written then.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	public function readSet(string $path, array $entry): string {
 		return $this->withKey(
@@ -219,7 +219,7 @@ class InstanceSetEncryption {
 	 *
 	 * @return bool True for an encrypted set.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	public function isEncrypted(string $path): bool {
 		if (is_file($path) === false || is_readable($path) === false) {
@@ -246,7 +246,7 @@ class InstanceSetEncryption {
 	 *
 	 * @throws EncryptedSetException When the file has no readable header.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	public function headerOf(string $path): EncryptedSetHeader {
 		$handle = false;

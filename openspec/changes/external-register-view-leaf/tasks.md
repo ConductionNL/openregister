@@ -78,6 +78,7 @@
 ## 3. Tests
 
 - [ ] 3.1 `tests/e2e/ci/external-register-leaf.spec.ts`: a stubbed BAG source, a case with an address, the widget renders.
+  - blocked (or-04, 5 Dec): the provider reaches the source through OpenConnector (`ExternalIntegrationRouter`, cause `openconnector-down` without it), and the lane sandbox runs OpenRegister alone; the spec needs OpenConnector on the stack with a source pointing at a stub BAG server.
 - [x] 3.2 Unit tests for the provider mapping; vitest for the widget states.
       **The degrade half is tested**:
       `tests/Unit/Service/Integration/ExternalRegisterDegradeTest.php` (9),
