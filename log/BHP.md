@@ -197,3 +197,4 @@ RUNNING 2026-12-05T08:42Z
 - 2026-12-05T11:39Z thematiq#2949 MERGED 7c9e8d23 and workspace-demo#130 MERGED 9871b78b (coordinator); NEEDS-COORDINATOR cleared.
 - FOR workspace-demo: #11 baarn THEMATIQ_REF=7c9e8d23819c36933f8790247e6404eb36c9122d WORKSPACE_DEMO_REF=9871b78b2010f661bc3c501b0676f29ef12f84e9 LAUNCHPAD_REF=6c6b1c67 DOSSIQ_REF=1d5e846e (Ruben's Baarn feedback: actor cards and Karin's mail say Gemeente Baarn; Dossiq square as the baarn boards). Re-record the Baarn movie on these pins.
 - 2026-12-05T11:40Z coordinator: thematiq#2949 MERGED 7c9e8d23819c36933f8790247e6404eb36c9122d, workspace-demo#130 MERGED 9871b78b2010f661bc3c501b0676f29ef12f84e9 [skip ci]; NEEDS-COORDINATOR cleared. #11 pins relayed to workspace-demo with these squashes. Still yours: square corners in the zuiddrecht set too (Ruben: every style).
+- RUNNING 2026-12-05T11:42Z
