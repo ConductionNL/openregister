@@ -7,3 +7,4 @@
 DONE
 - 2026-12-05T12:10:50Z OVERFLOW run start
 - 2026-12-05T12:12:55Z START OVERFLOW dossiq/attention-reasons-in-the-readers-language branch app-lane/portaliq/attention-reasons-in-the-readers-language (all tasks ticked; archive + source-catalogue fix)
+- 2026-12-05T12:13:26Z PR dossiq#8244 OVERFLOW attention-reasons-in-the-readers-language archived + source catalogue fix; merge refused, MERGE PLEASE queued
