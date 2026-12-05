@@ -13,4 +13,5 @@
 ## V. Verification
 
 - [x] V.1 The touched unit tests pass: `ObjectFileEventsTest`, `FilesControllerFileAddedEventTest` and every `FilesController*Test`.
-- [ ] V.2 Full unit suite and gates in CI (the suite needs a Nextcloud tree, which the cloud sandbox lacks).
+- [x] V.2 Full unit suite and gates in CI (the suite needs a Nextcloud tree, which the cloud sandbox lacks).
+  - 5 Dec 2026 (buildiq lane, overflow), run on a Nextcloud 34.0.6 tree (SQLite) instead of CI, per the no-CI rule. Full unit suite on main a9f13337 in 4 shards (`phpunit-unit.xml` split by directory): 70,384 tests, 26 errors, 17 failures, none in this change: the reds are migration tests (`Version1Date2026…`), MagicMapper row mapping, architecture pins (component definitions, interface bindings, Sabre plugins, MCP discovery, lazy boot) and goldens of other lanes' files. This change's tests: `ObjectFileEventsTest` OK (7 tests), every `FilesController*Test` OK (977 tests). Gates: `run-hydra-gates.sh --base 6a2103bae0^` on the change's own commit: gate-122 sig-maintainability PASS (4 changed units, 0 findings), spec-coverage PASS; the 22 failing gates are tree-wide findings none of which names this change's files (route gates do not resolve `lib/Files/Controller/`, an inherited layout gap).
