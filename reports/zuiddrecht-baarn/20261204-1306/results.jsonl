@@ -1,0 +1,5 @@
+{"board":"DqHeader","boardComponents":13,"liveComponents":44,"paired":13,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":2,"ms":70507}
+{"board":"AppMenu","boardComponents":34,"liveComponents":44,"paired":23,"missingOnLive":11,"extraOnLive":3,"flaggedComponents":8,"ms":31522}
+{"board":"LpStart","boardComponents":9,"liveComponents":29,"paired":4,"missingOnLive":2,"extraOnLive":6,"flaggedComponents":4,"ms":16846}
+{"board":"LpToday","boardComponents":25,"liveComponents":29,"paired":23,"missingOnLive":2,"extraOnLive":3,"flaggedComponents":20,"ms":15432}
+{"board":"LpDepartment","boardComponents":9,"liveComponents":10,"paired":9,"missingOnLive":0,"extraOnLive":1,"flaggedComponents":8,"ms":17717}

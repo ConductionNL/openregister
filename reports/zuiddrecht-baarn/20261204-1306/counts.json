@@ -1,0 +1,24 @@
+{
+ "boards": {
+  "DqHeader": {
+   "high": 2,
+   "medium": 0
+  },
+  "AppMenu": {
+   "high": 22,
+   "medium": 0
+  },
+  "LpStart": {
+   "high": 12,
+   "medium": 2
+  },
+  "LpToday": {
+   "high": 25,
+   "medium": 8
+  },
+  "LpDepartment": {
+   "high": 9,
+   "medium": 7
+  }
+ }
+}
