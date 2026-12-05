@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Throwable;
 
@@ -381,7 +381,7 @@ class ODataService {
 			];
 		}//end if
 
-		$data = ExplicitReveal::maskAll(schema: $schema, object: $data);
+		$data = ExplicitRevealMasks::maskAll(schema: $schema, object: $data);
 
 		$entity = ['id' => (string)($meta['id'] ?? '')];
 		foreach ($data as $key => $value) {
