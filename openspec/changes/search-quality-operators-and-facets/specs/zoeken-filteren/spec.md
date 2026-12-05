@@ -99,6 +99,21 @@ naming both.
 - **THEN** the query is refused, naming both properties
 - @e2e exclude {resolution behaviour, covered by unit tests}
 
+#### Scenario: a field term is a filter and combines by AND only
+
+- **GIVEN** a property `assignee` labelled `behandelaar` in Dutch
+- **WHEN** a user with Dutch active searches `behandelaar:me OR dakkapel`
+- **THEN** the query is refused with the position of the field term
+- **AND** `behandelaar:me dakkapel` filters `assignee` on the caller and searches `dakkapel` in the rest
+- @e2e exclude {grammar behaviour, covered by SearchFieldTermsTest}
+
+#### Scenario: a word with a colon that names no property stays a word
+
+- **GIVEN** no property is named `https` in any language
+- **WHEN** a user searches `https://example.org`
+- **THEN** the term is searched as the words it always was
+- @e2e exclude {backwards compatibility, covered by SearchFieldTermsTest}
+
 ### Requirement: The register is reconciled against its search index on a schedule (REQ-SQF-006)
 
 The consistency check SHALL include five index probes: `index-file-missing` (a file in extraction scope with no chunks and no recorded skip status), `index-chunk-orphaned` (a chunk whose source file or object no longer exists), `index-chunk-stale` (a chunk older than its source's last modification), `index-embedding-missing` (a chunk without an embedding while vectorisation is enabled) and `index-embedding-orphaned` (an embedding whose chunk is gone). A daily background job SHALL run them and store the report with its run time. The operations console SHALL show each probe's count, up to 20 sample ids and the last run, and SHALL offer the repair: queue extraction for missing and stale, delete orphans. Probes SHALL be read-only.

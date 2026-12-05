@@ -83,32 +83,31 @@ follow-up, not a blocker on the endpoint.
 
 ## 5. The query language in the active language
 
-- [ ] 5.1 Field names resolve through the property's label in the active language (D-5). **BLOCKED.**
-- [ ] 5.2 An ambiguous label is refused, naming both properties. **BLOCKED on 5.1.**
-
-> 5 Dec (or-08): half of the premise below has moved. Per-language property names exist now (`modelling-field-names-per-language`: a property's `titles`, read with `_lang` or `Accept-Language`). The other half has not: the search term grammar (`lib/Service/Search/SearchTermParser.php`) has no field-qualified term at all, so `behandelaar:me` is parsed as words. 5.1 is a grammar extension (a `field:value` term, its match type per D-3, `me`) plus the label lookup, built and tested as its own piece of work.
-
-D-5 rests on a premise this codebase does not meet: "property labels are
-already translated". They are not. A property's label is
-`Schema::getProperties()[$name]['title']`, a plain string, identical for every
-reader. `Schema::addType('title', 'string')` is the whole of it, and nothing in
-the read path consults a language.
-
-`LanguageService` and `TranslationHandler` do resolve an active language, with a
-real fallback chain, but they govern translatable property VALUES, which are
-stored language-keyed. No label anywhere is. So 5.1 cannot resolve `behandelaar`
-to `assignee` until a translated label exists to resolve through, and inventing
-one inside this change would be a second vocabulary, which is exactly what D-5
-says it is avoiding.
-
-The honest next step is a change of its own: translate property labels the way
-property values are already translated, then 5.1 is small. Do not pick this up
-as a task inside this change.
+- [x] 5.1 Field names resolve through the property's label in the active language (D-5).
+      > 5 Dec (or-08, overflow): the premise holds now. A property's name per language is its `titles` map
+      > (`modelling-field-names-per-language`), so D-5 resolves through that and adds no vocabulary.
+      > `Service/Search/SearchFieldTerms` reads the `name:value` words of `_search` (a bare or quoted value, never
+      > inside a phrase) and resolves the name through the technical name and through `titles` in the active
+      > language (the tag, then its base language; case-insensitive). A property with no name in that language
+      > resolves by its technical name only. A word whose name resolves to nothing stays a word, so `https://...`
+      > and `12:30` mean what they meant. `SearchQueryHandler::buildSearchQuery()` turns each resolved term into a
+      > property filter on a single-schema search (`me` is the caller; without one it matches nobody) and keeps the
+      > rest as `_search`; the active language is `_lang`, else `IFactory::findLanguage()` (the user's language,
+      > else Accept-Language). A field term is a filter, so it combines by AND only: beside `OR`, `NOT` or a
+      > bracket, named twice, or over a filter given as a parameter it is refused as a 400 with its position,
+      > like a malformed term. Tests: `SearchFieldTermsTest` (10), `SearchQueryHandlerFieldTermsTest` (5); both
+      > fail on the parent (`Tests: 10, Errors: 8, Failures: 2`; the handler test errors on the missing seam).
+- [x] 5.2 An ambiguous label is refused, naming both properties.
+      > 5 Dec (or-08): `SearchFieldTermsTest::testAnAmbiguousNameIsRefusedNamingBothProperties` (two properties
+      > named `behandelaar` in Dutch: 400 naming `assignee, handler` at position 10) and
+      > `testATechnicalNameThatIsAnotherPropertysLabelIsAmbiguous` (one property's technical name is another's
+      > Dutch name).
 
 ## 6. Tests
 
-- [ ] 6.1 `tests/e2e/ci/search-quality.spec.ts`: the missing-value facet, a `NOT` term, a wildcard, a Dutch field name.
+- [x] 6.1 `tests/e2e/ci/search-quality.spec.ts`: the missing-value facet, a `NOT` term, a wildcard, a Dutch field name.
       > 5 Dec (or-08, live NC 34 + PostgreSQL 16): 4/4 green (missing-value facet, `AND NOT`, trailing wildcard, unbalanced bracket). The run found the missing bucket absent from the API: the standardised facet entry (`FacetEntry::build`) dropped it; it is now `facets.<field>.data.missing.count` (`FacetEntryMissingBucketTest`). Left: the Dutch field name, which is 5.1.
+      > 5 Dec (or-08, overflow, live NC 34.0.6 + PostgreSQL 16.16): 5/5 green with the Dutch field name: `behandelaar:me` with `_lang=nl` answers the one row assigned to the caller, `resultaat:afgewezen dakkapel` with `Accept-Language: nl` the two afgewezen rows, and `behandelaar:me` in English nothing. On the parent the new scenario fails (expected 1 row, received 0).
 - [x] 6.2 Unit tests: the parser including four malformed terms, each match type, the ambiguous label, the rebuild swap and the failed rebuild.
 - [x] 6.3 `openspec validate search-quality-operators-and-facets --strict`.
 
@@ -118,9 +117,8 @@ the missing bucket. The match type, the rebuild and the ambiguous label have no
 unit tests because they have no code yet.
 
 `tests/e2e/ci/search-quality.spec.ts` covers the missing bucket, the exclusion,
-the wildcard and the refusal. The Dutch field name scenario it also names is not
-in it, and will not be until task 5 is unblocked: a spec asserting behaviour
-that cannot exist is the shape of a test that cannot fail.
+the wildcard, the refusal and, since task 5 was built (5 Dec), the Dutch field
+name. The ambiguous label has its unit tests with task 5 too.
 
 ## 7. Hand over
 
@@ -153,15 +151,10 @@ and it calls store methods that no longer exist.
 Task 3 is done on `feat/search-quality-match-type-and-index`, pushed and not
 yet opened as a PR.
 
-Tasks 4 and 5 are not started, and task 5 is larger than it reads. It asks for
-a field name to resolve through the property's label in the active language. A
-property's `title` in this codebase is a plain string, identical for every
-reader: `Schema::getProperties()[$name]['title']`, no language key anywhere.
-`LanguageService` and `TranslationHandler` govern translatable property VALUES,
-which are stored language-keyed, and nothing translates a property's own label.
-So 5.1 needs a translated label to exist first. That is a change of its own, not
-a task inside this one, and it should be written up as such before anyone picks
-5 up.
+Task 5 waited for a property's name per language. That landed as
+`modelling-field-names-per-language` (a property's `titles` map), and task 5
+was then built on it (5 Dec): the field name resolves through `titles`, so no
+second vocabulary exists.
 
 Task 4 has a clear home: `MagicMapper::createTableIndexes()` owns the 13 index
 definitions, `REINDEX INDEX CONCURRENTLY` is the Postgres primitive that builds
