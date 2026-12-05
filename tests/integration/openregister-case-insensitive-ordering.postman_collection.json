@@ -1,7 +1,7 @@
 {
 	"info": {
 		"name": "OpenRegister case-insensitive ordering",
-		"description": "openspec/changes/case-insensitive-ordering task 1.4: GET /api/objects/{register}/{schema}?_order[title]=asc over a seeded mixed-case fixture orders by the lower-cased value on every supported database (REQ-CIO-001). Seeds its own schema, register and records and removes them. Run: newman run tests/newman/openregister-case-insensitive-ordering.postman_collection.json --env-var base_url=<instance>",
+		"description": "openspec/changes/case-insensitive-ordering task 1.4: GET /api/objects/{register}/{schema}?_order[title]=asc over a seeded mixed-case fixture orders by the lower-cased value on every supported database (REQ-CIO-001). Seeds its own schema, register and records and removes them. Run: newman run tests/integration/openregister-case-insensitive-ordering.postman_collection.json --env-var base_url=<instance>",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"auth": {

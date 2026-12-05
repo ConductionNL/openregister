@@ -298,7 +298,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function applyAttributions(AuditTrail $auditTrail): void {
 		$this->processContext()?->stampFlowFrame(auditTrail: $auditTrail);

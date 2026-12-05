@@ -186,7 +186,7 @@ export default {
 		 * The column header state, read back from the search's `_order`.
 		 *
 		 * @return {{sortKey: string|null, sortOrder: string}} The header state.
-		 * @spec openspec/changes/case-insensitive-ordering/specs/case-insensitive-ordering/spec.md
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 		 */
 		headerSort() {
 			return headerSortOf(objectStore.searchParams)
