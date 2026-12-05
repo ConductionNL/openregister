@@ -16,4 +16,6 @@
 
 ## 2. Verification
 - [ ] 2.1 The Newman collection `openregister-unified-search-across-registers` stays green with the index on.
+  - blocked (or-03, 5 Dec): needs a live NC 34 + PostgreSQL 16; this run's sandbox refused starting a local PostgreSQL. Also re-measure the 0.1 terms with the index on (60,000 objects, 300 schemas).
 - [ ] 2.2 `composer check:strict` clean.
+  - blocked (or-03, 5 Dec): check:strict is red on main for reasons outside this change; the changed files are phpcs, phpstan and psalm clean (#12081).
