@@ -4,7 +4,7 @@
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  */
 import {
 	isComplete,
