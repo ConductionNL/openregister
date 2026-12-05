@@ -9,7 +9,7 @@
  * such an address into the tab that holds the section before the page mounts,
  * and bring the section into view once its tab has drawn.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 
 /** The tab ids of the admin page, in strip order (the fragment; never renamed). */
@@ -43,7 +43,7 @@ export const SECTION_TABS = Object.freeze({
  *
  * @param {Window} win The window whose address is read and replaced.
  * @return {string} The section id the old address pointed at, or '' when nothing changed.
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 export function moveSectionAnchorToTab(win = globalThis.window) {
 	if (!win?.location || !win.history?.replaceState) {
@@ -103,7 +103,7 @@ export function linkedSectionAnchor(href) {
  * @param {number} options.frames How many frames to look before giving up.
  * @param {number} options.settle How many frames to keep the element in place after it is found.
  * @return {void}
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 export function scrollToWhenDrawn(id, {
 	doc = globalThis.document,

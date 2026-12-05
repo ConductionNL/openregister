@@ -261,7 +261,7 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, array{outcome: string, reason?: string}>|null The outcomes, or null when absent.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function getStepsArray(): ?array {
 		if ($this->steps === null) {
@@ -321,7 +321,7 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed>|null The profile, or null when the run had none.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public function getProfileArray(): ?array {
 		if ($this->profile === null) {

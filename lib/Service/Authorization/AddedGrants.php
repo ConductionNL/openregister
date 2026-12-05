@@ -174,24 +174,35 @@ final class AddedGrants {
 			return [];
 		}
 
-		$roles = $block['roles'];
-
 		$actions = $this->roleActions(definitions: $definitions);
 		$entries = [];
-		foreach ($roles as $role => $groups) {
-			if (is_string($role) === false || is_array($groups) === false) {
-				continue;
-			}
-
-			foreach (($actions[$role] ?? []) as $action) {
-				foreach ($groups as $group) {
-					$entries[$action][] = $this->canonical(value: $group);
-				}
+		foreach ($block['roles'] as $role => $groups) {
+			if (is_string($role) === true && is_array($groups) === true) {
+				$entries = $this->withRoleGroups(entries: $entries, actions: ($actions[$role] ?? []), groups: $groups);
 			}
 		}
 
 		return $entries;
 	}//end roleEntries()
+
+	/**
+	 * Add one role's groups as entries of each of its actions.
+	 *
+	 * @param array<string, array<int, string>> $entries The entries so far.
+	 * @param array<int, string>                $actions The role's actions.
+	 * @param array<int, mixed>                 $groups  The groups assigned the role.
+	 *
+	 * @return array<string, array<int, string>> The entries.
+	 */
+	private function withRoleGroups(array $entries, array $actions, array $groups): array {
+		foreach ($actions as $action) {
+			foreach ($groups as $group) {
+				$entries[$action][] = $this->canonical(value: $group);
+			}
+		}
+
+		return $entries;
+	}//end withRoleGroups()
 
 	/**
 	 * One entry as text that does not depend on key order.

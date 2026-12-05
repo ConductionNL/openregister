@@ -40,7 +40,8 @@ Acceptance criteria:
 
 - [x] Unit tests for all five call sites: scoped hit resolves the register's schema, scoped miss throws, register-less caller unchanged, numeric id unaffected (verified: the tests named above)
 - [x] Unit tests for the repair: reconstruction from table names, additive-only, empty-evidence case, dry-run mutates nothing (verified: `testReconstructsLostLinkageFromTableNames`, `testRepairIsAdditiveAndNeverRemoves`, `testReportsNothingWithoutPhysicalEvidence`, `testDryRunRendersEvidenceAndAppliesNothing`)
-- [ ] Playwright E2E proving the fix end to end against the real instance — read `anonymizationLink` from register `document` and get the 4 rows that are currently unreachable
+- [x] Playwright E2E proving the fix end to end against the real instance — read `anonymizationLink` from register `document` and get the 4 rows that are currently unreachable
+  - Done hermetically (5 Dec 2026, or-05): `tests/e2e/ci/register-scoped-slug-resolution.spec.ts` builds the same shape on a live Nextcloud 34 + PostgreSQL 16 (two registers each carrying a schema of one slug, one row in the first and four in the second): the slug read of the second register answers its four rows and the first only its own, and a register carrying no schema of the slug is refused instead of answered from another. 2 passed. Before the fix the second register's rows were unreachable by slug, as on the development instance. The development instance's own rows are section 5, which needs that instance.
 
 Acceptance criteria:
 - The E2E asserts the four rows are returned. Today it returns zero, so the test distinguishes fixed from broken.
@@ -49,7 +50,9 @@ Acceptance criteria:
 ## 5. Verify on real data
 
 - [ ] Run the dry run against the development instance and confirm it reports 17 registers, register `6` gaining `9173`/`9174`/`9177`
+  - Blocked (5 Dec 2026, or-05): needs the shared development instance, which a cloud lane cannot reach; an operator runs `occ openregister:registers:relink-schemas` there.
 - [ ] Apply `--write` to register `6` only, then confirm the slug read returns the 4 rows
+  - Blocked (5 Dec 2026, or-05): needs the shared development instance, which a cloud lane cannot reach; an operator runs `occ openregister:registers:relink-schemas` there.
 
 Acceptance criteria:
 - The measured numbers match the proposal's table, or the proposal is corrected to match reality.

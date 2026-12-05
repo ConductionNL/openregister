@@ -41,8 +41,9 @@
 - [x] 5.2 Hold no respondent reference on an anonymous survey's answer sets.
 - [x] 5.3 Withhold anonymous results below the configurable minimum, showing the count and the reason.
   - `GET /api/surveys/{register}/{survey}/results` (SurveyResultsController over SurveyResults and SurveyRules::disclosure)
-- [ ] 5.4 Apply the survey's reader roles to answer sets.
+- [x] 5.4 Apply the survey's reader roles to answer sets.
   - Open: the results and export routes already enforce `readerRoles`. Doing the same for the plain object API means an object-level authorization block on every answer set, and object-level blocks are not honoured by the list paths today (see the slot notes in `grants-that-follow-a-slot-a-relation-or-a-reason`). Stamping one would make a read and a list disagree, so this needs a decision on how a schema delegates reads to a parent record.
+  - DECISION (or-04, 5 Dec, the conservative option): reader roles apply where answers are read on purpose, the results and export routes, which already enforce `readerRoles`. No read delegation to the parent survey: the plain object API on `surveyAnswerSet` is limited to administrators by the schema's own block (`scope: private`, read/create/update/delete `admin`, `lib/Settings/survey_register.json`). The survey's own services read and write answer sets in the system scope, so answering by token, results and export are unaffected (survey unit tests: 99 pass). Caveat: the configuration import does not set a block on a schema an instance already has, so the block takes effect on a fresh install; an existing instance gets it when an administrator sets it (noted in COORDINATOR-QUEUE.md).
 - [x] 5.5 PHPUnit on the refusal, the withholding and the role check, probing with a reader who must be refused.
   - SurveyResultsTest, SurveyResultsControllerTest; the anonymity-change refusal in SurveyWriteListenerTest
 

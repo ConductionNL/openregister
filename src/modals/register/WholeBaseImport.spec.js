@@ -2,7 +2,7 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ImportRegister from './ImportRegister.vue'
 import WholeBaseImport from './WholeBaseImport.vue'
-import { isFinished, jobProgress, jobTables, planRows, policyFor, tableOutcomes } from './wholeBase.js'
+import { canRollBack, isFinished, jobProgress, jobTables, planRows, policyFor, tableOutcomes, viewCount } from './wholeBase.js'
 
 // The "Whole base" option of the import screen (REQ-IPC-006, task 8.4), as its board draws it (REQ-WBB-001).
 
@@ -14,7 +14,7 @@ jest.mock('@nextcloud/l10n', () => ({
 }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'pjansen', displayName: 'Pieter Jansen' }) }))
 jest.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', emits: ['click'], props: ['disabled', 'variant'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: { name: 'NcButton', emits: ['click'], props: ['disabled', 'variant'], template: '<button :disabled="disabled" v-bind="$attrs" @click="$emit(\'click\')"><slot /></button>' },
 	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div :class="\'note-\' + type"><slot /></div>' },
 	NcCheckboxRadioSwitch: {
 		name: 'NcCheckboxRadioSwitch',
@@ -70,6 +70,15 @@ describe('wholeBase helpers', () => {
 		const failed = { state: 'failed', report: { error: 'slug taken' } }
 		expect(jobTables(PLAN, failed).map((row) => row.status)).toEqual(['waiting', 'waiting'])
 		expect(jobTables(PLAN, { state: 'running', report: [] }).map((row) => row.status)).toEqual(['running', 'waiting'])
+	})
+
+	it('allows a rollback of a completed import for seven days, once', () => {
+		const job = { state: 'completed', report: { finishedAt: '2026-12-01T10:00:00+00:00' } }
+		expect(canRollBack(job, new Date('2026-12-08T10:00:00+00:00'))).toBe(true)
+		expect(canRollBack(job, new Date('2026-12-08T10:00:01+00:00'))).toBe(false)
+		expect(canRollBack({ ...job, state: 'failed' }, new Date('2026-12-02T10:00:00+00:00'))).toBe(false)
+		expect(canRollBack({ state: 'completed', report: { ...job.report, rolledBack: { deleted: 5 } } }, new Date('2026-12-02T10:00:00+00:00'))).toBe(false)
+		expect(canRollBack({ state: 'completed', report: {} })).toBe(false)
 	})
 
 	it('reads each table outcome and whether the job stopped', () => {
@@ -180,6 +189,33 @@ describe('WholeBaseImport', () => {
 		expect(axios.get).toHaveBeenCalledTimes(2)
 	})
 
+	it('rolls a finished import back after a confirmation', async () => {
+		const finishedAt = new Date().toISOString()
+		const report = { finishedAt, tables: [{ table: 'Wijken', pass: 'rows', created: 12, createdUuids: [] }] }
+		axios.post
+			.mockResolvedValueOnce({ data: PLAN })
+			.mockResolvedValueOnce({ data: { id: 9, state: 'completed', total: 12, processed: 12, report } })
+			.mockResolvedValueOnce({ data: { id: 9, state: 'completed', total: 12, processed: 12, report: { ...report, rolledBack: { deleted: 12, skipped: 0 } } } })
+		const wrapper = mount(WholeBaseImport)
+		await withFile(wrapper)
+		await wrapper.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+		await wrapper.find('[data-test="base-confirm"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('.wholeBaseFootnote').text()).toContain('Rolling back is possible until 7 days after the task finished.')
+		await wrapper.find('[data-test="base-rollback"]').trigger('click')
+		expect(wrapper.find('[data-test="base-rollback-confirm"]').text()).toContain('Remove the records this import created?')
+		expect(axios.post).toHaveBeenCalledTimes(2)
+
+		await wrapper.find('[data-test="base-rollback-do"]').trigger('click')
+		await flushPromises()
+
+		expect(axios.post.mock.calls[2][0]).toBe('/apps/openregister/api/import-previews/base/9/rollback')
+		expect(wrapper.find('[data-test="base-rolled-back"]').text()).toContain('Records removed: 12')
+		expect(wrapper.find('[data-test="base-rollback"]').exists()).toBe(false)
+	})
+
 	it('shows the reason the server gives for a base it cannot read', async () => {
 		axios.post.mockRejectedValueOnce({ response: { data: { error: 'readable formats: baserow, airtable, nocodb.' } } })
 		const wrapper = mount(WholeBaseImport)
@@ -204,6 +240,64 @@ describe('WholeBaseImport', () => {
 		expect(wrapper.find('.note-error').text()).toContain('Import failed: slug taken')
 		expect(axios.post.mock.calls[1][1].get('policy')).toBe('upsert')
 		expect(axios.post.mock.calls[1][1].get('trial')).toBe('false')
+	})
+})
+
+describe('taking the base\'s views over (task 3.1)', () => {
+	const WITH_VIEWS = { ...PLAN, views: { Wijken: [], Meldingen: ['Alle meldingen', 'Per wijk'] } }
+
+	beforeEach(() => {
+		axios.post.mockReset()
+		axios.get.mockReset()
+	})
+
+	async function readAndConfirm(wrapper, untick) {
+		const file = new File(['{}'], 'base.json', { type: 'application/json' })
+		const input = wrapper.find('[data-test="base-file"]')
+		Object.defineProperty(input.element, 'files', { value: [file] })
+		await input.trigger('change')
+		await wrapper.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+		if (untick) {
+			await wrapper.find('[data-test="base-take-views"] input').setValue(false)
+		}
+		await wrapper.find('[data-test="base-confirm"]').trigger('click')
+		await flushPromises()
+	}
+
+	it('counts the views of every table', () => {
+		expect(viewCount(WITH_VIEWS)).toBe(2)
+		expect(viewCount(PLAN)).toBe(0)
+		expect(viewCount(null)).toBe(0)
+	})
+
+	it('offers the views with their count, sends them and says how many were saved', async () => {
+		axios.post
+			.mockResolvedValueOnce({ data: WITH_VIEWS })
+			.mockResolvedValueOnce({ data: { id: 9, state: 'completed', report: { tables: [], views: { saved: 2, failed: 0, ids: [1, 2] } } } })
+		const wrapper = mount(WholeBaseImport)
+		await readAndConfirm(wrapper, false)
+
+		expect(axios.post.mock.calls[1][1].get('views')).toBe('true')
+		expect(wrapper.find('[data-test="base-views-saved"]').text()).toBe('Saved views: 2')
+	})
+
+	it('sends no views when the box is unticked, and offers none for a base without views', async () => {
+		axios.post.mockResolvedValueOnce({ data: WITH_VIEWS }).mockResolvedValueOnce({ data: { id: 9, state: 'completed', report: { tables: [] } } })
+		const wrapper = mount(WholeBaseImport)
+		await readAndConfirm(wrapper, true)
+		expect(axios.post.mock.calls[1][1].get('views')).toBe('false')
+
+		axios.post.mockReset()
+		axios.post.mockResolvedValueOnce({ data: PLAN })
+		const other = mount(WholeBaseImport)
+		const file = new File(['{}'], 'base.json', { type: 'application/json' })
+		const input = other.find('[data-test="base-file"]')
+		Object.defineProperty(input.element, 'files', { value: [file] })
+		await input.trigger('change')
+		await other.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+		expect(other.find('[data-test="base-take-views"]').exists()).toBe(false)
 	})
 })
 

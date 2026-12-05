@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface;
  * fallback is reported but the reviewed entities are replaced as they stand,
  * so a run without a policy context keeps today's output.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
  */
 final class ProfileApplier implements RedactionProfileApplierInterface {
 
@@ -74,7 +74,7 @@ final class ProfileApplier implements RedactionProfileApplierInterface {
 	 *
 	 * @throws \InvalidArgumentException When the call names an unknown profile, or two profiles bind the type.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public function apply(array $entities, array $policyContext, ?string $documentType=null): array {
 		$chosen  = $this->resolver->resolve(

@@ -532,7 +532,7 @@ class FileTextController extends Controller {
 	 *
 	 * @throws InvalidArgumentException When the call names an unknown profile or two profiles bind its type.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private function underProfile(array $entities): array {
 		$profiles = $this->profiles;

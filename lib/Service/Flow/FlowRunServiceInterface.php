@@ -295,8 +295,8 @@ interface FlowRunServiceInterface {
 	 *                 or FAILED with the node's exception recorded. Never
 	 *                 SUSPENDED — see {@see failSuspendedNode()}.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#scenario-the-callers-config-reaches-the-node
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
+	 * @spec openspec/specs/flow-run-node/spec.md#scenario-the-callers-config-reaches-the-node
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::fromSubject/normalise are
 	 * stateless value normalisers, the same ones executePass() calls under the same
