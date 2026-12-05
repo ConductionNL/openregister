@@ -7,3 +7,4 @@ PHASE 1 BUILD
 - 2026-12-05T13:43:39Z START OVERFLOW openregister/object-quota-per-organisation 4.2 (hermiq schedule quota onto x-openregister-quota) branch app-lane/or-x4/object-quota-per-organisation-hermiq
 - 2026-12-05T13:46:12Z MERGED+ARCHIVED object-quota-per-organisation openregister#12029 (4.2 already done in hermiq development: register v0.86.2 annotation + ScheduleQuota::status(); live interface resolution checked; no hermiq PR needed)
 - 2026-12-05T13:49:34Z START OVERFLOW openregister/notification-scheduled-filter-grammar (6.1 census replay) branch app-lane/or-x4/notification-scheduled-filter-grammar
+- 2026-12-05T13:50:13Z MERGED notification-scheduled-filter-grammar 6.1 openregister#12035 (171 fleet filters parse; 106 legacy-runnable select the same objects, 26,146 objects / 0 differing). Open: 5.3 (.github gate-18), 6.2 (needs softwarecatalog), 6.3 (decision issue)
