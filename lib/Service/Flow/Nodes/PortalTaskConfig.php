@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
  */
 
 declare(strict_types=1);
@@ -124,7 +124,7 @@ final class PortalTaskConfig {
 	 *
 	 * @throws UnexpectedValueException When the config is refused.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function validate(array $config): void {
 		if (trim((string)($config['title'] ?? '')) === '') {
@@ -202,7 +202,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return string The role; `initiator` by default.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function partyRole(array $config): string {
 		$role = trim((string)($config['partyRole'] ?? ''));
@@ -221,7 +221,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return array{required: bool, maxFiles: int, acceptedTypes: array<int, string>, maxSizeBytes: int|null} The constraints.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
 	public function uploadConstraints(array $config): array {
 		$maxFiles = 1;
@@ -258,7 +258,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return array<string, mixed> The creation payload.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	public function taskData(PortalTaskRound $round, string $nodeType): array {
 		$config = $round->config;
@@ -305,7 +305,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return array<string, mixed> The slot values.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function slotValues(PortalTaskRound $round, string $taskUuid): array {
 		return [
@@ -328,7 +328,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return string The reason, trimmed; '' when the field is absent or empty.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function reasonFrom(array $config, array $items): string {
 		$rendered = FlowValueTemplate::render(
@@ -349,7 +349,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return string The dotted field path; `reason` by default.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
 	 */
 	public function reasonField(array $config): string {
 		$field = trim((string)($config['reasonField'] ?? ''));
@@ -367,7 +367,7 @@ final class PortalTaskConfig {
 	 *
 	 * @return string The object uuid, or '' when the item names none.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function subjectObjectUuid(array $items): string {
 		return (string)($this->common->subjectAnchor(json: $this->common->representativeJson(items: $items))['objectUuid'] ?? '');

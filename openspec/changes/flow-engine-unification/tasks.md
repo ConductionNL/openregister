@@ -46,11 +46,12 @@
 ## Phase 6 — Consumers
 - [x] 6.1 OpenRegister: `/flows` + `/flows/:id` pages, menu entry, no app filter. (verified: `src/manifest.json` page `flows` is an index over the named source `flows` with no app filter and an `app` column, page `flowDetail` at `/flows/:id` is the shared `flow` page type, menu entry `Flows`)
 - [x] 6.2 OpenConnector: `/flows` + `/flows/:id` pages, menu entry, `app=openconnector`. Live-verified 2026-08-16: list + detail (shared CnFlowDetail canvas), real run against openwoo.zaaksysteme.net, hard-reload survives the router-history-mode conversion. Left the pre-existing openconnector-native `flow`/`steps[]` backend running unmigrated — see openconnector#1255.
-- [ ] 6.3 hermiq: `/graphs` → `/flows` on the shared components, `app=hermiq`, old route kept as alias.
+- [x] 6.3 hermiq: `/graphs` → `/flows` on the shared components, `app=hermiq`, old route kept as alias. (Already on hermiq development, hermiq lane HANDBACK 5 Dec 08:57Z: FlowIndex `/flows` over the named source flows with app=hermiq, FlowDetail `/flows/:id` on the shared flow page type, `/graphs` and `/graphs/:id` alias pages onto the same types, menu Flows. No hermiq change needed.)
 - [x] 6.4 OpenBuild: "Edit flows…" opens `CnFlowEditModal`. Live-verified 2026-08-16: button gated on an app selection, modal opens the shared canvas scoped to the selected app.
 
 ## Phase 7 — Verification
 - [ ] 7.1 `composer check:strict` green in openregister and hermiq.
 - [ ] 7.2 Hydra gates green (spec-coverage, route-auth, no-admin-idor, modal-isolation, redundant-controller).
 - [ ] 7.3 Live UI verification per surface in a fresh browser context — API-green is not UI-green. (live pass, decision 139)
-- [ ] 7.4 Positive control on the node-dispatch fix: a flow authored from the palette must change observable state, proving the run is not a no-op.
+  OpenRegister surfaces live 5 Dec (fresh browser context, `OR_UI_E2E=1`, 9 page tests green: list, overview, run page, failed run, editor, new flow, publish, draft, ownerless flow; three specs updated to the current UI: verbs in the sidebar's action menu, Publish confirms in a dialog, semantic version, New flow is a link). Still open: the hermiq `/flows` surface on a stack with hermiq installed.
+- [x] 7.4 Positive control on the node-dispatch fix: a flow authored from the palette must change observable state, proving the run is not a no-op. (Live 5 Dec, Nextcloud 34 + PostgreSQL 16: `tests/e2e/flow-engine.spec.ts` 26 passed with `OR_UI_E2E=1`; "a run records one step per node, naming the catalogue node type" asserts a step row per node with the namespaced catalogue type, and "an unresolvable node fails its step instead of being skipped" the negative side.)

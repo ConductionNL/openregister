@@ -144,13 +144,13 @@ test.describe('search quality', () => {
 		expect(faceted.status(), 'the faceted list is readable').toBe(200)
 
 		const body = await faceted.json()
-		const facet = body.facets?.resultType
+		const facet = body.facets?.resultType?.data
 		expect(facet, 'the resultType facet came back').toBeTruthy()
 
 		// The complement of the value buckets, counted in the same query.
-		expect(facet.missing?.results, 'two objects hold no result type').toBe(2)
+		expect(facet.missing?.count, 'two objects hold no result type').toBe(2)
 
-		const valueKeys = (facet.buckets ?? []).map((bucket: any) => bucket.key)
+		const valueKeys = (facet.buckets ?? []).map((bucket: any) => bucket.value)
 		expect(valueKeys, 'toegekend is still a value bucket').toContain('toegekend')
 		expect(valueKeys, 'toegekend is still a value bucket').toContain('afgewezen')
 		expect(

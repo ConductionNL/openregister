@@ -19,8 +19,9 @@
 
 - [x] 4.1 nextcloud-vue: a Catalogue tab in `CnSchemaFormDialog` with the classification select, the frequency select and the text fields; Open Register passes the vocabulary. Verify: component test in nextcloud-vue.
   - Built 5 Dec (or-08): nextcloud-vue#2851 (merged into development) adds `catalogueVocabulary` to `CnSchemaFormDialog`; with it a Catalogue tab (`CnSchemaCatalogueTab`) writes `classification` and the `catalogue` block, and an emptied block saves as null. Component test `tests/components/CnSchemaFormDialogCatalogue.spec.js` (3). Open Register passes the vocabulary from `src/services/schemaCatalogue.js` in `EditSchema.vue`; it takes effect with the next `@dev` bump.
-- [ ] 4.2 Open Register's schemas index shows the classification as a column and filter. Verify: `tests/e2e/schema-catalogue-metadata.spec.ts` sets a classification in the dialog and filters the list on it.
+- [x] 4.2 Open Register's schemas index shows the classification as a column and filter. Verify: `tests/e2e/schema-catalogue-metadata.spec.ts` sets a classification in the dialog and filters the list on it.
   - 5 Dec (or-08): the column is built (`classificationColumn()`: the label per value, and an `enum` so the header filter offers the four values); left: the e2e, once the `@dev` with the Catalogue tab is in this app's lockfile.
+  - 5 Dec (or-08, live NC 34 + PostgreSQL 16, nextcloud-vue 2.312.0-dev.15): `tests/e2e/schema-catalogue-metadata.spec.ts` 2/2. The first run found the Catalogue tab's selects empty: the template bound the imported `catalogueVocabulary` function (same name as the computed) instead of the computed's object; `EditSchema.vue` imports it under another name. The header filter lists the stored values (`internal`) rather than the labels until nextcloud-vue reads a column's `enumLabels` there.
 
 ## 5. Docs
 

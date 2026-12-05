@@ -86,6 +86,13 @@ code named beside it:
       while writing; each mismatch filed as an issue and the doc worded to
       the shipped behaviour.
       > note: left open: no live dev instance was available; every claim was checked against the code instead.
+      > Partial live pass 5 Dec (or-06, NC 34.0.6 on PostgreSQL 16, OR main e72c38d4): `GET /api/flow/event-catalog`
+      > lists the doc's 19 events exactly; `GET /api/flow/node-catalog` lists every documented `openregister.*` step
+      > except `openregister.code`, which the doc says is not offered without the runner. The canvas example
+      > (manual trigger, set-fields, end) saved, published and ran to `stopped` with `reviewed: true`; a new flow
+      > is not enabled, and once enabled an `object.created` trigger queued a run that the minute worker completed.
+      > Not yet documented, seen live: a manual run of a flow carrying both a manual and an object trigger entered
+      > through the object trigger node. Left open: approvals, retry/resume, limits and sharing not spot-checked.
 
 ## Acceptance criteria
 

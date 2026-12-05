@@ -18,8 +18,10 @@ import DatabaseExport from 'vue-material-design-icons/DatabaseExport.vue'
 import FileDocumentPlusOutline from 'vue-material-design-icons/FileDocumentPlusOutline.vue'
 import Merge from 'vue-material-design-icons/Merge.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import EditableCell from '../../components/tables/EditableCell.vue'
+import BulkTransitionDialog from '../../modals/object/BulkTransitionDialog.vue'
 import MapView from '../object/MapView.vue'
 import RecordsTreeView from './RecordsTreeView.vue'
 import ViewPresentationSwitch from './ViewPresentationSwitch.vue'
@@ -125,8 +127,10 @@ export default {
 		FileDocumentPlusOutline,
 		Merge,
 		Pencil,
+		SwapHorizontal,
 		TrashCanOutline,
 		EditableCell,
+		BulkTransitionDialog,
 		MapView,
 		NcButton,
 		RecordsTreeView,
@@ -137,6 +141,8 @@ export default {
 			objectStore,
 			navigationStore,
 			viewsStore,
+			// The selection the bulk transition dialog is open for (records-bulk-transition).
+			bulkTransition: null,
 			// Following, Recent and Unread quick filters (record-star-follow-and-unread-on-screen).
 			personalLenses: TABLE_LENSES,
 			isAddingNewObject: false,
@@ -709,7 +715,7 @@ export default {
 		 * filters and re-run the search from the first page.
 		 *
 		 * @param {number} index The quick-filter tab CnIndexPage reports
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {void}
 		 */
 		handleLensChange(index) {
@@ -918,6 +924,38 @@ export default {
 		},
 
 		/**
+		 * Open the bulk transition dialog for the selected rows. The selection
+		 * holds one schema (the job's homogeneity guard), so the first row's
+		 * register and schema address it.
+		 *
+		 * @param {Array} ids The selected row ids.
+		 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+		 * @return {void}
+		 */
+		handleMassTransition(ids) {
+			const rows = this.normalizedObjects.filter((r) => ids.includes(String(r.id)))
+			const self = rows[0]?.['@self'] || {}
+			if (rows.length === 0 || !self.register || !self.schema) {
+				return
+			}
+			this.bulkTransition = {
+				register: self.register,
+				schema: self.schema,
+				ids: rows.map((r) => String(r['@self']?.id ?? r.id)),
+			}
+		},
+
+		/**
+		 * The bulk transition finished: reload the rows.
+		 *
+		 * @spec exclude UI plumbing — refetches the search after a bulk job
+		 * @return {void}
+		 */
+		handleMassTransitionDone() {
+			objectStore.refetchSearchCollection()
+		},
+
+		/**
 		 * Open the migration dialog for the selected ids.
 		 *
 		 * @param {Array} ids The selected row ids.
@@ -1123,6 +1161,7 @@ export default {
 			massActionNameField="title"
 			emptyText="No objects found. Select registers and schemas in the sidebar, then search."
 			:personalLenses="personalLenses"
+			showFollowColumn
 			showUnreadRows
 			searchInFiles
 			@add="handleAddObject"
@@ -1162,6 +1201,16 @@ export default {
 						<DatabaseExport :size="20" />
 					</template>
 					{{ t('openregister', 'Migrate') }}
+				</NcActionButton>
+				<NcActionButton
+					:disabled="count === 0"
+					closeAfterClick
+					data-testid="mass-change-status"
+					@click="handleMassTransition(selectedIds)">
+					<template #icon>
+						<SwapHorizontal :size="20" />
+					</template>
+					{{ t('openregister', 'Change status') }}
 				</NcActionButton>
 				<NcActionButton
 					:disabled="count === 0"
@@ -1324,6 +1373,13 @@ export default {
 				@pageChanged="handlePageChanged"
 				@pageSizeChanged="handlePageSizeChanged" />
 		</div>
+		<BulkTransitionDialog
+			v-if="bulkTransition !== null"
+			:register="bulkTransition.register"
+			:schema="bulkTransition.schema"
+			:ids="bulkTransition.ids"
+			@done="handleMassTransitionDone"
+			@close="bulkTransition = null" />
 	</NcAppContent>
 </template>
 

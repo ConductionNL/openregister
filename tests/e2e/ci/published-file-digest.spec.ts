@@ -1,3 +1,4 @@
+import { expect, test } from '@playwright/test'
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -17,7 +18,6 @@
  * @e2e openspec/changes/published-file-digest/specs
  */
 import { createHash } from 'crypto'
-import { expect, test } from '@playwright/test'
 import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')

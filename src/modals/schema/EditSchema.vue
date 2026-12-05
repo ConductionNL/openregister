@@ -125,7 +125,8 @@ import {
 } from '@conduction/nextcloud-vue'
 import { NcButton, NcDialog } from '@nextcloud/vue'
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
-import { catalogueVocabulary } from '../../services/schemaCatalogue.js'
+// Imported under another name: the template compiler binds an import before a computed of the same name.
+import { catalogueVocabulary as vocabularyOfTheCatalogue } from '../../services/schemaCatalogue.js'
 
 /**
  * The schema an `allOf` entry names, by id, uuid or slug.
@@ -197,7 +198,7 @@ export default {
 		 * @return {object}
 		 */
 		catalogueVocabulary() {
-			return catalogueVocabulary()
+			return vocabularyOfTheCatalogue()
 		},
 
 		/**

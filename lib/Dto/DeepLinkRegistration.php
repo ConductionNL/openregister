@@ -83,7 +83,7 @@ class DeepLinkRegistration {
 	 *
 	 * @return static A copy carrying the route.
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function withFileUrlTemplate(?string $fileUrlTemplate): static {
 		$copy = clone $this;
@@ -97,7 +97,7 @@ class DeepLinkRegistration {
 	 *
 	 * @return string|null The route template.
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function fileUrlTemplate(): ?string {
 		return $this->fileUrlTemplate;
@@ -114,7 +114,7 @@ class DeepLinkRegistration {
 	 *
 	 * @return string|null The URL, or null.
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function resolveFileUrl(array $fileData): ?string {
 		if ($this->fileUrlTemplate === null || trim($this->fileUrlTemplate) === '') {

@@ -649,9 +649,10 @@ class WebhookService {
 			$this->countReceiverOutcome(key: $breakerKey, statusCode: (int) $e->getResponse()?->getStatusCode());
 			return $recorder->recordRequestFailure(delivery: $attempt, exception: $e);
 		} catch (ConnectException $e) {
-			// Not a RequestException in Guzzle 7: recorded as before, counted as the receiver's failure.
+			// Not a RequestException in Guzzle 7, but a failed delivery all the same: counted as the
+			// receiver's failure and retried while the webhook has retries left.
 			$this->countReceiverOutcome(key: $breakerKey, statusCode: 0);
-			return $recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
+			return $recorder->recordRequestFailure(delivery: $attempt, exception: $e);
 		} catch (\Exception $e) {
 			return $recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
 		}

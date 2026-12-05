@@ -280,9 +280,8 @@
 								{{ t('openregister', 'Files') }}
 								<NcCounterBubble
 									v-if="unreadBadges.files"
-									class="tab-unread">
-									{{ unreadBadges.files }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.files" />
 							</template>
 							<NcButton
 								@click="openFolder(objectStore.objectItem.folder)">
@@ -330,11 +329,12 @@
 									</template>
 									<template #indicator>
 										<div class="fileLabelsContainer">
-											<NcCounterBubble
+											<span
 												v-for="label of attachment.labels"
-												:key="label">
+												:key="label"
+												class="fileLabel">
 												{{ label }}
-											</NcCounterBubble>
+											</span>
 										</div>
 									</template>
 									<template #subname>
@@ -399,9 +399,8 @@
 								{{ t('openregister', 'Syncs') }}
 								<NcCounterBubble
 									v-if="unreadBadges.syncs"
-									class="tab-unread">
-									{{ unreadBadges.syncs }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.syncs" />
 							</template>
 							<div class="tabPanel">
 								{{ t('openregister', 'No synchronizations found') }}
@@ -412,9 +411,8 @@
 								Emails
 								<NcCounterBubble
 									v-if="unreadBadges.emails"
-									class="tab-unread">
-									{{ unreadBadges.emails }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.emails" />
 							</template>
 							<EmailsTab
 								:register="relationContext.register"
@@ -426,9 +424,8 @@
 								Events
 								<NcCounterBubble
 									v-if="unreadBadges.events"
-									class="tab-unread">
-									{{ unreadBadges.events }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.events" />
 							</template>
 							<EventsTab
 								:register="relationContext.register"
@@ -440,9 +437,8 @@
 								Contacts
 								<NcCounterBubble
 									v-if="unreadBadges.contacts"
-									class="tab-unread">
-									{{ unreadBadges.contacts }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.contacts" />
 							</template>
 							<ContactsTab
 								:register="relationContext.register"
@@ -454,9 +450,8 @@
 								Deck
 								<NcCounterBubble
 									v-if="unreadBadges.deck"
-									class="tab-unread">
-									{{ unreadBadges.deck }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.deck" />
 							</template>
 							<DeckTab
 								:register="relationContext.register"
@@ -953,7 +948,7 @@ export default {
 		 * The Follow toggle's props from the record's `@self`, or null when
 		 * the record has no address (design D-1, D-6).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {object|null}
 		 */
 		followToggle() {
@@ -966,7 +961,7 @@ export default {
 		 * The unread count per tab from the record's `@self.unreadCounts`,
 		 * shown as a badge on the tab (task 2.3).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
 		 * @return {{[key: string]: number}}
 		 */
 		unreadBadges() {
@@ -1264,7 +1259,7 @@ export default {
 		 * record (design D-3). A page without a record (a failed load) sends
 		 * nothing.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async markReadAfterRender() {
@@ -1303,7 +1298,7 @@ export default {
 		 * record reached from a list read without it, `@self.can` (D-6). A
 		 * failure keeps the toggle's defaults: notifying, no picker.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async loadFollowContext() {
@@ -1330,7 +1325,7 @@ export default {
 		 * The record's schema: the one the schema store holds when it is that
 		 * schema, else read from the API; null when it cannot be read.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @param {string} reference The record's `@self.schema`
 		 * @return {Promise<object|null>}
 		 */
@@ -1351,7 +1346,7 @@ export default {
 		 * so the list the user returns to shows the record unread (design D-3).
 		 * When the server refuses, the user stays on the record.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async markUnread() {
@@ -1372,7 +1367,7 @@ export default {
 		 * Show the server's message when a Follow change failed; the toggle
 		 * has flipped itself back already (design D-2).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @param {string} message The server's message
 		 * @return {void}
 		 */
@@ -1383,7 +1378,7 @@ export default {
 		/**
 		 * The record went away or access was withdrawn: reload the page (design D-2).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {void}
 		 */
 		onRecordGone() {
@@ -1914,6 +1909,14 @@ h4 {
 .fileLabelsContainer {
 	display: inline-flex;
 	gap: 3px;
+}
+
+.fileLabel {
+	padding: 0 8px;
+	border-radius: var(--border-radius-pill);
+	background-color: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 0.85em;
 }
 
 .fileDigest {
