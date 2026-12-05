@@ -8682,3 +8682,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-05T20:29:26Z session-20261205T202926-k2 cloud-or-reviewer-2 run end: shard N%8==2 has 9 open main PRs; #12386 APPROVE at new head 06f93a10 (test-only change since 4682c0ec); #11930 #12218 #12314 #12322 #12402 APPROVE at head already; #10466 never-land; #10946 #11218 draft [skip ci]
 2026-12-05T20:29:45Z helper-dossiq-2 run end: no PR, nothing startable (see builders-idle.md); lane lease released [skip ci]
 2026-12-05T20:38:26Z integrator-20261205T181859-19faa932 GREEN tree 29799ec99c on dev 6717c38d54 prs 4 front=skip: Tests: 71363, Assertions: 259957, Failures: 2, Warnings: 3, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 38.
+2026-12-05T20:38:32Z integrator-20261205T181859-19faa932 DEV-MOVED before #11915 after 0 merges; rebuild
