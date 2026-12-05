@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Ären Export vum Audit-Protokoll mat %1$s Aträg gouf an %2$s%3$s gespäichert.",
         "Open Files": "Fichieren opmaachen",
         "Its ancestor %1$s has appraisal %2$s": "Säin iwwergeuerdent Objet %1$s huet d'Bewäertung %2$s",
-        "Its ancestor %s could not be read": "Säin iwwergeuerdent Objet %s konnt net gelies ginn"
+        "Its ancestor %s could not be read": "Säin iwwergeuerdent Objet %s konnt net gelies ginn",
+        "OpenRegister operations": "OpenRegister-Betrib",
+        "Only administrators see the OpenRegister operations figures.": "Nëmmen Administrateuren gesinn d'Betribszuele vun OpenRegister.",
+        "Server errors in the last %s minutes": "Serverfeeler an de leschten %s Minutten",
+        "no requests": "keng Ufroen",
+        "Average response time in the last %s minutes": "Duerchschnëttlech Äntwertzäit an de leschten %s Minutten",
+        "No OpenRegister figures are available yet.": "Et gëtt nach keng Zuele vun OpenRegister.",
+        "OpenRegister error rate is over its alert threshold": "D'Feelerquot vun OpenRegister läit iwwer dem Alarmschwellwäert",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% vun den Ufroen an de leschten %2$s Minutte si mat engem Serverfeeler gescheitert; de Schwellwäert läit bei %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "D'Äntwertzäit vun OpenRegister läit iwwer dem Alarmschwellwäert",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "D'Äntwertzäit am 95. Perzentil louch an de leschten %1$s Minutte bei %2$s ms; de Schwellwäert läit bei %3$s ms.",
+        "This file changed after it was published and is not served": "Dëse Fichier gouf no der Publikatioun geännert a gëtt net ausgeliwwert",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "De Schema \"%1$s\" gouf esou geännert, datt Är Notzung dovun net méi ka funktionéieren (Versioun %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Eng inkompatibel Ännerung um Schema \"%1$s\" gouf als Versioun %2$s iwwerholl. Kuckt de Changelog virun Ärem nächsten Opruff.",
+        "Note from the administrator: %s": "Notiz vum Administrateur: %s",
+        "Open changelog": "Changelog opmaachen",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Är gespäichert Usiichten an d'Objeten, deenen Dir follegt. D'Objete selwer bleiwen bei Ärer Organisatioun.",
+        "Scheduled report \"%s\"": "Geplangte Bericht \"%s\"",
+        "all schemas": "all Schemaen",
+        "Source: %1$s / %2$s.": "Quell: %1$s / %2$s.",
+        "Schedule: %s.": "Zäitplang: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Den Export (%1$s) iwwerschreit d'Limit vu %2$s MB fir E-Mail-Unhäng a gouf net ugehaang. En ass amplaz an Äre Nextcloud-Fichieren ënner %3$s%4$s gespäichert.",
+        "LICENSE_PLATE": "NUMMERSPLAK",
+        "New note on \"%1$s\"": "Nei Notiz zu \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nei Notiz zu \"%1$s\" am Register \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Äre geplangte Bericht \"%s\" ass gelaf an huet %n Zeil geliwwert.",
+            "Äre geplangte Bericht \"%s\" ass gelaf an huet %n Zeilen geliwwert."
+        ],
+        "_%n record_::_%n records_": [
+            "%n Datesaz",
+            "%n Datesätz"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n Kategorie",
+            "%n Kategorien"
+        ],
+        "Awaiting approval": "Waart op Genehmegung",
+        "Awaiting second approval": "Waart op zweet Genehmegung",
+        "Destroyed": "Vernicht",
+        "Transferring": "Gëtt iwwerdroen",
+        "Transferred": "Iwwerdroen",
+        "Partly failed": "Deelweis feelgeschloen",
+        "Stored": "Gespäichert",
+        "Destruction list": "Vernichtungslëscht",
+        "Destruction list of %s": "Vernichtungslëscht vum %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
