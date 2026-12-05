@@ -141,7 +141,8 @@
                   "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
                   "pm.test('Content-Language is en', function () {",
                   "    pm.expect(pm.response.headers.get('Content-Language')).to.eql('en');",
-                  "});"
+                  "});",
+                  "pm.test('title is the English value', function () { pm.expect(pm.response.json().title).to.eql('Welcome'); });"
                 ]
               }
             }
@@ -163,7 +164,8 @@
                   "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
                   "pm.test('Content-Language is en', function () {",
                   "    pm.expect(pm.response.headers.get('Content-Language')).to.eql('en');",
-                  "});"
+                  "});",
+                  "pm.test('title is the English value', function () { pm.expect(pm.response.json().title).to.eql('Welcome'); });"
                 ]
               }
             }
@@ -185,7 +187,8 @@
                   "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
                   "pm.test('Content-Language is en (query > header)', function () {",
                   "    pm.expect(pm.response.headers.get('Content-Language')).to.eql('en');",
-                  "});"
+                  "});",
+                  "pm.test('title is the English value, not the Dutch one', function () { pm.expect(pm.response.json().title).to.eql('Welcome'); });"
                 ]
               }
             }
