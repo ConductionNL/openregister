@@ -25,3 +25,5 @@ DONE
 - 2026-12-05T15:50:17Z OVERFLOW run end: no lease held, no branch to push.
 - 2026-12-05T18:42:53Z OVERFLOW run start
 - 2026-12-05T18:44:51Z START OVERFLOW openregister/l10n-named-defects (or-x2's 18:24:30Z NOTE: nl/be/uk/rm/lb/sl wrong-language and half-English values on named keys; no change dir, a locale fix) branch app-lane/thematiq/or-l10n-named-defects. Surveyed first: dossiq, OR or-12/or-11, pipelinq, launchpad all leased or blocked (as filinq 18:41Z).
+- 2026-12-05T18:51:41Z PR openregister#12364 OVERFLOW l10n-named-defects (uk 333 Russian values, nl 173 half-English values), merge refused by the permission check, MERGE PLEASE queued
+- 2026-12-05T18:52:03Z START OVERFLOW openregister/l10n-sl (sl values carrying Croatian, ~445 keys; or-x2 NOTE) branch app-lane/thematiq/or-l10n-sl
