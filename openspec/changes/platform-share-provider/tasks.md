@@ -1,7 +1,9 @@
 # Tasks: platform-share-provider
 
-- [ ] 1.1 An `IShareProvider` registered with the platform share manager (D-1).
-- [ ] 1.2 The provider reads and writes the existing object share model, with no store of its own.
+- [x] 1.1 An `IShareProvider` registered with the platform share manager (D-1).
+      - Decided 5 Dec (or-08, design D-1): the provider is core's own `ocinternal` provider, since an object grant is the core folder share on the object's folder; `PlatformShareRoutingListener` is registered on `BeforeShareCreatedEvent` in `CoreListenerRegistrar` and gates the platform surface. A second provider would list each share twice (REQ-PSH-001, amended).
+- [x] 1.2 The provider reads and writes the existing object share model, with no store of its own.
+      - The share created through the platform surface is the folder share `ObjectShareReader` lists (`ObjectShareReaderTest::testAShareMadeThroughThePlatformSurfaceIsListedOnce`); no table of its own.
 - [x] 1.3 Expiry and note fields carried from the platform's own share shape.
 - [x] 1.4 Explicit permission bit mapping; an unmapped bit is refused naming the bit (D-2).
 - [x] 1.5 A schema declaration opting its objects into platform sharing, defaulting to out (D-3).
@@ -10,7 +12,8 @@
       - refused bit and opted-out schema: `PlatformShareRoutingListenerTest`, `PlatformSharePermissions` tests; one share in the object's own list: `ObjectShareReaderTest::testAShareMadeThroughThePlatformSurfaceIsListedOnce` (core's shared-with-you half is core's list, checked live in 2.1)
 - [x] 2.3 `openspec validate platform-share-provider --strict`.
       - 2026-11-24: `openspec validate platform-share-provider --strict` (OpenSpec 2.2.0) reports the change valid.
-- [ ] 3.1 Hand over to the dossiq lane: declare the shareable schemas, build no sharing surface.
+- [x] 3.1 Hand over to the dossiq lane: declare the shareable schemas, build no sharing surface.
+      - Handed over 5 Dec in COORDINATOR-QUEUE.md (or-08 HANDOFF dossiq): set `platformSharing: true` in the configuration of the case schemas that may be shared; build no sharing surface.
 
 > **Measured 2026-11-13.** 1.3–1.5 are built: `PlatformSharePermissions` (read and
 > update map; create, delete, share and undefined bits are refused naming the bit),

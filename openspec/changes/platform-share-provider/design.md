@@ -7,6 +7,15 @@ one wins whichever is checked last. The provider reads and writes the
 object share model that already exists, so the platform sees exactly what
 the object layer enforces.
 
+Decided 5 Dec 2026 (lane or-08, from the 13 Nov measurement): that model
+already is a platform share. An object grant is the core folder share
+(`ocinternal`) on the object's folder, and core routes shared with you by
+share type to its own provider. A second `IShareProvider` returning the
+same rows would list every share twice, so the face is the core provider
+itself, and `PlatformShareRoutingListener` (on `BeforeShareCreatedEvent`
+for the platform sharing API) puts the schema opt-in and the permission
+mapping in front of it through `PlatformShareGate`.
+
 ## D-2. Permission bits map explicitly, and an unmapped bit is refused
 
 Silently ignoring a permission bit is how a share ends up granting less or

@@ -4,12 +4,12 @@
 
 ### Requirement: An object share is a Nextcloud share (REQ-PSH-001)
 
-The system SHALL register a share provider with the platform share
-manager, so that a share of an object appears in the recipient's shared
-with you, is manageable from the platform's sharing surfaces, and carries
-the platform's expiry and note fields. The provider SHALL read and write
-the existing object share model and SHALL NOT keep a store of its own. A
-schema SHALL declare whether its objects are shareable this way.
+The system SHALL make an object share a share the platform share
+manager already knows: the core folder share on the object's folder. It
+appears in shared with you and carries expiry and note. A share made on
+that folder through the platform surface SHALL pass the object gate first.
+No second share provider and no store of its own. A schema SHALL declare
+whether its objects are shareable this way.
 
 #### Scenario: a shared case appears where shares appear
 
