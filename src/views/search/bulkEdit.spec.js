@@ -3,7 +3,7 @@
  * which properties "Change a field" offers, the list query "Select all N
  * matching" hands over, and that the page passes both to CnIndexPage.
  *
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
  */
 import fs from 'fs'
 import path from 'path'

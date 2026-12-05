@@ -115,7 +115,9 @@ class AdvisoryLockStore {
 		if ($this->db === null) {
 			$this->assertNotHeld(identifier: $request->identifier, now: $now);
 			$this->appConfig->setValueString('openregister', $this->key(identifier: $request->identifier), json_encode($lock));
-		} else {
+		}
+
+		if ($this->db !== null) {
 			// Atomic: decide on the row as stored, then write only while it is unchanged.
 			$stored = $this->storedRaw(key: $this->key(identifier: $request->identifier));
 			if ($this->isLive(lock: self::decoded(raw: $stored), now: $now) === true
@@ -223,21 +225,14 @@ class AdvisoryLockStore {
 	 * @return bool True when exactly this write took the lock.
 	 */
 	private function swap(string $key, ?string $previous, string $next): bool {
-		if ($previous === null) {
-			$changed = $this->db->insertIfNotExist(
+		$changed = match ($previous) {
+			null => $this->db->insertIfNotExist(
 				'*PREFIX*appconfig',
 				['appid' => 'openregister', 'configkey' => $key, 'configvalue' => $next],
 				['appid', 'configkey']
-			);
-		} else {
-			$qb = $this->db->getQueryBuilder();
-			$qb->update('appconfig')
-				->set('configvalue', $qb->createNamedParameter($next, IQueryBuilder::PARAM_STR))
-				->where($qb->expr()->eq('appid', $qb->createNamedParameter('openregister', IQueryBuilder::PARAM_STR)))
-				->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter($key, IQueryBuilder::PARAM_STR)))
-				->andWhere($qb->expr()->eq('configvalue', $qb->createNamedParameter($previous, IQueryBuilder::PARAM_STR)));
-			$changed = $qb->executeStatement();
-		}
+			),
+			default => $this->updateIfUnchanged(key: $key, previous: $previous, next: $next),
+		};
 
 		if ($changed !== 1) {
 			return false;
@@ -248,6 +243,26 @@ class AdvisoryLockStore {
 
 		return true;
 	}//end swap()
+
+	/**
+	 * Overwrite the stored lock row only while it still holds the value read before.
+	 *
+	 * @param string $key      The app config key.
+	 * @param string $previous The value as read.
+	 * @param string $next     The value to write.
+	 *
+	 * @return int The number of rows written (1 on success).
+	 */
+	private function updateIfUnchanged(string $key, string $previous, string $next): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update('appconfig')
+			->set('configvalue', $qb->createNamedParameter($next, IQueryBuilder::PARAM_STR))
+			->where($qb->expr()->eq('appid', $qb->createNamedParameter('openregister', IQueryBuilder::PARAM_STR)))
+			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter($key, IQueryBuilder::PARAM_STR)))
+			->andWhere($qb->expr()->eq('configvalue', $qb->createNamedParameter($previous, IQueryBuilder::PARAM_STR)));
+
+		return $qb->executeStatement();
+	}//end updateIfUnchanged()
 
 	/**
 	 * A stored lock value decoded, or null when there is none or it is unreadable.
