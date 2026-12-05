@@ -21,3 +21,4 @@ DONE
 - 2026-12-05T09:49:55Z OVERFLOW run start
 - 2026-12-05T09:49:55Z START OVERFLOW openregister/or-mcp-registration-event (hermiq migration; dossiq's unleased changes all deferred/externally blocked) branch app-lane/hermiq/or-mcp-registration-event-hermiq
 - 2026-12-05T09:58:28Z MERGED hermiq#2213 OVERFLOW openregister/or-mcp-registration-event: hermiq announces HermiqToolProvider on RegisterMcpToolProvidersEvent (alias kept only without the event); diff check green, live not run (sandbox refused PostgreSQL start)
+- 2026-12-05T10:05:50Z OVERFLOW or-mcp-registration-event: built nextcloud-app-template#203, decidiq#2648, buildiq#2089 (diff checks green), openregister#11910 status note; all four merges refused by this session's permission check (MERGE PLEASE queued). opencatalogi has no provider to migrate. dossiq's unleased changes all deferred/externally blocked. Run end; lease released.
