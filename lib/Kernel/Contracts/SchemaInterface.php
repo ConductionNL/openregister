@@ -560,7 +560,7 @@ interface SchemaInterface extends JsonSerializable {
 	 *
 	 * @return array<int, array{key: string, label: string, description?: string}> The vocabulary.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 *
 	 * @deprecated Ask the Core `VocabularyEntries::configuredVocabulary()` with `linkRoles` instead; every openregister caller does.
 	 *             Kept until no app calls it, then removed in a separate change.

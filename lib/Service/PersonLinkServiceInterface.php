@@ -39,7 +39,7 @@ interface PersonLinkServiceInterface {
 	 *
 	 * @return array<string, mixed> The listing: `results`, `total`, `byRole` and the schema's `roles`.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function listForObject(string $objectUuid, ?int $schemaId): array;
 
@@ -55,7 +55,7 @@ interface PersonLinkServiceInterface {
 	 *
 	 * @throws Exception 400 for a role outside the vocabulary or a payload naming no person, 404 for an unknown user or contact.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function linkPerson(PersonLinkTarget $target, array $payload): ContactLink;
 
@@ -70,7 +70,7 @@ interface PersonLinkServiceInterface {
 	 *
 	 * @throws Exception 404 when the person has no such link, 400 for a role outside the vocabulary.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function changeLink(PersonLinkChange $change): ContactLink;
 
@@ -83,7 +83,7 @@ interface PersonLinkServiceInterface {
 	 *
 	 * @throws Exception 404 when the person has no such link.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function removeLinks(PersonLinkRef $ref): int;
 }//end interface
