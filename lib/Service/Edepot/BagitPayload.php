@@ -63,14 +63,10 @@ final class BagitPayload {
 	 */
 	public function add(ZipArchive $zip, array $entry): void {
 		$dataPath = 'data/'.$entry['path'];
-		if ($entry['kind'] === 'file') {
-			$sha256 = $this->addFile(zip: $zip, entry: $entry);
-		} else {
-			$content = (string)$entry['content'];
-			$sha256  = hash('sha256', $content);
-			$zip->addFromString($dataPath, $content);
-			$this->totalBytes += strlen($content);
-		}
+		$sha256 = match ($entry['kind'] === 'file') {
+			true => $this->addFile(zip: $zip, entry: $entry),
+			false => $this->addContent(zip: $zip, dataPath: $dataPath, content: (string)$entry['content']),
+		};
 
 		$this->manifestLines[] = $sha256.'  '.$dataPath;
 	}//end add()
@@ -113,6 +109,22 @@ final class BagitPayload {
 			."Source-Organization: OpenRegister\n"
 			."External-Identifier: {$transferId}\n";
 	}//end bagInfo()
+
+	/**
+	 * Add an in-memory payload entry.
+	 *
+	 * @param ZipArchive $zip      The open bag archive.
+	 * @param string     $dataPath The entry's path in the bag (under data/).
+	 * @param string     $content  The entry's bytes.
+	 *
+	 * @return string The content's SHA-256.
+	 */
+	private function addContent(ZipArchive $zip, string $dataPath, string $content): string {
+		$zip->addFromString($dataPath, $content);
+		$this->totalBytes += strlen($content);
+
+		return hash('sha256', $content);
+	}//end addContent()
 
 	/**
 	 * Add an on-disk payload file; one that cannot be checksummed refuses the bag.

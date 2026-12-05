@@ -9,7 +9,7 @@
  * and version in the caller record an administrator reads at `/api/callers`.
  * A call pinned to a deprecated contract answers normally, with the
  * `Deprecation` and `Sunset` headers the library turns into its one-time
- * warning.
+ * warning. A browser's User-Agent never becomes a client value.
  *
  * The User-Agent is the one the library sends (design D-4); the library
  * itself is not installed here, its first release is still to come.
@@ -62,6 +62,24 @@ test.describe.serial('api client libraries: identification and deprecation', () 
 		expect(row, `a caller row for ${CLIENT}`).toBeTruthy()
 		expect(row).toMatchObject({ principal: ADMIN, route: '/apps/openregister/api/capabilities', method: 'GET', version: '1' })
 		expect(rows.filter((candidate) => candidate.client === CLIENT && candidate.route === row?.route)).toHaveLength(1)
+	})
+
+	test('a browser User-Agent never becomes a client value', async () => {
+		const browser = await pwRequest.newContext({
+			baseURL: BASE,
+			httpCredentials: { username: ADMIN, password: ADMIN_PASS, send: 'always' },
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true', 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' },
+		})
+		try {
+			expect((await browser.get(`${API}/capabilities`)).status()).toBe(200)
+		} finally {
+			await browser.dispose()
+		}
+
+		const rows = (await (await admin.get(`${API}/callers`)).json()).callers as Array<Record<string, unknown>>
+		for (const row of rows) {
+			expect(String(row.client), 'empty, or an official library with its version').toMatch(/^(|openregister-client-(ts|python)\/\d+\.\d+\.\d+)$/)
+		}
 	})
 
 	test('a deprecated contract answers with Deprecation and Sunset', async () => {
