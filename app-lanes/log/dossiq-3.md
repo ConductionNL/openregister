@@ -14,3 +14,4 @@ PHASE 2 BOARD COMPARISON
 - 2026-12-05T12:28:45Z START capability-rows-say-the-whole-capability branch app-lane/dossiq-3/capability-rows-say-the-whole-capability (+ integriq app-lane/dossiq-3/capability-rows-say-the-whole-capability-integriq, nextcloud-vue app-lane/dossiq-3/capability-rows-say-the-whole-capability-nextcloud-vue): 1.11 live registry lookup
 - 2026-12-05T12:29:09Z MERGED dossiq#8253 board pass: Notes tab composer without template (DqCaseNotes); the timeline note card already offers OR text blocks
 PHASE 3 TESTING
+- 2026-12-05T12:31:53Z TESTING: npm run lint on development 97a02663: 0 errors (5 warnings). composer check:strict running. ARCHIVE prepared: dossiq#8254 (starting-documents-follow-the-house-style), merges after the gate.
