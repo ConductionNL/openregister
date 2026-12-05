@@ -3678,6 +3678,7 @@ OC.L10N.register(
     "Source System" : "Source System",
     "Source system" : "Source system",
     "Source type *" : "Source type *",
+    "Source URL" : "Source URL",
     "Source:" : "Source:",
     "Sources" : "Sources",
     "Sources:" : "Sources:",
