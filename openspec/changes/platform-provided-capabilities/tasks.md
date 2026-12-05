@@ -28,6 +28,7 @@
 
 - [ ] 3.1 Add a translation lint (`eslint-plugin-vue` `vue/no-bare-strings-in-template`, scoped to `src/**/*.vue`) and fix what it reports (REQ-PPC-008).
       > 2026-12-05 (or-03, partly): the rule is on in `eslint.config.mjs` for `src/**/*.vue`, so a new component cannot ship a bare string. It reported 705 bare strings in 77 components (mostly admin settings views and modals: `ApiTokenConfiguration` 60, `FileConfiguration` 60, `MassValidateModal` 52, `ImportRegister` 48, `CacheManagement` 44). Those 77 are a ratchet list in the same file with the rule off; a file leaves the list once its strings are wrapped and translated in all 37 locales (the parity gate allows no less). Open: wrapping and translating the 705.
+      > 2026-12-05 (or-12, second pass): the 39 ratchet files with at most three findings are wrapped and left the list (77 -> 38 files, 705 -> 632 findings on the same measurement). Typographic glyphs (arrows, chevrons, check marks, warning and status emoji) joined the rule's allowlist; two shell commands, two sample-language labels and one example address stay unwrapped behind a reasoned `eslint-disable`. 20 new keys translated in all 36 locales through `apply.js`; four sentences that bolded a name now carry it as a placeholder (`Remove {userId} from this organisation?` reuses an existing key). `Loading schemas...` was renamed to `Loading schemas…` (lint ellipsis rule). Open: the 38 larger files (632).
 
 ## 4. Matrix
 

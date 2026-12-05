@@ -1,4 +1,5 @@
 <script setup>
+import { translate as t } from '@nextcloud/l10n'
 import { endpointStore, navigationStore } from '../../store/store.js'
 </script>
 
@@ -28,7 +29,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 								navigationStore.setModal('editEndpoint')
 							}
 						">
-						Add endpoint
+						{{ t('openregister', 'Add endpoint') }}
 					</NcButton>
 				</template>
 			</NcEmptyContent>

@@ -64,9 +64,7 @@ exports[`single-action object modals (markup golden) renders CopyObject in its f
 exports[`single-action object modals (markup golden) renders DeleteObject in its form, success and error states: error 1`] = `
 "<x-confirmdialogframe name="Delete Contract" error="false" loading="false" showconfirm="true" successtext="Object successfully deleted" closelabel="Cancel" confirmlabel="Delete">
   <slot-default>
-    <p> Do you want to permanently delete
-      <!--v-if--><b>Contract</b>? This action cannot be undone.
-    </p>
+    <p>Do you want to permanently delete Contract? This action cannot be undone.</p>
   </slot-default>
 </x-confirmdialogframe>"
 `;
@@ -74,9 +72,7 @@ exports[`single-action object modals (markup golden) renders DeleteObject in its
 exports[`single-action object modals (markup golden) renders DeleteObject in its form, success and error states: form 1`] = `
 "<x-confirmdialogframe name="Delete Contract" error="false" loading="false" showconfirm="true" successtext="Object successfully deleted" closelabel="Cancel" confirmlabel="Delete">
   <slot-default>
-    <p> Do you want to permanently delete
-      <!--v-if--><b>Contract</b>? This action cannot be undone.
-    </p>
+    <p>Do you want to permanently delete Contract? This action cannot be undone.</p>
   </slot-default>
 </x-confirmdialogframe>"
 `;
@@ -84,9 +80,7 @@ exports[`single-action object modals (markup golden) renders DeleteObject in its
 exports[`single-action object modals (markup golden) renders DeleteObject in its form, success and error states: success 1`] = `
 "<x-confirmdialogframe name="Delete Contract" error="false" loading="false" showconfirm="true" successtext="Object successfully deleted" closelabel="Cancel" confirmlabel="Delete">
   <slot-default>
-    <p> Do you want to permanently delete
-      <!--v-if--><b>Contract</b>? This action cannot be undone.
-    </p>
+    <p>Do you want to permanently delete Contract? This action cannot be undone.</p>
   </slot-default>
 </x-confirmdialogframe>"
 `;

@@ -97,9 +97,11 @@
 					</div>
 
 					<div class="register-api__samples">
+						<!-- eslint-disable vue/no-bare-strings-in-template -- sample language names, not prose -->
 						<h4>curl</h4>
 						<pre>{{ samples(operation).curl }}</pre>
 						<h4>JavaScript</h4>
+						<!-- eslint-enable vue/no-bare-strings-in-template -->
 						<pre>{{ samples(operation).fetch }}</pre>
 					</div>
 				</details>

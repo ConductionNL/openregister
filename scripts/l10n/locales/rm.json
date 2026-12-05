@@ -34,7 +34,6 @@
 		"ID": "acronym, identical in Romansh; the bundle writes 'ID da l'object', 'ID dal Register'",
 		"ID:": "the same acronym with a colon, and Romansh keeps the colon tight as German does",
 		"ID: {id}": "the same acronym and colon followed by a placeholder, so nothing in the string is translatable",
-		"Links": "the URL entity type in the Mail sidebar — links extracted from a message body. Romansh borrows 'link' for the URL sense, which also keeps it distinct from 'Colliaziuns' (Connections)",
 		"Linear": "Romansh 'linear' is spelled identically; it is the retry-backoff strategy, and the bundle writes 'creschan linearmain'",
 		"Local": "Romansh 'local' is spelled identically in the masculine; the bundle writes 'Versiun locala' in the feminine",
 		"Max ms": "abbreviation plus the SI unit symbol, neither of which is translated",
