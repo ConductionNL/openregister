@@ -525,7 +525,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *
 	 * @return string The hash the graph is pinned under.
 	 *
-	 * @throws FlowLifecycleRefused When the head is not a draft, has a dead end, or could not be stored.
+	 * @throws FlowLifecycleRefused When the head is not a draft, has a dead end or a step that cannot run, or could not be stored.
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
@@ -533,6 +533,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		$flowId = (string)$flow->getUuid();
 		$this->guard->refusePublishUnlessDraft(flowId: $flowId, state: $flow->getLifecycleStatus());
 		$this->guard->refusePublishOnDeadEnd(flowId: $flowId, graph: $graph);
+		$this->guard->refusePublishOnBlockingFindings(flowId: $flowId, graph: $graph);
 		$this->fields?->refuseUnknownChangedFields(flowId: $flowId, graph: $graph);
 
 		$hash = $this->pin->pin(flow: $graph, flowId: $flowId);

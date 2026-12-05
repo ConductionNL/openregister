@@ -183,6 +183,51 @@ class FlowLifecycleGuardTest extends TestCase {
 	}//end testPublishingAGraphWithADeadEndIsRefused()
 
 	/**
+	 * A guard whose preflight reports the given blocking findings.
+	 *
+	 * @param array $blocking The blocking findings.
+	 *
+	 * @return FlowLifecycleGuard The guard.
+	 */
+	private function guardBlocking(array $blocking): FlowLifecycleGuard {
+		$preflight = $this->createMock(FlowNodePreflight::class);
+		$preflight->method('inspect')->willReturn(['blocking' => $blocking, 'warnings' => []]);
+
+		return new FlowLifecycleGuard($preflight, new NullLogger());
+	}//end guardBlocking()
+
+	/**
+	 * A step the preflight refuses (an unknown `tableRef`) blocks publishing,
+	 * and the refusal names the step, so the flow cannot go live and only
+	 * fail mid-run (stored-decision-tables 1.5, decided 30 Nov 2026: at publish).
+	 *
+	 * @return void
+	 */
+	public function testPublishingAGraphWithABlockingStepIsRefused(): void {
+		$graph = ['nodes' => [['id' => 'decide', 'type' => 'openregister.decision-table', 'config' => ['tableRef' => 'nope']]], 'edges' => []];
+
+		try {
+			$this->guardBlocking([['step' => 'decide', 'reason' => FlowNodePreflight::REASON_CONFIG_REJECTED]])
+				->refusePublishOnBlockingFindings('f', $graph);
+			$this->fail('expected a refusal');
+		} catch (FlowLifecycleRefused $refusal) {
+			$this->assertSame(FlowLifecycleRefused::REASON_BLOCKING_FINDINGS, $refusal->getReason());
+			$this->assertStringContainsString('decide (node-config-rejected)', $refusal->getMessage());
+		}
+	}//end testPublishingAGraphWithABlockingStepIsRefused()
+
+	/**
+	 * A graph without blocking findings publishes; warnings alone do not refuse.
+	 *
+	 * @return void
+	 */
+	public function testPublishingAGraphWithoutBlockingStepsIsAllowed(): void {
+		$this->guardBlocking([])->refusePublishOnBlockingFindings('f', ['nodes' => [], 'edges' => []]);
+		$this->guard(deadEnds: ['orphan'])->refusePublishOnBlockingFindings('f', ['nodes' => [], 'edges' => []]);
+		$this->addToAssertionCount(1);
+	}//end testPublishingAGraphWithoutBlockingStepsIsAllowed()
+
+	/**
 	 * The refusal names the flow, so a log line is actionable without a
 	 * debugger.
 	 *

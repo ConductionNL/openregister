@@ -154,6 +154,46 @@ class FlowLifecycleGuard {
 	}//end refusePublishOnDeadEnd()
 
 	/**
+	 * Refuse to publish a graph with a step this instance cannot run as written.
+	 *
+	 * Drafts stay saveable with such a step, so an author can keep a half-drawn
+	 * flow; publishing is where it would start to run, and an unknown `tableRef`
+	 * or a rejected config would otherwise only fail mid-run (decision
+	 * 30 Nov 2026, stored-decision-tables 1.5: refuse at publish, not at save).
+	 *
+	 * @param string               $flowId The flow.
+	 * @param array<string, mixed> $graph  The nodes and edges being published.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowLifecycleRefused When the preflight has blocking findings.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md
+	 */
+	public function refusePublishOnBlockingFindings(string $flowId, array $graph): void {
+		$flow     = ['nodes' => (array)($graph['nodes'] ?? []), 'edges' => (array)($graph['edges'] ?? [])];
+		$blocking = ($this->preflight->inspect(flow: $flow)['blocking'] ?? []);
+		if ($blocking === []) {
+			return;
+		}
+
+		$steps = array_map(
+			static fn (array $finding): string => (string)($finding['step'] ?? '?') . ' (' . (string)($finding['reason'] ?? 'blocking') . ')',
+			$blocking
+		);
+
+		$this->refuse(
+			refusal: new FlowLifecycleRefused(
+				reason: FlowLifecycleRefused::REASON_BLOCKING_FINDINGS,
+				flowId: $flowId,
+				state: FlowVersion::STATUS_DRAFT,
+				detail: 'Offending steps: ' . implode(separator: ', ', array: $steps) . '.'
+			)
+		);
+
+	}//end refusePublishOnBlockingFindings()
+
+	/**
 	 * Log the refusal, then throw it.
 	 *
 	 * Both, always. The throw is what stops the transition; the log is what

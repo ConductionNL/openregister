@@ -43,6 +43,7 @@ final class FlowLifecycleRefusedMessageTest extends TestCase {
 			FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION => 'This flow has no published version, so it cannot back a run. Publish a version first.',
 			FlowLifecycleRefused::REASON_DEAD_END => 'This version cannot be published while it has a node a token cannot leave.',
 			FlowLifecycleRefused::REASON_VERSION_IN_USE => 'This version cannot be removed while a run is still pinned to it.',
+			FlowLifecycleRefused::REASON_BLOCKING_FINDINGS => 'This version cannot be published while a step cannot run as written: it would only fail once the flow is already halfway through. Fix the step and publish again; the draft stays saved.',
 			'something-else' => 'This flow lifecycle transition was refused.',
 		];
 
