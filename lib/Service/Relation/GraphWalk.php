@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 namespace OCA\OpenRegister\Service\Relation;
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Relation;
 /**
  * One RelationGraphService::graph() walk: what it reached so far, and the level it is on.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class GraphWalk {
 

@@ -31,6 +31,7 @@ use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use DateTimeImmutable;
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
 use OCA\OpenRegister\Controller\Support\BatchOutcome;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DestroyedTombstones;
@@ -1235,7 +1236,7 @@ class DeletedController extends Controller {
 					'objectUuid' => $id,
 					'total' => count($records),
 					'results' => array_map(
-						static fn (JsonSerializable $record): array => $record->jsonSerialize(),
+						static fn (AuditRecordInterface $record): array => self::serialisedRecord(record: $record),
 						$records
 					),
 				]
@@ -1418,4 +1419,24 @@ class DeletedController extends Controller {
 			statusCode: 400
 		);
 	}//end noObjectIdsProvided()
+
+	/**
+	 * One destruction record as JSON; a record that cannot serialise itself answers empty.
+	 *
+	 * @param AuditRecordInterface $record The audit record.
+	 *
+	 * @return array<string, mixed> The record's JSON form.
+	 */
+	private static function serialisedRecord(AuditRecordInterface $record): array {
+		if ($record instanceof JsonSerializable === false) {
+			return [];
+		}
+
+		$json = $record->jsonSerialize();
+		if (is_array($json) === true) {
+			return $json;
+		}
+
+		return [];
+	}//end serialisedRecord()
 }//end class

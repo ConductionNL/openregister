@@ -48,6 +48,7 @@ use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use ZipArchive;
+use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest;
 
@@ -166,6 +167,13 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	private ?array $lastVerification = null;
 
 	/**
+	 * The redaction profile this run is under, for its log row; null without one.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $runProfile = null;
+
+	/**
 	 * Constructor for DocumentProcessingHandler.
 	 *
 	 * @param DocumentProcessingPlatform $platform  Root folder, user session and the optional acting-user localisation.
@@ -257,7 +265,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * footers, tables, and lists.
 	 *
 	 * @param WordReplacementRequest $request The node, the replacements (search => replace), the output
-	 *                                         name and the PDF validation options.
+	 *                                        name and the PDF validation options.
 	 *
 	 * @throws Exception If node is not a file or replacement fails.
 	 *
@@ -383,6 +391,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// Resolve the source file id once — the substitution placeholder
 		// format and the post-redaction audit flag both key off it.
 		$fileId = $this->sourceFileId(node: $node);
+		$this->runProfile = $request->options->profile;
 
 		// Skipped relations are never redacted, whatever the caller passes
 		// (entity-relation-grondslagen). The file's entity rows give stable
@@ -411,7 +420,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 				entityRows: $entityRows,
 				translator: $translator,
 				grounds: $grounds,
-				maskForms: ($this->redaction->fileSettings?->maskForms() ?? [])
+				maskForms: $this->maskFormsFor(options: $request->options)
 			)
 		);
 		$anonymizedFileName = $this->anonymizedNameFor(node: $node);
@@ -720,6 +729,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$this->lastStructurePreservation = null;
 		$this->stepsRan = [];
 		$this->lastVerification = null;
+		$this->runProfile = null;
 	}//end resetRunState()
 
 	/**
@@ -1069,6 +1079,47 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	}//end collectDescendantFileIds()
 
 	/**
+	 * The mask forms of this run: the instance's own, with a profile's over them.
+	 *
+	 * @param DocumentAnonymisationOptions $options The run's options.
+	 *
+	 * @return array<string, array{form: string, n?: int}>
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	private function maskFormsFor(DocumentAnonymisationOptions $options): array {
+		return array_merge(
+			($this->redaction->fileSettings?->maskForms() ?? []),
+			MaskForm::fromProfile(maskForms: ($options->maskForms ?? []))
+		);
+	}//end maskFormsFor()
+
+	/**
+	 * Put the run's verdict and redaction profile, as JSON, on its log row.
+	 *
+	 * @param AnonymisationLog $entity The log row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	private function setRunRecords(AnonymisationLog $entity): void {
+		if ($this->runProfile !== null) {
+			$profile = json_encode(array_diff_key($this->runProfile, ['maskForms' => true]));
+			if (is_string($profile) === true) {
+				$entity->setProfile($profile);
+			}
+		}
+
+		if ($this->lastVerification !== null) {
+			$verification = json_encode($this->lastVerification);
+			if (is_string($verification) === true) {
+				$entity->setVerification($verification);
+			}
+		}
+	}//end setRunRecords()
+
+	/**
 	 * Persist a per-run anonymisation log row.
 	 *
 	 * Best-effort: the file is already written; a DB-side failure is logged
@@ -1117,12 +1168,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			}
 		}
 
-		if ($this->lastVerification !== null) {
-			$verification = json_encode($this->lastVerification);
-			if (is_string($verification) === true) {
-				$entity->setVerification($verification);
-			}
-		}
+		$this->setRunRecords(entity: $entity);
 
 		$entity->setCreated(new DateTime());
 

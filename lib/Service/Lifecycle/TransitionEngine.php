@@ -1323,7 +1323,6 @@ class TransitionEngine implements LifecycleTransitionInterface {
 	 *
 	 * @return list<array{action:string,to:string,label:string,requires:?string,description:?string,inputs:list<array{field:string,required:bool}>}>
 	 *
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function deriveGraphActions(ObjectEntity $object, LifecycleGraphBlock $graph): array {

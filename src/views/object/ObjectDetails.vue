@@ -1770,7 +1770,7 @@ export default {
 		 * ends up showing the near label.
 		 *
 		 * @param {object} relation - The relation row
-		 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+		 * @spec openspec/specs/referential-integrity/spec.md
 		 * @return {string}
 		 */
 		relationLabel(relation) {

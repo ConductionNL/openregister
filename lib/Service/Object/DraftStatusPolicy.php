@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+ * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\OpenRegister\Exception\ValidationException;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) One rule set (decisions 180 and 216): every save path and both list
  * emitters ask one of these questions, and none of them has a second home to move to.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+ * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
  */
 class DraftStatusPolicy {
 
@@ -88,7 +88,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public static function allowPromotion(string $uuid): void {
 		self::$promotions[$uuid] = true;
@@ -116,7 +116,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public static function resetPromotions(): void {
 		self::$promotions = [];
@@ -155,7 +155,7 @@ class DraftStatusPolicy {
 	 *
 	 * @throws ValidationException When the move is not allowed, or (DraftAlreadyLeftException) the draft to promote already left draft.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function resolveStatus(ObjectEntity $entity, array $selfData): ?string {
 		$current = $entity->getStatus();
@@ -183,7 +183,7 @@ class DraftStatusPolicy {
 	 *
 	 * @throws DraftAlreadyLeftException When a parallel request already sent it.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	private function refuseSecondPromotion(ObjectEntity $entity, ?string $current): void {
 		if ($entity->getId() !== null
@@ -201,7 +201,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return string|null The asked status
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	private function askedStatus(array $selfData): ?string {
 		$status = ($selfData['status'] ?? null);
@@ -243,7 +243,7 @@ class DraftStatusPolicy {
 	 *
 	 * @throws ValidationException When the object is already saved.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	private function keepDraft(ObjectEntity $entity): string {
 		if ($entity->getId() === null) {
@@ -262,7 +262,7 @@ class DraftStatusPolicy {
 	 *
 	 * @throws ValidationException When no allowance was given.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	private function promote(ObjectEntity $entity): string {
 		$uuid = (string)$entity->getUuid();
@@ -286,7 +286,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return bool True when the write is a draft write.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function isDraftWrite(array $object, ?ObjectEntity $existing): bool {
 		$asked = $this->askedSelfStatus(object: $object);
@@ -304,7 +304,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return string|null The asked status
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	private function askedSelfStatus(array $object): ?string {
 		if (is_array($object['@self'] ?? null) === true && is_string($object['@self']['status'] ?? null) === true) {
@@ -321,7 +321,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return array<string, string> Property => reason, in ValidateObject's notSupplied shape.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function requiredExcusals(Schema $schema): array {
 		$excused = [];
@@ -405,7 +405,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return bool True when its configuration sets `draftsVisible: true`.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function draftsVisibleToOthers(Schema $schema): bool {
 		return (($schema->getConfiguration() ?? [])['draftsVisible'] ?? false) === true;
@@ -456,7 +456,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return string The predicate.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function notADraftSql(string $columnPrefix): string {
 		$column = $columnPrefix . '_status';

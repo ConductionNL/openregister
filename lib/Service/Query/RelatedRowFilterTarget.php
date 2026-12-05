@@ -37,7 +37,8 @@ final class RelatedRowFilterTarget {
 	 *
 	 * @param IQueryBuilder $qb                   The query being built.
 	 * @param Register      $register             The register the related rows live in.
-	 * @param Closure       $organisationScopeFor Given the related schema and the register id, the organisation scope the list path applies to that table: `array{mode: string, uuids: array<int, string>}`.
+	 * @param Closure       $organisationScopeFor Given the related schema and the register id, the organisation scope the list path applies to
+	 *                                            that table: `array{mode: string, uuids: array<int, string>}`.
 	 */
 	public function __construct(
 		public readonly IQueryBuilder $qb,

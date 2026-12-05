@@ -118,6 +118,64 @@ final class RequestMetricsRecorderTest extends TestCase {
 	}//end testBucketOf()
 
 	/**
+	 * A timed query counts, sums and buckets by operation; a slow one also counts as slow.
+	 *
+	 * @return void
+	 */
+	public function testRecordQueryCountsByOperation(): void {
+		$recorder = $this->recorder(apcu: $this->apcu());
+		$recorder->recordQuery(operation: 'SELECT', durationMs: 30, slow: false);
+		$recorder->recordQuery(operation: 'update', durationMs: 1200, slow: true);
+
+		$this->assertSame(
+			[
+				['openregister_reqm:q|select', 1],
+				['openregister_reqm:qt|select', 30],
+				['openregister_reqm:qb|select|50', 1],
+				['openregister_reqm:q|update', 1],
+				['openregister_reqm:qt|update', 1200],
+				['openregister_reqm:qb|update|2500', 1],
+				['openregister_reqm:qs|update', 1],
+			],
+			$this->increments
+		);
+	}//end testRecordQueryCountsByOperation()
+
+	/**
+	 * A flush writes the query count and sum as one row, buckets and slow counts as their own.
+	 *
+	 * @return void
+	 */
+	public function testFlushWritesQueryRows(): void {
+		$apcu = $this->apcu(
+			entries: [
+				'openregister_reqm:q|select' => 4,
+				'openregister_reqm:qt|select' => 90,
+				'openregister_reqm:qb|select|50' => 4,
+				'openregister_reqm:qs|delete' => 1,
+				'openregister_reqm:qb|broken' => 7,
+			]
+		);
+		$rows  = [];
+		$store = $this->createMock(RequestMetricsStore::class);
+		$store->method('add')->willReturnCallback(
+			function (string $metricType, string $entityType, string $entityId, string $status, int $count, int $sumMs) use (&$rows): void {
+				$rows[] = [$metricType, $entityType, $entityId, $status, $count, $sumMs];
+			}
+		);
+
+		$this->assertSame(3, $this->recorder(apcu: $apcu, store: $store)->flush());
+		$this->assertSame(
+			[
+				['db_query', 'select', '', '', 4, 90],
+				['db_query_bucket', 'select', '', '50', 4, 0],
+				['db_slow_query', 'delete', '', '', 1, 0],
+			],
+			$rows
+		);
+	}//end testFlushWritesQueryRows()
+
+	/**
 	 * A flush subtracts each taken value and writes one row per label set: request, bucket, error, cache.
 	 *
 	 * @return void

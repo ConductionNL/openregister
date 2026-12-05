@@ -39,7 +39,7 @@ use Throwable;
  * rows the report lists, so the two can never disagree. Callers gate this to
  * administrators; object names are therefore read without RBAC or tenancy.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
 final class AuditReport {
 	/**
@@ -96,7 +96,7 @@ final class AuditReport {
 	 *
 	 * @throws \InvalidArgumentException When `from` or `to` is not a date.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
 	 */
 	public function build(?int $registerId, ?string $userId, ?string $from, ?string $to): array {
 		$register = null;

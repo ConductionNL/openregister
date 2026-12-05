@@ -5,99 +5,142 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
  */
 
 /**
- * The products a whole base can come from, as the server names them.
+ * The product tiles of the board, in its order. `reads` says whether a base
+ * from that product can be read today; the file tile goes to the one-file import.
+ *
+ * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
  */
-export const BASE_FORMATS = [
-	{ id: 'baserow', label: 'Baserow' },
-	{ id: 'airtable', label: 'Airtable' },
-	{ id: 'nocodb', label: 'NocoDB' },
+export const BASE_PRODUCTS = [
+	{ id: 'airtable', label: 'Airtable', reads: true },
+	{ id: 'baserow', label: 'Baserow', reads: true },
+	{ id: 'nocodb', label: 'NocoDB', reads: true },
+	{ id: 'nextcloud-tables', label: 'Nextcloud Tables', reads: false },
+	{ id: 'microsoft-lists', label: 'Microsoft Lists', reads: false },
 ]
 
 /**
- * The conflict policies, upsert first because it is the default.
+ * How many rows per table a trial import writes (BaseImportRun::TRIAL_ROWS).
  */
-export const BASE_POLICIES = ['upsert', 'create-only', 'update-only', 'refuse-on-conflict']
+export const TRIAL_ROWS = 100
+
+/**
+ * The conflict policy behind the board's checkbox "update existing records
+ * with the same key instead of creating duplicates".
+ *
+ * @param {boolean} updateExisting Whether the box is ticked
+ * @return {string} The policy the server takes
+ */
+export function policyFor(updateExisting) {
+	return updateExisting ? 'upsert' : 'create-only'
+}
+
+/**
+ * One row per source table for step 2: the type it becomes, its rows and
+ * the remarks (each link field becomes a relation).
+ *
+ * @param {object} plan The plan proposeBase answered
+ * @return {Array<{table: string, type: string, isNew: boolean, rows: number, links: Array<string>}>} The rows, in load order
+ */
+export function planRows(plan) {
+	const schemas = plan?.proposal?.schemas || {}
+	const tableBySlug = {}
+	for (const [table, schema] of Object.entries(schemas)) {
+		tableBySlug[schema.slug] = table
+	}
+	const links = {}
+	for (const relation of plan?.proposal?.relations || []) {
+		const table = tableBySlug[relation.schema]
+		if (table === undefined) {
+			continue
+		}
+		const columns = schemas[table].columns || {}
+		const column = Object.keys(columns).find((name) => columns[name] === relation.property) || relation.property
+		links[table] = [...(links[table] || []), column]
+	}
+	const order = plan?.order || Object.keys(schemas)
+	return order.map((table) => ({
+		table,
+		type: schemas[table]?.title || table,
+		isNew: true,
+		rows: plan?.tables?.[table] || 0,
+		links: links[table] || [],
+	}))
+}
+
+/**
+ * The status of every table of a running or finished job, in load order:
+ * `done` with its records, `running` for the table being written, `waiting`.
+ *
+ * @param {object} plan The plan the job was confirmed from
+ * @param {object} job The bulk job as /api/bulk-jobs/{id} answers it
+ * @return {Array<{table: string, status: string, records: number, failed: number}>} One row per table
+ */
+export function jobTables(plan, job) {
+	const done = {}
+	for (const row of tableOutcomes(job)) {
+		if (row.pass !== 'rows') {
+			continue
+		}
+		done[row.table] = row
+	}
+	let runningGiven = isFinished(job)
+	return (plan?.order || []).map((table) => {
+		const row = done[table]
+		if (row !== undefined) {
+			return { table, status: 'done', records: row.created + row.updated, failed: row.refused + row.failed }
+		}
+		const status = runningGiven ? 'waiting' : 'running'
+		runningGiven = true
+		return { table, status, records: 0, failed: 0 }
+	})
+}
+
+/**
+ * The job's progress line: tables and rows done of their totals.
+ *
+ * @param {object} plan The plan
+ * @param {object} job The bulk job
+ * @return {{tablesDone: number, tablesTotal: number, rowsDone: number, rowsTotal: number}} The counts
+ */
+export function jobProgress(plan, job) {
+	const tables = jobTables(plan, job)
+	return {
+		tablesDone: tables.filter((row) => row.status === 'done').length,
+		tablesTotal: tables.length,
+		rowsDone: job?.processed ?? 0,
+		rowsTotal: job?.total ?? 0,
+	}
+}
+
+/**
+ * How many days after its end a base import can be rolled back (BaseImportRollback::DAYS).
+ */
+export const ROLLBACK_DAYS = 7
+
+/**
+ * Whether a finished base import can still be rolled back.
+ *
+ * @param {object} job The bulk job
+ * @param {Date} now The moment to judge at
+ * @return {boolean} True for a completed import, not rolled back, that finished less than ROLLBACK_DAYS ago
+ */
+export function canRollBack(job, now = new Date()) {
+	const finishedAt = job?.report?.finishedAt
+	if (job?.state !== 'completed' || job?.report?.rolledBack || typeof finishedAt !== 'string') {
+		return false
+	}
+	const until = new Date(finishedAt).getTime() + ROLLBACK_DAYS * 24 * 60 * 60 * 1000
+	return now.getTime() <= until
+}
 
 /**
  * The job states after which nothing changes any more.
  */
 export const FINISHED_STATES = ['completed', 'failed', 'cancelled']
-
-/**
- * The editable copy of a plan's register and schema names.
- *
- * @param {object} plan The plan proposeBase answered
- * @return {{register: {title: string, slug: string}, schemas: Object<string, {title: string, slug: string}>}} The editable names
- */
-export function editableNames(plan) {
-	const schemas = {}
-	for (const [table, schema] of Object.entries(plan?.proposal?.schemas || {})) {
-		schemas[table] = { title: schema.title, slug: schema.slug }
-	}
-	return {
-		register: {
-			title: plan?.proposal?.register?.title || '',
-			slug: plan?.proposal?.register?.slug || '',
-		},
-		schemas,
-	}
-}
-
-/**
- * Only the names the administrator changed, as confirmBase takes them.
- *
- * @param {object} plan The plan proposeBase answered
- * @param {object} names The edited names
- * @return {object} The changes: `register` and `schemas` with only what differs
- */
-export function proposalChanges(plan, names) {
-	const original = editableNames(plan)
-	const changes = {}
-	const register = changed(original.register, names.register)
-	if (register) {
-		changes.register = register
-	}
-	for (const [table, schema] of Object.entries(names.schemas || {})) {
-		const diff = changed(original.schemas[table] || {}, schema)
-		if (diff) {
-			changes.schemas = { ...(changes.schemas || {}), [table]: diff }
-		}
-	}
-	return changes
-}
-
-/**
- * The title and slug fields that differ from the original, trimmed, or null.
- *
- * @param {object} original The proposed names
- * @param {object} edited The edited names
- * @return {object|null} The differing fields
- */
-function changed(original, edited) {
-	const diff = {}
-	for (const key of ['title', 'slug']) {
-		const value = String(edited?.[key] ?? '').trim()
-		if (value !== '' && value !== original[key]) {
-			diff[key] = value
-		}
-	}
-	return Object.keys(diff).length > 0 ? diff : null
-}
-
-/**
- * The relations of a plan, one line each: `taken.project -> projecten`.
- *
- * @param {object} plan The plan
- * @return {Array<string>} The lines
- */
-export function relationLines(plan) {
-	return (plan?.proposal?.relations || []).map(
-		(relation) => `${relation.schema}.${relation.property} → ${relation.target}`,
-	)
-}
 
 /**
  * The per-table outcome a job reports, in the order the tables ran.

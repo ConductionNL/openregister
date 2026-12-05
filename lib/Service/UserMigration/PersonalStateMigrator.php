@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
  */
 
 declare(strict_types=1);
@@ -52,8 +52,8 @@ use Throwable;
 /**
  * Exports and imports a user's saved views and watches, never objects.
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
  */
 class PersonalStateMigrator implements IMigrator {
 	use TMigratorBasicVersionHandling;
@@ -161,8 +161,8 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @throws UserMigrationException When the export cannot be written.
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function export(IUser $user, IExportDestination $exportDestination, OutputInterface $output): void {
 		$output->writeln(
@@ -213,7 +213,7 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @throws UserMigrationException When the export's version is newer than this migrator reads.
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function import(IUser $user, IImportSource $importSource, OutputInterface $output): void {
 		if ($importSource->getMigratorVersion($this->getId()) === null) {
@@ -267,7 +267,7 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
 	public function getId(): string {
 		return 'openregister';
@@ -278,7 +278,7 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('OpenRegister');
@@ -289,7 +289,7 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t('Your saved views and the objects you watch. The objects themselves stay with your organisation.');
@@ -308,8 +308,8 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
-	 * @spec openspec/changes/platform-user-migrator/tasks.md#task-1.2
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
 	 */
 	public static function manifest(
 		int $views,
@@ -393,11 +393,30 @@ class PersonalStateMigrator implements IMigrator {
 	 * A calendar feed token's details, without its value (D-4): what it was
 	 * called, what it showed and when it was made, used, expires or was revoked.
 	 *
-	 * @param array{label: string|null, scopeType: string|null, scopeId: string|null, createdAt: DateTimeInterface|null, expiresAt: DateTimeInterface|null, revokedAt: DateTimeInterface|null, lastReadAt: DateTimeInterface|null} $token The token's details, as the reader gives them.
+	 * @param array $token The token's details, as the reader gives them.
+	 *
+	 * @psalm-param array{
+	 *     label: string|null,
+	 *     scopeType: string|null,
+	 *     scopeId: string|null,
+	 *     createdAt: DateTimeInterface|null,
+	 *     expiresAt: DateTimeInterface|null,
+	 *     revokedAt: DateTimeInterface|null,
+	 *     lastReadAt: DateTimeInterface|null
+	 * } $token
+	 * @phpstan-param array{
+	 *     label: string|null,
+	 *     scopeType: string|null,
+	 *     scopeId: string|null,
+	 *     createdAt: DateTimeInterface|null,
+	 *     expiresAt: DateTimeInterface|null,
+	 *     revokedAt: DateTimeInterface|null,
+	 *     lastReadAt: DateTimeInterface|null
+	 * } $token
 	 *
 	 * @return array<string, string|null>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.3
 	 */
 	private function portableFeedToken(array $token): array {
 		$scopeId = $token['scopeId'];
@@ -419,11 +438,30 @@ class PersonalStateMigrator implements IMigrator {
 	/**
 	 * A timeline entry the user wrote, as an archive line: what, where and when.
 	 *
-	 * @param array{objectUuid: string|null, register: string|null, schema: string|null, kind: string|null, visibility: string, message: string|null, created: DateTimeInterface|null} $entry The entry, as the reader gives it.
+	 * @param array $entry The entry, as the reader gives it.
+	 *
+	 * @psalm-param array{
+	 *     objectUuid: string|null,
+	 *     register: string|null,
+	 *     schema: string|null,
+	 *     kind: string|null,
+	 *     visibility: string,
+	 *     message: string|null,
+	 *     created: DateTimeInterface|null
+	 * } $entry
+	 * @phpstan-param array{
+	 *     objectUuid: string|null,
+	 *     register: string|null,
+	 *     schema: string|null,
+	 *     kind: string|null,
+	 *     visibility: string,
+	 *     message: string|null,
+	 *     created: DateTimeInterface|null
+	 * } $entry
 	 *
 	 * @return array<string, string|null>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.4
 	 */
 	private function archivedEntry(array $entry): array {
 		return [
@@ -548,7 +586,7 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-user-migrator/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
 	 */
 	private function restorePreference(array $data, string $userId, ImportReport $report): void {
 		$key = self::reference(value: ($data['key'] ?? ''));

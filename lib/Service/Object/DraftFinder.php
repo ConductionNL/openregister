@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * One owner's drafts, by id or by destination.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
  */
 class DraftFinder {
 
@@ -67,7 +67,7 @@ class DraftFinder {
 	 *
 	 * @return ObjectEntity|null The draft.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function own(DraftAddress $address, ?DraftOwner $owner): ?ObjectEntity {
 		if ($owner === null) {
@@ -84,7 +84,7 @@ class DraftFinder {
 	 *
 	 * @return ObjectEntity|null The object, or null when it cannot be read
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	private function findDraft(DraftAddress $address): ?ObjectEntity {
 		try {
@@ -107,7 +107,7 @@ class DraftFinder {
 	 *
 	 * @return ObjectEntity|null The owned object
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	private function ownedBy(?ObjectEntity $draft, DraftOwner $owner): ?ObjectEntity {
 		if ($draft === null || $owner->owns(object: $draft) === false) {
@@ -124,7 +124,7 @@ class DraftFinder {
 	 *
 	 * @return ObjectEntity|null The draft, or null.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function newest(OwnDraftSearch $search): ?ObjectEntity {
 		$found = $this->searchOwnDrafts(search: $search);
@@ -142,7 +142,7 @@ class DraftFinder {
 	 *
 	 * @return array|null The listed objects
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	private function searchOwnDrafts(OwnDraftSearch $search): ?array {
 		$self = [
@@ -181,7 +181,7 @@ class DraftFinder {
 	 *
 	 * @return ObjectEntity|null The newest draft
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	private function newestOf(array $found, OwnDraftSearch $search): ?ObjectEntity {
 		$qualifying = array_filter(
@@ -207,7 +207,7 @@ class DraftFinder {
 	 *
 	 * @return bool True when the candidate replaces it
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	private static function isNewer(ObjectEntity $candidate, ?ObjectEntity $newest): bool {
 		return $newest === null || self::changedAt(object: $candidate) > self::changedAt(object: $newest);
@@ -220,7 +220,7 @@ class DraftFinder {
 	 *
 	 * @return array<string, mixed> The data.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public static function dataOf(ObjectEntity $object): array {
 		$data = [];
@@ -240,7 +240,7 @@ class DraftFinder {
 	 *
 	 * @return array{id: string, status: string, data: array<string, mixed>, updatedAt: string} The draft.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public static function answer(ObjectEntity $draft): array {
 		$updatedAt = '';
@@ -282,7 +282,7 @@ class DraftFinder {
 	 *
 	 * @return bool True when every value matches
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	private static function carries(array $data, array $match): bool {
 		foreach ($match as $property => $value) {

@@ -109,7 +109,13 @@ DOMAIN_ORDER=(
     "auth-matrix"
     "error-matrix"
     "list-paging"
+    "tenant-isolation"
+    "file-transfer"
+    "settings-coverage"
+    "search-filtering"
+    "concurrency"
     "files"
+    "file-text-anonymisation"
     "file-text-read"
     "frozen-files"
     "referential-integrity"
@@ -163,7 +169,15 @@ declare -A DOMAIN_COLLECTIONS=(
     [auth-matrix]="$REPO_ROOT/tests/integration/openregister-auth-matrix.postman_collection.json"
     [error-matrix]="$REPO_ROOT/tests/integration/openregister-error-matrix.postman_collection.json"
     [list-paging]="$REPO_ROOT/tests/integration/openregister-list-paging.postman_collection.json"
+    [tenant-isolation]="$REPO_ROOT/tests/integration/openregister-tenant-isolation.postman_collection.json"
+    [file-transfer]="$REPO_ROOT/tests/integration/openregister-file-transfer.postman_collection.json"
+    [settings-coverage]="$REPO_ROOT/tests/integration/openregister-settings-coverage.postman_collection.json"
+    [search-filtering]="$REPO_ROOT/tests/integration/openregister-search-filtering.postman_collection.json"
+    [concurrency]="$REPO_ROOT/tests/integration/openregister-concurrency.postman_collection.json"
     [files]="$REPO_ROOT/tests/integration/openregister-files-domain.postman_collection.json"
+    # Extraction, file text, manual entities and anonymisation on an object's file;
+    # a reader without update or addFiles is refused (needs files_antivirus).
+    [file-text-anonymisation]="$REPO_ROOT/tests/integration/openregister-file-text-anonymisation.postman_collection.json"
     # A file's extracted text goes to whoever can open the file: the owner
     # reads it (200), a stranger gets the same 404 as for an id that does not
     # exist (search-file-text-and-vector-facade 4.1).
@@ -173,6 +187,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # Needs files_antivirus with a working scanner, as every upload does.
     [frozen-files]="$REPO_ROOT/tests/integration/openregister-frozen-files.postman_collection.json"
     [agent-cms]="$REPO_ROOT/tests/newman/agent-cms-testing.postman_collection.json"
+    # Needs an embedding endpoint (tests/integration/stubs/ollama-embed-stub.py stands in) and a
+    # malware scanner for its uploads; not in DOMAIN_ORDER, run with COLLECTIONS=vector-search.
+    [vector-search]="$REPO_ROOT/tests/integration/openregister-vector-search.postman_collection.json"
     [federation]="$REPO_ROOT/tests/federation/federation-tests.postman_collection.json"
     [schema-migration]="$REPO_ROOT/tests/integration/openregister-schema-migration.postman_collection.json"
     [schema-import]="$REPO_ROOT/tests/integration/openregister-schema-import.postman_collection.json"

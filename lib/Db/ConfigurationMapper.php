@@ -553,7 +553,10 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 		?array $searchParams = [],
 		bool $_multitenancy = true,
 	): array {
-		$qb = $this->listingQuery(query: new ListQuery(limit: $limit ?? ListQuery::UNBOUNDED, offset: $offset, filters: $filters ?? []), _multitenancy: $_multitenancy);
+		$qb = $this->listingQuery(
+			query: new ListQuery(limit: $limit ?? ListQuery::UNBOUNDED, offset: $offset, filters: $filters ?? []),
+			_multitenancy: $_multitenancy
+		);
 		if (empty($searchConditions) === false) {
 			$qb->andWhere('(' . implode(' OR ', $searchConditions) . ')');
 			foreach ($searchParams ?? [] as $param => $value) {

@@ -164,6 +164,19 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 				'pendingCount' => 'How many records are waiting on a reviewer',
 			],
 		],
+		'edepot_transfer_list_created' => [
+			'group' => 'archival',
+			'variables' => [
+				'objectCount' => 'How many records the transfer list carries',
+			],
+		],
+		'edepot_transfer_failed' => [
+			'group' => 'archival',
+			'variables' => [
+				'objectCount' => 'How many records the transfer list carries',
+				'attempts' => 'How many delivery attempts were made',
+			],
+		],
 		'view_alert_crossed' => [
 			'group' => 'views',
 			'variables' => [
@@ -308,6 +321,30 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 				'subject' => 'Records are waiting on a review',
 				'body' => '{{pendingCount}} records are waiting on a review before '
 					. 'destruction.',
+			],
+		],
+		'edepot_transfer_list_created' => [
+			'nl' => [
+				'subject' => 'Een overbrengingslijst wacht op je goedkeuring',
+				'body' => '{{objectCount}} stukken staan klaar om naar het e-Depot te gaan. '
+					. 'Keur de lijst goed of wijs hem af.',
+			],
+			'en' => [
+				'subject' => 'A transfer list waits for your approval',
+				'body' => '{{objectCount}} records are ready to be transferred to the e-Depot. '
+					. 'Approve or reject the list.',
+			],
+		],
+		'edepot_transfer_failed' => [
+			'nl' => [
+				'subject' => 'Een overbrenging naar het e-Depot is mislukt',
+				'body' => 'Het e-Depot was na {{attempts}} pogingen niet bereikbaar. Er wordt '
+					. 'niets meer geprobeerd tot je de overbrenging opnieuw start.',
+			],
+			'en' => [
+				'subject' => 'A transfer to the e-Depot failed',
+				'body' => 'The e-Depot could not be reached after {{attempts}} attempts. Nothing '
+					. 'is retried until you start the transfer again.',
 			],
 		],
 		'view_alert_crossed' => [

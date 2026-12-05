@@ -73,12 +73,20 @@
       empty-`all`/empty-`any` asymmetry, array-field intersection, fail-closed
       instants) and `NotificationAnnotationValidatorTest.php` (the entry that
       used to be silently accepted is now an error). (verified: tests/Unit/Service/Notification/ScheduledFilterEvaluatorTest.php)
-- [ ] 5.3 Gate-18 check (c) in `ConductionNL/.github`
+- [x] 5.3 Gate-18 check (c) in `ConductionNL/.github`
       (`hydra-gates/scripts/lib/check_notification_dialect.py`, wired at
       `scripts/run-hydra-gates.sh:3926-4031`): classify every `scheduled` filter
       entry and every `created` filter as executable or not, hard-fail on not,
       empty scope reported as empty. Pin its operator list against a fixture set
       generated from `ScheduledFilterGrammar` so the two cannot drift silently.
+      Built 5 Dec 2026 (or-x4) in ConductionNL/.github#1025 (MERGE PLEASE queued: this lane may not merge
+      there): `check_notification_dialect.py` reports `token=unexecutable-filter field=<f> reason=<why>` for a
+      scheduled filter outside the parser's grammar and a created filter that is not the
+      `{field, operator, value|values}` object `createdFilterMatches()` reads, counted with check (a). Its
+      operator list is `hydra-gates/scripts/lib/fixtures/scheduled_filter_grammar.json`; the same file is
+      `tests/fixtures/notifications/scheduled_filter_grammar.json` here, pinned to the class by
+      `ScheduledFilterGrammarFixtureTest`. Helper suite 26 OK (8 EVIDENCE arms red on the old helper); over 26
+      apps' `lib/Settings/**` it sees 189 filtered rules and reports none.
 
 ## 6. Verification and rollout
 
