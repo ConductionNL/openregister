@@ -28,10 +28,8 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
+namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\ObjectIndexMapper;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
