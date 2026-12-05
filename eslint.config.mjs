@@ -137,7 +137,6 @@ export default [
 		// is ever added. A new component is held to the rule from its first line.
 		files: [
 			'src/components/cards/RegisterSchemaCard.vue',
-			'src/modals/register/ImportRegister.vue',
 			'src/views/settings/sections/FileConfiguration.vue',
 		],
 		rules: {
