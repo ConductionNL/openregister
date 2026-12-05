@@ -8,3 +8,7 @@ PHASE 2 BOARD COMPARISON
 - 2026-12-05T09:10:22Z START example-set-zuidwaard (archive) branch app-lane/humaniq/example-set-zuidwaard
 - 2026-12-05T09:10:22Z TESTING: composer check:strict on development a705ed8: lint, phpcs, phpmd, psalm (no errors), phpstan (no errors), phpunit 4937 tests pass (1 skipped), ALL CHECKS PASSED. npm run lint exit 0. e2e filings-pension-upa-message.spec.ts live on NC34+PG16: 2 passed, 2 fixme (delivery scenarios, wait on 2.3). No live task tickable: every open task waits on an external specification. Nothing to fix.
 PHASE 3 TESTING
+- 2026-12-05T09:10:51Z MERGED example-set-zuidwaard archive humaniq#1430 (e6df9de6)
+- 2026-12-05T09:10:51Z ARCHIVE: example-set-zuidwaard archived (#1430). Not archived, tasks open on external specifications: education-staff-deployment-and-count (3.1-3.3, IPTO spec from DUO/OCW), filings-pension-upa-message (2.1, 2.3, 2.4, 3.1, SIVI UPA XSD and APG ABP format). No leases held.
+PHASE 4 ARCHIVE
+DONE
