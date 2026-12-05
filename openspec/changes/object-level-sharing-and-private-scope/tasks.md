@@ -279,7 +279,13 @@
 - [x] 6.2 Expose it as a detail-page **Shares** tab. `ObjectDetails.vue`, gated on
       `relationContext` — the component declares register/schema/objectId REQUIRED and requests on
       mount, so an ungated render would fire at `/objects/undefined/undefined/undefined/shares`.
-- [ ] 6.3 Expose it as a `shared-with-me` dashboard widget. THE BLOCKER IS GONE (2026-09-18);
+- [x] 6.3 Expose it as a `shared-with-me` dashboard widget. Done 5 Dec 2026 (app lane stackiq, overflow):
+      `GET /api/shared-with-me/objects` (`ObjectsSharedWithMeController`) lists the caller's
+      granted objects across registers, each read again through `findAcrossAllSources()` with
+      RBAC and the organisation boundary on, so a grant in another organisation is left out
+      (`ObjectsSharedWithMeControllerTest::testAGrantNeverCrossesTheOrganisationBoundary`);
+      `CnSharedWithMeWidget` reads it (nextcloud-vue#2874).
+      THE BLOCKER IS GONE (2026-09-18);
       the widget itself is nextcloud-vue work and stays open here. The paragraph below is kept
       verbatim because it is the measurement that found the leak, and the leak is the part that
       mattered: tenancy is now wired into the union path, `testUnionPathDoesNotCrossTheTenantEdge`
@@ -299,8 +305,13 @@
       probe of the existing cross-table endpoints was INCONCLUSIVE: my pair arguments were invalid,
       so it returned "No valid magic-mapped register+schema combinations found" for admin too. The
       exposure is proven at the mapper level; reachability from HTTP is not established either way.)
-- [ ] 6.4 Register the widget in the dashboard catalogue and call `registerBuiltinDashboardWidgets()` — a bare side-effect import is tree-shaken and every registry tile silently renders "Widget not available"
-- [ ] 6.5 Semantic icons via the ADR-077 vocabulary, and REGISTER every name used — an unregistered MDI name renders nothing at all, not a fallback
+- [x] 6.4 Register the widget in the dashboard catalogue and call `registerBuiltinDashboardWidgets()` — a bare side-effect import is tree-shaken and every registry tile silently renders "Widget not available"
+      Done (nextcloud-vue#2874): `shared-with-me` is imported by `registerDashboardWidgets.js`,
+      which `CnDashboardPage`/`CnDetailPage` import themselves; `userAddable` with
+      `CnSharedWithMeWidgetForm`. The spec resolves the type and its renderer from the registry.
+- [x] 6.5 Semantic icons via the ADR-077 vocabulary, and REGISTER every name used — an unregistered MDI name renders nothing at all, not a fallback
+      Done (nextcloud-vue#2874): the `share` concept, `ShareVariantOutline`, already in
+      `SEMANTIC_ICON_COMPONENTS`; the spec asserts the entry's icon resolves there.
 - [x] 6.6 Publish on the `vue3` tag and verify the dist-tag MOVED before consuming it. Verified
       from `npm view dist-tags` each time, not from a green Release run. ⚠️ The line moved to a
       MAJOR mid-programme (2.1.0-vue3.19 -> 3.0.0-vue3.2) while this change was open; the major is
