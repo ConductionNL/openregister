@@ -15,3 +15,8 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T14:26:41Z NOTE the DONE above ends only the session that built object-event-sync-async-split, relation-types-with-inverses and working-calendar-admin. A parallel or-x1 session (same id) still holds apphost-settings-plane (START 14:24:58Z) and rbac-cross-organisation-is-explicit; the lane is not done until those close.
 PHASE 1 BUILD
+- 2026-12-05T14:38:01Z MERGED apphost-settings-plane openregister#12095 (registerSettingsServices) + petstore#99 (reference consumer, live green) + petstore#100 (e2e 7 passed x3, NC34+PG16) + openregister#12120 (tasks 3.3/4.3 ticked). Open: 3.1 (DECISION or-07), 4.2 (check:strict red on main, inherited), 4.4 (hydra ADR-076 acceptance is human-owned)
+- 2026-12-05T14:38:38Z BUILD done for or-x1: no startable unowned OR change left (rbac 5.1 DECISION; leaf-mount waits on human ADR-066 amendment; rest owned by or-01..12 or leased)
+PHASE 2 BOARD COMPARISON
+- 2026-12-05T14:39:15Z BOARD COMPARISON: no board on design-system main covers what this lane's open changes touched (object-files 2.5 no UI; apphost petstore settings has no board); working-calendar-admin / relation-types / object-event already archived by another lane
+PHASE 3 TESTING

@@ -32,3 +32,6 @@ DONE
 - 2026-12-05T14:25:32Z OVERFLOW run end; lease overflow-openregister-or-mcp-registration-event released
 - 2026-12-05T14:37:05Z OVERFLOW run start
 - 2026-12-05T14:37:05Z START OVERFLOW openregister/app-declared-credential-providers 6.4 (opencatalogi no-regression on OR main + check:strict; softwarecatalog half) branch app-lane/opencatalogi/app-declared-credential-providers
+- 2026-12-05T14:46:51Z OVERFLOW run start (session-20261205T144600-638a6f4d); app-declared-credential-providers lease is live (session-20261205T143512, 14:36), skipped
+- 2026-12-05T14:46:51Z START OVERFLOW openregister/a-portal-task-names-the-app-that-completes-it (all tasks ticked; ARCHIVE only, blocker flow-portal-task archived in #11963) branch app-lane/opencatalogi/a-portal-task-names-the-app-that-completes-it
+- 2026-12-05T14:48:03Z ARCHIVE OVERFLOW openregister/a-portal-task-names-the-app-that-completes-it openregister#12131 (spec synced into flow-portal-task, @spec repointed): merge refused by the sandbox permission check, MERGE PLEASE queued

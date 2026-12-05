@@ -37,3 +37,5 @@
 - 2026-12-05T14:18:02Z MERGED learniq#3122 (12 guards); ARCHIVED openregister#12080: lifecycle-guards-see-the-stored-object (buildiq#2092 humaniq#1432 learniq#3122; shillinq guard gone)
 - 2026-12-05T14:35:38Z START OVERFLOW openregister/records-tree-view 2.2 (e2e) branch app-lane/or-x2/records-tree-view
 - 2026-12-05T14:35:38Z MERGED openregister#12112: a tree view chosen on /tables was always empty (RecordsTreeView loaded before the schema arrived), fixed; tests/e2e/tree-view.spec.ts 2 passed twice on NC34+PG16, axe clean. ARCHIVED openregister#12113: records-tree-view
+- 2026-12-05T14:41:54Z START OVERFLOW openregister/object-actions-declared-and-run 5.4 branch app-lane/or-x2/object-actions-declared-and-run-pipelinq (pipelinq)
+- 2026-12-05T14:48:32Z MERGED pipelinq#4653 (ticket assign-to-me as declared selfAssign action; live NC34+PG16: 200 / 409 second colleague / header menu posts to the action route) + openregister#12132 (docs: a declared action needs name+description, set-fields reads 'set'; 5.4 progress). object-actions 5.4 stays open: hand-over, contract route removal (successor draft on renewed lives only in the route)
