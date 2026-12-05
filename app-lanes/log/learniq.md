@@ -34,3 +34,4 @@ DONE
 - 2026-12-05T15:30:03Z START OVERFLOW openregister/tables-bulk-jobs-and-file-search 1.1/2.1-2.3/3.x (nc-vue half merged as #2877) branch app-lane/learniq/tables-bulk-jobs-and-file-search (lease overflow-openregister-tables-bulk-jobs-and-file-search)
 - 2026-12-05T15:33:14Z MERGED OVERFLOW nextcloud-vue#2878 listQuery: a host-managed CnIndexPage (OR Tables page) offers Select all N matching from its own list request (11 + 1196 CnIndexPage tests green)
 - 2026-12-05T15:51:31Z MERGED OVERFLOW nextcloud-vue#2880 (bulk catalogue read when bulkEdit arrives after mount; found live on the OR Tables page). OR branch app-lane/learniq/tables-bulk-jobs-and-file-search pushed (2.1 wiring + tableBulkEdit helpers + tests/e2e/ci/tables-bulk-jobs.spec.ts); live e2e running on NC34+PG16 with a local nc-vue pack
+- 2026-12-05T15:57:31Z OVERFLOW run start (tables-bulk-jobs-and-file-search lease held by the previous run, active 15:51Z; not taken over)
