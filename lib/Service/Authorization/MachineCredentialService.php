@@ -188,6 +188,20 @@ class MachineCredentialService {
 	}//end describe()
 
 	/**
+	 * The user ids of every service account on this instance.
+	 *
+	 * @return list<string> The user ids, sorted.
+	 *
+	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+	 */
+	public function serviceAccounts(): array {
+		$uids = array_values(array_map('strval', $this->config->getUsersForUserValue(self::APP, self::MARKER, '1')));
+		sort($uids);
+
+		return $uids;
+	}//end serviceAccounts()
+
+	/**
 	 * The user id a name gives: the prefix, then the name in lower case with
 	 * anything but letters, digits and dashes turned into dashes.
 	 *

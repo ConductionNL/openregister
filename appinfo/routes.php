@@ -2220,6 +2220,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'user#me', 'url' => '/api/user/me', 'verb' => 'GET'],
 		// Scoped API tokens: the calling principal and the grant its token carries.
 		['name' => 'whoami#show', 'url' => '/api/whoami', 'verb' => 'GET'],
+		// Machine credentials: service accounts an administrator provisions, lists and revokes (REQ-SAT-007).
+		['name' => 'machineCredentials#index', 'url' => '/api/admin/machine-credentials', 'verb' => 'GET'],
+		['name' => 'machineCredentials#create', 'url' => '/api/admin/machine-credentials', 'verb' => 'POST'],
+		['name' => 'machineCredentials#destroy', 'url' => '/api/admin/machine-credentials/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
 		// Scoped API tokens: the grant on the caller's own personal tokens (app passwords).
 		// The grant editor on the account page: the caller's granted tokens, naming an app password, and the preview on one object.
 		['name' => 'personalTokenGrants#index', 'url' => '/api/tokens/grants', 'verb' => 'GET'],
