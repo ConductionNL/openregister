@@ -37,3 +37,4 @@ DONE
 - 2026-12-05T15:43:05Z START OVERFLOW openregister/a-file-text-read-for-consuming-apps 3.1 (FileTextReaderInterface into hydra-gates contracts in ConductionNL/.github) branch app-lane/filinq/a-file-text-read-for-consuming-apps
 - 2026-12-05T15:44:02Z a-file-text-read-for-consuming-apps 3.1 dropped: already open as .github#1022 (or-x5) and #1026 (or-09). Lease released.
 - 2026-12-05T15:44:02Z OVERFLOW run end: no unleased, unblocked change left at the OR list ends (rest leased, in an active OR lane, or blocked per its notes; dossiq not attachable this run and DONE/leased per earlier runs). Open for the coordinator: openregister#11899, #12123 (MERGE PLEASE). Notes queued on .github#991 false positives and the duplicate contract PRs. No leases held.
+- 2026-12-05T18:37:18Z OVERFLOW run start
