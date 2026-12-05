@@ -1988,7 +1988,7 @@ class ImportHandler {
 	 * @return array The configuration.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function resolveConfigurationSchema(array $config, string $where, ?Register $register = null): array {
 		$schemaSlug = (string)$config['schema'];
@@ -6466,7 +6466,7 @@ class ImportHandler {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no schema matches.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function schemaInRegister(int|string $schemaRef, ?Register $register, bool $_rbac): Schema {
 		return (new SchemaRefInRegister(schemas: $this->schemaMapper))

@@ -124,6 +124,32 @@ describe('WholeBaseImport', () => {
 		expect(wrapper.emitted('chooseFile')).toHaveLength(1)
 	})
 
+	it('reads a NocoDB base by its id and a personal token, without an export', async () => {
+		axios.post.mockResolvedValueOnce({ data: PLAN })
+		const wrapper = mount(WholeBaseImport)
+
+		expect(wrapper.find('[data-test="base-token"]').exists()).toBe(false)
+		await wrapper.find('[data-test="base-product-nocodb"]').trigger('click')
+		expect(wrapper.find('[data-test="base-token"]').attributes('type')).toBe('password')
+		expect(wrapper.text()).toContain('Only used for this import and forgotten afterwards.')
+		expect(wrapper.find('[data-test="base-read"]').attributes('disabled')).toBeDefined()
+
+		await wrapper.find('[data-test="base-address"]').setValue('https://noco.example.org')
+		await wrapper.find('[data-test="base-id"]').setValue(' pbase1 ')
+		await wrapper.find('[data-test="base-token"]').setValue('secret')
+		expect(wrapper.find('[data-test="base-read"]').attributes('disabled')).toBeUndefined()
+		await wrapper.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+
+		const form = axios.post.mock.calls[0][1]
+		expect(form.get('format')).toBe('nocodb')
+		expect(form.get('address')).toBe('https://noco.example.org')
+		expect(form.get('baseId')).toBe('pbase1')
+		expect(form.get('token')).toBe('secret')
+		expect(form.get('file')).toBeNull()
+		expect(wrapper.find('[data-test="base-summary"]').text()).toContain('Tables: 2')
+	})
+
 	it('reads the base, shows what it becomes, imports it and follows the task per table', async () => {
 		axios.post.mockResolvedValueOnce({ data: PLAN }).mockResolvedValueOnce({ data: { id: 7, state: 'running', total: 4824, processed: 0, report: [] } })
 		axios.get

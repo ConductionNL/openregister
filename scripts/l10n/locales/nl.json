@@ -126,5 +126,8 @@
 		"Wegen en paden": "The source string is already Dutch (roads and paths); a schema title in a Dutch municipal register.",
 		"Diagram": "The native word for a drawn diagram is spelled identically to English.",
 		"link": "Dutch uses the English loanword \"link\" for a hyperlink (as in \"deel de link\"); \"koppeling\" here would read as a data connection."
+	},
+	"corrections": {
+		"Retrieve all objects for this schema": "Was half English ('Retrieve all objecten for this schema'); only the noun had been translated."
 	}
 }
