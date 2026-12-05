@@ -27,4 +27,5 @@
 - [x] C67.5 Blackout periods per calendar, refusing a booking without stopping a term (D-C67-3).
 - [x] C67.6 A declared first week of the year, followed wherever a week number is reported.
 - [x] C67.7 Tests: two schemas on two calendars, an unchanged undeclared instance, the pattern provider and its absence, a refused booking with a running term.
-- [ ] C67.8 Hand over to the humaniq lane for the working-pattern provider under D19, and to the dossiq lane for `terms-on-the-engine-calendar`, with candidate ids C-deadlines-3, -11, -14 and -23.
+- [x] C67.8 Hand over to the humaniq lane for the working-pattern provider under D19, and to the dossiq lane for `terms-on-the-engine-calendar`, with candidate ids C-deadlines-3, -11, -14 and -23.
+  Built (or-x1, 5 Dec): humaniq answers as a working-pattern provider (humaniq#1431: weekdays and hours from the WorkingPattern in force, absences from approved leave and whole-day non-working time); dossiq's terms already run on the engine calendar (archived `terms-on-the-engine-calendar`), and its take-back window now names the routed person so it counts their working days (dossiq#8288). Statutory case terms name no person on purpose. Re-rating C-deadlines-3, -11, -14, -23 is the dossiq lane's (HANDOVER queued).
