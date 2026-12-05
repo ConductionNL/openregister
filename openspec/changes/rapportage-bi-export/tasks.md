@@ -108,6 +108,16 @@
       `DashboardService`'s statistics do not take. `AuditReportFile` writes an "Audit trail" and a "Summary" sheet
       (CSV carries the entries only), and keeps a value that starts like a formula as text. Pinned in
       `AuditReportTest`, `AuditReportFileTest` and `AuditReportControllerTest`.
-- [ ] Implement: The system MUST enforce multi-tenant reporting isolation
+- [x] Implement: The system MUST enforce multi-tenant reporting isolation
+      DONE (verified live 5 Dec, or-06, no new code): reports, charts, template sections and cross-register reports
+      all count through the aggregation runner, which applies the same organisation scope as the list
+      (`AggregationRunner::nativeOrganisationScope()` over `MagicOrganizationHandler`). On Nextcloud 34 +
+      PostgreSQL 16 with three organisations (Default, Utrecht, Amsterdam), each with one person in the same
+      schema: `/aggregate?groupBy=naam` answered Utrecht's user Utrecht's row plus the Default Organisation's
+      (shipped configuration, REQ-OTS-004), Amsterdam's user Amsterdam's plus Default's, a Default-only user only
+      Default's, and an instance administrator all three. `_multi=false` widened nothing for the non-administrators;
+      administrators read across tenants (here through `adminOverride`, on by default). A scheduled report runs as
+      its owner (`ScheduledReportService::runOne()` puts the owner in the session), so it counts in the owner's
+      organisation; exports pass `_multitenancy` as before.
 - [ ] Implement: The system MUST provide an OData v4 endpoint for external BI tool integration
 - [ ] Implement: The system MUST support API access for external BI tools beyond OData
