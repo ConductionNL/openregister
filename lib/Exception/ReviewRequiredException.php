@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -66,7 +66,7 @@ class ReviewRequiredException extends Exception {
 	 * @param int    $undecided How many detections have no decision.
 	 * @param string $message   What the operator should do.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function __construct(
 		public readonly string $reason,
@@ -81,7 +81,7 @@ class ReviewRequiredException extends Exception {
 	 *
 	 * @return array{error: string, reason: string, undecided: int, message: string}
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function toRefusal(): array {
 		return ['error' => 'review-required', 'reason' => $this->reason, 'undecided' => $this->undecided, 'message' => $this->getMessage()];
