@@ -128,7 +128,7 @@ import {
 								}}</span>
 							</template>
 							<template #hint>
-								{{ selectedRegisters.length }} register(s) selected
+								{{ t('openregister', 'Selected registers: {count}', { count: selectedRegisters.length }) }}
 							</template>
 						</FormSelectField>
 
@@ -157,7 +157,7 @@ import {
 								}}</span>
 							</template>
 							<template #hint>
-								{{ selectedSchemas.length }} schema(s) selected
+								{{ t('openregister', 'Selected schemas: {count}', { count: selectedSchemas.length }) }}
 							</template>
 						</FormSelectField>
 
@@ -202,13 +202,13 @@ import {
 								}}</span>
 							</template>
 							<template #hint>
-								{{ selectedObjects.length }} object(s) selected
+								{{ t('openregister', 'Selected objects: {count}', { count: selectedObjects.length }) }}
 								<span
 									v-if="
 										selectedRegisters.length === 0
 										&& selectedSchemas.length === 0
 									">
-									- filtered by selected registers/schemas</span
+									- {{ t('openregister', 'Filtered by the selected registers and schemas') }}</span
 								>
 							</template>
 						</FormSelectField>
@@ -240,7 +240,7 @@ import {
 								}}</span>
 							</template>
 							<template #hint>
-								{{ selectedSources.length }} source(s) selected
+								{{ t('openregister', 'Selected data sources: {count}', { count: selectedSources.length }) }}
 							</template>
 						</FormSelectField>
 
@@ -269,7 +269,7 @@ import {
 								}}</span>
 							</template>
 							<template #hint>
-								{{ selectedAgents.length }} agent(s) selected
+								{{ t('openregister', 'Selected agents: {count}', { count: selectedAgents.length }) }}
 							</template>
 						</FormSelectField>
 
@@ -290,18 +290,18 @@ import {
 							@searchChange="searchViews"
 							@update:modelValue="updateViews">
 							<template #noOptions>
-								<span v-if="loadingViews">Searching...</span>
-								<span v-else>No views found</span>
+								<span v-if="loadingViews">{{ t('openregister', 'Searching…') }}</span>
+								<span v-else>{{ t('openregister', 'No views found') }}</span>
 							</template>
 							<template #hint>
-								{{ selectedViews.length }} view(s) selected
+								{{ t('openregister', 'Selected views: {count}', { count: selectedViews.length }) }}
 							</template>
 						</FormSelectField>
 
 						<FormSelectField
 							id="managed-applications-select"
 							v-model="selectedManagedApplications"
-							title="Applications"
+							:title="t('openregister', 'Applications')"
 							inputLabel="Selected Managed Applications"
 							:options="applicationOptions"
 							:loading="loadingApplications"
@@ -318,13 +318,12 @@ import {
 							@update:modelValue="updateManagedApplications">
 							<template #noOptions>
 								<span v-if="loadingApplications"
-									>Searching...</span
+									>{{ t('openregister', 'Searching…') }}</span
 								>
-								<span v-else>No applications found</span>
+								<span v-else>{{ t('openregister', 'No applications found') }}</span>
 							</template>
 							<template #hint>
-								{{ selectedManagedApplications.length }}
-								application(s) selected
+								{{ t('openregister', 'Selected applications: {count}', { count: selectedManagedApplications.length }) }}
 							</template>
 						</FormSelectField>
 					</div>
@@ -334,14 +333,14 @@ import {
 				<AppTab>
 					<template #title>
 						<CloudSync :size="16" />
-						<span>Management</span>
+						<span>{{ t('openregister', 'Management') }}</span>
 					</template>
 
 					<div class="form-editor">
 						<FormSelectField
 							id="source-type-select"
 							v-model="selectedSourceType"
-							title="Source Type *"
+							:title="t('openregister', 'Source type *')"
 							inputLabel="Selected Source Type"
 							:options="sourceTypeOptions"
 							label="label"
@@ -352,7 +351,7 @@ import {
 							"
 							@update:modelValue="updateSourceType">
 							<template #hint>
-								Determines where the configuration is managed
+								{{ t('openregister', 'Determines where the configuration is managed') }}
 							</template>
 						</FormSelectField>
 
@@ -369,8 +368,7 @@ import {
 							@update:modelValue="updateSourceUrl">
 							<template #helper-text-message>
 								<p>
-									The URL to the remote configuration file (JSON or
-									YAML)
+									{{ t('openregister', 'The URL of the remote configuration file (JSON or YAML)') }}
 								</p>
 							</template>
 						</NcTextField>
@@ -383,14 +381,14 @@ import {
 							"
 							@update:modelValue="updateVersion">
 							<template #helper-text-message>
-								<p>Semantic version (e.g., 1.0.0, 2.1.3)</p>
+								<p>{{ t('openregister', 'Semantic version (for example 1.0.0 or 2.1.3)') }}</p>
 							</template>
 						</NcTextField>
 
 						<FormSelectField
 							id="application-select"
 							v-model="selectedApplication"
-							title="Owner Application"
+							:title="t('openregister', 'Owner application')"
 							inputLabel="Selected Application"
 							:options="applicationOptions"
 							label="name"
@@ -405,11 +403,10 @@ import {
 							@update:modelValue="updateApplication">
 							<template #hint>
 								<template v-if="selectedApplication">
-									Owner: {{ selectedApplication.name }}
+									{{ t('openregister', 'Owner: {name}', { name: selectedApplication.name }) }}
 							</template>
 							<template v-else>
-								The application that owns this configuration
-								(optional)
+								{{ t('openregister', 'The application that owns this configuration (optional)') }}
 							</template>
 							</template>
 						</FormSelectField>
@@ -424,8 +421,7 @@ import {
 							@update:modelValue="updateLocalVersion">
 							<template #helper-text-message>
 								<p>
-									Current version installed locally (semantic
-									versioning)
+									{{ t('openregister', 'Current version installed locally (semantic versioning)') }}
 								</p>
 							</template>
 						</NcTextField>
@@ -441,7 +437,7 @@ import {
 							"
 							:disabled="true">
 							<template #helper-text-message>
-								<p>Last checked version from remote source</p>
+								<p>{{ t('openregister', 'Last checked version from the remote source') }}</p>
 							</template>
 						</NcTextField>
 
@@ -452,13 +448,13 @@ import {
 							"
 							hint="Automatically import updates when a new version is detected"
 							@update:modelValue="updateAutoUpdate">
-							Enable Auto-Update
+							{{ t('openregister', 'Enable auto-update') }}
 						</FormCheckboxField>
 
 						<FormSelectField
 							id="notification-groups-select"
 							v-model="selectedNotificationGroups"
-							title="Notification Groups"
+							:title="t('openregister', 'Notification groups')"
 							inputLabel="Selected Notification Groups"
 							:options="notificationGroupOptions"
 							:multiple="true"
@@ -474,8 +470,7 @@ import {
 								<span>{{ label }}</span>
 							</template>
 							<template #hint>
-								Groups that will receive notifications when updates
-								are available (admin is always included)
+								{{ t('openregister', 'Groups that receive a notification when updates are available (admin is always included)') }}
 							</template>
 						</FormSelectField>
 
@@ -486,7 +481,7 @@ import {
 							">
 							<NcNoteCard
 								type="info">
-								<p>GitHub Integration Settings</p>
+								<p>{{ t('openregister', 'GitHub integration settings') }}</p>
 							</NcNoteCard>
 
 							<NcTextField
@@ -498,7 +493,7 @@ import {
 								"
 								@update:modelValue="updateGithubRepo">
 								<template #helper-text-message>
-									<p>Repository in format: owner/repo</p>
+									<p>{{ t('openregister', 'Repository in the format owner/repo') }}</p>
 								</template>
 							</NcTextField>
 
@@ -511,7 +506,7 @@ import {
 								"
 								@update:modelValue="updateGithubBranch">
 								<template #helper-text-message>
-									<p>Branch to push/pull configurations</p>
+									<p>{{ t('openregister', 'Branch to push and pull configurations') }}</p>
 								</template>
 							</NcTextField>
 
@@ -525,8 +520,7 @@ import {
 								@update:modelValue="updateGithubPath">
 								<template #helper-text-message>
 									<p>
-										Path within the repository for the configuration
-										file
+										{{ t('openregister', 'Path of the configuration file within the repository') }}
 									</p>
 								</template>
 							</NcTextField>
@@ -541,7 +535,7 @@ import {
 				<template #icon>
 					<Cancel :size="20" />
 				</template>
-				Cancel
+				{{ t('openregister', 'Cancel') }}
 			</NcButton>
 			<NcButton
 				:disabled="loading || !isValid"
@@ -551,7 +545,7 @@ import {
 					<NcLoadingIcon v-if="loading" :size="20" />
 					<ContentSave v-else :size="20" />
 				</template>
-				Save
+				{{ t('openregister', 'Save') }}
 			</NcButton>
 		</template>
 	</NcDialog>
