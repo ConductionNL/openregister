@@ -1,0 +1,513 @@
+<?php
+
+/**
+ * JourneyRepeatingCommit: commit a step whose writes repeat per list item, the bundle first and each item on its own.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Form
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Form;
+
+use OCA\OpenRegister\Exception\FormSubmitRefusedException;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCP\IL10N;
+use Throwable;
+
+/**
+ * The commit of a step with a `forEach` write (REQ-FJR-009, REQ-FJR-010).
+ *
+ * The step's writes that do not repeat, the bundle among them, are committed
+ * first, together and all or none, through FormSubmitService::submit(); a
+ * refused bundle writes no item. Each repeating write is then committed once
+ * per item of its list answer, in list order, each item all or none on its
+ * own: `item.<key>` in the mapping reads the item's field, a fixed
+ * `{ "$write": "<as>" }` is the id of a write of the first commit, and with
+ * `targetBy` and `targets` the item goes to its own value's register and
+ * schema, its `typeValue` written onto `typeProperty` (the target's, else the
+ * write's). A refused item leaves the bundle and the other items in place and
+ * is reported by its index.
+ *
+ * With a run reference (the run's draft id, else its Idempotency-Key) every
+ * object is stored under a uuid derived from the journey, the step, who runs
+ * it, the reference, the write's name and the item's index. A resubmit finds
+ * those objects and writes only what is missing, so a corrected item does not
+ * duplicate the bundle or the items written before.
+ *
+ * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+ * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+ */
+final class JourneyRepeatingCommit {
+
+	/**
+	 * An item that was written now.
+	 */
+	public const WRITTEN = 'written';
+
+	/**
+	 * An item a previous submit of this run already wrote.
+	 */
+	public const KEPT = 'kept';
+
+	/**
+	 * An item that was refused; nothing of it was written.
+	 */
+	public const REFUSED = 'refused';
+
+	/**
+	 * The keys of a write that steer the repetition and are not part of one item's write.
+	 *
+	 * @var list<string>
+	 */
+	private const REPEAT_KEYS = ['forEach', 'targetBy', 'targets', 'typeProperty', 'bundle'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param FormSubmitServiceInterface $submits Commits writes, all or none.
+	 * @param ObjectOperationsInterface  $objects Finds a stamped object again.
+	 * @param IL10N                      $l10n    Translates refusals.
+	 */
+	public function __construct(
+		private readonly FormSubmitServiceInterface $submits,
+		private readonly ObjectOperationsInterface $objects,
+		private readonly IL10N $l10n,
+	) {
+	}//end __construct()
+
+	/**
+	 * Whether any of the step's writes repeats over a list answer.
+	 *
+	 * @param list<array<string, mixed>> $writes The step's writes.
+	 *
+	 * @return bool True when one carries a non-empty `forEach`.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 */
+	public static function anyRepeats(array $writes): bool {
+		foreach ($writes as $write) {
+			if (self::repeats(write: $write) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end anyRepeats()
+
+	/**
+	 * Commit the step: the writes that do not repeat first, then every item on its own.
+	 *
+	 * @param JourneyStepCommit $step What to commit: journey, step, writes, answers, submitter and run reference.
+	 *
+	 * @return array<string, mixed> The outcome: reference and id of the first commit, its objects,
+	 *                              the items by write and index, and whether none was refused.
+	 *
+	 * @throws FormSubmitRefusedException 422 when a list answer is not a list of items; any refusal of the first commit.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 */
+	public function commit(JourneyStepCommit $step): array {
+		$once      = [];
+		$repeating = [];
+		foreach (array_values($step->writes) as $index => $write) {
+			$name = self::nameOf(write: $write, index: $index);
+			if (self::repeats(write: $write) === true) {
+				$repeating[$name] = $write;
+				continue;
+			}
+
+			$once[$name] = $write;
+		}
+
+		$lists   = $this->listsOf(repeating: $repeating, answers: $step->answers);
+		$payload = self::withoutItemFields(answers: $step->answers);
+		$first   = $this->commitOnce(once: $once, payload: $payload, step: $step);
+		$ids     = [];
+		foreach ($first['objects'] as $object) {
+			$ids[(string)$object['as']] = (string)$object['id'];
+		}
+
+		$items = [];
+		foreach ($repeating as $name => $write) {
+			foreach ($lists[$name] as $index => $item) {
+				$items[] = array_merge(
+					['write' => $name, 'index' => $index],
+					$this->commitItem(write: $write, name: $name, item: new JourneyListItem(index: $index, values: $item), ids: $ids, step: $step)
+				);
+			}
+		}
+
+		$complete = in_array(self::REFUSED, array_column($items, 'status'), true) === false;
+
+		return [
+			'reference' => $first['reference'],
+			'id' => $first['id'],
+			'objects' => $first['objects'],
+			'items' => $items,
+			'complete' => $complete,
+		];
+	}//end commit()
+
+	/**
+	 * Commit the writes that do not repeat, together; a previous submit's objects are kept.
+	 *
+	 * @param array<string, array<string, mixed>> $once    The writes by name.
+	 * @param array<string, mixed>                $payload The answers without item fields.
+	 * @param JourneyStepCommit                   $step    The step.
+	 *
+	 * @return array{reference: string|null, id: string|null, objects: list<array<string, mixed>>} The outcome.
+	 *
+	 * @throws FormSubmitRefusedException Any refusal of the submit.
+	 */
+	private function commitOnce(array $once, array $payload, JourneyStepCommit $step): array {
+		if ($once === []) {
+			return ['reference' => null, 'id' => null, 'objects' => []];
+		}
+
+		$uuids = [];
+		foreach (array_keys($once) as $name) {
+			$uuid = $this->stamp(step: $step, name: (string)$name, index: null);
+			if ($uuid !== null) {
+				$uuids[(string)$name] = $uuid;
+			}
+		}
+
+		if ($uuids !== [] && count($uuids) === count($once) && $this->allExist(uuids: $uuids) === true) {
+			$objects = [];
+			foreach ($uuids as $name => $uuid) {
+				$objects[] = ['as' => $name, 'id' => $uuid, 'reference' => $uuid, 'status' => self::KEPT];
+			}
+
+			return ['reference' => $objects[0]['reference'], 'id' => $objects[0]['id'], 'objects' => $objects];
+		}
+
+		$answer = $this->submits->submit(
+			submission: new FormSubmission(writes: array_values($once), payload: $payload, submitter: $step->submitter, uuids: $uuids)
+		);
+
+		return [
+			'reference' => ($answer['reference'] ?? null),
+			'id' => ($answer['id'] ?? null),
+			'objects' => array_values((array)($answer['objects'] ?? [])),
+		];
+	}//end commitOnce()
+
+	/**
+	 * Commit one item, all or none on its own; a refusal is its outcome, not a throw.
+	 *
+	 * @param array<string, mixed>  $write The repeating write.
+	 * @param string                $name  Its name.
+	 * @param JourneyListItem       $item  The item and its index.
+	 * @param array<string, string> $ids   The first commit's ids by write name.
+	 * @param JourneyStepCommit     $step  The step.
+	 *
+	 * @return array<string, mixed> The outcome: status, and id and reference, or code, message and findings.
+	 */
+	private function commitItem(array $write, string $name, JourneyListItem $item, array $ids, JourneyStepCommit $step): array {
+		$target = $this->targetOf(write: $write, item: $item->values);
+		if ($target === null) {
+			$message = $this->l10n->t('This item has no destination for its value.');
+
+			return [
+				'status' => self::REFUSED,
+				'code' => 422,
+				'message' => $message,
+				'findings' => [['field' => (string)($write['targetBy'] ?? ''), 'code' => 'item-target-missing', 'message' => $message]],
+			];
+		}
+
+		$uuid = $this->stamp(step: $step, name: $name, index: $item->index);
+		if ($uuid !== null && $this->exists(uuid: $uuid) === true) {
+			return ['status' => self::KEPT, 'id' => $uuid, 'reference' => $uuid];
+		}
+
+		$uuids = [];
+		if ($uuid !== null) {
+			$uuids[$name] = $uuid;
+		}
+
+		try {
+			$answer = $this->submits->submit(
+				submission: new FormSubmission(
+					writes: [self::itemWrite(write: $write, name: $name, target: $target, ids: $ids)],
+					payload: array_merge(self::withoutItemFields(answers: $step->answers), self::itemFields(item: $item->values)),
+					submitter: $step->submitter,
+					uuids: $uuids
+				)
+			);
+		} catch (FormSubmitRefusedException $refused) {
+			return [
+				'status' => self::REFUSED,
+				'code' => $refused->getStatus(),
+				'message' => $refused->getMessage(),
+				'findings' => $refused->getFindings(),
+			];
+		}
+
+		return ['status' => self::WRITTEN, 'id' => ($answer['id'] ?? null), 'reference' => ($answer['reference'] ?? null)];
+	}//end commitItem()
+
+	/**
+	 * One item's write: the target's destination, the bundle's ids and the type value fixed in.
+	 *
+	 * @param array<string, mixed>  $write  The repeating write.
+	 * @param string                $name   Its name.
+	 * @param array<string, mixed>  $target The item's target `{ register, schema, typeValue?, typeProperty? }`.
+	 * @param array<string, string> $ids    The first commit's ids by write name.
+	 *
+	 * @return array<string, mixed> The write `{ register, schema, mapping, as }`.
+	 */
+	private static function itemWrite(array $write, string $name, array $target, array $ids): array {
+		$mapping = (array)($write['mapping'] ?? []);
+		$fixed   = (array)($mapping['fixed'] ?? []);
+		foreach ($fixed as $property => $value) {
+			$reference = null;
+			if (is_array($value) === true && count($value) === 1) {
+				$reference = ($value['$write'] ?? null);
+			}
+
+			if (is_string($reference) === true && isset($ids[$reference]) === true) {
+				$fixed[$property] = $ids[$reference];
+			}
+		}
+
+		$typeProperty = trim((string)($target['typeProperty'] ?? ($write['typeProperty'] ?? '')));
+		$typeValue    = (string)($target['typeValue'] ?? '');
+		if ($typeProperty !== '' && $typeValue !== '') {
+			$fixed[$typeProperty] = $typeValue;
+		}
+
+		if ($fixed !== []) {
+			$mapping['fixed'] = $fixed;
+		}
+
+		$out = array_diff_key($write, array_flip(self::REPEAT_KEYS));
+		$out['register'] = $target['register'];
+		$out['schema']   = $target['schema'];
+		$out['mapping']  = $mapping;
+		$out['as']       = $name;
+
+		return $out;
+	}//end itemWrite()
+
+	/**
+	 * The item's destination: its `targetBy` value's target, else the write's own; null when its value has none.
+	 *
+	 * @param array<string, mixed> $write The repeating write.
+	 * @param array<string, mixed> $item  The item.
+	 *
+	 * @return array<string, mixed>|null The target.
+	 */
+	private function targetOf(array $write, array $item): ?array {
+		$targets = ($write['targets'] ?? null);
+		if (is_array($targets) === false || $targets === []) {
+			return ['register' => ($write['register'] ?? null), 'schema' => ($write['schema'] ?? null)];
+		}
+
+		$value  = $item[(string)($write['targetBy'] ?? '')] ?? null;
+		$target = null;
+		if (is_scalar($value) === true) {
+			$target = ($targets[(string)$value] ?? null);
+		}
+
+		if (is_array($target) === false || trim((string)($target['schema'] ?? '')) === '') {
+			return null;
+		}
+
+		return $target;
+	}//end targetOf()
+
+	/**
+	 * Each repeating write's items; a list answer that is not a list of items is refused before anything is written.
+	 *
+	 * @param array<string, array<string, mixed>> $repeating The repeating writes by name.
+	 * @param array<string, mixed>                $answers   The answers.
+	 *
+	 * @return array<string, list<array<string, mixed>>> The items by write name; an absent answer has none.
+	 *
+	 * @throws FormSubmitRefusedException 422 naming each list answer that is not a list of items.
+	 */
+	private function listsOf(array $repeating, array $answers): array {
+		$lists    = [];
+		$findings = [];
+		foreach ($repeating as $name => $write) {
+			$field = trim((string)$write['forEach']);
+			$list  = ($answers[$field] ?? []);
+			if (is_array($list) === false || array_is_list($list) === false || in_array(false, array_map('is_array', $list), true) === true) {
+				$findings[$field] = [
+					'field' => $field,
+					'code' => 'not-a-list',
+					'message' => $this->l10n->t('The answer %s has to be a list of items.', [$field]),
+				];
+				continue;
+			}
+
+			$lists[$name] = $list;
+		}
+
+		if ($findings !== []) {
+			throw new FormSubmitRefusedException(
+				message: $this->l10n->t('Some answers are not lists of items.'),
+				status: 422,
+				findings: array_values($findings)
+			);
+		}
+
+		return $lists;
+	}//end listsOf()
+
+	/**
+	 * The uuid an object of this run is stamped with, or null without a run reference.
+	 *
+	 * @param JourneyStepCommit $step  The step, its submitter and run reference.
+	 * @param string            $name  The write's name.
+	 * @param int|null          $index The item's index; null for a write that does not repeat.
+	 *
+	 * @return string|null The uuid.
+	 */
+	private function stamp(JourneyStepCommit $step, string $name, ?int $index): ?string {
+		if ($step->reference === null) {
+			return null;
+		}
+
+		$item = 'once';
+		if ($index !== null) {
+			$item = (string)$index;
+		}
+
+		$hex = hash(
+			'sha256',
+			implode("\n", ['journey-item', $step->journeyId, $step->stepId, self::identityOf(submitter: $step->submitter), $step->reference, $name, $item])
+		);
+
+		// RFC 9562 version 8 (custom), variant 10.
+		$hex[12] = '8';
+		$hex[16] = dechex((hexdec($hex[16]) & 0x3) | 0x8);
+
+		return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4) . '-' . substr($hex, 16, 4) . '-' . substr($hex, 20, 12);
+	}//end stamp()
+
+	/**
+	 * Who runs it, as the stamp reads it: the user, the asserted owner, or anonymous.
+	 *
+	 * @param FormSubmitter $submitter The submitter.
+	 *
+	 * @return string The identity.
+	 */
+	private static function identityOf(FormSubmitter $submitter): string {
+		if ($submitter->subject !== null) {
+			return 'user:' . $submitter->subject->getUID();
+		}
+
+		if ($submitter->owner !== null) {
+			return 'owner:' . $submitter->owner->value();
+		}
+
+		return 'anonymous';
+	}//end identityOf()
+
+	/**
+	 * Whether every one of these objects exists.
+	 *
+	 * @param array<string, string> $uuids The uuids.
+	 *
+	 * @return bool True when all are found.
+	 */
+	private function allExist(array $uuids): bool {
+		foreach ($uuids as $uuid) {
+			if ($this->exists(uuid: $uuid) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end allExist()
+
+	/**
+	 * Whether an object with this uuid exists.
+	 *
+	 * @param string $uuid The uuid.
+	 *
+	 * @return bool True when found.
+	 */
+	private function exists(string $uuid): bool {
+		try {
+			return $this->objects->find(id: $uuid, options: new ObjectFindOptions(audit: false), _rbac: false, _multitenancy: false) !== null;
+		} catch (Throwable) {
+			return false;
+		}
+	}//end exists()
+
+	/**
+	 * Whether a write repeats: it names a list answer in `forEach`.
+	 *
+	 * @param array<string, mixed> $write The write.
+	 *
+	 * @return bool True when `forEach` is a non-empty name.
+	 */
+	private static function repeats(array $write): bool {
+		return is_string($write['forEach'] ?? null) === true && trim($write['forEach']) !== '';
+	}//end repeats()
+
+	/**
+	 * A write's name within its step: its `as`, else `write<index>`, as FormSubmitService names it.
+	 *
+	 * @param array<string, mixed> $write The write.
+	 * @param int                  $index Its position.
+	 *
+	 * @return string The name.
+	 */
+	private static function nameOf(array $write, int $index): string {
+		$name = trim((string)($write['as'] ?? ''));
+		if ($name === '') {
+			return 'write' . $index;
+		}
+
+		return $name;
+	}//end nameOf()
+
+	/**
+	 * The answers without `item.<key>` keys: an item's fields come from the item only.
+	 *
+	 * @param array<string, mixed> $answers The answers.
+	 *
+	 * @return array<string, mixed> The answers.
+	 */
+	private static function withoutItemFields(array $answers): array {
+		return array_filter(
+			$answers,
+			static fn (string|int $name): bool => str_starts_with((string)$name, JourneyDefinition::ITEM_PREFIX) === false,
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end withoutItemFields()
+
+	/**
+	 * An item's fields as `item.<key>` answers.
+	 *
+	 * @param array<string, mixed> $item The item.
+	 *
+	 * @return array<string, mixed> The answers.
+	 */
+	private static function itemFields(array $item): array {
+		$fields = [];
+		foreach ($item as $key => $value) {
+			$fields[JourneyDefinition::ITEM_PREFIX . (string)$key] = $value;
+		}
+
+		return $fields;
+	}//end itemFields()
+}//end class
