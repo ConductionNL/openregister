@@ -922,7 +922,7 @@ import {
 								</div>
 								<NcEmptyContent
 									v-else
-									name="No files attached"
+									:name="t('openregister', 'No files attached')"
 									:description="
 										isNewObject
 											? 'Save the object first to attach files'
@@ -967,7 +967,7 @@ import {
 			</div>
 
 			<template #actions>
-				<CloseCancelButton label="Close" @click="closeModal" />
+				<CloseCancelButton :label="t('openregister', 'Close')" @click="closeModal" />
 				<NcButton
 					v-if="!isNewObject"
 					@click="

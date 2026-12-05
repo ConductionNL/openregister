@@ -743,7 +743,8 @@ finished, oldest first, as `ObjectTaskRecord` values carrying the task's uuid,
 title, workflow step, state, whether it is finished, its outcome, its current
 assignee, who finished it, the original performer of a delegated task
 (`onBehalfOf`), the mandate the delegation relied on, when it was finished
-and created, its kind (null for an unkinded task) and when it is due. The read SHALL apply no rights of its own (its caller checks the
+and created, its kind (null for an unkinded task), when it is due, and the
+metadata its creator stored, handed back as stored (an empty list when none). The read SHALL apply no rights of its own (its caller checks the
 object), and an object without tasks, or a blank uuid, SHALL answer an empty
 list.
 
@@ -763,6 +764,12 @@ list.
 - **GIVEN** a case with an advice task due 20 November and an unkinded task
 - **WHEN** the app asks `tasksOnObject` for the case
 - **THEN** the advice task's record has `kind` advice and `dueAt` 20 November, and the other has neither
+
+#### Scenario: An app finds its own record again
+
+- **GIVEN** an advice task whose creator stored `legacyRef` `adviesAanvraag/a-1` and `externalParty` Welstandscommissie, and a task created without metadata
+- **WHEN** the app asks `tasksOnObject` for the case
+- **THEN** the advice task's record carries that metadata as stored, and the other carries an empty list
 
 ### Requirement: The task subject context carries the subject's identifier
 

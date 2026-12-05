@@ -9,7 +9,7 @@ import {
 </script>
 
 <template>
-	<NcDialog name="Upload Object" size="normal" noClose>
+	<NcDialog :name="t('openregister', 'Upload object')" size="normal" noClose>
 		<NcNoteCard v-if="success" type="success">
 			<p>{{ t('openregister', 'Object successfully uploaded') }}</p>
 		</NcNoteCard>

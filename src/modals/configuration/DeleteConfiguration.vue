@@ -1,7 +1,7 @@
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteConfiguration'"
-		name="Delete Configuration"
+		:name="t('openregister', 'Delete Configuration')"
 		size="small"
 		:error="error"
 		:loading="loading"
