@@ -21,7 +21,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+ * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
