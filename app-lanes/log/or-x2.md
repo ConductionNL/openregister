@@ -19,3 +19,6 @@
 - 2026-12-05T12:52:59Z TEST composer check:strict on main: exit 1 (none from my changes; breakdown in openregister#11954)
 - 2026-12-05T12:52:59Z ARCHIVED openregister#11954: draft-creation-side-effects (5.1 strict recorded)
 - 2026-12-05T12:52:59Z RUN SUMMARY or-x2: merged #11925 #11926 #11927 #11928 #11929 #11932 #11936 #11954; 14 changes archived; open with blockers: platform-caldav-backend 2.1 (CalDAV shape, NOTE queued). Next run: continue with free changes from the ends of or-12..or-01 (OVERFLOW-style).
+- 2026-12-05T13:00:35Z run 2 start (continuing overflow; free changes not in any log)
+- 2026-12-05T13:00:35Z START OVERFLOW openregister/search-over-history-and-an-administered-dictionary (all ticked, archive only) branch app-lane/or-x2/archive-batch-4
+- 2026-12-05T13:00:35Z START OVERFLOW openregister/or-flow-object-write-node (4.1 live via flow UI, 4.2) branch app-lane/or-x2/or-flow-object-write-node
