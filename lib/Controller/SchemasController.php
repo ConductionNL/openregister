@@ -2238,7 +2238,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array{identity: string, breaches: int, capped: bool, message: string}|null The warning, or null
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
 	 */
 	private function identityBreachWarning(Schema $schema, ?array $oldConfiguration): ?array {
 		try {

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
  * Either one would be a key that can match two records. The refusal names the
  * constraint, and its "Invalid" wording is what makes SchemasController answer 400.
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 final class IdentityDeclarationCheck {
 
@@ -45,7 +45,7 @@ final class IdentityDeclarationCheck {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function check(Schema $schema): void {
 		$refusals = SchemaDeclarationValidators::uniqueConstraints()->identityRefusals(configuration: $schema->getConfiguration());

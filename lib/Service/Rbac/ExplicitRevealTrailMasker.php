@@ -111,7 +111,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/settings-change-audit/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
 	 */
 	private static function isSettingsChange(array $row): bool {
 		$action = ($row['action'] ?? null);

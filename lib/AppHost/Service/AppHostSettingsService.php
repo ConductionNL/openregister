@@ -271,7 +271,7 @@ class AppHostSettingsService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
 	 */
 	protected function auditImport(array $before, bool $forced): void {
 		try {
@@ -318,7 +318,7 @@ class AppHostSettingsService {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
 	 */
 	protected function overwrittenKeyCount(array $before, array $after): int {
 		$count = 0;
@@ -517,7 +517,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<int, string> The secret keys.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
 	 */
 	private function secretKeysFor(object $auditor, array $changedKeys): array {
 		$keys = $this->secretConfigKeys();
@@ -538,7 +538,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed>|null The configuration.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
 	 */
 	private function readableRegisterConfiguration(): ?array {
 		try {

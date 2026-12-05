@@ -15,7 +15,7 @@ import type { APIRequestContext } from '@playwright/test'
  * The administrator then chooses "Reveal" in the audit page's action filter
  * and sees the handler's entry for that object.
  *
- * @e2e openspec/changes/sensitive-field-reveal-audit/specs
+ * @e2e openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs
  */
 import { expect, test } from '@playwright/test'
 import * as path from 'path'

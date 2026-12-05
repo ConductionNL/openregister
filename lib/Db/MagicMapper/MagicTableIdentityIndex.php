@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/modelling-composite-identity/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * stale.
  *
  * @spec openspec/specs/magic-table-columns/spec.md
- * @spec openspec/changes/modelling-composite-identity/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
  */
 final class MagicTableIdentityIndex {
 
@@ -71,7 +71,7 @@ final class MagicTableIdentityIndex {
 	 *
 	 * @return array<int, string>|null
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
 	 */
 	public function columns(Schema $schema): ?array {
 		$identity = SchemaDeclarationValidators::uniqueConstraints()->identity(configuration: $schema->getConfiguration());
@@ -100,7 +100,7 @@ final class MagicTableIdentityIndex {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
 	 */
 	public function name(string $tableName, array $columns): string {
 		return $tableName . self::INFIX . substr(md5(implode(',', $columns)), 0, 8) . '_idx';
@@ -114,7 +114,7 @@ final class MagicTableIdentityIndex {
 	 *
 	 * @return string|null The index name, or null when there is none to make or it failed.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
 	 */
 	public function create(MagicTableIndexRun $run, Schema $schema): ?string {
 		$columns = $this->columns(schema: $schema);
@@ -148,7 +148,7 @@ final class MagicTableIdentityIndex {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
 	 */
 	public function stale(string $tableName, Schema $schema, array $existing): array {
 		$columns = $this->columns(schema: $schema);
