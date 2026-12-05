@@ -9,3 +9,8 @@ PHASE 1 BUILD
 PHASE 2 BOARD COMPARISON
 - 2026-12-05T09:33:16Z BOARD pass: BqEditAutomation (script step labels nl match: Een script uitvoeren, reason when off/no runner) and BqAdminSettings Functies card (Scriptstappen in automatiseringen toestaan + hint) match live; no PR needed. Composer-wide difference noted (board: full-page step list with side panel; live: dialog), outside these changes. No board for the organisation-scope switch.
 PHASE 3 TESTING
+- 2026-12-05T09:41:12Z TESTING: composer check:strict on development e4d84d16: lint/phpcs/psalm/phpstan green; phpmd ExcessiveClassLength on ManifestResolverService (mine) and RegisterFragmentMergeTest 0.7.0 (mine) fixed in buildiq#2086 (d0d1c291). Not mine, left as inherited debt: PHPUnit 6 errors (AppTemplateInitializeSettingsTest) + 6 failures (AppInfoProperties, AdminSettingsScenarios, absent-OpenRegister cases) and gates 7/8/40/46/51/53/109 on files these changes did not touch. npm run lint 0 errors (185 warnings). e2e live: organisation-scoped-apps 4/4, automation-script-step 3+1 (runner on) and 1+3 (runner off).
+PHASE 4 ARCHIVE
+- 2026-12-05T09:41:12Z MERGED archive buildiq#2087 (89a33e8f): logic-script-step, operate-organisation-scoped-apps archived; specs automation-script-step (+4), organisation-scoped-apps (+5). schedules-editor-flow-migration stays open, BLOCKED (OR flow-sync-decomposition, hydra adr-092).
+DONE
+- 2026-12-05T09:47:55Z OVERFLOW run start

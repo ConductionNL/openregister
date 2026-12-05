@@ -15,3 +15,6 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T09:26:41Z ARCHIVE: no change has all tasks ticked (each keeps an externally blocked task, see NOTEs); nothing to archive
 DONE
+- 2026-12-05T09:43:34Z OVERFLOW run start
+- 2026-12-05T09:43:34Z START OVERFLOW openregister/tasks-progress-report 4.2 (task inbox reads flow/node/overdue from the URL; or-12 NOTE 09:38:36Z) branch app-lane/shillinq/tasks-progress-report
+- 2026-12-05T09:52:27Z MERGED OVERFLOW openregister/tasks-progress-report 4.2 inbox half: nextcloud-vue#2853 (c6c913a7, jest components 14562 green); openregister#11894 tasks.md note: MERGE PLEASE (refused). Left for or-12: dev bump + e2e follow-through (NOTE queued)
