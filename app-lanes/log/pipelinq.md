@@ -12,3 +12,4 @@
 - 2026-12-05T12:17:03Z run end: overflow left for the next hourly run (live stack not kept between runs). Merged this run: pipelinq#4637 #4639 #4641. Leases released.
 - 2026-12-05T12:37:20Z OVERFLOW run start
 - 2026-12-05T12:37:20Z START OVERFLOW openregister/recompute-and-reindex-on-demand branch app-lane/pipelinq/recompute-and-reindex-on-demand (lease overflow-openregister-recompute-and-reindex-on-demand)
+- 2026-12-05T12:45:49Z OVERFLOW openregister/recompute-and-reindex-on-demand: 1.1 1.2 2.1 2.2 code + unit tests pushed on app-lane/pipelinq/recompute-and-reindex-on-demand (not merged yet; vendor install in progress for the test run)
