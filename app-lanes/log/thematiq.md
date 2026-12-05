@@ -11,3 +11,4 @@ DONE
 - 2026-12-05T09:40Z OVERFLOW run start
 - 2026-12-05T09:40Z START OVERFLOW dossiq/frankendesk-case-header-board branch app-lane/thematiq/frankendesk-case-header-board (archive only, 0 open tasks)
 - 2026-12-05T09:40Z START OVERFLOW dossiq/document-clearance-declared-on-the-schema branch app-lane/thematiq/document-clearance-declared-on-the-schema
+- 2026-12-05T09:42Z PR dossiq#8230 ARCHIVE frankendesk-case-header-board, merge refused, MERGE PLEASE queued
