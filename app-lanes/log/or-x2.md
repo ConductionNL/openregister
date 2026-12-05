@@ -66,3 +66,4 @@
 - 2026-12-05T16:59:03Z run 6 start (overflow)
 - 2026-12-05T16:59:03Z START OVERFLOW openregister/object-actions-declared-and-run 5.4 remove contracts/{id}/transition in pipelinq (idempotent renew lifecycle action), branch app-lane/or-x2/object-actions-declared-and-run-pipelinq-contract-route
 - 2026-12-05T17:16:44Z MERGED pipelinq#4658 (contracts/{id}/transition removed; renew condition + RenewedContractSuccessorAction drafting once via ContractSuccessorDrafter, cancel condition; live NC34+PG16: 422/200, one successor per renew on action and direct edit) + openregister#12252 (object-actions 5.4 ticked). object-actions left: 5.3 dossiq, 6.1 e2e
+- 2026-12-05T17:19:00Z MERGED pipelinq#4659: RenewalWindowJob never stored anything from cron (OR refused engine writes as Anonymous); ContractSystemStore saves as system, live: expiring+won renewed via occ job with exactly one successor. Resolves my earlier NOTE.
