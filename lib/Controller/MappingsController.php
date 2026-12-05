@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ResourceWriteAnswers;
 use Exception;
 use OCA\OpenRegister\Controller\Support\MappingsControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
@@ -229,6 +230,11 @@ class MappingsController extends Controller {
 		// Remove ID if present to ensure a new record is created.
 		if (isset($data['id']) === true) {
 			unset($data['id']);
+		}
+
+		$missing = ResourceWriteAnswers::missingField(data: $data, fields: ['name']);
+		if ($missing !== null) {
+			return $missing;
 		}
 
 		try {

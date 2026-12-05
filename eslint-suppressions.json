@@ -187,7 +187,7 @@
   },
   "src/files-sidebar.js": {
     "@nextcloud/no-removed-globals": {
-      "count": 5
+      "count": 4
     }
   },
   "src/integrations/builtin/bookmarks.js": {
