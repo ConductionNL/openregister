@@ -262,6 +262,35 @@ class PublishedDigestTest extends TestCase {
 	}//end testAFailedAuditWriteKeepsTheFilePrivate()
 
 	/**
+	 * The publication window opens when its share is created (`stime` = now,
+	 * file-publication-window), and the only place that creates it is
+	 * publishFile(). At that moment the digest is already recorded and the
+	 * `file.published` audit row written: the window never opens on an
+	 * unsealed file.
+	 */
+	public function testTheWindowOpeningRecordsTheDigest(): void {
+		$atOpening = null;
+		$this->shares->expects($this->once())->method('publishFile')->willReturnCallback(
+			function (PublicShareRequest $request) use (&$atOpening): array {
+				$atOpening = [
+					'digests' => $this->digestInserts(),
+					'auditRows' => count($this->auditStatements),
+					'window' => $request->depublished,
+				];
+				return ['id' => 7, 'token' => 'tok', 'accessUrl' => 'https://x/s/tok'];
+			}
+		);
+
+		$this->handler->publishFile($this->object(), self::FILE_ID);
+
+		$this->assertNotNull($atOpening, 'publishFile() opens the window');
+		$this->assertCount(1, $atOpening['digests'], 'the digest is recorded before the window opens');
+		$this->assertSame(hash('sha256', self::BYTES), $atOpening['digests'][0]['sha256']);
+		$this->assertSame(1, $atOpening['auditRows'], 'the file.published row is written before the window opens');
+		$this->assertNull($atOpening['window'], 'publishing opens the window now; nothing defers the opening');
+	}//end testTheWindowOpeningRecordsTheDigest()
+
+	/**
 	 * Unpublishing closes the open record; publishing again writes a new record
 	 * with a new audit row, and closes any record left open before it.
 	 */
