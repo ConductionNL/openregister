@@ -24,3 +24,4 @@ DONE
 - 2026-12-05T10:05:50Z OVERFLOW or-mcp-registration-event: built nextcloud-app-template#203, decidiq#2648, buildiq#2089 (diff checks green), openregister#11910 status note; all four merges refused by this session's permission check (MERGE PLEASE queued). opencatalogi has no provider to migrate. dossiq's unleased changes all deferred/externally blocked. Run end; lease released.
 - 2026-12-05T13:49:27Z OVERFLOW run start
 - 2026-12-05T13:49:27Z START OVERFLOW openregister/register-document-store (V tasks only; or-11 DONE, or-12 remainder all blocked) branch app-lane/hermiq/register-document-store
+- 2026-12-05T14:03:47Z OVERFLOW register-document-store: V.2 seen (9 test files red on ea4117fc, the commit before the build; 87 tests green on main f5eb388a); phpcs+phpmd fix on branch app-lane/hermiq/register-document-store (pushed); hydra gates running
