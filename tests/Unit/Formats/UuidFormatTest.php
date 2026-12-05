@@ -68,6 +68,29 @@ class UuidFormatTest extends TestCase {
 		$this->assertFalse(UuidFormat::isCanonical($hex));
 	}
 
+	/**
+	 * A UUID with a trailing newline is no UUID in any shape.
+	 *
+	 * @spec openspec/specs/format-validators/spec.md#requirement-a-single-shared-uuid-format-validator
+	 */
+	public static function trailingNewlineProvider(): array {
+		return [
+			'canonical' => ['550e8400-e29b-41d4-a716-446655440000'],
+			'prefixed' => ['foo-550e8400-e29b-41d4-a716-446655440000'],
+			'hex32' => ['550e8400e29b41d4a716446655440000'],
+		];
+	}
+
+	#[DataProvider('trailingNewlineProvider')]
+	public function testATrailingNewlineIsRejectedInEveryShape(string $value): void {
+		$this->assertTrue(UuidFormat::isAny($value));
+		$this->assertFalse(UuidFormat::isAny($value . "\n"));
+		$this->assertFalse(UuidFormat::isCanonical($value . "\n"));
+		$this->assertFalse(UuidFormat::isPrefixed($value . "\n"));
+		$this->assertFalse(UuidFormat::isHex32($value . "\n"));
+		$this->assertFalse($this->uuidFormat->validate($value . "\n"));
+	}
+
 	public function testIsAnyRejectsGarbage(): void {
 		$this->assertFalse(UuidFormat::isAny('definitely not a uuid'));
 		$this->assertFalse(UuidFormat::isAny(''));
