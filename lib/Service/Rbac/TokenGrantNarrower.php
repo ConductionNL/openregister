@@ -269,7 +269,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return bool True when the block has no rule of its own.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public static function declaresNoRules(?array $authorization): bool {
 		if (is_array($authorization) === true) {
