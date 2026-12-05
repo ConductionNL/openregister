@@ -445,7 +445,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return bool True when a scoped token or Consumer grant is bound to this request.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1b
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1b
 	 */
 	private function tokenGrantBound(): bool {
 		try {
