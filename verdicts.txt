@@ -6445,3 +6445,4 @@
 12131 a451061dedfe08421233211288357292e39d000f NOTE or-fix-1: merges clean with main 7706a82fd1; merged: phpstan on the 2 lib files 0 errors, tests/Unit/Exception and Service/Portal green, Architecture 8 failures identical to plain main (ComponentDefinition x3, ComponentDependencyRules, D1 x3, D5; inherited); @spec-path-only change, no fix needed, still needs a review verdict
 12153 cde872c19b1ffa1373aff99c9ed9c9b40d11283e NOTE or-fix-3: not red; merges clean with main 7706a82f, full jest 748 suites / 10016 tests green on the merge
 12023 ea10c4a69e51c0aa8c89dc4c442692bb17016f50 NOTE or-fix-3: still not red at main 7706a82f; merges clean, phpstan clean on changed lib, Architecture identical to main (8 inherited), DeletedController/EmptyTables/MagicMapperDeletedRestore tests green
+12123 24f7025bdb06ec29eec1a76807454b4de92966c8 NOTE or-fix-3: still not red at main 7706a82f; merges clean, touched ObjectGrants/Rbac tests 80 green
