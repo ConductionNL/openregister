@@ -15,3 +15,7 @@ Your job (design only, no app code):
 4. In log/KPD.md write the board change in measurable terms (left edge x, gaps, sizes, lockup spec), so the build lane KPB can match it. Then `DONE` as the last line.
 
 Rules: BUILD-BRIEF.md applies (Lease rule, [skip ci]). Design on Fable, build on Opus: you do not touch app code.
+
+## Also: the portal's own sign-in page (Ruben, 5 Dec 13:27)
+"The KvK portal now has the same login page as the workplace. That is confusing: the portal should have an in-portal login page."
+Today "Inloggen" on Mijn KVK lands on the Nextcloud workplace login (board kvk-SignIn, the staff login). Design a separate portal sign-in board, e.g. `kvk-PtSignIn`: inside the portal frame (the same header with the KVK logo, the Mijn KVK lockup and the tab bar, and the same content grid as the redrawn PtStart), for an entrepreneur, not an employee. Choose the sign-in method as a citizen/business portal would (e.g. "Inloggen met eHerkenning" / DigiD as mock-up buttons, plus a username/password fallback for the demo account), with Dutch copy in the KvK voice. Clearly different from the workplace login. Square corners. Same deliverables as above: a board on design-system main, plus a measurable spec in log/KPD.md.

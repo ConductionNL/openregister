@@ -8,3 +8,6 @@ Start only when log/KPD.md ends with DONE. Until then, write "waiting for KPD" a
 4. Merge your own verified PRs ([skip ci]); NEEDS-COORDINATOR if refused. Write `FOR workspace-demo: #13 kvk <APP>_REF=<sha> ...` for the KvK movie, then `DONE`.
 
 Rules: BUILD-BRIEF.md applies.
+
+## Also: the portal's own sign-in page (Ruben, 5 Dec 13:27)
+Build the in-portal sign-in from KPD's `kvk-PtSignIn` board, so that "Inloggen" on Mijn KVK no longer opens the Nextcloud workplace login. It must be a page in the portal (the portal app's own route and template, in the kvk seed or style) that signs the demo entrepreneur in and returns them to Mijn KVK. The workplace login (kvk-SignIn) stays as it is for staff. Add `kvk-PtSignIn` to kvk.tsv and measure it. Tell the movie session in your FOR workspace-demo line that the KvK movie's portal login now goes through this page.
