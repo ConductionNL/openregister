@@ -8677,3 +8677,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-05T20:23:59Z or-fix-6 run end (main 4c65dc7ba0): share #11916 #12356 #12366 #12386 (#10466 never land). All merge clean with main, none red merged (only main's ComponentDependencyRules Architecture red). #11916 APPROVE, no churn. Nothing pushed. Precheck not run (out of DEMO FOCUS). [skip ci]
 2026-12-05T20:25:19Z integrator-20261205T181859-19faa932 GREEN tree c8fb2352b5 on dev 5e1a29488c prs 4 front=skip: Tests: 71322, Assertions: 259846, Failures: 1, Warnings: 3, Deprecations: 4, PHPUnit Deprecations: 1, Skipped: 38.
 2026-12-05T20:25:29Z integrator-20261205T181859-19faa932 DEV-MOVED before #11915 after 0 merges; rebuild
+2026-12-05T20:25:52Z helper-dossiq-5-20261205T202425-5cbe7a17 helper-dossiq-5 run end: no PR; dossiq and OR overflow tails all leased or gated (see builders-idle.md). Lane lease released [skip ci]
