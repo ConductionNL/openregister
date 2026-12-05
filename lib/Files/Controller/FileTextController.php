@@ -274,26 +274,43 @@ class FileTextController extends Controller {
 
 		// Same 404 as GET for a file the caller cannot open, so ids are not probed.
 		if ($this->hasFileAccess(fileId: $fileId) === false) {
-			return new JSONResponse(data: ['success' => false, 'message' => 'File not found.', 'fileId' => $fileId], statusCode: Http::STATUS_NOT_FOUND);
+			return $this->providedTextFailure(message: 'File not found.', fileId: $fileId, statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		if ($this->fileAccess->mayChange(fileId: $fileId) === false) {
-			return new JSONResponse(data: ['success' => false, 'message' => 'You may not change this file.', 'fileId' => $fileId], statusCode: Http::STATUS_FORBIDDEN);
+			return $this->providedTextFailure(message: 'You may not change this file.', fileId: $fileId, statusCode: Http::STATUS_FORBIDDEN);
 		}
 
 		try {
-			$provided = ProvidedTextBody::toRequest(fileId: $fileId, params: $this->request->getParams(), policyContext: (new PolicyContextParam())->from(request: $this->request));
+			$provided = (new ProvidedTextBody())->toRequest(
+				fileId: $fileId,
+				params: $this->request->getParams(),
+				policyContext: (new PolicyContextParam())->from(request: $this->request)
+			);
 			$this->textExtractor->extractFromProvidedText(request: $provided);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['success' => false, 'message' => $e->getMessage(), 'fileId' => $fileId], statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->providedTextFailure(message: $e->getMessage(), fileId: $fileId, statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (NotFoundException) {
-			return new JSONResponse(data: ['success' => false, 'message' => 'File not found.', 'fileId' => $fileId], statusCode: Http::STATUS_NOT_FOUND);
+			return $this->providedTextFailure(message: 'File not found.', fileId: $fileId, statusCode: Http::STATUS_NOT_FOUND);
 		} catch (\Exception $e) {
 			return $this->failed(action: 'Failed to store provided file text', message: 'Failed to store the provided text', e: $e, fileId: $fileId);
 		}
 
 		return $this->getFileText(fileId: $fileId);
 	}//end provideFileText()
+
+	/**
+	 * A refused provided-text request.
+	 *
+	 * @param string $message    The message for the caller.
+	 * @param int    $fileId     The file.
+	 * @param int    $statusCode The HTTP status.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function providedTextFailure(string $message, int $fileId, int $statusCode): JSONResponse {
+		return new JSONResponse(data: ['success' => false, 'message' => $message, 'fileId' => $fileId], statusCode: $statusCode);
+	}//end providedTextFailure()
 
 	/**
 	 * Bulk extract text from multiple files

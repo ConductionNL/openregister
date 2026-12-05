@@ -17,6 +17,7 @@ use OCA\OpenRegister\Files\Controller\FileTextController;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
 use OCA\OpenRegister\Files\Service\ProvidedTextRequest;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Service\File\OcrWords;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FileTextControllerFactory;
 use OCP\AppFramework\Http;
@@ -52,16 +53,31 @@ final class FileTextControllerProvidedTextTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->extractor = $this->createMock(TextExtractionService::class);
-		$this->extractor->method('readExtractedText')->willReturn(['text' => 'Brief aan Jan Jansen', 'chunkCount' => 2, 'extractedAt' => '2026-12-05T16:00:00+00:00']);
+		$this->extractor->method('readExtractedText')->willReturn(
+			['text' => 'Brief aan Jan Jansen', 'chunkCount' => 2, 'extractedAt' => '2026-12-05T16:00:00+00:00']
+		);
 	}//end setUp()
 
 	/**
-	 * @param array<string, mixed> $body
-	 * @param list<File>           $nodes What the caller's own tree holds under the id.
+	 * The controller under a caller whose own tree holds the given nodes.
+	 *
+	 * @param array<string, mixed> $body        The request body.
+	 * @param list<File>           $nodes       What the caller's own tree holds under the id.
+	 * @param string               $contentType The request's Content-Type.
+	 *
+	 * @return FileTextController The controller.
 	 */
 	private function controller(array $body, array $nodes, string $contentType='application/json'): FileTextController {
 		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => strtolower($name) === 'content-type' ? $contentType : '');
+		$request->method('getHeader')->willReturnCallback(
+			static function (string $name) use ($contentType): string {
+				if (strtolower($name) === 'content-type') {
+					return $contentType;
+				}
+
+				return '';
+			}
+		);
 		$request->method('getParams')->willReturn($body);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => $body[$key] ?? $default);
 
@@ -106,7 +122,10 @@ final class FileTextControllerProvidedTextTest extends TestCase {
 			->provideFileText(42);
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['fileId' => 42, 'text' => 'Brief aan Jan Jansen', 'chunkCount' => 2], array_intersect_key($response->getData(), ['fileId' => 1, 'text' => 1, 'chunkCount' => 1]));
+		$data = $response->getData();
+		$this->assertSame(42, $data['fileId']);
+		$this->assertSame('Brief aan Jan Jansen', $data['text']);
+		$this->assertSame(2, $data['chunkCount']);
 		$this->assertInstanceOf(ProvidedTextRequest::class, $stored);
 		$this->assertSame(42, $stored->fileId);
 		$this->assertSame(['PERSON'], $stored->entityTypes);
@@ -141,7 +160,11 @@ final class FileTextControllerProvidedTextTest extends TestCase {
 	}//end testAFileTheCallerCannotOpenIsNotFound()
 
 	public function testABoxOutsideTheImageIsRefusedBeforeAnythingIsStored(): void {
-		$this->extractor->expects($this->never())->method('extractFromProvidedText');
+		// The service validates the words before it stores anything, as the real one does.
+		$this->extractor->expects($this->once())->method('extractFromProvidedText')
+			->willReturnCallback(static function (ProvidedTextRequest $request): void {
+				OcrWords::normalise(words: (array)$request->words);
+			});
 		$words = self::WORDS;
 		$words[0]['box']['x'] = 1.4;
 

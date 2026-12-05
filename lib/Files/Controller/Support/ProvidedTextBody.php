@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Files\Controller\Support;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Files\Service\ProvidedTextRequest;
-use OCA\OpenRegister\Service\File\OcrWords;
 
 /**
  * Reads the body of `PUT /api/files/{fileId}/text`: `{text, words?, entityTypes?}`.
@@ -53,11 +52,12 @@ final class ProvidedTextBody {
 	 *
 	 * @return ProvidedTextRequest The request.
 	 *
-	 * @throws InvalidArgumentException When the body is not valid; the message names the field.
+	 * @throws InvalidArgumentException When the body is not valid; the message names the field. The words'
+	 *                                  boxes are checked by the extraction service, before anything is stored.
 	 *
 	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
-	public static function toRequest(int $fileId, array $params, array $policyContext=[]): ProvidedTextRequest {
+	public function toRequest(int $fileId, array $params, array $policyContext=[]): ProvidedTextRequest {
 		$text = ($params['text'] ?? null);
 		if (is_string($text) === false || trim($text) === '') {
 			throw new InvalidArgumentException('text is required and must be a non-empty string.');
@@ -72,15 +72,10 @@ final class ProvidedTextBody {
 			throw new InvalidArgumentException('words must be a list of {text, page, box}.');
 		}
 
-		if ($words !== null) {
-			// Validated here so a bad box is a 400 before anything is stored.
-			$words = OcrWords::normalise(words: $words);
-		}
-
 		return new ProvidedTextRequest(
 			fileId: $fileId,
 			text: $text,
-			entityTypes: self::entityTypes(value: ($params['entityTypes'] ?? null)),
+			entityTypes: $this->entityTypes(value: ($params['entityTypes'] ?? null)),
 			words: $words,
 			policyContext: $policyContext
 		);
@@ -95,7 +90,7 @@ final class ProvidedTextBody {
 	 *
 	 * @throws InvalidArgumentException When it is not a list of strings.
 	 */
-	private static function entityTypes(mixed $value): ?array {
+	private function entityTypes(mixed $value): ?array {
 		if ($value === null) {
 			return null;
 		}
