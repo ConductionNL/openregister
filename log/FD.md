@@ -282,3 +282,4 @@ RUNNING 2026-12-05T03:21:59Z
 NOTE PIN frankendesk THEMATIQ_REF=e13f25b1982339183e4c1ed39fca8bd26c5a2ade
 MEASURING frankendesk run 47473169609 (dispatched by FD 03:25Z: thematiq_ref=e13f25b = #2912, other refs = demos/frankendesk/apps.env pins, boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Left on Sidebar after this: count values 12 vs 5, 15 vs 23 (live data). Event needed: that run completes; next FD run publishes it. Lease released.
 RUNNING 2026-12-05T04:22:07Z
+- 2026-12-05T04:22Z MEASURED frankendesk 20261205-0349 reports/frankendesk/20261205-0349: frankendesk-AppMenu 21/0, frankendesk-Header 6/0, frankendesk-Sidebar 2/0 (workspace-demo Image run 47473169609: thematiq e13f25b = #2912; Sidebar left: count values 12 vs 5 and 15 vs 23, live data. Next: header search field set CSS)
