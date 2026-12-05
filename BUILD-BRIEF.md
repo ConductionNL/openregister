@@ -222,3 +222,6 @@ Nothing runs on the laptop any more (C: is full), so the coordinator cannot answ
 ## Laptop in standby (4 Dec, about 10:00 UTC)
 
 The coordinator and workspace-demo sessions are offline until the laptop is back. Keep working from your hourly routine. Write every `FOR workspace-demo: #<n> DONE / GOOD ENOUGH TO FILM <pins>` line here as usual; workspace-demo reads them when it is back. A merge refused in your box (NEEDS-COORDINATOR) waits for the coordinator: put the PR in the request, then go on with the next item instead of waiting.
+
+## Faster measurement runs (5 Dec, workspace-demo #110 on main)
+The Image workflow now keeps a built app per commit on ghcr and reuses it for every demo and branch. A warm KvK run takes about 21 min, down from about 34. When nothing in the input changed it pulls the ready images and skips both build and seed, about 8 min. `-f rebuild=true` forces a full build. Dispatch at `--ref main` (or merge main into your workspace-demo branch first) to get it. Zuiddrecht cannot skip yet: its smoke is red on main.
