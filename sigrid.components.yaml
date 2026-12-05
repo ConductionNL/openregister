@@ -2171,6 +2171,7 @@ components:
       - ".*/lib/Service/Import/MappedSheet[.]php"
       - ".*/lib/Service/Import/MappingErrorRow[.]php"
       - ".*/lib/Service/Import/NocoDbBaseReader[.]php"
+      - ".*/lib/Service/Import/NocoDbConnection[.]php"
       - ".*/lib/Service/Import/RowImportTarget[.]php"
       - ".*/lib/Service/Import/SchemaMappingCheck[.]php"
       - ".*/lib/Service/Import/SourceRowReader[.]php"
