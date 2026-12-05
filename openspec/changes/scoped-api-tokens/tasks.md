@@ -178,9 +178,9 @@
 - [x] 4.2a 25 unit tests: every refusal, the intersection, the schema outside
       scope, the expired token, the forged marker, the unreadable marker, the
       marker as a control key, and the two bypasses. Three mutation checks.
-- [ ] 4.2b List filtering end to end, `actorVia`, and Newman with a real
+- [x] 4.2b List filtering end to end, `actorVia`, and Newman with a real
       scoped token: all need an instance.
-      - 5 Dec 2026 (lane filinq), live: list filtering end to end and `actorVia` are covered by `scoped-token.spec.ts` (a write through a read+update token leaves an audit row with the user as actor and `resultSummary.actorVia` equal to `/api/whoami`'s `actorVia`). Still open: the Newman run with a real scoped token.
+      - 5 Dec 2026 (lane filinq), live: list filtering end to end and `actorVia` are covered by `scoped-token.spec.ts` (a write through a read+update token leaves an audit row with the user as actor and `resultSummary.actorVia` equal to `/api/whoami`'s `actorVia`). Newman: `tests/newman/openregister-scoped-api-token.postman_collection.json` (in run-all.sh as `scoped-api-token`), a real app password with a grant: 23 requests, 30 assertions, 0 failed on this branch; on main 3 fail (the list total, the read of the administrator's row, and the delete answering 404 because the row is invisible).
 
 ## Discovery cluster 40
 
