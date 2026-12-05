@@ -102,7 +102,7 @@ class ActivityFeedReader {
 	 *
 	 * @return array{name:string,csv:string}|null The file name and the CSV.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
 	 */
 	public function csv(ActivityFeedObject $address, array $rows): ?array {
 		$object = $this->readObject(address: $address);

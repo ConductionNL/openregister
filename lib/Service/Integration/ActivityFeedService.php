@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * Builds the merged activity feed for one object.
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 class ActivityFeedService {
 
@@ -260,7 +260,7 @@ class ActivityFeedService {
 	 *
 	 * @return array<int,array<string,mixed>> At most the per-source bound plus one.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
 	 */
 	private function bounded(array $rows, array $criteria): array {
 		$includeReads = (($criteria['includeReads'] ?? false) === true);

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
+ * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Integration;
 /**
  * Turns the feed's query parameters into merge options.
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
+ * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
  */
 final class ActivityFeedCriteria {
 
@@ -39,7 +39,7 @@ final class ActivityFeedCriteria {
 	 *
 	 * @return ActivityFeedOptions The options.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
 	 */
 	public function fromQuery(array $query, ?string $visibility): ActivityFeedOptions {
 		$kinds = array_values(
@@ -75,7 +75,7 @@ final class ActivityFeedCriteria {
 	 *
 	 * @return int|null The epoch, or null when absent or unreadable.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
 	 */
 	public function moment(mixed $value): ?int {
 		if (is_int($value) === true) {

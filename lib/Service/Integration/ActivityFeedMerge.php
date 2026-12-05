@@ -41,7 +41,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ namespace OCA\OpenRegister\Service\Integration;
 /**
  * Merges the bounded pages of an object's activity sources into one feed.
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 class ActivityFeedMerge {
 
@@ -246,7 +246,7 @@ class ActivityFeedMerge {
 	 *
 	 * @return bool True when the row is shown.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
 	 */
 	private function admits(array $row, array $options): bool {
 		return ($this->admitsKind(row: $row, options: $options) === true
@@ -265,7 +265,7 @@ class ActivityFeedMerge {
 	 *
 	 * @return bool True when the kind is admitted.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
 	 */
 	private function admitsKind(array $row, array $options): bool {
 		$kinds = ($options['kinds'] ?? null);
@@ -288,7 +288,7 @@ class ActivityFeedMerge {
 	 *
 	 * @return bool True when the row is not a hidden read.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
 	 */
 	private function admitsRead(array $row, array $options): bool {
 		$includeReads = (($options['includeReads'] ?? false) === true);
@@ -310,7 +310,7 @@ class ActivityFeedMerge {
 	 *
 	 * @return bool True when the timestamp is admitted.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
 	 */
 	private function admitsWindow(array $row, array $options): bool {
 		$timestamp = $row['timestamp'];

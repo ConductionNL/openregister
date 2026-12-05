@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 /**
  * The feed assembly.
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 class ActivityFeedServiceTest extends TestCase {
 	use BuildsReaderHistory;

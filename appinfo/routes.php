@@ -1271,7 +1271,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // The merged feed of one object (audit trail + Activity rows, kind
         // chips, reads toggle, range) that nextcloud-vue's CnActivityTab reads,
         // and the CSV export of the rows it has on screen.
-        // @spec openspec/changes/activity-leaf/tasks.md#task-2.1
+        // @spec openspec/specs/integration-activity/spec.md#requirement-the-merged-feed-is-a-tab-and-a-widget-surface
         ['name' => 'activityFeed#index',   'url' => '/api/objects/{register}/{schema}/{id}/activity-feed',        'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
         ['name' => 'activityFeed#export',  'url' => '/api/objects/{register}/{schema}/{id}/activity-feed/export', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 

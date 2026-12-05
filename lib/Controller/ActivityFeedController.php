@@ -116,7 +116,7 @@ class ActivityFeedController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-the-feed-filters-by-kind-and-period-and-exports
 	 */
 	public function export(string $register, string $schema, string $id): DataDownloadResponse|JSONResponse {
 		$rows = $this->request->getParam('rows', []);
