@@ -110,6 +110,7 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcTextField } from '@nextcloud/vue'
 import {
 	indexFindings,
+	planLine,
 	REINDEX_JOB,
 	reindexBody,
 	runProgress,
