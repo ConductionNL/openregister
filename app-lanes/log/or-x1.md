@@ -2,3 +2,5 @@
 PHASE 1 BUILD
 - 2026-12-05T13:06:29Z live stack up: NC 34.0.6 on PG 16.16 (embedded-postgres :55432), OR main e7732d1e
 - 2026-12-05T13:28:59Z MERGED object-event-sync-async-split openregister#12006 (all tasks ticked; 5.1 relies on .github#1024 MERGE PLEASE; ready for ARCHIVE)
+- 2026-12-05T13:39:28Z START relation-types-with-inverses branch app-lane/or-x1/relation-types-with-inverses (C61.8 dossiq side)
+- 2026-12-05T13:39:28Z MERGED relation-types-with-inverses dossiq#8279 + openregister#12018 (all tasks ticked; ready for ARCHIVE)
