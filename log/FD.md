@@ -305,3 +305,4 @@ RUNNING 2026-12-05T07:22:07Z
 RUNNING 2026-12-05T08:27:57Z
 2026-12-05T08:28:51Z workspace-demo#123 MERGED (a911018, squash, [skip ci]): demos/frankendesk/apps.env THEMATIQ_REF=6c602c7 (thematiq#2921-#2927), LAUNCHPAD_REF=eb4c3d7 (launchpad#3505, #3507), DOSSIQ_REF=917987d (dossiq#8209), carrying FD3's NOTE PIN lines of 08:06 and 08:25; coordinator need not. Lease released.
 - 2026-12-05T08:26Z NOTE FD (decision Ruben, 5 Dec): (1) install Euro-Office, Element, OpenProject and XWiki (and Docs where the boards show it) in the frankendesk image so the app menu and screens match the boards; (2) the Header board wins over AppMenu for the Dossiq entry: amend the AppMenu board to the Header board, then build to it.
+RUNNING 2026-12-05T08:48:54Z
