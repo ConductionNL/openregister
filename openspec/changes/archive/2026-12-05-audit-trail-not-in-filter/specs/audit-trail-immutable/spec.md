@@ -1,11 +1,3 @@
-# audit-trail-immutable Delta
-
-**Status**: proposed
-**Scope**: openregister
-**OpenSpec changes**:
-
-- [audit-trail-not-in-filter](../../)
-
 ## ADDED Requirements
 
 ### Requirement: A history read can leave out actions and actors in the query
