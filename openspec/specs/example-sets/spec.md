@@ -1587,3 +1587,32 @@ fleet-wide reports such as dossiq's lead time metrics answer him.
 - GIVEN an instance that already has a group `controllers`
 - WHEN the `kvk` example set is installed and then removed
 - THEN the group `controllers` still exists
+
+### Requirement: The kvk cast carries the team lines of board Team vandaag
+
+The `kvk` example set SHALL give each staff member of team registratie the short line board kvk/LpTeamLead prints under
+their name as `department`, and a display name without a title.
+
+#### Scenario: Team vandaag lines
+- **GIVEN** the gathered `kvk` set
+- **THEN** Sanne Verhoeven reads "frontoffice · balie 2", Yusuf Demir "backoffice", Iris Brouwer "UBO-register",
+  Petra Kwakman "handhaving", Lotte de Graaf "deponeringen", Noor El Idrissi "afscherming en privacy" and
+  Thomas Akkerman "juridische zaken"
+- **AND** no staff display name starts with "mr."
+
+### Requirement: A set's objects belong to the organisation named after the set
+
+When the instance has an OpenRegister organisation whose slug is the set's id, an install MUST write every object
+it creates for that organisation, so the object carries it. When the instance has no such organisation, the install
+MUST write the object as before. Objects the install keeps or changes MUST keep their organisation.
+
+#### Scenario: Sanne's case belongs to Gemeente Zuiddrecht
+- GIVEN the set `zuiddrecht`, whose cast declares the organisation with slug `zuiddrecht`
+- WHEN an administrator installs the set with occ
+- THEN the case "Verlichting fietspad Lindelaan" carries the organisation `zuiddrecht`
+- AND the Zuiddrecht portal lists it under Sanne's Mijn zaken
+
+#### Scenario: No organisation named after the set
+- GIVEN an instance without an organisation whose slug is the set's id
+- WHEN the set is installed
+- THEN each object is written as before

@@ -13,4 +13,5 @@
 
 ## 3. Close
 
-- [ ] 3.1 Live: on a dev instance with filinq registering its file route, a top-bar hit on a word inside a filinq document opens `/apps/filinq/my-documents?file=<id>` (filinq `work-content-search` 2.4).
+- [x] 3.1 Live: on a dev instance with filinq registering its file route, a top-bar hit on a word inside a filinq document opens `/apps/filinq/my-documents?file=<id>` (filinq `work-content-search` 2.4).
+  > 5 Dec 2026 (or-x5): live on NC 34.0.6 + PostgreSQL 16 + OpenRegister main + filinq development. A dossier with a .docx; top-bar search for a word inside it. The hit first linked to the OpenRegister object: filinq never registered OpenRegister's deep link listener, so its manifest routes never reached the registry. Fixed in filinq#2676; after it the file hit is `/apps/filinq/my-documents?file=106` and the dossier hit `/apps/filinq/dossiers/<uuid>`, and the route opens My Documents. Its viewer cannot open that file (it lives in OpenRegister's account folder), queued for filinq.
