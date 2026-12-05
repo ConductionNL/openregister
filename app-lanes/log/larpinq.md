@@ -17,3 +17,5 @@ DONE
 - 2026-12-05T13:58:37Z OVERFLOW run start
 - 2026-12-05T13:58:37Z START OVERFLOW dossiq/kvk-designed-confirmation-letter (all ticked, archive only) branch app-lane/larpinq/kvk-designed-confirmation-letter
 - 2026-12-05T13:59:53Z ARCHIVE OVERFLOW dossiq/kvk-designed-confirmation-letter dossiq#8292 (all 3 tasks ticked by #8287; delta MODIFIED->ADDED, synced into example-sets spec): merge refused, MERGE PLEASE queued
+- 2026-12-05T14:59:08Z OVERFLOW run start
+- 2026-12-05T14:59:08Z START OVERFLOW openregister/or-main-jest-red (main's jest red, 36 tests in 16 files per integrator 14:34Z NOTE, no owner; blocks every frontend PR; dossiq/or-12/or-11 tails, integriq, pipelinq, launchpad, portaliq all held or externally blocked) branches app-lane/larpinq/or-main-jest-red-<cause>
