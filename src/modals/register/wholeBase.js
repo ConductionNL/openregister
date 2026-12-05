@@ -148,3 +148,28 @@ export function tableOutcomes(job) {
 export function isFinished(job) {
 	return FINISHED_STATES.includes(job?.state)
 }
+
+/**
+ * How many days after its end a whole-base import can be rolled back.
+ */
+export const ROLLBACK_DAYS = 7
+
+/**
+ * Whether a job can still be rolled back: a completed base import, finished
+ * less than seven days ago, not rolled back before.
+ *
+ * @param {object} job The bulk job
+ * @param {Date} [now] The moment to judge at; now when left out
+ * @return {boolean} True when the rollback action applies
+ */
+export function canRollBack(job, now = new Date()) {
+	const finishedAt = job?.report?.finishedAt
+	if (job?.state !== 'completed' || job?.report?.rolledBack || typeof finishedAt !== 'string') {
+		return false
+	}
+	const finished = new Date(finishedAt)
+	if (Number.isNaN(finished.getTime())) {
+		return false
+	}
+	return now.getTime() <= finished.getTime() + ROLLBACK_DAYS * 24 * 60 * 60 * 1000
+}

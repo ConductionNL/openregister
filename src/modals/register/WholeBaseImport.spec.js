@@ -2,7 +2,7 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ImportRegister from './ImportRegister.vue'
 import WholeBaseImport from './WholeBaseImport.vue'
-import { isFinished, jobProgress, jobTables, planRows, policyFor, tableOutcomes } from './wholeBase.js'
+import { canRollBack, isFinished, jobProgress, jobTables, planRows, policyFor, tableOutcomes } from './wholeBase.js'
 
 // The "Whole base" option of the import screen (REQ-IPC-006, task 8.4), as its board draws it (REQ-WBB-001).
 
@@ -204,6 +204,58 @@ describe('WholeBaseImport', () => {
 		expect(wrapper.find('.note-error').text()).toContain('Import failed: slug taken')
 		expect(axios.post.mock.calls[1][1].get('policy')).toBe('upsert')
 		expect(axios.post.mock.calls[1][1].get('trial')).toBe('false')
+	})
+})
+
+describe('rolling a base import back (task 4.2)', () => {
+	const FINISHED = '2026-12-05T14:40:00+00:00'
+
+	beforeEach(() => {
+		axios.post.mockReset()
+		axios.get.mockReset()
+	})
+
+	async function withFile(wrapper) {
+		const file = new File(['{}'], 'base.json', { type: 'application/json' })
+		const input = wrapper.find('[data-test="base-file"]')
+		Object.defineProperty(input.element, 'files', { value: [file] })
+		await input.trigger('change')
+	}
+
+	it('applies to a completed import for seven days, once', () => {
+		const job = { state: 'completed', report: { finishedAt: FINISHED } }
+		expect(canRollBack(job, new Date('2026-12-12T14:39:00Z'))).toBe(true)
+		expect(canRollBack(job, new Date('2026-12-12T14:41:00Z'))).toBe(false)
+		expect(canRollBack({ ...job, state: 'failed' }, new Date('2026-12-06T00:00:00Z'))).toBe(false)
+		expect(canRollBack({ state: 'completed', report: { finishedAt: FINISHED, rolledBack: { deleted: 3 } } }, new Date('2026-12-06T00:00:00Z'))).toBe(false)
+		expect(canRollBack({ state: 'completed', report: {} })).toBe(false)
+		expect(canRollBack(null)).toBe(false)
+	})
+
+	it('asks first, then rolls the import back and says how many records went', async () => {
+		const finishedAt = new Date().toISOString()
+		axios.post
+			.mockResolvedValueOnce({ data: PLAN })
+			.mockResolvedValueOnce({ data: { id: 8, state: 'completed', report: { finishedAt, tables: [] } } })
+			.mockResolvedValueOnce({ data: { id: 8, state: 'completed', report: { finishedAt, tables: [], rolledBack: { deleted: 5, skipped: 0 } } } })
+		const wrapper = mount(WholeBaseImport)
+		await withFile(wrapper)
+		await wrapper.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+		await wrapper.find('[data-test="base-confirm"]').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.text()).toContain('Rolling back is possible up to 7 days after the task finishes.')
+		await wrapper.find('[data-test="base-rollback"]').trigger('click')
+		expect(axios.post).toHaveBeenCalledTimes(2)
+		expect(wrapper.find('[data-test="base-rollback-confirm"]').exists()).toBe(true)
+
+		await wrapper.find('[data-test="base-rollback-yes"]').trigger('click')
+		await flushPromises()
+
+		expect(axios.post.mock.calls[2][0]).toBe('/apps/openregister/api/import-previews/base/8/rollback')
+		expect(wrapper.find('[data-test="base-rolled-back"]').text()).toContain('Rolled back. Records removed: 5.')
+		expect(wrapper.find('[data-test="base-rollback"]').exists()).toBe(false)
 	})
 })
 
