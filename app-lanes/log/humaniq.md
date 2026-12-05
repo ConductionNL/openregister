@@ -20,3 +20,4 @@ DONE
 - 2026-12-05T13:54:19Z RELEASED OVERFLOW openregister/classification-clearance-on-an-object untouched: its dossiq half is dossiq's document-clearance-declared-on-the-schema, held by app-thematiq (lease to 17:45Z).
 - 2026-12-05T13:55:08Z START OVERFLOW launchpad/title-kind-text (archive: every task ticked) branch app-lane/humaniq/title-kind-text
 - 2026-12-05T13:55:47Z PR launchpad#3541 ARCHIVE title-kind-text (REQ-TTL-017 synced); merge refused by the sandbox permission check, MERGE PLEASE queued.
+- 2026-12-05T13:56:22Z CLOSED own launchpad#3541: done-launchpad's #3535 (MERGE PLEASE 13:33Z) already archives title-kind-text with a seed fix. launchpad is held by done-launchpad (lease to 15:45Z); its LpDepartment measurements are that lane's.
