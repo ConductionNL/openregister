@@ -12,7 +12,8 @@
   - or-07, 5 Dec: `tests/integration/openregister-graphql-tests.postman_collection.json` run live (Nextcloud 34, PostgreSQL 16, OpenRegister main): 15 requests, 50 assertions, 0 failed.
 - [x] Implement: MCP endpoint integration testing
   - or-07, 5 Dec: `tests/integration/openregister-api-mcp-sessions.postman_collection.json` run live: 19 requests, 22 assertions, 0 failed. The MCP session lives in the distributed cache, so an instance without a memcache (Nextcloud falls back to a null cache) answers every call after `initialize` with "Invalid or expired session"; the run used APCu as `memcache.local`.
-- [ ] Implement: Webhook delivery and lifecycle testing
+- [x] Implement: Webhook delivery and lifecycle testing
+  - or-07, 5 Dec run 3: `tests/integration/openregister-webhook-lifecycle.postman_collection.json` (in run-all.sh as `webhook-lifecycle`): event catalogue, create, read, list, a test delivery, its log row and statistics, disable, delete, 404 after. The target is the instance itself, so the outbound guard refuses every delivery (loopback) and logs it with that reason: the collection proves an attempt is made and recorded, not remote receipt (CI has no outbound network). Object-event deliveries are queued for the background job; seen live by running cron (stats went from 1 to 2 failed attempts after an object create). Live on Nextcloud 34, MariaDB, OpenRegister main: 10 requests, 18 assertions, 0 failed, twice.
 - [ ] Implement: Multi-tenancy isolation testing
 - [ ] Implement: Performance baseline tests with response time thresholds
 - [ ] Implement: Settings controller coverage (12 controllers, ~90 routes)

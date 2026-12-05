@@ -18,7 +18,7 @@
  * container, like flow-user-task.spec.ts, and SKIPS loudly where occ is not
  * reachable.
  *
- * @spec openspec/changes/flow-designer-parallel-paths-and-waits/tasks.md#2.1
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-person-draws-parallel-paths-and-waits-in-the-flow-editor-and-the-flow-runs-as-drawn
  */
 import type { APIRequestContext } from '@playwright/test'
 

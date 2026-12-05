@@ -86,6 +86,8 @@ follow-up, not a blocker on the endpoint.
 - [ ] 5.1 Field names resolve through the property's label in the active language (D-5). **BLOCKED.**
 - [ ] 5.2 An ambiguous label is refused, naming both properties. **BLOCKED on 5.1.**
 
+> 5 Dec (or-08): half of the premise below has moved. Per-language property names exist now (`modelling-field-names-per-language`: a property's `titles`, read with `_lang` or `Accept-Language`). The other half has not: the search term grammar (`lib/Service/Search/SearchTermParser.php`) has no field-qualified term at all, so `behandelaar:me` is parsed as words. 5.1 is a grammar extension (a `field:value` term, its match type per D-3, `me`) plus the label lookup, built and tested as its own piece of work.
+
 D-5 rests on a premise this codebase does not meet: "property labels are
 already translated". They are not. A property's label is
 `Schema::getProperties()[$name]['title']`, a plain string, identical for every
@@ -183,7 +185,8 @@ carries the history filter and the synonym dictionary; it is a separate change.
   - Built 5 Dec (or-08): `src/views/operations/IndexHealthSection.vue` on the console (helpers in `indexHealth.js`): Run now lists the five index probes with their counts (an unavailable probe says why), Preview reads `GET /api/operations/repair-plan` and shows the action with its row count, Apply posts `POST /api/operations/repair` and runs the probes again; Reindex posts a list of ids or a register and schema to `POST /api/operations/reindex` and shows the run's progress from `GET /api/operations/runs`. No new strings (every label was already in all 37 bundles).
   - The live pass found the id selection broken: `ReindexSelectionService::load()` searched with an empty scope, which does not reach the per-schema tables, so every named object came back missing ("processed 3, failed 3"). An id selection now finds each object by uuid (`findSilent`, as the administrator); `ReindexSelectionTest::testTheRunReportsProgressAndFailures` asserts that and is red on the old code.
   - Verified: `tests/e2e/ci/index-reconciliation-and-reindex.spec.ts` 2/2 on a sandbox Nextcloud 34 + PostgreSQL 16 with a system cron loop (the file is purged from the trash over WebDAV so its chunks are orphaned; a file still in the trash counts as present). Without a background worker (CI runs no cron) the second test proves the start state and records an annotation.
-- [ ] 8.5 Through the route: a Newman request posts a reindex for two ids and polls `GET /api/operations/runs` once after the cron run (no polling loop in CI), asserting processed 2.
+- [x] 8.5 Through the route: a Newman request posts a reindex for two ids and polls `GET /api/operations/runs` once after the cron run (no polling loop in CI), asserting processed 2.
+  - 5 Dec (or-08, live NC 34 + PostgreSQL 16, Newman 6.2.1): folders `16 reindex` and `17 reindex after cron` in `tests/integration/openregister-api-operationsconsole-operationsconsistency.postman_collection.json`. With `php cron.php` between the two folders the run reads processed 2, failed 0; the whole collection in one go (no cron, as in CI) passes 244 requests, 524 assertions, the after-cron read skipped and saying why. Seen once and not reproduced: a reindex of two objects of a schema with a property `authorization` block reported failed 2 ("not found") when it ran in the same cron pass after the seed and reconciliation jobs; the same ids reindexed clean on the next pass.
 
 ## V. Verification and done
 

@@ -132,7 +132,7 @@ export default {
 		/**
 		 * The declared inputs of the picked action, one text field each.
 		 *
-		 * @spec openspec/changes/records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+		 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 		 * @return {Array<{key: string, label: string}>} The inputs.
 		 */
 		inputs() {
@@ -151,7 +151,7 @@ export default {
 		/**
 		 * Read the transitions the selected records offer.
 		 *
-		 * @spec openspec/changes/records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+		 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 		 * @return {Promise<void>} Resolves when the lists are read.
 		 */
 		async loadActions() {
@@ -168,7 +168,7 @@ export default {
 		/**
 		 * Create the bulk job; it comes back as a preview that writes nothing.
 		 *
-		 * @spec openspec/changes/records-bulk-transition/specs/object-lifecycle/spec.md#scenario-the-preview-shows-what-would-move
+		 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#scenario-the-preview-shows-what-would-move
 		 * @return {Promise<void>} Resolves when the job is created or refused.
 		 */
 		async preview() {

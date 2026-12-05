@@ -166,6 +166,10 @@ test.describe.serial('anonymisation-discloses-itself: the detector on the file c
 			},
 		})
 		expect(prepared.status(), `preparing the file settings failed: ${await prepared.text()}`).toBe(200)
+
+		// The backend state is cached for 60 s; probe Presidio afresh, as the page's connection test does.
+		const probed = await admin.post(`${API}/admin/anonymisation/test-connection`, { data: { method: 'presidio' } })
+		expect(probed.status(), `probing Presidio failed: ${await probed.text()}`).toBe(200)
 	})
 
 	test.afterAll(async () => {

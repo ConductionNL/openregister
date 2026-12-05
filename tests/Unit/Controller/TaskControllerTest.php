@@ -457,7 +457,7 @@ class TaskControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	public function testAMandateRefusalIs422NamingVerbAndDelegate(): void {
 		$this->tasks->method('delegate')->willThrowException(new TaskMandateRefusedException(verb: 'decide', uid: 'bram'));
