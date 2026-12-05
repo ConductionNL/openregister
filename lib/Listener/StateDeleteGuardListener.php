@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Listener\Support\ConflictVeto;
 use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
+use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Throwable;
@@ -43,7 +44,8 @@ use Throwable;
  * A signed decision is evidence: correcting it is a successor, removing it
  * is never an answer. The schema says so on the state, and this listener
  * holds it for every caller, administrators and system operations included,
- * as the frozen-object guard does.
+ * as the frozen-object guard does. Only the retention machinery's destruction
+ * at the end of the record's term goes through, as for a locked object.
  *
  * @template-implements IEventListener<ObjectDeletingEvent>
  *
@@ -70,10 +72,12 @@ class StateDeleteGuardListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param EventSchemaLookup $lookup The schema catalogue and the logger.
+	 * @param EventSchemaLookup             $lookup    The schema catalogue and the logger.
+	 * @param RetentionDestructionInterface $retention Whether the retention machinery is destroying, which a state does not stop.
 	 */
 	public function __construct(
 		private readonly EventSchemaLookup $lookup,
+		private readonly RetentionDestructionInterface $retention,
 	) {
 	}//end __construct()
 
@@ -87,7 +91,9 @@ class StateDeleteGuardListener implements IEventListener {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-lifecycle-state-may-refuse-delete
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectDeletingEvent) === false) {
+		// The retention machinery destroys on the date, as for a locked or an
+		// archived object: evidence is kept for its term, not for ever.
+		if (($event instanceof ObjectDeletingEvent) === false || $this->retention->isRunning() === true) {
 			return;
 		}
 

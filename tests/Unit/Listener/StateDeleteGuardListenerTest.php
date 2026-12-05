@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Listener\StateDeleteGuardListener;
 use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
+use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -60,6 +61,13 @@ final class StateDeleteGuardListenerTest extends TestCase {
 	 */
 	private StateDeleteGuardListener $listener;
 
+	/**
+	 * Whether the retention machinery is destroying.
+	 *
+	 * @var bool
+	 */
+	private bool $destroying = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -69,8 +77,24 @@ final class StateDeleteGuardListenerTest extends TestCase {
 			new EventSchemaLookup(
 				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $this->schemaMapper, $objectMapper),
 				$this->createMock(LoggerInterface::class)
-			)
+			),
+			new class($this) implements RetentionDestructionInterface {
+				public function __construct(private StateDeleteGuardListenerTest $test) {
+				}
+
+				public function run(callable $operation): mixed {
+					return $operation();
+				}
+
+				public function isRunning(): bool {
+					return $this->test->destroying();
+				}
+			}
 		);
+	}
+
+	public function destroying(): bool {
+		return $this->destroying;
 	}
 
 	private function schemaWithStates(array $states): Schema {
@@ -113,6 +137,16 @@ final class StateDeleteGuardListenerTest extends TestCase {
 
 		$this->assertTrue($event->isPropagationStopped());
 		$this->assertSame('An object in state "signed" cannot be deleted.', $event->getErrors()['message']);
+	}
+
+	public function testTheRetentionMachineryDestroysAtTheEndOfTheTerm(): void {
+		$this->schemaMapper->expects($this->never())->method('find');
+		$this->destroying = true;
+
+		$event = $this->deleting('signed');
+		$this->listener->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
 	}
 
 	public function testAnotherStateLetsTheDeleteThrough(): void {

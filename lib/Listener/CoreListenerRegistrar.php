@@ -209,6 +209,19 @@ final class CoreListenerRegistrar {
 	}//end objectStateDeleteGuard()
 
 	/**
+	 * An object in a lifecycle state that declares `refusesDelete: true` refuses its delete.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function stateDeleteGuard(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectDeletingEvent::class, StateDeleteGuardListener::class);
+	}//end stateDeleteGuard()
+
+	/**
 	 * A move takes the row away without a delete: a code-list value others hold is refused there as well.
 	 *
 	 * @param IRegistrationContext $context The registration context.

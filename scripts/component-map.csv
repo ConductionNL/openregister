@@ -5398,6 +5398,7 @@ Db/AfterCommitQueue.php,,Db,,,,,Core
 Db/ObjectIndexBackfill.php,,Db,,,,,Core
 Db/ObjectIndexMapper.php,,Db,,,,,Core
 Exception/FlowEditRefused.php,,Exception,,,,,Processes
+Listener/StateDeleteGuardListener.php,,Listener,,,,,Core
 Listener/SearchIndexListener.php,,Listener,,,,,Core
 Repair/BackfillEntityOrganisation.php,,Repair,,,,,Core
 Repair/BackfillObjectIndex.php,,Repair,,,,,Core

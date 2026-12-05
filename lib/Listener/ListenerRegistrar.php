@@ -624,10 +624,10 @@ final class ListenerRegistrar {
 		// A frozen object refuses its delete the way it refuses a write, on
 		// every path that dispatches the deleting event.
 		$context->registerEventListener(ObjectDeletingEvent::class, FrozenObjectDeleteGuardListener::class);
+		CoreListenerRegistrar::objectStateDeleteGuard(context: $context);
 		// A lifecycle state that declares `refusesDelete: true` refuses the delete
 		// of an object standing in it, for everyone (a signed decision is evidence).
-		$context->registerEventListener(ObjectDeletingEvent::class, StateDeleteGuardListener::class);
-		CoreListenerRegistrar::objectStateDeleteGuard(context: $context);
+		CoreListenerRegistrar::stateDeleteGuard(context: $context);
 
 		self::registerLeavingGuards(context: $context);
 

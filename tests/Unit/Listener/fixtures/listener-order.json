@@ -133,7 +133,8 @@
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarDeleteGuardListener",
 		"OCA\\OpenRegister\\Listener\\ConceptDeleteGuardListener",
 		"OCA\\OpenRegister\\Listener\\FrozenObjectDeleteGuardListener",
-		"OCA\\OpenRegister\\Listener\\ObjectStateDeleteGuardListener"
+		"OCA\\OpenRegister\\Listener\\ObjectStateDeleteGuardListener",
+		"OCA\\OpenRegister\\Listener\\StateDeleteGuardListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectLeavingEvent": [
 		"OCA\\OpenRegister\\Listener\\WorkingCalendarDeleteGuardListener",
