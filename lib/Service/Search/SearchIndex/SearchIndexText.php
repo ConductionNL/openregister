@@ -64,6 +64,19 @@ final class SearchIndexText {
 	}//end of()
 
 	/**
+	 * Whether a text from of() may have been cut, so a term past the cut is not in the index.
+	 *
+	 * A UTF-8 cut lands at most three bytes short of the limit; a text that long counts as cut.
+	 *
+	 * @param string $text A text from of().
+	 *
+	 * @return bool True when the index row cannot prove a schema holds no match.
+	 */
+	public static function isCut(string $text): bool {
+		return strlen($text) > (self::MAX_BYTES - 4);
+	}//end isCut()
+
+	/**
 	 * One value as text.
 	 *
 	 * @param mixed $value A scalar, null, or an array.

@@ -19,7 +19,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Search\SearchIndex;
 
+use OCA\OpenRegister\Service\Search\SearchDictionaryProvider;
 use OCA\OpenRegister\Service\Search\SearchTermParser;
+use OCA\OpenRegister\Service\Search\SynonymCaps;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -28,9 +30,10 @@ use Psr\Log\LoggerInterface;
  * The index only says which schemas can hold a hit. The magic-table search
  * then runs over those schemas exactly as before, so matching, access rules,
  * tenancy, the published filter, ordering and paging stay in one place. A
- * schema the index does not cover in full is always kept. When the index is
- * off, unsupported, the term uses operators, or the query fails, the list is
- * returned unchanged.
+ * schema the index does not cover in full, or that holds an object whose
+ * text was cut to the size limit, is always kept. When the index is
+ * off, unsupported, the term uses operators, the administered dictionary
+ * rewrites the term, or the query fails, the list is returned unchanged.
  *
  * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
  */
@@ -39,14 +42,16 @@ class SearchIndexNarrowing {
 	/**
 	 * Constructor.
 	 *
-	 * @param SearchIndexStore $store  The index.
-	 * @param SearchIndexState $state  The flag and the covered schemas.
-	 * @param LoggerInterface  $logger Receives a failed index query.
+	 * @param SearchIndexStore              $store      The index.
+	 * @param SearchIndexState              $state      The flag and the covered schemas.
+	 * @param LoggerInterface               $logger     Receives a failed index query.
+	 * @param SearchDictionaryProvider|null $dictionary The synonyms object search expands a term with.
 	 */
 	public function __construct(
 		private readonly SearchIndexStore $store,
 		private readonly SearchIndexState $state,
 		private readonly LoggerInterface $logger,
+		private readonly ?SearchDictionaryProvider $dictionary = null,
 	) {
 	}//end __construct()
 
@@ -65,11 +70,11 @@ class SearchIndexNarrowing {
 		}
 
 		// Operators, quotes and wildcards are compiled by object search itself; the index does not mirror that grammar.
-		if ((new SearchTermParser())->needsParsing(term: $term) === true) {
+		if ((new SearchTermParser())->needsParsing(term: $term) === true || $this->expandsTerm(term: $term) === true) {
 			return $schemaIds;
 		}
 
-		$covered = array_flip($this->state->coveredSchemas());
+		$covered = array_diff_key(array_flip($this->state->coveredSchemas()), array_flip($this->state->cutSchemas()));
 		$askable = array_values(array_filter($schemaIds, static fn (int $id): bool => isset($covered[$id])));
 		if ($askable === []) {
 			return $schemaIds;
@@ -93,4 +98,36 @@ class SearchIndexNarrowing {
 			)
 		);
 	}//end narrow()
+
+	/**
+	 * Whether object search rewrites the term with synonyms, which the index text does not hold.
+	 *
+	 * @param string $term The trimmed, operator-free term.
+	 *
+	 * @return bool True when a synonym widens the term; also true when the dictionary cannot be read.
+	 */
+	private function expandsTerm(string $term): bool {
+		if ($this->dictionary === null) {
+			return false;
+		}
+
+		try {
+			$dictionary = $this->dictionary->forLanguage();
+			if ($dictionary->isEmpty() === true) {
+				return false;
+			}
+
+			return $dictionary->expand(
+				term: $term,
+				caps: new SynonymCaps(perGroup: $this->dictionary->perGroupCap(), perQuery: $this->dictionary->perQueryCap())
+			)->changed();
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'[SearchIndex] The dictionary could not be read; unified search opens every searchable schema: {error}',
+				['error' => $e->getMessage()]
+			);
+
+			return true;
+		}
+	}//end expandsTerm()
 }//end class

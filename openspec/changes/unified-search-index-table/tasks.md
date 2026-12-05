@@ -7,11 +7,12 @@
   - decision: too slow (about 2.7 s over the floor against the 100 ms API budget). Build the index table (group 1).
 
 ## 1. Index-backed unified search (moved from unified-search-magic-table-storage group 3)
-- [ ] 1.1 The index table row shape (object_uuid, register_id, schema_id, title, excerpt, search_text tsvector, organisation, owner, published), with its migration.
-- [ ] 1.2 Write-path hook: upsert/remove the index row on magic-table object save/delete.
-- [ ] 1.3 Backfill `BackgroundJob` to seed index rows for existing objects; chunked + resumable.
-- [ ] 1.4 `ObjectsProvider` reads from the index (single query, allow-list + RBAC/tenant/published predicates) behind a feature flag; falls back to the magic-table path when the index is empty/disabled.
-- [ ] 1.5 PHPUnit: `ObjectsProviderTest` covers index hit, fallback path, and RBAC/tenant filtering.
+- [x] 1.1 The index table row shape, with its migration.
+  - DECISION (or-03, 5 Dec): the index narrows which schemas a search opens instead of answering the search itself, so RBAC, tenancy, published, ordering and paging stay in the magic-table path and cannot drift. The row is therefore object_uuid, register_id, schema_id, search_text, indexed_at (`Version1Date20261205140000`); title, excerpt, organisation, owner and published are not needed. Spec amended to match.
+- [x] 1.2 Write-path hook: upsert/remove the index row on magic-table object save/delete (`SearchIndexListener` on ObjectCreated/Updated/Deleted; a failed write is logged, never fails the save).
+- [x] 1.3 Backfill `BackgroundJob` to seed index rows for existing objects; chunked + resumable (`SearchIndexSyncJob`, cursor in app config; a table whose rows changed after its last sync is re-synced, which also catches writes that dispatch no event).
+- [x] 1.4 `ObjectsProvider` asks the index (one query) which searchable schemas can hold a hit, behind `search_index_enabled` (off by default); falls back to every schema when the index is off, unsupported, incomplete for a schema, the term has operators or synonyms, or the query fails (`SearchIndexNarrowing`).
+- [x] 1.5 PHPUnit: `ObjectsProviderTest` covers index hit, fallback path, and RBAC/tenant filtering (plus `SearchIndexNarrowingTest`, `SearchIndexTextTest`, `SearchIndexListenerTest`; 22 tests green).
 
 ## 2. Verification
 - [ ] 2.1 The Newman collection `openregister-unified-search-across-registers` stays green with the index on.

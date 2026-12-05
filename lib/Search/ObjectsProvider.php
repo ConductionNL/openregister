@@ -716,7 +716,12 @@ class ObjectsProvider implements IFilteringProvider {
 			return $schemaIds;
 		}
 
-		return $this->indexNarrowing->narrow(schemaIds: $schemaIds, term: $query->getTerm());
+		$term = $query->getFilter('term')?->get();
+		if (is_string($term) === false) {
+			return $schemaIds;
+		}
+
+		return $this->indexNarrowing->narrow(schemaIds: $schemaIds, term: $term);
 	}//end indexNarrowed()
 
 	/**

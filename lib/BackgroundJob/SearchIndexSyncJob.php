@@ -75,9 +75,9 @@ class SearchIndexSyncJob extends TimedJob {
 		private readonly SearchIndexState $state,
 		private readonly LoggerInterface $logger,
 	) {
-		parent::__construct($time);
-		$this->setInterval(900);
-		$this->setTimeSensitivity(self::TIME_INSENSITIVE);
+		parent::__construct(time: $time);
+		$this->setInterval(seconds: 900);
+		$this->setTimeSensitivity(sensitivity: self::TIME_INSENSITIVE);
 	}//end __construct()
 
 	/**
@@ -175,8 +175,9 @@ class SearchIndexSyncJob extends TimedJob {
 			// The index time is stored to the second, so two seconds of slack keep an event-written row in sync.
 			$stale = $this->db->executeQuery(
 				'SELECT 1 FROM "' . $table . '" t LEFT JOIN *PREFIX*' . SearchIndexStore::TABLE . ' i ON i.object_uuid = t._uuid'
-				. ' WHERE t._updated >= to_timestamp(?) AT TIME ZONE \'UTC\' AND (i.indexed_at IS NULL OR i.indexed_at < t._updated - INTERVAL \'2 seconds\') LIMIT 1',
-				[$synced[$key]]
+				. ' WHERE t._updated >= to_timestamp(?) AT TIME ZONE \'UTC\''
+				. ' AND (i.indexed_at IS NULL OR i.indexed_at < t._updated - INTERVAL \'2 seconds\') LIMIT 1',
+				[(string) $synced[$key]]
 			)->fetchOne();
 		} catch (\Throwable $e) {
 			return false;
@@ -200,7 +201,7 @@ class SearchIndexSyncJob extends TimedJob {
 			try {
 				$rows = $this->db->executeQuery(
 					'SELECT * FROM "' . $table . '" WHERE _id > ? ORDER BY _id LIMIT ' . self::CHUNK,
-					[$cursor['lastId']]
+					[(string) $cursor['lastId']]
 				)->fetchAll();
 			} catch (\Throwable $e) {
 				$this->logger->warning('[SearchIndex] Could not read {table}: {error}', ['table' => $table, 'error' => $e->getMessage()]);
@@ -241,11 +242,16 @@ class SearchIndexSyncJob extends TimedJob {
 			}
 
 			$values = array_filter($row, static fn (string $column): bool => str_starts_with($column, '_') === false, ARRAY_FILTER_USE_KEY);
-			$out[]  = [
+			$text   = SearchIndexText::of(metadata: [$row['_name'] ?? null, $row['_description'] ?? null, $row['_summary'] ?? null], values: $values);
+			if (SearchIndexText::isCut(text: $text) === true) {
+				$this->state->markCut(schemaId: $ids[1]);
+			}
+
+			$out[] = [
 				'uuid'     => $uuid,
 				'register' => $ids[0],
 				'schema'   => $ids[1],
-				'text'     => SearchIndexText::of(metadata: [$row['_name'] ?? null, $row['_description'] ?? null, $row['_summary'] ?? null], values: $values),
+				'text'     => $text,
 			];
 		}
 

@@ -113,14 +113,14 @@ class SearchIndexListener implements IEventListener {
 			return;
 		}
 
-		$this->store->upsert(
-			uuid: $uuid,
-			registerId: (int) $register,
-			schemaId: (int) $schema,
-			text: SearchIndexText::of(
-				metadata: [$object->getName(), $object->getDescription(), $object->getSummary()],
-				values: $object->getObject()
-			)
+		$text = SearchIndexText::of(
+			metadata: [$object->getName(), $object->getDescription(), $object->getSummary()],
+			values: $object->getObject()
 		);
+		if (SearchIndexText::isCut(text: $text) === true) {
+			$this->state->markCut(schemaId: (int) $schema);
+		}
+
+		$this->store->upsert(uuid: $uuid, registerId: (int) $register, schemaId: (int) $schema, text: $text);
 	}//end write()
 }//end class

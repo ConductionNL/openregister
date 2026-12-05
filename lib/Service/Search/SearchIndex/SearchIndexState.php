@@ -61,6 +61,13 @@ class SearchIndexState {
 	public const KEY_COVERED = 'search_index_covered';
 
 	/**
+	 * The schema ids holding an object whose text was cut; the index never narrows them away.
+	 *
+	 * @var string
+	 */
+	public const KEY_CUT = 'search_index_cut';
+
+	/**
 	 * The table sync in progress: table, last object id, start time.
 	 *
 	 * @var string
@@ -105,6 +112,32 @@ class SearchIndexState {
 	public function setCoveredSchemas(array $schemaIds): void {
 		$this->setJson(key: self::KEY_COVERED, value: array_values(array_unique(array_map('intval', $schemaIds))), lazy: false);
 	}//end setCoveredSchemas()
+
+	/**
+	 * The schema ids holding an object whose indexed text was cut.
+	 *
+	 * @return array<int, int>
+	 */
+	public function cutSchemas(): array {
+		return array_values(array_map('intval', $this->json(key: self::KEY_CUT, lazy: false)));
+	}//end cutSchemas()
+
+	/**
+	 * Record that a schema holds an object whose indexed text was cut.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return void
+	 */
+	public function markCut(int $schemaId): void {
+		$cut = $this->cutSchemas();
+		if (in_array($schemaId, $cut, true) === true) {
+			return;
+		}
+
+		$cut[] = $schemaId;
+		$this->setJson(key: self::KEY_CUT, value: $cut, lazy: false);
+	}//end markCut()
 
 	/**
 	 * When each table's last full sync started, by `<register>_<schema>`.
@@ -162,7 +195,11 @@ class SearchIndexState {
 	private function json(string $key, bool $lazy): array {
 		$decoded = json_decode($this->appConfig->getValueString(self::APP, $key, '[]', lazy: $lazy), true);
 
-		return is_array($decoded) === true ? $decoded : [];
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return $decoded;
 	}//end json()
 
 	/**
