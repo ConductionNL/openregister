@@ -5,3 +5,5 @@ PHASE 1 BUILD
 - 2026-12-05T09:03:35Z live stack up: NC 34.0.6 on PG 16 (embedded-postgres :55432), OR main 1c2eed1e, filinq development, eurooffice 11.0.7 + Euro-Office DS (docker :8081), Collabora CODE (docker :9980) + richdocuments 11.1.3
 - 2026-12-05T09:03:35Z MERGED filinq#2665 document-editing-tools 3.3 measured (Euro-Office connector brokers no conversion; Collabora office_app). document-editing-tools now fully ticked.
 - NOTE Euro-Office DS refuses to fetch from Nextcloud's private docker address unless ALLOW_PRIVATE_IP_ADDRESS is set; this run's permissions refused that setting, so the in-editor Euro-Office checks (edit-through-the-open-editor) stay open.
+- 2026-12-05T09:13:39Z START edit-through-the-open-editor branch app-lane/filinq/edit-through-the-open-editor (live Collabora found two relay defects; fix pushed)
+- 2026-12-05T09:17:53Z MERGED filinq#2666 edit-through-the-open-editor: relay fixed for Collabora in the Files viewer (frame name, form-post origin, "unmodified" save); unsaved-changes test ticked; open-in-each-suite has Collabora done, Euro-Office connector half blocked (private-IP filter)
