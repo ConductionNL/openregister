@@ -544,3 +544,4 @@ RUNNING 2026-12-04T11:20:16Z
 - 2026-12-04T11:21:38Z run 103: lane exit holds. Items 1-3 merged; at the pins now on workspace-demo main every board KH seeds for measures 0 high / 0 medium (AppMenu, Dashboard, LpStart, LpTeamLead, report 20261204-0954). KH's changes are kvk seed/example-set config only, so the zuiddrecht guard is untouched. No KH PRs open. Lease released.
 DONE
 - 2026-12-05T14:55:48Z NOTE KH (from KC): dossiq development 7d68dd9 (123 commits past the apps.env pin 590ea62) with OPENREGISTER_REF=97cb531 fails the kvk seed: the example set refuses all 81 dossiq case rows/changes, 'this instance has no schema "case" in a register "dossiq"' (workspace-demo run 47527146082, Build step). A DOSSIQ_REF bump past 590ea62 needs this fixed (newer openregister pin or a dossiq register fix).
+RUNNING 2026-12-05T15:20:11Z
