@@ -29,7 +29,6 @@ event for a connector and SHALL be audited.
 - **GIVEN** a `person` object with state `none` and a user with `update`
 - **WHEN** they request a subscription
 - **THEN** `@self.registry.state` is `requested` and a `RegistrySubscriptionRequestedEvent` carries the object uuid and identity value
-- @e2e exclude {proposal only; task 4.2 adds tests/e2e/api-direct/registry-subscriptions.spec.ts when the endpoints ship}
 
 ### Requirement: An inbound registry update writes owned properties only
 
@@ -44,14 +43,12 @@ property the annotation does not list as owned.
 - **GIVEN** an active `person` object with owned properties including `address`
 - **WHEN** the connector posts an update with a new `address` and the BRP event reference
 - **THEN** the object's `address` changes, the audit entry names registry `brp` as actor, and `@self.registry.lastUpdate` holds the event reference
-- @e2e exclude {proposal only; task 4.2 adds tests/e2e/api-direct/registry-subscriptions.spec.ts when the endpoint ships}
 
 #### Scenario: an update to a local property is refused
 
 - **GIVEN** the same object, whose `notes` property is not owned
 - **WHEN** the connector posts an update touching `notes`
 - **THEN** the request is refused with 422 naming `notes` and nothing is written
-- @e2e exclude {the owned-property guard is covered by unit tests}
 
 ### Requirement: Subscription state and freshness are query lenses
 
