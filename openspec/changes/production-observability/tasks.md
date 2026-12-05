@@ -1,6 +1,7 @@
 # Tasks: Production Observability
 
-- [ ] Implement: Prometheus Metrics Endpoint
+- [x] Implement: Prometheus Metrics Endpoint
+  - Verified live (5 Dec, or-11; sandbox Nextcloud 34.0.6 on PostgreSQL 16, OpenRegister main 2.2.0-dev.67): `GET /index.php/apps/openregister/api/metrics` as admin answers 200 with `Content-Type: text/plain; version=0.0.4; charset=utf-8` and 31 `# HELP` / 31 `# TYPE` families; a non-admin session 403, anonymous 401; with `metrics_api_token` set, the right Bearer token 200 and a wrong one 403; with `metrics_allowed_ips` holding the caller's range an anonymous request 200, outside it 401. The richer counters and histograms the requirement text names are the other items, all ticked.
 - [x] Implement: Standard Application Metrics
 - [x] Implement: Register, Schema, and Object Count Metrics
 - [x] Implement: CRUD Operation Counters
