@@ -36,3 +36,4 @@ DONE
 - 2026-12-05T15:51:31Z MERGED OVERFLOW nextcloud-vue#2880 (bulk catalogue read when bulkEdit arrives after mount; found live on the OR Tables page). OR branch app-lane/learniq/tables-bulk-jobs-and-file-search pushed (2.1 wiring + tableBulkEdit helpers + tests/e2e/ci/tables-bulk-jobs.spec.ts); live e2e running on NC34+PG16 with a local nc-vue pack
 - 2026-12-05T15:57:31Z OVERFLOW run start (tables-bulk-jobs-and-file-search lease held by the previous run, active 15:51Z; not taken over)
 - 2026-12-05T15:59:06Z START OVERFLOW portaliq/mijn-kvk-footer (task 4 phpunit ExampleSitePortalBindingTest, then archive) branch app-lane/learniq/mijn-kvk-footer (lease overflow-portaliq-mijn-kvk-footer)
+- 2026-12-05T16:09:45Z PR portaliq#3651 OVERFLOW portaliq/mijn-kvk-footer archived (task 4 phpunit 8/8 green), merge refused, MERGE PLEASE queued
