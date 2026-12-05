@@ -27,3 +27,4 @@ DONE
 - 2026-12-05T18:46:16Z OVERFLOW run start
 - 2026-12-05T18:50:47Z START OVERFLOW openregister/platform-provided-capabilities 3.1 (bare-string pass) branch app-lane/launchpad/platform-provided-capabilities-bare-strings (lease overflow-openregister-platform-provided-capabilities)
 - 2026-12-05T18:59:21Z MERGED OVERFLOW openregister/platform-provided-capabilities 3.1 pass 18 openregister#12376 (25821d0e): MultitenancyConfiguration wrapped, ratchet 13 -> 12 files, 20 new keys in all 36 locales; 3.1 stays open (12 files)
+- 2026-12-05T19:05:56Z MERGED OVERFLOW openregister/platform-provided-capabilities 3.1 pass 19 openregister#12379 (a5f7cbaf): RbacConfiguration wrapped, ratchet 12 -> 11 files, 24 new keys in all 36 locales

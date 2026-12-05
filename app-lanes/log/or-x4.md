@@ -49,3 +49,4 @@ DONE
 - 2026-12-05T17:36:13Z MERGED dossiq#8369 + openregister#12266 (5.3 slice: request-approval via app node dossiq.case-approval; live no act 422, ungated 422 with the route's sentence, colleague 404; a successful raise needs decidiq, unit only). 5.3 still open: Woo publish/withdraw, alwaysAvailableActs, finish/abort/archive transitions, task effects
 - 2026-12-05T17:36:13Z OVERFLOW run end (run 3, final): merged dossiq #8360 #8364 #8366 #8369, openregister #12262 #12265 #12266. Lease released
 - 2026-12-05T19:05:54Z OVERFLOW run start (run 4)
+- 2026-12-05T19:06:28Z START OVERFLOW openregister/object-actions-declared-and-run 5.3 (dossiq: finish/abort/archive as declared transitions, alwaysAvailableActs) branch app-lane/or-x4/object-actions-declared-and-run-dossiq
