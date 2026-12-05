@@ -1510,6 +1510,7 @@ components:
       - ".*/lib/Listener/Support/LifecycleTransitionChecks[.]php"
       - ".*/lib/Listener/Support/NodeWriteTarget[.]php"
       - ".*/lib/Listener/Support/NotifyPushPlatform[.]php"
+      - ".*/lib/Listener/Support/OwnerFolderWalk[.]php"
       - ".*/lib/Listener/Support/PartyCarryOver[.]php"
       - ".*/lib/Listener/Support/PushSlugResolver[.]php"
       - ".*/lib/Listener/Support/SourceRecordChangeServices[.]php"
