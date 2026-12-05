@@ -8,3 +8,5 @@ PHASE 1 BUILD
 - 2026-12-05T07:31:37Z sources-database-adapter: REQ-DIC-002 moved to new change data-infra-connector-manifest-entries (#4315), all ticked. statutory-gateways 3/6: blocked (statutory endpoints unknown; external ZGW adapter not landed).
 - 2026-12-05T07:34:28Z harden-scim: N/A boxes ticked (#4316), manual pass open for a person. idp-broker-yivi-route: D5 redone to the board (#4317). sandboxed-tenant-scripts: not built (Ruben DECISIONS row 36 'later, sandboxed'; security design for a dedicated run). BUILD done for everything buildable.
 PHASE 2 BOARD COMPARISON
+- 2026-12-05T07:44:17Z board pass: Authenticatie section vs IqManageConnections fixed (#4323: trust column, Dutch, full width, phpmd). Other in-scope boards untouched by this run's changes.
+PHASE 3 TESTING
