@@ -22,3 +22,4 @@ DONE
 - 2026-12-05T14:48:23Z OVERFLOW dossiq/competitor-parity-2026-09 15.4 done: dossiq#8312 open, MERGE PLEASE queued (my merge refused). Live green. Change stays open on 14/21/22 (corpus lane), not archivable by me. Lease released.
 - 2026-12-05T15:45:19Z OVERFLOW run start
 - 2026-12-05T15:46:48Z START OVERFLOW openregister/object-file-added-event V.2 (full unit suite + gates on a NC34 tree), then ARCHIVE; branch app-lane/buildiq/object-file-added-event
+- 2026-12-05T16:07:27Z PR openregister#12205 OVERFLOW object-file-added-event: V.2 ticked (full unit suite on main a9f13337, NC34 tree, 4 shards: 70,384 tests, 26 errors 17 failures, none in this change; ObjectFileEventsTest 7 OK, FilesController*Test 977 OK; gates on 6a2103bae0: sig-maintainability + spec-coverage pass, 22 tree-wide fails none naming this change), change archived; merge refused by the permission check, MERGE PLEASE queued. Lease released.
