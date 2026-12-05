@@ -6829,11 +6829,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function countDeletedInTable(string $bareTableName, array $table, DeletedFilter $filter, array $access): int {
 		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$qb = $this->db->getQueryBuilder();
+		$selection = $qb->func()->count('*', 'cnt');
 		if ($filter->readsMarkers() === true) {
-			$qb->select($deletedCol);
-		} else {
-			$qb->select($qb->func()->count('*', 'cnt'));
+			$selection = $deletedCol;
 		}
+
+		$qb->select($selection);
 
 		$qb->from($bareTableName, 't')->where($qb->expr()->isNotNull($deletedCol));
 

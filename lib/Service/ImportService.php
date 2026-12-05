@@ -1585,11 +1585,12 @@ class ImportService implements ObjectImporterInterface {
 			$result = $this->stores->validator->validateObject(object: $object, schema: $batch->schema);
 			$isValid = $result->isValid();
 
+			$tally = 'invalidRows';
 			if ($isValid === true) {
-				$summary['validRows']++;
-			} else {
-				$summary['invalidRows']++;
+				$tally = 'validRows';
 			}
+
+			$summary[$tally]++;
 
 			$rowErrors = [];
 			if ($isValid === false) {
