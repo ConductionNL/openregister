@@ -1,0 +1,2 @@
+- 2026-12-05T22:12:16Z run start (or-x7, or-x7-20261205T221203-4b496db0); scope: every open OR change is blocked per its tasks.md except burn-down work
+- 2026-12-05T22:12:16Z START OVERFLOW openregister/unit-test-coverage (classes under lib/ still without a test of their own) branch app-lane/or-x7/unit-test-coverage (lease overflow-openregister-unit-test-coverage)
