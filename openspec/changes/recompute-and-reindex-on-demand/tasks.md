@@ -8,8 +8,8 @@
   - Done: in its own `RecomputeController` (route `recompute#recompute`), not the 7,500-line ObjectsController. Update right asked per object as the signed-in user; above 500 it queues `CalculationRecomputeJob` (a `RecordedQueuedJob`, counts written onto the run row) and answers 202 `{run}`. `RecomputeEndpointTest` 5 tests.
 - [ ] 1.3 The bulk action on the object list. Verify: `tests/e2e/ci/recompute-selection.spec.ts` changes a calculation's expression on a fixture schema, filters, runs the action and reads the counts.
   > blocked (overflow lane pipelinq, 5 Dec): the object list has no dialog for catalogue bulk actions yet (same block as records-bulk-transition 2.2); the endpoint is ready for it.
-- [ ] 1.4 Through the route: a Newman request posts `ids` for three fixture objects with a stale value and asserts `touched` 3.
-  > open: needs the live stack (TESTING).
+- [x] 1.4 Through the route: a Newman request posts `ids` for three fixture objects with a stale value and asserts `touched` 3.
+  - Done (overflow lane pipelinq, 5 Dec, live NC34 + PostgreSQL 16, OpenRegister main): `tests/newman/openregister-recompute-on-demand.postman_collection.json` seeds a schema whose materialised `total` is `price * 2`, three objects, then changes the expression to `price * 3`. A dry run answers touched 3 and writes nothing; the real run answers touched 3, unchanged 0, failed none, and each object reads the new total; a second run is touched 0, unchanged 3; an unknown id is failed; ids plus filters is 400. 21 requests, 31 assertions, 0 failed.
 
 ## 2. Parent to child (REQ-RRD-002, row 9.15)
 
