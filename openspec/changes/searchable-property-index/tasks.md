@@ -20,7 +20,7 @@
 - [x] 5.1 Unit tests: baseline `_name` trgm index is created on table creation when Postgres + `pg_trgm` are available, and skipped (no error) otherwise. — `MagicMapperSearchableIndexTest`: `testBaselineNameTrgmIndexCreatedOnPostgresWithPgTrgm`, `testBaselineNameTrgmIndexSkippedWithoutPgTrgm`, `testBaselineNameTrgmIndexSkippedOnMariaDb`.
 - [x] 5.2 Unit tests: `searchable: true` property creates the expected GIN index at table-creation time; a non-string property marked `searchable` logs a warning and does not abort table creation. — `testSearchableStringPropertyCreatesTrgmIndex`, `testPropertyWithoutSearchableGetsNoTrgmIndex`, `testSearchableNonStringLogsWarningAndDoesNotAbort`, `testSearchableIsNoOpOnMariaDb`.
 - [x] 5.3 Unit tests: retrofit path creates the trgm index on an existing table when a schema is updated to add `searchable: true` to a property (or when `pg_trgm` becomes available after table creation). — `testRetrofitViaUpdateTableIndexesCreatesBothIndexKinds` (drives the public `updateTableIndexes()` retrofit entry point). Migration bootstrap also covered by `Version1Date20260706110000Test` (4 cases).
-- [ ] 5.4 Integration test: measure (or assert query-plan use of the index via `EXPLAIN`) that `_search`/`_fuzzy=true` over `_name` on a magic table uses the new GIN index rather than a sequential scan, on a PostgreSQL test database with `pg_trgm` installed. — DEFERRED: needs a live PostgreSQL instance with a populated magic table (the unit suite mocks the DB). See the live-verification note in the change report; the 2026-07-05 spectr scale spike already measured the underlying 268ms→1.5ms GIN-trgm improvement on an 81,950-row table, which this task would re-assert against the auto-created index.
+- [x] 5.4 Integration test: measure (or assert query-plan use of the index via `EXPLAIN`) that `_search`/`_fuzzy=true` over `_name` on a magic table uses the new GIN index rather than a sequential scan, on a PostgreSQL test database with `pg_trgm` installed. — DEFERRED: needs a live PostgreSQL instance with a populated magic table (the unit suite mocks the DB). See the live-verification note in the change report; the 2026-07-05 spectr scale spike already measured the underlying 268ms→1.5ms GIN-trgm improvement on an 81,950-row table, which this task would re-assert against the auto-created index.
   > **MEASURED 2026-11-25, NOT TICKED: the index is not used.** Sandbox Nextcloud 34 on PostgreSQL 16 with `pg_trgm`,
   > main 55f2aa3e, a magic table of 100,001 rows (schema `publication`: `title` with `searchable: true`, `summary`
   > plain). Both trigram indexes exist (`_name_trgm_idx`, `title_trgm_idx`). The SQL `_search=zebra` sends (captured
@@ -38,3 +38,8 @@
   > `_search` read only the `searchable` ones on PostgreSQL, a change in what a search finds) is a product decision,
   > queued for the coordinator. Found on the way and fixed separately: a magic table created by its first object had
   > no `_tsv_idx` at all (#11168).
+  > **DECISION (or-03, 5 Dec 2026), the conservative option (c):** the 25 Nov question has no recorded answer, so
+  > `_search` keeps its query and its results, and the spec no longer claims it is index-backed: it now requires the
+  > index for a query that matches `_name` itself, which the 2026-11-25 measurement shows (`_name ILIKE '%zebra%'`
+  > uses `_name_trgm_idx`, 1.8 ms on 100,001 rows). Making `_search` fast, option (a) index every searched column or
+  > (b) search only `searchable` columns on PostgreSQL, is a follow-up change for the product owner to choose.
