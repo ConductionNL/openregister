@@ -258,3 +258,6 @@ NOTE PIN frankendesk LAUNCHPAD_REF=557fcfe00b39d148d5a4722c0bcc17ff564639ec
 MEASURING frankendesk run 47497341604 (boards DqCases,LpToday,LpTeamLead,DqCase; thematiq 458ae84, launchpad 557fcfe, dossiq 917987d, openregister ab243bd)
 2026-12-05T08:06:07Z Lease released. Next run: read run 47497341604 (DqCases toolbar 7 controls, Status select, tabs 42/18? LpToday greeting 700? LpTeamLead band at 112/124?). Then DqCases medium "Zaaktype:" label+select vs board button (compdiff role), LpToday cards (Vandaag eerst inset 79 vs 21, gap below title, Nieuws width/gap, record-card pill colours/size), LpTeamLead cards (header separator, gaps, Termijnen table width), DqCase 13/9.
 RUNNING 2026-12-05T08:17:08Z
+2026-12-05T08:22:10Z thematiq#2926 MERGED as 7b7bc940648a4692c6dff0ed06ad176394f68143 (by FD3): frankendesk set only, status pills inside a .cn-status-list (LpToday "Mijn zaken") 12px 500, 2px 10px, radius 9, 18px tall; purple tone = soft blue/link blue, error = accent tint/text, neutral = chip grey. Full vitest 2844 OK, stylelint/eslint clean.
+NOTE PIN frankendesk THEMATIQ_REF=7b7bc940648a4692c6dff0ed06ad176394f68143
+RUNNING 2026-12-05T08:22:10Z
