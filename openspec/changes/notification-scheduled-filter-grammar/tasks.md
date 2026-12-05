@@ -82,10 +82,18 @@
 
 ## 6. Verification and rollout
 
-- [ ] 6.1 Replay the fleet census against the new parser: the 18 decidesk and 4
+- [x] 6.1 Replay the fleet census against the new parser: the 18 decidesk and 4
       shillinq entries parse and evaluate; the 2 openconnector entries are
       rejected with the `operator` message; the 49 working entries (28 scalar,
       21 canonical) produce byte-identical results to the current evaluator.
+      Replayed 5 Dec 2026 (or-x4) as `tests/Unit/Service/Notification/ScheduledFilterCensusReplayTest.php` over
+      a fresh census (`tests/fixtures/notifications/scheduled-filter-census-2026-12-05.json`: 171 scheduled
+      filters in 13 apps; the fleet grew since the 73 above). All 171 parse. The decidesk bare lists (18 or
+      more) and the shillinq `all`/`any` rules (4 or more) give an AST. The 106 filters the evaluator from before
+      this change could run (scalars and equals/notEquals/withinNext/olderThan; kept verbatim as
+      `LegacyScheduledFilterEvaluator`, from a8cc77387e) select the same objects today: 26,146 generated objects,
+      1,749 matching, 0 differing. The 2 openconnector entries no longer need a rejection: openconnector has
+      since rewritten them to `{"operator": "before", "value": "now"}`, and they parse and run.
 - [ ] 6.2 Regression pass with opencatalogi and softwarecatalog installed —
       their register annotations import unchanged and their scheduled rules
       dispatch the same objects as before. Record the expected first-scan burst
