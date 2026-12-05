@@ -766,7 +766,9 @@ class NotesController extends Controller {
 		}
 
 		if ($this->services->visibility->normalise(value: $this->visibilityOf(data: $data)) === TimelineVisibilityService::PUBLIC_ENTRY) {
-			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'A note for named groups is internal and cannot be public'], statusCode: 400)];
+			$error = 'A note for named groups is internal and cannot be public';
+
+			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => $error], statusCode: 400)];
 		}
 
 		return ['groups' => $groups, 'refusal' => null];

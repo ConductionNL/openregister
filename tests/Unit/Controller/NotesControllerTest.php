@@ -619,4 +619,55 @@ class NotesControllerTest extends TestCase {
 
 		$this->assertSame(404, $this->controller->versions('reg', 'schema', 'obj-id', '5')->getStatus());
 	}
+
+	private function controllerWithAudience(): \OCA\OpenRegister\Notifications\Controller\NotesController {
+		$session = $this->createMock(\OCP\IUserSession::class);
+		$groups = $this->createMock(\OCP\IGroupManager::class);
+
+		return NotesControllerFactory::create(
+			$this->request,
+			$this->noteService,
+			$this->objectService,
+			$this->visibility,
+			$this->timeline,
+			new \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience(userSession: $session, groups: $groups)
+		);
+	}
+
+	public function testCreatePassesTheGroupsOfANoteForNamedGroups(): void {
+		$this->objectService->method('getObject')->willReturn($this->createRealObjectEntity());
+		$this->request->method('getParams')->willReturn(['message' => 'Gesprek', 'audienceGroups' => ['vertrouwenspersonen']]);
+
+		$this->noteService->expects($this->once())
+			->method('createNote')
+			->with(new NoteDraft(objectUuid: 'uuid-123', message: 'Gesprek', visibility: null, audienceGroups: ['vertrouwenspersonen']))
+			->willReturn(['id' => 1, 'message' => 'Gesprek', 'audienceGroups' => ['vertrouwenspersonen']]);
+
+		$this->assertSame(201, $this->controllerWithAudience()->create('reg', 'schema', 'obj-id')->getStatus());
+	}
+
+	public function testCreateRefusesGroupsOnAPublicNote(): void {
+		$this->objectService->method('getObject')->willReturn($this->createRealObjectEntity());
+		$this->visibility->method('mayManage')->willReturn(true);
+		$this->request->method('getParams')->willReturn(['message' => 'x', 'visibility' => 'public', 'audienceGroups' => ['vertrouwenspersonen']]);
+		$this->noteService->expects($this->never())->method('createNote');
+
+		$this->assertSame(400, $this->controllerWithAudience()->create('reg', 'schema', 'obj-id')->getStatus());
+	}
+
+	public function testCreateRefusesMalformedGroups(): void {
+		$this->objectService->method('getObject')->willReturn($this->createRealObjectEntity());
+		$this->request->method('getParams')->willReturn(['message' => 'x', 'audienceGroups' => 'vertrouwenspersonen']);
+		$this->noteService->expects($this->never())->method('createNote');
+
+		$this->assertSame(400, $this->controllerWithAudience()->create('reg', 'schema', 'obj-id')->getStatus());
+	}
+
+	public function testCreateRefusesGroupsWhereTheInstanceCannotRestrict(): void {
+		$this->objectService->method('getObject')->willReturn($this->createRealObjectEntity());
+		$this->request->method('getParams')->willReturn(['message' => 'x', 'audienceGroups' => ['vertrouwenspersonen']]);
+		$this->noteService->expects($this->never())->method('createNote');
+
+		$this->assertSame(400, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
+	}
 }

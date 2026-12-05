@@ -43,6 +43,7 @@ final class NotesControllerServices {
 	 * @param TimelineVisibilityService $visibility    Visibility guard, filter and audit
 	 * @param TimelineWriteService      $timeline      Projects a note into the entry record, so it is searchable
 	 * @param TablePdfRendererInterface|null $export   Renders the PDF journal sheet; null where no PDF is served
+	 * @param TimelineAudience|null          $audience     The reader's groups; without it no note can name groups.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
