@@ -31,3 +31,5 @@ PHASE 4 ARCHIVE
 - 2026-12-05T14:42:03Z ARCHIVE: case-access-declared-not-guarded archived (#8305). procedures-are-configuration-dossiq (T04-T12 open) and dossiq-duplication-to-abstractions (umbrella, 3.x-5.x track dossiq-3 changes) not archivable.
 - 2026-12-05T14:42:20Z run 2 end: merged dossiq #8271 #8276 #8277 #8294 #8302 #8305 #8306; leases released; next runs follow app-lanes/OVERFLOW.md
 DONE
+- 2026-12-05T15:17:50Z OVERFLOW run start (session_01D6npeTfMETcqte2WUuTijP). Own scope DONE.
+- 2026-12-05T15:17:50Z START OVERFLOW openregister/classification-clearance-on-an-object 6.1/6.2 (dossiq built them: tick with evidence) branch app-lane/dossiq-2/classification-clearance-on-an-object
