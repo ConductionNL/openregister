@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
 use OCA\OpenRegister\Listener\CodedValueValidationListener;
+use OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorCheck;
 
 /**
  * Collects the ObjectSaveCheck rules, in the order their listeners are
@@ -51,6 +52,7 @@ class ObjectSaveChecks {
 	 *
 	 * @param CodedValueValidationListener $codedValues     The coded-value and concept-shape rule.
 	 * @param DependentValueCheckInterface $dependentValues The dependent-value rule.
+	 * @param ClassificationFloorCheck     $floor           The classification floor (runs inside the save, not as a listener).
 	 *
 	 * @return void
 	 *
@@ -59,8 +61,9 @@ class ObjectSaveChecks {
 	public function __construct(
 		CodedValueValidationListener $codedValues,
 		DependentValueCheckInterface $dependentValues,
+		ClassificationFloorCheck $floor,
 	) {
-		$this->checks = [$codedValues, $dependentValues];
+		$this->checks = [$codedValues, $dependentValues, $floor];
 	}//end __construct()
 
 	/**

@@ -137,3 +137,10 @@ requested level and the floor. A save that raises the label SHALL be allowed.
 - **WHEN** a caller saves it with `geheim`
 - **THEN** the save succeeds
 - @e2e exclude {as above}
+
+#### Scenario: a caller asks before the write
+
+- **GIVEN** the same object, and a caller that must do work before the record is written (store a file)
+- **WHEN** it validates the record with `openbaar` through `validateObject()`
+- **THEN** the verdict is invalid with one error on the label property, rule `classification-floor`, naming both levels, and nothing is written
+- @e2e exclude {unit-tested in ClassificationFloorCheckTest; the save refusal is task 5.2}

@@ -186,7 +186,8 @@ class ObjectServiceValidateTest extends TestCase {
 		$this->guard = $this->createMock(CodedValueGuardInterface::class);
 		$checks = new ObjectSaveChecks(
 			new CodedValueValidationListener($this->guard, $this->createMock(ConceptShapeGuardInterface::class), $this->createMock(SchemaMapperInterface::class), $this->createMock(LoggerInterface::class)),
-			new DependentValueListener($this->tables, new EventSchemaLookup($this->createMock(\OCA\OpenRegister\Db\SchemaCatalogInterface::class), $this->createMock(LoggerInterface::class)))
+			new DependentValueListener($this->tables, new EventSchemaLookup($this->createMock(\OCA\OpenRegister\Db\SchemaCatalogInterface::class), $this->createMock(LoggerInterface::class))),
+			new \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorCheck($this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))
 		);
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(

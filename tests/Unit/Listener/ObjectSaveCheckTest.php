@@ -142,10 +142,10 @@ final class ObjectSaveCheckTest extends TestCase {
 		$tables = $this->createMock(DependentValueTableInterface::class);
 		$tables->method('declaresAny')->willReturn(true);
 		$tables->method('violations')->willReturn([['property' => 'wijk', 'message' => 'dependent']]);
-		$checks = new ObjectSaveChecks($this->coded($guard), $this->dependent($tables));
+		$checks = new ObjectSaveChecks($this->coded($guard), $this->dependent($tables), new \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorCheck($this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)));
 
 		$this->assertSame(['coded-value', 'dependent-value'], array_column($checks->violations(['gemeente' => 'X'], $this->schema(), null), 'rule'));
-		$this->assertCount(2, $checks->all());
+		$this->assertCount(3, $checks->all());
 	}
 
 	public function testTheDependentValueRuleIsTheCoreContractTheRegistryTakes(): void {
@@ -155,7 +155,7 @@ final class ObjectSaveCheckTest extends TestCase {
 		$rule = $this->createMock(DependentValueCheckInterface::class);
 		$rule->expects($this->once())->method('check')->willReturn([['property' => 'wijk', 'message' => 'dependent', 'rule' => 'dependent-value']]);
 		$guard = $this->createMock(CodedValueGuardInterface::class);
-		$checks = new ObjectSaveChecks($this->coded($guard), $rule);
+		$checks = new ObjectSaveChecks($this->coded($guard), $rule, new \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorCheck($this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)));
 
 		$this->assertSame(['dependent-value'], array_column($checks->violations(['wijk' => 'Zuid'], $this->schema(), null), 'rule'));
 		$this->assertSame($rule, $checks->all()[1]);

@@ -51,6 +51,10 @@
 
 ## 4. The dead vocabulary
 
+- [x] 3.5 `validateObject()` answers the floor before the write: `ClassificationFloorCheck`
+      joins `ObjectSaveChecks` and runs the same `ClassificationFloorGuard` the save runs, so
+      a caller that stores a file first (dossiq's upload) can ask and refuse without an orphan.
+      Unit: `ClassificationFloorCheckTest`.
 - [x] 4.1 `Service/CaseTypeAuthorizationService` becomes the ZGW adapter onto
       this block and gains a caller, or is deleted. It does not stay as it is.
       > 2026-11-14: deleted, with `ZgwAutorisatieGrant` and their tests. No

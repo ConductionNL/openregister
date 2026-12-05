@@ -17,11 +17,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Listener\CodedValueValidationListener;
 use OCA\OpenRegister\Listener\DependentValueListener;
 use OCA\OpenRegister\Service\Object\ObjectSaveChecks;
+use OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorCheck;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,9 +49,10 @@ class ObjectSaveChecksTest extends TestCase {
 		$dependent = $this->createMock(DependentValueListener::class);
 		$dependent->expects($this->once())->method('check')->with($object, $schema, $existing)->willReturn(['reason: required when status is x', 'end: before start']);
 
-		$checks = new ObjectSaveChecks($coded, $dependent);
+		$floor  = new ClassificationFloorCheck($this->createMock(MagicMapperInterface::class));
+		$checks = new ObjectSaveChecks($coded, $dependent, $floor);
 
-		$this->assertSame([$coded, $dependent], $checks->all());
+		$this->assertSame([$coded, $dependent, $floor], $checks->all());
 		$this->assertSame(['status: unknown code', 'reason: required when status is x', 'end: before start'], $checks->violations($object, $schema, $existing));
 	}//end testViolationsOfEveryCheckAreCollected()
 
@@ -64,6 +67,6 @@ class ObjectSaveChecksTest extends TestCase {
 		$dependent = $this->createMock(DependentValueListener::class);
 		$dependent->method('check')->willReturn([]);
 
-		$this->assertSame([], (new ObjectSaveChecks($coded, $dependent))->violations([], $this->createMock(Schema::class), null));
+		$this->assertSame([], (new ObjectSaveChecks($coded, $dependent, new ClassificationFloorCheck($this->createMock(MagicMapperInterface::class))))->violations([], $this->createMock(Schema::class), null));
 	}//end testCleanChecksGiveNoViolations()
 }//end class
