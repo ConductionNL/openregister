@@ -81,13 +81,15 @@ class FlowNodeRegistrationListener implements IEventListener {
 		}
 
 		$nodes = [...$this->core->nodes(), ...$this->actions->nodes(), ...$this->boundary->nodes()];
+		if ($this->writeFile !== null) {
+			$nodes[] = $this->writeFile;
+		}
+
+		// The code step stays last; it hides itself while its runner is absent.
 		if ($this->code !== null) {
 			$nodes[] = $this->code;
 		}
 
-		if ($this->writeFile !== null) {
-			$nodes[] = $this->writeFile;
-		}
 		foreach ($nodes as $node) {
 			$event->registerNode(node: $node);
 		}
