@@ -16,7 +16,6 @@ the custody leaf, the database, a log or a response.
 - **WHEN** integriq calls the source through the credential broker's proxy
 - **THEN** the call carries the password read from the vault at that moment
 - **AND** the credential page shows the path and the last read time, and no stored secret exists for that credential
-- @e2e exclude {specified only; task 3.3 adds tests/e2e/ci/credential-outside-vault.spec.ts}
 
 #### Scenario: the vault refuses the read
 
