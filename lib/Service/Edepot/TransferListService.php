@@ -304,13 +304,35 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 		foreach ($objects as $object) {
 			$objectReferences[] = [
 				'uuid' => $object->getUuid(),
-				'schema' => $object->getSchema(),
-				'register' => $object->getRegister(),
+				'schema' => self::idOf(value: $object->getSchema()),
+				'register' => self::idOf(value: $object->getRegister()),
 			];
 		}
 
 		return $objectReferences;
 	}//end referencesOf()
+
+	/**
+	 * A register or schema id as the integer the transfer schema stores.
+	 *
+	 * An object carries its register and schema as strings; stored as such the
+	 * transfer list failed validation and was never persisted.
+	 *
+	 * @param mixed $value The id as the object carries it.
+	 *
+	 * @return int|null The id, or null when there is none.
+	 */
+	private static function idOf(mixed $value): ?int {
+		if (is_int($value) === true) {
+			return $value;
+		}
+
+		if (is_string($value) === true && ctype_digit($value) === true) {
+			return (int)$value;
+		}
+
+		return null;
+	}//end idOf()
 
 	/**
 	 * The configured package format (zip default | bagit).

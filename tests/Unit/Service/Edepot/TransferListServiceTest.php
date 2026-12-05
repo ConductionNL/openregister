@@ -73,6 +73,26 @@ class TransferListServiceTest extends TestCase {
 	}
 
 	/**
+	 * The references carry register and schema as integers, the type the
+	 * transfer schema stores; a string id made the list fail validation and
+	 * left it unpersisted.
+	 */
+	public function testReferencesCarryIntegerIds(): void {
+		$result = $this->service->createTransferList([
+			$this->createObjectEntity('uuid-1', '94', '29'),
+			$this->createObjectEntity('uuid-2', null, ''),
+		]);
+
+		$this->assertSame(
+			[
+				['uuid' => 'uuid-1', 'schema' => 94, 'register' => 29],
+				['uuid' => 'uuid-2', 'schema' => null, 'register' => null],
+			],
+			$result['objectReferences']
+		);
+	}
+
+	/**
 	 * Test creating a transfer list with no objects throws.
 	 */
 	public function testCreateTransferListEmptyThrows(): void {
