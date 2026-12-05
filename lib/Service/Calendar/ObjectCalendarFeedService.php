@@ -76,13 +76,6 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	private array $declarationCache = [];
 
 	/**
-	 * Builds one VEVENT per declared date.
-	 *
-	 * @var ObjectDateEventBuilder
-	 */
-	private readonly ObjectDateEventBuilder $eventBuilder;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ObjectCalendarFeedSources   $sources   The stores the object calendar feed reads from.
@@ -94,7 +87,6 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 		private readonly ObjectCalendarFeedRendering $rendering,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->eventBuilder = $rendering->eventBuilder;
 	}//end __construct()
 
 	/**
@@ -266,7 +258,7 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	private function objectEvents(ObjectEntity $object, DateTimeZone $timeZone): array {
 		$events = [];
 		foreach ($this->declarationsFor(object: $object) as $declaration) {
-			$event = $this->eventBuilder->build(
+			$event = $this->rendering->eventBuilder()->build(
 				occurrence: new ObjectDateOccurrence(
 					object: $object,
 					schemaId: (string)$object->getSchema(),

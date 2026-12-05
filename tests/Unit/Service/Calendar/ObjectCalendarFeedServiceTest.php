@@ -135,7 +135,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 			),
 			new ObjectCalendarFeedRendering(
 				$this->dateTimeZone,
-				$this->eventBuilder,
+				$this->builderIn($this->eventBuilder),
 				new IcalendarWriter()
 			),
 			$this->createMock(LoggerInterface::class)
@@ -292,4 +292,16 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
 		return $container;
 	}//end objectsIn()
+	/**
+	 * A container that answers the event builder, as the DI container does on first use.
+	 *
+	 * @param ObjectDateEventBuilder $builder The event builder.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function builderIn(ObjectDateEventBuilder $builder): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectDateEventBuilder::class)->willReturn($builder);
+		return $container;
+	}//end builderIn()
 }

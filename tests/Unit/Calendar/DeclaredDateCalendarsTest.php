@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
+use OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder;
 use Psr\Container\ContainerInterface;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\NamedUserScope;
@@ -177,7 +178,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$sources,
 			new ObjectCalendarFeedRendering(
 				$zone,
-				new \OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder($this->termEngine, $attendees),
+				$this->builderIn(new \OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder($this->termEngine, $attendees)),
 				new IcalendarWriter()
 			),
 			$this->createMock(LoggerInterface::class)
@@ -315,7 +316,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		}
 	}
 
-	public function testListingCalendarsNeverBuildsTheObjectService(): void {
+	public function testListingCalendarsBuildsNeitherTheObjectServiceNorTheEventBuilder(): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 		$zone = $this->createMock(IDateTimeZone::class);
@@ -323,7 +324,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			new ObjectCalendarFeedSources($container, $this->schemas, $this->views, $this->userManager),
 			new ObjectCalendarFeedRendering(
 				$zone,
-				$this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class),
+				$container,
 				new IcalendarWriter()
 			),
 			$this->createMock(LoggerInterface::class)
@@ -357,7 +358,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$sources,
 			new ObjectCalendarFeedRendering(
 				$zone,
-				$this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class),
+				$this->builderIn($this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class)),
 				new IcalendarWriter()
 			),
 			$this->createMock(LoggerInterface::class)
@@ -529,4 +530,16 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
 		return $container;
 	}//end objectsIn()
+	/**
+	 * A container that answers the event builder, as the DI container does on first use.
+	 *
+	 * @param ObjectDateEventBuilder $builder The event builder.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function builderIn(ObjectDateEventBuilder $builder): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectDateEventBuilder::class)->willReturn($builder);
+		return $container;
+	}//end builderIn()
 }
