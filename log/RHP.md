@@ -230,3 +230,4 @@ RUNNING 2026-12-05T11:33Z
 RUNNING 2026-12-05T13:37:20Z
 - 2026-12-05T13:38Z MEASURED ministry 20261205-1337 reports/ministry/20261205-1337 (run 47523919318; launchpad 5e0c0a9, thematiq d918fe5, dossiq 5edfc61): DqDossier 14/13, DqKamervragen 11/6, DqNota 16/10, Header 7/0, LpTeamLead 20/1, LpToday 20/3.
 - 2026-12-05T13:38Z progress: ban sweep of rijkshuisstijl set CSS and the 6 live PNGs + login: no accent edge on a rounded element (every accent sits on a square container since #2955). Checking the boards' sources next; then DqNota's English Overzicht line 'The date this case had to be decided by has passed.' (visible in the movie).
+- 2026-12-05T13:41Z progress: ban sweep clean (set CSS, 6 live PNGs, login, 20 rijkshuisstijl board sources). Tracing why dossiq's overdue reason renders English on DqNota live though dossiq 5edfc61 has #8231 and the seed runs with default_language nl.
