@@ -227,3 +227,4 @@ RUNNING 2026-12-05T06:17:10Z
 2026-12-05T06:27:48Z thematiq#2918 MERGED as 02b022430f945c6cc97c9ac7020987fcb9f8dbb8 (by FD3): frankendesk set only, DqCases trail flat (one 13px line), tabs tablist takes its row, toolbar 20px under the tabs, filter select content-sized, Kolommen 16px in. Full vitest 2837 OK, stylelint/eslint clean.
 NOTE PIN frankendesk THEMATIQ_REF=02b022430f945c6cc97c9ac7020987fcb9f8dbb8
 RUNNING 2026-12-05T06:27:48Z
+2026-12-05T06:30:10Z nextcloud-vue#2821 MERGED as eee5684416619da3f78ada6d5aa4298a74832fbf (by FD3, into development, no [skip ci] for the dev publish): saved-view overrides may set showEditAction/showCopyAction/showDeleteAction/headerFilters; under the board look a 'columns' header button ranks before Export. jest CnIndexPage*+savedView* 196 suites/1275 OK. Next: dossiq my-caseload overrides (actions [], show*Action false, headerFilters false) + lock bump once the dev release is on npm. RUNNING 2026-12-05T06:30:10Z
