@@ -12,6 +12,7 @@
   - [x] First live Newman pass: the commit needs a worker for `BulkJobRunner`, which `tests/integration/ci/seed.sh` does not start; the collection carries `@newman exclude` until then.
     - 2026-11-25: 37 requests and 38 assertions green on a sandbox Nextcloud 34 on MariaDB with a background-job loop beside Newman. The collection had never run: its request URLs were objects with only `raw`, which Newman reads as an empty URL (now plain strings), and the anonymous refusal ran on the session cookie the earlier requests left in Newman's jar, so it answered 201 (now `disableCookies` on that request; a cookieless call answers 401). The `@newman exclude` marker stays until the CI stack runs a `BulkJobRunner` worker.
 - [ ] 2.2 Add `tests/e2e/ci/bulk-transition.spec.ts`: select three records on an index page and move them through the bulk dialog.
+      > blocked (or-12, 5 Dec): no index page offers a bulk transition dialog yet (the bulk action catalogue reaches CnIndexPage only as object actions); the bulk job API is proven by Newman 2.1. The dialog is its own UI change.
 - [x] 2.3 Document the action in `docs/` beside the bulk jobs.
   - `docs/api/bulk-operations.md` (a Bulk Jobs section with `openregister:transition`) and a pointer from the lifecycle section of `docs/features/workflow-automation.md`.
 

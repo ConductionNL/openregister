@@ -501,6 +501,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // an open session (REQ-IHC-002), and `elevate` is throttled because a
         // correct guess buys the right to weaken every control above.
         ['name' => 'hardening#elevate', 'url' => '/api/hardening/elevation', 'verb' => 'POST'],
+        // Reversible bars on an account (REQ-IHC-005, D-6), administrator-only.
+        ['name' => 'hardeningBar#index', 'url' => '/api/hardening/bars', 'verb' => 'GET'],
+        ['name' => 'hardeningBar#bar', 'url' => '/api/hardening/bars/{userId}', 'verb' => 'PUT'],
+        ['name' => 'hardeningBar#lift', 'url' => '/api/hardening/bars/{userId}', 'verb' => 'DELETE'],
         // The statement (REQ-IHC-001). The two reads and the acceptance are the
         // only hardening routes an ordinary account may call, and each answers
         // about the SESSION's account: no user id is read from the request.

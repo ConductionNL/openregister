@@ -42,6 +42,7 @@ class MiddlewareRegistrarTest extends TestCase {
 			expected: [
 				'OCA\OpenRegister\Middleware\ProblemDetailsMiddleware',
 				'OCA\OpenRegister\Middleware\AddressAllowlistMiddleware',
+				'OCA\OpenRegister\Middleware\PrincipalBarMiddleware',
 				'OCA\OpenRegister\Middleware\LanguageMiddleware',
 				'OCA\OpenRegister\Middleware\TenantQuotaMiddleware',
 				'OCA\OpenRegister\Middleware\OasValidationMiddleware',

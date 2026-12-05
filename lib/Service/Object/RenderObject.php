@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedPass;
 use Adbar\Dot;
+use DateTimeImmutable;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -46,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
+use OCA\OpenRegister\Service\FieldDecryptionScope;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
@@ -961,7 +963,7 @@ class RenderObject implements RenderObjectInterface {
 		) {
 			return $this->runtime->extensions->fieldEncryptionHandler->decryptInScope(
 				data: $data,
-				scope: new \OCA\OpenRegister\Service\FieldDecryptionScope(schema: $pass->schema, throwOnFailure: false)
+				scope: new FieldDecryptionScope(schema: $pass->schema, throwOnFailure: false)
 			);
 		}
 
@@ -2448,7 +2450,7 @@ class RenderObject implements RenderObjectInterface {
 			entity: $run->entity,
 			schema: $run->schema,
 			stored: $unprojectedData,
-			now: new \DateTimeImmutable()
+			now: new DateTimeImmutable()
 		);
 
 		return $run->entity;
@@ -3240,7 +3242,7 @@ class RenderObject implements RenderObjectInterface {
 
 		return $this->runtime->extensions->fieldEncryptionHandler->decryptInScope(
 			data: $objectData,
-			scope: new \OCA\OpenRegister\Service\FieldDecryptionScope(schema: $schema, throwOnFailure: false)
+			scope: new FieldDecryptionScope(schema: $schema, throwOnFailure: false)
 		);
 	}//end decryptRenderedProperties()
 

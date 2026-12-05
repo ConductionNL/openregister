@@ -1,8 +1,14 @@
-## ADDED Requirements
+# people-on-objects Specification
+
+## Purpose
+
+TBD - created by archiving change people-on-objects. Update Purpose after archive.
+
+## Requirements
 
 ### Requirement: A link on an object is a user or a contact, in a role, for a period
 
-A person on an object SHALL be one row of `openregister_contact_links`. A contact link carries `addressbook_id` and `contact_uri`; a user link carries `user_id` and stores `user:<uid>` as its `contact_uid`. Both carry `role`, `valid_from`, `valid_until` and `note`. The JSON of a link SHALL carry `kind` (`user` or `contact`), `userId`, `validFrom`, `validUntil`, `note` and `active` (true when today lies inside the validity window; an unset bound is open). One person MAY hold several roles on one object: the unique key is `(object_uuid, contact_uid, role)`.
+A person on an object SHALL be one row of `openregister_contact_links`. A contact link carries `addressbook_id` and `contact_uri`; a user link carries `user_id` and stores `user:<uid>` as its `contact_uid`. Both carry `role`, `valid_from`, `valid_until` and `note`. One person MAY hold several roles on one object: the unique key is `(object_uuid, contact_uid, role)`.
 
 #### Scenario: A user is linked in a role
 - **GIVEN** object `case-1` of a schema without a role vocabulary
@@ -15,14 +21,18 @@ A person on an object SHALL be one row of `openregister_contact_links`. A contac
 - **WHEN** `jan` is linked as `advisor`, then again as `handler` with a note
 - **THEN** the object lists two links for `user:jan`, and the `handler` link carries the note
 
+#### Scenario: An unknown user is refused
+- **WHEN** a link is posted with a `userId` no account has
+- **THEN** the response is 404 and no row is written
+
+### Requirement: A link's JSON says what kind it is and whether it is active
+
+The JSON of a link SHALL carry `kind` (`user` or `contact`), `userId`, `validFrom`, `validUntil`, `note` and `active`. `active` SHALL be true when today lies inside the validity window; an unset bound is open.
+
 #### Scenario: Validity marks a link inactive without hiding it
 - **GIVEN** a link with `validUntil` yesterday
 - **WHEN** the object's links are listed
 - **THEN** the link is in `results` with `active: false`
-
-#### Scenario: An unknown user is refused
-- **WHEN** a link is posted with a `userId` no account has
-- **THEN** the response is 404 and no row is written
 
 ### Requirement: A schema declares the roles its objects carry
 

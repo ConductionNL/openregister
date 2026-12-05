@@ -31,8 +31,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schema;
 
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Db\SchemaRun;
+
 /**
- * Pure helpers over a schema's `properties` and a migration plan.
+ * Keeps a schema's declared properties in step with the field renames of a migration run.
  *
  * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
  */
@@ -44,6 +47,86 @@ final class PropertyRenameDeclarations {
 	 * @var string
 	 */
 	public const REPORT_KEY = 'propertyRenames';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SchemaMapperInterface|null $schemaMapper Schema lookup and persistence; null for the pure helpers only.
+	 */
+	public function __construct(private readonly ?SchemaMapperInterface $schemaMapper = null) {
+	}//end __construct()
+
+	/**
+	 * Declare the targets of a plan's field renames on the schema, before any value moves.
+	 *
+	 * @param int                      $schemaId The schema id.
+	 * @param array<int|string, mixed> $plan     The transform chain.
+	 *
+	 * @return array<string, mixed> The report entry recording what was declared; empty when nothing was.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function declareTargets(int $schemaId, array $plan): array {
+		if ($this->schemaMapper === null) {
+			return [];
+		}
+
+		$schema   = $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		$declared = $this->declare(properties: $schema->getProperties(), plan: $plan);
+		if ($this->changed(record: $declared['record']) === false) {
+			return [];
+		}
+
+		$schema->setProperties($declared['properties']);
+		$this->schemaMapper->update($schema);
+
+		return [self::REPORT_KEY => $declared['record']];
+	}//end declareTargets()
+
+	/**
+	 * Retire the renamed-away properties of a run that completed without a failure.
+	 *
+	 * @param SchemaRun $run The finished run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function retireAfter(SchemaRun $run): void {
+		$report = ($run->getReport() ?? []);
+		$record = ($report[self::REPORT_KEY] ?? null);
+		if ($this->schemaMapper === null
+			|| $run->getState() !== SchemaRun::STATE_COMPLETED
+			|| $this->changed(record: $record) === false
+			|| (int)($report['failed'] ?? 0) > 0
+		) {
+			return;
+		}
+
+		$schema = $this->schemaMapper->find(id: $run->getSchemaId(), _rbac: false, _multitenancy: false);
+		$schema->setProperties($this->retire(properties: $schema->getProperties(), record: $record));
+		$this->schemaMapper->update($schema);
+	}//end retireAfter()
+
+	/**
+	 * Put back the definitions a run's field renames changed, before its values are restored.
+	 *
+	 * @param SchemaRun $run The run being rolled back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function restoreBefore(SchemaRun $run): void {
+		$record = (($run->getReport() ?? [])[self::REPORT_KEY] ?? null);
+		if ($this->schemaMapper === null || $this->changed(record: $record) === false) {
+			return;
+		}
+
+		$schema = $this->schemaMapper->find(id: $run->getSchemaId(), _rbac: false, _multitenancy: false);
+		$schema->setProperties($this->restore(properties: $schema->getProperties(), record: $record));
+		$this->schemaMapper->update($schema);
+	}//end restoreBefore()
 
 	/**
 	 * Declare the target of every rename whose source is declared and whose target is not.
@@ -60,22 +143,15 @@ final class PropertyRenameDeclarations {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
 	 */
-	public static function declare(array $properties, array $plan): array {
+	public function declare(array $properties, array $plan): array {
 		$record = ['added' => [], 'retire' => [], 'before' => []];
 		foreach ($plan as $step) {
-			if (is_array($step) === false || ($step['op'] ?? null) !== 'rename') {
+			$rename = $this->undeclaredRename(step: $step, properties: $properties);
+			if ($rename === null) {
 				continue;
 			}
 
-			$from = (string)($step['from'] ?? '');
-			$to   = (string)($step['to'] ?? '');
-			if ($from === '' || $to === '' || $from === $to
-				|| array_key_exists($from, $properties) === false
-				|| array_key_exists($to, $properties) === true
-			) {
-				continue;
-			}
-
+			[$from, $to]       = $rename;
 			$properties[$to]   = $properties[$from];
 			$record['added'][] = $to;
 			if (array_key_exists($from, $record['before']) === false) {
@@ -89,6 +165,31 @@ final class PropertyRenameDeclarations {
 	}//end declare()
 
 	/**
+	 * The source and target of a rename step whose source is declared and whose target is not.
+	 *
+	 * @param mixed                    $step       The step.
+	 * @param array<int|string, mixed> $properties The properties as they stand.
+	 *
+	 * @return array{0: string, 1: string}|null The two names, or null when the step declares nothing.
+	 */
+	private function undeclaredRename(mixed $step, array $properties): ?array {
+		if (is_array($step) === false || ($step['op'] ?? null) !== 'rename') {
+			return null;
+		}
+
+		$from = (string)($step['from'] ?? '');
+		$to   = (string)($step['to'] ?? '');
+		if ($from === '' || $to === '' || $from === $to
+			|| array_key_exists($from, $properties) === false
+			|| array_key_exists($to, $properties) === true
+		) {
+			return null;
+		}
+
+		return [$from, $to];
+	}//end undeclaredRename()
+
+	/**
 	 * Whether a record changed anything.
 	 *
 	 * @param array<string, mixed>|null $record The record from {@see declare()}, or null.
@@ -97,7 +198,7 @@ final class PropertyRenameDeclarations {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	public static function changed(?array $record): bool {
+	public function changed(?array $record): bool {
 		return is_array($record) === true && empty($record['added']) === false;
 	}//end changed()
 
@@ -114,7 +215,7 @@ final class PropertyRenameDeclarations {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	public static function retire(array $properties, array $record): array {
+	public function retire(array $properties, array $record): array {
 		foreach (($record['retire'] ?? []) as $index => $from) {
 			$to = ($record['added'][$index] ?? null);
 			if ($to !== null && array_key_exists((string)$to, $properties) === true) {
@@ -139,7 +240,7 @@ final class PropertyRenameDeclarations {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	public static function restore(array $properties, array $record): array {
+	public function restore(array $properties, array $record): array {
 		foreach (($record['before'] ?? []) as $from => $definition) {
 			if (array_key_exists((string)$from, $properties) === false) {
 				$properties[(string)$from] = $definition;
