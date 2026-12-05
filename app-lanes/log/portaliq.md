@@ -11,3 +11,4 @@ DONE
 - 2026-12-05T12:13:58Z OVERFLOW run end: dossiq#8244 waits on MERGE PLEASE (merge refused by the sandbox permission check; portaliq merges went through). Unleased dossiq changes left are all in dossiq-1..3's lists; the next unleased OR changes from the end of or-12 (records-bulk-transition 2.2, notification-links 6.4, flow-runs-subject-scope 5.3, flow-runs-honour-their-declaration 5.1) are blocked or live-only per their notes. Next run: recompute-and-reindex-on-demand (or-12, 12 open) or object-files-follow-object-access (4 open).
 - 2026-12-05T12:52:28Z OVERFLOW run start
 - 2026-12-05T12:52:28Z START OVERFLOW openregister/runtime-projected-group-rights 3.1 live check (OR+dossiq+portaliq on one stack) branch app-lane/portaliq/runtime-projected-group-rights
+- 2026-12-05T12:53:05Z MERGED OVERFLOW dossiq/attention-reasons-in-the-readers-language dossiq#8244 (merged by the coordinator from MERGE PLEASE); archived
