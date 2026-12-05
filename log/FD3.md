@@ -257,3 +257,4 @@ NOTE PIN frankendesk DOSSIQ_REF=917987d8a949477bdc0e0fe610a1609766b28076
 NOTE PIN frankendesk LAUNCHPAD_REF=557fcfe00b39d148d5a4722c0bcc17ff564639ec
 MEASURING frankendesk run 47497341604 (boards DqCases,LpToday,LpTeamLead,DqCase; thematiq 458ae84, launchpad 557fcfe, dossiq 917987d, openregister ab243bd)
 2026-12-05T08:06:07Z Lease released. Next run: read run 47497341604 (DqCases toolbar 7 controls, Status select, tabs 42/18? LpToday greeting 700? LpTeamLead band at 112/124?). Then DqCases medium "Zaaktype:" label+select vs board button (compdiff role), LpToday cards (Vandaag eerst inset 79 vs 21, gap below title, Nieuws width/gap, record-card pill colours/size), LpTeamLead cards (header separator, gaps, Termijnen table width), DqCase 13/9.
+RUNNING 2026-12-05T08:17:08Z
