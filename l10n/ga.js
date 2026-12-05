@@ -1704,7 +1704,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Taispeánfar ríomhphoist nasctha, imeachtaí Calendar, teagmhálaithe agus cártaí Deck anseo.",
     "Linked Objects" : "Réada Nasctha",
     "Linked to {name}" : "Nasctha le {name}",
-    "Links" : "Naisc",
     "Links between schemas" : "Naisc idir scéimrí",
     "Links to" : "Nasctha le",
     "list" : "liosta",

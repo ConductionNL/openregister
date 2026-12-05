@@ -1704,7 +1704,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Emails, eventos de calendário, contactos e cartões do Deck associados aparecerão aqui.",
     "Linked Objects" : "Objetos Associados",
     "Linked to {name}" : "Associado a {name}",
-    "Links" : "Links",
     "Links between schemas" : "Colliaziuns tranter schemas",
     "Links to" : "Collià cun",
     "list" : "listar",

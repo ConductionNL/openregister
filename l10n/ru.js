@@ -1704,7 +1704,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Здесь будут отображаться связанные письма, события календаря, контакты и карточки Deck.",
     "Linked Objects" : "Связанные объекты",
     "Linked to {name}" : "Связано с {name}",
-    "Links" : "Links",
     "Links between schemas" : "Связи между схемами",
     "Links to" : "Ссылается на",
     "list" : "список",

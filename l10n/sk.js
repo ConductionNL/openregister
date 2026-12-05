@@ -1704,7 +1704,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Prepojené e-maily, udalosti kalendára, kontakty a karty Deck sa zobrazia tu.",
     "Linked Objects" : "Prepojené objekty",
     "Linked to {name}" : "Prepojené s {name}",
-    "Links" : "Odkazy",
     "Links between schemas" : "Prepojenia medzi schémami",
     "Links to" : "Odkazuje na",
     "list" : "zoznam",
