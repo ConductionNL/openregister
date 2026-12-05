@@ -234,7 +234,7 @@ class SearchAccessWiringGoldenTest extends TestCase {
 			urlGenerator: $urls,
 			l10n: $l10n,
 			sources: new ObjectPreviewSources(
-				objectService: $objects,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $objects),
 				deepLinkRegistry: $deepLinks,
 				schemaMapper: $schemas,
 				registerMapper: $registers

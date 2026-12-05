@@ -95,7 +95,7 @@ class ObjectsProviderTest extends TestCase {
 			$this->urlGenerator,
 			$this->l10n,
 			new ObjectPreviewSources(
-				objectService: $objectService ?? $this->objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService ?? $this->objectService),
 				deepLinkRegistry: $this->deepLinkRegistry,
 				schemaMapper: $schemaMapper,
 				registerMapper: $registerMapper
@@ -1054,7 +1054,7 @@ class ObjectsProviderTest extends TestCase {
 		$preview = new ObjectPreviewFormatter(
 			$this->urlGenerator,
 			$this->l10n,
-			new ObjectPreviewSources(objectService: $objectService, deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
+			new ObjectPreviewSources(container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService), deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
 			$this->logger
 		);
 		$declarations = new SearchResultDeclarations($schemaMapper, $this->logger);
@@ -1293,7 +1293,7 @@ class ObjectsProviderTest extends TestCase {
 			$fileArm = new \OCA\OpenRegister\Search\FileHitSearch(
 				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface::class),
 				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface::class),
-				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class),
+				new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
 				$this->logger
 			);
 		}

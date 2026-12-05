@@ -160,7 +160,7 @@ class ObjectsProviderSearchGoldenTest extends TestCase {
 		);
 
 		$sources = new ObjectPreviewSources(
-			objectService: $objectService,
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			deepLinkRegistry: $deepLinks,
 			schemaMapper: $schemaMapper,
 			registerMapper: $registerMapper

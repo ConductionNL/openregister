@@ -103,7 +103,7 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 					return [];
 				}
 			);
-			$fileArm = new FileHitSearch($chunks, $this->createMock(FileOwnerLookupInterface::class), $objectService, $logger);
+			$fileArm = new FileHitSearch($chunks, $this->createMock(FileOwnerLookupInterface::class), new OneServiceContainer(ObjectOperationsInterface::class, $objectService), $logger);
 		}
 
 		$state = $this->createMock(SearchIndexState::class);

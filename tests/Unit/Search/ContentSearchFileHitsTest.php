@@ -186,7 +186,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 
 		$fileArm = null;
 		if ($withFileArm === true) {
-			$fileArm = new FileHitSearch($chunkMapper, $files, $objects, $logger);
+			$fileArm = new FileHitSearch($chunkMapper, $files, new OneServiceContainer(ObjectOperationsInterface::class, $objects), $logger);
 		}
 
 		return new ObjectsProvider(

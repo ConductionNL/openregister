@@ -26,27 +26,54 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
+use Psr\Container\ContainerInterface;
 
 /**
  * Where an object preview reads from: the object, its deep link, and its schema and register names.
  *
  * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
  */
-final readonly class ObjectPreviewSources {
+final class ObjectPreviewSources {
+
+	/**
+	 * The object service, resolved on the first object fetch.
+	 *
+	 * @var ObjectOperationsInterface|null
+	 */
+	private ?ObjectOperationsInterface $objectService = null;
 
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objectService    Fetches the referenced object.
-	 * @param DeepLinkRegistryService   $deepLinkRegistry Resolves consuming-app URLs.
-	 * @param SchemaMapperInterface     $schemaMapper     Resolves schema names and icons.
-	 * @param RegisterMapperInterface   $registerMapper   Resolves register names.
+	 * The object service comes from the container on first use, not here:
+	 * the formatter that holds these sources is built with OpenRegister's
+	 * search provider, which Nextcloud constructs for unified-search requests
+	 * that ask for other providers, and the object service is ~11 ms of
+	 * construction. Only a preview that fetches its object needs it.
+	 *
+	 * @param ContainerInterface      $container        Resolves the object service that fetches the referenced object.
+	 * @param DeepLinkRegistryService $deepLinkRegistry Resolves consuming-app URLs.
+	 * @param SchemaMapperInterface   $schemaMapper     Resolves schema names and icons.
+	 * @param RegisterMapperInterface $registerMapper   Resolves register names.
+	 *
+	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
 	 */
 	public function __construct(
-		public ObjectOperationsInterface $objectService,
-		public DeepLinkRegistryService $deepLinkRegistry,
-		public SchemaMapperInterface $schemaMapper,
-		public RegisterMapperInterface $registerMapper,
+		private readonly ContainerInterface $container,
+		public readonly DeepLinkRegistryService $deepLinkRegistry,
+		public readonly SchemaMapperInterface $schemaMapper,
+		public readonly RegisterMapperInterface $registerMapper,
 	) {
 	}//end __construct()
+
+	/**
+	 * Fetches the referenced object.
+	 *
+	 * @return ObjectOperationsInterface The object service.
+	 *
+	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 */
+	public function objectService(): ObjectOperationsInterface {
+		return $this->objectService ??= $this->container->get(ObjectOperationsInterface::class);
+	}//end objectService()
 }//end class
