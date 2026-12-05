@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use GuzzleHttp\Exception\GuzzleException;
 use OCA\OpenRegister\Controller\Support\EntityChangesPage;
+use OCA\OpenRegister\Controller\Support\SchemaReadBatch;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DeclarationRefusalInterface;
@@ -771,7 +772,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * parameter is now LOGGED with its candidates instead of being invisible, so the
 	 * next investigation starts from evidence.
 	 *
-	 * @param int|string $id The {id} route parameter — a numeric id, a uuid, or a slug.
+	 * @param int|string $id            The {id} route parameter — a numeric id, a uuid, or a slug.
+	 * @param mixed      $registerParam The register the read names (`?register=`), or null.
 	 *
 	 * @return Schema The resolved schema.
 	 *
@@ -780,9 +782,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
-	private function resolveSchema(int|string $id): Schema {
-		$registerParam = $this->request->getParam(key: 'register', default: null);
-
+	private function resolveSchema(int|string $id, mixed $registerParam): Schema {
 		if (is_scalar($registerParam) === true && (string)$registerParam !== '') {
 			return $this->resolveSchemaInRegister(id: $id, registerParam: (string)$registerParam);
 		}
@@ -922,8 +922,61 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show($id): JSONResponse {
+		return $this->readSchema(
+			id: $id,
+			registerParam: $this->request->getParam(key: 'register', default: null),
+			extend: $this->extendList(extend: $this->request->getParam(key: '_extend', default: []))
+		);
+	}//end show()
+
+	/**
+	 * Several schema reads in one request: `POST /api/schemas/reads`.
+	 *
+	 * Body `{reads: [{schema, register?, _extend?}]}`; each read is answered as
+	 * its `GET /api/schemas/{schema}?register={register}&_extend[]=...` would be
+	 * for the same caller (the same resolution, read guard, refusals and
+	 * body), and the reply is `{results: [{status, data}]}` in the order asked.
+	 * The request's own `_lang` and `Accept-Language` apply to every read.
+	 * Identical reads run once; at most {@see SchemaReadBatch::MAX_READS}; a
+	 * malformed batch is refused whole with 400.
+	 *
+	 * Not a public page: an anonymous caller sends its reads one by one. A
+	 * POST, so it keeps Nextcloud's request-token check.
+	 *
+	 * @return JSONResponse The results, or a 400 for a malformed batch.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/changes/schema-reads-in-one-request/specs/runtime-schema-api/spec.md#requirement-several-schema-reads-can-be-asked-in-one-request
+	 */
+	#[UserRateLimit(limit: 600, period: 60)]
+	public function reads(): JSONResponse {
+		return (new SchemaReadBatch())->respond(
+			reads: $this->request->getParam(key: 'reads'),
+			readOne: fn (string $id, ?string $register, array $extend): JSONResponse => $this->readSchema(
+				id: $id,
+				registerParam: $register,
+				extend: $this->extendList(extend: $extend)
+			)
+		);
+	}//end reads()
+
+	/**
+	 * One schema read, its refusals shaped as the single read answers them.
+	 *
+	 * @param int|string $id            The schema id, uuid or slug.
+	 * @param mixed      $registerParam The register the read is scoped to (id, uuid or slug), or null.
+	 * @param mixed      $extend        The `_extend` list.
+	 *
+	 * @return JSONResponse The schema, or the refusal.
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $id is the {id} route parameter.
+	 *
+	 * @spec openspec/changes/schema-reads-in-one-request/specs/runtime-schema-api/spec.md#requirement-several-schema-reads-can-be-asked-in-one-request
+	 */
+	private function readSchema(int|string $id, mixed $registerParam, mixed $extend): JSONResponse {
 		try {
-			return $this->showSchema(id: $id, extend: $this->extendList(extend: $this->request->getParam(key: '_extend', default: [])));
+			return $this->showSchema(id: $id, extend: $extend, registerParam: $registerParam);
 		} catch (SchemaNotInRegisterException | RegisterNotFoundException $e) {
 			// Register-scoped refusals carry a diagnosis — which register, how many
 			// same-slug schemas exist elsewhere, the repair command. Flattening them
@@ -936,7 +989,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		} catch (Exception $e) {
 			return $this->showFailure(e: $e, id: $id);
 		}//end try
-	}//end show()
+	}//end readSchema()
 
 	/**
 	 * The schema's edit history: its schema.created, schema.updated and
@@ -987,13 +1040,14 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	/**
 	 * The schema read of {@see show()}: resolve, guard anonymous reads, and shape the response.
 	 *
-	 * @param int|string $id     The {id} route parameter — a numeric id, a uuid, or a slug.
-	 * @param mixed      $extend The requested `_extend` entries.
+	 * @param int|string $id            The {id} route parameter — a numeric id, a uuid, or a slug.
+	 * @param mixed      $extend        The requested `_extend` entries.
+	 * @param mixed      $registerParam The register the read names (`?register=`), or null.
 	 *
 	 * @return JSONResponse The serialized schema, or a 401 for an anonymous caller who may not read it.
 	 */
-	private function showSchema(mixed $id, mixed $extend): JSONResponse {
-		$schema = $this->resolveSchema(id: $id);
+	private function showSchema(mixed $id, mixed $extend, mixed $registerParam): JSONResponse {
+		$schema = $this->resolveSchema(id: $id, registerParam: $registerParam);
 
 		// Read-visibility guard (@PublicPage): an anonymous caller may only
 		// view a schema whose RBAC authorization grants read access to the
