@@ -115,5 +115,13 @@ reachable through the validator's own tests (`TokenGrantValidatorRefusalTest`).
       already in the installer, the deletion (125 lib files) is that change.
 - [ ] 6.2 Name zaakafhandelapp, decidiq and keepiq as adopters in the
       connection registry follow-up, one PR each.
-      BLOCKED: zaakafhandelapp is off limits for lanes; decidiq and keepiq
-      adopt in their own follow-up PR (handed over 5 Dec 08:37Z).
+      > decidiq: decidiq#2653 (5 Dec 2026, integriq-2). Its ten object-access
+      > guards each name the expression tried (`$memberOf` over participant
+      > rows, `match` on `_owner`/`isPublished`, a per-body group) and why it
+      > fails (meeting-to-body hops, the owner fallback, untemplatable group
+      > names); BoardEvaluation's rule was already declared. A source test
+      > fails on a new guard without the note.
+      > keepiq: nothing to adopt, measured. Its vault keeps secrets, folders
+      > and shares in its own tables (`lib/Db/*Mapper`), not as OpenRegister
+      > objects, so no schema `authorization` block applies.
+      BLOCKED on one line only: zaakafhandelapp is off limits for lanes.

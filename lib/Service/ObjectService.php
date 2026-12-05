@@ -963,7 +963,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws InvalidArgumentException When the organisation does not exist or is not active.
      *
-     * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+     * @spec openspec/specs/rbac-scopes/spec.md
      */
     public function runForOrganisation(string $organisationUuid, callable $operation)
     {
@@ -5860,7 +5860,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return ContentSnippetFinder|null The finder, or null.
      *
-     * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+     * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
      */
     private function contentSnippetFinder(): ?ContentSnippetFinder
     {
@@ -5886,7 +5886,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return SnippetBuilder The builder; a substring-only one when the container has none.
      *
-     * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+     * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
      */
     private function snippetBuilder(): SnippetBuilder
     {

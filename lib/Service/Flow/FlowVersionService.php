@@ -533,6 +533,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		$flowId = (string)$flow->getUuid();
 		$this->guard->refusePublishUnlessDraft(flowId: $flowId, state: $flow->getLifecycleStatus());
 		$this->guard->refusePublishOnDeadEnd(flowId: $flowId, graph: $graph);
+		$this->guard->refusePublishOnBlockingFindings(flowId: $flowId, graph: $graph);
 		$this->fields?->refuseUnknownChangedFields(flowId: $flowId, graph: $graph);
 
 		$hash = $this->pin->pin(flow: $graph, flowId: $flowId);

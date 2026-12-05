@@ -59,7 +59,7 @@ final class CallerFileAccess {
 	 *
 	 * @return bool True when the file is reachable in the caller's user folder.
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function mayOpen(int $fileId): bool {
 		// An object's file sits in the openregister account's home, never in
@@ -88,7 +88,7 @@ final class CallerFileAccess {
 	 *
 	 * @return bool True when the caller may change it.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function mayChange(int $fileId): bool {
 		$user = $this->userSession->getUser();

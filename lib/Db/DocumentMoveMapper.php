@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IDBConnection;
  *
  * @extends QBMapper<DocumentMove>
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentMoveMapper extends QBMapper {
 
@@ -43,7 +43,7 @@ class DocumentMoveMapper extends QBMapper {
 	 *
 	 * @param IDBConnection $db The database connection.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(IDBConnection $db) {
 		parent::__construct(db: $db, tableName: self::TABLE, entityClass: DocumentMove::class);
@@ -57,7 +57,7 @@ class DocumentMoveMapper extends QBMapper {
 	 *
 	 * @return list<DocumentMove>
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function forRegister(int $registerId): array {
 		$qb = $this->db->getQueryBuilder();
@@ -78,7 +78,7 @@ class DocumentMoveMapper extends QBMapper {
 	 *
 	 * @return int The rows switched.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function switchRegister(int $registerId, DateTime $at): int {
 		$qb = $this->db->getQueryBuilder();
@@ -97,7 +97,7 @@ class DocumentMoveMapper extends QBMapper {
 	 *
 	 * @return array<int, true> Old node id => true.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function switchedOldIds(): array {
 		$qb = $this->db->getQueryBuilder();

@@ -183,7 +183,7 @@ describe('anonymisationDisclosure helpers', () => {
 
 describe('FileConfiguration malware scan state', () => {
 	/**
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	it('renders the scan state block at the top of the section, before the document store', () => {
 		const source = require('fs').readFileSync(require('path').join(__dirname, 'FileConfiguration.vue'), 'utf8')

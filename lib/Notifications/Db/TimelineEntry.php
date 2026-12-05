@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Notifications\Db;
 use DateTime;
 use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
+use stdClass;
 
 /**
  * TimelineEntry.
@@ -428,7 +429,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 */
 	private static function fieldsMap(?array $fields): array|\stdClass {
 		if ($fields === null || $fields === []) {
-			return new \stdClass();
+			return new stdClass();
 		}
 
 		return $fields;

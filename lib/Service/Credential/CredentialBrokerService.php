@@ -588,7 +588,7 @@ class CredentialBrokerService {
 	 * @throws CredentialAccessDeniedException When no reader is available or the reference is not usable.
 	 * @throws CredentialUpstreamException When the vault cannot give the secret.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-authorization-is-decided-before-an-outside-secret-is-read
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-authorization-is-decided-before-an-outside-secret-is-read
 	 */
 	private function outsideSecret(array $data, string $credentialId): string {
 		$custody = $this->outbound->outsideCustody;

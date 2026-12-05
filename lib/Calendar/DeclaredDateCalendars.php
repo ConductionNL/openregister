@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 class DeclaredDateCalendars {
 
@@ -83,7 +83,7 @@ class DeclaredDateCalendars {
 	 * @param VeventSearchShape               $shape       Reads a generated VEVENT as a search result.
 	 * @param LoggerInterface                 $logger      Logs what could not be read.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function __construct(
 		private readonly ObjectDateEventsSourceInterface $feed,
@@ -107,7 +107,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return bool True when the schema declares at least one date kind.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function declaresDates(Schema $schema, array $config): bool {
 		try {
@@ -130,7 +130,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return ObjectDateCalendar The calendar.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function schemaCalendar(Schema $schema, array $config, string $principalUri): ObjectDateCalendar {
 		return new ObjectDateCalendar(
@@ -156,7 +156,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return array<int, ObjectDateCalendar> The calendars.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function viewCalendars(string $principalUri): array {
 		$user = $this->principalUser(principalUri: $principalUri);
@@ -187,7 +187,7 @@ class DeclaredDateCalendars {
 	 *
 	 * @return array<int, array<string, mixed>> The search results.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
 	public function searchResults(ObjectDateCalendarScope $scope, CalendarSearchQuery $query): array {
 		$user = $this->principalUser(principalUri: $scope->principalUri);

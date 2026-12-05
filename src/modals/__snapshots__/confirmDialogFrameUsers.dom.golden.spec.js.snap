@@ -128,28 +128,28 @@ exports[`dialog application shows the busy state 1`] = `
 `;
 
 exports[`dialog clearCacheDialog asks 1`] = `
-"<x-ncdialog open="true" name="Clear Cache" noclose="false">
+"<x-ncdialog open="true" name="t:Clear cache" noclose="false">
   <slot-default>
     <div class="clear-cache-dialog">
       <div class="clear-cache-options">
-        <h3>🗑️ Clear Cache</h3>
-        <p class="warning-text"> Select the type of cache to clear. This action cannot be undone and may temporarily impact performance. </p>
+        <h3>🗑️ t:Clear cache</h3>
+        <p class="warning-text">t:Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.</p>
         <div class="cache-type-selection">
-          <h4>Cache Type:</h4>
+          <h4>t:Cache type:</h4>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
-            <slot-default> Clear All Cache (Recommended) </slot-default>
+            <slot-default>t:Clear all cache (recommended)</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="object">
-            <slot-default> Object Cache Only </slot-default>
+            <slot-default>t:Object cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="schema">
-            <slot-default> Schema Cache Only </slot-default>
+            <slot-default>t:Schema cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="facet">
-            <slot-default> Facet Cache Only </slot-default>
+            <slot-default>t:Facet cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="distributed">
-            <slot-default> Distributed Cache Only </slot-default>
+            <slot-default>t:Distributed cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -158,7 +158,7 @@ exports[`dialog clearCacheDialog asks 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Clear Cache</slot-default>
+          <slot-default> t:Clear cache</slot-default>
           <slot-icon>
             <x-delete size="20"></x-delete>
           </slot-icon>
@@ -181,28 +181,28 @@ exports[`dialog clearCacheDialog cancels 1`] = `
 `;
 
 exports[`dialog clearCacheDialog confirms 1`] = `
-"<x-ncdialog open="true" name="Clear Cache" noclose="false">
+"<x-ncdialog open="true" name="t:Clear cache" noclose="false">
   <slot-default>
     <div class="clear-cache-dialog">
       <div class="clear-cache-options">
-        <h3>🗑️ Clear Cache</h3>
-        <p class="warning-text"> Select the type of cache to clear. This action cannot be undone and may temporarily impact performance. </p>
+        <h3>🗑️ t:Clear cache</h3>
+        <p class="warning-text">t:Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.</p>
         <div class="cache-type-selection">
-          <h4>Cache Type:</h4>
+          <h4>t:Cache type:</h4>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
-            <slot-default> Clear All Cache (Recommended) </slot-default>
+            <slot-default>t:Clear all cache (recommended)</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="object">
-            <slot-default> Object Cache Only </slot-default>
+            <slot-default>t:Object cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="schema">
-            <slot-default> Schema Cache Only </slot-default>
+            <slot-default>t:Schema cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="facet">
-            <slot-default> Facet Cache Only </slot-default>
+            <slot-default>t:Facet cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="distributed">
-            <slot-default> Distributed Cache Only </slot-default>
+            <slot-default>t:Distributed cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -211,7 +211,7 @@ exports[`dialog clearCacheDialog confirms 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="false">
-          <slot-default> Clear Cache</slot-default>
+          <slot-default> t:Clear cache</slot-default>
           <slot-icon>
             <x-delete size="20"></x-delete>
           </slot-icon>
@@ -246,28 +246,28 @@ exports[`dialog clearCacheDialog dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog clearCacheDialog shows the busy state 1`] = `
-"<x-ncdialog open="true" name="Clear Cache" noclose="true">
+"<x-ncdialog open="true" name="t:Clear cache" noclose="true">
   <slot-default>
     <div class="clear-cache-dialog">
       <div class="clear-cache-options">
-        <h3>🗑️ Clear Cache</h3>
-        <p class="warning-text"> Select the type of cache to clear. This action cannot be undone and may temporarily impact performance. </p>
+        <h3>🗑️ t:Clear cache</h3>
+        <p class="warning-text">t:Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.</p>
         <div class="cache-type-selection">
-          <h4>Cache Type:</h4>
+          <h4>t:Cache type:</h4>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
-            <slot-default> Clear All Cache (Recommended) </slot-default>
+            <slot-default>t:Clear all cache (recommended)</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="object">
-            <slot-default> Object Cache Only </slot-default>
+            <slot-default>t:Object cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="schema">
-            <slot-default> Schema Cache Only </slot-default>
+            <slot-default>t:Schema cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="facet">
-            <slot-default> Facet Cache Only </slot-default>
+            <slot-default>t:Facet cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="distributed">
-            <slot-default> Distributed Cache Only </slot-default>
+            <slot-default>t:Distributed cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -276,7 +276,7 @@ exports[`dialog clearCacheDialog shows the busy state 1`] = `
           <slot-default>t:Cancel</slot-default>
         </x-ncbutton>
         <x-ncbutton variant="error" disabled="true">
-          <slot-default> Clearing...</slot-default>
+          <slot-default> t:Clearing…</slot-default>
           <slot-icon>
             <x-ncloadingicon size="20"></x-ncloadingicon>
           </slot-icon>
@@ -1430,48 +1430,48 @@ exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
 `;
 
 exports[`dialog schemaProperty asks 1`] = `
-"<x-ncdialog name="Verwijder Schema-eigenschap" size="small" noclose="true">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleren</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Verwijder</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-delete size="20"></x-delete>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Weet u zeker dat u <b>ISBN</b> permanent wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p>
+    <p>t:Are you sure you want to permanently delete <b>ISBN</b>? t:This action cannot be undone.</p>
   </slot-default>
 </x-ncdialog>"
 `;
 
 exports[`dialog schemaProperty blocked by objects that use it disables the confirm button 1`] = `
-"<x-ncdialog name="Verwijder Schema-eigenschap" size="small" noclose="true">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleren</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Verwijder</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-delete size="20"></x-delete>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Weet u zeker dat u <b>ISBN</b> permanent wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p>
+    <p>t:Are you sure you want to permanently delete <b>ISBN</b>? t:This action cannot be undone.</p>
     <x-ncnotecard type="warning">
       <slot-default>
-        <p> Meerdere objecten zullen niet beschikbaar zijn, omdat ze deze eigenschap gebruiken. </p>
+        <p>t:Several objects will become unavailable because they use this property.</p>
       </slot-default>
     </x-ncnotecard>
   </slot-default>
@@ -1495,10 +1495,10 @@ exports[`dialog schemaProperty cancels 1`] = `
 `;
 
 exports[`dialog schemaProperty confirms 1`] = `
-"<x-ncdialog name="Verwijder Schema-eigenschap" size="small" noclose="true">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Sluiten</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -1508,7 +1508,7 @@ exports[`dialog schemaProperty confirms 1`] = `
     <div>
       <x-ncnotecard type="success">
         <slot-default>
-          <p>Schema-eigenschap succesvol verwijderd</p>
+          <p>t:Schema property successfully deleted</p>
         </slot-default>
       </x-ncnotecard>
     </div>
@@ -1559,16 +1559,16 @@ exports[`dialog schemaProperty dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog schemaProperty reports a refusal 1`] = `
-"<x-ncdialog name="Verwijder Schema-eigenschap" size="small" noclose="true">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleren</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Verwijder</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-delete size="20"></x-delete>
       </slot-icon>
@@ -1578,7 +1578,7 @@ exports[`dialog schemaProperty reports a refusal 1`] = `
     <div>
       <x-ncnotecard type="error">
         <slot-default>
-          <p> Er is een fout opgetreden bij het verwijderen van de schema-eigenschap </p>
+          <p>t:An error occurred while deleting the schema property</p>
         </slot-default>
       </x-ncnotecard>
       <x-ncnotecard type="error">
@@ -1587,29 +1587,29 @@ exports[`dialog schemaProperty reports a refusal 1`] = `
         </slot-default>
       </x-ncnotecard>
     </div>
-    <p> Weet u zeker dat u <b></b> permanent wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p>
+    <p>t:Are you sure you want to permanently delete <b></b>? t:This action cannot be undone.</p>
   </slot-default>
 </x-ncdialog>"
 `;
 
 exports[`dialog schemaProperty shows the busy state 1`] = `
-"<x-ncdialog name="Verwijder Schema-eigenschap" size="small" noclose="true">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true">
   <slot-actions>
     <x-ncbutton disabled="true">
-      <slot-default> Annuleren</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Verwijder</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Weet u zeker dat u <b>ISBN</b> permanent wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p>
+    <p>t:Are you sure you want to permanently delete <b>ISBN</b>? t:This action cannot be undone.</p>
   </slot-default>
 </x-ncdialog>"
 `;

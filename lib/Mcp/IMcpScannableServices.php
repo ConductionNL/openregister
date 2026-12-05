@@ -7,9 +7,8 @@
  * expensive and fragile, so `#[McpTool]` discovery is opt-in: an app that
  * wants OpenRegister to scan its own service classes for `#[McpTool]`
  * methods registers an implementation of this interface under the alias key
- * `OCA\OpenRegister\Mcp\IMcpScannableServices::<appId>` (mirrors the existing
- * `OCA\OpenRegister\Mcp\IMcpToolProvider::<appId>` per-app discovery
- * convention — see {@see \OCA\OpenRegister\Mcp\PerAppMcpProviderProbe::buildMcpProviderCandidates()}).
+ * `OCA\OpenRegister\Mcp\IMcpScannableServices::<appId>`. Hand-written tool
+ * providers are announced on {@see RegisterMcpToolProvidersEvent} instead.
  *
  * This is the PROVISIONAL resolution of design.md's "Discovery scope"
  * DEFERRED_QUESTION — the design lists a DI-declared scannable-service list
