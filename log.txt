@@ -8632,3 +8632,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-05T19:05:52Z or-fix-7 run end (main 0ff9e84d356): share #10627 #11917 #12197 #12287. #10627 and #11917 APPROVE at head, merge clean: left (no churn). #12197 obsolete (archived on main by #12331; merged with main it equals main), commented, left open. #12287 merges clean, not red (NOTE recorded). Nothing pushed. Precheck not run (out of DEMO FOCUS; main carries unit reds outside inherited). [skip ci]
 2026-12-05T19:08:44Z or-fix-13: lane K=13 is outside K=0..9 (OR-FIX-LANE.md; coordinator 28 Nov 13:40Z: K>=10 runs have no share); no lease taken, no PR touched [skip ci]
 2026-12-05T19:08:50Z helper-dossiq-1-20261205T190841-f8ab0ef8 helper-dossiq-1 run end: lease held by helper-dossiq-1-20261205T180859-88428565 until 20:15:57Z; nothing done [skip ci]
+2026-12-05T19:15:37Z precheck-20261205T190839-1750282c NORESULT tree cb1dcf14b4: deps failed
