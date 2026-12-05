@@ -15,7 +15,9 @@ It builds three worlds through the real routes and the real background jobs:
   2. a list dispatched while the endpoint is unreachable: attempt 1 fails and is
      rescheduled, the endpoint comes back, attempt 2 completes; and a second
      list that stays unreachable with the attempt cap at 2, so it escalates;
-  3. the proof of world 1's zip list, then the source record is destroyed.
+  3. the proof of world 1's zip list, then the source record is destroyed;
+and one list left in review, which the Newman collection
+openregister-edepot-transfers.postman_collection.json reads.
 Lists are drawn up the way an archivist does it: a destruction list entry is
 answered with "transfer". It prints the export lines the spec reads.
 Fictitious data only; the previous e-Depot and archival settings are restored.
@@ -114,8 +116,8 @@ archival = dict(previous_archival, destructionListRegister=lists[0], destruction
 call("PATCH", "/settings/archival", archival, expect=200)
 
 
-def transfer_list(title):
-    """One record kept permanently, drawn onto a transfer list and approved."""
+def transfer_list(title, approve=True):
+    """One record kept permanently, drawn onto a transfer list and, unless told otherwise, approved and dispatched."""
     _, record = call("POST", f"/objects/{dossiers[0]}/{dossiers[1]}", {"title": title}, expect=201)
     _, review = call("POST", f"/objects/{lists[0]}/{lists[1]}", {
         "status": "in_review", "createdBy": "e2e", "createdAt": "2026-12-05T00:00:00Z",
@@ -127,6 +129,8 @@ def transfer_list(title):
                        {"answer": "transfer", "reason": "Blijvend bewaren, naar het e-depot"}, expect=200)
     list_uuid = answered["decision"]["transferListUuid"]
     call("GET", f"/transfers/{list_uuid}", expect=200)
+    if approve is False:
+        return list_uuid, record["id"]
     status, _ = call("POST", "/transfers", {"transferListUuid": list_uuid})
     assert status == 409, f"an unapproved list must be refused, got {status}"
     assert execution_jobs(list_uuid) == [], "a refused list must queue nothing"
@@ -161,6 +165,9 @@ try:
     edepot(endpointUrl=STAND_IN)
     run_execution(retry_list)
 
+    # A list left in review, for the Newman refusal.
+    review_list, _ = transfer_list("Bezwaar 2019/305", approve=False)
+
     # 3. The proof, then the source record is destroyed by the destruction workflow.
     _, record = call("GET", f"/objects/{dossiers[0]}/{dossiers[1]}/{zip_record}", expect=200)
     proof = (record["@self"].get("retention") or {}).get("transferProof")
@@ -189,6 +196,7 @@ finally:
         occ("config:app:delete", "openregister", "organisation_identifier")
 
 print(f"export OR_EDEPOT_ZIP_FIXTURE={zip_list}")
+print(f"export OR_EDEPOT_REVIEW_FIXTURE={review_list}")
 print(f"export OR_EDEPOT_BAGIT_FIXTURE={bag_list}")
 print(f"export OR_EDEPOT_RETRY_FIXTURE={retry_list}")
 print(f"export OR_EDEPOT_ESCALATE_FIXTURE={escalate_list}")
