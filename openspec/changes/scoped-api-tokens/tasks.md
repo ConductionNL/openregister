@@ -178,9 +178,10 @@
 - [x] 4.2a 25 unit tests: every refusal, the intersection, the schema outside
       scope, the expired token, the forged marker, the unreadable marker, the
       marker as a control key, and the two bypasses. Three mutation checks.
-- [ ] 4.2b List filtering end to end, `actorVia`, and Newman with a real
+- [x] 4.2b List filtering end to end, `actorVia`, and Newman with a real
       scoped token: all need an instance.
       - 2026-12-05 (or-12): list filtering end to end and `actorVia` through `whoami` are proven by `scoped-token.spec.ts` (4.1). Left: the Newman sequence, which is W.1.
+      - 2026-12-05 (or-12): the Newman sequence is W.1's collection, green live (see W.1).
 
 ## Discovery cluster 40
 
@@ -222,7 +223,8 @@
 
 ## Woo programme amendment (row 12.19; 12.20 and 13.11 moved to `scoped-api-tokens-machine-callers`)
 
-- [ ] W.1 Row 12.19 through the route, once 1.1d and 2.1c are done: a Newman sequence in `tests/newman/` issues a Consumer grant of `read` on schema `zaak` with `match` on `leverancier`, lists (only matching rows), reads a non-matching row (404) and attempts a `PUT` (403). Verify: the sequence fails on today's `development` at the list step (the match is not evaluated) and passes after.
+- [x] W.1 Row 12.19 through the route, once 1.1d and 2.1c are done: a Newman sequence in `tests/newman/` issues a Consumer grant of `read` on schema `zaak` with `match` on `leverancier`, lists (only matching rows), reads a non-matching row (404) and attempts a `PUT` (403). Verify: the sequence fails on today's `development` at the list step (the match is not evaluated) and passes after.
+      - 2026-12-05 (or-12): `tests/newman/openregister-scoped-token-row-condition.postman_collection.json`, 18 requests, 15 assertions, 0 failed on a live Nextcloud 34 + PostgreSQL 16 (OpenRegister main 723bae8f): the list holds only the `leverancier` match, the other row reads 404, the PUT is 403. The grant sits on a personal token (app password): OpenRegister's own routes authenticate no Consumer (that route is integriq's endpoint runtime, which binds the same `TokenGrant` through `TokenGrantSource::bindFromConsumer`). The fails-before half is carried by 1.1d's unit tests (`TokenGrantRowConditionTest`, `PermissionHandlerTokenRowConditionTest`); the evaluator has been on main since 1.1d, so there is no pre-change route to replay.
 
 ## V. Verification and done
 
