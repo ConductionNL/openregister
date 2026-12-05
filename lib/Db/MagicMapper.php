@@ -1665,7 +1665,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @throws RuntimeException When the count query does not answer with a number.
 	 * @throws Exception        When the count query fails.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function countObjectsOrFail(array $query, Register $register, Schema $schema): int {
 		return $this->countOrFailIn(table: new RegisterSchema(register: $register, schema: $schema), query: $query);
@@ -1679,7 +1679,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return int Count of matching objects.
 	 * @throws RuntimeException When the count query did not answer with a number.
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function countOrFailIn(RegisterSchema $table, array $query): int {
 		$register = $table->register;
@@ -1706,7 +1706,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return MagicTableTarget|null The register, schema and table name, or null when there is no table and magic mapping is off (count 0).
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	private function resolveCountTable(Register $register, Schema $schema): ?MagicTableTarget {
 		if ($this->ensureTableWhenMagicEnabled(register: $register, schema: $schema) === false) {
@@ -1731,7 +1731,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return mixed The handler's answer: an integer when the count was made.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	private function runCountQuery(array $query, MagicTableTarget $target): mixed {
 		// Add _count flag to use MagicSearchHandler with RBAC and multi-tenancy filters.

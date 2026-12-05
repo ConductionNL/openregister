@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/design.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/design.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Opis\JsonSchema\Format;
  * Registered with the object validator as `email`, in place of the opis
  * built-in, so a form field and a direct API save are judged alike.
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/design.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/design.md
  * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
  */
 class EmailFormat implements Format {
@@ -57,7 +57,7 @@ class EmailFormat implements Format {
 	 *
 	 * @return bool True for a string that is an e-mail address.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/design.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/design.md
 	 */
 	public function validate(mixed $data): bool {
 		return is_string($data) === true && self::isValid(value: $data) === true;
@@ -70,7 +70,7 @@ class EmailFormat implements Format {
 	 *
 	 * @return bool True when it is.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/design.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/design.md
 	 */
 	public static function isValid(string $value): bool {
 		if (filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
