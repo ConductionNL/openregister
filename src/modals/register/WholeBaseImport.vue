@@ -192,11 +192,45 @@
 				</ul>
 			</NcNoteCard>
 
+			<NcNoteCard v-if="rolledBack" type="success">
+				<p data-test="base-rolled-back">
+					{{ t('openregister', 'The import was rolled back. Records removed: {count}', { count: rolledBack.deleted }) }}
+				</p>
+			</NcNoteCard>
+
 			<p class="wholeBaseFootnote">
 				{{ t('openregister', 'The task runs in the background.') }}
+				<template v-if="rollbackPossible">
+					{{ t('openregister', 'Rolling back is possible until 7 days after the task finished.') }}
+				</template>
+			</p>
+
+			<p v-if="confirmingRollback" class="wholeBaseConfirmRollback" data-test="base-rollback-confirm">
+				{{ t('openregister', 'Remove the records this import created? Updated records, the register and its types stay.') }}
 			</p>
 
 			<div class="wholeBaseActions">
+				<template v-if="rollbackPossible">
+					<NcButton
+						v-if="!confirmingRollback"
+						:disabled="busy"
+						data-test="base-rollback"
+						@click="confirmingRollback = true">
+						{{ t('openregister', 'Roll back') }}
+					</NcButton>
+					<template v-else>
+						<NcButton :disabled="busy" @click="confirmingRollback = false">
+							{{ t('openregister', 'Cancel') }}
+						</NcButton>
+						<NcButton
+							variant="error"
+							:disabled="busy"
+							data-test="base-rollback-do"
+							@click="rollBack">
+							{{ t('openregister', 'Roll back') }}
+						</NcButton>
+					</template>
+				</template>
 				<NcButton :disabled="!finished" @click="$emit('close')">
 					{{ t('openregister', 'Close') }}
 				</NcButton>
@@ -221,6 +255,7 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch, NcNoteCard } from '@nextcloud/vue'
 import {
 	BASE_PRODUCTS,
+	canRollBack,
 	isFinished,
 	jobProgress,
 	jobTables,
@@ -258,6 +293,7 @@ export default {
 			scope: 'all',
 			job: null,
 			startedAt: null,
+			confirmingRollback: false,
 			busy: false,
 			error: null,
 			timer: null,
@@ -391,6 +427,24 @@ export default {
 		},
 
 		/**
+		 * Whether the finished import can still be rolled back.
+		 *
+		 * @return {boolean}
+		 */
+		rollbackPossible() {
+			return canRollBack(this.job)
+		},
+
+		/**
+		 * The rollback the job records, or null.
+		 *
+		 * @return {object|null} at, by, deleted and skipped
+		 */
+		rolledBack() {
+			return this.job?.report?.rolledBack || null
+		},
+
+		/**
 		 * Whether the import has stopped.
 		 *
 		 * @return {boolean}
@@ -468,6 +522,17 @@ export default {
 				this.job = response.data
 				this.startedAt = new Date()
 				this.startPolling()
+			})
+		},
+
+		/**
+		 * Roll the finished import back: the objects it created are removed.
+		 */
+		async rollBack() {
+			await this.call(async () => {
+				const response = await axios.post(generateUrl('/apps/openregister/api/import-previews/base/{id}/rollback', { id: this.job.id }))
+				this.job = response.data
+				this.confirmingRollback = false
 			})
 		},
 
@@ -701,6 +766,11 @@ export default {
 	background: var(--color-main-background);
 	border: 1px solid var(--color-error);
 	color: var(--color-error-text);
+}
+
+.wholeBaseConfirmRollback {
+	margin: 0;
+	font-weight: 600;
 }
 
 .wholeBaseActions {
