@@ -97,6 +97,11 @@ class WriteRoutesRequireRequestTokenTest extends TestCase {
 			$classes[$class[1]]        ??= $fqcn;
 		}
 
+		foreach (ControllerSources::RUNTIME_ALIASES as $alias => $target) {
+			$short = substr($alias, (strrpos($alias, '\\') + 1), -strlen('Controller'));
+			$classes[$short] ??= $target;
+		}
+
 		return $classes;
 	}//end controllerClasses()
 

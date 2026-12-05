@@ -27,6 +27,16 @@ use RecursiveIteratorIterator;
 final class ControllerSources
 {
     /**
+     * Controllers Nextcloud reaches through a class_alias made at registration, not a file of their own.
+     *
+     * `Application::register()` aliases `Controller\StoreController` at the engine's GenericStoreController
+     * (`Bootstrap::aliasStoreController()`), the binding every leaf app gets for the store routes.
+     */
+    public const RUNTIME_ALIASES = [
+        'OCA\\OpenRegister\\Controller\\StoreController' => 'OCA\\OpenRegister\\AppHost\\Controller\\GenericStoreController',
+    ];
+
+    /**
      * The controller directories: lib/Controller and lib/<Component>/Controller.
      *
      * @return list<string>

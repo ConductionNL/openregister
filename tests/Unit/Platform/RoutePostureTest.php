@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Platform;
 
 use OCA\OpenRegister\AppInfo\ClassAliasMap;
+use OCA\OpenRegister\Tests\Unit\Architecture\ControllerSources;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -291,7 +292,7 @@ final class RoutePostureTest extends TestCase {
 			}
 		}
 
-		return ($aliases[$class] ?? $class);
+		return (ControllerSources::RUNTIME_ALIASES[$class] ?? $aliases[$class] ?? $class);
 	}//end controllerClass()
 
 	/**
