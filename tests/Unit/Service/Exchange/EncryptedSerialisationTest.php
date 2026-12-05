@@ -84,7 +84,7 @@ class EncryptedSerialisationTest extends TestCase {
 	}
 
 	public function testAnEncryptedSetCarriesTheOpenedValue(): void {
-		$set = $this->serialiser()->serialise(encrypted: true);
+		$set = $this->serialiser()->serialiseEncrypted();
 
 		$this->assertSame('123456782', $set['registers']['dossiers']['components']['objects'][0]['bsn']);
 		$this->assertSame([], $set['omittedFields']);

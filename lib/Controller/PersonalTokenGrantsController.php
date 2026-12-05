@@ -42,10 +42,7 @@ use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCP\AppFramework\Controller;
-use OCA\OpenRegister\Exception\GrantExceedsGranterException;
-use OCA\OpenRegister\Service\Authorization\GrantCeiling;
-use OCA\OpenRegister\Service\Authorization\GrantedRight;
-use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\OpenRegister\Service\Authorization\TokenGrantCeiling;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -67,13 +64,13 @@ class PersonalTokenGrantsController extends Controller {
 	 * @param IRequest                    $request     The request.
 	 * @param IUserSession                $userSession The calling user.
 	 * @param PersonalTokenGrantsServices $services    Store, binder, grant source, validator and catalogue.
-	 * @param GrantCeiling|null           $ceiling     Refuses a grant beyond the issuer's own rights (REQ-RAH-002).
+	 * @param TokenGrantCeiling|null      $ceiling     Refuses a grant beyond the issuer's own rights (REQ-RAH-002).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly PersonalTokenGrantsServices $services,
-		private readonly ?GrantCeiling $ceiling=null,
+		private readonly ?TokenGrantCeiling $ceiling=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -161,12 +158,6 @@ class PersonalTokenGrantsController extends Controller {
 	/**
 	 * Refuse a token grant that names a verb on a schema the issuer does not hold there.
 	 *
-	 * Every verb is judged on every schema the grant names, through the one
-	 * GrantCeiling check (rights-administration-hardening REQ-RAH-002). A grant
-	 * that names no schema reaches only what its user may do at request time,
-	 * so it gives nothing beyond the issuer and is not judged. Nothing is
-	 * stored on refusal.
-	 *
 	 * @param array<string, mixed> $grant The grant as sent.
 	 *
 	 * @return JSONResponse|null A 403 naming every excess right, or null when the grant may be stored.
@@ -174,53 +165,13 @@ class PersonalTokenGrantsController extends Controller {
 	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function grantCeilingRefusal(array $grant): ?JSONResponse {
-		$slugs = array_values(array_filter((array)($grant['schemas'] ?? []), 'is_string'));
-		$verbs = array_values(array_unique(array_filter((array)($grant['verbs'] ?? []), 'is_string')));
-		if ($slugs === [] || $verbs === []) {
+		$body = ($this->ceiling ?? new TokenGrantCeiling())->refusal(issuer: $this->userSession->getUser(), grant: $grant);
+		if ($body === null) {
 			return null;
 		}
 
-		$granter = $this->userSession->getUser();
-		try {
-			if ($granter === null || $this->ceiling === null || $this->services->schemas === null) {
-				// No check to ask: refused, never stored on a guess.
-				throw new GrantExceedsGranterException(
-					excess: array_map(static fn (string $verb): array => ['register' => null, 'schema' => null, 'action' => $verb], $verbs)
-				);
-			}
-
-			$this->ceiling->assertWithin(granter: $granter, grants: $this->grantedRights(slugs: $slugs, verbs: $verbs));
-		} catch (GrantExceedsGranterException $refusal) {
-			return new JSONResponse(data: $refusal->body(), statusCode: Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
+		return new JSONResponse(data: $body, statusCode: Http::STATUS_FORBIDDEN);
 	}//end grantCeilingRefusal()
-
-	/**
-	 * Every verb on every named schema that exists; a schema that does not exist reaches nothing.
-	 *
-	 * @param array<int, string> $slugs The schema slugs the grant names.
-	 * @param array<int, string> $verbs The verbs it gives.
-	 *
-	 * @return array<int, GrantedRight> The rights to judge.
-	 */
-	private function grantedRights(array $slugs, array $verbs): array {
-		$grants = [];
-		foreach ($slugs as $slug) {
-			try {
-				$schema = $this->services->schemas->find(id: $slug, _rbac: false, _multitenancy: false);
-			} catch (DoesNotExistException $e) {
-				continue;
-			}
-
-			foreach ($verbs as $verb) {
-				$grants[] = new GrantedRight(schema: $schema, action: $verb);
-			}
-		}
-
-		return $grants;
-	}//end grantedRights()
 
 	/**
 	 * Take the grant off one of the caller's tokens.

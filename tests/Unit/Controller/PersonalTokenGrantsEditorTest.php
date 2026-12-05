@@ -142,7 +142,7 @@ class PersonalTokenGrantsEditorTest extends TestCase {
 			$this->preview
 		);
 
-		return new PersonalTokenGrantsController($request, $session, $services, $this->ceilingAllowingEverything());
+		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling($this->ceilingAllowingEverything(), $this->schemas));
 	}//end controller()
 
 	/**

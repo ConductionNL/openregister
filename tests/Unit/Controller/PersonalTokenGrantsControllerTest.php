@@ -131,7 +131,7 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 			schemas: $schemas
 		);
 
-		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groups, permissions: $permissions));
+		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling(new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groups, permissions: $permissions), $schemas));
 	}//end controller()
 
 	private static function validGrant(string $expiresAt = '+30 days'): array {

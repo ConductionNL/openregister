@@ -56,6 +56,13 @@ class GrantCeilingCoverageTest extends TestCase {
 	];
 
 	/**
+	 * Services a grant write may hand the judgement to: short class name => method that must reach the ceiling.
+	 */
+	private const CEILING_SERVICES = [
+		'TokenGrantCeiling' => 'refusal',
+	];
+
+	/**
 	 * Write routes that match the name filter but grant no register or schema right, each with why.
 	 */
 	private const NOT_A_RIGHTS_GRANT = [
@@ -150,6 +157,14 @@ class GrantCeilingCoverageTest extends TestCase {
 		$body          = $this->body(class: $class, method: $method);
 		if (str_contains($body, '->assertWithin(') === true) {
 			return true;
+		}
+
+		foreach (self::CEILING_SERVICES as $service => $serviceMethod) {
+			if (str_contains($body, $service) === true && str_contains($body, '->'.$serviceMethod.'(') === true
+				&& $this->reachesTheCeiling(class: 'OCA\\OpenRegister\\Service\\Authorization\\'.$service, method: $serviceMethod, seen: []) === true
+			) {
+				return true;
+			}
 		}
 
 		preg_match_all(pattern: '/\$this->([a-zA-Z0-9_]+)\(/', subject: $body, matches: $calls);
