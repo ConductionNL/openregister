@@ -2,7 +2,7 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ImportRegister from './ImportRegister.vue'
 import WholeBaseImport from './WholeBaseImport.vue'
-import { canRollBack, isFinished, jobProgress, jobTables, planRows, policyFor, tableOutcomes } from './wholeBase.js'
+import { canRollBack, isFinished, jobProgress, jobTables, planRows, policyFor, tableOutcomes, viewCount } from './wholeBase.js'
 
 // The "Whole base" option of the import screen (REQ-IPC-006, task 8.4), as its board draws it (REQ-WBB-001).
 
@@ -240,6 +240,64 @@ describe('WholeBaseImport', () => {
 		expect(wrapper.find('.note-error').text()).toContain('Import failed: slug taken')
 		expect(axios.post.mock.calls[1][1].get('policy')).toBe('upsert')
 		expect(axios.post.mock.calls[1][1].get('trial')).toBe('false')
+	})
+})
+
+describe('taking the base\'s views over (task 3.1)', () => {
+	const WITH_VIEWS = { ...PLAN, views: { Wijken: [], Meldingen: ['Alle meldingen', 'Per wijk'] } }
+
+	beforeEach(() => {
+		axios.post.mockReset()
+		axios.get.mockReset()
+	})
+
+	async function readAndConfirm(wrapper, untick) {
+		const file = new File(['{}'], 'base.json', { type: 'application/json' })
+		const input = wrapper.find('[data-test="base-file"]')
+		Object.defineProperty(input.element, 'files', { value: [file] })
+		await input.trigger('change')
+		await wrapper.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+		if (untick) {
+			await wrapper.find('[data-test="base-take-views"] input').setValue(false)
+		}
+		await wrapper.find('[data-test="base-confirm"]').trigger('click')
+		await flushPromises()
+	}
+
+	it('counts the views of every table', () => {
+		expect(viewCount(WITH_VIEWS)).toBe(2)
+		expect(viewCount(PLAN)).toBe(0)
+		expect(viewCount(null)).toBe(0)
+	})
+
+	it('offers the views with their count, sends them and says how many were saved', async () => {
+		axios.post
+			.mockResolvedValueOnce({ data: WITH_VIEWS })
+			.mockResolvedValueOnce({ data: { id: 9, state: 'completed', report: { tables: [], views: { saved: 2, failed: 0, ids: [1, 2] } } } })
+		const wrapper = mount(WholeBaseImport)
+		await readAndConfirm(wrapper, false)
+
+		expect(axios.post.mock.calls[1][1].get('views')).toBe('true')
+		expect(wrapper.find('[data-test="base-views-saved"]').text()).toBe('Saved views: 2')
+	})
+
+	it('sends no views when the box is unticked, and offers none for a base without views', async () => {
+		axios.post.mockResolvedValueOnce({ data: WITH_VIEWS }).mockResolvedValueOnce({ data: { id: 9, state: 'completed', report: { tables: [] } } })
+		const wrapper = mount(WholeBaseImport)
+		await readAndConfirm(wrapper, true)
+		expect(axios.post.mock.calls[1][1].get('views')).toBe('false')
+
+		axios.post.mockReset()
+		axios.post.mockResolvedValueOnce({ data: PLAN })
+		const other = mount(WholeBaseImport)
+		const file = new File(['{}'], 'base.json', { type: 'application/json' })
+		const input = other.find('[data-test="base-file"]')
+		Object.defineProperty(input.element, 'files', { value: [file] })
+		await input.trigger('change')
+		await other.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+		expect(other.find('[data-test="base-take-views"]').exists()).toBe(false)
 	})
 })
 

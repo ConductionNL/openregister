@@ -18,8 +18,9 @@ Board: `screens-src/zuiddrecht/OrImport.dc.html` (design-system main), panel "Ee
 
 ## 3. Options
 
-- [ ] 3.1 "Weergaven overnemen als opgeslagen weergaven" (count from the read).
-  - Open (5 Dec, or-x5): the export readers do not read views, so there is no count to show; the option is left off the screen until they do.
+- [x] 3.1 "Weergaven overnemen als opgeslagen weergaven" (count from the read).
+  - 5 Dec (or-x5): the Baserow, Airtable and NocoDB readers keep each table's record views (forms left out; NocoDB's numeric type 1 is a form); the plan lists them per table and the option shows "Weergaven uit {product} als opgeslagen weergaven overnemen ({count})" only when there are any, ticked by default, above the update checkbox as on the board. `views=true` on confirmBase makes `BaseImportViews` save one private view per source view, owned by the importer, over the table's new type; the finished task says "Opgeslagen weergaven: n". DECISION or-x5: the source view's filters, sorts, hidden fields and layout are not carried (each product describes them in its own terms; a view that shows every record is safer than one that silently drops some). BaseImportViewsTest, reader tests (3 products), BaseImportRunTest, Jest 14 green; live on Nextcloud 34 + PostgreSQL 16: Baserow fixture read with views Taken: Alle taken, Per status; import saved 2 views over the Taken type; e2e `import-base.spec.ts` 3/3 green.
+
 - [x] 3.2 The conflict policy as the board's checkbox "Bestaande records met hetzelfde kenmerk bijwerken in plaats van dubbel maken", translated; no raw policy ids in the UI.
   - 5 Dec (or-x5): ticked sends `upsert`, unticked `create-only`; Jest and the live e2e assert no policy id is shown.
 - [x] 3.3 "Alles importeren in één keer" or "Eerst een proefimport van 100 rijen".
