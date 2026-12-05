@@ -262,7 +262,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/matrix-handle-for-schemas-that-declare-it/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-matrix-handle-for-schemas-that-declare-it/specs/rbac-scopes/spec.md
 	 */
 	public function testHandleStaysHandleWhenTheSchemaDeclaresIt(): void {
 		$compiler = new DepartmentMatrixCompiler(declaredActions: ['handle']);
