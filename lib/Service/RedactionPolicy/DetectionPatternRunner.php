@@ -52,8 +52,8 @@ final class DetectionPatternRunner {
 	 * @param array<int, array<string, mixed>> $patterns The detectionPattern objects, each with its `slug`.
 	 * @param string                           $text     The document text.
 	 *
-	 * @return array{detections: array<int, array{entityType: string, text: string, start: int, end: int, confidence: float, detectionMethod:
-	 *                           string, bases: array<int, string>}>, failed: array<string, string>}
+	 * @return array{detections: array<int, array{entityType: string, text: string, start: int, end: int, confidence: float,
+	 *                           detectionMethod: string, bases: array<int, string>}>, failed: array<string, string>}
 	 *         The detections in pattern then text order, and the slugs that could not run with why.
 	 *
 	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
