@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ class Version1Date20260706000000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The updated schema, or null if no changes.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
