@@ -99,6 +99,7 @@ class FlowRunSignalService implements FlowRunSignalInterface {
 	 *
 	 * @spec openspec/specs/flow-engine-consumer-seams/spec.md#requirement-a-server-side-signal-passes-the-same-guard-as-the-http-resume
 	 */
+	#[\Override]
 	public function answerByUuid(string $runUuid, RunSignal $signal): FlowRun {
 		try {
 			$run = $this->mapper->findByUuid($runUuid);
@@ -126,6 +127,7 @@ class FlowRunSignalService implements FlowRunSignalInterface {
 	 *
 	 * @spec openspec/specs/flow-engine-consumer-seams/spec.md#requirement-a-server-side-signal-passes-the-same-guard-as-the-http-resume
 	 */
+	#[\Override]
 	public function answer(FlowRun $run, RunSignal $signal): FlowRun {
 		$actor = $signal->actor();
 		if ($this->assignees->mayAnswer(run: $run, signal: $signal) === false) {

@@ -1940,7 +1940,7 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @return Schema The schema or null if not found
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function getSchemaBySlug(string $slug, ?Register $register = null): Schema {
 		// NO ERROR SUPPRESSION: Let schema lookup errors bubble up immediately!
