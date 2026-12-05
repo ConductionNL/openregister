@@ -47,7 +47,7 @@ use OCP\AppFramework\Db\Entity;
  * @method void setSha256(string $sha256)
  * @method int getPartSize()
  * @method void setPartSize(int $partSize)
- * @method string getReceived()
+ * @method string|null getReceived()
  * @method void setReceived(string $received)
  * @method DateTime|null getExpiresAt()
  * @method void setExpiresAt(?DateTime $expiresAt)
@@ -110,11 +110,14 @@ class UploadSession extends Entity {
 	protected int $partSize = 0;
 
 	/**
-	 * The received part numbers, as a JSON list.
+	 * The received part numbers, as a JSON list; null until set.
 	 *
-	 * @var string
+	 * Null, not '[]': Entity's setter ignores a value equal to the current one, so a '[]' default
+	 * kept setReceived('[]') out of the insert and the row came back NULL.
+	 *
+	 * @var string|null
 	 */
-	protected string $received = '[]';
+	protected ?string $received = null;
 
 	/**
 	 * When the session expires unless a part arrives first.
@@ -200,7 +203,7 @@ class UploadSession extends Entity {
 	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
 	 */
 	public function receivedParts(): array {
-		$decoded = json_decode($this->received, true);
+		$decoded = json_decode(($this->received ?? '[]'), true);
 		if (is_array($decoded) === false) {
 			return [];
 		}
