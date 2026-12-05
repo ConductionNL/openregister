@@ -6,3 +6,5 @@ PHASE 1 BUILD
 - 2026-12-05T07:27:22Z berichtenbox-digital-post-adapter: follow-ups recorded (#4311); task 8 + dossiq follow-up blocked (procurement, OR issueSigningMaterial). intake-channels-beyond-mail: task 6 decided (#4312), all ticked. connectors-course-marketplace task 6: blocked by build decision 57 / platform-connector-set-sharing Q7 (not to be built).
 - 2026-12-05T07:30:05Z decidesk-ris-import-go-investigation: desk research (#4313), blocked on GO vendor API access. native-data-gathering-provider: BWB + GitHub drafts ported (#4314), all ticked.
 - 2026-12-05T07:31:37Z sources-database-adapter: REQ-DIC-002 moved to new change data-infra-connector-manifest-entries (#4315), all ticked. statutory-gateways 3/6: blocked (statutory endpoints unknown; external ZGW adapter not landed).
+- 2026-12-05T07:34:28Z harden-scim: N/A boxes ticked (#4316), manual pass open for a person. idp-broker-yivi-route: D5 redone to the board (#4317). sandboxed-tenant-scripts: not built (Ruben DECISIONS row 36 'later, sandboxed'; security design for a dedicated run). BUILD done for everything buildable.
+PHASE 2 BOARD COMPARISON
