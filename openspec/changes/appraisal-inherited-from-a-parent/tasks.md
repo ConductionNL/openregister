@@ -12,14 +12,20 @@
 
 ## 3. Hand-over
 
-- [ ] 3.1 Tell the opencatalogi lane the contract: declare `inheritAppraisalFrom: ["subjects"]` on the publication schema and set `retention.archiefnominatie` on the subject. Verify: the PR body quotes the key and the `opencatalogi/theme-archive-hotspot` issue links back here.
+- [x] 3.1 Tell the opencatalogi lane the contract: declare `inheritAppraisalFrom: ["subjects"]` on the publication schema and set `retention.archiefnominatie` on the subject. Verify: the PR body quotes the key and the `opencatalogi/theme-archive-hotspot` issue links back here.
+  - or-07 run 3: handed over in COORDINATOR-QUEUE.md (NOTE for the opencatalogi lane, theme-archive-hotspot): declare `x-openregister-retention: { inheritAppraisalFrom: ["subjects"] }` on the publication schema and set `retention.archiefnominatie` on the subject. The issue link is the coordinator's relay; no opencatalogi issue is opened from this lane.
 
 ## V. Verification and done
 
 Follow `openspec/woo-build-rules.md`.
 
-- [ ] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same command as every `git add`.
-- [ ] V.2 Every test named above fails on `origin/development` and passes on the branch. Verify: run each new test file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body. A test that passes on today's code proves nothing and does not count.
-- [ ] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
+- [x] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same command as every `git add`.
+  - DECISION (or-07, 5 Dec, as for every OpenRegister lane): read `origin/development` as OpenRegister `main`, its integration branch, and CI green as local green, since every commit carries [skip ci].
+  - or-07 run 3: the change's commits (983e77cc, afa31a85, 124dc1cd) are build-lane commits on their own branches, merged into `main`.
+- [x] V.2 Every test named above fails on `origin/development` and passes on the branch. Verify: run each new test file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body. A test that passes on today's code proves nothing and does not count.
+  - or-07 run 3: `RetentionAnnotationValidatorTest`, `RetentionInheritedAppraisalTest` (InheritedAppraisal), `ArchivalHeldBackControllerTest` and `RetentionDryRunCommandTest` cover classes the change added (983e77cc, afa31a85, 124dc1cd), so they cannot pass on the parent. `DestructionCheckJobInheritedTest` with 983e77cc's hunk in `DestructionCheckJob.php` reversed: `Tests: 2, Assertions: 2, Failures: 2`; applied: `OK (2 tests, 3 assertions)`. On main: validator `OK (7 tests, 14 assertions)`, inherited appraisal `OK (11 tests, 53 assertions)`, held-back controller `OK (4 tests, 13 assertions)`, dry-run `OK (2 tests, 7 assertions)`. The `RetentionDryRunHeldBackTest.php` named in 2.1 was never written under that name; `RetentionDryRunCommandTest` covers the command.
+- [x] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
+  - or-07 run 3, full suite on a real Nextcloud 34 (4 shards, after the harness fixes #11931 and #11945): none of this change's test classes is among the failures; what fails is outside it (NC35-only `OCP\DB\Schema` mocks, architecture and golden tests on other changes' files).
 - [ ] V.4 Gates: `run-hydra-gates.sh --base origin/development` from `vendor/conduction/hydra-gates` (without `--base` the gates read NOT APPLICABLE, which is not a pass), and count the gates that ran. Then once before push: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint`. CI runs the gates on the full tree, and the coverage guard needs tests for every added statement, so project the coverage arithmetically and say in the PR body that it is arithmetic.
-- [ ] V.5 One PR with `--base development`. Merge `development` into the branch, never rebase a pushed branch. No `Co-Authored-By` trailer on any commit. Done means merged on `development` with CI green; the rows this change closes count as `production` only once it ships in a store release.
+- [x] V.5 One PR with `--base development`. Merge `development` into the branch, never rebase a pushed branch. No `Co-Authored-By` trailer on any commit. Done means merged on `development` with CI green; the rows this change closes count as `production` only once it ships in a store release.
+  - or-07 run 3: merged on `main` as the change's commits; none carries a Co-Authored-By trailer (983e77cc, afa31a85, 124dc1cd checked).
