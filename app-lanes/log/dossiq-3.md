@@ -75,3 +75,4 @@ DONE
 - 2026-12-05T18:36:51Z OVERFLOW openregister/stored-decision-tables 1.5 left untouched: or-11 holds the lease since 18:30Z (taken after this lane released it). No branch pushed.
 - 2026-12-05T18:38:20Z MERGED portaliq#3661 (archive a-resident-opts-in-to-news) and portaliq#3664 (archive portal-start-measures), merged by the coordinator from the MERGE PLEASE queue. Still queued: thematiq#3007 then portaliq#3713.
 - 2026-12-05T18:38:49Z MERGED portaliq#3713 (sign-in card reads the title line and gap tokens; falls back to today's values until thematiq#3007 lands). Still queued: thematiq#3007.
+- 2026-12-05T18:42:46Z LIVE: own NC34+PG16.16 (:54329) up; confirmed the occ NOTE is gone on development cfa720a5 (queue ANSWER).
