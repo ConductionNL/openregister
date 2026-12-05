@@ -321,7 +321,7 @@ export default {
 		 * "Change a field" on the selection strip: the listed schema's settable
 		 * properties, once a register and a schema are chosen (tables-bulk-jobs 2.1).
 		 *
-		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
 		 * @return {{fields: Array<string>}|null}
 		 */
 		bulkEdit() {
@@ -331,7 +331,7 @@ export default {
 		/**
 		 * The page's own search, for a bulk job over every matching row.
 		 *
-		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
 		 * @return {object|null}
 		 */
 		bulkQuery() {
@@ -784,7 +784,7 @@ export default {
 		 * `@self.matchedFile`, which the table shows as "Found in {file}".
 		 *
 		 * @param {boolean} on Whether the "Also search inside files" switch is on
-		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/tasks.md#2.4
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/tasks.md#2.4
 		 * @return {void}
 		 */
 		handleContentSearch(on) {
@@ -952,7 +952,7 @@ export default {
 		 * Export the selection, or every row the filter matches, as a bulk
 		 * job that fills one CSV under Exports in the user's Files.
 		 *
-		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 		 * @return {Promise<void>}
 		 */
 		async handleMassExport() {

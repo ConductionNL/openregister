@@ -127,6 +127,8 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * @return int The rows written.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function rebuildTable(MagicTableTarget $target): int {
 		$properties = RevealRelations::explicitProperties(schema: $target->schema);
