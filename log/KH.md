@@ -545,3 +545,5 @@ RUNNING 2026-12-04T11:20:16Z
 DONE
 - 2026-12-05T14:55:48Z NOTE KH (from KC): dossiq development 7d68dd9 (123 commits past the apps.env pin 590ea62) with OPENREGISTER_REF=97cb531 fails the kvk seed: the example set refuses all 81 dossiq case rows/changes, 'this instance has no schema "case" in a register "dossiq"' (workspace-demo run 47527146082, Build step). A DOSSIQ_REF bump past 590ea62 needs this fixed (newer openregister pin or a dossiq register fix).
 RUNNING 2026-12-05T15:20:11Z
+- 2026-12-05T15:20:21Z run 104: the 14:55 NOTE KH (dossiq 7d68dd9 kvk seed refuses 81 case rows) was reassigned by the coordinator to lane KC (log/KC.md 15:15Z NOTE KC); no KH work. Lease released.
+DONE
