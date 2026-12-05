@@ -3,3 +3,4 @@
 PHASE 1 BUILD
 - 2026-12-05T07:22:59Z idp-broker-yivi-route: task 4 built, integriq#4308 merged (D5 decided conservatively). All tasks ticked.
 - 2026-12-05T07:24:47Z form-submission-registration-targets: task 5 KvK applicant built, integriq#4309 merged. All tasks ticked.
+- 2026-12-05T07:27:22Z berichtenbox-digital-post-adapter: follow-ups recorded (#4311); task 8 + dossiq follow-up blocked (procurement, OR issueSigningMaterial). intake-channels-beyond-mail: task 6 decided (#4312), all ticked. connectors-course-marketplace task 6: blocked by build decision 57 / platform-connector-set-sharing Q7 (not to be built).
