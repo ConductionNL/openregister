@@ -1,12 +1,8 @@
-## Purpose delta
-
-The integration-calendar leaf gains its inbound half: Calendar-side changes to linked or `X-OPENREGISTER-*`-tagged VEVENTs flow back into the `openregister_calendar_links` table, linking becomes idempotent with a reverse lookup, the legacy backfill job becomes an active registered one-shot, and the leaf can author calendar-native reminders (VALARM) on the events it creates. Consumer apps keep a single rule: never touch CalDAV, the leaf is complete in both directions.
-
 ## ADDED Requirements
 
 ### Requirement: Inbound calendar changes refresh the link table (REQ-CAL-INB-001)
 
-The system SHALL register event listeners for `OCA\DAV\Events\CalendarObjectCreatedEvent`, `CalendarObjectUpdatedEvent`, `CalendarObjectMovedEvent`, and `CalendarObjectDeletedEvent`. For a VEVENT that carries `X-OPENREGISTER-*` properties or whose UID matches an existing link row: on create the system SHALL ensure a link row exists (idempotently, per REQ-CAL-INB-003); on update or move it SHALL refresh the cached `summary`, `dtstart`, `dtend`, `location`, `calendarId`, `calendarUri`, and `eventUri` fields of every matching link row; on deletion of the VEVENT it SHALL delete the matching link rows. Listener failures SHALL be logged and SHALL never abort the calendar operation itself. VEVENTs with neither tag nor link row SHALL be ignored at negligible cost.
+The system SHALL listen to the calendar object created, updated, moved and deleted events. For a VEVENT that carries `X-OPENREGISTER-*` properties or whose UID matches a link row, a create SHALL ensure a link row exists (per REQ-CAL-INB-003), an update or move SHALL refresh the cached `summary`, `dtstart`, `dtend`, `location`, `calendarId`, `calendarUri` and `eventUri` of every matching row, and a delete SHALL remove the matching rows.
 
 #### Scenario: Meeting moved in Nextcloud Calendar updates the cached times
 
@@ -31,6 +27,20 @@ The system SHALL register event listeners for `OCA\DAV\Events\CalendarObjectCrea
 - **GIVEN** a VEVENT created in the Calendar app carrying `X-OPENREGISTER-REGISTER/SCHEMA/OBJECT` properties
 - **WHEN** the `CalendarObjectCreatedEvent` fires
 - **THEN** a link row SHALL exist for that object/event pair without any consumer-app action
+
+`@e2e exclude backend DAV event listener; asserted via PHPUnit listener tests, no UI surface of its own`
+
+---
+
+### Requirement: The inbound listeners never get in the calendar's way (REQ-CAL-INB-006)
+
+A listener failure SHALL be logged and SHALL never abort the calendar operation. A VEVENT with neither an `X-OPENREGISTER-*` tag nor a link row SHALL be ignored before it is parsed.
+
+#### Scenario: A failing refresh leaves the calendar save intact
+
+- **GIVEN** a link row for event UID `E1` and a database error while refreshing it
+- **WHEN** the user saves `E1` in the Calendar app
+- **THEN** the save SHALL succeed and the error SHALL be logged
 
 `@e2e exclude backend DAV event listener; asserted via PHPUnit listener tests, no UI surface of its own`
 
@@ -75,7 +85,7 @@ The system SHALL provide `CalendarLinkMapper::findByEventUid(string $eventUid, ?
 
 ### Requirement: Backfill job is registered and enabled by default (REQ-CAL-INB-004)
 
-`BackfillCalendarLinksJob` SHALL be registered as a background job so it is schedulable without manual `occ background-job:execute`, and the `backfill_calendar_links` app-config flag SHALL default to enabled, running the backfill once per instance after upgrade (the job's existing `findByObjectAndEvent` pre-check keeps re-runs idempotent). Setting the flag to `no` SHALL remain the kill switch and SHALL be honoured before any scan. The job SHALL keep its per-user scope (`callForSeenUsers`) and SHALL log inserted/skipped counts.
+`BackfillCalendarLinksJob` SHALL be registered as a background job, and the `backfill_calendar_links` app-config flag SHALL default to enabled, so the backfill runs once per instance after upgrade and a re-run inserts nothing. Setting the flag to `no` SHALL be honoured before any scan. The job SHALL scan per seen user and SHALL log inserted and skipped counts.
 
 #### Scenario: Upgrade backfills legacy tagged events
 
@@ -98,7 +108,7 @@ The system SHALL provide `CalendarLinkMapper::findByEventUid(string $eventUid, ?
 
 ### Requirement: Created events can carry a reminder (REQ-CAL-INB-005)
 
-`CalendarEventService::createEvent` SHALL accept an optional integer `reminderMinutesBefore` in its `$data` array and, when present and positive, SHALL emit a `VALARM` component (`ACTION:DISPLAY`, `TRIGGER:-PT{n}M`, `DESCRIPTION` = the event summary) inside the created VEVENT. The event array shape returned by the read paths SHALL expose the reminder as `reminderMinutesBefore` when a display alarm is present. Alarm delivery SHALL remain the calendar stack's responsibility; the leaf authors the alarm and SHALL NOT implement its own notification dispatch for it.
+`CalendarEventService::createEvent` SHALL accept an optional positive integer `reminderMinutesBefore` and SHALL then write a display `VALARM` (`TRIGGER:-PT{n}M`, the summary as description) in the created VEVENT. The read paths SHALL expose it as `reminderMinutesBefore`. Delivering the alarm SHALL stay with the calendar stack; the leaf SHALL NOT dispatch its own notification for it.
 
 #### Scenario: Follow-up created with a reminder rings natively
 
