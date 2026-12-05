@@ -56,7 +56,7 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 		$this->assertSame(expected: 'La Frankendesk (demo)', actual: $plan['title']);
 		$this->assertSame(expected: 'ORG-2026-0087', actual: $org['identifier']);
 		$this->assertSame(expected: [], actual: $plan['requires']);
-		$this->assertSame(expected: ['ines', 'jonas', 'sofia', 'piotr', 'nadia', 'anneli', 'lukas', 'matteo'], actual: array_keys(array_filter($people, static fn (array $p): bool => isset($p['uid']) === true)));
+		$this->assertSame(expected: ['ines', 'jonas', 'sofia', 'piotr', 'nadia', 'anneli', 'lukas', 'matteo', 'noor'], actual: array_keys(array_filter($people, static fn (array $p): bool => isset($p['uid']) === true)));
 		$contacts = array_keys(array_filter($people, static fn (array $p): bool => ($p['organisation'] ?? '') === 'stadtfreiburg'));
 		$this->assertSame(expected: ['mathilde', 'klaus', 'anja', 'rolf'], actual: $contacts);
 		$this->assertSame(expected: 'mathilde', actual: $org['contact']);
@@ -64,14 +64,22 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 	}//end testTheCastGathers()
 
 	/**
-	 * Nothing is real: no BSN, no KVK number, every address on .example.
+	 * Nothing is real: no KVK number, every address on .example, and the one BSN is the example resident's test number.
 	 *
 	 * @return void
 	 */
 	public function testEverythingIsFictional(): void {
 		$plan = $this->plan();
 		foreach ($plan['cast']['people'] as $key => $person) {
-			$this->assertStringEndsWith(suffix: '.example', string: $person['email'], message: $key);
+			if (isset($person['email']) === true) {
+				$this->assertStringEndsWith(suffix: '.example', string: $person['email'], message: $key);
+			}
+
+			if ($key === 'noor') {
+				$this->assertStringStartsWith(prefix: '9999', string: $person['bsn']);
+				continue;
+			}
+
 			$this->assertArrayNotHasKey(key: 'bsn', array: $person, message: $key);
 		}
 
@@ -80,6 +88,22 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 			$this->assertArrayNotHasKey(key: 'kvk', array: $organisation, message: $key);
 		}
 	}//end testEverythingIsFictional()
+
+	/**
+	 * Mijn Lindenmark's example resident acts for her daughter, and the ministry behind the portal is an organisation.
+	 *
+	 * @return void
+	 */
+	public function testThePortalResidentAndHerMinistry(): void {
+		$plan   = $this->plan();
+		$people = $plan['cast']['people'];
+		$slugs  = array_column($plan['organisations'], 'slug');
+
+		$this->assertSame(expected: 'noor.lindqvist', actual: $people['noor']['uid']);
+		$this->assertSame(expected: ['ava'], actual: $people['noor']['represents']);
+		$this->assertArrayNotHasKey(key: 'uid', array: $people['ava']);
+		$this->assertContains(needle: 'ministerie-van-burgerzaken-en-binnenland', haystack: $slugs);
+	}//end testThePortalResidentAndHerMinistry()
 
 	/**
 	 * No account id is one the kvk or zuiddrecht cast also uses, so the sets can share an instance.
