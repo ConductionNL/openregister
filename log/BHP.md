@@ -202,3 +202,4 @@ RUNNING 2026-12-05T08:42Z
 - FOR workspace-demo: #11 baarn THEMATIQ_REF=8139a9bf60d090d2b1630a5a59e9b1f11b1d4df1 WORKSPACE_DEMO_REF=9871b78b2010f661bc3c501b0676f29ef12f84e9 LAUNCHPAD_REF=6c6b1c67 DOSSIQ_REF=1d5e846e (square cards/panels/tabs everywhere in Baarn, not only Dossiq; Ruben's every-style decision). NOTE PIN zuiddrecht THEMATIQ_REF=8139a9bf60d090d2b1630a5a59e9b1f11b1d4df1 (Zuiddrecht's 12px cards now square, same decision).
 - MEASURING zuiddrecht-baarn run 47516152833 (boards=LpToday,LpStart,LpDepartment; thematiq 8139a9bf, launchpad 425ebd68 development incl. 4095b4b emblem, dossiq 1d5e846e)
 - 2026-12-05T11:47Z run 21 end (lease released). Next run: read run 47516152833 (arms beside Today/Start, square cards) and publish; then LpDepartment's header and the remaining Zuiddrecht names in the Baarn seed (@zuiddrecht.example, Lars's Mail account label).
+- RUNNING 2026-12-05T12:11Z
