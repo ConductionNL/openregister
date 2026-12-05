@@ -95,3 +95,4 @@ DONE
 - 2026-12-05T20:15:37Z PR follow-up: development moved under the open PRs (another lane archived most of the ticked changes). #2911 #2914 closed as superseded, #2917 #2920 narrowed, #2905 re-bumped to schema 2.235.0 after two version races. Open: #2905 #2910 #2912 #2917 #2920.
 - 2026-12-05T20:28:33Z OVERFLOW run start (dossiq-3, scheduled run). Own scope DONE.
 - 2026-12-05T20:43:55Z START OVERFLOW nextcloud-vue/sandboxed-code-frame task 6 (frame runtimes + evaluator; hermiq left 6/7 unleased) branch app-lane/dossiq-3/sandboxed-code-frame (lease overflow-nextcloud-vue-sandboxed-code-frame, holder session-20261205T204338-75420fc7)
+- 2026-12-05T20:55:41Z MERGED nextcloud-vue#2905 (runtime-detail-layout 1.1-4.1, by the coordinator). Archive of runtime-detail-layout open (next run). Still in MERGE PLEASE: #2910 #2912 #2917 #2920.
