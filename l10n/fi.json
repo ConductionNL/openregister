@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Kirjausketjun vienti (%1$s merkintää) tallennettiin kohteeseen %2$s%3$s.",
         "Open Files": "Avaa Tiedostot",
         "Its ancestor %1$s has appraisal %2$s": "Sen ylempi tietue %1$s on arvonmääritykseltään %2$s",
-        "Its ancestor %s could not be read": "Sen ylempää tietuetta %s ei voitu lukea"
+        "Its ancestor %s could not be read": "Sen ylempää tietuetta %s ei voitu lukea",
+        "OpenRegister operations": "OpenRegisterin toiminta",
+        "Only administrators see the OpenRegister operations figures.": "Vain ylläpitäjät näkevät OpenRegisterin toimintaluvut.",
+        "Server errors in the last %s minutes": "Palvelinvirheet viimeisten %s minuutin aikana",
+        "no requests": "ei pyyntöjä",
+        "Average response time in the last %s minutes": "Keskimääräinen vasteaika viimeisten %s minuutin aikana",
+        "No OpenRegister figures are available yet.": "OpenRegisterin lukuja ei ole vielä saatavilla.",
+        "OpenRegister error rate is over its alert threshold": "OpenRegisterin virheprosentti ylittää hälytysrajan",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% pyynnöistä epäonnistui palvelinvirheeseen viimeisten %2$s minuutin aikana; raja on %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "OpenRegisterin vasteaika ylittää hälytysrajan",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Vasteaika 95. persentiilissä oli %2$s ms viimeisten %1$s minuutin aikana; raja on %3$s ms.",
+        "This file changed after it was published and is not served": "Tätä tiedostoa on muutettu julkaisun jälkeen, eikä sitä jaeta",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Skeemaa \"%1$s\" on muutettu tavalla, joka voi rikkoa sen käyttösi (versio %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Yhteensopimaton muutos skeemaan \"%1$s\" otettiin käyttöön versiona %2$s. Tarkista muutosloki ennen seuraavaa kutsua.",
+        "Note from the administrator: %s": "Ylläpitäjän huomautus: %s",
+        "Open changelog": "Avaa muutosloki",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Tallentamasi näkymät ja seuraamasi objektit. Itse objektit pysyvät organisaatiollasi.",
+        "Scheduled report \"%s\"": "Ajastettu raportti \"%s\"",
+        "all schemas": "kaikki skeemat",
+        "Source: %1$s / %2$s.": "Lähde: %1$s / %2$s.",
+        "Schedule: %s.": "Aikataulu: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Vienti (%1$s) ylittää sähköpostiliitteiden %2$s Mt:n rajan, eikä sitä liitetty. Se tallennettiin sen sijaan Nextcloud-tiedostoihisi polkuun %3$s%4$s.",
+        "LICENSE_PLATE": "REKISTERINUMERO",
+        "New note on \"%1$s\"": "Uusi muistiinpano kohteessa \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Uusi muistiinpano kohteessa \"%1$s\" rekisterissä \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Ajastettu raporttisi \"%s\" suoritettiin ja tuotti %n rivin.",
+            "Ajastettu raporttisi \"%s\" suoritettiin ja tuotti %n riviä."
+        ],
+        "_%n record_::_%n records_": [
+            "%n tietue",
+            "%n tietuetta"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategoria",
+            "%n kategoriaa"
+        ],
+        "Awaiting approval": "Odottaa hyväksyntää",
+        "Awaiting second approval": "Odottaa toista hyväksyntää",
+        "Destroyed": "Hävitetty",
+        "Transferring": "Siirretään",
+        "Transferred": "Siirretty",
+        "Partly failed": "Osittain epäonnistunut",
+        "Stored": "Tallennettu",
+        "Destruction list": "Hävitysluettelo",
+        "Destruction list of %s": "Hävitysluettelo %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
