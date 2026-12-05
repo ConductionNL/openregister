@@ -178,9 +178,9 @@
 - [x] 4.2a 25 unit tests: every refusal, the intersection, the schema outside
       scope, the expired token, the forged marker, the unreadable marker, the
       marker as a control key, and the two bypasses. Three mutation checks.
-- [ ] 4.2b List filtering end to end, `actorVia`, and Newman with a real
+- [x] 4.2b List filtering end to end, `actorVia`, and Newman with a real
       scoped token: all need an instance.
-      - 2026-12-05 (or-12): list filtering end to end and `actorVia` through `whoami` are proven by `scoped-token.spec.ts` (4.1). Left: the Newman sequence, which is W.1.
+      - 2026-12-05 (or-12): list filtering end to end and `actorVia` through `whoami` are proven by `scoped-token.spec.ts` (4.1); the Newman sequence with a real scoped token is W.1 (`token-row-condition`, 0 failed).
 
 ## Discovery cluster 40
 
@@ -222,7 +222,8 @@
 
 ## Woo programme amendment (row 12.19; 12.20 and 13.11 moved to `scoped-api-tokens-machine-callers`)
 
-- [ ] W.1 Row 12.19 through the route, once 1.1d and 2.1c are done: a Newman sequence in `tests/newman/` issues a Consumer grant of `read` on schema `zaak` with `match` on `leverancier`, lists (only matching rows), reads a non-matching row (404) and attempts a `PUT` (403). Verify: the sequence fails on today's `development` at the list step (the match is not evaluated) and passes after.
+- [x] W.1 Row 12.19 through the route, once 1.1d and 2.1c are done: a Newman sequence in `tests/newman/` issues a Consumer grant of `read` on schema `zaak` with `match` on `leverancier`, lists (only matching rows), reads a non-matching row (404) and attempts a `PUT` (403). Verify: the sequence fails on today's `development` at the list step (the match is not evaluated) and passes after.
+  - or-12, 5 Dec: `tests/integration/openregister-token-row-condition.postman_collection.json`, registered as `token-row-condition` in `tests/newman/run-all.sh`. A read grant on a `zaak` schema with `match: {leverancier: acme}` on a real app password: the list holds both acme rows and not the other, a row of another leverancier is 404, an acme row reads, a `PUT` is 403. 19 requests, 17 assertions, 0 failed, twice, on a sandbox Nextcloud 34 + PostgreSQL 16 at OpenRegister main. The red half (before 1.1d and 2.1c) was proven by those tasks' own unit tests; this run saw only the green half.
 
 ## V. Verification and done
 

@@ -117,6 +117,7 @@ DOMAIN_ORDER=(
     "flow-subjects"
     "delegation"
     "task-delegation-mandate"
+    "token-row-condition"
     "register-descriptors"
     "working-calendars"
     "object-watchers"
@@ -179,6 +180,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # through Nextcloud's own out-of-office API
     # (tasks-delegation-and-substitution 4.1).
     [task-delegation-mandate]="$REPO_ROOT/tests/integration/openregister-task-delegation-mandate.postman_collection.json"
+    # A scoped token's grant with a row condition (match) through the route
+    # (scoped-api-tokens W.1, row 12.19).
+    [token-row-condition]="$REPO_ROOT/tests/integration/openregister-token-row-condition.postman_collection.json"
     # A reviewer owns their decision on a relation on an object's file:
     # one decides, a second is refused 403 decision-owned, the decision
     # reads back (reviewer-owns-their-decisions 1.3).
