@@ -10,3 +10,5 @@ PHASE 1 BUILD
 - 2026-12-05T13:08:27Z NOTE stack: NC 34 + PG16 (embedded-postgres as user pgu, /srv/pgdata port 54329), OR at #11962 branch, dossiq at case-access branch; seeded demo + users alice/tom/mallory
 - 2026-12-05T13:08:40Z dossiq-duplication-to-abstractions: not started this run. 1.4 needs an OpenRegister endpoint that runs one node out of graph + node-catalog parameter metadata, and four decisions already written on documents-on-the-case 3.3; 1.5 follows 1.4; 3.x/4.x/5.x are per-cluster changes of their own (umbrella owns no code).
 - 2026-12-05T13:08:40Z run 1 end: PHASE 1 BUILD continues next run with case-access 4.2 (Playwright: handler/team/assignedGroup/stranger/deelzaak on the live stack), then procedures T02+ / duplication clusters. Leases: help-dossiq-case-access-declared-not-guarded renewed.
+- 2026-12-05T13:19:49Z run 2 started (session_01D6npeRvQZADZcUDiGbnDAs), PHASE 1 BUILD continues
+- 2026-12-05T13:19:49Z MERGED dossiq#8271 ticks procedures T02 (installer + packages present, 22/24 seeders gone, 2 kept as upgrade migrations) and case-access 4.3
