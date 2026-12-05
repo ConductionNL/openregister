@@ -76,3 +76,4 @@
 - 2026-12-05T18:06:09Z MERGED openregister#12299 (a5e22868): platform-provided-capabilities 3.1 pass 11, ExploreSchema off the ratchet (20 -> 19 files), hand-built plural removed, 1 new key
 - 2026-12-05T18:08:28Z MERGED openregister#12303 (a273dfed): platform-provided-capabilities 3.1 pass 12, IntegrationsView off the ratchet (19 -> 18 files), 3 new keys
 - 2026-12-05T18:11:10Z MERGED openregister#12305 (a06fe728): platform-provided-capabilities 3.1 pass 13, DeleteSchemaObjects off the ratchet (18 -> 17 files), 6 new keys
+- 2026-12-05T18:13:44Z MERGED openregister#12310 (7c0e31f5): platform-provided-capabilities 3.1 pass 14, LLMConfigModal off the ratchet (17 -> 16 files), hand-built plurals gone, 5 new keys
