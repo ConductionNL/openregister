@@ -22,7 +22,8 @@
 
 ## 4. Tests
 
-- [~] 4.1 Unit tests for the predicate compilation, the access filter, the expansion cap and the empty-query fallback.
+- [x] 4.1 Unit tests for the predicate compilation, the access filter, the expansion cap and the empty-query fallback.
+  - 5 Dec 2026 (or-05): predicate compilation in `tests/Unit/Search/HistoryPredicateTest.php` and both `HistoryNarrowingTest.php`; the expansion cap (per group, per query, zero) and the empty-query fallback in `tests/Unit/Search/SearchDictionaryTest.php` and `tests/Unit/Service/Search/DictionaryExpansionTest.php`; the access filter, the open part, in `tests/Unit/Service/Search/HistoryAccessFilterTest.php`: the narrowed ids reach the one mapper search that carries `_rbac`, `_multitenancy` and the active organisation, a caller's id set is narrowed and not replaced, and narrowing to nothing reads no rows. 4 tests, 15 assertions, green.
 - [x] 4.2 An e2e over a list filtered by a state a case has left.
   - 5 Dec 2026 (or-05): `tests/e2e/ci/search-over-history.spec.ts`, API-level and hermetic: three cases on a lifecycle ontvangen, bezwaar, afgesloten (one closed through bezwaar, one in bezwaar now, one never). `_was_ever[status]=bezwaar` lists the first two, combined with `status=afgesloten` only the first, `status=bezwaar` only the second, `_changed_between[status]` over today the two that moved, and `_was_ever[title]` is refused 400 naming `title`. 5 passed against NC 34 + PostgreSQL 16.
 - [x] 4.3 Deduplication check (ADR-012) recorded in the PR body.
