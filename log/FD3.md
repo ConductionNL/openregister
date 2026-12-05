@@ -216,3 +216,5 @@ RUNNING 2026-12-05T05:17:18Z
 NOTE PIN frankendesk THEMATIQ_REF=54d79604179f20d4c12d4b11a34a96fe6c2073db
 2026-12-05T05:25:08Z progress: dossiq branch fix/frankendesk-my-cases-columns-tertiary (9d84bc1a) pushed: my-caseload headerButtons [columns tertiary FilterVariant, export tertiary, add primary]; vitest 12/12. Waiting for nc-vue Release run 47483093832 to publish #2819 on dev before the lock bump. RUNNING 2026-12-05T05:25:08Z
 2026-12-05T05:36:02Z progress: dossiq branch also registers FilterVariant + Upload in src/icons.js (unregistered names render no icon). npm dev still 2.312.0-dev.8 (nc-vue Release run 47483093832 in progress). npm run lint running. RUNNING 2026-12-05T05:36:02Z
+2026-12-05T05:39:07Z thematiq#2917 MERGED as 27e7e9a780ae825400a286961d28c4632557c316 (by FD3): frankendesk set only, board table selection column 44px (checkbox 14px in) and no sort chevrons on column heads (DqCases textInset 74 vs 58). Full vitest 2834 OK, stylelint/eslint clean.
+NOTE PIN frankendesk THEMATIQ_REF=27e7e9a780ae825400a286961d28c4632557c316 RUNNING 2026-12-05T05:39:07Z
