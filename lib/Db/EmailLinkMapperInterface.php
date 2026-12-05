@@ -89,7 +89,7 @@ interface EmailLinkMapperInterface {
 	 *
 	 * @return string[] The object uuids, each once.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function objectUuidsByRfcMessageId(string $rfcMessageId): array;
 
@@ -101,7 +101,7 @@ interface EmailLinkMapperInterface {
 	 *
 	 * @return EmailLink[] The links.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function findWithoutRfcMessageId(int $afterId, int $limit): array;
 
@@ -113,7 +113,7 @@ interface EmailLinkMapperInterface {
 	 *
 	 * @return int The rows changed, 0 or 1.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function recordRfcMessageId(int $linkId, string $rfcMessageId): int;
 

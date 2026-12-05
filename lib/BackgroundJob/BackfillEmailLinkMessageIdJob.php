@@ -34,7 +34,7 @@ use Throwable;
  * `no` skips the run. A failure is logged and the job ends; links left
  * without an id thread as `unthreaded`, never onto a guess.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 class BackfillEmailLinkMessageIdJob extends QueuedJob {
 
@@ -68,7 +68,7 @@ class BackfillEmailLinkMessageIdJob extends QueuedJob {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	protected function run($argument): void {
 		if ($this->appConfig->getValueString('openregister', self::CONFIG_FLAG, 'yes') === 'no') {

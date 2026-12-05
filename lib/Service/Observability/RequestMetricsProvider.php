@@ -76,6 +76,13 @@ class RequestMetricsProvider implements IMetricsProvider {
 			$this->logger->warning('[Observability] error metrics unavailable: '.$e->getMessage());
 		}
 
+		try {
+			$samples[] = $this->queryHistogram(totals: $this->store->dbQueryTotals(), buckets: $this->store->dbBucketTotals());
+			$samples[] = $this->slowQueryCounter(slow: $this->store->dbSlowTotals());
+		} catch (Throwable $e) {
+			$this->logger->warning('[Observability] database query metrics unavailable: '.$e->getMessage());
+		}
+
 		return $samples;
 	}//end metrics()
 
@@ -197,4 +204,86 @@ class RequestMetricsProvider implements IMetricsProvider {
 			samples: $points
 		);
 	}//end errorCounter()
+
+	/**
+	 * The database query duration histogram, one series per operation.
+	 *
+	 * @param array<string, array{count: int, sumMs: int}>                    $totals  Count and summed duration per operation.
+	 * @param array<int, array{operation: string, bucket: string, count: int}> $buckets Non-cumulative bucket counts.
+	 *
+	 * @return MetricSample
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	private function queryHistogram(array $totals, array $buckets): MetricSample {
+		$series = [];
+		foreach (DatabaseQueryTimer::OPERATIONS as $operation) {
+			$series[$operation] = ['counts' => array_fill_keys(RequestMetricsRecorder::DURATION_BUCKETS_MS, 0), 'overflow' => 0];
+		}
+
+		foreach ($buckets as $row) {
+			$operation            = $row['operation'];
+			$series[$operation] ??= ['counts' => array_fill_keys(RequestMetricsRecorder::DURATION_BUCKETS_MS, 0), 'overflow' => 0];
+			if ($row['bucket'] === RequestMetricsRecorder::BUCKET_INF) {
+				$series[$operation]['overflow'] += $row['count'];
+				continue;
+			}
+
+			$bound = (int) $row['bucket'];
+			if (array_key_exists($bound, $series[$operation]['counts']) === true) {
+				$series[$operation]['counts'][$bound] += $row['count'];
+			}
+		}
+
+		$points = [];
+		foreach ($series as $operation => $one) {
+			$cumulative = [];
+			$running    = 0;
+			foreach ($one['counts'] as $bound => $count) {
+				$running           += $count;
+				$cumulative[$bound] = $running;
+			}
+
+			$points = [
+				...$points,
+				...HistogramPoints::points(
+					labels: ['operation' => (string) $operation],
+					buckets: $cumulative,
+					count: $running + $one['overflow'],
+					sumMs: (float) ($totals[$operation]['sumMs'] ?? 0)
+				),
+			];
+		}
+
+		return new MetricSample(
+			name: 'db_query_duration_seconds',
+			type: 'histogram',
+			help: 'Database query duration in seconds by operation, timed around the object mapper',
+			samples: $points
+		);
+	}//end queryHistogram()
+
+	/**
+	 * The slow database query counter by operation.
+	 *
+	 * @param array<string, int> $slow Count per operation.
+	 *
+	 * @return MetricSample
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	private function slowQueryCounter(array $slow): MetricSample {
+		$slow   = [...array_fill_keys(DatabaseQueryTimer::OPERATIONS, 0), ...$slow];
+		$points = [];
+		foreach ($slow as $operation => $count) {
+			$points[] = ['labels' => ['operation' => (string) $operation], 'value' => $count];
+		}
+
+		return new MetricSample(
+			name: 'db_slow_queries_total',
+			type: 'counter',
+			help: 'Database queries slower than the configured threshold, by operation',
+			samples: $points
+		);
+	}//end slowQueryCounter()
 }//end class

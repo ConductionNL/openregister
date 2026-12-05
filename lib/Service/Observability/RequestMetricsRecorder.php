@@ -147,6 +147,32 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	}//end recordCacheLookup()
 
 	/**
+	 * Count one timed database operation: its duration bucket and, when slow, the slow counter.
+	 *
+	 * @param string $operation  The operation (`select`, `insert`, `update`, `delete`).
+	 * @param int    $durationMs The duration in milliseconds.
+	 * @param bool   $slow       Whether it passed the slow-query threshold.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	public function recordQuery(string $operation, int $durationMs, bool $slow): void {
+		if ($this->apcu->available() === false) {
+			return;
+		}
+
+		$operation  = self::clean(value: strtolower($operation));
+		$durationMs = max(0, $durationMs);
+		$this->apcu->increment(key: self::PREFIX.'q|'.$operation, amount: 1);
+		$this->apcu->increment(key: self::PREFIX.'qt|'.$operation, amount: $durationMs);
+		$this->apcu->increment(key: self::PREFIX.'qb|'.$operation.'|'.self::bucketOf(durationMs: $durationMs), amount: 1);
+		if ($slow === true) {
+			$this->apcu->increment(key: self::PREFIX.'qs|'.$operation, amount: 1);
+		}
+	}//end recordQuery()
+
+	/**
 	 * Flush when this request wins the 60-second marker; the number of rows written, 0 otherwise.
 	 *
 	 * @return int
@@ -175,7 +201,7 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 		}
 
 		$written = 0;
-		foreach (self::rowsOf(taken: $taken) as $row) {
+		foreach ([...self::rowsOf(taken: $taken), ...self::queryRowsOf(taken: $taken)] as $row) {
 			try {
 				$this->store->add(
 					metricType: $row['metricType'],
@@ -275,6 +301,59 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 
 		return $rows;
 	}//end rowsOf()
+
+	/**
+	 * The store rows of the database query counters among the taken ones.
+	 *
+	 * @param array<string, int> $taken The taken counters by APCu key.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function queryRowsOf(array $taken): array {
+		$rows = [];
+		foreach ($taken as $key => $value) {
+			$parts = explode('|', substr($key, strlen(self::PREFIX)));
+			$kind  = (string) array_shift($parts);
+			if (str_starts_with($kind, 'q') === true) {
+				self::addQueryRow(rows: $rows, kind: $kind, parts: $parts, key: $key, value: $value);
+			}
+		}
+
+		return $rows;
+	}//end queryRowsOf()
+
+	/**
+	 * Fold one database query counter (kinds q, qt, qb, qs) into the store rows.
+	 *
+	 * @param array<string, array<string, mixed>> $rows  The rows so far, by id.
+	 * @param string                              $kind  The counter kind.
+	 * @param array<int, string>                  $parts The key's label parts.
+	 * @param string                              $key   The APCu key.
+	 * @param int                                 $value The taken value.
+	 *
+	 * @return void
+	 */
+	private static function addQueryRow(array &$rows, string $kind, array $parts, string $key, int $value): void {
+		$field = ['q' => 'count', 'qt' => 'sumMs'][$kind] ?? null;
+		if ($field !== null && count($parts) === 1) {
+			$id = 'q|'.$parts[0];
+			$rows[$id] ??= self::row(metricType: RequestMetricsStore::METRIC_DB_QUERY, entityType: $parts[0], entityId: '', status: '');
+			$rows[$id][$field]      += $value;
+			$rows[$id]['keys'][$key] = $value;
+			return;
+		}
+
+		$shape = ['qb' => [RequestMetricsStore::METRIC_DB_BUCKET, 2], 'qs' => [RequestMetricsStore::METRIC_DB_SLOW, 1]][$kind] ?? null;
+		if ($shape === null || count($parts) !== $shape[1]) {
+			return;
+		}
+
+		$rows[$kind.'|'.implode('|', $parts)] = [
+			...self::row(metricType: $shape[0], entityType: $parts[0], entityId: '', status: ($parts[1] ?? '')),
+			'count' => $value,
+			'keys' => [$key => $value],
+		];
+	}//end addQueryRow()
 
 	/**
 	 * An empty store row.

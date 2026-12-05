@@ -13,7 +13,7 @@
  *
  * @link https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 
 declare(strict_types=1);
