@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<TextSignature>
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
 class TextSignatureMapper extends QBMapper {
 
@@ -72,7 +72,7 @@ class TextSignatureMapper extends QBMapper {
 	 *
 	 * @return array<int, TextSignature> The rows.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
 	public function findByFileIds(array $fileIds): array {
 		$rows = [];
@@ -97,7 +97,7 @@ class TextSignatureMapper extends QBMapper {
 	 *
 	 * @return int The number of rows deleted.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
 	public function deleteByFileId(int $fileId): int {
 		$qb = $this->db->getQueryBuilder();
@@ -114,7 +114,7 @@ class TextSignatureMapper extends QBMapper {
 	 *
 	 * @return TextSignature The stored row.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
 	public function replaceForFile(TextSignature $row): TextSignature {
 		$this->deleteByFileId(fileId: (int)$row->getFileId());

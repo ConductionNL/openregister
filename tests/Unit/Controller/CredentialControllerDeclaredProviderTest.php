@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md
+ * @spec openspec/specs/app-declared-credential-providers/spec.md
  */
 
 declare(strict_types=1);

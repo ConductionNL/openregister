@@ -4442,7 +4442,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "GraphiQL explorer lib/Search/Controller/GraphQLController.php:155 route appinfo/routes.php:1991 lets you run queries; REST docs open in external read-only Redoc (src/components/cards/RegisterSchemaCard.vue:910). No REST try-it, no generated code samples",
     "change": "api-explorer-in-the-app",
-    "requirement": "openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md :: REQ-APIX-001 The API can be tried from inside the app"
+    "requirement": "openspec/specs/graphql-api/spec.md :: REQ-APIX-001 The API can be tried from inside the app"
    },
    "reachedOn": "/api/graphql/explorer (not linked from any src page); /registers -> external Redoc",
    "provider": "openregister",
