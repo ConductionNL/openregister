@@ -105,6 +105,9 @@ class ImportValueCasterTest extends TestCase {
 			'impossible offset timestamp stays' => ['2025-13-45T00:00:00+00:00', '2025-13-45T00:00:00+00:00'],
 			'impossible local timestamp stays' => ['2025-13-45T00:00:00', '2025-13-45T00:00:00'],
 			'other text stays' => ['yesterday', 'yesterday'],
+			'date only with a trailing newline stays' => ["2025-01-01\n", "2025-01-01\n"],
+			'local timestamp with a trailing newline stays' => ["2025-01-01T10:20:30\n", "2025-01-01T10:20:30\n"],
+			'offset timestamp with a trailing newline stays' => ["2025-01-01T05:00:00+05:00\n", "2025-01-01T05:00:00+05:00\n"],
 		];
 	}//end dateTimes()
 
