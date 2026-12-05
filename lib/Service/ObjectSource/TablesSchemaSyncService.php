@@ -240,7 +240,7 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
 	 *
 	 * @return Schema|null The schema, or null when there is none.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function findSchemaBySlug(string $slug, Register $register): ?Schema {
 		try {
