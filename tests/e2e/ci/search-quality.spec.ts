@@ -294,4 +294,39 @@ test.describe('search quality', () => {
 		expect(english.status()).toBe(200)
 		expect(((await english.json()).results ?? []).length, 'no property is named behandelaar in English').toBe(0)
 	})
+
+	// @e2e zoeken-filteren::a-field-term-is-a-filter-and-combines-by-and-only
+	test('a field term combines by AND only; beside OR it is refused with its position', async ({
+		request,
+	}) => {
+		const refused = await request.get(
+			`${API}/objects/${registerId}/${schemaId}?_lang=nl&_search=${encodeURIComponent('behandelaar:me OR dakkapel')}`,
+			{ headers: { Accept: 'application/json' } },
+		)
+		expect(refused.status(), 'a field term beside OR is refused').toBe(400)
+		const body = await refused.json()
+		expect(body.position, 'the refusal names the field term').toBe(1)
+		expect(String(body.error)).toContain('by AND only')
+		expect(body.results, 'a refusal holds no results').toBeUndefined()
+
+		const combined = await request.get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=50&_lang=nl&_search=${encodeURIComponent('behandelaar:me AND vergunning')}`,
+			{ headers: { Accept: 'application/json' } },
+		)
+		expect(combined.status()).toBe(200)
+		const rows = (await combined.json()).results ?? []
+		expect(rows.length, 'the caller\'s row that also mentions vergunning').toBe(1)
+	})
+
+	// @e2e zoeken-filteren::a-word-with-a-colon-that-names-no-property-stays-a-word
+	test('a word with a colon that names no property is searched as before', async ({
+		request,
+	}) => {
+		const resp = await request.get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=50&_lang=nl&_search=${encodeURIComponent('https://example.org')}`,
+			{ headers: { Accept: 'application/json' } },
+		)
+		expect(resp.status(), 'the colon word is not refused').toBe(200)
+		expect(((await resp.json()).results ?? []).length, 'no description holds the address').toBe(0)
+	})
 })

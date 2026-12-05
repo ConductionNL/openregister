@@ -107,7 +107,7 @@ follow-up, not a blocker on the endpoint.
 
 - [x] 6.1 `tests/e2e/ci/search-quality.spec.ts`: the missing-value facet, a `NOT` term, a wildcard, a Dutch field name.
       > 5 Dec (or-08, live NC 34 + PostgreSQL 16): 4/4 green (missing-value facet, `AND NOT`, trailing wildcard, unbalanced bracket). The run found the missing bucket absent from the API: the standardised facet entry (`FacetEntry::build`) dropped it; it is now `facets.<field>.data.missing.count` (`FacetEntryMissingBucketTest`). Left: the Dutch field name, which is 5.1.
-      > 5 Dec (or-08, overflow, live NC 34.0.6 + PostgreSQL 16.16): 5/5 green with the Dutch field name: `behandelaar:me` with `_lang=nl` answers the one row assigned to the caller, `resultaat:afgewezen dakkapel` with `Accept-Language: nl` the two afgewezen rows, and `behandelaar:me` in English nothing. On the parent the new scenario fails (expected 1 row, received 0).
+      > 5 Dec (or-08, overflow, live NC 34.0.6 + PostgreSQL 16.16): 7/7 green with the Dutch field name, the AND-only refusal and a colon word that names no property: `behandelaar:me` with `_lang=nl` answers the one row assigned to the caller, `resultaat:afgewezen dakkapel` with `Accept-Language: nl` the two afgewezen rows, and `behandelaar:me` in English nothing. On the parent the new scenario fails (expected 1 row, received 0).
 - [x] 6.2 Unit tests: the parser including four malformed terms, each match type, the ambiguous label, the rebuild swap and the failed rebuild.
 - [x] 6.3 `openspec validate search-quality-operators-and-facets --strict`.
 

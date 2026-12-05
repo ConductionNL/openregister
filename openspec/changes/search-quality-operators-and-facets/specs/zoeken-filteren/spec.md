@@ -27,7 +27,6 @@ literal string.
 - **GIVEN** the term `dakkapel AND (geweigerd`
 - **WHEN** it is searched
 - **THEN** the response is a refusal naming the position of the fault, and holds no results
-- @e2e exclude {parser behaviour, covered by unit tests}
 
 ### Requirement: A property declares its match type and its input control (REQ-SQF-003)
 
@@ -105,14 +104,12 @@ naming both.
 - **WHEN** a user with Dutch active searches `behandelaar:me OR dakkapel`
 - **THEN** the query is refused with the position of the field term
 - **AND** `behandelaar:me dakkapel` filters `assignee` on the caller and searches `dakkapel` in the rest
-- @e2e exclude {grammar behaviour, covered by SearchFieldTermsTest}
 
 #### Scenario: a word with a colon that names no property stays a word
 
 - **GIVEN** no property is named `https` in any language
 - **WHEN** a user searches `https://example.org`
 - **THEN** the term is searched as the words it always was
-- @e2e exclude {backwards compatibility, covered by SearchFieldTermsTest}
 
 ### Requirement: The register is reconciled against its search index on a schedule (REQ-SQF-006)
 
