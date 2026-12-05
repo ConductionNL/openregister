@@ -2811,6 +2811,7 @@ OC.L10N.register(
     "Save" : "Uložiť",
     "Save anyway" : "Napriek tomu uložiť",
     "Save as a new pack" : "Uložiť ako nový balík",
+    "Save as new view" : "Uložiť ako nové zobrazenie",
     "Save changes" : "Uložiť zmeny",
     "Save chat to object" : "Uložiť chat k objektu",
     "Save Configuration" : "Uložiť konfiguráciu",

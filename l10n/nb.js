@@ -2811,6 +2811,7 @@ OC.L10N.register(
     "Save" : "Lagre",
     "Save anyway" : "Lagre likevel",
     "Save as a new pack" : "Lagre som ny pakke",
+    "Save as new view" : "Lagre som ny visning",
     "Save changes" : "Lagre endringer",
     "Save chat to object" : "Lagre chat i objekt",
     "Save Configuration" : "Lagre konfigurasjon",

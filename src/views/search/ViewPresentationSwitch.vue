@@ -4,7 +4,7 @@
 			variant="secondary"
 			data-testid="view-presentation-switch-open"
 			@click="openDialog">
-			{{ t('openregister', 'Show as: {type}', { type: typeLabel }) }}
+			{{ t('openregister', 'Presentation') }}
 		</NcButton>
 		<NcButton
 			v-if="sessionOnly"
@@ -16,12 +16,9 @@
 
 		<NcDialog
 			v-if="dialog === 'switch'"
-			:name="t('openregister', 'Show this view as')"
+			:name="t('openregister', 'Presentation')"
 			size="normal"
 			@closing="dialog = null">
-			<NcNoteCard v-if="!editable" type="info">
-				{{ t('openregister', 'You may read this view but not change it. The switch applies to this page only.') }}
-			</NcNoteCard>
 			<CnViewPresentationPicker
 				:schema="schema"
 				:value="draft"
@@ -69,13 +66,13 @@
 </template>
 
 <script>
-import { getCurrentUser } from '@nextcloud/auth'
 import { CnViewPresentationPicker } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
 import { presentationErrorsFrom, saveFailureMessage } from '../../modals/view/presentationErrors.js'
 import { objectStore, viewsStore } from '../../store/store.js'
-import { mayEditView, newViewFrom, switchPresentation } from './presentationSwitch.js'
+import { newViewFrom, switchPresentation } from './presentationSwitch.js'
 
 /**
  * The Tables page's control for the open view's presentation (design D-3):
@@ -87,7 +84,7 @@ import { mayEditView, newViewFrom, switchPresentation } from './presentationSwit
 export default {
 	name: 'ViewPresentationSwitch',
 
-	components: { CnViewPresentationPicker, NcButton, NcDialog, NcNoteCard, NcTextField },
+	components: { CnViewPresentationPicker, NcButton, NcDialog, NcTextField },
 
 	props: {
 		/** The open view. */
@@ -107,21 +104,6 @@ export default {
 	computed: {
 		schema() {
 			return objectStore.searchSchema || null
-		},
-		editable() {
-			return mayEditView(this.view, getCurrentUser()?.uid ?? null)
-		},
-		typeLabel() {
-			const labels = {
-				table: t('openregister', 'Table'),
-				kanban: t('openregister', 'Board'),
-				calendar: t('openregister', 'Calendar'),
-				gallery: t('openregister', 'Gallery'),
-				tree: t('openregister', 'Tree'),
-				map: t('openregister', 'Map'),
-			}
-			const type = this.presentation?.viewType || 'table'
-			return labels[type] || type
 		},
 	},
 

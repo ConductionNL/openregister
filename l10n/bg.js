@@ -2811,6 +2811,7 @@ OC.L10N.register(
     "Save" : "Запазване",
     "Save anyway" : "Запазване въпреки това",
     "Save as a new pack" : "Запазване като нов пакет",
+    "Save as new view" : "Запазване като нов изглед",
     "Save changes" : "Запазване на промените",
     "Save chat to object" : "Запазване на чата в обект",
     "Save Configuration" : "Запазване на конфигурацията",

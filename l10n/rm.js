@@ -2811,6 +2811,7 @@ OC.L10N.register(
     "Save" : "Memorisar",
     "Save anyway" : "Memorisar tuttina",
     "Save as a new pack" : "Memorisar sco nov pachet",
+    "Save as new view" : "Memorisar sco nova vista",
     "Save changes" : "Memorisar las midadas",
     "Save chat to object" : "Memorisar il chat en in object",
     "Save Configuration" : "Memorisar la configuraziun",

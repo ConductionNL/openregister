@@ -2811,6 +2811,7 @@ OC.L10N.register(
     "Save" : "Sábháil",
     "Save anyway" : "Sábháil mar sin féin",
     "Save as a new pack" : "Sábháil mar phacáiste nua",
+    "Save as new view" : "Sábháil mar amharc nua",
     "Save changes" : "Sábháil athruithe",
     "Save chat to object" : "Sábháil an comhrá sa réad",
     "Save Configuration" : "Sábháil Cumraíocht",

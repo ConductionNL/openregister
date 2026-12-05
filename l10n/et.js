@@ -2811,6 +2811,7 @@ OC.L10N.register(
     "Save" : "Salvesta",
     "Save anyway" : "Salvesta siiski",
     "Save as a new pack" : "Salvesta uue paketina",
+    "Save as new view" : "Salvesta uue vaatena",
     "Save changes" : "Salvesta muudatused",
     "Save chat to object" : "Salvesta vestlus objektile",
     "Save Configuration" : "Salvesta konfiguratsioon",

@@ -3015,6 +3015,7 @@ OC.L10N.register(
     "Save" : "Save",
     "Save anyway" : "Save anyway",
     "Save as a new pack" : "Save as a new pack",
+    "Save as new view" : "Save as new view",
     "Save as template" : "Save as template",
     "Save changes" : "Save changes",
     "Save chat to object" : "Save chat to object",

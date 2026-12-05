@@ -57,14 +57,15 @@ if ($hasRealNextcloud === false) {
 	require_once __DIR__ . '/stubs/DoriathStubs.php';
 }
 
-// Integriq's events, sent by class-name string; the same stubs as tests/bootstrap.php.
-require_once __DIR__ . '/stubs/IntegriqStubs.php';
-
 // Bootstrap Nextcloud — since we run inside the Docker container,
 // the full environment (including \OC::$server) is available.
 if ($hasRealNextcloud === true) {
 	require_once $nextcloudBasePath;
 }
+
+// Integriq's events, sent by class-name string; the same stubs as tests/bootstrap.php.
+// After the Nextcloud bootstrap: they extend OCP\EventDispatcher\Event.
+require_once __DIR__ . '/stubs/IntegriqStubs.php';
 
 // Register Test\ namespace for NC test classes.
 $serverTestsLib = __DIR__ . '/../../../tests/lib/';

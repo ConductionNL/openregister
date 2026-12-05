@@ -2811,6 +2811,7 @@ OC.L10N.register(
     "Save" : "Späicheren",
     "Save anyway" : "Trotzdem späicheren",
     "Save as a new pack" : "Als neie Pak späicheren",
+    "Save as new view" : "Als nei Usicht späicheren",
     "Save changes" : "Ännerungen späicheren",
     "Save chat to object" : "Chat an engem Objet späicheren",
     "Save Configuration" : "Konfiguratioun späicheren",
