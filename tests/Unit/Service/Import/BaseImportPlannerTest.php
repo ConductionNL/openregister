@@ -101,6 +101,21 @@ class BaseImportPlannerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAHistoryTableIsPlannedAsHistoryOfItsParentNotAsAType(): void {
+		$document = json_decode((string) file_get_contents(self::FIXTURE), true);
+		$document[0]['tables'][1]['name'] = 'Statushistorie';
+		$file = (string) tempnam(sys_get_temp_dir(), 'base');
+		file_put_contents($file, json_encode($document));
+
+		$plan = $this->planner()->plan(format: 'baserow', filePath: $file);
+		unlink($file);
+
+		self::assertSame(['Projecten'], array_keys($plan['proposal']['schemas']));
+		self::assertSame(['Projecten'], $plan['order']);
+		self::assertSame([], $plan['proposal']['relations']);
+		self::assertSame(['Statushistorie' => ['parent' => 'Projecten', 'rows' => count($document[0]['tables'][1]['rows'])]], $plan['history']);
+	}//end testAHistoryTableIsPlannedAsHistoryOfItsParentNotAsAType()
+
 	public function testAnUnknownFormatIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('readable formats: baserow, airtable, nocodb');

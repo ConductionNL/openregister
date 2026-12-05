@@ -1,7 +1,7 @@
 <template>
 	<NcDialog
 		:open="open"
-		name="Confirm Rebase Operation"
+		:name="t('openregister', 'Confirm rebase')"
 		@closing="$emit('closing')">
 		<div class="rebase-dialog-content">
 			<h3>⚠️ {{ t('openregister', 'Confirm rebase') }}</h3>

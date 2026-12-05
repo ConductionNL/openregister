@@ -139,7 +139,7 @@ import {
 
 						<NcEmptyContent
 							v-else-if="hasSearched"
-							name="No configurations found"
+							:name="t('openregister', 'No configurations found')"
 							description="Try adjusting your search terms or browse a different source.">
 							<template #icon>
 								<Magnify :size="64" />
