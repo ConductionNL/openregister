@@ -397,16 +397,6 @@ parameters:
 			path: lib/Service/File/FolderManagementHandler.php
 
 		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\File\\\\ReadFileHandler\\:\\:getFile\\(\\) should return OCP\\\\Files\\\\File\\|null but returns OCP\\\\Files\\\\Node\\|null\\.$#"
-			count: 1
-			path: lib/Service/File/ReadFileHandler.php
-
-		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\File\\\\UpdateFileHandler\\:\\:updateFile\\(\\) should return OCP\\\\Files\\\\File but returns OCP\\\\Files\\\\Node\\.$#"
-			count: 1
-			path: lib/Service/File/UpdateFileHandler.php
-
-		-
 			message: "#^Call to an undefined method OCP\\\\IDBConnection\\:\\:getInner\\(\\)\\.$#"
 			count: 1
 			path: lib/Files/Service/FileSidebarService.php
