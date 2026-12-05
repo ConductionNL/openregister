@@ -1345,7 +1345,6 @@ class MagicSearchHandler {
 	private function applyContentFilters(TableFilterRun $run): void {
 		$qb     = $run->qb;
 		$query  = $run->query;
-		$schema = $run->schema();
 		// Extract and clean filters from the query.
 		$metadataFilters = $query['@self'] ?? [];
 		$objectFilters = array_filter(
@@ -4469,7 +4468,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-encrypted-fields-are-excluded-from-search-and-facets
 	 */
 	private function refuseEncryptedFieldFilters(array $filters, ?array $properties): void {
-		foreach ($filters as $field => $value) {
+		foreach (array_keys($filters) as $field) {
 			if (is_string($field) === true
 				&& ($properties[$field]['x-openregister-encrypted'] ?? false) === true
 			) {
