@@ -41,3 +41,5 @@ DONE
 2026-12-05T19:40:46Z duplicate firing ended at once: lease app-integriq-1 held by integriq-1-20261205T192825-5d471f02 (taken 19:28Z, expires 20:28Z; active, START merge-please re-verify integriq#4366 #4368 #4370 at 19:30Z)
 - 2026-12-05T19:52:00Z dossiq#8414 opened (ask-person 5.2 validate valid), merge refused -> MERGE PLEASE
 - 2026-12-05T19:49:24Z OVERFLOW run end: merged integriq#4370 #4366 #4368, openregister#12364 #12369 #12380 #12383 #12391 #12405 (queued MERGE PLEASE PRs, each re-verified locally). Merge refused by the permission check from ~19:45Z on: openregister#12366 #12402, dossiq#8414 (queued). integriq own scope and unleased tails still all external/person-blocked. Leases released.
+- 2026-12-05T20:29:04Z OVERFLOW run start (session-20261205T202828-7e3370d0)
+- 2026-12-05T20:34:54Z START OVERFLOW nextcloud-vue/archive-refused-s-to-z (ticked changes s..z the CLI refused: fix the main specs and delta specs, then archive) branch app-lane/integriq-1/archive-refused-s-to-z (lease overflow-nextcloud-vue-archive-refused-s-to-z)
