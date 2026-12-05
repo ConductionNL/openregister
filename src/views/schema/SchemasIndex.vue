@@ -264,7 +264,7 @@ export default {
 		try {
 			await Promise.all([
 				schemaStore.refreshSchemaList(),
-				configurationStore.refreshConfigurationList(),
+				configurationStore.loadConfigurationList(),
 			])
 		} catch (error) {
 			console.error('Failed to load data:', error)

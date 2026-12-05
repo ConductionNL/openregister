@@ -24,7 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Services\IInitialState;
@@ -64,6 +66,7 @@ final class ShellBootReads implements ShellBootReadsInterface {
 	 * @param SetupStatusReader $setupStatus  The setup status document.
 	 * @param OrganisationServiceInterface|null $organisations The user's organisations; null leaves them out.
 	 * @param LoggerInterface|null              $logger        Where a failed read is logged.
+	 * @param ConfigurationMapperInterface|null $configurations The configuration listing; null leaves it out.
 	 */
 	public function __construct(
 		private readonly IInitialState $initialState,
@@ -73,6 +76,7 @@ final class ShellBootReads implements ShellBootReadsInterface {
 		private readonly SetupStatusReader $setupStatus,
 		private readonly ?OrganisationServiceInterface $organisations=null,
 		private readonly ?LoggerInterface $logger=null,
+		private readonly ?ConfigurationMapperInterface $configurations=null,
 	) {
 	}//end __construct()
 
@@ -92,10 +96,46 @@ final class ShellBootReads implements ShellBootReadsInterface {
 		$this->initialState->provideInitialState('walkthrough_preferences', $this->walkthroughPreferences(user: $user));
 		$this->provideOrganisations();
 
-		if ($this->groupManager->isAdmin($user->getUID()) === true) {
+		$isAdmin = $this->groupManager->isAdmin($user->getUID());
+		$this->provideConfigurations(isAdmin: $isAdmin);
+
+		if ($isAdmin === true) {
 			$this->initialState->provideInitialState('setup_status', $this->setupStatus->read());
 		}
 	}//end provide()
+
+	/**
+	 * Carry what `GET /api/configurations` answers the signed-in user: the same
+	 * ConfigurationMapper::findListing() call, unbounded and unfiltered,
+	 * across tenants for an administrator and inside the user's tenancy for
+	 * everyone else (ConfigurationsController::index). The Registers and
+	 * Schemas pages read it for their "managed by" badges, a whole Nextcloud
+	 * request in the page's boot wave; the store now takes the page's copy
+	 * once. A failure leaves the key out, so the store asks the endpoint.
+	 *
+	 * @param bool $isAdmin Whether the user is an administrator.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/configurations-list-from-the-page/tasks.md#task-1.1
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the user's admin role, read once by provide().
+	 */
+	private function provideConfigurations(bool $isAdmin): void {
+		if ($this->configurations === null) {
+			return;
+		}
+
+		try {
+			$listing = $this->configurations->findListing(query: ListQuery::unbounded(filters: []), _multitenancy: ($isAdmin === false));
+			$this->initialState->provideInitialState('configurations', ['results' => $listing]);
+		} catch (Throwable $e) {
+			$this->logger?->warning(
+				message: '[ShellBootReads] configurations left out of the page; the app reads them itself',
+				context: ['error' => $e->getMessage()]
+			);
+		}
+	}//end provideConfigurations()
 
 	/**
 	 * Carry what `GET /api/organisations` answers the signed-in user: the

@@ -423,7 +423,7 @@ export default {
 			this.schemasLoading = true
 			await Promise.all([
 				registerStore.refreshRegisterList(),
-				configurationStore.refreshConfigurationList(),
+				configurationStore.loadConfigurationList(),
 				schemaStore.refreshSchemaList(),
 			])
 			this.schemaSelectOptions = schemaOptionsOf(schemaStore.schemaList)

@@ -1,3 +1,4 @@
+import { loadState } from '@nextcloud/initial-state'
 import { defineStore } from 'pinia'
 import { ConfigurationEntity } from '../../entities/index.js'
 import {
@@ -13,6 +14,44 @@ import {
 } from '../../services/listPage.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions, listStateFields } from './listState.js'
+
+/**
+ * Whether the page's own copy of the configuration list was already used.
+ *
+ * @type {boolean}
+ */
+let pageListTaken = false
+
+/**
+ * The configuration list the page was rendered with (`configurations` initial
+ * state: what GET /api/configurations answers the signed-in user), once per page
+ * load. Every later read, and a page without it, asks the endpoint.
+ *
+ * @return {Array<object>|null} The listing, or null when there is none to take.
+ * @spec openspec/changes/configurations-list-from-the-page/tasks.md#task-2.1
+ */
+export function takeConfigurationListFromPage() {
+	if (pageListTaken) {
+		return null
+	}
+	pageListTaken = true
+	try {
+		const data = loadState('openregister', 'configurations', null)
+		return data !== null && typeof data === 'object' && Array.isArray(data.results) ? data.results : null
+	} catch {
+		return null
+	}
+}
+
+/**
+ * Forget that the page's copy was used (tests).
+ *
+ * @return {void}
+ * @spec exclude Test seam: resets module state between tests.
+ */
+export function resetConfigurationListFromPage() {
+	pageListTaken = false
+}
 
 /**
  * The URL of one configuration.
@@ -89,8 +128,26 @@ export const useConfigurationStore = defineStore('configuration', {
 		 *
 		 * @spec exclude Thin API passthrough — GET /api/configurations list; observable contract owned by data-import-export.
 		 */
+		/**
+		 * Load the configuration list for a page's first view of it: the page's
+		 * own copy when it carries one (once per page load), otherwise a read.
+		 * Writes and refreshes call refreshConfigurationList(), which always reads.
+		 *
+		 * @return {Promise<{response: Response|null, data: Array<object>}>} The answer (no response for the page's copy).
+		 * @spec openspec/changes/configurations-list-from-the-page/tasks.md#task-2.1
+		 */
+		async loadConfigurationList() {
+			const fromPage = takeConfigurationListFromPage()
+			if (fromPage !== null) {
+				this.setConfigurationList(fromPage)
+				return { response: null, data: fromPage }
+			}
+			return this.refreshConfigurationList()
+		},
 		/* istanbul ignore next */ // ignore this for Jest until moved into a service
 		async refreshConfigurationList(search = null) {
+			// A fresh read supersedes the page's copy for the rest of the page load.
+			pageListTaken = true
 			let endpoint = '/index.php/apps/openregister/api/v1/configurations'
 			if (search !== null && search !== '') {
 				endpoint = endpoint + '?_search=' + search

@@ -14,6 +14,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\SetupStatusReader;
 use OCA\OpenRegister\Controller\Support\ShellBootReads;
@@ -65,7 +67,7 @@ class ShellBootReadsTest extends TestCase {
 		$this->appConfig    = $this->createMock(IAppConfig::class);
 	}
 
-	private function reads(?OrganisationServiceInterface $organisations=null): ShellBootReads {
+	private function reads(?OrganisationServiceInterface $organisations=null, ?ConfigurationMapperInterface $configurations=null): ShellBootReads {
 		$demo = $this->createMock(DemoDataServiceInterface::class);
 		$demo->method('listChoices')->willReturn([['id' => 'gemeente', 'label' => 'Gemeente']]);
 
@@ -76,7 +78,8 @@ class ShellBootReadsTest extends TestCase {
 			$this->config,
 			new SetupStatusReader($this->appConfig, $demo),
 			$organisations,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			$configurations
 		);
 	}
 
@@ -96,6 +99,62 @@ class ShellBootReadsTest extends TestCase {
 		$this->config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, $default = '') => ($app === 'openregister' ? ($stored[$key] ?? $default) : $default)
 		);
+	}
+
+	/**
+	 * @spec openspec/changes/configurations-list-from-the-page/tasks.md#task-1.1
+	 */
+	public function testAnAdministratorsPageCarriesTheConfigurationListingAcrossTenants(): void {
+		$this->signIn('admin', true);
+		$listing        = [['id' => 1, 'title' => 'One']];
+		$configurations = $this->createMock(ConfigurationMapperInterface::class);
+		$configurations->expects($this->once())->method('findListing')
+			->with($this->callback(static fn (ListQuery $query): bool => $query->isUnbounded() === true && $query->filters === []), false)
+			->willReturn($listing);
+
+		$this->reads(configurations: $configurations)->provide();
+
+		$this->assertSame(['results' => $listing], $this->provided['configurations']);
+	}
+
+	/**
+	 * @spec openspec/changes/configurations-list-from-the-page/tasks.md#task-1.1
+	 */
+	public function testAUsersPageCarriesTheConfigurationListingOfTheirTenancy(): void {
+		$this->signIn('pieter', false);
+		$configurations = $this->createMock(ConfigurationMapperInterface::class);
+		$configurations->expects($this->once())->method('findListing')
+			->with($this->isInstanceOf(ListQuery::class), true)
+			->willReturn([]);
+
+		$this->reads(configurations: $configurations)->provide();
+
+		$this->assertSame(['results' => []], $this->provided['configurations']);
+	}
+
+	/**
+	 * @spec openspec/changes/configurations-list-from-the-page/tasks.md#task-1.1
+	 */
+	public function testAFailedConfigurationListingLeavesTheKeyOut(): void {
+		$this->signIn('pieter', false);
+		$configurations = $this->createMock(ConfigurationMapperInterface::class);
+		$configurations->method('findListing')->willThrowException(new \RuntimeException('down'));
+
+		$this->reads(configurations: $configurations)->provide();
+
+		$this->assertArrayNotHasKey('configurations', $this->provided);
+		$this->assertArrayHasKey('walkthrough_preferences', $this->provided);
+	}
+
+	/**
+	 * @spec openspec/changes/configurations-list-from-the-page/tasks.md#task-1.1
+	 */
+	public function testWithoutTheListingThePageCarriesNoConfigurations(): void {
+		$this->signIn('pieter', false);
+
+		$this->reads()->provide();
+
+		$this->assertArrayNotHasKey('configurations', $this->provided);
 	}
 
 	public function testAGuestPageCarriesNothing(): void {

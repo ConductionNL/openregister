@@ -49,7 +49,7 @@ jest.mock('../IndexRowDescription.vue', () => ({
 }))
 jest.mock('../../services/listDateTime.js', () => ({ listDateTime: (value) => `at:${value}` }))
 jest.mock('../../store/store.js', () => ({
-	configurationStore: { configurationList: [], refreshConfigurationList: jest.fn() },
+	configurationStore: { configurationList: [], loadConfigurationList: jest.fn() },
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	schemaStore: {
 		schemaList: [],
@@ -159,7 +159,7 @@ describe('SchemasIndex mounted', () => {
 		await mounted()
 
 		expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
-		expect(configurationStore.refreshConfigurationList).toHaveBeenCalledTimes(1)
+		expect(configurationStore.loadConfigurationList).toHaveBeenCalledTimes(1)
 	})
 
 	it('renders a row per schema with its badges, property count and dates', async () => {
