@@ -49,3 +49,4 @@ DONE
 - 2026-12-05T16:21:32Z run 3 end: leases overflow-dossiq-document-clearance-declared-on-the-schema and app-integriq-2 released; next run: OVERFLOW (dossiq 3.4 once #8337 is merged, or the next unheld change)
 - 2026-12-05T16:31:26Z OVERFLOW run start (run 4); MERGED dossiq#8337 (2c13d01) document-clearance-declared-on-the-schema 3.3; continuing 3.4 on branch app-lane/integriq-2/document-clearance-declared-on-the-schema
 - 2026-12-05T16:31:37Z document-clearance-declared-on-the-schema 3.4 skipped: lease taken 16:30:49Z by session-20261205T162855-2215d5f0
+- 2026-12-05T16:33:25Z START OVERFLOW openregister/unit-test-coverage (standing programme, one slice of untested classes) branch app-lane/integriq-2/unit-test-coverage. Checked first: dossiq unleased changes all blocked (externals, lane FD pins, release-after); OR or-12..or-07 tails leased or blocked; integriq, pipelinq tails blocked externally
