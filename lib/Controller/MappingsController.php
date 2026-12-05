@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\ResourceWriteAnswers;
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\MappingsControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
@@ -62,6 +62,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/openapi-generation/spec.md
  */
 class MappingsController extends Controller {
+	use AnswersResourceWrites;
 	use HandlesExceptionsTrait;
 
 	/**
@@ -232,7 +233,7 @@ class MappingsController extends Controller {
 			unset($data['id']);
 		}
 
-		$missing = ResourceWriteAnswers::missingField(data: $data, fields: ['name']);
+		$missing = $this->missingField(data: $data, fields: ['name']);
 		if ($missing !== null) {
 			return $missing;
 		}

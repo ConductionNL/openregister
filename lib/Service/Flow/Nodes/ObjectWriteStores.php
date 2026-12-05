@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 /**
  * The register stores the object-write step writes to and resolves its target against.
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 final class ObjectWriteStores {
 	/**

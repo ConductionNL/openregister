@@ -40,10 +40,10 @@ export function policyFor(updateExisting) {
 
 /**
  * One row per source table for step 2: the type it becomes, its rows and
- * the remarks (each link field becomes a relation).
+ * the remarks (each link field becomes a relation, attachments become files).
  *
  * @param {object} plan The plan proposeBase answered
- * @return {Array<{table: string, type: string, isNew: boolean, rows: number, links: Array<string>}>} The rows, in load order
+ * @return {Array<{table: string, type: string, isNew: boolean, rows: number, links: Array<string>, attachments: {count: number, bytes: number}}>} The rows, in load order
  */
 export function planRows(plan) {
 	const schemas = plan?.proposal?.schemas || {}
@@ -68,6 +68,10 @@ export function planRows(plan) {
 		isNew: true,
 		rows: plan?.tables?.[table] || 0,
 		links: links[table] || [],
+		attachments: {
+			count: plan?.attachments?.[table]?.count || 0,
+			bytes: plan?.attachments?.[table]?.bytes || 0,
+		},
 	}))
 }
 
@@ -77,7 +81,7 @@ export function planRows(plan) {
  *
  * @param {object} plan The plan the job was confirmed from
  * @param {object} job The bulk job as /api/bulk-jobs/{id} answers it
- * @return {Array<{table: string, status: string, records: number, failed: number}>} One row per table
+ * @return {Array<{table: string, status: string, records: number, failed: number, files: number, filesTooLarge: number, filesNotWritten: number}>} One row per table
  */
 export function jobTables(plan, job) {
 	const done = {}
@@ -91,11 +95,19 @@ export function jobTables(plan, job) {
 	return (plan?.order || []).map((table) => {
 		const row = done[table]
 		if (row !== undefined) {
-			return { table, status: 'done', records: row.created + row.updated, failed: row.refused + row.failed }
+			return {
+				table,
+				status: 'done',
+				records: row.created + row.updated,
+				failed: row.refused + row.failed,
+				files: row.files,
+				filesTooLarge: row.filesTooLarge,
+				filesNotWritten: row.filesSkipped - row.filesTooLarge,
+			}
 		}
 		const status = runningGiven ? 'waiting' : 'running'
 		runningGiven = true
-		return { table, status, records: 0, failed: 0 }
+		return { table, status, records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0 }
 	})
 }
 
@@ -157,7 +169,28 @@ export function tableOutcomes(job) {
 		skipped: table.skipped ?? 0,
 		refused: table.refused ?? 0,
 		failed: table.failed ?? 0,
+		files: table.files ?? 0,
+		filesSkipped: table.filesSkipped ?? 0,
+		filesTooLarge: table.filesTooLarge ?? 0,
 	}))
+}
+
+/**
+ * A size in bytes as people read it: B, KB, MB or GB, one decimal from MB up.
+ *
+ * @param {number} bytes The size
+ * @return {string} The size with its unit
+ */
+export function readableSize(bytes) {
+	const units = ['B', 'KB', 'MB', 'GB']
+	let size = Math.max(0, Number(bytes) || 0)
+	let unit = 0
+	while (size >= 1024 && unit < units.length - 1) {
+		size = size / 1024
+		unit++
+	}
+	const digits = unit >= 2 ? 1 : 0
+	return size.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' ' + units[unit]
 }
 
 /**

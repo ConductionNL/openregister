@@ -33,3 +33,14 @@ The whole-base import screen SHALL offer the source as product tiles, show what 
 - WHEN the administrator imports with the option ticked
 - THEN two private saved views named "Alle taken" and "Per status", owned by the administrator, list the objects of the new type "Taken"
 - AND the task says how many views were saved
+
+#### Scenario: attachments in a base become files on the imported objects
+
+- GIVEN an administrator has read a base whose table "Projectdossiers" holds a 24-byte text file on one row and declares a 200 MB video on another
+- WHEN step 2 is shown
+- THEN the table's remark says its attachments become files, with their total size
+- WHEN the administrator imports the base
+- THEN each attachment of a created record is read from the export archive (or fetched from the product's address), scanned as every upload is scanned, and stored in that record's folder with its scan verdict
+- AND the record's attachment property holds the file names
+- AND an attachment larger than 100 MB, one the scan refuses, or one that cannot be read is skipped and named in the task, while the rest of the table is imported
+- AND the task names per table how many files were stored and how many attachments were too large
