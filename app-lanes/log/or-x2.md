@@ -72,3 +72,4 @@
 - 2026-12-05T17:58:53Z run 7 start (overflow)
 - 2026-12-05T17:58:53Z START OVERFLOW openregister/platform-provided-capabilities 3.1 ninth pass branch app-lane/or-x2/platform-provided-capabilities-3-1
 - 2026-12-05T18:01:48Z MERGED openregister#12290 (73458506): platform-provided-capabilities 3.1 pass 9, EndpointDetails off the ratchet (22 -> 21 files), 3 new keys in all 37 bundles, jest Endpoint 10/10
+- 2026-12-05T18:04:29Z MERGED openregister#12294 (9e09de54): platform-provided-capabilities 3.1 pass 10, ViewObjectAuditTrail off the ratchet (21 -> 20 files), 4 new keys in all 37 bundles, fr/sv cognate Session
