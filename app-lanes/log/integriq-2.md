@@ -35,3 +35,4 @@ PHASE 2 BOARD COMPARISON
 PHASE 2 BOARD COMPARISON: no screens to compare; the lane's only BUILD output (integriq#4321, connector-set sharing listener) is backend-only
 PHASE 3 TESTING
 2026-12-05T15:38:07Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T153025-31200cf3 (active, took over 15:30Z; expires 21:30Z)
+- 2026-12-05T15:57:47Z START testing branch app-lane/integriq-2/testing (check:strict 0, lint 0, Newman 5 collections green, Playwright 4/4, docs build green)
