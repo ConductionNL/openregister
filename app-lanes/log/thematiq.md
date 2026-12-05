@@ -16,3 +16,4 @@ DONE
 - 2026-12-05T09:55Z OVERFLOW run end: both dossiq merges refused by the sandbox permission check (queued); lease overflow-dossiq-document-clearance-declared-on-the-schema released, branch app-lane/thematiq/document-clearance-declared-on-the-schema pushed for the next run
 - 2026-12-05T13:45Z OVERFLOW run start
 - 2026-12-05T13:45Z CLOSED dossiq#8230 frankendesk-case-header-board (superseded by dossiq#8234) and dossiq#8233 document-clearance-declared-on-the-schema (superseded by dossiq#8235), both closed by cloud-merge-dossiq; nothing to continue
+- 2026-12-05T13:45Z START OVERFLOW dossiq/document-clearance-declared-on-the-schema branch app-lane/thematiq/document-clearance-declared-on-the-schema-2 (3.3, 3.4)
