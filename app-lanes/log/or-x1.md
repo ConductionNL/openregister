@@ -20,3 +20,5 @@ PHASE 1 BUILD
 PHASE 2 BOARD COMPARISON
 - 2026-12-05T14:39:15Z BOARD COMPARISON: no board on design-system main covers what this lane's open changes touched (object-files 2.5 no UI; apphost petstore settings has no board); working-calendar-admin / relation-types / object-event already archived by another lane
 PHASE 3 TESTING
+- 2026-12-05T15:00:32Z OVERFLOW run start (or-x1-overflow-20261205T150023). Log has DONE; parallel or-x1 session holds PHASE 3 TESTING of its own changes, so this session takes overflow work only.
+- 2026-12-05T15:00:32Z START OVERFLOW openregister/object-write-at-instance-floor branch app-lane/or-x1/object-write-at-instance-floor (lease overflow-openregister-object-write-at-instance-floor; tasks 10/12/18 first)
