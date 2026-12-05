@@ -34,3 +34,5 @@ DONE
 - 2026-12-05T15:49:28Z START OVERFLOW openregister/api-client-libraries 4.2 (e2e: client User-Agent in the caller record, Deprecation header) branch app-lane/hermiq/api-client-libraries
 - 2026-12-05T15:56:39Z OVERFLOW openregister/api-client-libraries: openregister#12198 opened (4.2 ticked: e2e live 3/3, scenario annotations); merge refused by the session permission check, MERGE PLEASE queued. Rest of the change stays blocked (2.x/3.x new repos and package accounts, 1.3 and 4.1 wait on the first release), so no archive. Lease released. Run end.
 - 2026-12-05T16:19:32Z MERGED shillinq#3623 OVERFLOW or-mcp-registration-event (merged by the coordinator)
+- 2026-12-05T18:50:05Z OVERFLOW run start
+- 2026-12-05T18:50:05Z START OVERFLOW openregister/leaf-mount-render-escape-hatch (hermiq half: tasks 1-2 already on hermiq development, live check 3 on NC34) branch app-lane/hermiq/leaf-mount-render-escape-hatch
