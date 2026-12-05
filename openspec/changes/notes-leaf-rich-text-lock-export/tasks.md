@@ -5,8 +5,8 @@
 - [x] 1.1 Markdown subset stored and sanitised on render.
   - Built 5 Dec 2026 (or-05): nextcloud-vue#2838 `parseNoteBlocks()` / `parseInline()` and `CnNoteBody`'s `markdown` (headings `#` to `###`, bullet and numbered lists, strong, emphasis, links through `safeHref`; raw HTML stays a text node), turned on in `CnNotesTab` and `CnNotesCard`; OpenRegister takes it with nextcloud-vue 2.312.0-dev.14 (#11847). The note is stored as typed (Markdown).
   - Open: the note is rendered by the notes leaf in `@conduction/nextcloud-vue`, not in this repository; the sanitised render (and 1.2's editor) lands there.
-- [ ] 1.2 Text editor when the Text app is present, textarea otherwise.
-  - Open (5 Dec 2026, or-05): the composer is still the textarea with mention autocomplete; mounting the Text app's editor in `CnNoteComposer` when Text is present is not built.
+- [x] 1.2 Text editor when the Text app is present, textarea otherwise.
+  - Built 5 Dec 2026 (or-05): nextcloud-vue#2872. `CnNoteComposer` mounts the Text app's Markdown content editor (`OCA.Text.createMarkdownContentEditor`, else `createEditor`) when Text is on the page, and keeps the plain box without it, when it cannot mount, or with `textEditor: false`. Mentions keep the stored `@"<id>"` spelling (Text's mention links are translated both ways), so the notes leaf still notifies on them. Tests: `tests/components/CnNoteComposerTextEditor.spec.js` (9). OpenRegister takes it with the next nextcloud-vue -dev build.
 
 ## 2. Lock
 
